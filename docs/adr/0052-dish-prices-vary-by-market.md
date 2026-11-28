@@ -219,3 +219,14 @@ screens read it, so it does not belong to the schedule slice.
 Builds on ADRs 0007, 0008, 0009, 0033, 0039, 0045, 0046, 0047, 0051.
 
 Shape and slicing: `docs/archive/MARKET-PRICING-PLAN.md` (frontend decisions 1–11).
+
+## Amendment (2026-11-28): a stored price is read once into its kind
+
+- **The stored shapes stand.** `MarketPricesSet` still carries a number for a flat dish and a map of variant prices
+  for a dish sold by variant, and the view and its rows keep them.
+- **In memory, a dish's price is one type of two kinds**, `FlatPrice` and `PricePerVariant`, held whole by the
+  catalogue's pricing and partially by a market as its override. A stored price is read into its kind in one place,
+  `DishPrices`, rather than asked `typeof === 'number'` wherever it is used.
+- **Writes strict, reads lenient, by one overlay.** The price at a market is the catalogue's overlaid with the
+  market's: the storefront's menus and Ordering's live day ignore an override of the other kind, and setting a
+  market's prices refuses it, each by double dispatch between the two prices.
