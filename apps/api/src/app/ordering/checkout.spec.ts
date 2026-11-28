@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { assignSubdomainFor, bootApiTestApp, fixedClock, publishStorefrontFor, testVendor } from '../testing/api-test-app';
-import { StripeEvents } from '../testing/stripe-events';
+import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
+import { openForOrders } from './open-for-orders';
 import { planTuesday, TUESDAY } from './tuesday-at-belleville';
-
-const registration = { registrationId: 'registration-1', accountToken: 'accttok_test_1' };
 
 describe('Starting a checkout over HTTP', () => {
   let app: INestApplication;
@@ -28,7 +26,7 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers the address of the checkout started for a visitor’s basket on the vendor’s account', async () => {
-    const accountId = await openForOrders();
+    const accountId = await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
 
     const response = await new Visitor(app)
@@ -58,7 +56,7 @@ describe('Starting a checkout over HTTP', () => {
     ['sold-out', vendor => vendor.markSoldOut('market-1', TUESDAY, 'item-1').expect(200), [{ dishId: 'item-1', quantity: 1 }]],
     ['over-cap', async () => undefined, [{ dishId: 'item-1', quantity: 10 }]],
   ])('answers 409 refused as %s', async (refused, arrange, basket) => {
-    await openForOrders();
+    await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
     await arrange(vendor);
     await app.get(Subscriptions).drain();
@@ -69,7 +67,7 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers 409 refused as not-taking-orders while the vendor’s account takes no card payments', async () => {
-    await openForOrders({ cardPayments: 'inactive' });
+    await openForOrders(app, vendor, paymentAccounts, { cardPayments: 'inactive' });
     await planTuesday(app, vendor);
 
     const response = await new Visitor(app)
@@ -86,24 +84,9 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers 400 for a malformed basket, which no working storefront sends', async () => {
-    await openForOrders();
+    await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
 
     await new Visitor(app).startCheckout('acme', { marketId: 'market-1', basket: [] }).expect(400);
   });
-
-  async function openForOrders({ cardPayments = 'active' } = {}): Promise<string> {
-    await publishStorefrontFor(app, 'acme-bakery');
-    await assignSubdomainFor(app, 'acme-bakery', 'acme');
-    await app.get(Subscriptions).drain();
-    await vendor.startPaymentAccountRegistration(registration).expect(202);
-    await app.get(Subscriptions).drain();
-    const accountId = InMemoryPaymentAccounts.accountIdFor(registration.registrationId);
-    if (cardPayments === 'active') {
-      paymentAccounts.enableCardPayments(accountId);
-    }
-    await new StripeEvents(app).accountUpdated('evt_test_1', accountId).expect(200);
-    await app.get(Subscriptions).drain();
-    return accountId;
-  }
 });
