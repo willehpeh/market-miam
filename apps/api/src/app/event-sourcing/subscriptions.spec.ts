@@ -7,9 +7,11 @@ import {
   CheckpointConflictError,
   CheckpointedProcessor,
   CheckpointedProjection,
+  DomainEvent,
   EventHandler,
   Events,
   InMemoryCheckpoint,
+  InMemoryEventStore,
   Lineage,
   Processor,
   Projection,
@@ -45,7 +47,13 @@ class Recorder extends FakeEventHandler implements Projection {
   constructor() {
     super(['Thing']);
   }
+
+  handledPositions(): number[] {
+    return this.handled().map(({ globalPosition }) => globalPosition);
+  }
 }
+
+const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
 class SideEffect implements EventHandler {
   runs = 0;
@@ -100,6 +108,24 @@ describe('Subscriptions', () => {
     vi.useRealTimers();
   });
 
+  async function startRecorder(store: InMemoryEventStore, schedule: PollSchedule, logger = new FakeLogger()): Promise<Recorder> {
+    const moduleRef = await Test.createTestingModule({
+      imports: [DiscoveryModule],
+      providers: [
+        Subscriptions,
+        Lineage,
+        Recorder,
+        { provide: Events, useValue: store },
+        { provide: PollSchedule, useValue: schedule },
+        { provide: Logger, useValue: logger },
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+    return app.get(Recorder);
+  }
+
   it('fails fast when two projections share a checkpoint name', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
@@ -118,37 +144,16 @@ describe('Subscriptions', () => {
     );
   });
 
-  it('polls a discovered subscription repeatedly while running', async () => {
+  it('delivers an event on the backstop when nothing pokes', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const countingEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.resolve([] as StoredEvent[]);
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: countingEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY, 30000) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
+    const store = new InMemoryEventStore();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY, 30_000));
     await vi.advanceTimersByTimeAsync(0);
-    const afterStart = polls;
-    expect(afterStart).toBeGreaterThan(0);
 
-    await vi.advanceTimersByTimeAsync(30000);
-    expect(polls).toBeGreaterThan(afterStart);
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
   it('polls when notified, without waiting for the interval', async () => {
