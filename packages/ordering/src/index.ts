@@ -1,4 +1,5 @@
 export * from './merchant';
+export * from './merchant-view';
 export * from './published-storefronts';
 export * from './payment-accounts';
 export * from './start-payment-account-registration';
