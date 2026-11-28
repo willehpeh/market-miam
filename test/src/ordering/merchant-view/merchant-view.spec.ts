@@ -5,6 +5,7 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 describe('MerchantView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryMerchantViews;
+  let projection: MerchantViewProjection;
   let subscription: PollingSubscription;
 
   const given = (...history: DomainEvent[]): void =>
@@ -13,7 +14,8 @@ describe('MerchantView', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryMerchantViews();
-    subscription = new PollingSubscription(store, new MerchantViewProjection(views), new InMemoryCheckpoint('merchant-view'));
+    projection = new MerchantViewProjection(views);
+    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('merchant-view'));
   });
 
   it('says the merchant can take payments once their account takes card payments', async () => {
@@ -30,5 +32,14 @@ describe('MerchantView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false });
+  });
+
+  it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
+    given(registrationStarted(), registrationConfirmed(), accountEnabled());
+    await subscription.poll();
+
+    await projection.reset();
+
+    expect(await views.findByVendor('vendor-id')).toBeUndefined();
   });
 });
