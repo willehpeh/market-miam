@@ -3,10 +3,10 @@ import { StorefrontInformationEdited } from './events';
 type Recorded = StorefrontInformationEdited['payload'];
 
 // What the storefront last said about itself.
-export abstract class StorefrontInformation {
-  abstract isProvided(): boolean;
+export interface StorefrontInformation {
+  isProvided(): boolean;
 
-  abstract alreadyRecords(payload: Recorded): boolean;
+  alreadyRecords(payload: Recorded): boolean;
 }
 
 // Held as the event recorded it: shreddable fields are not re-validated (ADR 0057). After

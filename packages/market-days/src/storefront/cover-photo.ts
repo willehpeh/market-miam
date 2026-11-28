@@ -1,8 +1,8 @@
 import { ImageReference } from '@market-miam/common';
 
-export abstract class CoverPhoto {
-  abstract sameAs(imageReference: ImageReference): boolean;
-  abstract isSet(): boolean;
+export interface CoverPhoto {
+  sameAs(imageReference: ImageReference): boolean;
+  isSet(): boolean;
 }
 
 export class SetCoverPhoto implements CoverPhoto {

@@ -6,22 +6,19 @@ import { VendorNotRegisteredError } from './vendor-not-registered.error';
 // What a vendor makes of each command, by where they stand: carry it out (`proceed`), do
 // nothing, or refuse. One class per state, so each row of ADRs 0060's and 0063's tables is in
 // one place.
-export abstract class VendorState {
-  abstract invite(proceed: () => void): void;
-  abstract register(proceed: () => void): void;
-  abstract provideLegalIdentity(proceed: () => void): void;
-  abstract erase(proceed: () => void): void;
-  abstract recordAccountOpened(proceed: () => void): void;
-  abstract recordAccountClosed(proceed: () => void): void;
-  abstract assignSubdomain(proceed: () => void): void;
-
-  isErased(): boolean {
-    return false;
-  }
+export interface VendorState {
+  invite(proceed: () => void): void;
+  register(proceed: () => void): void;
+  provideLegalIdentity(proceed: () => void): void;
+  erase(proceed: () => void): void;
+  recordAccountOpened(proceed: () => void): void;
+  recordAccountClosed(proceed: () => void): void;
+  assignSubdomain(proceed: () => void): void;
+  isErased(): boolean;
 }
 
 // Nothing on the stream yet.
-export class UnknownVendor extends VendorState {
+export class UnknownVendor implements VendorState {
   invite(proceed: () => void): void {
     proceed();
   }
@@ -51,10 +48,14 @@ export class UnknownVendor extends VendorState {
   recordAccountClosed(): void {
     throw new VendorNotErasedError();
   }
+
+  isErased(): boolean {
+    return false;
+  }
 }
 
 // Invited by an operator, and not signed in yet.
-export class InvitedVendor extends VendorState {
+export class InvitedVendor implements VendorState {
   invite(): void {
     // Already invited.
   }
@@ -84,9 +85,13 @@ export class InvitedVendor extends VendorState {
   recordAccountClosed(): void {
     throw new VendorNotErasedError();
   }
+
+  isErased(): boolean {
+    return false;
+  }
 }
 
-export class RegisteredVendor extends VendorState {
+export class RegisteredVendor implements VendorState {
   invite(): void {
     // Already a vendor.
   }
@@ -117,10 +122,14 @@ export class RegisteredVendor extends VendorState {
   recordAccountClosed(): void {
     throw new VendorNotErasedError();
   }
+
+  isErased(): boolean {
+    return false;
+  }
 }
 
 // Erasure is final (ADR 0058).
-export class ErasedVendor extends VendorState {
+export class ErasedVendor implements VendorState {
   invite(): void {
     throw new VendorErasedError();
   }
@@ -150,7 +159,7 @@ export class ErasedVendor extends VendorState {
     proceed();
   }
 
-  override isErased(): boolean {
+  isErased(): boolean {
     return true;
   }
 }

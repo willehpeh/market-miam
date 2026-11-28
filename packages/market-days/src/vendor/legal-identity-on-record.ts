@@ -2,10 +2,10 @@ import { VendorLegalIdentityProvided } from './events';
 
 type Recorded = VendorLegalIdentityProvided['payload'];
 
-export abstract class LegalIdentityOnRecord {
-  abstract isProvided(): boolean;
+export interface LegalIdentityOnRecord {
+  isProvided(): boolean;
 
-  abstract alreadyRecords(payload: Recorded): boolean;
+  alreadyRecords(payload: Recorded): boolean;
 }
 
 // Held as the event recorded it: shreddable fields are not re-validated (ADR 0057).
