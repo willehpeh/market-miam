@@ -1,4 +1,4 @@
-import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
+import { CallHandler, ExecutionContext, ForbiddenException, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { Lineage } from '@market-miam/event-sourcing';
 import { OperatorRequest, VERIFIED_OPERATOR } from '@market-miam/auth-nestjs';
@@ -11,10 +11,12 @@ export class OperatorLineageInterceptor implements NestInterceptor {
   constructor(private readonly lineage: Lineage) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
-    // Interceptors run after guards: the class's OperatorAuthGuard has verified the operator.
-    const { operatorId } = context.switchToHttp().getRequest<OperatorRequest>()[VERIFIED_OPERATOR]!;
+    const operator = context.switchToHttp().getRequest<OperatorRequest>()[VERIFIED_OPERATOR];
+    if (!operator) {
+      throw new ForbiddenException();
+    }
     return new Observable((subscriber) =>
-      this.lineage.runForOperator(operatorId, () => next.handle().subscribe(subscriber)),
+      this.lineage.runForOperator(operator.operatorId, () => next.handle().subscribe(subscriber)),
     );
   }
 }
