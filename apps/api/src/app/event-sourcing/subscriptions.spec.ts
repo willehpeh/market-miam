@@ -59,21 +59,22 @@ const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
 const backoff = new RetryBackoff();
 
-class SideEffect implements EventHandler {
-  runs = 0;
+@CheckpointedProcessor('side-effect')
+class SideEffectProcessor implements Processor {
+  private readonly effects = new FakeEventHandler(['Thing']);
 
   eventTypes(): string[] {
-    return ['Thing'];
+    return this.effects.eventTypes();
   }
 
-  handle(): Promise<void> {
-    this.runs++;
-    return Promise.resolve();
+  handle(event: StoredEvent): Promise<void> {
+    return this.effects.handle(event);
+  }
+
+  handled(): StoredEvent[] {
+    return this.effects.handled();
   }
 }
-
-@CheckpointedProcessor('side-effect')
-class SideEffectProcessor extends SideEffect implements Processor {}
 
 const noEvents: Events = {
   loadFrom: () => Promise.resolve([] as StoredEvent[]),
@@ -383,23 +384,8 @@ describe('Subscriptions', () => {
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
-    const events: StoredEvent[] = [
-      {
-        id: 'e1',
-        type: 'Thing',
-        payload: {},
-        version: 1,
-        streamId: 'stream',
-        streamPosition: 1,
-        globalPosition: 1,
-        timestamp: 0,
-      },
-    ];
-    const backlog: Events = {
-      head: () => Promise.resolve(events.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(events.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
+    const store = new InMemoryEventStore();
+    store.seedWith('stream-1', [thing()]);
 
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
@@ -407,7 +393,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         SideEffectProcessor,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -416,10 +402,9 @@ describe('Subscriptions', () => {
     await app.init();
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
-    expect(app.get(SideEffectProcessor).runs).toBe(1);
 
     await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(/processor/);
-    expect(app.get(SideEffectProcessor).runs).toBe(1);
+    expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
   it('rejects a rebuild of an unknown subscription', async () => {
