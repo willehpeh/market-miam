@@ -1,0 +1,61 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MerchantViews, MerchantViewStore } from '@market-miam/ordering';
+
+type Store = MerchantViews & MerchantViewStore;
+
+export function merchantViewsContract(name: string, create: () => Store): void {
+  describe(`MerchantViews contract: ${name}`, () => {
+    let store: Store;
+
+    beforeEach(() => {
+      store = create();
+    });
+
+    it('has no view of an unknown vendor', async () => {
+      expect(await store.findByVendor('nobody')).toBeUndefined();
+    });
+
+    it('says an enabled merchant can take payments', async () => {
+      await store.enable('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
+    });
+
+    it('says a disabled merchant cannot take payments', async () => {
+      await store.enable('v1');
+
+      await store.disable('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false });
+    });
+
+    it('says a merchant enabled again can take payments', async () => {
+      await store.enable('v1');
+      await store.disable('v1');
+
+      await store.enable('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
+    });
+
+    it('keeps each merchant apart', async () => {
+      await store.enable('v1');
+      await store.enable('v2');
+
+      await store.disable('v2');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
+      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false });
+    });
+
+    it('clear forgets every merchant', async () => {
+      await store.enable('v1');
+      await store.disable('v2');
+
+      await store.clear();
+
+      expect(await store.findByVendor('v1')).toBeUndefined();
+      expect(await store.findByVendor('v2')).toBeUndefined();
+    });
+  });
+}
