@@ -51,6 +51,10 @@ export const behaviourNeverChosenByType = [
     selector: "UnaryExpression[operator='typeof']",
     message: 'Choose behaviour by sending a message, never by asking a value its type: give each kind an object of its own.',
   },
+  {
+    selector: 'TSTypePredicate',
+    message: 'Choose behaviour by sending a message, never by narrowing an object to its kind: give the kinds a method each answers.',
+  },
 ];
 
 export const spansOnlyThroughTraced = {
