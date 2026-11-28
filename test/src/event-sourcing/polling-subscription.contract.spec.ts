@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { RecordingHandler, subscriptionContract } from './subscription.contract';
+import { subscriptionContract } from './subscription.contract';
+import { FakeEventHandler } from './fake-event-handler';
 import {
   InMemoryCheckpoint,
   InMemoryEventStore,
@@ -21,7 +22,7 @@ describe('PollingSubscription checkpoint advancement', () => {
     const checkpoint = new InMemoryCheckpoint('sub-1');
     const subscription = new PollingSubscription(
       store,
-      new RecordingHandler(['Wanted']),
+      new FakeEventHandler(['Wanted']),
       checkpoint,
     );
 

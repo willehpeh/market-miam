@@ -18,6 +18,7 @@ import {
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 import { FakeLogger } from '../testing/fake-logger';
+import { FakeEventHandler } from '@market-miam/testing';
 
 class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
@@ -39,26 +40,12 @@ class StorefrontProjection extends StubEventHandler implements Projection {}
 @CheckpointedProjection('storefront')
 class CollidingProjection extends StubEventHandler implements Projection {}
 
-class RecordingHandler implements EventHandler {
-  readonly handled: StoredEvent[] = [];
-
-  eventTypes(): string[] {
-    return ['Thing'];
-  }
-
-  handle(event: StoredEvent): Promise<void> {
-    this.handled.push(event);
-    return Promise.resolve();
-  }
-
-  reset(): Promise<void> {
-    this.handled.length = 0;
-    return Promise.resolve();
+@CheckpointedProjection('recorder')
+class Recorder extends FakeEventHandler implements Projection {
+  constructor() {
+    super(['Thing']);
   }
 }
-
-@CheckpointedProjection('recorder')
-class Recorder extends RecordingHandler implements Projection {}
 
 class SideEffect implements EventHandler {
   runs = 0;
@@ -484,7 +471,7 @@ describe('Subscriptions', () => {
     await app.init();
     await app.get(Subscriptions).drain();
 
-    expect(app.get(Recorder).handled).toHaveLength(250);
+    expect(app.get(Recorder).handled()).toHaveLength(250);
   });
 
   it('yields to a concurrent writer rather than failing a drain', async () => {
@@ -560,11 +547,11 @@ describe('Subscriptions', () => {
 
     const recorder = app.get(Recorder);
     await recorder.handle({ ...events[0], id: 'stale' });
-    expect(recorder.handled).toHaveLength(4);
+    expect(recorder.handled()).toHaveLength(4);
 
     await subscriptions.rebuild('recorder');
 
-    expect(recorder.handled.map((event) => event.id)).toEqual(['e1', 'e2', 'e3']);
+    expect(recorder.handled().map((event) => event.id)).toEqual(['e1', 'e2', 'e3']);
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
