@@ -131,6 +131,7 @@ Draft wireframes, lo-fi, 2026-10-31, not yet agreed: [`design/vendor-app-wirefra
 ### Storefront (`customer-frontend`)
 
 - Basket, Checkout redirect, order-status page behind unguessable link (live updates, shows code).
+  Draft wireframes of the basket, lo-fi, 2026-11-28, not yet agreed: [`design/storefront-basket-wireframes.html`](design/storefront-basket-wireframes.html) (font inlined), rendered as `design/storefront-basket-wireframes-01-vitrine.png` to `-12-ecran.png`. Decided: a dish is added only from its sheet. The page lists the ten choices still open; the copy before *Commander* waits on the lawyer's A1.
 - Allergens per dish (INCO 1169/2011 art. 14).
 - Per-vendor CGV page; prices TTC.
 
