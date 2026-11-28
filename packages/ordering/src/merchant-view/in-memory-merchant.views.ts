@@ -5,8 +5,8 @@ import { MerchantViewStore } from './merchant-view.store';
 export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   private readonly merchants = new Map<string, MerchantView>();
 
-  findByVendor(vendorId: string): Promise<MerchantView | undefined> {
-    return Promise.resolve(this.merchants.get(vendorId));
+  async findByVendor(vendorId: string): Promise<MerchantView | undefined> {
+    return this.merchants.get(vendorId);
   }
 
   async enable(vendorId: string): Promise<void> {
