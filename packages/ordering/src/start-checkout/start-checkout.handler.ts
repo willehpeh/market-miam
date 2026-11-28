@@ -4,7 +4,7 @@ import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
 import { Basket } from '../order';
 import { Payments } from '../payments';
-import { PublishedStorefronts, StorefrontNotPublishedError } from '../published-storefronts';
+import { PublishedStorefronts } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
 import { StartCheckout } from './start-checkout';
 
@@ -22,10 +22,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
 
   async execute({ subdomain, marketId, basket: lines }: StartCheckout): Promise<string> {
     const basket = new Basket(lines);
-    const vendor = await this.storefronts.vendorAt(subdomain);
-    if (!vendor) {
-      throw new StorefrontNotPublishedError();
-    }
+    const vendor = await this.storefronts.vendorPublishingAt(subdomain);
     const date = this.clock.today().value();
     const [day, merchant] = await Promise.all([
       this.tradingDays.forVendorAtMarketOn(vendor, marketId, date),

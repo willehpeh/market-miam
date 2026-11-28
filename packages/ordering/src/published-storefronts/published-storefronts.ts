@@ -1,6 +1,6 @@
 import { VendorId } from '@market-miam/shared-kernel';
 
 export abstract class PublishedStorefronts {
-  abstract include(vendorId: VendorId): Promise<boolean>;
-  abstract vendorAt(subdomain: string): Promise<VendorId | undefined>;
+  abstract requirePublished(vendorId: VendorId): Promise<void>;
+  abstract vendorPublishingAt(subdomain: string): Promise<VendorId>;
 }
