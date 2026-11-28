@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PostgresSubdomainRegistry } from '@market-miam/market-days';
+import { PostgresSubdomainRegistry, SubdomainAlreadyAssignedError, SubdomainTakenError } from '@market-miam/market-days';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
 
 let pg: PostgresHarness;
@@ -72,31 +72,32 @@ describe('PostgresSubdomainRegistry', () => {
   it('claims a free subdomain for a vendor', async () => {
     const registry = new PostgresSubdomainRegistry(pg.pool);
 
-    expect(await registry.register('Chez-Marie', 'marie')).toBe('claimed');
+    await registry.register('Chez-Marie', 'marie');
+
     expect(await registry.vendorFor('chez-marie')).toBe('marie');
   });
 
-  it('answers taken for a subdomain assigned to another vendor, and leaves it theirs', async () => {
+  it('refuses a subdomain assigned to another vendor, and leaves it theirs', async () => {
     await seed('chez-marie', 'another-vendor');
     const registry = new PostgresSubdomainRegistry(pg.pool);
 
-    expect(await registry.register('chez-marie', 'marie')).toBe('taken');
+    await expect(registry.register('chez-marie', 'marie')).rejects.toThrow(SubdomainTakenError);
     expect(await registry.vendorFor('chez-marie')).toBe('another-vendor');
   });
 
-  it('answers has-another for a vendor with a subdomain already, and claims nothing', async () => {
+  it('refuses a vendor with a subdomain already, and claims nothing', async () => {
     await seed('marie-traiteur', 'marie');
     const registry = new PostgresSubdomainRegistry(pg.pool);
 
-    expect(await registry.register('chez-marie', 'marie')).toBe('has-another');
+    await expect(registry.register('chez-marie', 'marie')).rejects.toThrow(SubdomainAlreadyAssignedError);
     expect(await registry.vendorFor('chez-marie')).toBeUndefined();
   });
 
-  it("answers already-theirs for the vendor's own subdomain", async () => {
+  it("claims the vendor's own subdomain again without refusing it", async () => {
     await seed('chez-marie', 'marie');
     const registry = new PostgresSubdomainRegistry(pg.pool);
 
-    expect(await registry.register('chez-marie', 'marie')).toBe('already-theirs');
+    await expect(registry.register('chez-marie', 'marie')).resolves.toBeUndefined();
     expect(await registry.vendorFor('chez-marie')).toBe('marie');
   });
 });

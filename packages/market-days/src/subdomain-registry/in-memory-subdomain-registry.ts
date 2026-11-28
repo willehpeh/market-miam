@@ -1,23 +1,24 @@
-import { SubdomainAssignment, SubdomainClaim, SubdomainRegistry } from './subdomain-registry';
+import { SubdomainAlreadyAssignedError } from './subdomain-already-assigned.error';
+import { SubdomainAssignment, SubdomainRegistry } from './subdomain-registry';
+import { SubdomainTakenError } from './subdomain-taken.error';
 
 export class InMemorySubdomainRegistry implements SubdomainRegistry {
   private readonly vendors = new Map<string, string>();
 
-  async register(subdomain: string, vendorId: string): Promise<SubdomainClaim> {
+  async register(subdomain: string, vendorId: string): Promise<void> {
     const name = subdomain.toLowerCase();
     const assignedTo = this.vendors.get(name);
     if (assignedTo === vendorId) {
-      return 'already-theirs';
+      return;
     }
     if (assignedTo !== undefined) {
-      return 'taken';
+      throw new SubdomainTakenError();
     }
     const held = await this.subdomainFor(vendorId);
     if (held !== undefined && held !== name) {
-      return 'has-another';
+      throw new SubdomainAlreadyAssignedError();
     }
     this.vendors.set(name, vendorId);
-    return 'claimed';
   }
 
   async vendorFor(subdomain: string): Promise<string | undefined> {

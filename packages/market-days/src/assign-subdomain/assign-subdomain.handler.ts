@@ -4,7 +4,7 @@ import { UnitOfWork } from '@market-miam/event-sourcing';
 import { VendorId } from '@market-miam/shared-kernel';
 import { AssignSubdomain } from './assign-subdomain';
 import { Vendors } from '../vendor';
-import { Subdomain, SubdomainAlreadyAssignedError, SubdomainRegistry, SubdomainTakenError } from '../subdomain-registry';
+import { Subdomain, SubdomainRegistry } from '../subdomain-registry';
 
 // The name is claimed in the registry and recorded on the vendor's stream in one
 // transaction: a name taken fails the claim and records nothing, and an append that fails
@@ -23,12 +23,7 @@ export class AssignSubdomainHandler implements ICommandHandler<AssignSubdomain> 
       const vendorId = new VendorId(command.vendorId);
       const vendor = await this.vendors.forVendor(vendorId);
       vendor.assignSubdomain(subdomain, new Instant(command.assignedAt));
-      switch (await this.registry.register(subdomain.value(), command.vendorId)) {
-        case 'taken':
-          throw new SubdomainTakenError();
-        case 'has-another':
-          throw new SubdomainAlreadyAssignedError();
-      }
+      await this.registry.register(subdomain.value(), command.vendorId);
       await this.vendors.save(vendor, vendorId);
     });
   }
