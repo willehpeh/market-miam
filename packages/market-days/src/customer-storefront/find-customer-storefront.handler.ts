@@ -57,6 +57,7 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
 
   private asUpcomingMarket(day: MarketDayOccurrence): UpcomingMarket {
     return {
+      marketId: day.marketId,
       date: day.date,
       weekday: day.day,
       marketName: day.market.name,
