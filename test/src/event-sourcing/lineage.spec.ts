@@ -4,6 +4,7 @@ import {
   InMemoryEventStore,
   Lineage,
   LineageDispatcher,
+  LineageNotOpenError,
 } from '@market-miam/event-sourcing';
 
 describe('Lineage propagation', () => {
@@ -28,6 +29,10 @@ describe('Lineage propagation', () => {
         metadata: { vendorId: 'v1', correlationId: 'root-1', causationId: 'root-1' },
       }),
     ]);
+  });
+
+  it('refuses to continue for an operator when no lineage is open, rather than run without its ids', () => {
+    expect(() => new Lineage().runForOperator('operator-1', () => 'ran')).toThrow(LineageNotOpenError);
   });
 });
 
