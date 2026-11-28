@@ -6,7 +6,7 @@ import { VendorStorefrontView, VendorStorefrontViews } from '@market-miam/market
 import { apiTestModule, bootApiTestApp, startApp } from '../../testing/api-test-app';
 import { registerSpanCapture } from '../../testing/span-capture';
 
-class FailingViews implements VendorStorefrontViews {
+class StubVendorStorefrontViews implements VendorStorefrontViews {
   findByVendor(): Promise<VendorStorefrontView | undefined> {
     return Promise.reject(new Error('read model unavailable'));
   }
@@ -45,7 +45,7 @@ describe('Query dispatch tracing', () => {
 
   it('marks the span as failed and records the exception when the read model throws', async () => {
     app = await startApp(
-      apiTestModule().overrideProvider(VendorStorefrontViews).useValue(new FailingViews()),
+      apiTestModule().overrideProvider(VendorStorefrontViews).useValue(new StubVendorStorefrontViews()),
     );
 
     await view().expect(500);
