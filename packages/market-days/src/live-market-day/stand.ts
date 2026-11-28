@@ -27,6 +27,8 @@ export class Stand {
       case 'MarketDayReopened':
         this._closed = false;
         break;
+      case 'MarketDayBilanRecorded':
+        break;
     }
   }
 

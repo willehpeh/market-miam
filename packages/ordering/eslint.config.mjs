@@ -1,4 +1,9 @@
-import baseConfig, { behaviourNeverChosenByType, domainObjectsExposeNoAccessors, spansOnlyThroughTraced } from '../../eslint.config.mjs';
+import baseConfig, {
+  behaviourNeverChosenByType,
+  domainObjectsExposeNoAccessors,
+  everySwitchDecidesEachCase,
+  spansOnlyThroughTraced,
+} from '../../eslint.config.mjs';
 
 const appendsOnlyThroughVendorScopedEvents = {
   selector: "MemberExpression[property.name='append']",
@@ -11,6 +16,7 @@ const noticesBelongToNoVendor = ['src/payment-account-notices/payment-account-no
 export default [
   ...baseConfig,
   domainObjectsExposeNoAccessors,
+  everySwitchDecidesEachCase,
   {
     files: ['**/*.ts'],
     rules: {

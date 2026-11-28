@@ -1,4 +1,9 @@
-import baseConfig, { behaviourNeverChosenByType, domainObjectsExposeNoAccessors, spansOnlyThroughTraced } from '../../eslint.config.mjs';
+import baseConfig, {
+  behaviourNeverChosenByType,
+  domainObjectsExposeNoAccessors,
+  everySwitchDecidesEachCase,
+  spansOnlyThroughTraced,
+} from '../../eslint.config.mjs';
 
 // Erasure and shredding find a vendor's events by the vendorId in their metadata,
 // and VendorScopedEvents.save, in the shared kernel, is the only place that stamp
@@ -18,6 +23,7 @@ const storedPricesAreReadIntoTheirKindHere = ['src/catalogue/item/dish-prices.ts
 export default [
   ...baseConfig,
   domainObjectsExposeNoAccessors,
+  everySwitchDecidesEachCase,
   {
     files: ['**/*.ts'],
     rules: {

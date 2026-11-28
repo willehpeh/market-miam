@@ -63,6 +63,11 @@ export const spansOnlyThroughTraced = {
     'startActiveSpan bypasses the span failure protocol; open work-wrapping spans with traced() from @market-miam/event-sourcing.',
 };
 
+export const everySwitchDecidesEachCase = {
+  files: ['**/*.ts'],
+  rules: { '@typescript-eslint/switch-exhaustiveness-check': 'error' },
+};
+
 export const domainObjectsExposeNoAccessors = {
   files: ['**/*.ts'],
   ignores: TEST_FILES,
