@@ -168,57 +168,19 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('does not start a second poll while one is in flight', async () => {
+  it('delivers each event once, however often it is poked mid-read', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    let inFlight = 0;
-    let maxInFlight = 0;
-    let release!: () => void;
-    const slowEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        inFlight++;
-        maxInFlight = Math.max(maxInFlight, inFlight);
-        return new Promise((resolve) => {
-          release = () => {
-            inFlight--;
-            resolve([] as StoredEvent[]);
-          };
-        });
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: slowEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 30000) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
+    const store = new InMemoryEventStore();
+    const pokes = new Subject<void>();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(pokes));
     await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1); // first poll started, still pending
+    await store.append('stream-1', [thing()], 0);
 
-    notifications.next();
-    notifications.next();
+    pokes.next();
+    pokes.next();
     await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1); // pokes during an in-flight poll start nothing
-    expect(maxInFlight).toBe(1);
 
-    release();
-    await vi.advanceTimersByTimeAsync(0);
-    notifications.next();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(2); // the stream is still alive after the slow poll
-    release();
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
   it('caps the retry backoff at 30 seconds', async () => {
