@@ -39,6 +39,8 @@ export class Calendar extends Aggregate {
       case 'MarketPricesSet':
         this._prices.set(event.payload.marketId, new MarketPrices(event.payload.prices));
         break;
+      case 'AbsenceDeclared':
+        break;
     }
   }
 
