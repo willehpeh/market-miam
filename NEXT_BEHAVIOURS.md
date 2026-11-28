@@ -82,6 +82,7 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 * act on the frontend test-audit findings — vacuous tests, untested seams, customer-frontend coverage config (`docs/archive/VENDOR-FRONTEND-TEST-AUDIT.md` · `docs/archive/CUSTOMER-FRONTEND-TEST-AUDIT.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
 * Opens Vendor Accounts, Closes Vendor Accounts and Opens Storefronts: their specs assert the commands sent; rewrite them, test-first, to assert what is recorded (`docs/EVENT-MODEL-PLAN.md`, *Open*)
+* refactors on hand, found on 2026-11-28: the lineage hands out its ids through `current()` and both callers format them, `ApplicationEventStore.mergedMetadata` into event metadata (behind a three-way truthiness check that only keeps `undefined` when nothing applies) and `TracingCommandGateway` into span attributes; the lineage could stamp the metadata it is given and name its own span attributes. Some 25 test doubles predate the naming rule, named for what they do (`ConflictingEventStore`, `FailingCheckpoint`, `RecordingStore`), several extending a fake to change one behaviour (`RefusingPaymentAccounts extends InMemoryPaymentAccounts`) where the fake could learn it, as `InMemoryTradingDays` learned `close()`. Left as decided: event-sourcing's `LineageIds` names the operator (ADR 0060)
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)
 
