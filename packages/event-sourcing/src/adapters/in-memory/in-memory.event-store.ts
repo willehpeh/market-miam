@@ -44,6 +44,10 @@ export class InMemoryEventStore implements EventStore, Events {
     this.reachable = false;
   }
 
+  comeBack(): void {
+    this.reachable = true;
+  }
+
   seedWith(streamId: string, events: DomainEvent[], metadata?: Record<string, unknown>): void {
     events.forEach(event => this.store(event, streamId, metadata));
   }
