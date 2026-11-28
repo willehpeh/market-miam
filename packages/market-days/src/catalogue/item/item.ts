@@ -2,8 +2,7 @@ import { ItemId } from './item-id';
 import { ItemName } from './item-name';
 import { ItemDescription } from './item-description';
 import { Pricing } from './pricing';
-import { MarketPrice } from './dish-price';
-import { DishPrices } from './dish-prices';
+import { DishPrice } from './dish-price';
 import { ImageReference } from '@market-miam/common';
 import { Allergens } from './allergens';
 
@@ -37,8 +36,8 @@ export class Item {
     this._allergens = allergens;
   }
 
-  confirmPricedBy(price: MarketPrice): void {
-    this._pricing.confirmMatchedBy(DishPrices.read(price));
+  confirmPricedBy(price: DishPrice): void {
+    this._pricing.confirmMatchedBy(price);
   }
 
   changePhoto(imageReference: ImageReference): void {
