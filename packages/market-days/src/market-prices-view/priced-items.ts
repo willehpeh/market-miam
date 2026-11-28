@@ -1,4 +1,4 @@
-import { MarketPrice } from '../catalogue/item';
+import { DishPrices, MarketPrice } from '../catalogue/item';
 import { PriceList } from '../calendar';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 
@@ -18,10 +18,5 @@ function atMarketPrice(item: CatalogueViewItem, price: MarketPrice | undefined):
   if (price === undefined) {
     return item;
   }
-  if (typeof price === 'number') {
-    return item.variants ? item : { ...item, price };
-  }
-  return item.variants
-    ? { ...item, variants: item.variants.map(variant => ({ ...variant, price: price[variant.name] ?? variant.price })) }
-    : item;
+  return DishPrices.of(item).overlaidWith(DishPrices.read(price)).appliedTo(item);
 }
