@@ -8,9 +8,8 @@ const VENDOR_CONNECTION = 'email';
 // (`create:users`), each carrying its vendorId in app_metadata (ADR 0060). Auth0 emails the vendor
 // as it opens the account, and nothing here can stop it: the tenant's passwordless email template
 // makes that email the invitation.
-export class Auth0VendorAccounts extends VendorAccounts {
+export class Auth0VendorAccounts implements VendorAccounts {
   constructor(private readonly users: Auth0Users) {
-    super();
   }
 
   async openFor({ vendorId, email }: Invitation): Promise<AccountOpening> {

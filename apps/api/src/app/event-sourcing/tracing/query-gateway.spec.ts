@@ -6,7 +6,7 @@ import { VendorStorefrontView, VendorStorefrontViews } from '@market-miam/market
 import { apiTestModule, bootApiTestApp, startApp } from '../../testing/api-test-app';
 import { registerSpanCapture } from '../../testing/span-capture';
 
-class FailingViews extends VendorStorefrontViews {
+class FailingViews implements VendorStorefrontViews {
   findByVendor(): Promise<VendorStorefrontView | undefined> {
     return Promise.reject(new Error('read model unavailable'));
   }

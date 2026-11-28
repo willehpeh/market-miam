@@ -2,11 +2,10 @@ import { AccountOpening, Erasure, Invitation, VendorAccounts } from './vendor-ac
 
 export type VendorAccount = { email: string; vendorId: string | null };
 
-export class InMemoryVendorAccounts extends VendorAccounts {
+export class InMemoryVendorAccounts implements VendorAccounts {
   private readonly vendorIdByEmail: Map<string, string | null>;
 
   constructor(existing: VendorAccount[] = []) {
-    super();
     this.vendorIdByEmail = new Map(existing.map(({ email, vendorId }) => [email, vendorId]));
   }
 
