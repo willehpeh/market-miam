@@ -1,6 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { MerchantViews } from '../merchant-view';
-import { PublishedStorefronts } from '../published-storefronts';
+import { PublishedStorefronts, StorefrontNotPublishedError } from '../published-storefronts';
 import { CanTakePayments } from './can-take-payments';
 
 @QueryHandler(CanTakePayments)
@@ -12,7 +12,10 @@ export class CanTakePaymentsHandler implements IQueryHandler<CanTakePayments> {
 
   async execute({ subdomain }: CanTakePayments): Promise<boolean> {
     const vendor = await this.storefronts.vendorAt(subdomain);
-    const view = vendor && (await this.views.findByVendor(vendor.value()));
+    if (!vendor) {
+      throw new StorefrontNotPublishedError();
+    }
+    const view = await this.views.findByVendor(vendor.value());
     return view?.canTakePayments ?? false;
   }
 }
