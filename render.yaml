@@ -248,20 +248,6 @@ projects:
             buildFilter:
               paths:
                 - docs/ordering-board/**
-          # A throwaway echo of the headers that reach a service, to learn which entry of
-          # X-Forwarded-For Render's proxies write (NEXT_BEHAVIOURS, Ordering item 1). Taken
-          # out of the Blueprint once read; that leaves the service running, so it is then
-          # deleted by hand in the dashboard.
-          - type: web
-            name: market-miam-forwarded-header-probe
-            runtime: image
-            image:
-              url: docker.io/mendhak/http-https-echo:latest
-            plan: free
-            region: frankfurt
-            envVars:
-              - key: HTTP_PORT
-                value: "10000"
         databases:
           - name: event-store
             databaseName: marketmiam
