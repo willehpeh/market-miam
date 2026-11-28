@@ -24,6 +24,15 @@ describe('CanTakePayments', () => {
     expect(await handler.execute(new CanTakePayments('acme-bakery'))).toBe(true);
   });
 
+  it.each<[string, () => Promise<void>]>([
+    ['once their account is disabled', () => views.enable('vendor-id').then(() => views.disable('vendor-id'))],
+    ['before their account takes card payments', async () => undefined],
+  ])('says the vendor publishing at the subdomain cannot take payments %s', async (_, arrange) => {
+    await arrange();
+
+    expect(await handler.execute(new CanTakePayments('acme-bakery'))).toBe(false);
+  });
+
   it('refuses a subdomain where no storefront is published', async () => {
     await expect(handler.execute(new CanTakePayments('nobody-bakery'))).rejects.toThrow(StorefrontNotPublishedError);
   });
