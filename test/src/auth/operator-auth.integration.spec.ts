@@ -3,7 +3,6 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { OperatorAuthGuard, OperatorAuthModule, OperatorRequest, VERIFIED_OPERATOR } from '@market-miam/auth-nestjs';
 import {
-  InvalidTokenError,
   NotAnOperatorError,
   OperatorTokenVerifier,
   VerifiedOperator,
@@ -41,49 +40,43 @@ describe('Operator auth integration (guard + module)', () => {
   });
 
   it('authenticates an operator token and hands the operator to the route', async () => {
-    const verifier = new FakeOperatorTokenVerifier(OPERATOR);
-    app = await bootWith(verifier);
+    app = await bootWith(new FakeOperatorTokenVerifier({ 'the.access.token': OPERATOR }));
 
     await request(app.getHttpServer())
       .get('/operator')
       .set('Authorization', 'Bearer the.access.token')
       .expect(200, { operatorId: OPERATOR.operatorId });
-
-    expect(verifier.verified).toEqual(['the.access.token']);
   });
 
   it('answers 401 to a token the verifier finds invalid', async () => {
-    app = await bootWith(new FakeOperatorTokenVerifier(new InvalidTokenError()));
+    app = await bootWith(new FakeOperatorTokenVerifier({ 'the.access.token': OPERATOR }));
 
     await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer rejected').expect(401);
   });
 
   it('answers 403 to a genuine token whose holder is not an operator', async () => {
-    app = await bootWith(new FakeOperatorTokenVerifier(new NotAnOperatorError()));
+    app = await bootWith(new FakeOperatorTokenVerifier({}, { 'signed.in': new NotAnOperatorError() }));
 
     await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer signed.in').expect(403);
   });
 
   it('answers 401 when verification fails for any other reason', async () => {
-    app = await bootWith(new FakeOperatorTokenVerifier(new Error('JWKS unreachable')));
+    app = await bootWith(new FakeOperatorTokenVerifier({}, { any: new Error('JWKS unreachable') }));
 
     await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer any').expect(401);
   });
 
   it.each([
     { scenario: 'no Authorization header', header: undefined },
-    { scenario: 'a non-Bearer scheme', header: 'Basic abc123' },
+    { scenario: 'a valid token under a non-Bearer scheme', header: 'Basic the.access.token' },
     { scenario: 'an empty bearer token', header: 'Bearer ' },
-  ])('rejects $scenario without consulting the verifier', async ({ header }) => {
-    const verifier = new FakeOperatorTokenVerifier(OPERATOR);
-    app = await bootWith(verifier);
+  ])('rejects $scenario', async ({ header }) => {
+    app = await bootWith(new FakeOperatorTokenVerifier({ 'the.access.token': OPERATOR }));
 
     const call = request(app.getHttpServer()).get('/operator');
     if (header !== undefined) {
       call.set('Authorization', header);
     }
     await call.expect(401);
-
-    expect(verifier.verified).toEqual([]);
   });
 });

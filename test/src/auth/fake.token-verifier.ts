@@ -1,14 +1,14 @@
 import { InvalidTokenError, TokenVerifier, VerifiedVendor } from '@market-miam/auth';
 
 export class FakeTokenVerifier implements TokenVerifier {
-  readonly verified: string[] = [];
+  private readonly vendors: Map<string, VerifiedVendor>;
 
-  constructor(private readonly outcome: VerifiedVendor | InvalidTokenError) {}
+  constructor(vendorsByToken: Record<string, VerifiedVendor>) {
+    this.vendors = new Map(Object.entries(vendorsByToken));
+  }
 
   verify(bearerToken: string): Promise<VerifiedVendor> {
-    this.verified.push(bearerToken);
-    return this.outcome instanceof Error
-      ? Promise.reject(this.outcome)
-      : Promise.resolve(this.outcome);
+    const vendor = this.vendors.get(bearerToken);
+    return vendor ? Promise.resolve(vendor) : Promise.reject(new InvalidTokenError());
   }
 }

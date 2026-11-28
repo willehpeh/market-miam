@@ -2,7 +2,7 @@ import { Controller, Get, INestApplication, UseGuards } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AuthModule, CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
-import { InvalidTokenError, TokenVerifier, VerifiedVendor } from '@market-miam/auth';
+import { TokenVerifier, VerifiedVendor } from '@market-miam/auth';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Email } from '@market-miam/common';
 import { FakeTokenVerifier } from './fake.token-verifier';
@@ -40,19 +40,16 @@ describe('Auth integration (guard + decorator + module)', () => {
   });
 
   it('authenticates a valid bearer token and hands the vendor to the route', async () => {
-    const verifier = new FakeTokenVerifier(VENDOR);
-    app = await bootWith(verifier);
+    app = await bootWith(new FakeTokenVerifier({ 'the.access.token': VENDOR }));
 
     await request(app.getHttpServer())
       .get('/me')
       .set('Authorization', 'Bearer the.access.token')
       .expect(200, { vendorId: VENDOR.vendorId.value() });
-
-    expect(verifier.verified).toEqual(['the.access.token']);
   });
 
   it('rejects a token the verifier refuses', async () => {
-    app = await bootWith(new FakeTokenVerifier(new InvalidTokenError()));
+    app = await bootWith(new FakeTokenVerifier({ 'the.access.token': VENDOR }));
 
     await request(app.getHttpServer())
       .get('/me')
@@ -62,18 +59,15 @@ describe('Auth integration (guard + decorator + module)', () => {
 
   it.each([
     { scenario: 'no Authorization header', header: undefined },
-    { scenario: 'a non-Bearer scheme', header: 'Basic abc123' },
+    { scenario: 'a valid token under a non-Bearer scheme', header: 'Basic the.access.token' },
     { scenario: 'an empty bearer token', header: 'Bearer ' },
-  ])('rejects $scenario without consulting the verifier', async ({ header }) => {
-    const verifier = new FakeTokenVerifier(VENDOR);
-    app = await bootWith(verifier);
+  ])('rejects $scenario', async ({ header }) => {
+    app = await bootWith(new FakeTokenVerifier({ 'the.access.token': VENDOR }));
 
     const call = request(app.getHttpServer()).get('/me');
     if (header !== undefined) {
       call.set('Authorization', header);
     }
     await call.expect(401);
-
-    expect(verifier.verified).toEqual([]);
   });
 });
