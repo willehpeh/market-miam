@@ -380,9 +380,11 @@ for (const ctx of CONTEXTS) for (const dir of readdirSync(ctx.slicesDir).sort())
   // The spec file's own helpers (`given(registered())`, `await invite()`), so a
   // spec that sets its history up through one is read as giving what the helper
   // records. A helper that asserts is a Then, not a Given, and is left out.
+  // A handler a FakeCommandGateway is handed (`.handling(Command, new CommandHandler(…))`)
+  // is where the automation's commands go, not a command the spec runs as its setup.
   const commandsRunIn = (text) => [
     ...Object.keys(helperCommand).filter(h => callsHelper(text, h)).map(h => helperCommand[h]),
-    ...[...text.matchAll(/\bnew (\w+)Handler\(/g)].map(m => m[1]),
+    ...[...text.replace(/\.handling\(\s*\w+\s*,\s*new \w+Handler\(/g, '.handling(').matchAll(/\bnew (\w+)Handler\(/g)].map(m => m[1]),
     ...[...text.matchAll(/\bTest([A-Z]\w+)\.(?:valid|with)\b/g)].map(m => m[1]),
   ];
   // Read from the whole file: a helper written after the last test sits in that

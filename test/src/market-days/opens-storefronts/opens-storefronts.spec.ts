@@ -5,37 +5,37 @@ import {
 } from '@market-miam/event-sourcing';
 import {
   OpenStorefront,
-  RegisterVendorHandler,
+  OpenStorefrontHandler,
   OpensStorefronts,
-  Vendors,
+  Storefronts,
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { RecordingCommandGateway } from '../../recording-command-gateway';
-import { TestRegisterVendor } from '../register-vendor/test-data';
+import { FakeCommandGateway } from '../../fake-command-gateway';
+import { storefrontOpened, storefrontStream } from '../storefront-events';
+import { vendorRegistered, vendorStream } from '../vendor-events';
 
 describe('Opens Storefronts', () => {
   let store: InMemoryEventStore;
-  let vendors: Vendors;
-  let gateway: RecordingCommandGateway;
   let subscription: PollingSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
-    vendors = new Vendors(new VendorScopedEvents(store));
-    gateway = new RecordingCommandGateway();
+    const commands = new FakeCommandGateway()
+      .handling(OpenStorefront, new OpenStorefrontHandler(new Storefronts(new VendorScopedEvents(store))));
     subscription = new PollingSubscription(
       store,
-      new OpensStorefronts(gateway),
+      new OpensStorefronts(commands),
       new InMemoryCheckpoint('storefront-opener'),
     );
   });
 
   it('opens a storefront for a vendor that has registered', async () => {
-    const command = TestRegisterVendor.valid();
-    await new RegisterVendorHandler(vendors).execute(command);
+    store.seedWith(vendorStream(), [vendorRegistered()], { vendorId: 'vendor-id' });
 
     await subscription.poll();
 
-    expect(gateway.dispatched).toEqual([new OpenStorefront(command.vendorId)]);
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: storefrontStream(), ...storefrontOpened() }),
+    ]);
   });
 });

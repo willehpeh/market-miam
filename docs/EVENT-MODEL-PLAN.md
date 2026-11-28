@@ -67,12 +67,16 @@ build, are on a private claude.ai canvas: https://claude.ai/artifact/T2bF6k4dGTp
   timeline with the viewport, dragged to scroll; the slice drawer with every spec as Given / When /
   Then.
 
+## Done
+
+- **The three automations' specs assert what is recorded** (2026-11-28): Opens Vendor Accounts,
+  Closes Vendor Accounts and Opens Storefronts run their commands through a `FakeCommandGateway`
+  with the real handlers and assert `store.newEvents()`, so decision 4 files them by the event they
+  assert and its command fallback goes unused. A handler handed to the gateway is not read as the
+  spec's Given.
+
 ## Open
 
-- **Three automations' specs assert the commands sent**, not what is recorded: Opens Vendor
-  Accounts, Closes Vendor Accounts and Opens Storefronts (`gateway.dispatched`), against the rule
-  that specs assert behaviour. Rewritten to assert recorded events, test-first, the command fallback
-  of decision 4 goes unused.
 - **Place Order has no actor** until Ordering is wired into the api.
 - **The payment account's retirement on erasure** (`docs/ORDERING-PLAN.md`) has no slice yet; it
   belongs in *Leaving*.
