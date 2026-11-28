@@ -76,25 +76,10 @@ class SideEffectProcessor implements Processor {
   }
 }
 
-const noEvents: Events = {
-  loadFrom: () => Promise.resolve([] as StoredEvent[]),
-  head: () => Promise.resolve(0),
-};
-
-const event: StoredEvent = {
-  id: 'e1',
-  type: 'Thing',
-  payload: {},
-  version: 1,
-  streamId: 'stream',
-  streamPosition: 1,
-  globalPosition: 1,
-  timestamp: 0,
-};
-
-const oneEvent: Events = {
-  loadFrom: (position) => Promise.resolve(position === 0 ? [event] : []),
-  head: () => Promise.resolve(1),
+const storeHolding = (count: number): InMemoryEventStore => {
+  const store = new InMemoryEventStore();
+  store.seedWith('stream-1', Array.from({ length: count }, thing));
+  return store;
 };
 
 // A checkpoint some other poll always beats to the CAS.
@@ -139,7 +124,7 @@ describe('Subscriptions', () => {
         Lineage,
         StorefrontProjection,
         CollidingProjection,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -269,29 +254,13 @@ describe('Subscriptions', () => {
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
-    const all: StoredEvent[] = Array.from({ length: 250 }, (_, i) => ({
-      id: `e${i + 1}`,
-      type: 'Thing',
-      payload: {},
-      version: 1,
-      streamId: 'stream',
-      streamPosition: i + 1,
-      globalPosition: i + 1,
-      timestamp: 0,
-    }));
-    const backlog: Events = {
-      head: () => Promise.resolve(all.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(all.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
-
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: storeHolding(250) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -310,7 +279,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: oneEvent },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
       ],
@@ -329,7 +298,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: oneEvent },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
       ],
@@ -342,21 +311,7 @@ describe('Subscriptions', () => {
   });
 
   it('rebuilds a projection: clears its read model and replays from zero', async () => {
-    const events: StoredEvent[] = Array.from({ length: 3 }, (_, i) => ({
-      id: `e${i + 1}`,
-      type: 'Thing',
-      payload: {},
-      version: 1,
-      streamId: 'stream',
-      streamPosition: i + 1,
-      globalPosition: i + 1,
-      timestamp: 0,
-    }));
-    const backlog: Events = {
-      head: () => Promise.resolve(events.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(events.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
+    const store = storeHolding(3);
 
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
@@ -364,7 +319,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -375,25 +330,23 @@ describe('Subscriptions', () => {
     await subscriptions.drain();
 
     const recorder = app.get(Recorder);
-    await recorder.handle({ ...events[0], id: 'stale' });
+    const [stale] = await store.loadFrom(0, 1);
+    await recorder.handle(stale);
     expect(recorder.handled()).toHaveLength(4);
 
     await subscriptions.rebuild('recorder');
 
-    expect(recorder.handled().map((event) => event.id)).toEqual(['e1', 'e2', 'e3']);
+    expect(recorder.handledPositions()).toEqual([1, 2, 3]);
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
-    const store = new InMemoryEventStore();
-    store.seedWith('stream-1', [thing()]);
-
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
         Lineage,
         SideEffectProcessor,
-        { provide: Events, useValue: store },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -414,7 +367,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -434,7 +387,7 @@ describe('Subscriptions', () => {
         Lineage,
         StorefrontProjection,
         Recorder,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         {
           provide: CHECKPOINT_FACTORY,
