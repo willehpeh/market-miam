@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
+  CanTakePaymentsHandler,
   ChecksPaymentAccounts,
   CreatesPaymentAccounts,
   ObservePaymentAccountHandler,
@@ -11,6 +12,8 @@ import {
   InMemoryPaymentAccounts,
   InMemoryPayments,
   Merchants,
+  MerchantViewProjection,
+  MerchantViewStore,
   Orders,
   PaymentAccountNotices,
   PaymentAccounts,
@@ -27,6 +30,7 @@ import { MarketDaysPublishedStorefronts } from './market-days-published-storefro
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutController } from './checkout.controller';
+import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { SigningSecret } from './stripe/signing-secret';
 import { StripeEventDestination } from './stripe/stripe-event-destination';
 import { STRIPE_EVENT_DESTINATIONS } from './stripe/stripe-signature.guard';
@@ -34,7 +38,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
 
 @Module({
   imports: [ClockModule],
-  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController],
+  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, StorefrontOrderingController],
   providers: [
     { provide: Merchants, useFactory: (events: VendorScopedEvents) => new Merchants(events), inject: [VendorScopedEvents] },
     {
@@ -67,8 +71,14 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     FailPaymentAccountRegistrationHandler,
     ObservePaymentAccountHandler,
     DetectPaymentAccountUpdateHandler,
+    {
+      provide: MerchantViewProjection,
+      useFactory: (store: MerchantViewStore) => new MerchantViewProjection(store),
+      inject: [MerchantViewStore],
+    },
     PlaceOrderHandler,
     StartCheckoutHandler,
+    CanTakePaymentsHandler,
   ],
 })
 export class OrderingModule {}
