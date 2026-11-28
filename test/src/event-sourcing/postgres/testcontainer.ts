@@ -19,24 +19,17 @@ export interface PostgresHarness {
 // TEST_POSTGRES_URL names a database to use instead, on a machine with Postgres and no
 // Docker. It is migrated and emptied first, so only a database named `…_test` is taken.
 export async function startPostgres(): Promise<PostgresHarness> {
-  const existing = process.env['TEST_POSTGRES_URL'];
-  if (existing && !new URL(existing).pathname.endsWith('_test')) {
-    throw new Error('TEST_POSTGRES_URL must name a throwaway database ending in _test: the harness empties it.');
-  }
-  const container: StartedPostgreSqlContainer | undefined = existing
-    ? undefined
-    : await new PostgreSqlContainer('postgres:16').start();
-  const databaseUrl = existing ?? container!.getConnectionUri();
+  const database = await throwawayDatabase();
 
   await runner({
-    databaseUrl,
+    databaseUrl: database.url(),
     dir: MIGRATIONS_DIR,
     direction: 'up',
     count: Infinity,
     migrationsTable: 'pgmigrations',
   });
 
-  const pool = new Pool({ connectionString: databaseUrl });
+  const pool = new Pool({ connectionString: database.url() });
 
   // Read the table list from the migrated schema rather than naming tables here: a hand-kept
   // list silently stops truncating the newest read model, and a stale row only shows up in
@@ -49,17 +42,53 @@ export async function startPostgres(): Promise<PostgresHarness> {
   const reset = async () => {
     await pool.query(`TRUNCATE ${tables} RESTART IDENTITY`);
   };
-  if (existing) {
-    await reset();
-  }
+  await reset();
 
   return {
     pool,
-    connectionString: databaseUrl,
+    connectionString: database.url(),
     reset,
     stop: async () => {
       await pool.end();
-      await container?.stop();
+      await database.stop();
     },
   };
+}
+
+async function throwawayDatabase(): Promise<ThrowawayDatabase> {
+  const named = process.env['TEST_POSTGRES_URL'];
+  return named ? new NamedDatabase(named) : new StartedContainer(await new PostgreSqlContainer('postgres:16').start());
+}
+
+interface ThrowawayDatabase {
+  url(): string;
+  stop(): Promise<void>;
+}
+
+class NamedDatabase implements ThrowawayDatabase {
+  constructor(private readonly _url: string) {
+    if (!new URL(_url).pathname.endsWith('_test')) {
+      throw new Error('TEST_POSTGRES_URL must name a throwaway database ending in _test: the harness empties it.');
+    }
+  }
+
+  url(): string {
+    return this._url;
+  }
+
+  stop(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
+class StartedContainer implements ThrowawayDatabase {
+  constructor(private readonly container: StartedPostgreSqlContainer) {}
+
+  url(): string {
+    return this.container.getConnectionUri();
+  }
+
+  async stop(): Promise<void> {
+    await this.container.stop();
+  }
 }
