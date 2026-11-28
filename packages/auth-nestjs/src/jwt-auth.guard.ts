@@ -11,7 +11,7 @@ export const VERIFIED_VENDOR = 'verifiedVendor';
 
 export interface AuthenticatedRequest {
   headers: { authorization?: string };
-  verifiedVendor?: VerifiedVendor;
+  [VERIFIED_VENDOR]?: VerifiedVendor;
 }
 
 @Injectable()

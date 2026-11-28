@@ -12,7 +12,7 @@ export const VERIFIED_OPERATOR = 'verifiedOperator';
 
 export interface OperatorRequest {
   headers: { authorization?: string };
-  verifiedOperator?: VerifiedOperator;
+  [VERIFIED_OPERATOR]?: VerifiedOperator;
 }
 
 // Put it on the controller class, never on single routes: a route added later to an
