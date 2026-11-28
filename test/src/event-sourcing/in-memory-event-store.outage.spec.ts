@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EventStoreUnreachableError, InMemoryEventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, EventStoreUnreachableError, InMemoryEventStore } from '@market-miam/event-sourcing';
 
 describe('InMemoryEventStore outage', () => {
   it('refuses every read while unreachable', async () => {
@@ -11,4 +11,18 @@ describe('InMemoryEventStore outage', () => {
     await expect(store.head()).rejects.toThrow(EventStoreUnreachableError);
     await expect(store.load('stream-1')).rejects.toThrow(EventStoreUnreachableError);
   });
+
+  it('answers reads again once it has come back', async () => {
+    const store = new InMemoryEventStore();
+    store.seedWith('stream-1', [event('Seeded')]);
+
+    store.goUnreachable();
+    store.comeBack();
+
+    expect((await store.loadFrom(0, 100)).map((e) => e.type)).toEqual(['Seeded']);
+  });
 });
+
+function event(type: string): DomainEvent {
+  return { type, payload: {}, version: 1 };
+}
