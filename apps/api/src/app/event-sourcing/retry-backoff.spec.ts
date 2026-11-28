@@ -11,4 +11,10 @@ describe('RetryBackoff', () => {
 
     expect([2, 3, 4].map((failures) => backoff.after(failures))).toEqual([2000, 4000, 8000]);
   });
+
+  it('waits no longer than thirty seconds, however many failures', () => {
+    const backoff = new RetryBackoff();
+
+    expect([6, 7, 20].map((failures) => backoff.after(failures))).toEqual([30_000, 30_000, 30_000]);
+  });
 });
