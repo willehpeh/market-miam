@@ -12,7 +12,7 @@ describe('CanTakePayments', () => {
     handler = new CanTakePaymentsHandler(storefronts, views);
   });
 
-  it('answers yes for the vendor publishing at the subdomain while their view says they can take payments', async () => {
+  it('says the vendor publishing at the subdomain can take payments while their account takes card payments', async () => {
     await views.enable('vendor-id');
 
     expect(await handler.execute(new CanTakePayments('acme-bakery'))).toBe(true);
