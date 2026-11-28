@@ -1,5 +1,8 @@
 export class RetryBackoff {
+  private readonly firstWaitMs = 1000;
+  private readonly longestWaitMs = 30_000;
+
   after(failures: number): number {
-    return Math.min(1000 * 2 ** (failures - 1), 30_000);
+    return Math.min(this.firstWaitMs * 2 ** (failures - 1), this.longestWaitMs);
   }
 }
