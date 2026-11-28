@@ -2,14 +2,14 @@ import { VendorLegalIdentityProvided } from './events';
 
 type Recorded = VendorLegalIdentityProvided['payload'];
 
-export interface LegalIdentityOnRecord {
+export interface VendorLegalIdentity {
   isProvided(): boolean;
 
-  alreadyRecords(payload: Recorded): boolean;
+  sameAs(payload: Recorded): boolean;
 }
 
 // Held as the event recorded it: shreddable fields are not re-validated (ADR 0057).
-export class ProvidedLegalIdentity implements LegalIdentityOnRecord {
+export class ProvidedLegalIdentity implements VendorLegalIdentity {
   constructor(private readonly _recorded: Recorded) {
   }
 
@@ -18,17 +18,17 @@ export class ProvidedLegalIdentity implements LegalIdentityOnRecord {
   }
 
   // Field by field: jsonb keeps no key order.
-  alreadyRecords(payload: Recorded): boolean {
+  sameAs(payload: Recorded): boolean {
     return (Object.keys(this._recorded) as (keyof Recorded)[]).every((field) => this._recorded[field] === payload[field]);
   }
 }
 
-export class NoLegalIdentity implements LegalIdentityOnRecord {
+export class NoLegalIdentity implements VendorLegalIdentity {
   isProvided(): boolean {
     return false;
   }
 
-  alreadyRecords(): boolean {
+  sameAs(): boolean {
     return false;
   }
 }

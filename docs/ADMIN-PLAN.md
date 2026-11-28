@@ -58,7 +58,7 @@ vendor waits on (ADR 0032).
   assignedAt }`, its `subdomain` added to `vendor-pii-fields.ts`. A `Subdomain` value object
   lower-cases the name and refuses one that is not a DNS label of 3 to 63 characters, or is
   reserved: `admin`, `api`, `app`, `www`, `mail`, `staging`, `status`. The name is a fact beside
-  the vendor's lifecycle, held as a `SubdomainOnRecord`: given once, and the same name again
+  the vendor's lifecycle, held as a `VendorSubdomain`: given once, and the same name again
   records it only if no event has. `AssignSubdomainHandler` registers the name and appends the
   event in one unit of work, the first command to run in one.
 - **Registry.** `register` on `SubdomainRegistry` answers `claimed`, `already-theirs`, `taken` or
@@ -157,7 +157,7 @@ hand.
 
 - **Domain.** `VendorAccountOpened` and `VendorAccountClosed`, with no personal data, record when
   the vendor's account opened and closed. The account is a fact beside the vendor's lifecycle,
-  held as an `AccountOnRecord`; each `VendorState` answers its own row of ADR 0063's table.
+  held as an `AccountState`; each `VendorState` answers its own row of ADR 0063's table.
 - **Processors.** `ClosesVendorAccounts`, on `VendorErased`, closes the account through the
   `VendorAccounts` port and sends `RecordVendorAccountClosed`. `OpensVendorAccounts` sends
   `RecordVendorAccountOpened` when it opens one. The Auth0 adapter finds the user by `vendorId`,

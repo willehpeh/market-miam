@@ -1,12 +1,12 @@
 import { PaymentAccountAlreadyExistsError } from './payment-account-already-exists.error';
 import { RegistrationAlreadyOpenError } from './registration-already-open.error';
 
-export interface RegistrationOnRecord {
+export interface RegistrationState {
   allowNewRegistration(): void;
   isOpen(registrationId: string): boolean;
 }
 
-export class NoOpenRegistration implements RegistrationOnRecord {
+export class NoOpenRegistration implements RegistrationState {
   allowNewRegistration(): void {}
 
   isOpen(): boolean {
@@ -14,7 +14,7 @@ export class NoOpenRegistration implements RegistrationOnRecord {
   }
 }
 
-export class OpenRegistration implements RegistrationOnRecord {
+export class OpenRegistration implements RegistrationState {
   constructor(private readonly registrationId: string) {}
 
   allowNewRegistration(): void {
@@ -26,7 +26,7 @@ export class OpenRegistration implements RegistrationOnRecord {
   }
 }
 
-export class ConfirmedRegistration implements RegistrationOnRecord {
+export class ConfirmedRegistration implements RegistrationState {
   allowNewRegistration(): void {
     throw new PaymentAccountAlreadyExistsError();
   }

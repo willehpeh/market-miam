@@ -5,16 +5,16 @@ import { VendorAccountClosed, VendorAccountOpened, VendorErased, VendorSubdomain
 import { ErasedVendor, InvitedVendor, RegisteredVendor, UnknownVendor, VendorState } from './vendor-state';
 import { LegalIdentity } from './legal-identity';
 import { Subdomain } from '../subdomain-registry/subdomain';
-import { LegalIdentityOnRecord, NoLegalIdentity, ProvidedLegalIdentity } from './legal-identity-on-record';
-import { AccountOnRecord, ClosedAccount, OpenedAccount, UnrecordedAccount } from './account-on-record';
-import { NoSubdomainOnRecord, RecordedSubdomain, SubdomainOnRecord } from './subdomain-on-record';
+import { NoLegalIdentity, ProvidedLegalIdentity, VendorLegalIdentity } from './vendor-legal-identity';
+import { AccountState, ClosedAccount, OpenAccount, UnknownAccount } from './account-state';
+import { AssignedSubdomain, NoSubdomain, VendorSubdomain } from './vendor-subdomain';
 
 export class Vendor extends Aggregate {
 
   private _state: VendorState = new UnknownVendor();
-  private _legalIdentity: LegalIdentityOnRecord = new NoLegalIdentity();
-  private _account: AccountOnRecord = new UnrecordedAccount();
-  private _subdomain: SubdomainOnRecord = new NoSubdomainOnRecord();
+  private _legalIdentity: VendorLegalIdentity = new NoLegalIdentity();
+  private _account: AccountState = new UnknownAccount();
+  private _subdomain: VendorSubdomain = new NoSubdomain();
 
   constructor(private readonly _id: VendorId) {
     super();
@@ -31,7 +31,7 @@ export class Vendor extends Aggregate {
   provideLegalIdentity(identity: LegalIdentity) {
     this._state.provideLegalIdentity(() => {
       const payload = identity.providedBy(this._id.value());
-      if (!this._legalIdentity.alreadyRecords(payload)) {
+      if (!this._legalIdentity.sameAs(payload)) {
         this.raise(this.legalIdentityProvided(payload));
       }
     });
@@ -42,7 +42,11 @@ export class Vendor extends Aggregate {
   }
 
   assignSubdomain(subdomain: Subdomain, assignedAt: Instant) {
-    this._state.assignSubdomain(() => this._subdomain.record(subdomain, () => this.raise(this.subdomainAssigned(subdomain, assignedAt))));
+    this._state.assignSubdomain(() => {
+      if (!this._subdomain.sameAs(subdomain)) {
+        this.raise(this.subdomainAssigned(subdomain, assignedAt));
+      }
+    });
   }
 
   recordAccountOpened(openedAt: Instant) {
@@ -129,10 +133,10 @@ export class Vendor extends Aggregate {
         this._state = new ErasedVendor();
         break;
       case 'VendorSubdomainAssigned':
-        this._subdomain = new RecordedSubdomain(event.payload.subdomain);
+        this._subdomain = new AssignedSubdomain(event.payload.subdomain);
         break;
       case 'VendorAccountOpened':
-        this._account = new OpenedAccount();
+        this._account = new OpenAccount();
         break;
       case 'VendorAccountClosed':
         this._account = new ClosedAccount();

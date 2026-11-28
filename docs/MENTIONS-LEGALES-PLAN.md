@@ -50,10 +50,10 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 - Every field except `vendorId` sits in `vendorPiiFields`. `vendorPiiKeyScopes` seals them under
   `{vendorId}:legal`. It is passed to `ShreddingEventStore` and wired through
   `EventSourcingModule.forRoot` in production and the API test apps.
-- `Vendor` holds the identity as `LegalIdentityOnRecord`: `NoLegalIdentity` until one is
+- `Vendor` holds the identity as `VendorLegalIdentity`: `NoLegalIdentity` until one is
   recorded, then `ProvidedLegalIdentity`. The latter wraps the event's snapshot raw, without
-  re-validating it (ADR 0057). The unchanged-identity no-op is `equals` between the held
-  state and a `ProvidedLegalIdentity` built from the payload about to be appended.
+  re-validating it (ADR 0057). The unchanged-identity no-op asks the held
+  identity whether it is the `sameAs` the payload about to be appended.
 
 ### 3. Erasure — shipped (`21a993e`, `5535db4`)
 

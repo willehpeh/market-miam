@@ -70,7 +70,7 @@ export class Storefront extends Aggregate {
   editInformation(name: StorefrontName, description: StorefrontDescription, phone: PhoneNumber) {
     this.assertOpen();
     const payload = { name: name.value(), description: description.value(), phone: phone.value() };
-    if (this._information.alreadyRecords(payload)) {
+    if (this._information.sameAs(payload)) {
       return;
     }
     const event: StorefrontInformationEdited = {

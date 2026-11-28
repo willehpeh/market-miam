@@ -2,7 +2,7 @@ import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
 
-export interface AccountOnRecord {
+export interface MerchantAccount {
   startCheckout(checkout: Checkout, payments: Payments): Promise<string>;
   is(accountId: string): boolean;
   cardPaymentsChangeWith(cardPayments: CardPayments): boolean;
@@ -13,7 +13,7 @@ export interface AccountOnRecord {
   resolveIssue(): void;
 }
 
-export class NoAccount implements AccountOnRecord {
+export class NoAccount implements MerchantAccount {
   async startCheckout(): Promise<string> {
     throw new MerchantCannotTakePaymentsError();
   }

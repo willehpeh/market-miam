@@ -1,12 +1,12 @@
 // What the vendor's stream says of their sign-in account: a fact beside their lifecycle, as
 // the legal identity is (ADR 0063).
-export interface AccountOnRecord {
+export interface AccountState {
   recordOpened(proceed: () => void): void;
   recordClosed(proceed: () => void): void;
 }
 
 // Nothing recorded of the account yet: vendors from before invitations have an account all the same.
-export class UnrecordedAccount implements AccountOnRecord {
+export class UnknownAccount implements AccountState {
   recordOpened(proceed: () => void): void {
     proceed();
   }
@@ -16,7 +16,7 @@ export class UnrecordedAccount implements AccountOnRecord {
   }
 }
 
-export class OpenedAccount implements AccountOnRecord {
+export class OpenAccount implements AccountState {
   recordOpened(): void {
     // Already recorded: the processor's retry records nothing.
   }
@@ -26,7 +26,7 @@ export class OpenedAccount implements AccountOnRecord {
   }
 }
 
-export class ClosedAccount implements AccountOnRecord {
+export class ClosedAccount implements AccountState {
   recordOpened(): void {
     // Closed for good.
   }

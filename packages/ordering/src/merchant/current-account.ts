@@ -1,9 +1,9 @@
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
-import { AccountOnRecord } from './account-on-record';
+import { MerchantAccount } from './merchant-account';
 
-export class CurrentAccount implements AccountOnRecord {
+export class CurrentAccount implements MerchantAccount {
   private cardPayments: CardPayments = 'inactive';
   private issueOpen = false;
 

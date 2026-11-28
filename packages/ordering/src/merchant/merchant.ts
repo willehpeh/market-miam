@@ -3,7 +3,7 @@ import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
-import { AccountOnRecord, NoAccount } from './account-on-record';
+import { MerchantAccount, NoAccount } from './merchant-account';
 import { ObservedAccount } from './observed-account';
 import {
   MerchantEvent,
@@ -16,12 +16,12 @@ import {
   PaymentAccountRegistrationStarted,
 } from './events';
 import { CurrentAccount } from './current-account';
-import { ConfirmedRegistration, NoOpenRegistration, OpenRegistration, RegistrationOnRecord } from './registration-on-record';
+import { ConfirmedRegistration, NoOpenRegistration, OpenRegistration, RegistrationState } from './registration-state';
 
 export class Merchant extends Aggregate {
-  private _registration: RegistrationOnRecord = new NoOpenRegistration();
+  private _registration: RegistrationState = new NoOpenRegistration();
   private readonly _registrationsMade = new Set<string>();
-  private _currentAccount: AccountOnRecord = new NoAccount();
+  private _currentAccount: MerchantAccount = new NoAccount();
 
   constructor(private readonly _id: VendorId) {
     super();
@@ -91,13 +91,13 @@ export class Merchant extends Aggregate {
     }
   }
 
-  private recordCardPayments(account: AccountOnRecord, cardPayments: CardPayments, observedAt: Instant) {
+  private recordCardPayments(account: MerchantAccount, cardPayments: CardPayments, observedAt: Instant) {
     if (account.cardPaymentsChangeWith(cardPayments)) {
       this.raise(cardPayments === 'active' ? this.accountEnabled(observedAt) : this.accountDisabled(observedAt));
     }
   }
 
-  private recordInformationDue(account: AccountOnRecord, informationDueBy: string | undefined, observedAt: Instant) {
+  private recordInformationDue(account: MerchantAccount, informationDueBy: string | undefined, observedAt: Instant) {
     if (account.issueChangesWith(informationDueBy)) {
       this.raise(informationDueBy ? this.issueDetected(informationDueBy, observedAt) : this.issueResolved(observedAt));
     }

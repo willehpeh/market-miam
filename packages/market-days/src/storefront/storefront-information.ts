@@ -6,7 +6,7 @@ type Recorded = StorefrontInformationEdited['payload'];
 export interface StorefrontInformation {
   isProvided(): boolean;
 
-  alreadyRecords(payload: Recorded): boolean;
+  sameAs(payload: Recorded): boolean;
 }
 
 // Held as the event recorded it: shreddable fields are not re-validated (ADR 0057). After
@@ -21,7 +21,7 @@ export class ProvidedStorefrontInformation implements StorefrontInformation {
   }
 
   // Field by field: jsonb keeps no key order.
-  alreadyRecords(payload: Recorded): boolean {
+  sameAs(payload: Recorded): boolean {
     return (Object.keys(this._recorded) as (keyof Recorded)[]).every((field) => this._recorded[field] === payload[field]);
   }
 }
@@ -31,7 +31,7 @@ export class NoStorefrontInformation implements StorefrontInformation {
     return false;
   }
 
-  alreadyRecords(): boolean {
+  sameAs(): boolean {
     return false;
   }
 }
