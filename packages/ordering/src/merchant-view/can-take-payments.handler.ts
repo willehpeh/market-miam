@@ -1,5 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { MerchantViews } from '../merchant-view';
+import { MerchantViews } from './merchant-views';
 import { PublishedStorefronts } from '../published-storefronts';
 import { CanTakePayments } from './can-take-payments';
 

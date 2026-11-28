@@ -39,6 +39,7 @@ export const STORY = [
       'fail-payment-account-registration',
       'detect-payment-account-update',
       'observe-payment-account',
+      'merchant-view',
     ],
   },
   {
