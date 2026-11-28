@@ -21,6 +21,16 @@ describe('InMemoryEventStore outage', () => {
 
     expect((await store.loadFrom(0, 100)).map((e) => e.type)).toEqual(['Seeded']);
   });
+
+  it('still takes appends while unreachable, to be read once it comes back', async () => {
+    const store = new InMemoryEventStore();
+
+    store.goUnreachable();
+    await store.append('stream-1', [event('Appended')], 0);
+    store.comeBack();
+
+    expect((await store.loadFrom(0, 100)).map((e) => e.type)).toEqual(['Appended']);
+  });
 });
 
 function event(type: string): DomainEvent {
