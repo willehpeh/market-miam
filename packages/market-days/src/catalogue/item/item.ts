@@ -1,7 +1,9 @@
 import { ItemId } from './item-id';
 import { ItemName } from './item-name';
 import { ItemDescription } from './item-description';
-import { MarketPrice, Pricing } from './pricing';
+import { Pricing } from './pricing';
+import { MarketPrice } from './dish-price';
+import { DishPrices } from './dish-prices';
 import { ImageReference } from '@market-miam/common';
 import { Allergens } from './allergens';
 
@@ -36,7 +38,7 @@ export class Item {
   }
 
   confirmPricedBy(price: MarketPrice): void {
-    this._pricing.confirmMatchedBy(price);
+    this._pricing.confirmMatchedBy(DishPrices.read(price));
   }
 
   changePhoto(imageReference: ImageReference): void {
