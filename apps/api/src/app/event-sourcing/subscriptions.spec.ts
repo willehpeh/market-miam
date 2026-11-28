@@ -187,47 +187,6 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('caps the retry backoff at 30 seconds', async () => {
-    vi.useFakeTimers();
-    let polls = 0;
-    const alwaysFails: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.reject(new Error('boom'));
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: alwaysFails },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY, 600000) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0);
-    for (const delay of [1000, 2000, 4000, 8000, 16000]) {
-      // The retry timer fires at the window end; the resubscribed schedule's
-      // immediate emission needs one more real tick to drive the next poll.
-      await vi.advanceTimersByTimeAsync(delay);
-      await vi.advanceTimersByTimeAsync(1);
-    }
-    expect(polls).toBe(6); // uncapped, the next delay would be 32s
-
-    await vi.advanceTimersByTimeAsync(29_998);
-    expect(polls).toBe(6);
-    await vi.advanceTimersByTimeAsync(4);
-    expect(polls).toBe(7); // capped at 30s — uncapped would wait until 32s
-  });
-
   it('resets the retry backoff after a successful poll', async () => {
     vi.useFakeTimers();
     let polls = 0;
@@ -284,47 +243,6 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([]);
   });
 
-  it('backs off exponentially between failed polls', async () => {
-    vi.useFakeTimers();
-    let polls = 0;
-    const alwaysFails: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.reject(new Error('boom'));
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: alwaysFails },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1);
-
-    await vi.advanceTimersByTimeAsync(1500);
-    expect(polls).toBe(2);
-
-    // second backoff is 2000ms, so no third attempt yet — a fixed 1s backoff
-    // would have polled again at t=2000.
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(polls).toBe(2);
-
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(polls).toBe(3);
-  });
-
   it('logs a failed read', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
@@ -350,6 +268,23 @@ describe('Subscriptions', () => {
     store.comeBack();
 
     await vi.advanceTimersByTimeAsync(backoff.after(1) - 1);
+    expect(recorder.handledPositions()).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(2);
+    expect(recorder.handledPositions()).toEqual([1]);
+  });
+
+  it('waits longer after each consecutive failed read, as the backoff says', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+    await store.append('stream-1', [thing()], 0);
+    store.comeBack();
+
+    await vi.advanceTimersByTimeAsync(backoff.after(2) - 1);
     expect(recorder.handledPositions()).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(2);
