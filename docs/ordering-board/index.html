@@ -375,14 +375,14 @@
               <ul>
                 <li>The browser sends dish IDs and quantities to the storefront's own address, named by its subdomain, so vendor IDs never reach it (27 November 2026). A refusal answers with a reason the storefront can tell the customer, apart from a malformed request and a storefront that isn't there (27 November 2026). The server prices them from the day's menu and applies the 119,99 € cap</li>
                 <li>The day must be live and open, the dishes on its menu and not sold out, the vendor able to take payments</li>
-                <li>Rate limit per IP, from Render's forwarded header</li>
+                <li>Rate limit per IP, the visitor named by Cloudflare's <code>CF-Connecting-IP</code> (28 November 2026): Render keeps whatever <code>X-Forwarded-For</code> the client sends, leftmost, while Cloudflare refuses a request that carries its own <code>CF-Connecting-IP</code>. In place before Ordering reaches production, since a checkout costs a Stripe call on the vendor's account once it takes payments</li>
               </ul>
             </td>
           </tr>
           <tr>
             <td>Order status</td>
             <td>Customer's browser</td>
-            <td>A long random token in the link, never the order number, plus a rate limit</td>
+            <td>A long random token in the link, never the order number, plus the same rate limit per IP</td>
           </tr>
           <tr>
             <td>Cancel an order</td>
@@ -400,6 +400,11 @@
     <p class="aside">
       No captcha of our own until the first real abuse: Checkout already has one, and ours would add a third
       party and a privacy-policy line. A double tap needs nothing: the second Checkout page expires unfinished.
+    </p>
+    <p class="aside">
+      No rate limit per IP anywhere else (28 November 2026). The storefront's first render is fetched by its own server,
+      so every visitor would share one address; Stripe sends every vendor's events from a few addresses, and its
+      signature already refuses a forged one; the health check costs nothing.
     </p>
   </section>
 
