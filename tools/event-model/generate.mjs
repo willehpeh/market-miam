@@ -257,13 +257,13 @@ for (const ctx of CONTEXTS) for (const f of walk(ctx.domainDir)) {
 }
 const EVENT_TYPES = Object.keys(eventAggregate);
 
-// Read models: each *.projection.ts declares the events it consumes as its
-// handler-map keys.
+// Read models: each *.projection.ts declares the events it consumes as the keys of
+// the handler map it hands its EventHandlers.
 const projections = {};   // slice dir name -> { consumes, file }
 for (const ctx of CONTEXTS) for (const f of walk(ctx.domainDir)) {
   if (!f.endsWith('.projection.ts')) continue;
   const src = read(f);
-  const body = /handlers\(\)[^{]*\{([\s\S]*?)\n {2}\}/.exec(src);
+  const body = /new EventHandlers<[^>]*>\(\{([\s\S]*?)\n {2}\}\);/.exec(src);
   const consumes = body ? [...body[1].matchAll(/^\s*(\w+):/gm)].map(m => m[1]).filter(e => eventAggregate[e]) : [];
   if (!consumes.length) { warn(`no handler-map events found in ${rel(f)}`); continue; }
   projections[basename(dirname(f))] = { consumes, file: rel(f) };
