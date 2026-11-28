@@ -9,6 +9,10 @@ export class Visitor {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}`);
   }
 
+  ordering(subdomain: string): Test {
+    return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`);
+  }
+
   startCheckout(subdomain: string, checkout: object): Test {
     return request(this.app.getHttpServer()).post(`/public/storefront/${subdomain}/checkout`).send(checkout);
   }
