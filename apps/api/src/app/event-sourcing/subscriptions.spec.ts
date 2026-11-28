@@ -17,6 +17,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
+import { FakeLogger } from '../testing/fake-logger';
 
 class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
@@ -74,14 +75,6 @@ class SideEffect implements EventHandler {
 
 @CheckpointedProcessor('side-effect')
 class SideEffectProcessor extends SideEffect implements Processor {}
-
-class RecordingLogger {
-  readonly errors: { message: unknown; params: unknown[] }[] = [];
-
-  error(message: unknown, ...params: unknown[]): void {
-    this.errors.push({ message, params });
-  }
-}
 
 const noEvents: Events = {
   loadFrom: () => Promise.resolve([] as StoredEvent[]),
@@ -278,7 +271,7 @@ describe('Subscriptions', () => {
         StorefrontProjection,
         { provide: Events, useValue: alwaysFails },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY, 600000) },
-        { provide: Logger, useValue: new RecordingLogger() },
+        { provide: Logger, useValue: new FakeLogger() },
       ],
     }).compile();
 
@@ -320,7 +313,7 @@ describe('Subscriptions', () => {
         StorefrontProjection,
         { provide: Events, useValue: failSucceedFail },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 600000) },
-        { provide: Logger, useValue: new RecordingLogger() },
+        { provide: Logger, useValue: new FakeLogger() },
       ],
     }).compile();
 
@@ -398,7 +391,7 @@ describe('Subscriptions', () => {
         StorefrontProjection,
         { provide: Events, useValue: alwaysFails },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: Logger, useValue: new RecordingLogger() },
+        { provide: Logger, useValue: new FakeLogger() },
       ],
     }).compile();
 
@@ -422,7 +415,7 @@ describe('Subscriptions', () => {
 
   it('logs the failure and keeps polling when a subscription poll throws', async () => {
     vi.useFakeTimers();
-    const logger = new RecordingLogger();
+    const logger = new FakeLogger();
     let polls = 0;
     const flakyEvents: Events = {
       head: () => Promise.resolve(0),
@@ -453,7 +446,7 @@ describe('Subscriptions', () => {
     await vi.advanceTimersByTimeAsync(2000);
 
     expect(polls).toBeGreaterThan(1);
-    expect(logger.errors).toContainEqual({
+    expect(logger.errors()).toContainEqual({
       message: 'Subscription poll failed',
       params: [expect.any(Error)],
     });

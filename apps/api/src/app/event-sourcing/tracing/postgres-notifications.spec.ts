@@ -4,21 +4,9 @@ import type { Logger } from '@nestjs/common';
 import { ListenStatus, PostgresNotifications } from '@market-miam/event-sourcing';
 import { TracingPostgresNotifications } from './postgres-notifications';
 import { registerSpanCapture } from '../../testing/span-capture';
+import { FakeLogger } from '../../testing/fake-logger';
 
 const exporter = registerSpanCapture();
-
-class RecordingLogger {
-  readonly logs: string[] = [];
-  readonly errors: { message: unknown; error: unknown }[] = [];
-
-  log(message: string): void {
-    this.logs.push(message);
-  }
-
-  error(message: unknown, error?: unknown): void {
-    this.errors.push({ message, error });
-  }
-}
 
 // Boundary stub for pg's Client — the one true boundary the wrapper reaches through.
 // Lets a test resolve/reject the connection and fire notification/error/end.
@@ -60,7 +48,7 @@ class FakeClient {
 describe('TracingPostgresNotifications', () => {
   let clients: FakeClient[];
   let inner: PostgresNotifications;
-  let logger: RecordingLogger;
+  let logger: FakeLogger;
   let wrapper: TracingPostgresNotifications;
 
   beforeEach(() => {
@@ -71,7 +59,7 @@ describe('TracingPostgresNotifications', () => {
       clients.push(client);
       return client as unknown as Client;
     }, 5);
-    logger = new RecordingLogger();
+    logger = new FakeLogger();
     wrapper = new TracingPostgresNotifications(inner, logger as unknown as Logger);
   });
 
@@ -82,7 +70,7 @@ describe('TracingPostgresNotifications', () => {
       'listen.state': 'connected',
       'reconnect.attempt': 0,
     });
-    expect(logger.logs).toContain('LISTEN connected');
+    expect(logger.logs()).toContain('LISTEN connected');
 
     await wrapper.onApplicationShutdown();
   });
@@ -107,8 +95,8 @@ describe('TracingPostgresNotifications', () => {
     live().fire('error', new Error('drop boom'));
     await waitUntil(() => spanFor('reconnected') !== undefined);
 
-    expect(logger.logs).toEqual(expect.arrayContaining(['LISTEN connected', 'LISTEN reconnected']));
-    expect(logger.errors).toContainEqual({ message: 'LISTEN dropped', error: expect.any(Error) });
+    expect(logger.logs()).toEqual(expect.arrayContaining(['LISTEN connected', 'LISTEN reconnected']));
+    expect(logger.errors()).toContainEqual({ message: 'LISTEN dropped', params: [expect.any(Error)] });
 
     await wrapper.onApplicationShutdown();
   });
@@ -141,13 +129,13 @@ describe('TracingPostgresNotifications', () => {
 
     await wrapper.onApplicationShutdown();
     exporter.reset();
-    logger.logs.length = 0;
+    const loggedBefore = logger.logs();
     client.fire('error', new Error('after shutdown'));
     await settle();
 
     expect(client.ended).toBe(true);
     expect(pgSpans()).toHaveLength(0);
-    expect(logger.logs).toHaveLength(0);
+    expect(logger.logs()).toEqual(loggedBefore);
   });
 
   function live(): FakeClient {
