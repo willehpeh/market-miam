@@ -1,19 +1,24 @@
 import { Injectable } from '@nestjs/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindVendorPublishingAt, IsStorefrontPublished } from '@market-miam/market-days';
-import { PublishedStorefronts } from '@market-miam/ordering';
+import { PublishedStorefronts, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 
 @Injectable()
 export class MarketDaysPublishedStorefronts implements PublishedStorefronts {
   constructor(private readonly queries: QueryGateway) {}
 
-  include(vendorId: VendorId): Promise<boolean> {
-    return this.queries.execute(new IsStorefrontPublished(vendorId.value()));
+  async requirePublished(vendorId: VendorId): Promise<void> {
+    if (!(await this.queries.execute(new IsStorefrontPublished(vendorId.value())))) {
+      throw new StorefrontNotPublishedError();
+    }
   }
 
-  async vendorAt(subdomain: string): Promise<VendorId | undefined> {
+  async vendorPublishingAt(subdomain: string): Promise<VendorId> {
     const vendorId = await this.queries.execute(new FindVendorPublishingAt(subdomain));
-    return vendorId === undefined ? undefined : new VendorId(vendorId);
+    if (vendorId === undefined) {
+      throw new StorefrontNotPublishedError();
+    }
+    return new VendorId(vendorId);
   }
 }

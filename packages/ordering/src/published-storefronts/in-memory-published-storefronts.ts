@@ -1,5 +1,6 @@
 import { VendorId } from '@market-miam/shared-kernel';
 import { PublishedStorefronts } from './published-storefronts';
+import { StorefrontNotPublishedError } from './storefront-not-published.error';
 
 export class InMemoryPublishedStorefronts implements PublishedStorefronts {
   private readonly published = new Set<string>();
@@ -14,12 +15,17 @@ export class InMemoryPublishedStorefronts implements PublishedStorefronts {
     this.vendorsAt.set(subdomain, vendorId);
   }
 
-  async include(vendorId: VendorId): Promise<boolean> {
-    return this.published.has(vendorId.value());
+  async requirePublished(vendorId: VendorId): Promise<void> {
+    if (!this.published.has(vendorId.value())) {
+      throw new StorefrontNotPublishedError();
+    }
   }
 
-  async vendorAt(subdomain: string): Promise<VendorId | undefined> {
+  async vendorPublishingAt(subdomain: string): Promise<VendorId> {
     const vendorId = this.vendorsAt.get(subdomain);
-    return vendorId === undefined ? undefined : new VendorId(vendorId);
+    if (vendorId === undefined) {
+      throw new StorefrontNotPublishedError();
+    }
+    return new VendorId(vendorId);
   }
 }
