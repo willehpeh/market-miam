@@ -187,48 +187,6 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('resets the retry backoff after a successful poll', async () => {
-    vi.useFakeTimers();
-    let polls = 0;
-    const failSucceedFail: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return polls === 2 ? Promise.resolve([] as StoredEvent[]) : Promise.reject(new Error('boom'));
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: failSucceedFail },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 600000) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0); // poll 1 fails
-    await vi.advanceTimersByTimeAsync(1000); // retry fires…
-    await vi.advanceTimersByTimeAsync(1); // …and poll 2 succeeds, resetting the count
-    expect(polls).toBe(2);
-
-    notifications.next();
-    await vi.advanceTimersByTimeAsync(1); // poll 3 fails
-    expect(polls).toBe(3);
-
-    // Without resetOnSuccess this would be the second failure ever → 2s backoff.
-    await vi.advanceTimersByTimeAsync(1000);
-    await vi.advanceTimersByTimeAsync(2);
-    expect(polls).toBe(4);
-  });
-
   it('delivers nothing once shut down', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
@@ -288,6 +246,24 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(2);
+    expect(recorder.handledPositions()).toEqual([1]);
+  });
+
+  it('waits only the first wait again once a read has succeeded', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
+    await vi.advanceTimersByTimeAsync(0);
+    store.comeBack();
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+
+    store.goUnreachable();
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(0);
+    store.comeBack();
+
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
     expect(recorder.handledPositions()).toEqual([1]);
   });
 
