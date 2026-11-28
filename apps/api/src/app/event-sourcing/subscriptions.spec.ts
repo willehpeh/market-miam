@@ -156,39 +156,16 @@ describe('Subscriptions', () => {
     expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('polls when notified, without waiting for the interval', async () => {
+  it('delivers an appended event at once when the store pokes', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const countingEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.resolve([] as StoredEvent[]);
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: countingEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0);
-    const afterStart = polls;
-
-    notifications.next();
+    const store = new InMemoryEventStore();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(polls).toBeGreaterThan(afterStart);
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
   it('does not start a second poll while one is in flight', async () => {
