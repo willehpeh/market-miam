@@ -140,10 +140,9 @@ export class FakeAuth0 {
   }
 
   private idOf(user: Auth0User): string {
-    if (!this.ids.has(user)) {
-      this.ids.set(user, `email|${++this.lastId}`);
-    }
-    return this.ids.get(user)!;
+    const id = this.ids.get(user) ?? `email|${++this.lastId}`;
+    this.ids.set(user, id);
+    return id;
   }
 
   private latestToken(): string {

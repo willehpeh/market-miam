@@ -8,7 +8,6 @@ import {
   PostgresCheckpoint,
   PostgresEventStore,
   PostgresUnitOfWork,
-  StoredEvent,
 } from '@market-miam/event-sourcing';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
 
@@ -36,7 +35,7 @@ const opened: DomainEvent = { type: 'StorefrontOpened', payload: { vendorId: 'v1
 class OpeningProcessor implements EventHandler {
   constructor(private readonly events: PostgresEventStore) {}
 
-  async handle(_event: StoredEvent): Promise<void> {
+  async handle(): Promise<void> {
     const current = await this.events.load('storefront-v1');
     await this.events.append('storefront-v1', [opened], current.length, { vendorId: 'v1' });
   }
@@ -50,7 +49,7 @@ class FailingCheckpoint extends Checkpoint {
   read(): Promise<number> {
     return Promise.resolve(0);
   }
-  advance(_from: number, _to: number): Promise<void> {
+  advance(): Promise<void> {
     return Promise.reject(new Error('checkpoint advance failed'));
   }
   reset(): Promise<void> {

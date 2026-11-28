@@ -34,7 +34,7 @@ class FailingCheckpoint extends Checkpoint {
   read(): Promise<number> {
     return Promise.resolve(0);
   }
-  advance(_from: number, _to: number): Promise<void> {
+  advance(): Promise<void> {
     return Promise.reject(new Error('checkpoint advance failed'));
   }
   reset(): Promise<void> {
