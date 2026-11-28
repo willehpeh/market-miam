@@ -3,7 +3,7 @@ import { CommandGateway } from '@market-miam/event-sourcing';
 
 type CommandClass = new (...args: never[]) => Command<unknown>;
 
-export class HandlingCommandGateway extends CommandGateway {
+export class FakeCommandGateway implements CommandGateway {
   private readonly handlers = new Map<CommandClass, ICommandHandler>();
 
   handling<C extends Command<unknown>>(commandClass: new (...args: never[]) => C, handler: ICommandHandler<C>): this {

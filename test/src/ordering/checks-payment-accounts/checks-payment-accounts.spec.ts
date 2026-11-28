@@ -9,7 +9,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { HandlingCommandGateway } from '../../handling-command-gateway';
+import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 import { noticeStream, updateDetected } from '../notice-events';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
@@ -36,7 +36,7 @@ describe('Checks Payment Accounts', () => {
   });
 
   function subscribe(accounts: PaymentAccounts): PollingSubscription {
-    const commands = new HandlingCommandGateway().handling(ObservePaymentAccount, new ObservePaymentAccountHandler(merchants));
+    const commands = new FakeCommandGateway().handling(ObservePaymentAccount, new ObservePaymentAccountHandler(merchants));
     return new PollingSubscription(
       store,
       new ChecksPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW)),

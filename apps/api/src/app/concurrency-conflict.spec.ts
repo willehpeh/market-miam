@@ -8,7 +8,7 @@ import { apiTestModule, startApp } from './testing/api-test-app';
 // double-submit, both reading the same stream position. Racing two real requests to provoke
 // it would depend on how their awaits interleave, so the store is stubbed at the port
 // instead — the route, the command and the filter are all real.
-class ConflictingEventStore extends EventStore {
+class StubEventStore implements EventStore {
   async load(): Promise<StoredEvent[]> {
     return [];
   }
@@ -23,7 +23,7 @@ describe('A command that loses its append', () => {
 
   beforeEach(async () => {
     app = await startApp(
-      apiTestModule().overrideProvider(EventStore).useValue(new ConflictingEventStore()),
+      apiTestModule().overrideProvider(EventStore).useValue(new StubEventStore()),
     );
   });
 

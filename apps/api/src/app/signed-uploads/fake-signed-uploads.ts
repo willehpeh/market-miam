@@ -5,7 +5,7 @@ import {
 } from '@market-miam/common';
 import { CloudinarySignedUpload, SignedUploads } from './signed-uploads';
 
-export class FakeSignedUploads extends SignedUploads {
+export class FakeSignedUploads implements SignedUploads {
   forCoverPhoto(publicId: string): CloudinarySignedUpload {
     return this.signed(publicId, COVER_PHOTO_PREVIEW_TRANSFORMATION);
   }

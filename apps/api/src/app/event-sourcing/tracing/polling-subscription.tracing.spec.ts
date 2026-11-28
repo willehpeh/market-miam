@@ -15,12 +15,11 @@ import { spanMetadata } from './span-metadata';
 const exporter = registerSpanCapture();
 const tracer = trace.getTracer('test');
 
-class StubEvents extends Events {
+class StubEvents implements Events {
   constructor(
     private readonly onLoadFrom: () => Promise<StoredEvent[]> = () => Promise.resolve([]),
     private readonly onHead: () => Promise<number> = () => Promise.resolve(0),
   ) {
-    super();
   }
 
   loadFrom(): Promise<StoredEvent[]> {

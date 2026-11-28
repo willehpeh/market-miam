@@ -1,11 +1,9 @@
 import { OperatorTokenVerifier, VerifiedOperator } from '@market-miam/auth';
 
-export class FakeOperatorTokenVerifier extends OperatorTokenVerifier {
+export class FakeOperatorTokenVerifier implements OperatorTokenVerifier {
   readonly verified: string[] = [];
 
-  constructor(private readonly outcome: VerifiedOperator | Error) {
-    super();
-  }
+  constructor(private readonly outcome: VerifiedOperator | Error) {}
 
   verify(bearerToken: string): Promise<VerifiedOperator> {
     this.verified.push(bearerToken);

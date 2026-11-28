@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import request, { Test } from 'supertest';
-import { NamingTokenVerifier } from './naming-token-verifier';
+import { FakeTokenVerifier } from './fake-token-verifier';
 
 type Verb = 'get' | 'post' | 'put';
 
@@ -13,7 +13,7 @@ export class VendorApi {
     vendorId: string,
     email: string,
   ) {
-    this.token = NamingTokenVerifier.tokenFor(vendorId, email);
+    this.token = FakeTokenVerifier.tokenFor(vendorId, email);
   }
 
   register(): Test {

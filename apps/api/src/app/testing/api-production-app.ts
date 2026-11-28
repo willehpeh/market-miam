@@ -5,7 +5,7 @@ import { Migrations } from '../database/migrations';
 import { applicationOptions } from '../application-options';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
-import { NamingTokenVerifier } from './naming-token-verifier';
+import { FakeTokenVerifier } from './fake-token-verifier';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
@@ -26,7 +26,7 @@ export async function bootProductionApp(connectionString: string, auth0Issuer: s
   const { AppModule } = await import('../app.module');
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(TokenVerifier)
-    .useValue(new NamingTokenVerifier())
+    .useValue(new FakeTokenVerifier())
     .overrideProvider(OperatorTokenVerifier)
     .useValue(new FakeOperatorTokenVerifier())
     .overrideProvider(SignedUploads)

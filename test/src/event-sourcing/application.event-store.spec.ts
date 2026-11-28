@@ -12,7 +12,7 @@ import {
 // global tracer is a no-op whose spans carry the W3C invalid all-zero context.
 // The valid-SDK stamping path is pinned by command-gateway.spec.ts.
 
-class RecordingStore extends EventStore implements Events {
+class RecordingStore implements EventStore, Events {
   readonly appendedMetadata: (Record<string, unknown> | undefined)[] = [];
 
   append(

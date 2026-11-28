@@ -18,7 +18,7 @@ import {
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 
-class NoopHandler implements EventHandler {
+class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
     return [];
   }
@@ -33,10 +33,10 @@ class NoopHandler implements EventHandler {
 }
 
 @CheckpointedProjection('storefront')
-class StorefrontProjection extends NoopHandler implements Projection {}
+class StorefrontProjection extends StubEventHandler implements Projection {}
 
 @CheckpointedProjection('storefront')
-class CollidingProjection extends NoopHandler implements Projection {}
+class CollidingProjection extends StubEventHandler implements Projection {}
 
 class RecordingHandler implements EventHandler {
   readonly handled: StoredEvent[] = [];

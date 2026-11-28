@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { DataKeys } from '../../ports/data-keys';
 
 // A shredded subject keeps its entry as a null tombstone, so it can never be minted again.
-export class InMemoryDataKeys extends DataKeys {
+export class InMemoryDataKeys implements DataKeys {
   private readonly keys = new Map<string, Buffer | null>();
   private readonly shredAfter = new Map<string, Date>();
 

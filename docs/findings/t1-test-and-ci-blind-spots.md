@@ -71,7 +71,7 @@ In value order:
    high-value fix in the entire evaluation. Use `nx affected` with a merge-base
    (e.g. `--base=origin/main`) rather than `github.event.before`.
 2. **Handler-failure injection spec**: mirror
-   `transactional-projection.container.spec.ts`'s `FailingCheckpoint` with a
+   `transactional-projection.container.spec.ts`'s `StubCheckpoint` (`FailingCheckpoint` at the time) with a
    `FailingHandler` — handler throws after its view write; assert the view write
    rolled back *and* the checkpoint did not advance, then exactly-once on
    retry. This pins the claim at `polling.subscription.ts:24-28` and pairs

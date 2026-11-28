@@ -9,10 +9,8 @@ import { MarketDaysTradingDays } from './market-days-trading-days';
 
 const DATE = '2026-11-21';
 
-class StubQueryGateway extends QueryGateway {
-  constructor(private readonly liveDay?: LiveMarketDay) {
-    super();
-  }
+class StubQueryGateway implements QueryGateway {
+  constructor(private readonly liveDay?: LiveMarketDay) {}
 
   async execute<R>(query: Query<R>): Promise<R> {
     const asked = isDeepStrictEqual(query, new FindLiveMarketDay('vendor-1', 'market-1', DATE));

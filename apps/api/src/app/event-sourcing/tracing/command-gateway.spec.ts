@@ -7,7 +7,7 @@ import { EventStore, InMemoryEventStore, StoredEvent } from '@market-miam/event-
 import { apiTestModule, bootApiTestApp, fixedClock, startApp } from '../../testing/api-test-app';
 import { registerSpanCapture } from '../../testing/span-capture';
 
-class FailingEventStore extends EventStore {
+class StubEventStore implements EventStore {
   append(): Promise<void> {
     return Promise.reject(new Error('append unavailable'));
   }
@@ -138,7 +138,7 @@ describe('Command dispatch tracing', () => {
 
   it('marks the span as failed and records the exception when the handler throws', async () => {
     app = await startApp(
-      apiTestModule({ clock: fixedClock }).overrideProvider(EventStore).useValue(new FailingEventStore()),
+      apiTestModule({ clock: fixedClock }).overrideProvider(EventStore).useValue(new StubEventStore()),
     );
 
     await register().expect(500);
@@ -159,7 +159,7 @@ describe('Command dispatch tracing', () => {
     app = await startApp(
       apiTestModule({ clock: fixedClock })
         .overrideProvider(InMemoryEventStore)
-        .useValue(new FailingEventStore()),
+        .useValue(new StubEventStore()),
     );
 
     await register().expect(500);

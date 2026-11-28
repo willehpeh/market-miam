@@ -13,7 +13,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { HandlingCommandGateway } from '../../handling-command-gateway';
+import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
 
@@ -60,7 +60,7 @@ describe('Creates Payment Accounts', () => {
   }
 
   function subscribe(accounts: PaymentAccounts): PollingSubscription {
-    const commands = new HandlingCommandGateway().handling(
+    const commands = new FakeCommandGateway().handling(
       FailPaymentAccountRegistration,
       new FailPaymentAccountRegistrationHandler(merchants),
     );
