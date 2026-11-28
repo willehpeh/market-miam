@@ -18,6 +18,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { PollSchedule } from './poll-schedule';
+import { RetryBackoff } from './retry-backoff';
 import { spanMetadata } from './tracing/span-metadata';
 
 // The durability seam. Default builds in-memory checkpoints; provide a factory that
@@ -25,9 +26,6 @@ import { spanMetadata } from './tracing/span-metadata';
 // only on this factory, never on a Pool.
 export const CHECKPOINT_FACTORY = Symbol('CHECKPOINT_FACTORY');
 export type CheckpointFactory = (name: string) => Checkpoint;
-
-const RETRY_BACKOFF_MS = 1000;
-const MAX_RETRY_BACKOFF_MS = 30_000;
 
 interface ConsumerShape {
   readonly name: string;
@@ -53,6 +51,7 @@ export interface SubscriptionStatus {
 @Injectable()
 export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly stopped = new Subject<void>();
+  private readonly backoff = new RetryBackoff();
   private consumers: CheckpointedConsumer[] = [];
   // Consecutive real failures per consumer, kept by the background poller — what the
   // health route reads. Conflicts never count; a successful poll clears the entry.
@@ -217,7 +216,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
             this.logger.error('Subscription poll failed', error);
             this.pollFailed(consumer, retryCount, error);
           }
-          return timer(Math.min(RETRY_BACKOFF_MS * 2 ** (retryCount - 1), MAX_RETRY_BACKOFF_MS));
+          return timer(this.backoff.after(retryCount));
         },
       }),
     );
