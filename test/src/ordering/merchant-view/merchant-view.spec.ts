@@ -8,7 +8,7 @@ describe('MerchantView', () => {
   let subscription: PollingSubscription;
 
   const given = (...history: DomainEvent[]): void =>
-    store.seedWith(merchantStream('vendor-id'), history, { vendorId: 'vendor-id' });
+    store.seedWith(merchantStream(), history, { vendorId: 'vendor-id' });
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -17,7 +17,7 @@ describe('MerchantView', () => {
   });
 
   it('says the merchant can take payments once their account takes card payments', async () => {
-    given(registrationStarted('vendor-id'), registrationConfirmed('vendor-id'), accountEnabled('vendor-id'));
+    given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
     await subscription.poll();
 
