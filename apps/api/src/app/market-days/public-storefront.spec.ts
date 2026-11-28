@@ -163,7 +163,7 @@ describe('Public storefront', () => {
       ['2026-06-23', true], ['2026-06-30', false], ['2026-07-07', false], ['2026-07-14', false], ['2026-07-21', false],
     ]);
     expect(res.body.upcomingMarkets[0]).toEqual({
-      date: '2026-06-23', weekday: 'TUE', marketName: 'Marché de Belleville',
+      marketId: 'market-1', date: '2026-06-23', weekday: 'TUE', marketName: 'Marché de Belleville',
       startTime: '07:00', endTime: '14:30',
       street: 'Boulevard de Belleville', postalCode: '75011', town: 'Paris', pitch: 'B12',
       cancelled: false, inProgress: true, items: [], soldOutItemIds: [],
