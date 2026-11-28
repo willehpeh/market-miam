@@ -31,7 +31,7 @@ export class Vendor extends Aggregate {
   provideLegalIdentity(identity: LegalIdentity) {
     this._state.provideLegalIdentity(() => {
       const payload = identity.providedBy(this._id.value());
-      if (!this._legalIdentity.equals(new ProvidedLegalIdentity(payload))) {
+      if (!this._legalIdentity.alreadyRecords(payload)) {
         this.raise(this.legalIdentityProvided(payload));
       }
     });
