@@ -11,12 +11,12 @@ export type LineageIds = {
 export class Lineage {
   private readonly storage = new AsyncLocalStorage<LineageIds>();
 
-  run<T>(data: LineageIds, fn: () => T): T {
-    return this.storage.run(data, fn);
+  run<T>(ids: LineageIds, fn: () => T): T {
+    return this.storage.run(ids, fn);
   }
 
   runForOperator<T>(operatorId: string, fn: () => T): T {
-    const open = this.storage.getStore();
+    const open = this.current();
     if (!open) {
       throw new LineageNotOpenError();
     }
