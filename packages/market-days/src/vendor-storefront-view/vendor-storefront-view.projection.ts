@@ -1,26 +1,30 @@
 import { VendorStorefrontViewStore } from './vendor-storefront-view.store';
-import { CheckpointedProjection, EventHandlerMap, ProjectionFor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { StorefrontCoverPhotoSet, StorefrontEvent, StorefrontInformationEdited } from '../storefront/events';
 import { VendorErased } from '../vendor/events';
 
 @CheckpointedProjection('vendor-storefront-view')
-export class VendorStorefrontViewProjection extends ProjectionFor<StorefrontEvent | VendorErased> {
+export class VendorStorefrontViewProjection implements Projection {
 
-  constructor(private readonly store: VendorStorefrontViewStore) {
-    super();
+  private readonly handlers = new EventHandlers<StorefrontEvent | VendorErased>({
+    StorefrontOpened: e => this.handleStorefrontOpened(e),
+    StorefrontCoverPhotoSet: e => this.handleStorefrontCoverPhotoSet(e),
+    StorefrontInformationEdited: e => this.handleStorefrontInformationEdited(e),
+    StorefrontPublished: e => this.store.publish(vendorIdFrom(e)),
+    CartePricesHidden: e => this.store.setCartePricesVisible(vendorIdFrom(e), false),
+    CartePricesShown: e => this.store.setCartePricesVisible(vendorIdFrom(e), true),
+    VendorErased: e => this.store.remove(vendorIdFrom(e)),
+  });
+
+  constructor(private readonly store: VendorStorefrontViewStore) {}
+
+  eventTypes(): string[] {
+    return this.handlers.eventTypes();
   }
 
-  protected handlers(): EventHandlerMap<StorefrontEvent | VendorErased> {
-    return {
-      StorefrontOpened: e => this.handleStorefrontOpened(e),
-      StorefrontCoverPhotoSet: e => this.handleStorefrontCoverPhotoSet(e),
-      StorefrontInformationEdited: e => this.handleStorefrontInformationEdited(e),
-      StorefrontPublished: e => this.store.publish(vendorIdFrom(e)),
-      CartePricesHidden: e => this.store.setCartePricesVisible(vendorIdFrom(e), false),
-      CartePricesShown: e => this.store.setCartePricesVisible(vendorIdFrom(e), true),
-      VendorErased: e => this.store.remove(vendorIdFrom(e)),
-    };
+  handle(event: StoredEvent): Promise<void> {
+    return this.handlers.handle(event);
   }
 
   reset(): Promise<void> {

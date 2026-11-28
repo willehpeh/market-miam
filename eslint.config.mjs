@@ -72,7 +72,7 @@ export const domainObjectsExposeNoAccessors = {
 
 const eventSourcingConventions = {
   rules: {
-    'projection-decorator': checkpointDecoratorRule(['Projection', 'ProjectionFor'], 'CheckpointedProjection'),
+    'projection-decorator': checkpointDecoratorRule(['Projection'], 'CheckpointedProjection'),
     'processor-decorator': checkpointDecoratorRule(['Processor'], 'CheckpointedProcessor'),
   },
 };

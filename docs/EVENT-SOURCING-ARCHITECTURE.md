@@ -67,7 +67,7 @@ leaf store behind `PERSISTED_EVENTS`, the shredder as a separate object for its
 isolated crypto tests, `ContinuedLineageHandler` applied per handler kind —
 unconditional concerns like tracing and lineage stamping are inlined instead,
 ADR 0044), **template method** (a base with exactly one hole: `Aggregate.apply`,
-`ProjectionFor.handlers`, `VendorScopedRepository`), and **runtime metadata**
+`VendorScopedRepository`), and **runtime metadata**
 (a `WeakMap` keyed by constructor: `@CheckpointedProjection` /
 `@CheckpointedProcessor`).
 
@@ -201,8 +201,9 @@ Three things look like projections and aren't:
 ## 6. Handlers
 
 `EventHandler` (`handle`, `eventTypes`) is the base contract; `Projection` adds
-`reset()`; `Processor` is an alias. `ProjectionFor<E>` is the template every
-projection extends:
+`reset()`; `Processor` is an alias. A projection implements `Projection` and
+holds its dispatch in an `EventHandlers<E>`, built from a map of one handler per
+event type, to which it hands `eventTypes()` and `handle()`:
 
 ```ts
 type HandlerFor<E extends DomainEvent> = (event: StoredEvent<E>) => Promise<void>;
@@ -219,7 +220,7 @@ own union member (`EventOfType` is the type-level twin of `switch (event.type)`
 narrowing), so projections read `event.payload` fully typed — no casts.
 `eventTypes()` is derived from `Object.keys()` of the same map, so the
 subscription's filter cannot drift from the dispatch table. `handle()` widens
-the selected handler back to the plain envelope (`handlerFor`) — which map entry
+the selected handler back to the plain envelope (in `EventHandlers`) — which map entry
 a runtime event selects is a fact the compiler cannot check — safe only because
 `PollingSubscription` filters on `eventTypes()` first. That is a
 **collaboration invariant**: any handler wrapper (`ContinuedLineageHandler` is
@@ -229,8 +230,7 @@ Consumer kind is runtime metadata, not type: `@CheckpointedProjection('name')` /
 `@CheckpointedProcessor('name')` populate a `WeakMap`. The checkpoint name is
 the durable resume key — rename it and you replay from zero. A custom ESLint
 rule enforces the decorator⇄hierarchy correspondence both ways (known limits: it
-matches identifiers in `extends`/`implements`, so intermediate bases false-positive
-and aliased imports defeat it).
+matches identifiers in `implements`, so an aliased import defeats it).
 
 ---
 
@@ -299,7 +299,7 @@ mid-poll by `exhaustMap`. Retries are infinite by design; a
 `rebuild(name)` refuses processors (replay re-runs side effects), then
 atomically `projection.reset()` + `checkpoint.reset()` in one transaction, then
 polls. The poller stays running: the CAS advance fences out any in-flight poll.
-`reset()` is `abstract` on `ProjectionFor` — a store-backed projection must
+`reset()` is required by the `Projection` interface — a store-backed projection must
 state what a rebuild clears (all three: `store.clear()`), because a replay onto
 an uncleared model can never remove rows the log no longer produces. Each
 rebuild path is pinned by an integration spec seeding an **orphan row with no

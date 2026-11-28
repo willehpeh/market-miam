@@ -1,23 +1,27 @@
 import { MarketScheduleViewStore } from './market-schedule-view.store';
 import { MarketScheduleView } from './market-schedule-view';
-import { CheckpointedProjection, EventHandlerMap, ProjectionFor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { AbsenceDeclared, MarketScheduleAmended, MarketScheduleCancelled, MarketScheduleRegistered, ScheduleEvent } from '../calendar/events';
 
 @CheckpointedProjection('market-schedule-view')
-export class MarketScheduleViewProjection extends ProjectionFor<ScheduleEvent> {
+export class MarketScheduleViewProjection implements Projection {
 
-  constructor(private readonly store: MarketScheduleViewStore) {
-    super();
+  private readonly handlers = new EventHandlers<ScheduleEvent>({
+    MarketScheduleRegistered: e => this.handleRegistered(e),
+    MarketScheduleAmended: e => this.handleAmended(e),
+    MarketScheduleCancelled: e => this.handleCancelled(e),
+    AbsenceDeclared: e => this.handleAbsenceDeclared(e)
+  });
+
+  constructor(private readonly store: MarketScheduleViewStore) {}
+
+  eventTypes(): string[] {
+    return this.handlers.eventTypes();
   }
 
-  protected handlers(): EventHandlerMap<ScheduleEvent> {
-    return {
-      MarketScheduleRegistered: e => this.handleRegistered(e),
-      MarketScheduleAmended: e => this.handleAmended(e),
-      MarketScheduleCancelled: e => this.handleCancelled(e),
-      AbsenceDeclared: e => this.handleAbsenceDeclared(e)
-    };
+  handle(event: StoredEvent): Promise<void> {
+    return this.handlers.handle(event);
   }
 
   reset(): Promise<void> {

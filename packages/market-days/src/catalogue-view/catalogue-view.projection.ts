@@ -1,23 +1,27 @@
 import { CatalogueViewStore } from './catalogue-view.store';
-import { CheckpointedProjection, EventHandlerMap, ProjectionFor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { CatalogueEvent, ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered } from '../catalogue/events';
 
 @CheckpointedProjection('catalogue-view')
-export class CatalogueViewProjection extends ProjectionFor<CatalogueEvent> {
+export class CatalogueViewProjection implements Projection {
 
-  constructor(private readonly store: CatalogueViewStore) {
-    super();
+  private readonly handlers = new EventHandlers<CatalogueEvent>({
+    ItemAddedToCatalogue: e => this.handleItemAdded(e),
+    ItemRetired: e => this.handleItemRetired(e),
+    ItemRevised: e => this.handleItemRevised(e),
+    ItemPhotoChanged: e => this.handleItemPhotoChanged(e),
+    ItemsReordered: e => this.handleItemsReordered(e)
+  });
+
+  constructor(private readonly store: CatalogueViewStore) {}
+
+  eventTypes(): string[] {
+    return this.handlers.eventTypes();
   }
 
-  protected handlers(): EventHandlerMap<CatalogueEvent> {
-    return {
-      ItemAddedToCatalogue: e => this.handleItemAdded(e),
-      ItemRetired: e => this.handleItemRetired(e),
-      ItemRevised: e => this.handleItemRevised(e),
-      ItemPhotoChanged: e => this.handleItemPhotoChanged(e),
-      ItemsReordered: e => this.handleItemsReordered(e)
-    };
+  handle(event: StoredEvent): Promise<void> {
+    return this.handlers.handle(event);
   }
 
   reset(): Promise<void> {

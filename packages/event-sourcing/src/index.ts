@@ -6,7 +6,7 @@ export { Aggregate } from './domain/aggregate';
 export { Events } from './ports/events';
 export type { EventHandler } from './ports/event-handler';
 export type { Projection } from './domain/projection';
-export { ProjectionFor } from './domain/projection-for';
+export { EventHandlers } from './domain/event-handlers';
 export {
   CheckpointedProjection,
   CheckpointedProcessor,

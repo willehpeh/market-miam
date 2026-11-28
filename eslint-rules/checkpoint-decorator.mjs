@@ -2,9 +2,8 @@
 // @Checkpointed* decorator. A concrete handler missing the decorator silently
 // never runs, and at runtime it's undetectable (handlers relate to their base
 // only structurally, so no reliable instanceof). So report any concrete class
-// that names a checkpointed base — in an `extends` superclass (real projections
-// extend ProjectionFor) or an `implements` clause (Projection and Processor are
-// bare markers) — but carries no decorator. Abstract base classes are skipped.
+// that implements a checkpointed contract (Projection and Processor are bare
+// markers) but carries no decorator. Abstract base classes are skipped.
 //
 // One direction only, deliberately: the reverse (decorated but not satisfying
 // the interface) is owned by the decorator's constrained signature in
@@ -26,9 +25,7 @@ export function checkpointDecoratorRule(interfaceNames, decoratorName) {
           if (node.abstract || !node.id) {
             return;
           }
-          const relatesToBase =
-            interfaceNames.includes(node.superClass?.name) ||
-            (node.implements ?? []).some((clause) => interfaceNames.includes(clause.expression?.name));
+          const relatesToBase = (node.implements ?? []).some((clause) => interfaceNames.includes(clause.expression?.name));
           const decorated = (node.decorators ?? []).some(
             (decorator) =>
               decorator.expression?.type === 'CallExpression' &&
@@ -37,7 +34,7 @@ export function checkpointDecoratorRule(interfaceNames, decoratorName) {
           if (relatesToBase && !decorated) {
             context.report({
               node: node.id,
-              message: `A class extending or implementing ${relation} must be annotated with @${decoratorName} so Subscriptions discovers it.`,
+              message: `A class implementing ${relation} must be annotated with @${decoratorName} so Subscriptions discovers it.`,
             });
           }
         },

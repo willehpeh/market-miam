@@ -53,3 +53,11 @@ abstract, so every store-backed projection must state what a rebuild clears.
 The rebuild-time distinction is still read from the `@Checkpointed*`
 decorator metadata, unchanged — the lint rule in `eslint.config.mjs` keeps
 the marker and the decorator in step.
+
+## Amendment (2026-11-28): projections hold their dispatch
+
+`ProjectionFor` is gone. A projection implements `Projection`, as a processor implements `Processor`,
+and holds an `EventHandlers` built from its map of one handler per event type, handing it `eventTypes()`
+and `handle()`. The interface alone now requires `reset()`, with no base class to re-declare it.
+Rejected: keeping the template method, which saved two one-line delegations per projection at the cost
+of inheriting behaviour.

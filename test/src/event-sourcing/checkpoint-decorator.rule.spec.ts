@@ -18,10 +18,7 @@ function lintAsProjection(code: string): Linter.LintMessage[] {
       plugins: {
         'event-sourcing': {
           rules: {
-            'projection-decorator': checkpointDecoratorRule(
-              ['Projection', 'ProjectionFor'],
-              'CheckpointedProjection',
-            ),
+            'projection-decorator': checkpointDecoratorRule(['Projection'], 'CheckpointedProjection'),
           },
         },
       },
@@ -43,17 +40,6 @@ describe('checkpoint decorator lint rule', () => {
 
     expect(messages).toHaveLength(1);
     expect(messages[0].message).toContain('@CheckpointedProjection');
-  });
-
-  it('reports an undecorated class extending a projection base', () => {
-    const messages = lintAsProjection(`
-      class CatalogueView extends ProjectionFor<CatalogueEvent> {
-        protected handlers() { return {}; }
-        reset(): Promise<void> { return Promise.resolve(); }
-      }
-    `);
-
-    expect(messages).toHaveLength(1);
   });
 
   it('accepts a decorated projection', () => {

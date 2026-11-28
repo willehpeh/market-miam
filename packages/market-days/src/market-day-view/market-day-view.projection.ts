@@ -1,4 +1,4 @@
-import { CheckpointedProjection, EventHandlerMap, ProjectionFor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import {
   ItemMarkedAsAvailable,
@@ -19,21 +19,25 @@ type MarketDayViewEvent =
   | MarketDayReopened;
 
 @CheckpointedProjection('market-day-view')
-export class MarketDayViewProjection extends ProjectionFor<MarketDayViewEvent> {
+export class MarketDayViewProjection implements Projection {
 
-  constructor(private readonly store: MarketDayViewStore) {
-    super();
+  private readonly handlers = new EventHandlers<MarketDayViewEvent>({
+    MarketDayMenuSet: e => this.handleMenuSet(e),
+    ItemMarkedAsSoldOut: e => this.store.markSoldOut(e.payload, vendorIdFrom(e)),
+    ItemMarkedAsAvailable: e => this.store.markAvailable(e.payload, vendorIdFrom(e)),
+    MarketDayBilanRecorded: e => this.store.recordBilan(e.payload, vendorIdFrom(e)),
+    MarketDayClosed: e => this.store.close(e.payload, vendorIdFrom(e)),
+    MarketDayReopened: e => this.store.reopen(e.payload, vendorIdFrom(e)),
+  });
+
+  constructor(private readonly store: MarketDayViewStore) {}
+
+  eventTypes(): string[] {
+    return this.handlers.eventTypes();
   }
 
-  protected handlers(): EventHandlerMap<MarketDayViewEvent> {
-    return {
-      MarketDayMenuSet: e => this.handleMenuSet(e),
-      ItemMarkedAsSoldOut: e => this.store.markSoldOut(e.payload, vendorIdFrom(e)),
-      ItemMarkedAsAvailable: e => this.store.markAvailable(e.payload, vendorIdFrom(e)),
-      MarketDayBilanRecorded: e => this.store.recordBilan(e.payload, vendorIdFrom(e)),
-      MarketDayClosed: e => this.store.close(e.payload, vendorIdFrom(e)),
-      MarketDayReopened: e => this.store.reopen(e.payload, vendorIdFrom(e)),
-    };
+  handle(event: StoredEvent): Promise<void> {
+    return this.handlers.handle(event);
   }
 
   reset(): Promise<void> {

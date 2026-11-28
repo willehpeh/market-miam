@@ -1,19 +1,23 @@
-import { CheckpointedProjection, EventHandlerMap, ProjectionFor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { MarketPricesSet } from '../calendar/events';
 import { MarketPricesViewStore } from './market-prices-view.store';
 
 @CheckpointedProjection('market-prices-view')
-export class MarketPricesViewProjection extends ProjectionFor<MarketPricesSet> {
+export class MarketPricesViewProjection implements Projection {
 
-  constructor(private readonly store: MarketPricesViewStore) {
-    super();
+  private readonly handlers = new EventHandlers<MarketPricesSet>({
+    MarketPricesSet: e => this.handlePricesSet(e),
+  });
+
+  constructor(private readonly store: MarketPricesViewStore) {}
+
+  eventTypes(): string[] {
+    return this.handlers.eventTypes();
   }
 
-  protected handlers(): EventHandlerMap<MarketPricesSet> {
-    return {
-      MarketPricesSet: e => this.handlePricesSet(e),
-    };
+  handle(event: StoredEvent): Promise<void> {
+    return this.handlers.handle(event);
   }
 
   reset(): Promise<void> {
