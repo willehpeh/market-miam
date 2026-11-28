@@ -10,6 +10,7 @@ import {
   DomainEvent,
   EventHandler,
   Events,
+  EventStoreUnreachableError,
   InMemoryCheckpoint,
   InMemoryEventStore,
   Lineage,
@@ -19,6 +20,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
+import { RetryBackoff } from './retry-backoff';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
 
@@ -54,6 +56,8 @@ class Recorder extends FakeEventHandler implements Projection {
 }
 
 const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
+
+const backoff = new RetryBackoff();
 
 class SideEffect implements EventHandler {
   runs = 0;
@@ -321,43 +325,35 @@ describe('Subscriptions', () => {
     expect(polls).toBe(3);
   });
 
-  it('logs the failure and keeps polling when a subscription poll throws', async () => {
+  it('logs a failed read', async () => {
     vi.useFakeTimers();
+    const store = new InMemoryEventStore();
     const logger = new FakeLogger();
-    let polls = 0;
-    const flakyEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return polls === 1
-          ? Promise.reject(new Error('poll boom'))
-          : Promise.resolve([] as StoredEvent[]);
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: flakyEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: Logger, useValue: logger },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    store.goUnreachable();
+    await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY), logger);
 
     await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(2000);
 
-    expect(polls).toBeGreaterThan(1);
     expect(logger.errors()).toContainEqual({
       message: 'Subscription poll failed',
-      params: [expect.any(Error)],
+      params: [expect.any(EventStoreUnreachableError)],
     });
+  });
+
+  it("reads again after the backoff's wait once a read has failed", async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    await vi.advanceTimersByTimeAsync(0);
+    await store.append('stream-1', [thing()], 0);
+    store.comeBack();
+
+    await vi.advanceTimersByTimeAsync(backoff.after(1) - 1);
+    expect(recorder.handledPositions()).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(2);
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
