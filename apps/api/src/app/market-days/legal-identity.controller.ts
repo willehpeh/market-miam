@@ -38,7 +38,7 @@ export class LegalIdentityController {
   async view(@CurrentVendor() vendor: VerifiedVendor): Promise<LegalIdentity> {
     const view = await this.queries.execute(new FindVendorLegalIdentity(vendor.vendorId.value()));
     if (!view) throw new NotFoundException();
-    const { siren: _siren, vatNumber: _vatNumber, ...provided } = view;
+    const { siren, vatNumber, ...provided } = view;
     return provided;
   }
 

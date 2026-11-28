@@ -28,7 +28,7 @@ export class VendorLegalIdentityViewProjection implements Projection {
   }
 
   private handleProvided(event: StoredEvent<VendorLegalIdentityProvided>): Promise<void> {
-    const { vendorId: _vendorId, ...identity } = event.payload;
+    const { vendorId, ...identity } = event.payload;
     return this.store.provide(vendorIdFrom(event), identity);
   }
 }

@@ -223,7 +223,7 @@ describe('Managing a catalogue over HTTP', () => {
 
     // Silence is not "none": a dish the vendor said nothing about must not read as safe.
     it('rejects an item whose allergens are not declared', async () => {
-      const { allergens: _allergens, ...undeclared } = item;
+      const { allergens, ...undeclared } = item;
 
       await post(undeclared).expect(400);
     });
