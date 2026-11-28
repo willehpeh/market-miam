@@ -1,0 +1,36 @@
+import { afterEach, beforeEach, describe, it } from 'vitest';
+import { Controller, Get, INestApplication, UseInterceptors } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import { Lineage } from '@market-miam/event-sourcing';
+import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
+
+@Controller('unguarded')
+@UseInterceptors(OperatorLineageInterceptor)
+class UnguardedController {
+  @Get()
+  answer(): string {
+    return 'ran';
+  }
+}
+
+describe('Operator lineage', () => {
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    const moduleRef = await Test.createTestingModule({
+      controllers: [UnguardedController],
+      providers: [Lineage, OperatorLineageInterceptor],
+    }).compile();
+    app = moduleRef.createNestApplication();
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('refuses a route no operator was verified for, rather than run it as no one', async () => {
+    await request(app.getHttpServer()).get('/unguarded').expect(403);
+  });
+});
