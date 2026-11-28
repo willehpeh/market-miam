@@ -4,6 +4,7 @@ import { Checkpoint } from '../ports/checkpoint';
 import { EventHandler } from '../ports/event-handler';
 import { Events } from '../ports/events';
 import { StoredEvent } from '../domain/stored-event';
+import { LineageIds } from '../domain/lineage-ids';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { SpanMetadata } from './span-metadata';
@@ -98,8 +99,7 @@ export class PollingSubscription implements Subscription {
           ...this.spanMetadata.attributesFrom(event.metadata),
           // The same names the dispatch spans carry, so one correlation-id
           // query follows a request across the commit boundary.
-          'app.correlation_id': event.metadata?.['correlationId'] as string,
-          'app.causation_id': event.metadata?.['causationId'] as string,
+          ...LineageIds.carriedBy(event).spanAttributes(),
         });
         return this.handler.handle(event);
       },

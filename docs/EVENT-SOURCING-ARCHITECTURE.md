@@ -174,7 +174,7 @@ its absence):
 | Key | Written by | Used by |
 |---|---|---|
 | `vendorId` | `VendorScopedEvents` | shredding subject, `vendorIdFrom`, `vendor.id` attribute |
-| `correlationId` / `causationId` | `ApplicationEventStore` | `ContinuedLineageHandler`, dispatch spans |
+| `correlationId` / `causationId` | `ApplicationEventStore`, through `LineageIds.stampedOn` | `LineageIds.carriedBy`: `ContinuedLineageHandler`, handler spans |
 | `traceparent` | `ApplicationEventStore` | handler span link (`PollingSubscription`) |
 
 ---

@@ -42,11 +42,9 @@ export class ApplicationEventStore extends EventStore implements Events {
   }
 
   private mergedMetadata(span: Span, metadata: Record<string, unknown> | undefined) {
-    const ids = this.lineage.current();
+    const stamped = this.lineage.current().stampedOn(metadata);
     const traceparent = traceparentOf(span);
-    return metadata || ids || traceparent
-        ? { ...metadata, ...ids, ...(traceparent && { traceparent }) }
-        : undefined;
+    return traceparent ? { ...stamped, traceparent } : stamped;
   }
 
   load(streamId: string): Promise<StoredEvent[]> {

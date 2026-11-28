@@ -1,12 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { LineageNotOpenError } from '../domain/lineage-not-open.error';
-
-export type LineageIds = {
-  correlationId: string;
-  causationId: string;
-  // The operator whose request started the chain, on operator routes only.
-  operatorId?: string;
-};
+import { LineageIds } from '../domain/lineage-ids';
 
 export class Lineage {
   private readonly storage = new AsyncLocalStorage<LineageIds>();
@@ -16,14 +9,10 @@ export class Lineage {
   }
 
   runForOperator<T>(operatorId: string, fn: () => T): T {
-    const open = this.current();
-    if (!open) {
-      throw new LineageNotOpenError();
-    }
-    return this.run({ ...open, operatorId }, fn);
+    return this.run(this.current().forOperator(operatorId), fn);
   }
 
-  current(): LineageIds | undefined {
-    return this.storage.getStore();
+  current(): LineageIds {
+    return this.storage.getStore() ?? LineageIds.none();
   }
 }

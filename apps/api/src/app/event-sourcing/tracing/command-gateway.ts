@@ -15,14 +15,10 @@ export class TracingCommandGateway implements CommandGateway {
 
   execute<R>(command: Command<R>): Promise<R> {
     return traced(tracer, command.constructor.name, 'command-dispatch-failed', (span) => {
-      const ids = this.lineage.current();
       span.setAttributes({
         'command.name': command.constructor.name,
         ...commandAttributes(command),
-        ...(ids && {
-          'app.correlation_id': ids.correlationId,
-          'app.causation_id': ids.causationId,
-        }),
+        ...this.lineage.current().spanAttributes(),
       });
       return this.commandBus.execute(command);
     });

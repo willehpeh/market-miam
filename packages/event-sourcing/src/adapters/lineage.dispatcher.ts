@@ -1,4 +1,5 @@
 import { Lineage } from '../ports/lineage';
+import { LineageIds } from '../domain/lineage-ids';
 
 export class LineageDispatcher {
   constructor(
@@ -8,6 +9,6 @@ export class LineageDispatcher {
 
   dispatch<T>(inner: () => T): T {
     const rootId = this.generateId();
-    return this.lineage.run({ correlationId: rootId, causationId: rootId }, inner);
+    return this.lineage.run(LineageIds.root(rootId), inner);
   }
 }

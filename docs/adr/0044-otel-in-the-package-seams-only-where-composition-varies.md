@@ -90,3 +90,9 @@ a span id. The two systems disagree at the commit boundary on purpose.
   never peeled in practice, and the end-to-end span specs
   (`command-gateway.spec.ts`, `consumer.spec.ts`) never changed across the
   refactoring, which is the evidence the collapse preserved behaviour.
+
+## Amendment (2026-11-28): no lineage is an object
+
+Outside a dispatch `Lineage.current()` answers `NoLineage`, not `undefined`: it stamps nothing, adds no span
+attributes and refuses to continue for an operator. `LineageIds` is the one place that knows how a lineage starts,
+how an event continues it, how it is written into metadata and read back, and the span attributes it names.
