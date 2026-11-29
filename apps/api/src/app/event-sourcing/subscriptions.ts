@@ -18,6 +18,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { PollSchedule } from './poll-schedule';
+import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
 import { spanMetadata } from './tracing/span-metadata';
 
@@ -131,7 +132,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       throw new Error(`No subscription '${name}' to rebuild`);
     }
     if (consumer.kind !== 'projection') {
-      throw new Error(`Refusing to replay '${name}': a ${consumer.kind} re-runs its side effects`);
+      throw new ProcessorNotReplayableError(name);
     }
     await this.unitOfWork.transaction(async () => {
       await consumer.handler.reset();
