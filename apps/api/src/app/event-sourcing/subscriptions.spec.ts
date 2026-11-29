@@ -20,6 +20,7 @@ import {
   StoredEvent,
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
+import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
@@ -141,7 +142,7 @@ describe('Subscriptions', () => {
       ],
     }).compile();
 
-    await expect(moduleRef.createNestApplication().init()).rejects.toMatchObject({ name: 'DuplicateCheckpointError' });
+    await expect(moduleRef.createNestApplication().init()).rejects.toThrow(DuplicateCheckpointError);
   });
 
   it('delivers an event on the backstop when nothing pokes', async () => {
