@@ -1,4 +1,5 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { catchError, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
@@ -12,6 +13,7 @@ export class OrderingEffects {
   private readonly actions$ = inject(Actions);
   private readonly ordering = inject(Ordering);
   private readonly store = inject(Store);
+  private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
   loadOrdering$ = createEffect(() =>
     this.actions$.pipe(
@@ -28,6 +30,7 @@ export class OrderingEffects {
   loadOrderingOnceLive$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadStorefrontSuccess),
+      filter(() => this.inBrowser),
       filter(({ view }) => live(view)),
       withLatestFrom(this.store.select(orderingFeature.selectAsked)),
       filter(([, asked]) => !asked),
