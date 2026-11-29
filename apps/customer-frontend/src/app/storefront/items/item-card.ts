@@ -11,7 +11,6 @@ import { ItemViewModel } from '../storefront-view-model';
          baseline of the tallest rather than wherever its own text happens to end. -->
     <button
       type="button"
-      [attr.data-item]="dish.itemId"
       class="flex h-full w-full flex-col rounded-card bg-surface p-4 text-left shadow-soft justify-start"
       (click)="chosen.emit(dish)"
     >
