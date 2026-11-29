@@ -3,6 +3,7 @@ import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
 import { UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
+import { Weekday } from '@market-miam/common';
 
 export type ItemViewModel = {
   itemId: string;
@@ -125,14 +126,17 @@ function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
 
 // ponytail: French single-region labels, keyed off the DTO's own weekday + date parts
 // (no Date parsing → no timezone drift). Localise via Intl only when a second locale appears.
-const WEEKDAYS: Record<string, string> = { MON: 'LUN', TUE: 'MAR', WED: 'MER', THU: 'JEU', FRI: 'VEN', SAT: 'SAM', SUN: 'DIM' };
 const MONTHS = ['JANV', 'FÉVR', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
+
+function badgeFor(code: string): string {
+  return Weekday.named(code).at(0)?.abbreviation().toUpperCase() ?? '';
+}
 
 function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketViewModel {
   const [, month, day] = market.date.split('-');
   return {
     date: market.date,
-    weekday: WEEKDAYS[market.weekday] ?? market.weekday,
+    weekday: badgeFor(market.weekday),
     day: String(Number(day)),
     month: MONTHS[Number(month) - 1] ?? '',
     marketName: market.marketName,
