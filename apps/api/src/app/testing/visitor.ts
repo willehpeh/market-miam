@@ -1,5 +1,8 @@
+import { createHash } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import request, { Test } from 'supertest';
+
+const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
 // Someone on a storefront's public site, signed in as no one (ADR 0064).
 export class Visitor {
@@ -14,6 +17,8 @@ export class Visitor {
   }
 
   startCheckout(subdomain: string, checkout: object): Test {
-    return request(this.app.getHttpServer()).post(`/public/storefront/${subdomain}/checkout`).send(checkout);
+    return request(this.app.getHttpServer())
+      .post(`/public/storefront/${subdomain}/checkout`)
+      .send({ acceptedTermsOfSale: TERMS_OF_SALE, ...checkout });
   }
 }
