@@ -96,7 +96,7 @@ describe('StorefrontPage', () => {
     });
 
     expect(page.menu()).toHaveTextContent('Épuisé');
-    expect(page.dishIds()).toEqual(['item-1', 'item-2']);
+    expect(page.dishes()).toEqual([page.dish('Bœuf bourguignon'), page.dish('Tarte tatin')]);
     expect(page.dish('Bœuf bourguignon')).toBeEnabled();
   });
 
@@ -126,7 +126,7 @@ describe('StorefrontPage', () => {
 
     expect(page.carteLink()).toHaveAttribute('href', '/carte');
     expect(page.carteLink()).toHaveTextContent('Notre carte');
-    expect(page.dishIds()).toHaveLength(0);
+    expect(page.queryMenu()).not.toBeInTheDocument();
     expect(screen.queryByText('Bœuf bourguignon')).not.toBeInTheDocument();
   });
 

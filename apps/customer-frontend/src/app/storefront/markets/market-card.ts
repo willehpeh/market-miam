@@ -9,7 +9,7 @@ import { ItemCard } from '../items/item-card';
   host: { class: 'contents' },
   template: `
     @let day = market();
-    <div
+    <article
       class="rounded-card p-4 shadow-soft"
       [class.bg-surface]="!day.cancelled"
       [class.bg-neutral-100]="day.cancelled"
@@ -50,13 +50,13 @@ import { ItemCard } from '../items/item-card';
                item cards once per market. aria-live on the list only (decision 20): the
                refresh greys rows with no user action, and scoping it wider would re-announce
                everything around them. -->
-          <ul data-menu aria-live="polite" class="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
+          <ul aria-live="polite" class="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
             @for (item of day.items; track item.itemId) {
               <li><app-item-card [item]="item" (chosen)="chosen.emit($event)" /></li>
             }
           </ul>
         } @else {
-          <ul data-menu class="mt-3 border-t border-line pt-3">
+          <ul class="mt-3 border-t border-line pt-3">
             @for (item of day.items; track item.itemId) {
               <li class="flex justify-between gap-3 py-0.5 text-sm">
                 <span class="min-w-0 break-words text-ink">{{ item.name }}</span>
@@ -68,7 +68,7 @@ import { ItemCard } from '../items/item-card';
           </ul>
         }
       }
-    </div>
+    </article>
   `,
 })
 export class MarketCard {
