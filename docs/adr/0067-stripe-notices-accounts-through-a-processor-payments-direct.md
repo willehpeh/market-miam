@@ -8,11 +8,11 @@ and 0066.
 
 ## Context
 
-Stripe's outcomes enter Ordering's log only through webhooks (board, R2), and Stripe delivers them
-at least once and in no set order. Accounts v2 sends thin events: Stripe's event ID and the
-account's ID, no state. Stripe recommends thin events for new integrations, says to fetch the
-latest state before acting even on a snapshot, and has a thin form of every payment event the
-board needs.
+Stripe's outcomes enter Ordering's log only through webhooks (`docs/ORDERING-PLAN.md`, R2), and
+Stripe delivers them at least once and in no set order. Accounts v2 sends thin events: Stripe's
+event ID and the account's ID, no state. Stripe recommends thin events for new integrations, says
+to fetch the latest state before acting even on a snapshot, and has a thin form of every payment
+event the order's flow needs.
 
 **Fetching races.** Two notices for one account, at two instances, each fetch, and the staler
 write can land last. Optimistic concurrency on the vendor's stream nearly fences it, since a stale

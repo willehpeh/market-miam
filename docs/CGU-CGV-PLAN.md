@@ -28,7 +28,7 @@ and the draft moved to the ordering site as annexe 6 of the lawyer brief (§7).
 | Hosting Render (US), identity Auth0 (Okta, US), photos Cloudinary, login emails Brevo (FR), forms Tally (BE) | `MARKET_MIAM.md`, `PRIVACY-PLAN.md` |
 | Erasure is irreversible by design; state the consequence, never the algorithm | ADR 0025, `PRIVACY-PLAN.md` |
 | Storefront lives at a subdomain; assignment is a publication requirement | ADRs 0031/0032 |
-| Ordering decided 2026-10-04, paid online through each vendor's Stripe account, in the only package (was: no ordering, no payment on-platform). Still no delivery | `ORDERING-PLAN.md`, `docs/ordering-board/` |
+| Ordering decided 2026-10-04, paid online through each vendor's Stripe account, in the only package (was: no ordering, no payment on-platform). Still no delivery | `ORDERING-PLAN.md` |
 | What ships: vitrine, carte, calendrier, menu du jour, épuisé, bilan, repères | `MARKET_MIAM.md` MVP status |
 | Trademark: INPI check clear, registration requested 2026-08, confirmation pending | `MARKET_MIAM.md` |
 

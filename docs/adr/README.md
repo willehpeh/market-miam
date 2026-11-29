@@ -4,7 +4,7 @@ Ordered chronologically by when each decision entered the codebase.
 An ADR records a decision that is hard to reverse or crosses contexts, with
 its reasons, and is written when the code that embodies it lands. Names and
 shapes (routes, classes, commands, streams) come out of the specs, not the
-ADR. Product choices live on the plan or board that owns them.
+ADR. Product choices live in the plan or backlog item that owns them.
 Product-level decisions live in `docs/MARKET_MIAM.md`; deliberately
 deferred decisions in the root `NEXT_BEHAVIOURS.md` (see ADR 0017;
 detailed rationale in `docs/archive/DEFERRED.md`).

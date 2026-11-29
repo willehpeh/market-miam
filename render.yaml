@@ -234,10 +234,11 @@ projects:
                 - packages/ordering/**
                 - test/**
                 - tools/event-model/**
-          # The ordering board (docs/ordering-board): hand-written pages, the board for the
-          # ordering feature and the briefs for the lawyer and the accountant. Nothing to
-          # build, so it publishes the folder as it stands; bare onrender.com URL, like the
-          # other tool sites.
+          # The ordering briefs (docs/ordering-board): hand-written pages for outside readers,
+          # the briefs for the lawyer and the accountant and the draft vendor terms, listed by
+          # its index. The board it was named for was retired into docs/ORDERING-PLAN.md, and
+          # the name kept with the address. Nothing to build, so it publishes the folder as it
+          # stands; bare onrender.com URL, like the other tool sites.
           - type: web
             name: ordering-board
             runtime: static
