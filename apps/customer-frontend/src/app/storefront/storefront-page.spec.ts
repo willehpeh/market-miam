@@ -4,6 +4,8 @@ import { provideRouter } from '@angular/router';
 import { StorefrontPage } from './storefront-page';
 import { FakeStorefrontFacade } from './fake.storefront.facade';
 import { StorefrontFacade } from './storefront.facade';
+import { OrderingFacade } from './ordering/ordering.facade';
+import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
 
 const ACME: StorefrontViewModel = {
@@ -43,13 +45,16 @@ const ACME: StorefrontViewModel = {
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   let storefront: FakeStorefrontFacade;
+  let ordering: StubOrderingFacade;
 
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
+    ordering = new StubOrderingFacade();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         { provide: StorefrontFacade, useValue: storefront },
+        { provide: OrderingFacade, useFactory: () => ordering },
         provideCloudinaryLoader('https://res.cloudinary.com/test-cloud'),
       ],
     });
