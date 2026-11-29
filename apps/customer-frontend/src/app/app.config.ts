@@ -9,6 +9,7 @@ import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
+import { provideOrdering } from './storefront/ordering/ordering.providers';
 import {
   provideClientHydration,
   withEventReplay,
@@ -32,5 +33,6 @@ export const appConfig: ApplicationConfig = {
     provideCloudinaryLoader(`https://res.cloudinary.com/${environment.cloudinary.cloudName}`),
     provideNgrx(),
     provideStorefront(),
+    provideOrdering(),
   ],
 };

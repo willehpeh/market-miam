@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { ItemViewModel } from '../storefront-view-model';
 import { DragToDismiss } from '../../core/drag-to-dismiss';
 
@@ -142,15 +142,18 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
           <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
-          <button type="button" class="mt-6 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
-            Ajouter au panier · {{ item.priceLabel }}
-          </button>
+          @if (takingOrders()) {
+            <button type="button" class="mt-6 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
+              Ajouter au panier · {{ item.priceLabel }}
+            </button>
+          }
         </div>
       }
     </dialog>
   `,
 })
 export class ItemSheet {
+  readonly takingOrders = input(false);
   protected readonly item = signal<ItemViewModel | null>(null);
   protected readonly dragOffset = signal<number | null>(null);
   protected readonly closing = signal(false);
