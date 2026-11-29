@@ -26,18 +26,18 @@ signals and commands, each with a store-backed implementation and a fake. Its fe
 **storefront** (`Storefronts.at(subdomain)`, `StorefrontFacade`) and **Ordering**
 (`Ordering.canTakePayments(subdomain)`, `OrderingFacade`). Ports name the address explicitly; the
 store-backed facade reads it from `StorefrontHost` and asks for nothing when the host names no
-vendor.
+vendor. The storefront's adapter turns the api's answer into the view model the pages render, as
+the old service's parse did, so each answer is mapped once and one the storefront cannot read
+fails like a failed request, keeping the last view; the store holds the view model.
 
 Where the storefront departs from the other apps, and why:
 
 - **The live refresh is an effect, acting only in the browser.** The other apps keep timers in
-  components, but no component sits above the storefront's pages, and a timer on the server would
-  hold the render open. The effect listens on the server too and does nothing there: `createEffect`
+  components, but no component sits above the storefront's pages, and the server has no tab to
+  keep fresh: it renders the page once and destroys the app. The effect listens on the server too
+  and does nothing there: `createEffect`
   marks the observable it is given, so returning RxJS's shared `EMPTY` on the server marked one
   constant on the first render and failed every render after it.
-- **The store keeps the api's answer; the facade exposes the view model.** `view` already names
-  what the pages render, so the stored answer is `storefront` and `selectView` builds the view
-  model from it.
 - **Each page asks the facade for the storefront as it arrives**, as the vendor app's pages do, and
   the facade asks once however many pages ask.
 - **No store devtools.** It is a public page, read on phones: no weight for a tool nobody uses
