@@ -21,7 +21,8 @@ export const operatorLineageGuardedRule = {
   create(context) {
     return {
       ClassDeclaration(node) {
-        if ((node.decorators ?? []).some(runsOperatorLineage) && !guarded(node)) {
+        const runsLineage = [node, ...node.body.body].some((decorated) => (decorated.decorators ?? []).some(runsOperatorLineage));
+        if (runsLineage && !guarded(node)) {
           context.report({ node: node.id ?? node, message: MESSAGE });
         }
       },
