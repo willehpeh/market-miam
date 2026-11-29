@@ -14,6 +14,7 @@ import {
   StartCheckout,
   StartCheckoutHandler,
   StorefrontNotPublishedError,
+  TermsOfSaleNotAcceptedError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
@@ -163,6 +164,15 @@ describe('Start Checkout', () => {
 
     await expect(refusal).rejects.toThrow(BasketRefusedError);
     await expect(refusal).rejects.toMatchObject({ reason: 'sold-out' });
+  });
+
+  it.each<[string, string]>([
+    ['nothing', ''],
+    ['a yes rather than the hash of their text', 'yes'],
+  ])('refuses a checkout naming %s as the terms of sale its customer accepted', async (_, acceptedTermsOfSale) => {
+    await expect(
+      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], acceptedTermsOfSale)),
+    ).rejects.toThrow(TermsOfSaleNotAcceptedError);
   });
 
   it('gives each checkout a new order ID', async () => {
