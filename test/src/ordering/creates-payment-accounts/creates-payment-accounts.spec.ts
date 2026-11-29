@@ -1,6 +1,5 @@
 import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import {
-  AccountCreation,
   CreatesPaymentAccounts,
   FailPaymentAccountRegistration,
   FailPaymentAccountRegistrationHandler,
@@ -8,6 +7,7 @@ import {
   InMemoryPublishedStorefronts,
   Merchants,
   PaymentAccounts,
+  PaymentAccountsUnreachableError,
   Registration,
   StartPaymentAccountRegistrationHandler,
 } from '@market-miam/ordering';
@@ -22,18 +22,6 @@ const NOW = '2026-11-16T09:00:05.000Z';
 class RefusingPaymentAccounts extends InMemoryPaymentAccounts {
   override createFor() {
     return Promise.resolve('refused' as const);
-  }
-}
-
-class OnceUnansweredPaymentAccounts extends InMemoryPaymentAccounts {
-  private timesOutNext = true;
-
-  override createFor(registration: Registration): Promise<AccountCreation> {
-    if (this.timesOutNext) {
-      this.timesOutNext = false;
-      return Promise.reject(new Error('Stripe timed out'));
-    }
-    return super.createFor(registration);
   }
 }
 
@@ -92,11 +80,13 @@ describe('Creates Payment Accounts', () => {
   });
 
   it('tries the account again when Stripe gives no answer, rather than failing the registration', async () => {
-    const accounts = new OnceUnansweredPaymentAccounts();
+    const accounts = new InMemoryPaymentAccounts();
     const subscription = subscribe(accounts);
     await start();
 
-    await subscription.poll().catch(() => undefined);
+    accounts.goUnreachable();
+    await expect(subscription.poll()).rejects.toThrow(PaymentAccountsUnreachableError);
+    accounts.comeBack();
     await subscription.poll();
 
     expect(await store.load(merchantStream())).toEqual([expect.objectContaining(registrationStarted())]);
