@@ -31,4 +31,18 @@ describe('operator lineage guarded lint rule', () => {
       'A controller that runs the operator lineage must be guarded by OperatorAuthGuard on its class.',
     ]);
   });
+
+  it('accepts a controller guarded by OperatorAuthGuard', () => {
+    const messages = lint(`
+      @Controller('ops')
+      @UseGuards(OperatorAuthGuard)
+      @UseInterceptors(OperatorLineageInterceptor)
+      class OpsController {
+        @Get('accounts')
+        accountList() {}
+      }
+    `);
+
+    expect(messages).toEqual([]);
+  });
 });
