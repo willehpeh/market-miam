@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../core/storefront-host';
-import { ItemViewModel } from './storefront-view-model';
 import { StorefrontFacade } from './storefront.facade';
 import { OrderingFacade } from './ordering/ordering.facade';
 import { StorefrontMetadata } from './storefront-metadata';
@@ -43,7 +42,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
                   <section>
                     <h2 class="kicker">Prochain marché</h2>
                     <div class="mt-5">
-                      <app-market-card [market]="market" [featured]="true" (chosen)="openItem($event)" />
+                      <app-market-card [market]="market" [featured]="true" (chosen)="sheet.open($event)" />
                     </div>
                     @if (storefront.vatExempt && featuredPriced()) {
                       <p class="mt-3 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
@@ -82,7 +81,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
               }
             </div>
 
-            <app-item-sheet [items]="nextMarket()?.items ?? []" [takingOrders]="takingOrders()" />
+            <app-item-sheet #sheet [items]="nextMarket()?.items ?? []" [takingOrders]="takingOrders()" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
@@ -118,7 +117,6 @@ export class StorefrontPage {
     return storefront?.status === 'published' ? storefront.upcomingMarkets.slice(1) : [];
   });
   protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.priceLabel));
-  private readonly sheet = viewChild.required(ItemSheet);
 
   constructor() {
     inject(StorefrontFacade).load();
@@ -128,9 +126,5 @@ export class StorefrontPage {
     const metadata = inject(StorefrontMetadata);
     const origin = inject(StorefrontHost).origin;
     effect(() => metadata.set(this.storefront(), origin));
-  }
-
-  protected openItem(item: ItemViewModel): void {
-    this.sheet().open(item);
   }
 }
