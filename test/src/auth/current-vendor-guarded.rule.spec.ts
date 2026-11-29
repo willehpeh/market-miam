@@ -43,4 +43,17 @@ describe('current vendor guarded lint rule', () => {
 
     expect(messages).toEqual([]);
   });
+
+  it('reports a route guarded by another guard alone', () => {
+    const messages = lint(`
+      @Controller('catalogue')
+      class CatalogueController {
+        @Get()
+        @UseGuards(OperatorAuthGuard)
+        list(@CurrentVendor() vendor: VerifiedVendor) {}
+      }
+    `);
+
+    expect(messages).toHaveLength(1);
+  });
 });
