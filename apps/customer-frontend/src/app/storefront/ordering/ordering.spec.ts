@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -45,9 +46,10 @@ describe('Ordering', () => {
   let ordering: OrderingFacade;
   let httpCtrl: HttpTestingController;
 
-  beforeEach(() => {
+  function visit(platform = 'browser'): void {
     TestBed.configureTestingModule({
       providers: [
+        { provide: PLATFORM_ID, useValue: platform },
         provideNgrx(),
         provideStorefront(),
         provideOrdering(),
@@ -59,7 +61,7 @@ describe('Ordering', () => {
     storefront = TestBed.inject(StorefrontFacade);
     ordering = TestBed.inject(OrderingFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
+  }
 
   afterEach(() => {
     httpCtrl.verify();
@@ -70,6 +72,7 @@ describe('Ordering', () => {
   };
 
   it('asks Ordering whether the vendor can take payments once their market is in progress', () => {
+    visit();
     storefront.load();
 
     storefrontAnswers(chezMarieAt(belleville()));
@@ -78,6 +81,7 @@ describe('Ordering', () => {
   });
 
   it('says the vendor can take payments when Ordering answers so', () => {
+    visit();
     storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
@@ -87,6 +91,7 @@ describe('Ordering', () => {
   });
 
   it('asks nothing before the market is in progress', () => {
+    visit();
     storefront.load();
 
     storefrontAnswers(chezMarieAt(belleville({ inProgress: false })));
@@ -95,6 +100,7 @@ describe('Ordering', () => {
   });
 
   it('asks once per page view, however often the storefront is refreshed', () => {
+    visit();
     storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status: 500, statusText: 'Server Error' });
@@ -109,6 +115,7 @@ describe('Ordering', () => {
     ['refuses with 404, as before Ordering is in production', 404, 'Not Found'],
     ['fails', 500, 'Server Error'],
   ])('says the vendor cannot take payments when Ordering %s', (_, status, statusText) => {
+    visit();
     storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
