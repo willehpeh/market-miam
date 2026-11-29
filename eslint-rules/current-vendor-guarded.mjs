@@ -1,14 +1,10 @@
+import { decoratedWith } from './decorators.mjs';
+
 const MESSAGE = 'A route that takes @CurrentVendor() must be guarded by JwtAuthGuard, on the route or its controller.';
 
-const callTo = (decorator, name) =>
-  decorator.expression?.type === 'CallExpression' && decorator.expression.callee?.name === name;
+const takesCurrentVendor = (param) => decoratedWith(param, 'CurrentVendor');
 
-const takesCurrentVendor = (param) => (param.decorators ?? []).some((decorator) => callTo(decorator, 'CurrentVendor'));
-
-const guardsWithJwt = (decorator) =>
-  callTo(decorator, 'UseGuards') && decorator.expression.arguments.some((guard) => guard.name === 'JwtAuthGuard');
-
-const guarded = (node) => (node.decorators ?? []).some(guardsWithJwt);
+const guarded = (node) => decoratedWith(node, 'UseGuards', 'JwtAuthGuard');
 
 export const currentVendorGuardedRule = {
   meta: {
