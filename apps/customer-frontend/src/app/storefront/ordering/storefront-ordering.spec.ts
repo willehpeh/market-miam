@@ -37,7 +37,13 @@ const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acm
 
 describe('StorefrontOrdering', () => {
   let view: WritableSignal<StorefrontViewModel | null>;
+  let ordering: StorefrontOrdering;
   let httpCtrl: HttpTestingController;
+
+  const settled = async (): Promise<void> => {
+    await new Promise((resolve) => setTimeout(resolve));
+    TestBed.tick();
+  };
 
   beforeEach(() => {
     view = signal<StorefrontViewModel | null>(null);
@@ -50,7 +56,7 @@ describe('StorefrontOrdering', () => {
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
       ],
     });
-    TestBed.inject(StorefrontOrdering);
+    ordering = TestBed.inject(StorefrontOrdering);
     httpCtrl = TestBed.inject(HttpTestingController);
   });
 
@@ -63,5 +69,15 @@ describe('StorefrontOrdering', () => {
     TestBed.tick();
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+  });
+
+  it('says the vendor can take payments when Ordering answers so', async () => {
+    view.set(storefrontWith(BELLEVILLE));
+    TestBed.tick();
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    await settled();
+
+    expect(ordering.canTakePayments()).toBe(true);
   });
 });
