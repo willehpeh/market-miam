@@ -1,11 +1,11 @@
 # OO smell audit
 
-> **Archived 2026-08-02** — the open items (#4, #7–9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1–3, #5, #6 and #10 are fixed.
+> **Archived 2026-08-02** — the open items (#4, #8, #9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1–3, #5–7 and #10 are fixed.
 
 Source: fan-out review (9 regions, one finder each) + per-finding adversarial verify. 22 raised → **12 confirmed**; 10 rejected as intentional (VO `value()`, deliberate constructor work, ponytail shortcuts, single-interface ports). `md-readmodels` and `customer-frontend` clean.
 
 Ranked by severity. #1 (the `Pricing` VO), #2 (`ItemId.equals`), #3 (`Market.from`, `Schedule.from`),
-#5 (the ADR 0035 refactor), #6 (`withSpan`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
+#5 (the ADR 0035 refactor), #6 (`withSpan`), #7 (`Weekday`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
 the code 2026-11-29).
 
 ## Themes
@@ -31,13 +31,13 @@ The "priced XOR variants" concept — invariant, event serialization, rehydratio
 | 4 | `storefront/storefront.ts` | feature-envy | readiness predicates (`hasTitle`/`hasCoverPhoto` since ADR 0043 dropped description) exist only so `StorefrontPublication` can branch on internal state; `publish()` raises `StorefrontPublished` with no readiness invariant of its own, so a direct call bypasses the check | one `missingForPublication(): string[]` behaviour method; `StorefrontPublication` concatenates it into `missing[]` |
 | 5 | `event-sourcing/src/adapters/postgres/append-transaction.ts:6` | temporal coupling | 5 public methods must be called in one exact order; the ordering leaks into `PostgresEventStore` | **Fixed** (ADR 0035): now `SerializedAppend.execute(events, expected, metadata)`, run through `PostgresUnitOfWork.inTransaction(fn)` — lifecycle owned by the UoW, protocol owned by the append |
 | 6 | `apps/api/src/app/event-sourcing/tracing/command-gateway.ts:16` | duplicated conditional | identical span try/catch/finally (`exception.slug` + `recordException` + `setStatus(ERROR)` + `span.end`) copy-pasted across 6 methods in 5 files (`command-gateway.ts:16`, `query-gateway.ts:13`, `event-handler.ts:15`, `subscription.ts:20`, `event-store.ts:22` & `:44`) | **Fixed**: `withSpan(span, slug, work)` in `tracing/with-span.ts`; call sites keep `startActiveSpan` + attributes. `event-store load` failures are now recorded too (`event-store-load-failed`) — they previously ended the span silently |
-| 7 | `apps/vendor-frontend/src/app/markets/markets-list.ts:7` | duplicated domain knowledge | weekday code→label table (order + French label) encoded in two components; can silently drift | one shared `DAYS` const (code, short, label, order); `markets-list` and `add-schedule` both derive from it |
+| 7 | `apps/vendor-frontend/src/app/markets/markets-list.ts:7` | duplicated domain knowledge | weekday code→label table (order + French label) encoded in two components; can silently drift | **Fixed** (2026-11-29) as a `Weekday` object rather than a shared const: a code and a name, answering its initial and abbreviation; `Weekday.all()` is the week in order, which the list, the form and the long dates read. A code naming no weekday is dropped, not shown as itself |
 
 ## Low
 
 | # | Location | Smell | Issue | Fix |
 |---|---|---|---|---|
-| 8 | `calendar/schedule/schedule-day.ts:18` | redundant state | `_startTime` held twice (also inside `_window`'s `TimeRange`); `value()` needs a 3-way branch; the `window.start == _startTime` invariant is implicit | make `TimeRange.end` optional; store only `_window`; `return { day, ...(_window?.value() ?? {}) }` |
+| 8 | `calendar/schedule/schedule-day.ts:18` | redundant state | `_startTime` held twice (also inside `_window`'s `TimeRange`); `value()` needs a 3-way branch; the `window.start == _startTime` invariant is implicit | make `TimeRange.end` optional; store only `_window`; `return { day, ...(_window?.value() ?? {}) }`. Also rename `isValidDay`, which answers true for an invalid day (found 2026-11-29) |
 | 9 | `event-sourcing/src/adapters/polling.subscription.ts:30` | feature-envy (tell-don't-ask) | subscription pulls `eventTypes()` to decide dispatch; the guard only exists because `handle()` throws on an unmapped type | `handle()` no-ops on unmapped types (`this.map()[event.type]?.(event) ?? Promise.resolve()`); call `handle(event)` unconditionally; drop `eventTypes()` from `EventHandler`/`ProjectionFor` |
 | 10 | `common/src/instant.ts:7` | misplaced concept | generic point-in-time VO names its field/param `_registeredAt`, baking one caller's use (vendor registration) into a shared-common VO | **Fixed** (2026-11-29): renamed `registeredAt`/`_registeredAt` → `value`/`_value` |
 | 11 | `common/src/phone-number.ts:5` | anemic value object | unlike every sibling VO (`Email`, `Url`, `LocalDate`, …) enforces no invariant — trims and silently accepts `''`/garbage | throw `EmptyValueError` when empty after trim (add a shape check if a phone format is defined) |
