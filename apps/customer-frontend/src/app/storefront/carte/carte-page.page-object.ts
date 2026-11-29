@@ -1,0 +1,110 @@
+import { provideRouter } from '@angular/router';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
+import { PageObject } from '../../core/page-object';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
+import { CartePage } from './carte-page';
+
+function pointer(type: string, clientY: number): Event {
+  const event = new Event(type, { bubbles: true });
+  Object.assign(event, { clientY, pointerType: 'mouse', pointerId: 1 });
+  return event;
+}
+
+export class CartePageObject extends PageObject<CartePage> {
+  private constructor(view: RenderResult<CartePage>) {
+    super(view);
+  }
+
+  static async render({ storefront = new FakeStorefrontFacade() }: { storefront?: StorefrontFacade } = {}) {
+    const view = await render(CartePage, {
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
+    });
+    return new CartePageObject(view);
+  }
+
+  heading(): HTMLElement {
+    return screen.getByRole('heading', { level: 1 });
+  }
+
+  storefrontLink(): HTMLAnchorElement {
+    return this.view.container.querySelector('header a') as HTMLAnchorElement;
+  }
+
+  comingSoonNotice(): HTMLElement {
+    return screen.getByText('Bientôt en ligne');
+  }
+
+  notFoundNotice(): HTMLElement {
+    return screen.getByText('Boutique introuvable');
+  }
+
+  dishIds(): string[] {
+    return Array.from(this.view.container.querySelectorAll<HTMLElement>('button[data-item]')).map(
+      (dish) => dish.dataset['item'] as string,
+    );
+  }
+
+  dish(name: string): HTMLElement {
+    return screen.getByRole('button', { name: (accessibleName) => accessibleName.includes(name) });
+  }
+
+  dishPhoto(name: string): HTMLImageElement {
+    return this.queryDishPhoto(name) as HTMLImageElement;
+  }
+
+  queryDishPhoto(name: string): HTMLImageElement | null {
+    return this.dish(name).querySelector('img');
+  }
+
+  dishIcon(name: string): HTMLElement {
+    return this.dish(name).querySelector('.fa-utensils') as HTMLElement;
+  }
+
+  openDish(name: string): this {
+    return this.press(this.dish(name));
+  }
+
+  sheet(): HTMLDialogElement {
+    return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
+  }
+
+  sheetScroller(): HTMLElement {
+    return this.sheet().querySelector('.overflow-y-auto') as HTMLElement;
+  }
+
+  sheetPhoto(): HTMLImageElement {
+    return this.querySheetPhoto() as HTMLImageElement;
+  }
+
+  querySheetPhoto(): HTMLImageElement | null {
+    return this.sheet().querySelector('img');
+  }
+
+  sheetIcon(): HTMLElement {
+    return this.sheet().querySelector('.fa-utensils') as HTMLElement;
+  }
+
+  pressSheetContent(): this {
+    return this.press(within(this.sheet()).getByRole('heading'));
+  }
+
+  async pressBackdrop(): Promise<this> {
+    this.press(this.sheet());
+    await new Promise((resolve) => setTimeout(resolve));
+    return this.detectChanges();
+  }
+
+  scrollSheet(scrollTop: number): this {
+    fireEvent.scroll(this.sheetScroller(), { target: { scrollTop } });
+    return this;
+  }
+
+  dragSheetDown(distance: number): this {
+    const content = this.sheetScroller();
+    fireEvent(content, pointer('pointerdown', 0));
+    fireEvent(content, pointer('pointermove', distance));
+    fireEvent(content, pointer('pointerup', distance));
+    return this;
+  }
+}
