@@ -81,3 +81,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0068](0068-one-payment-account-per-vendor-connected-after-publication.md) | One payment account per vendor, connected after publication, created once | 2026-11-15 |
 | [0069](0069-stripe-adapter-raw-http-one-contract-nightly-sandbox.md) | The Stripe adapter: raw HTTP, one contract, the sandbox nightly | 2026-11-15 |
 | [0070](0070-module-boundaries-by-where-a-project-runs-and-what-it-is.md) | Module boundaries are enforced by two tags: where a project runs and what it is | 2026-11-15 |
+| [0071](0071-the-storefront-layers-like-the-other-apps.md) | The storefront layers like the other apps: NgRx behind facades, its live refresh an effect | 2026-11-29 |
