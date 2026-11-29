@@ -1,12 +1,8 @@
-import { provideCloudinaryLoader } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { StorefrontPage } from './storefront-page';
+import { screen, within } from '@testing-library/angular';
 import { FakeStorefrontFacade } from './fake.storefront.facade';
-import { StorefrontFacade } from './storefront.facade';
-import { OrderingFacade } from './ordering/ordering.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
+import { StorefrontPageObject } from './storefront-page.page-object';
 
 const ACME: StorefrontViewModel = {
   status: 'published',
@@ -44,52 +40,39 @@ const ACME: StorefrontViewModel = {
 
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
-  let storefront: FakeStorefrontFacade;
-  let ordering: StubOrderingFacade;
+  function open(
+    view: StorefrontViewModel | null,
+    ordering = new StubOrderingFacade(),
+  ): Promise<StorefrontPageObject> {
+    const storefront = new FakeStorefrontFacade();
+    storefront.holding(view);
+    return StorefrontPageObject.render({ storefront, ordering });
+  }
 
-  beforeEach(() => {
-    storefront = new FakeStorefrontFacade();
-    ordering = new StubOrderingFacade();
-    TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: StorefrontFacade, useValue: storefront },
-        { provide: OrderingFacade, useFactory: () => ordering },
-        provideCloudinaryLoader('https://res.cloudinary.com/test-cloud'),
-      ],
-    });
-  });
+  it('renders the vendor name, description and phone for a published storefront', async () => {
+    const page = await open(ACME);
 
-  it('renders the vendor name, description and phone for a published storefront', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
-
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Acme Bakery');
-    expect(text).toContain('Fresh bread daily');
-    expect(text).toContain('0102030405');
+    expect(page.vendorName()).toHaveTextContent('Acme Bakery');
+    expect(page.description('Fresh bread daily')).toBeInTheDocument();
+    expect(page.phone()).toHaveTextContent('0102030405');
   });
 
   // jsdom lays nothing out, so the class is the only observable trace of the behaviour.
-  it('keeps the paragraph breaks a vendor typed into their description', () => {
-    storefront.holding({
+  it('keeps the paragraph breaks a vendor typed into their description', async () => {
+    const page = await open({
       ...ACME,
       description: 'Pains au levain, farine bio.\n\nCuisson au feu de bois.',
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const paragraphs = Array.from(fixture.nativeElement.querySelectorAll('p')) as HTMLParagraphElement[];
-    const description = paragraphs.find((p) => p.textContent?.includes('Pains au levain'));
-    expect(description?.textContent).toContain('\n\n');
-    expect(description?.className).toContain('whitespace-pre-line');
+    const description = page.description(/Pains au levain/);
+    expect(description.textContent).toContain('\n\n');
+    expect(description.className).toContain('whitespace-pre-line');
   });
 
   // Sold-out greys in place, as text (decisions 7, 20): no re-sorting under a reader's
   // thumb, never colour alone, and the row stays tappable.
-  it('greys a sold-out dish in place, saying so in text', () => {
-    storefront.holding({
+  it('greys a sold-out dish in place, saying so in text', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [{
         ...ACME.upcomingMarkets[0],
@@ -97,274 +80,223 @@ describe('StorefrontPage', () => {
         items: [{ ...ACME.items[0], soldOut: true }, { ...ACME.items[1], soldOut: false }],
       }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const menu = fixture.nativeElement.querySelector('[data-menu]') as HTMLElement;
-    expect(menu.textContent).toContain('Épuisé');
-    const rows = Array.from(menu.querySelectorAll('button[data-item]')) as HTMLButtonElement[];
-    expect(rows.map(row => row.dataset['item'])).toEqual(['item-1', 'item-2']);
-    expect(rows[0].disabled).toBe(false);
+    expect(page.menu()).toHaveTextContent('Épuisé');
+    expect(page.dishIds()).toEqual(['item-1', 'item-2']);
+    expect(page.dish('Bœuf bourguignon')).toBeEnabled();
   });
 
   // Scoped to the list, not the section (decision 20): anything wider re-announces the
   // labels around the rows the refresh greys.
-  it('keeps the featured menu a polite live region', () => {
-    storefront.holding({
+  it('keeps the featured menu a polite live region', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[0]] }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const menu = fixture.nativeElement.querySelector('[data-menu]') as HTMLElement;
-    expect(menu.getAttribute('aria-live')).toBe('polite');
+    expect(page.menu()).toHaveAttribute('aria-live', 'polite');
   });
 
-  it('credits Market Miam in the footer with a link to the homepage', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('credits Market Miam in the footer with a link to the homepage', async () => {
+    const page = await open(ACME);
 
-    const footer = fixture.nativeElement.querySelector('footer') as HTMLElement;
-    expect(footer.textContent).toContain('Vitrine mijotée par');
-    const link = footer.querySelector('a[href="https://marketmiam.fr"]') as HTMLAnchorElement;
-    expect(link.textContent?.trim()).toBe('Market Miam');
+    expect(page.footerCredit()).toHaveTextContent('Vitrine mijotée par');
+    expect(page.footerCreditLink()).toHaveAttribute('href', 'https://marketmiam.fr');
+    expect(page.footerCreditLink()).toHaveTextContent('Market Miam');
   });
 
   // The carte is a page of its own: this one is "should I go", the carte is "what can they
   // make". Listing both left the page repeating every item it had already shown.
-  it('points to the carte instead of listing it', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('points to the carte instead of listing it', async () => {
+    const page = await open(ACME);
 
-    const link = fixture.nativeElement.querySelector('a[href="/carte"]') as HTMLAnchorElement;
-    expect(link.textContent).toContain('Notre carte');
-    expect(fixture.nativeElement.querySelectorAll('[data-item]').length).toBe(0);
-    expect(fixture.nativeElement.textContent as string).not.toContain('Bœuf bourguignon');
+    expect(page.carteLink()).toHaveAttribute('href', '/carte');
+    expect(page.carteLink()).toHaveTextContent('Notre carte');
+    expect(page.dishIds()).toHaveLength(0);
+    expect(screen.queryByText('Bœuf bourguignon')).not.toBeInTheDocument();
   });
 
-  it('renders the upcoming markets with a date badge and details, flagging cancelled ones', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('renders the upcoming markets with a date badge and details, flagging cancelled ones', async () => {
+    const page = await open(ACME);
 
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Marchés suivants');
-    expect(text).toContain('JEU');
-    expect(text).toContain('18');
-    expect(text).toContain('JUIN');
-    expect(text).toContain('Marché Saint-Antoine');
-    expect(text).toContain('8h – 13h30');
-    expect(text).toContain('Quai Saint-Antoine, Lyon');
-    expect(text).toContain('Marché de la Croix-Rousse');
-    expect(text).toContain('Annulé');
+    expect(page.laterMarketsHeading()).toBeInTheDocument();
+    const [next, later] = page.marketCards();
+    expect(next).toHaveTextContent('JEU');
+    expect(next).toHaveTextContent('18');
+    expect(next).toHaveTextContent('JUIN');
+    expect(next).toHaveTextContent('Marché Saint-Antoine');
+    expect(next).toHaveTextContent('8h – 13h30');
+    expect(next).toHaveTextContent('Quai Saint-Antoine, Lyon');
+    expect(later).toHaveTextContent('Marché de la Croix-Rousse');
+    expect(later).toHaveTextContent('Annulé');
   });
 
   // The day's offering belongs above the way into the carte: it is what a customer can
   // actually buy on the next market day, and the carte is everything the vendor ever makes.
-  it('leads with the next market and its menu, above the carte', () => {
-    storefront.holding({
+  it('leads with the next market and its menu, above the carte', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [ACME.items[0]] },
         ACME.upcomingMarkets[1],
       ],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Prochain marché');
-    expect(text.indexOf('Prochain marché')).toBeLessThan(text.indexOf('Notre carte'));
+    expect(page.nextMarketHeading()).toBeInTheDocument();
+    expect(
+      page.nextMarketHeading().compareDocumentPosition(page.carteLink()) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('lists each market day\'s menu inside its own card', () => {
-    storefront.holding({
+  it('lists each market day\'s menu inside its own card', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[1]] }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const cards = fixture.nativeElement.querySelectorAll('app-market-card');
+    const cards = page.marketCards();
     expect(cards.length).toBe(2);
-    expect((cards[1].textContent as string)).toContain('Tarte tatin');
-    expect((cards[1].textContent as string)).not.toContain('€');
+    expect(cards[1]).toHaveTextContent('Tarte tatin');
+    expect(cards[1]).not.toHaveTextContent('€');
   });
 
   // The card draws no room for a price it was not given. Which menus carry one is the view
   // model's rule — only the featured market's — and this is the half that has to hold
   // whatever that rule becomes.
-  it('draws no price on a menu it was given none for', () => {
-    storefront.holding({
+  it('draws no price on a menu it was given none for', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[1]] }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const card = fixture.nativeElement.querySelector('app-market-card') as HTMLElement;
-    expect(card.textContent).toContain('Tarte tatin');
-    expect(card.textContent).not.toContain('€');
+    expect(page.nextMarketCard()).toHaveTextContent('Tarte tatin');
+    expect(page.nextMarketCard()).not.toHaveTextContent('€');
   });
 
-  it('quotes the price it is given on the featured market', () => {
-    storefront.holding({
+  it('quotes the price it is given on the featured market', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
       ],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const card = fixture.nativeElement.querySelector('app-market-card') as HTMLElement;
-    expect(card.textContent).toContain('7,50 €');
+    expect(page.nextMarketCard()).toHaveTextContent('7,50 €');
   });
 
-  it("says TVA does not apply beside the featured market's prices under the franchise en base", () => {
-    storefront.holding({
+  it("says TVA does not apply beside the featured market's prices under the franchise en base", async () => {
+    await open({
       ...ACME,
       vatExempt: true,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
       ],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('TVA non applicable, art. 293 B du CGI');
+    expect(screen.getByText(/TVA non applicable, art\. 293 B du CGI/)).toBeInTheDocument();
   });
 
-  it('says nothing about TVA where the featured market quotes no price', () => {
-    storefront.holding({ ...ACME, vatExempt: true });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('says nothing about TVA where the featured market quotes no price', async () => {
+    await open({ ...ACME, vatExempt: true });
 
-    expect(fixture.nativeElement.textContent).not.toContain('293 B');
+    expect(screen.queryByText(/293 B/)).not.toBeInTheDocument();
   });
 
   // The card at the top and the first card of the list were the same market a screen apart —
   // identical down to the pixel on a day with no menu planned. tmp/too-much.png.
-  it('lists only the markets after the one it leads with', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('lists only the markets after the one it leads with', async () => {
+    const page = await open(ACME);
 
-    const text = fixture.nativeElement.textContent as string;
-    expect(text.split('Marché Saint-Antoine').length - 1).toBe(1);
-    expect(text.indexOf('Marchés suivants')).toBeLessThan(text.indexOf('Marché de la Croix-Rousse'));
+    expect(screen.getAllByText('Marché Saint-Antoine')).toHaveLength(1);
+    expect(
+      page.laterMarketsHeading().compareDocumentPosition(screen.getByText('Marché de la Croix-Rousse')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it('says nothing about later markets when the vendor has only the next one', () => {
-    storefront.holding({ ...ACME, upcomingMarkets: [ACME.upcomingMarkets[0]] });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('says nothing about later markets when the vendor has only the next one', async () => {
+    const page = await open({ ...ACME, upcomingMarkets: [ACME.upcomingMarkets[0]] });
 
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Prochain marché');
-    expect(text).not.toContain('Marchés suivants');
+    expect(page.nextMarketHeading()).toBeInTheDocument();
+    expect(page.queryLaterMarketsHeading()).not.toBeInTheDocument();
   });
 
   // The day's menu is browsable like the carte, not a price list: same cards, same sheet.
   // Only the featured card goes this far — repeating full cards for every upcoming market
   // would bury the page.
-  it('opens the item sheet from an item on the next market\'s menu', () => {
-    storefront.holding({
+  it('opens the item sheet from an item on the next market\'s menu', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[0]] }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const menuItem = fixture.nativeElement.querySelector('app-market-card [data-item="item-1"]') as HTMLElement;
-    menuItem.click();
-    fixture.detectChanges();
+    page.openDish('Bœuf bourguignon');
 
-    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
-    expect(dialog.open).toBe(true);
-    expect(dialog.textContent).toContain('Mijoté 7 heures');
+    expect(page.sheet().open).toBe(true);
+    expect(page.sheet()).toHaveTextContent('Mijoté 7 heures');
   });
 
-  it('offers to add a dish from the live market\'s menu to the basket while the vendor can take payments', () => {
-    ordering = new StubOrderingFacade(true);
-    storefront.holding({
-      ...ACME,
-      upcomingMarkets: [
-        { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] },
-      ],
-    });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('offers to add a dish from the live market\'s menu to the basket while the vendor can take payments', async () => {
+    const page = await open(
+      {
+        ...ACME,
+        upcomingMarkets: [
+          { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] },
+        ],
+      },
+      new StubOrderingFacade(true),
+    );
 
-    (fixture.nativeElement.querySelector('app-market-card [data-item="item-1"]') as HTMLElement).click();
-    fixture.detectChanges();
+    page.openDish('Bœuf bourguignon');
 
-    const sheet = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
-    const buttons = Array.from(sheet.querySelectorAll('button')) as HTMLButtonElement[];
-    expect(buttons.map((button) => button.textContent?.trim())).toContain('Ajouter au panier · 13,00 €');
+    expect(page.sheetButton('Ajouter au panier · 13,00 €')).toBeInTheDocument();
   });
 
-  it('keeps the upcoming list to names and prices, without item cards', () => {
-    storefront.holding({
+  it('keeps the upcoming list to names and prices, without item cards', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[0]] }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    const listCards = fixture.nativeElement.querySelectorAll('app-market-card');
-    expect(listCards[1].querySelector('[data-item]')).toBeNull();
-    expect(listCards[1].textContent as string).toContain('Bœuf bourguignon');
+    const listCard = page.marketCards()[1];
+    expect(within(listCard).queryByRole('button')).not.toBeInTheDocument();
+    expect(listCard).toHaveTextContent('Bœuf bourguignon');
   });
 
-  it('says nothing about a menu on a day with none planned', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('says nothing about a menu on a day with none planned', async () => {
+    const page = await open(ACME);
 
-    expect(fixture.nativeElement.querySelector('[data-menu]')).toBeNull();
+    expect(page.queryMenu()).not.toBeInTheDocument();
   });
 
-  it('badges a market that is under way', () => {
-    storefront.holding({
+  it('badges a market that is under way', async () => {
+    const page = await open({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true }],
     });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent as string).toContain('En cours');
+    expect(page.nextMarketCard()).toHaveTextContent('En cours');
   });
 
-  it('shows a coming-soon message with the title for an unpublished storefront', () => {
-    storefront.holding({ status: 'coming-soon', name: 'Chez Demo' } satisfies StorefrontViewModel);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('shows a coming-soon message with the title for an unpublished storefront', async () => {
+    const page = await open({ status: 'coming-soon', name: 'Chez Demo' } satisfies StorefrontViewModel);
 
-    const text = fixture.nativeElement.textContent as string;
-    expect(text).toContain('Bientôt en ligne');
-    expect(text).toContain('Chez Demo');
+    expect(page.comingSoonNotice()).toBeInTheDocument();
+    expect(page.vendorName()).toHaveTextContent('Chez Demo');
   });
 
-  it('shows a not-found message when there is no storefront', () => {
-    storefront.holding(null);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('shows a not-found message when there is no storefront', async () => {
+    const page = await open(null);
 
-    expect(fixture.nativeElement.textContent as string).toContain('introuvable');
+    expect(page.notFoundNotice()).toBeInTheDocument();
   });
 
   // The cover is the LCP element on every storefront: it must be the one image the browser
   // is told to fetch first, and its URLs are built by the loader from a bare reference.
-  it('renders the cover as a priority image built by the loader', () => {
-    storefront.holding({ ...ACME, coverReference: 'v7/cover' });
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('renders the cover as a priority image built by the loader', async () => {
+    const page = await open({ ...ACME, coverReference: 'v7/cover' });
 
-    const cover = fixture.nativeElement.querySelector('app-storefront-hero img') as HTMLImageElement;
+    const cover = page.cover();
     expect(cover.getAttribute('loading')).toBe('eager');
     expect(cover.getAttribute('fetchpriority')).toBe('high');
     expect(cover.getAttribute('src')).toContain('res.cloudinary.com/test-cloud');
@@ -372,12 +304,10 @@ describe('StorefrontPage', () => {
     expect(cover.getAttribute('src')).toContain('v7/cover');
   });
 
-  it('keeps the stand-photo placeholder when the vendor has no cover', () => {
-    storefront.holding(ACME);
-    const fixture = TestBed.createComponent(StorefrontPage);
-    fixture.detectChanges();
+  it('keeps the stand-photo placeholder when the vendor has no cover', async () => {
+    const page = await open(ACME);
 
-    expect(fixture.nativeElement.querySelector('app-storefront-hero img')).toBeNull();
-    expect(fixture.nativeElement.textContent as string).toContain('photo du stand');
+    expect(page.queryCover()).not.toBeInTheDocument();
+    expect(screen.getByText('photo du stand')).toBeInTheDocument();
   });
 });
