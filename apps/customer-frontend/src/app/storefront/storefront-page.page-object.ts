@@ -73,7 +73,7 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
   }
 
   marketCards(): HTMLElement[] {
-    return Array.from(this.view.container.querySelectorAll<HTMLElement>('app-market-card'));
+    return screen.queryAllByRole('article');
   }
 
   nextMarketCard(): HTMLElement {
@@ -85,13 +85,11 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
   }
 
   queryMenu(): HTMLElement | null {
-    return this.view.container.querySelector('[data-menu]');
+    return within(this.nextMarketCard()).queryByRole('list');
   }
 
-  dishIds(): string[] {
-    return Array.from(this.view.container.querySelectorAll<HTMLElement>('button[data-item]')).map(
-      (dish) => dish.dataset['item'] as string,
-    );
+  dishes(): HTMLElement[] {
+    return within(this.menu()).getAllByRole('button');
   }
 
   dish(name: string): HTMLElement {
