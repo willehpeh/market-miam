@@ -1,13 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-
-type MarketDetails = {
-  id: string;
-  name: string;
-  streetAddress?: string;
-  codePostal: string;
-  town: string;
-  pitch?: string;
-}
+import { MarketDetails } from '../market';
 
 type AmendMarketScheduleParams = {
   vendorId: string;
