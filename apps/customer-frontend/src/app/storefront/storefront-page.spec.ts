@@ -243,7 +243,7 @@ describe('StorefrontPage', () => {
     expect(page.sheet()).toHaveTextContent('Mijoté 7 heures');
   });
 
-  it('offers to add a dish from the live market\'s menu to the basket while the vendor can take payments', async () => {
+  it('offers to add a dish from the menu to the basket while the storefront takes orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
     page.openDish('Bœuf bourguignon');
@@ -251,22 +251,8 @@ describe('StorefrontPage', () => {
     expect(page.sheetButton('Ajouter au panier · 13,00 €')).toBeInTheDocument();
   });
 
-  it('offers nothing to add to the basket while the vendor cannot take payments', async () => {
+  it('offers nothing to add to the basket while the storefront takes no orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
-
-    page.openDish('Bœuf bourguignon');
-
-    expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
-  });
-
-  it('offers nothing to add to the basket while the market is not in progress, even once the vendor can take payments', async () => {
-    const page = await open(
-      {
-        ...ACME_LIVE_AT_SAINT_ANTOINE,
-        upcomingMarkets: [{ ...ACME_LIVE_AT_SAINT_ANTOINE.upcomingMarkets[0], inProgress: false }],
-      },
-      new StubOrderingFacade(true),
-    );
 
     page.openDish('Bœuf bourguignon');
 

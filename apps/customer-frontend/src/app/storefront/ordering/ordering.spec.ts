@@ -80,14 +80,26 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
   });
 
-  it('says the vendor can take payments when Ordering answers so', () => {
+  it('takes orders once Ordering says the vendor can take payments while their market is in progress', () => {
     visit();
     storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
-    expect(ordering.canTakePayments()).toBe(true);
+    expect(ordering.takingOrders()).toBe(true);
+  });
+
+  it('takes no orders once the market is no longer in progress, whatever Ordering said', () => {
+    visit();
+    storefront.load();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    storefrontAnswers(chezMarieAt(belleville({ inProgress: false })));
+
+    expect(ordering.takingOrders()).toBe(false);
   });
 
   it('asks nothing before the market is in progress', () => {
@@ -123,13 +135,13 @@ describe('Ordering', () => {
   it.each([
     ['refuses with 404, as before Ordering is in production', 404, 'Not Found'],
     ['fails', 500, 'Server Error'],
-  ])('says the vendor cannot take payments when Ordering %s', (_, status, statusText) => {
+  ])('takes no orders when Ordering %s', (_, status, statusText) => {
     visit();
     storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status, statusText });
 
-    expect(ordering.canTakePayments()).toBe(false);
+    expect(ordering.takingOrders()).toBe(false);
   });
 });

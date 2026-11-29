@@ -4,7 +4,6 @@ import { StorefrontHost } from '../core/storefront-host';
 import { ItemViewModel } from './storefront-view-model';
 import { StorefrontFacade } from './storefront.facade';
 import { OrderingFacade } from './ordering/ordering.facade';
-import { live } from './live-status';
 import { StorefrontMetadata } from './storefront-metadata';
 import { ComingSoonPage } from './coming-soon/coming-soon-page';
 import { StorefrontHero } from './layout/storefront-hero';
@@ -103,8 +102,7 @@ export class StorefrontPage {
   // Read from the store: while the vendor is live, its refreshes land here without a
   // navigation (decision 8).
   protected readonly storefront = inject(StorefrontFacade).view;
-  private readonly canTakePayments = inject(OrderingFacade).canTakePayments;
-  protected readonly takingOrders = computed(() => live(this.storefront()) && this.canTakePayments());
+  protected readonly takingOrders = inject(OrderingFacade).takingOrders;
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
   // to know the next market is off more than they need the one after it.
