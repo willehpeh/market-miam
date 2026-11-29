@@ -4,6 +4,7 @@ import {
   AmendMarketScheduleHandler,
   Calendars,
   ImmutableMarketError,
+  MarketScheduleParams,
   NoSuchScheduleError,
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -22,24 +23,19 @@ describe('Amend Market Schedule', () => {
   const given = (...history: DomainEvent[]): void =>
     store.seedWith(calendarStream('vendor-id'), history, { vendorId: 'vendor-id' });
 
-  function amend(overrides: Partial<AmendMarketSchedule>): AmendMarketSchedule {
-    const base = TestRegisterMarketSchedule.simple();
-    return new AmendMarketSchedule({
-      vendorId: base.vendorId,
-      scheduleId: base.scheduleId,
-      startDate: base.startDate,
-      market: base.market,
-      days: base.days,
-      frequency: base.frequency,
-      ...overrides,
-    });
+  function amend(overrides: Partial<MarketScheduleParams>): AmendMarketSchedule {
+    return new AmendMarketSchedule({ ...TestRegisterMarketSchedule.params(), ...overrides });
   }
 
   it('amends a registered schedule', async () => {
     const registered = scheduleRegistered();
     given(registered);
 
-    await handler.execute(amend({ days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }], frequency: { weeks: 2 } }));
+    await handler.execute(amend({
+      startDate: '2023-10-04',
+      days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }],
+      frequency: { weeks: 2 },
+    }));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
@@ -47,6 +43,7 @@ describe('Amend Market Schedule', () => {
         payload: expect.objectContaining({
           scheduleId: registered.payload.scheduleId,
           market: registered.payload.market,
+          startDate: '2023-10-04',
           days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }],
           frequency: { weeks: 2 },
         }),

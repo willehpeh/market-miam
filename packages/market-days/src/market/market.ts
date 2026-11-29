@@ -5,7 +5,7 @@ import { PostalCode } from './postal-code';
 import { Town } from './town';
 import { Pitch } from './pitch';
 
-type MarketSnapshot = {
+export type MarketDetails = {
   id: string;
   name: string;
   streetAddress?: string;
@@ -31,6 +31,17 @@ export class Market {
   private readonly _town: Town;
   private readonly _pitch?: Pitch;
 
+  static from(details: MarketDetails): Market {
+    return new Market({
+      id: new MarketId(details.id),
+      name: new MarketName(details.name),
+      streetAddress: details.streetAddress ? new StreetAddress(details.streetAddress) : undefined,
+      postalCode: new PostalCode(details.codePostal),
+      town: new Town(details.town),
+      pitch: details.pitch ? new Pitch(details.pitch) : undefined,
+    });
+  }
+
   constructor(params: MarketParams) {
     this._id = params.id;
     this._name = params.name;
@@ -40,7 +51,7 @@ export class Market {
     this._pitch = params.pitch;
   }
 
-  value(): MarketSnapshot {
+  value(): MarketDetails {
     return {
       id: this._id.value(),
       name: this._name.value(),

@@ -12,7 +12,7 @@ export type ScheduledDay = Occurrence & { absent: boolean };
 // menu, the prompt drops the day outright. Suppression stays in the query either way, so
 // there is still no cross-aggregate coupling between calendar and market day.
 export function scheduledDays(schedule: MarketScheduleView, from: LocalDate, to: LocalDate): ScheduledDay[] {
-  return Recurrence.fromSnapshot(schedule)
+  return Recurrence.from(schedule)
     .occurrencesWithin(from, to)
     .map(occurrence => ({ ...occurrence, absent: isAbsent(schedule, occurrence.date) }));
 }
