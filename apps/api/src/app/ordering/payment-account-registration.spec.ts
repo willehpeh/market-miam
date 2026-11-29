@@ -15,12 +15,6 @@ import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 
-class RefusingPaymentAccounts extends InMemoryPaymentAccounts {
-  override createFor() {
-    return Promise.resolve('refused' as const);
-  }
-}
-
 const registration = { registrationId: 'registration-1', accountToken: 'accttok_test_1' };
 
 describe('Registering a payment account over HTTP', () => {
@@ -46,7 +40,9 @@ describe('Registering a payment account over HTTP', () => {
   });
 
   it('records the registration failed once Stripe refuses its account', async () => {
-    await boot({ paymentAccounts: new RefusingPaymentAccounts() });
+    const paymentAccounts = new InMemoryPaymentAccounts();
+    await paymentAccounts.createFor({ ...registration, vendorId: 'another-vendor', registrationId: 'another-registration' });
+    await boot({ paymentAccounts });
     await publishStorefrontFor(app, 'acme-bakery');
     await app.get(Subscriptions).drain();
     await vendor.startPaymentAccountRegistration(registration).expect(202);
