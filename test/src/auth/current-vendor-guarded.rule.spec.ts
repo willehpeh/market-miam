@@ -56,4 +56,17 @@ describe('current vendor guarded lint rule', () => {
 
     expect(messages).toHaveLength(1);
   });
+
+  it('accepts a route whose controller is guarded by JwtAuthGuard', () => {
+    const messages = lint(`
+      @Controller('catalogue')
+      @UseGuards(JwtAuthGuard)
+      class CatalogueController {
+        @Get()
+        list(@CurrentVendor() vendor: VerifiedVendor) {}
+      }
+    `);
+
+    expect(messages).toEqual([]);
+  });
 });
