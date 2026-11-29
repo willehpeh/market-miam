@@ -25,6 +25,7 @@ export { InMemoryEventStore } from './adapters/in-memory/in-memory.event-store';
 export { EventStoreUnreachableError } from './adapters/in-memory/event-store-unreachable.error';
 export { DataKeys } from './ports/data-keys';
 export { InMemoryDataKeys } from './adapters/in-memory/in-memory.data-keys';
+export { DataKeysUnreachableError } from './adapters/in-memory/data-keys-unreachable.error';
 export { PostgresDataKeys } from './adapters/postgres/postgres.data-keys';
 export { MasterKeyring } from './adapters/postgres/master-keyring';
 export { ShreddingEventStore, PiiFields, KeyScopes, SHREDDED } from './adapters/shredding.event-store';
