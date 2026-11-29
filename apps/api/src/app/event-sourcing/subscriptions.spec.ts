@@ -23,6 +23,7 @@ import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
+import { UnknownSubscriptionError } from './unknown-subscription.error';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
 
@@ -386,7 +387,7 @@ describe('Subscriptions', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toMatchObject({ name: 'UnknownSubscriptionError' });
+    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toThrow(UnknownSubscriptionError);
   });
 
   it('builds every checkpoint through CHECKPOINT_FACTORY', async () => {
