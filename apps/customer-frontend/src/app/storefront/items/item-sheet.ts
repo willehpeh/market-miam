@@ -143,8 +143,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          }
-          @if (takingOrders()) {
+          } @else if (takingOrders()) {
             <button type="button" class="mt-6 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
               Ajouter au panier · {{ item.priceLabel }}
             </button>
