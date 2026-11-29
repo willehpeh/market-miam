@@ -110,6 +110,10 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return within(this.sheet()).getByRole('button', { name });
   }
 
+  querySheetButton(name: string): HTMLElement | null {
+    return within(this.sheet()).queryByRole('button', { name });
+  }
+
   carteLink(): HTMLElement {
     return screen.getByRole('link', { name: /notre carte/i });
   }
