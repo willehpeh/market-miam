@@ -6,7 +6,7 @@ import {
   RegisterMarketScheduleHandler,
   ScheduleAlreadyRegisteredError
 } from '@market-miam/market-days';
-import { EmptyValueError } from '@market-miam/common';
+import { EmptyValueError, InvalidTimeError } from '@market-miam/common';
 import { InvalidPostalCodeError } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 
@@ -189,5 +189,15 @@ describe('Register Market Schedule', () => {
   ])('should reject a schedule with %s weeks frequency', async (weeks) => {
     const command = TestRegisterMarketSchedule.with({ frequency: { weeks } });
     await expect(handler.execute(command)).rejects.toThrow(InvalidScheduleError);
+  });
+
+  it.each([
+    ['a start in hours alone', { startTime: '8h' }],
+    ['a start in words', { startTime: 'midi' }],
+    ['a start with a one-digit hour', { startTime: '8:00', endTime: '14:00' }],
+    ['an end past the last hour', { startTime: '08:00', endTime: '25:00' }],
+  ])('rejects a day whose hours are not HH:mm on the 24-hour clock: %s', async (_, hours) => {
+    const command = TestRegisterMarketSchedule.with({ days: [{ day: 'SAT', ...hours }] });
+    await expect(handler.execute(command)).rejects.toThrow(InvalidTimeError);
   });
 });
