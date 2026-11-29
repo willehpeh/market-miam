@@ -16,13 +16,11 @@ import { MasterKeyring } from './master-keyring';
 // must be durable even if the surrounding append rolls back (it may already have
 // encrypted an event), and shred() is its own commit, not atomic with the checkpoint
 // of the ErasesVendors processor that calls it — so a retried poll shreds again, harmlessly.
-export class PostgresDataKeys extends DataKeys {
+export class PostgresDataKeys implements DataKeys {
   constructor(
     private readonly pool: Pool,
     private readonly keyring: MasterKeyring,
-  ) {
-    super();
-  }
+  ) {}
 
   async getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
     const existing = await this.findKeyFor(subjectId);
