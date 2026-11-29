@@ -1,5 +1,5 @@
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
-import { MarketHours } from '../market-day/market-hours';
+import { OpeningHours } from '../calendar/schedule/opening-hours';
 
 type Timed = { date: string; startTime?: string; endTime?: string };
 
@@ -23,8 +23,8 @@ export function parisTime(now: Instant): LocalTime {
   return parisWallClock(now).time();
 }
 
-function hoursOf(day: Timed): MarketHours {
-  return new MarketHours(day.startTime, day.endTime);
+function hoursOf(day: Timed): OpeningHours {
+  return OpeningHours.from(day);
 }
 
 // The time a day opens, in the form the vendor's list sorts on (decision 25).
@@ -44,7 +44,7 @@ export function calledOff(day: Timed, closedAt?: string): boolean {
 }
 
 // A market day lives until it ends, not until it starts — customers want the menu during
-// the market, and a vendor plans the morning of. What a missing time means is MarketHours'
+// the market, and a vendor plans the morning of. What a missing time means is OpeningHours'
 // to say (decision 62).
 export function notYetEnded(day: Timed, now: LocalDateTime): boolean {
   return now.isNotAfter(wallClockOn(day, hoursOf(day).closing()));
@@ -59,8 +59,8 @@ export type MarketDayPhase = 'future' | 'due' | 'trading' | 'over' | 'past';
 // inline in each handler: stamping it twice is how the list and the point lookup came to
 // disagree about what a past day is, and one walk of the boundaries answers both questions,
 // where deriving the countdown from the phase afterwards would put the same closing time in
-// two places (decisions 56, 59). Untimed days keep MarketHours' fallbacks, so an untimed
-// today reads as trading throughout.
+// two places (decisions 56, 59). An untimed day's hours are NoHours, midnight to 23:59, so
+// an untimed today reads as trading throughout.
 export type MarketDayStanding = { phase: MarketDayPhase; nextPhaseInMs?: number };
 
 export function standingOf(day: Timed, now: LocalDateTime): MarketDayStanding {
