@@ -73,7 +73,7 @@ describe('Start Checkout', () => {
 
   it('refuses a checkout at a subdomain where no storefront is published', async () => {
     await expect(
-      handler.execute(new StartCheckout('nobody-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }])),
+      handler.execute(new StartCheckout('nobody-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
     ).rejects.toThrow(StorefrontNotPublishedError);
   });
 
@@ -89,7 +89,7 @@ describe('Start Checkout', () => {
     store.seedWith(merchantStream('vendor-2'), history, { vendorId: 'vendor-2' });
 
     await expect(
-      handler.execute(new StartCheckout('other-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }])),
+      handler.execute(new StartCheckout('other-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
     ).rejects.toThrow(MerchantCannotTakePaymentsError);
   });
 
@@ -104,10 +104,15 @@ describe('Start Checkout', () => {
     arrange(tradingDays);
 
     const refusal = handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [
-        { dishId: 'dish-id', quantity: 1 },
-        { dishId: 'another-dish-id', quantity: 1 },
-      ]),
+      new StartCheckout(
+        'acme-bakery',
+        'market-id',
+        [
+          { dishId: 'dish-id', quantity: 1 },
+          { dishId: 'another-dish-id', quantity: 1 },
+        ],
+        TERMS_OF_SALE,
+      ),
     );
 
     await expect(refusal).rejects.toThrow(BasketRefusedError);
@@ -118,14 +123,16 @@ describe('Start Checkout', () => {
     tradingDays.offer('dish-id', 4000);
 
     await expect(
-      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 3 }])),
+      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 3 }], TERMS_OF_SALE)),
     ).rejects.toThrow(BasketOverCapError);
   });
 
   it('starts a checkout for a basket costing exactly 119,99 €', async () => {
     tradingDays.offer('dish-id', 11999);
 
-    const address = await handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }]));
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
 
     expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'dish-id', quantity: 1, unitPrice: 11999 }] });
   });
@@ -134,13 +141,15 @@ describe('Start Checkout', () => {
     ['an empty basket', []],
     ['a basket asking for none of a dish', [{ dishId: 'dish-id', quantity: 0 }]],
   ])('refuses %s as malformed', async (_, basket) => {
-    await expect(handler.execute(new StartCheckout('acme-bakery', 'market-id', basket))).rejects.toThrow(MalformedBasketError);
+    await expect(handler.execute(new StartCheckout('acme-bakery', 'market-id', basket, TERMS_OF_SALE))).rejects.toThrow(
+      MalformedBasketError,
+    );
   });
 
   it('refuses a malformed basket as malformed whatever the day, before asking whether it would sell', async () => {
     tradingDays.close();
 
-    await expect(handler.execute(new StartCheckout('acme-bakery', 'market-id', []))).rejects.toThrow(MalformedBasketError);
+    await expect(handler.execute(new StartCheckout('acme-bakery', 'market-id', [], TERMS_OF_SALE))).rejects.toThrow(MalformedBasketError);
   });
 
   it.each<[string, BasketLine]>([
@@ -150,7 +159,7 @@ describe('Start Checkout', () => {
   ])('refuses as sold-out a basket naming %s', async (_, line) => {
     tradingDays.offerVariants('pizza-id', { Margherita: 900 });
 
-    const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [line]));
+    const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [line], TERMS_OF_SALE));
 
     await expect(refusal).rejects.toThrow(BasketRefusedError);
     await expect(refusal).rejects.toMatchObject({ reason: 'sold-out' });
@@ -159,14 +168,14 @@ describe('Start Checkout', () => {
   it('gives each checkout a new order ID', async () => {
     const basket = [{ dishId: 'dish-id', quantity: 1 }];
 
-    const first = await handler.execute(new StartCheckout('acme-bakery', 'market-id', basket));
-    const second = await handler.execute(new StartCheckout('acme-bakery', 'market-id', basket));
+    const first = await handler.execute(new StartCheckout('acme-bakery', 'market-id', basket, TERMS_OF_SALE));
+    const second = await handler.execute(new StartCheckout('acme-bakery', 'market-id', basket, TERMS_OF_SALE));
 
     expect(payments.checkoutAt(first)?.orderId).not.toEqual(payments.checkoutAt(second)?.orderId);
   });
 
   it('records nothing, an order existing only once Stripe holds its card', async () => {
-    await handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }]));
+    await handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE));
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -175,7 +184,7 @@ describe('Start Checkout', () => {
     tradingDays.offerVariants('pizza-id', { Margherita: 900, Pepperoni: 1200 });
 
     const address = await handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }]),
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE),
     );
 
     expect(payments.checkoutAt(address)).toMatchObject({

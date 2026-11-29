@@ -9,6 +9,7 @@ import { NoStorefrontFilter } from './no-storefront.filter';
 const CheckoutRequest = z.object({
   marketId: z.string(),
   basket: z.array(z.object({ dishId: z.string(), variant: z.string().optional(), quantity: z.number().int() })),
+  acceptedTermsOfSale: z.string(),
 });
 
 @Controller('public/storefront')
@@ -20,8 +21,8 @@ export class CheckoutController {
   @HttpCode(HttpStatus.OK)
   async start(
     @Param('subdomain') subdomain: string,
-    @Body(shapeOf(CheckoutRequest)) { marketId, basket }: z.infer<typeof CheckoutRequest>,
+    @Body(shapeOf(CheckoutRequest)) { marketId, basket, acceptedTermsOfSale }: z.infer<typeof CheckoutRequest>,
   ): Promise<{ url: string }> {
-    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket)) };
+    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket, acceptedTermsOfSale)) };
   }
 }
