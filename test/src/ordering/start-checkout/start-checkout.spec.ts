@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   BasketLine,
@@ -20,6 +21,7 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
+const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;
@@ -41,12 +43,17 @@ describe('Start Checkout', () => {
     handler = new StartCheckoutHandler(storefronts, payments, tradingDays, new Merchants(new VendorScopedEvents(store)), clockAt(TODAY, NOW));
   });
 
-  it('starts a checkout for a basket of today’s dishes on the account of the vendor publishing at the subdomain, and answers its address', async () => {
+  it('starts a checkout for a basket of today’s dishes, under the terms of sale its customer accepted, on the account of the vendor publishing at the subdomain, and answers its address', async () => {
     const address = await handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [
-        { dishId: 'dish-id', quantity: 2 },
-        { dishId: 'another-dish-id', quantity: 1 },
-      ]),
+      new StartCheckout(
+        'acme-bakery',
+        'market-id',
+        [
+          { dishId: 'dish-id', quantity: 2 },
+          { dishId: 'another-dish-id', quantity: 1 },
+        ],
+        TERMS_OF_SALE,
+      ),
     );
 
     expect(payments.checkoutAt(address)).toEqual({
@@ -60,6 +67,7 @@ describe('Start Checkout', () => {
         { dishId: 'another-dish-id', quantity: 1, unitPrice: 900 },
       ],
       expiresAt: `${TODAY}T10:42:00.000Z`,
+      acceptedTermsOfSale: TERMS_OF_SALE,
     });
   });
 
