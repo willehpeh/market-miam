@@ -1,4 +1,3 @@
-import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CartePage } from './carte-page';
@@ -38,10 +37,9 @@ function drag(type: string, clientY: number): Event {
 }
 
 let storefront: FakeStorefrontFacade;
-let view: WritableSignal<StorefrontViewModel | null>;
 
-function render(storefront: StorefrontViewModel | null) {
-  view.set(storefront);
+function render(view: StorefrontViewModel | null) {
+  storefront.holding(view);
   const fixture = TestBed.createComponent(CartePage);
   fixture.detectChanges();
   return fixture;
@@ -50,16 +48,9 @@ function render(storefront: StorefrontViewModel | null) {
 describe('CartePage', () => {
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
-    view = storefront.view;
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
     });
-  });
-
-  it('asks for the storefront on arrival', () => {
-    TestBed.createComponent(CartePage);
-
-    expect(storefront.loaded).toBe(true);
   });
 
   // The carte is tied to no market, so it quotes no money: the same dish sells for
