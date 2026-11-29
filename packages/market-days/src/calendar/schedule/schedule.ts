@@ -1,27 +1,20 @@
-import { ScheduleDay } from './schedule-day';
-import { ScheduleFrequency } from './schedule-frequency';
 import { ScheduleId } from './schedule-id';
-import { Recurrence, RecurrenceSnapshot } from './recurrence';
-import { LocalDate } from '@market-miam/common';
+import { Recurrence, RecurrenceDetails, RecurrenceSnapshot } from './recurrence';
+
+export type ScheduleDetails = RecurrenceDetails & {
+  scheduleId: string;
+};
 
 type ScheduleSnapshot = RecurrenceSnapshot & {
   scheduleId: string;
 };
 
-type ScheduleParams = {
-  id: ScheduleId;
-  startDate: LocalDate;
-  days: ScheduleDay[];
-  frequency?: ScheduleFrequency;
-};
-
 export class Schedule {
-  private readonly _id: ScheduleId;
-  private readonly _recurrence: Recurrence;
+  static from(details: ScheduleDetails): Schedule {
+    return new Schedule(new ScheduleId(details.scheduleId), Recurrence.from(details));
+  }
 
-  constructor(params: ScheduleParams) {
-    this._id = params.id;
-    this._recurrence = new Recurrence(params.startDate, params.days, params.frequency);
+  constructor(private readonly _id: ScheduleId, private readonly _recurrence: Recurrence) {
   }
 
   value(): ScheduleSnapshot {
