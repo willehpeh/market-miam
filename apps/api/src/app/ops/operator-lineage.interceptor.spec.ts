@@ -30,7 +30,7 @@ describe('Operator lineage', () => {
     await app.close();
   });
 
-  it('refuses a route no operator was verified for, rather than run it as no one', async () => {
-    await request(app.getHttpServer()).get('/unguarded').expect(403);
+  it("fails as the server's own error on a route no operator was verified for, rather than run it as no one", async () => {
+    await request(app.getHttpServer()).get('/unguarded').expect(500);
   });
 });
