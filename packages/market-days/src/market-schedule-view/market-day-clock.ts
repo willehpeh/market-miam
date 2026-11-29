@@ -23,9 +23,6 @@ export function parisTime(now: Instant): LocalTime {
   return parisWallClock(now).time();
 }
 
-const MIDNIGHT = new LocalTime('00:00');
-const END_OF_DAY = new LocalTime('23:59');
-
 function hoursOf(day: Timed): MarketHours {
   return new MarketHours(day.startTime, day.endTime);
 }
@@ -68,10 +65,10 @@ export type MarketDayStanding = { phase: MarketDayPhase; nextPhaseInMs?: number 
 
 export function standingOf(day: Timed, now: LocalDateTime): MarketDayStanding {
   const hours = hoursOf(day);
-  if (!wallClockOn(day, MIDNIGHT).isNotAfter(now)) {
+  if (!wallClockOn(day, LocalTime.startOfDay()).isNotAfter(now)) {
     return { phase: 'future' };
   }
-  const endOfDay = wallClockOn(day, END_OF_DAY);
+  const endOfDay = wallClockOn(day, LocalTime.endOfDay());
   if (!now.isNotAfter(endOfDay)) {
     return { phase: 'past' };
   }

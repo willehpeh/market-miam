@@ -24,6 +24,14 @@ export class LocalTime {
     this._value = trimmed;
   }
 
+  static startOfDay(): LocalTime {
+    return new LocalTime('00:00');
+  }
+
+  static endOfDay(): LocalTime {
+    return new LocalTime('23:59');
+  }
+
   isAfter(other: LocalTime): boolean {
     return this._value > other._value;
   }
