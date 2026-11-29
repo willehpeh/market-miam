@@ -38,6 +38,10 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     this.reachable = false;
   }
 
+  comeBack(): void {
+    this.reachable = true;
+  }
+
   all(): Registration[] {
     return this.created.slice();
   }
