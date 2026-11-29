@@ -5,7 +5,10 @@ const callTo = (decorator, name) =>
 
 const takesCurrentVendor = (param) => (param.decorators ?? []).some((decorator) => callTo(decorator, 'CurrentVendor'));
 
-const guarded = (node) => (node.decorators ?? []).some((decorator) => callTo(decorator, 'UseGuards'));
+const guardsWithJwt = (decorator) =>
+  callTo(decorator, 'UseGuards') && decorator.expression.arguments.some((guard) => guard.name === 'JwtAuthGuard');
+
+const guarded = (node) => (node.decorators ?? []).some(guardsWithJwt);
 
 export const currentVendorGuardedRule = {
   meta: {
