@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import { EMPTY, Subject } from 'rxjs';
 import {
+  Checkpoint,
   CheckpointConflictError,
   CheckpointedProcessor,
   CheckpointedProjection,
@@ -82,10 +83,19 @@ const storeHolding = (count: number): InMemoryEventStore => {
   return store;
 };
 
-// A checkpoint some other poll always beats to the CAS.
-class ContendedCheckpoint extends InMemoryCheckpoint {
-  override advance(from: number): Promise<void> {
+class StubCheckpoint implements Checkpoint {
+  constructor(private readonly name: string) {}
+
+  read(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
+  advance(from: number): Promise<void> {
     return Promise.reject(new CheckpointConflictError(this.name, from));
+  }
+
+  reset(): Promise<void> {
+    return Promise.resolve();
   }
 }
 
@@ -281,7 +291,7 @@ describe('Subscriptions', () => {
         Recorder,
         { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
-        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
+        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
       ],
     }).compile();
 
@@ -300,7 +310,7 @@ describe('Subscriptions', () => {
         Recorder,
         { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
-        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
+        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
       ],
     }).compile();
 
