@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
 import { ItemViewModel } from '../storefront-view-model';
 import { DragToDismiss } from '../../core/drag-to-dismiss';
 
@@ -81,8 +81,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
       aria-labelledby="item-sheet-title"
       class="item-sheet mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-3xl bg-canvas p-0 sm:mb-auto sm:mt-auto sm:rounded-3xl"
       [class.closing]="closing()"
-      [style.transform]="dragOffset() !== null ? 'translateY(' + dragOffset() + 'px)' : null"
-      [style.transition]="dragOffset() !== null ? 'none' : null"
+      [style]="dragStyle()"
       (click)="dismissOnBackdrop($event)"
       (close)="onClosed()"
       (transitionend)="onSlideEnd($event)"
@@ -159,6 +158,10 @@ export class ItemSheet {
   readonly takingOrders = input(false);
   protected readonly item = signal<ItemViewModel | null>(null);
   protected readonly dragOffset = signal<number | null>(null);
+  protected readonly dragStyle = computed(() => {
+    const offset = this.dragOffset();
+    return offset === null ? null : { transform: `translateY(${offset}px)`, transition: 'none' };
+  });
   protected readonly closing = signal(false);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
@@ -187,7 +190,7 @@ export class ItemSheet {
   // vanishes. Reduced-motion (and non-browser/test) skips straight to close.
   protected dismiss(): void {
     this.dragOffset.set(null);
-    if (typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
       this.closing.set(true);
     } else {
       this.dialog().nativeElement.close();
