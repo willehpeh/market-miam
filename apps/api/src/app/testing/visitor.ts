@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { INestApplication } from '@nestjs/common';
 import request, { Test } from 'supertest';
 
-const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
+export const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
 // Someone on a storefront's public site, signed in as no one (ADR 0064).
 export class Visitor {
