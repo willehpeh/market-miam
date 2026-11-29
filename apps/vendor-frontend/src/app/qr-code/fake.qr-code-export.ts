@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { QrCodeExport, QrCodeImage } from './qr-code-export';
 
 @Injectable()
-export class FakeQrCodeExport extends QrCodeExport {
+export class FakeQrCodeExport implements QrCodeExport {
   shareable = true;
   saved: QrCodeImage[] = [];
   shared: QrCodeImage[] = [];
