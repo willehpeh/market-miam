@@ -1,4 +1,3 @@
-import { WritableSignal } from '@angular/core';
 import { provideCloudinaryLoader } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -44,11 +43,9 @@ const ACME: StorefrontViewModel = {
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   let storefront: FakeStorefrontFacade;
-  let view: WritableSignal<StorefrontViewModel | null>;
 
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
-    view = storefront.view;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -58,15 +55,9 @@ describe('StorefrontPage', () => {
     });
   });
 
-  it('asks for the storefront on arrival', () => {
-    TestBed.createComponent(StorefrontPage);
-
-    expect(storefront.loaded).toBe(true);
-  });
-
   it('renders the vendor name, description and phone for a published storefront', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -77,11 +68,11 @@ describe('StorefrontPage', () => {
 
   // jsdom lays nothing out, so the class is the only observable trace of the behaviour.
   it('keeps the paragraph breaks a vendor typed into their description', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       description: 'Pains au levain, farine bio.\n\nCuisson au feu de bois.',
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const paragraphs = Array.from(fixture.nativeElement.querySelectorAll('p')) as HTMLParagraphElement[];
@@ -93,8 +84,7 @@ describe('StorefrontPage', () => {
   // Sold-out greys in place, as text (decisions 7, 20): no re-sorting under a reader's
   // thumb, never colour alone, and the row stays tappable.
   it('greys a sold-out dish in place, saying so in text', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [{
         ...ACME.upcomingMarkets[0],
@@ -102,6 +92,7 @@ describe('StorefrontPage', () => {
         items: [{ ...ACME.items[0], soldOut: true }, { ...ACME.items[1], soldOut: false }],
       }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const menu = fixture.nativeElement.querySelector('[data-menu]') as HTMLElement;
@@ -114,11 +105,11 @@ describe('StorefrontPage', () => {
   // Scoped to the list, not the section (decision 20): anything wider re-announces the
   // labels around the rows the refresh greys.
   it('keeps the featured menu a polite live region', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[0]] }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const menu = fixture.nativeElement.querySelector('[data-menu]') as HTMLElement;
@@ -126,8 +117,8 @@ describe('StorefrontPage', () => {
   });
 
   it('credits Market Miam in the footer with a link to the homepage', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     const footer = fixture.nativeElement.querySelector('footer') as HTMLElement;
@@ -139,8 +130,8 @@ describe('StorefrontPage', () => {
   // The carte is a page of its own: this one is "should I go", the carte is "what can they
   // make". Listing both left the page repeating every item it had already shown.
   it('points to the carte instead of listing it', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     const link = fixture.nativeElement.querySelector('a[href="/carte"]') as HTMLAnchorElement;
@@ -150,8 +141,8 @@ describe('StorefrontPage', () => {
   });
 
   it('renders the upcoming markets with a date badge and details, flagging cancelled ones', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -169,14 +160,14 @@ describe('StorefrontPage', () => {
   // The day's offering belongs above the way into the carte: it is what a customer can
   // actually buy on the next market day, and the carte is everything the vendor ever makes.
   it('leads with the next market and its menu, above the carte', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [ACME.items[0]] },
         ACME.upcomingMarkets[1],
       ],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -185,11 +176,11 @@ describe('StorefrontPage', () => {
   });
 
   it('lists each market day\'s menu inside its own card', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[1]] }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const cards = fixture.nativeElement.querySelectorAll('app-market-card');
@@ -202,11 +193,11 @@ describe('StorefrontPage', () => {
   // model's rule — only the featured market's — and this is the half that has to hold
   // whatever that rule becomes.
   it('draws no price on a menu it was given none for', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[1]] }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const card = fixture.nativeElement.querySelector('app-market-card') as HTMLElement;
@@ -215,13 +206,13 @@ describe('StorefrontPage', () => {
   });
 
   it('quotes the price it is given on the featured market', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
       ],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const card = fixture.nativeElement.querySelector('app-market-card') as HTMLElement;
@@ -229,22 +220,22 @@ describe('StorefrontPage', () => {
   });
 
   it("says TVA does not apply beside the featured market's prices under the franchise en base", () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       vatExempt: true,
       upcomingMarkets: [
         { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
       ],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('TVA non applicable, art. 293 B du CGI');
   });
 
   it('says nothing about TVA where the featured market quotes no price', () => {
+    storefront.holding({ ...ACME, vatExempt: true });
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({ ...ACME, vatExempt: true });
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).not.toContain('293 B');
@@ -253,8 +244,8 @@ describe('StorefrontPage', () => {
   // The card at the top and the first card of the list were the same market a screen apart —
   // identical down to the pixel on a day with no menu planned. tmp/too-much.png.
   it('lists only the markets after the one it leads with', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -263,8 +254,8 @@ describe('StorefrontPage', () => {
   });
 
   it('says nothing about later markets when the vendor has only the next one', () => {
+    storefront.holding({ ...ACME, upcomingMarkets: [ACME.upcomingMarkets[0]] });
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({ ...ACME, upcomingMarkets: [ACME.upcomingMarkets[0]] });
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -276,11 +267,11 @@ describe('StorefrontPage', () => {
   // Only the featured card goes this far — repeating full cards for every upcoming market
   // would bury the page.
   it('opens the item sheet from an item on the next market\'s menu', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[0]] }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const menuItem = fixture.nativeElement.querySelector('app-market-card [data-item="item-1"]') as HTMLElement;
@@ -293,11 +284,11 @@ describe('StorefrontPage', () => {
   });
 
   it('keeps the upcoming list to names and prices, without item cards', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[0]] }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     const listCards = fixture.nativeElement.querySelectorAll('app-market-card');
@@ -306,27 +297,27 @@ describe('StorefrontPage', () => {
   });
 
   it('says nothing about a menu on a day with none planned', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[data-menu]')).toBeNull();
   });
 
   it('badges a market that is under way', () => {
-    const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({
+    storefront.holding({
       ...ACME,
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true }],
     });
+    const fixture = TestBed.createComponent(StorefrontPage);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent as string).toContain('En cours');
   });
 
   it('shows a coming-soon message with the title for an unpublished storefront', () => {
+    storefront.holding({ status: 'coming-soon', name: 'Chez Demo' } satisfies StorefrontViewModel);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({ status: 'coming-soon', name: 'Chez Demo' } satisfies StorefrontViewModel);
     fixture.detectChanges();
 
     const text = fixture.nativeElement.textContent as string;
@@ -335,8 +326,8 @@ describe('StorefrontPage', () => {
   });
 
   it('shows a not-found message when there is no storefront', () => {
+    storefront.holding(null);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(null);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent as string).toContain('introuvable');
@@ -345,8 +336,8 @@ describe('StorefrontPage', () => {
   // The cover is the LCP element on every storefront: it must be the one image the browser
   // is told to fetch first, and its URLs are built by the loader from a bare reference.
   it('renders the cover as a priority image built by the loader', () => {
+    storefront.holding({ ...ACME, coverReference: 'v7/cover' });
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set({ ...ACME, coverReference: 'v7/cover' });
     fixture.detectChanges();
 
     const cover = fixture.nativeElement.querySelector('app-storefront-hero img') as HTMLImageElement;
@@ -358,8 +349,8 @@ describe('StorefrontPage', () => {
   });
 
   it('keeps the stand-photo placeholder when the vendor has no cover', () => {
+    storefront.holding(ACME);
     const fixture = TestBed.createComponent(StorefrontPage);
-    view.set(ACME);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('app-storefront-hero img')).toBeNull();

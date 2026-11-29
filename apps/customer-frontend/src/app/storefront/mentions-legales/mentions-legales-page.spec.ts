@@ -1,4 +1,3 @@
-import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MentionsLegalesPage } from './mentions-legales-page';
@@ -44,10 +43,9 @@ const published = (editeur: Editeur | null): StorefrontViewModel => ({
 });
 
 let storefront: FakeStorefrontFacade;
-let view: WritableSignal<StorefrontViewModel | null>;
 
-function render(storefront: StorefrontViewModel | null): HTMLElement {
-  view.set(storefront);
+function render(view: StorefrontViewModel | null): HTMLElement {
+  storefront.holding(view);
   const fixture = TestBed.createComponent(MentionsLegalesPage);
   fixture.detectChanges();
   return fixture.nativeElement;
@@ -58,16 +56,9 @@ const text = (page: HTMLElement) => (page.textContent ?? '').replace(/\s+/g, ' '
 describe('MentionsLegalesPage', () => {
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
-    view = storefront.view;
     TestBed.configureTestingModule({
       providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
     });
-  });
-
-  it('asks for the storefront on arrival', () => {
-    TestBed.createComponent(MentionsLegalesPage);
-
-    expect(storefront.loaded).toBe(true);
   });
 
   it('names an entrepreneur individuel as éditeur and directeur de la publication', () => {
