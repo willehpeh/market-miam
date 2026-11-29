@@ -1,20 +1,21 @@
+import { LocalTime } from '@market-miam/common';
 import { InvalidScheduleError } from '../errors/';
 
 export class OpeningHours {
-  constructor(
-    private readonly start: string,
-    private readonly end?: string
-  ) {
-    if (this.closesBeforeItOpens()) {
+  private readonly start: LocalTime;
+  private readonly end?: LocalTime;
+
+  constructor(start: string, end?: string) {
+    this.start = new LocalTime(start);
+    this.end = end ? new LocalTime(end) : undefined;
+    if (this.end && !this.end.isAfter(this.start)) {
       throw new InvalidScheduleError('End time must be after start time');
     }
   }
 
   value(): { startTime: string; endTime?: string } {
-    return this.end ? { startTime: this.start, endTime: this.end } : { startTime: this.start };
-  }
-
-  private closesBeforeItOpens(): boolean {
-    return !!this.end && this.end <= this.start;
+    return this.end
+      ? { startTime: this.start.value(), endTime: this.end.value() }
+      : { startTime: this.start.value() };
   }
 }
