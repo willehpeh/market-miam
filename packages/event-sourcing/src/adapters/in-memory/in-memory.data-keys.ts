@@ -60,6 +60,10 @@ export class InMemoryDataKeys implements DataKeys {
     this.reachable = false;
   }
 
+  comeBack(): void {
+    this.reachable = true;
+  }
+
   private whenReachable<T>(call: () => Promise<T>): Promise<T> {
     return this.reachable ? call() : Promise.reject(new DataKeysUnreachableError());
   }
