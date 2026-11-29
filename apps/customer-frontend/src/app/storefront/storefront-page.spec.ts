@@ -259,6 +259,20 @@ describe('StorefrontPage', () => {
     expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
   });
 
+  it('offers nothing to add to the basket while the market is not in progress, even once the vendor can take payments', async () => {
+    const page = await open(
+      {
+        ...ACME_LIVE_AT_SAINT_ANTOINE,
+        upcomingMarkets: [{ ...ACME_LIVE_AT_SAINT_ANTOINE.upcomingMarkets[0], inProgress: false }],
+      },
+      new StubOrderingFacade(true),
+    );
+
+    page.openDish('Bœuf bourguignon');
+
+    expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
+  });
+
   it('keeps the upcoming list to names and prices, without item cards', async () => {
     const page = await open({
       ...ACME,
