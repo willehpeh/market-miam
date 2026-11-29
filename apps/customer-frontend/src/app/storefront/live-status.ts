@@ -1,9 +1,9 @@
 import { StorefrontViewModel } from './storefront-view-model';
 
-// Decision 26: one expression gates the customer takeover and the customer poll, in its
+// Decision 26: one expression gates the customer takeover and the live refresh, in its
 // slice-1 form — the featured day is running and carries a menu. Read entirely from
-// server-said fields (decision 21), and extracted so the poll's gate is drivable without
-// fake timers (decision 32b). An absent day arrives with its menu suppressed, so
+// server-said fields (decision 21), and extracted so the refresh's gate is testable on its
+// own (decision 32b). An absent day arrives with its menu suppressed, so
 // cancellation needs no clause of its own.
 export const live = (view: StorefrontViewModel | null): boolean => {
   if (view?.status !== 'published') {

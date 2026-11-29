@@ -48,7 +48,7 @@ import { ItemCard } from '../items/item-card';
           <!-- The featured day is browsable like the carte: same cards, same sheet. The
                upcoming list stays on names, or one page would carry the same
                item cards once per market. aria-live on the list only (decision 20): the
-               poll greys rows with no user action, and scoping it wider would re-announce
+               refresh greys rows with no user action, and scoping it wider would re-announce
                everything around them. -->
           <ul data-menu aria-live="polite" class="mt-4 grid gap-4 border-t border-line pt-4 lg:grid-cols-2">
             @for (item of day.items; track item.itemId) {

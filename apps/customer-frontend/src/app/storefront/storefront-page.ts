@@ -98,8 +98,8 @@ import { StorefrontFooter } from './layout/storefront-footer';
   `,
 })
 export class StorefrontPage {
-  // Read from the store, not the resolve snapshot: while the vendor is live, the
-  // re-asks land here without a navigation (decision 8).
+  // Read from the store: while the vendor is live, its refreshes land here without a
+  // navigation (decision 8).
   protected readonly storefront = inject(StorefrontFacade).view;
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
