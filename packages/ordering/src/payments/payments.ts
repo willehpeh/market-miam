@@ -12,6 +12,7 @@ export type Checkout = {
   date: string;
   lines: OrderLine[];
   expiresAt: string;
+  acceptedTermsOfSale: string;
 };
 
 export abstract class Payments {
