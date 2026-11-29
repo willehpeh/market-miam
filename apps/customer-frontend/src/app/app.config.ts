@@ -7,6 +7,8 @@ import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideCloudinaryLoader } from '@angular/common';
 import { environment } from '../environments/environment';
 import { appRoutes } from './app.routes';
+import { provideNgrx } from './core/ngrx.providers';
+import { provideStorefront } from './storefront/storefront.providers';
 import {
   provideClientHydration,
   withEventReplay,
@@ -28,5 +30,7 @@ export const appConfig: ApplicationConfig = {
     // NgOptimizedImage builds the cover's URLs from a bare reference, so the crop lives in
     // the template beside the box it fills rather than in the view model.
     provideCloudinaryLoader(`https://res.cloudinary.com/${environment.cloudinary.cloudName}`),
+    provideNgrx(),
+    provideStorefront(),
   ],
 };

@@ -1,9 +1,10 @@
-import { signal, WritableSignal } from '@angular/core';
+import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { StorefrontHost } from '../../core/storefront-host';
-import { StorefrontFeed } from '../storefront-feed';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
 import { MarketViewModel, StorefrontViewModel } from '../storefront-view-model';
 import { StorefrontOrdering } from './storefront-ordering';
 
@@ -43,13 +44,14 @@ describe('StorefrontOrdering', () => {
   const answered = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
 
   beforeEach(() => {
-    view = signal<StorefrontViewModel | null>(null);
+    const storefront = new FakeStorefrontFacade();
+    view = storefront.view;
     TestBed.configureTestingModule({
       providers: [
         StorefrontOrdering,
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: StorefrontFeed, useValue: { view } },
+        { provide: StorefrontFacade, useValue: storefront },
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
       ],
     });

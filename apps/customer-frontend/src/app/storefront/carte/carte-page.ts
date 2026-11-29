@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, viewChild
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../../core/storefront-host';
 import { ItemViewModel } from '../storefront-view-model';
-import { StorefrontFeed } from '../storefront-feed';
+import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
 import { ItemCard } from '../items/item-card';
@@ -71,7 +71,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
   `,
 })
 export class CartePage {
-  protected readonly storefront = inject(StorefrontFeed).view;
+  protected readonly storefront = inject(StorefrontFacade).view;
   protected readonly priced = computed(() => {
     const storefront = this.storefront();
     return storefront?.status === 'published' && storefront.items.some((item) => item.priceLabel);
@@ -80,6 +80,7 @@ export class CartePage {
   private readonly sheet = viewChild.required(ItemSheet);
 
   constructor() {
+    inject(StorefrontFacade).load();
     // The carte is the page a search engine is most likely to land on, so it carries the
     // vendor's card too — but at its own address, or a shared link resolves to the home
     // page and the two compete for the same canonical URL.

@@ -29,18 +29,17 @@ export class StorefrontEffects {
   );
 
   refreshWhileLive$ = createEffect(() =>
-    this.inBrowser
-      ? this.actions$.pipe(
-          ofType(LoadStorefrontSuccess),
-          switchMap(({ subdomain, storefront }) =>
-            live(toViewModel(storefront))
-              ? merge(interval(LIVE_REFRESH_MS), fromEvent(this.document, 'visibilitychange')).pipe(
-                  filter(() => this.document.visibilityState === 'visible'),
-                  map(() => LoadStorefront({ subdomain })),
-                )
-              : EMPTY,
-          ),
-        )
-      : EMPTY,
+    this.actions$.pipe(
+      ofType(LoadStorefrontSuccess),
+      filter(() => this.inBrowser),
+      switchMap(({ subdomain, storefront }) =>
+        live(toViewModel(storefront))
+          ? merge(interval(LIVE_REFRESH_MS), fromEvent(this.document, 'visibilitychange')).pipe(
+              filter(() => this.document.visibilityState === 'visible'),
+              map(() => LoadStorefront({ subdomain })),
+            )
+          : EMPTY,
+      ),
+    ),
   );
 }

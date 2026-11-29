@@ -1,8 +1,9 @@
-import { signal, WritableSignal } from '@angular/core';
+import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MentionsLegalesPage } from './mentions-legales-page';
-import { StorefrontFeed } from '../storefront-feed';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { Editeur } from '../customer-storefront';
 
@@ -42,6 +43,7 @@ const published = (editeur: Editeur | null): StorefrontViewModel => ({
   upcomingMarkets: [],
 });
 
+let storefront: FakeStorefrontFacade;
 let view: WritableSignal<StorefrontViewModel | null>;
 
 function render(storefront: StorefrontViewModel | null): HTMLElement {
@@ -55,10 +57,17 @@ const text = (page: HTMLElement) => (page.textContent ?? '').replace(/\s+/g, ' '
 
 describe('MentionsLegalesPage', () => {
   beforeEach(() => {
-    view = signal<StorefrontViewModel | null>(null);
+    storefront = new FakeStorefrontFacade();
+    view = storefront.view;
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StorefrontFeed, useValue: { view } }],
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
     });
+  });
+
+  it('asks for the storefront on arrival', () => {
+    TestBed.createComponent(MentionsLegalesPage);
+
+    expect(storefront.loaded).toBe(true);
   });
 
   it('names an entrepreneur individuel as éditeur and directeur de la publication', () => {

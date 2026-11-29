@@ -1,8 +1,9 @@
-import { signal, WritableSignal } from '@angular/core';
+import { WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { CartePage } from './carte-page';
-import { StorefrontFeed } from '../storefront-feed';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 
 const ACME: Extract<StorefrontViewModel, { status: 'published' }> = {
@@ -36,6 +37,7 @@ function drag(type: string, clientY: number): Event {
   return event;
 }
 
+let storefront: FakeStorefrontFacade;
 let view: WritableSignal<StorefrontViewModel | null>;
 
 function render(storefront: StorefrontViewModel | null) {
@@ -47,14 +49,21 @@ function render(storefront: StorefrontViewModel | null) {
 
 describe('CartePage', () => {
   beforeEach(() => {
-    view = signal<StorefrontViewModel | null>(null);
+    storefront = new FakeStorefrontFacade();
+    view = storefront.view;
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StorefrontFeed, useValue: { view } }],
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
     });
   });
 
   // The carte is tied to no market, so it quotes no money: the same dish sells for
   // different prices depending on which market the vendor is standing at.
+  it('asks for the storefront on arrival', () => {
+    TestBed.createComponent(CartePage);
+
+    expect(storefront.loaded).toBe(true);
+  });
+
   it('lists every item the vendor makes, and prices none of them', () => {
     const text = render(ACME).nativeElement.textContent as string;
 
