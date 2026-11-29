@@ -99,6 +99,15 @@ describe('Ordering', () => {
     httpCtrl.expectNone(({ url }) => isOrderingRead(url));
   });
 
+  it('asks nothing while the server renders the page', () => {
+    visit('server');
+    storefront.load();
+
+    storefrontAnswers(chezMarieAt(belleville()));
+
+    httpCtrl.expectNone(({ url }) => isOrderingRead(url));
+  });
+
   it('asks once per page view, however often the storefront is refreshed', () => {
     visit();
     storefront.load();
