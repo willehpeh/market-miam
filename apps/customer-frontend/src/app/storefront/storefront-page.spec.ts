@@ -45,6 +45,13 @@ const ACME_LIVE_AT_SAINT_ANTOINE: StorefrontViewModel = {
   ],
 };
 
+const ACME_SOLD_OUT_OF_BOURGUIGNON: StorefrontViewModel = {
+  ...ACME,
+  upcomingMarkets: [
+    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €', soldOut: true }] },
+  ],
+};
+
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   function open(
@@ -257,6 +264,14 @@ describe('StorefrontPage', () => {
     page.openDish('Bœuf bourguignon');
 
     expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
+  });
+
+  it('says a sold-out dish is sold out for the day in its sheet, even while the storefront takes no orders', async () => {
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(false));
+
+    page.openDish('Bœuf bourguignon');
+
+    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
   it('keeps the upcoming list to names and prices, without item cards', async () => {
