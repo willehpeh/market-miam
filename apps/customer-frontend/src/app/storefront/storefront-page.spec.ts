@@ -112,7 +112,7 @@ describe('StorefrontPage', () => {
   });
 
   // Scoped to the list, not the section (decision 20): anything wider re-announces the
-  // labels around the rows the poll greys.
+  // labels around the rows the refresh greys.
   it('keeps the featured menu a polite live region', () => {
     const fixture = TestBed.createComponent(StorefrontPage);
     view.set({

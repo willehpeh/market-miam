@@ -56,13 +56,14 @@ describe('CartePage', () => {
     });
   });
 
-  // The carte is tied to no market, so it quotes no money: the same dish sells for
-  // different prices depending on which market the vendor is standing at.
   it('asks for the storefront on arrival', () => {
     TestBed.createComponent(CartePage);
 
     expect(storefront.loaded).toBe(true);
   });
+
+  // The carte is tied to no market, so it quotes no money: the same dish sells for
+  // different prices depending on which market the vendor is standing at.
 
   it('lists every item the vendor makes, and prices none of them', () => {
     const text = render(ACME).nativeElement.textContent as string;
