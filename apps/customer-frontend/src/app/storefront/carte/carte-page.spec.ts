@@ -219,6 +219,21 @@ describe('CartePage', () => {
     expect(page.sheet().open).toBe(false);
   });
 
+  it('follows a finger dragging the sheet down, then settles back when let go short of the threshold', async () => {
+    const page = await open(ACME);
+    page.openDish('Bœuf bourguignon');
+    Object.defineProperty(page.sheet(), 'offsetHeight', { value: 400, configurable: true });
+
+    page.touchSheet().slideSheetDown(30);
+    expect(page.sheet().style.transform).toBe('translateY(30px)');
+    expect(page.sheet().style.transition).toBe('none');
+
+    page.letGoOfSheet();
+    expect(page.sheet().open).toBe(true);
+    expect(page.sheet().style.transform).toBe('');
+    expect(page.sheet().style.transition).toBe('');
+  });
+
   it('scrolls instead of dragging when the sheet content is not at the top', async () => {
     const page = await open(ACME);
     page.openDish('Bœuf bourguignon');
