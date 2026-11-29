@@ -10,10 +10,10 @@ export class AmendMarketScheduleHandler implements ICommandHandler<AmendMarketSc
   constructor(private readonly calendars: Calendars) {
   }
 
-  async execute(amendMarketSchedule: AmendMarketSchedule): Promise<void> {
-    const vendorId = new VendorId(amendMarketSchedule.vendorId);
-    const market = Market.from(amendMarketSchedule.market);
-    const schedule = Schedule.from(amendMarketSchedule);
+  async execute(command: AmendMarketSchedule): Promise<void> {
+    const vendorId = new VendorId(command.vendorId);
+    const market = Market.from(command.market);
+    const schedule = Schedule.from(command.schedule);
     const calendar = await this.calendars.forVendor(vendorId);
     calendar.amendMarketSchedule(market, schedule);
     await this.calendars.save(calendar, vendorId);

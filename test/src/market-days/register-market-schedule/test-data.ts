@@ -1,4 +1,4 @@
-import { RegisterMarketSchedule } from '@market-miam/market-days';
+import { MarketScheduleParams, RegisterMarketSchedule } from '@market-miam/market-days';
 
 const market = () => ({
   id: 'market-id',
@@ -10,14 +10,18 @@ const market = () => ({
 });
 
 export class TestRegisterMarketSchedule {
-  static simple(): RegisterMarketSchedule {
-    return new RegisterMarketSchedule({
+  static params(): MarketScheduleParams {
+    return {
       vendorId: 'vendor-id',
       scheduleId: 'schedule-id',
       startDate: '2023-09-08',
       market: market(),
       days: [{ day: 'SAT', startTime: '08:00', endTime: '14:00' }],
-    });
+    };
+  }
+
+  static simple(): RegisterMarketSchedule {
+    return new RegisterMarketSchedule(this.params());
   }
 
   static simpleNoTimes(): RegisterMarketSchedule {
@@ -28,19 +32,11 @@ export class TestRegisterMarketSchedule {
     return this.with({ frequency: { weeks: 4 } });
   }
 
-  static with(overrides: Partial<RegisterMarketSchedule>): RegisterMarketSchedule {
-    const defaults = this.simple();
-    return new RegisterMarketSchedule({
-      vendorId: overrides.vendorId ?? defaults.vendorId,
-      scheduleId: overrides.scheduleId ?? defaults.scheduleId,
-      startDate: overrides.startDate ?? defaults.startDate,
-      market: overrides.market ?? defaults.market,
-      days: overrides.days ?? defaults.days,
-      frequency: overrides.frequency ?? defaults.frequency,
-    });
+  static with(overrides: Partial<MarketScheduleParams>): RegisterMarketSchedule {
+    return new RegisterMarketSchedule({ ...this.params(), ...overrides });
   }
 
-  static withMarket(overrides: Partial<RegisterMarketSchedule['market']>): RegisterMarketSchedule {
+  static withMarket(overrides: Partial<MarketScheduleParams['market']>): RegisterMarketSchedule {
     return this.with({ market: { ...market(), ...overrides } });
   }
 

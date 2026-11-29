@@ -33,10 +33,10 @@ describe('Register Market Schedule', () => {
       type: 'MarketScheduleRegistered',
       payload: expect.objectContaining({
         scheduleId: expect.any(String),
-        startDate: command.startDate,
+        startDate: command.schedule.startDate,
         market: command.market,
-        days: command.days,
-        frequency: command.frequency ?? { weeks: 1 }
+        days: command.schedule.days,
+        frequency: command.schedule.frequency ?? { weeks: 1 }
       })
     })]);
   });
@@ -154,7 +154,7 @@ describe('Register Market Schedule', () => {
     expect(store.newEvents()).toEqual([expect.objectContaining({
       type: 'MarketScheduleRegistered',
       payload: expect.objectContaining({
-        days: command.days
+        days: command.schedule.days
       })
     })]);
   });

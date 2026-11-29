@@ -10,15 +10,12 @@ export class RegisterMarketScheduleHandler implements ICommandHandler<RegisterMa
   constructor(private readonly calendars: Calendars) {
   }
 
-  async execute(registerMarketSchedule: RegisterMarketSchedule): Promise<void> {
-    const vendorId = new VendorId(registerMarketSchedule.vendorId);
-    const market = Market.from(registerMarketSchedule.market);
-    const schedule = Schedule.from(registerMarketSchedule);
+  async execute(command: RegisterMarketSchedule): Promise<void> {
+    const vendorId = new VendorId(command.vendorId);
+    const market = Market.from(command.market);
+    const schedule = Schedule.from(command.schedule);
     const calendar = await this.calendars.forVendor(vendorId);
-    calendar.registerMarketSchedule(
-      market,
-      schedule
-    );
+    calendar.registerMarketSchedule(market, schedule);
     await this.calendars.save(calendar, vendorId);
   }
 }

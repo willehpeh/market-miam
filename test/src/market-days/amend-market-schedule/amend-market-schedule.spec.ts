@@ -4,6 +4,7 @@ import {
   AmendMarketScheduleHandler,
   Calendars,
   ImmutableMarketError,
+  MarketScheduleParams,
   NoSuchScheduleError,
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -22,17 +23,8 @@ describe('Amend Market Schedule', () => {
   const given = (...history: DomainEvent[]): void =>
     store.seedWith(calendarStream('vendor-id'), history, { vendorId: 'vendor-id' });
 
-  function amend(overrides: Partial<AmendMarketSchedule>): AmendMarketSchedule {
-    const base = TestRegisterMarketSchedule.simple();
-    return new AmendMarketSchedule({
-      vendorId: base.vendorId,
-      scheduleId: base.scheduleId,
-      startDate: base.startDate,
-      market: base.market,
-      days: base.days,
-      frequency: base.frequency,
-      ...overrides,
-    });
+  function amend(overrides: Partial<MarketScheduleParams>): AmendMarketSchedule {
+    return new AmendMarketSchedule({ ...TestRegisterMarketSchedule.params(), ...overrides });
   }
 
   it('amends a registered schedule', async () => {

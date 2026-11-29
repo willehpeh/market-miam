@@ -35,11 +35,11 @@ describe('MarketScheduleView', () => {
     const { id, ...market } = command.market;
     expect(await views.forVendor(command.vendorId)).toEqual({
       schedules: [{
-        scheduleId: command.scheduleId,
+        scheduleId: command.schedule.scheduleId,
         marketId: id,
         market,
-        startDate: command.startDate,
-        days: command.days,
+        startDate: command.schedule.startDate,
+        days: command.schedule.days,
         frequency: { weeks: 1 }
       }]
     });
