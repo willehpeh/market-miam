@@ -78,6 +78,15 @@ are modifying was written, and changes read best when they match it:
   the operator lineage without `OperatorAuthGuard` on its class, fails lint
   (`eslint-rules/`). Should one get past it, it answers the server's own
   logged 500, never a 401 or 403 that blames the caller.
+- **The frontends hold their state in NgRx, behind facades**
+  ([ADR 0061](docs/adr/0061-admin-app-layers-like-the-vendor-app.md),
+  [ADR 0071](docs/adr/0071-the-storefront-layers-like-the-other-apps.md)). In
+  an effect that calls the api, the higher-order operator (`switchMap`,
+  `concatMap`, `exhaustMap`) sits in the effect's main pipe, and the `map` to
+  the success action and the `catchError` sit on the call's own pipe. A
+  `catchError` in the main pipe replaces the effect's stream at the first
+  error, and the effect stops listening for good. A lint rule for this comes
+  with the dependency upgrade in `NEXT_BEHAVIOURS.md`.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
   following the existing format. Small fixes don't need this ceremony.
