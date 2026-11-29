@@ -274,6 +274,14 @@ describe('StorefrontPage', () => {
     expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
+  it('offers nothing to add for a sold-out dish while the storefront takes orders', async () => {
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(true));
+
+    page.openDish('Bœuf bourguignon');
+
+    expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
+  });
+
   it('keeps the upcoming list to names and prices, without item cards', async () => {
     const page = await open({
       ...ACME,
