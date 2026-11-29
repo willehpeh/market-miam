@@ -19,7 +19,7 @@ export class Item {
   }
 
   hasId(itemId: ItemId): boolean {
-    return this._itemId.value() === itemId.value();
+    return this._itemId.equals(itemId);
   }
 
   isDescribedAs(name: ItemName, description: ItemDescription, pricing: Pricing, allergens: Allergens): boolean {

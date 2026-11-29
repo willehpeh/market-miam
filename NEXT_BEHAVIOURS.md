@@ -78,7 +78,7 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 
 * add/revise error banners (`AddItemFailure`/`ReviseItemFailure` emitted but unreduced)
 * variant follow-ups: per-variant photos · per-variant sold-out · incremental variant commands · drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
-* nine small OO refactors (#2–4, #7–12 — per-item fixes in `docs/archive/OO-SMELL-AUDIT.md`)
+* eight small OO refactors (#3, #4, #7–12 — per-item fixes in `docs/archive/OO-SMELL-AUDIT.md`)
 * act on the frontend test-audit findings — vacuous tests, untested seams, customer-frontend coverage config (`docs/archive/VENDOR-FRONTEND-TEST-AUDIT.md` · `docs/archive/CUSTOMER-FRONTEND-TEST-AUDIT.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
 * refactors found on 2026-11-28: all done by 2026-11-29. Left as decided: event-sourcing's `LineageIds` names the operator (ADR 0060)
