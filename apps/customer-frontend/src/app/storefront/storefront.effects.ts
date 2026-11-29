@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, EMPTY, filter, fromEvent, interval, map, merge, of, switchMap } from 'rxjs';
 import { live } from './live-status';
-import { toViewModel } from './storefront-view-model';
 import { Storefronts } from './storefronts';
 import { LoadStorefront, LoadStorefrontFailure, LoadStorefrontSuccess } from './storefront.state';
 
@@ -21,7 +20,7 @@ export class StorefrontEffects {
       ofType(LoadStorefront),
       switchMap(({ subdomain }) =>
         this.storefronts.at(subdomain).pipe(
-          map((storefront) => LoadStorefrontSuccess({ subdomain, storefront })),
+          map((view) => LoadStorefrontSuccess({ subdomain, view })),
           catchError(() => of(LoadStorefrontFailure())),
         ),
       ),
@@ -32,8 +31,8 @@ export class StorefrontEffects {
     this.actions$.pipe(
       ofType(LoadStorefrontSuccess),
       filter(() => this.inBrowser),
-      switchMap(({ subdomain, storefront }) =>
-        live(toViewModel(storefront))
+      switchMap(({ subdomain, view }) =>
+        live(view)
           ? merge(interval(LIVE_REFRESH_MS), fromEvent(this.document, 'visibilitychange')).pipe(
               filter(() => this.document.visibilityState === 'visible'),
               map(() => LoadStorefront({ subdomain })),
