@@ -19,7 +19,8 @@ export const currentVendorGuardedRule = {
   create(context) {
     return {
       MethodDefinition(node) {
-        if (node.value.params.some(takesCurrentVendor) && !guarded(node)) {
+        const controller = node.parent.parent;
+        if (node.value.params.some(takesCurrentVendor) && !guarded(node) && !guarded(controller)) {
           context.report({ node: node.key, message: MESSAGE });
         }
       },
