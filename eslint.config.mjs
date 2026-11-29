@@ -1,6 +1,7 @@
 import nx from '@nx/eslint-plugin';
 import { checkpointDecoratorRule } from './eslint-rules/checkpoint-decorator.mjs';
 import { noAccessorsRule } from './eslint-rules/no-accessors.mjs';
+import { currentVendorGuardedRule } from './eslint-rules/current-vendor-guarded.mjs';
 
 const LIBRARY_TYPES = ['type:util', 'type:platform', 'type:kernel', 'type:auth', 'type:context'];
 const TEST_FILES = ['**/*.spec.ts', '**/*.scenario.ts', '**/*.tenant.ts', '**/testing/**'];
@@ -73,6 +74,13 @@ export const domainObjectsExposeNoAccessors = {
   ignores: TEST_FILES,
   plugins: { domain: { rules: { 'no-accessors': noAccessorsRule } } },
   rules: { 'domain/no-accessors': 'error' },
+};
+
+export const vendorRoutesAreGuarded = {
+  files: ['**/*.ts'],
+  ignores: TEST_FILES,
+  plugins: { auth: { rules: { 'current-vendor-guarded': currentVendorGuardedRule } } },
+  rules: { 'auth/current-vendor-guarded': 'error' },
 };
 
 const eventSourcingConventions = {
