@@ -1,5 +1,8 @@
 import { DynamicModule, FactoryProvider, Module } from '@nestjs/common';
+import { APP_FILTER } from '@nestjs/core';
 import { OperatorTokenVerifier } from '@market-miam/auth';
+import { InvalidTokenFilter } from './invalid-token.filter';
+import { NotAnOperatorFilter } from './not-an-operator.filter';
 import { OperatorAuthGuard } from './operator-auth.guard';
 
 export interface OperatorAuthModuleAsyncOptions {
@@ -25,6 +28,8 @@ export class OperatorAuthModule {
           inject: options.inject,
         },
         OperatorAuthGuard,
+        { provide: APP_FILTER, useClass: NotAnOperatorFilter },
+        { provide: APP_FILTER, useClass: InvalidTokenFilter },
       ],
       exports: [OperatorTokenVerifier, OperatorAuthGuard],
     };
