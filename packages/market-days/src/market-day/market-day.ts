@@ -18,7 +18,7 @@ import {
 } from './errors';
 import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
-import { MarketHours } from './market-hours';
+import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
 import { SoldOutItems } from './sold-out-items';
 import { ItemId } from '../catalogue';
@@ -37,7 +37,7 @@ export class MarketDay extends Aggregate {
   // constituted with everything it decides on, without ever importing a schedule (ADR 0051).
   constructor(private readonly _id: MarketDayId,
               private readonly _today: LocalDate,
-              private readonly _hours: MarketHours = new MarketHours()) {
+              private readonly _hours: OpeningHours) {
     super();
   }
 

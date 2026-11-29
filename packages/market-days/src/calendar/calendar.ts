@@ -13,7 +13,8 @@ import { DateRange } from './date-range';
 import { ImmutableMarketError, NoSuchScheduleError, ScheduleAlreadyRegisteredError, UnscheduledMarketError } from './errors';
 import { Market } from '../market';
 import { LocalDate } from '@market-miam/common';
-import { Occurrence, Recurrence, RecurrenceSnapshot } from './schedule/recurrence';
+import { Recurrence, RecurrenceSnapshot } from './schedule/recurrence';
+import { NoHours, OpeningHours } from './schedule/opening-hours';
 import { MarketPrices } from './pricing/market-prices';
 import { MarketId } from '@market-miam/shared-kernel';
 
@@ -133,11 +134,12 @@ export class Calendar extends Aggregate {
 
   // The hours a market day runs to, expanded from the recurrence for that one date. A day
   // no schedule covers has none — the write path stays as incurious about unreal days as
-  // it has always been, and the caller falls back to the end of the calendar day.
-  hoursFor(marketId: MarketId, date: LocalDate): Occurrence | undefined {
+  // it has always been, and runs to the end of the calendar day.
+  hoursFor(marketId: MarketId, date: LocalDate): OpeningHours {
     return this.schedulesAt(marketId)
       .flatMap(schedule => Recurrence.from(schedule.recurrence).occurrencesWithin(date, date))
-      .at(0);
+      .map(occurrence => OpeningHours.from(occurrence))
+      .at(0) ?? new NoHours();
   }
 
   private schedulesAt(marketId: MarketId): ScheduledMarket[] {
