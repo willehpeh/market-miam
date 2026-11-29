@@ -9,6 +9,8 @@ export * from './refusal-reason';
 export * from './basket-refused.error';
 export * from './basket-over-cap.error';
 export * from './malformed-basket.error';
+export * from './accepted-terms-of-sale';
+export * from './terms-of-sale-not-accepted.error';
 export * from './quote';
 export * from './trading-day';
 export * from './scheduled-trading-day';
