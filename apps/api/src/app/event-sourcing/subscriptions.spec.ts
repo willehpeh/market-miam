@@ -141,9 +141,7 @@ describe('Subscriptions', () => {
       ],
     }).compile();
 
-    await expect(moduleRef.createNestApplication().init()).rejects.toThrow(
-      "Duplicate checkpoint 'storefront'",
-    );
+    await expect(moduleRef.createNestApplication().init()).rejects.toMatchObject({ name: 'DuplicateCheckpointError' });
   });
 
   it('delivers an event on the backstop when nothing pokes', async () => {
