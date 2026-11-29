@@ -386,7 +386,7 @@ describe('Subscriptions', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toThrow("No subscription 'nope'");
+    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toMatchObject({ name: 'UnknownSubscriptionError' });
   });
 
   it('builds every checkpoint through CHECKPOINT_FACTORY', async () => {
