@@ -9,11 +9,13 @@ import { CartePage } from './carte-page';
 
 function pointer(type: string, clientY: number): Event {
   const event = new Event(type, { bubbles: true });
-  Object.assign(event, { clientY, pointerType: 'mouse', pointerId: 1 });
+  Object.assign(event, { clientY, pointerType: 'touch', pointerId: 1 });
   return event;
 }
 
 export class CartePageObject extends PageObject<CartePage> {
+  private finger = 0;
+
   private constructor(view: RenderResult<CartePage>) {
     super(view);
   }
@@ -113,11 +115,24 @@ export class CartePageObject extends PageObject<CartePage> {
     return this;
   }
 
-  dragSheetDown(distance: number): this {
-    const content = this.sheetScroller();
-    fireEvent(content, pointer('pointerdown', 0));
-    fireEvent(content, pointer('pointermove', distance));
-    fireEvent(content, pointer('pointerup', distance));
+  touchSheet(): this {
+    this.finger = 0;
+    fireEvent(this.sheetScroller(), pointer('pointerdown', this.finger));
     return this;
+  }
+
+  slideSheetDown(distance: number): this {
+    this.finger += distance;
+    fireEvent(this.sheetScroller(), pointer('pointermove', this.finger));
+    return this;
+  }
+
+  letGoOfSheet(): this {
+    fireEvent(this.sheetScroller(), pointer('pointerup', this.finger));
+    return this;
+  }
+
+  dragSheetDown(distance: number): this {
+    return this.touchSheet().slideSheetDown(distance).letGoOfSheet();
   }
 }
