@@ -13,4 +13,14 @@ describe('InMemoryDataKeys outage', () => {
     await expect(keys.scheduleShred('subject-1', new Date())).rejects.toThrow(DataKeysUnreachableError);
     await expect(keys.shredDue(new Date())).rejects.toThrow(DataKeysUnreachableError);
   });
+
+  it('answers again once it has come back', async () => {
+    const keys = new InMemoryDataKeys();
+    const key = await keys.getOrCreateKeyFor('subject-1');
+
+    keys.goUnreachable();
+    keys.comeBack();
+
+    expect(await keys.findKeyFor('subject-1')).toEqual(key);
+  });
 });
