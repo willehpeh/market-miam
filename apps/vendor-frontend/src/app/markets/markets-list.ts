@@ -1,11 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
-import { DAY_LABELS, timeRange } from '../core/french-date';
+import { timeRange } from '../core/french-date';
+import { Weekday } from '../core/weekday';
 import { MarketScheduleFacade } from './market-schedule.facade';
-import { MarketScheduleView } from './market-schedules';
-
-const DAY_ORDER = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
 type DayLine = { day: string; label: string; time: string };
 type ScheduleCard = { scheduleId: string; marketId: string; marketName: string; cadence: string; days: DayLine[] };
@@ -70,11 +68,11 @@ export class MarketsList {
       marketId: schedule.marketId,
       marketName: schedule.market.name,
       cadence: cadenceLabel(schedule.frequency.weeks),
-      days: sortedDays(schedule.days).map((day) => ({
-        day: day.day,
-        label: DAY_LABELS[day.day] ?? day.day,
-        time: timeRange(day),
-      })),
+      days: Weekday.all().flatMap((weekday) =>
+        schedule.days
+          .filter((day) => weekday.is(day.day))
+          .map((day) => ({ day: day.day, label: weekday.label(), time: timeRange(day) })),
+      ),
     })).reverse(),
   );
 
@@ -85,9 +83,5 @@ export class MarketsList {
 
 function cadenceLabel(weeks: number): string {
   return weeks === 1 ? 'chaque semaine' : `toutes les ${weeks} semaines`;
-}
-
-function sortedDays(days: MarketScheduleView['days']): MarketScheduleView['days'] {
-  return [...days].sort((a, b) => DAY_ORDER.indexOf(a.day) - DAY_ORDER.indexOf(b.day));
 }
 

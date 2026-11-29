@@ -4,18 +4,10 @@ import { form, FormField, required, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
 import { SubmitButton } from '../core/submit-button';
 import { Spinner } from '../core/spinner';
+import { Weekday } from '../core/weekday';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { MarketScheduleView } from './market-schedules';
 
-const DAYS = [
-  { code: 'MON', short: 'L', label: 'Lundi' },
-  { code: 'TUE', short: 'M', label: 'Mardi' },
-  { code: 'WED', short: 'M', label: 'Mercredi' },
-  { code: 'THU', short: 'J', label: 'Jeudi' },
-  { code: 'FRI', short: 'V', label: 'Vendredi' },
-  { code: 'SAT', short: 'S', label: 'Samedi' },
-  { code: 'SUN', short: 'D', label: 'Dimanche' }
-];
 type DayEntry = { day: string; startTime: string; endTime: string };
 // Named for the same reason as the dish form's: the model is a linkedSignal whose
 // computation returns its own previous value, which inference cannot unpick alone.
@@ -124,21 +116,21 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
         <div class="mt-5">
           <p class="field-label">Jours de la semaine · un ou plusieurs</p>
           <div class="mt-1 flex gap-1.5">
-            @for (day of allDays; track day.code) {
+            @for (weekday of week; track weekday.value()) {
               <button
                 type="button"
-                [attr.aria-pressed]="selected(day.code)"
-                [attr.aria-label]="day.label"
-                (click)="toggleDay(day.code)"
+                [attr.aria-pressed]="selected(weekday)"
+                [attr.aria-label]="weekday.label()"
+                (click)="toggleDay(weekday)"
                 class="h-10 flex-1 rounded-field p-0 text-sm font-bold"
-                [class.bg-brand]="selected(day.code)"
-                [class.text-white]="selected(day.code)"
-                [class.bg-surface]="!selected(day.code)"
-                [class.border]="!selected(day.code)"
-                [class.border-line-strong]="!selected(day.code)"
-                [class.text-ink]="!selected(day.code)"
+                [class.bg-brand]="selected(weekday)"
+                [class.text-white]="selected(weekday)"
+                [class.bg-surface]="!selected(weekday)"
+                [class.border]="!selected(weekday)"
+                [class.border-line-strong]="!selected(weekday)"
+                [class.text-ink]="!selected(weekday)"
               >
-                {{ day.short }}
+                {{ weekday.initial() }}
               </button>
             }
           </div>
@@ -150,11 +142,11 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
             <div class="mt-1 space-y-2">
               @for (row of rows(); track row.day) {
                 <div class="flex items-center gap-2 rounded-card border border-line p-3">
-                  <span class="w-10 shrink-0 font-bold text-ink">{{ row.label.slice(0, 3) }}</span>
+                  <span class="w-10 shrink-0 font-bold text-ink">{{ row.weekday.abbreviation() }}</span>
                   <input
                     type="time"
                     class="flex-1"
-                    [attr.aria-label]="'Début ' + row.label"
+                    [attr.aria-label]="'Début ' + row.weekday.label()"
                     [value]="row.startTime"
                     (input)="setTime(row.day, 'startTime', asValue($event))"
                   />
@@ -162,7 +154,7 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                   <input
                     type="time"
                     class="flex-1"
-                    [attr.aria-label]="'Fin ' + row.label"
+                    [attr.aria-label]="'Fin ' + row.weekday.label()"
                     [value]="row.endTime"
                     (input)="setTime(row.day, 'endTime', asValue($event))"
                   />
@@ -187,12 +179,12 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
   `
 })
 export class AddSchedule {
-  protected readonly allDays = DAYS;
+  protected readonly week = Weekday.all();
   protected readonly rows = computed(() => {
     const entries = this.days();
-    return DAYS.flatMap((day) => {
-      const entry = entries.find((e) => e.day === day.code);
-      return entry ? [{ ...entry, label: day.label }] : [];
+    return this.week.flatMap((weekday) => {
+      const entry = entries.find((e) => weekday.is(e.day));
+      return entry ? [{ ...entry, weekday }] : [];
     });
   });
   private readonly markets = inject(MarketScheduleFacade);
@@ -287,16 +279,16 @@ export class AddSchedule {
     return [...reasons, ...this.dayProblems()];
   });
 
-  protected selected(code: string): boolean {
-    return this.days().some((day) => day.day === code);
+  protected selected(weekday: Weekday): boolean {
+    return this.days().some((day) => weekday.is(day.day));
   }
 
-  protected toggleDay(code: string): void {
+  protected toggleDay(weekday: Weekday): void {
     const current = this.days();
     this.days.set(
-      this.selected(code)
-        ? current.filter((day) => day.day !== code)
-        : [...current, { day: code, startTime: '08:00', endTime: '13:00' }]
+      this.selected(weekday)
+        ? current.filter((day) => !weekday.is(day.day))
+        : [...current, { day: weekday.value(), startTime: '08:00', endTime: '13:00' }]
     );
   }
 
