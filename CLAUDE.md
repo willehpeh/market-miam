@@ -128,7 +128,10 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   is the calls themselves, composed around a fake and named `Spy…`, as `SpyDataKeys` pins one key lookup per read.
 - **Polymorphism only when it is clean.** No `instanceof`, or anything equivalent, to choose behaviour: callers send
   a message without knowing which kind of object receives it, and the kind is chosen once, where the object is
-  built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). Prefer composition over inheritance; a contract
+  built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). A refusal
+  becomes its HTTP status through a `@Catch` filter, never a check in a guard or controller. The one exception left:
+  `Subscriptions` tells a checkpoint conflict from a failed poll by its class, since the conflict must throw to roll
+  its transaction back (ADR 0036); the Deferred list says when that changes. Prefer composition over inheritance; a contract
   that is not a DI token is an interface, which its kinds implement, and a port that is a token is implemented, not
   extended.
 - **Decisions are grilled in chat, one question at a time**, never through the question dialog: options, their
