@@ -1,5 +1,6 @@
 import { DomainError, EmptyValueError } from './errors';
 import { Instant } from './instant';
+import { Weekday } from './weekday';
 
 export class InvalidDateError extends DomainError {
   override readonly name = 'InvalidDateError';
@@ -16,7 +17,6 @@ export abstract class Clock {
 
 export class LocalDate {
   private static readonly FORMAT = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
-  private static readonly DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
   private readonly _value: string;
 
@@ -43,8 +43,8 @@ export class LocalDate {
     return this._value === other._value;
   }
 
-  dayOfWeek(): string {
-    return LocalDate.DAYS[this.toDate().getUTCDay()];
+  dayOfWeek(): Weekday {
+    return Weekday.daysAfterSunday(this.toDate().getUTCDay());
   }
 
   plusDays(days: number): LocalDate {

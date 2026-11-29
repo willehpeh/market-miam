@@ -39,7 +39,7 @@ describe('LocalDate', () => {
       ['2024-01-06', 'SAT'],
       ['2024-01-07', 'SUN'],
     ])('%s falls on %s', (value, day) => {
-      expect(new LocalDate(value).dayOfWeek()).toBe(day);
+      expect(new LocalDate(value).dayOfWeek().value()).toBe(day);
     });
   });
 
