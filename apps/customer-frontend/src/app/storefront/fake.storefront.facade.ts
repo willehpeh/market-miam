@@ -15,4 +15,9 @@ export class FakeStorefrontFacade implements StorefrontFacade {
   load(): void {
     this.loaded.set(this.storefront);
   }
+
+  refreshedTo(storefront: StorefrontViewModel): void {
+    this.storefront = storefront;
+    this.loaded.set(storefront);
+  }
 }
