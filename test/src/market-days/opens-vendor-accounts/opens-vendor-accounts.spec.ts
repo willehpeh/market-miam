@@ -19,10 +19,15 @@ import { vendorAccountOpened, vendorErased, vendorInvited, vendorStream } from '
 
 const NOW = '2026-11-11T09:00:05.000Z';
 
-// Refuses every address, as Auth0 refuses one it finds malformed.
-class RefusingVendorAccounts extends InMemoryVendorAccounts {
-  override openFor(): Promise<AccountOpening> {
-    return Promise.resolve('email-refused');
+class StubVendorAccounts implements VendorAccounts {
+  constructor(private readonly opening: AccountOpening) {}
+
+  openFor(): Promise<AccountOpening> {
+    return Promise.resolve(this.opening);
+  }
+
+  closeFor(): Promise<void> {
+    return Promise.resolve();
   }
 }
 
@@ -95,7 +100,7 @@ describe('Opens Vendor Accounts', () => {
     const invitation = TestInviteVendor.valid();
     given(invitation);
 
-    await process(new RefusingVendorAccounts());
+    await process(new StubVendorAccounts('email-refused'));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: vendorStream(invitation.vendorId), ...vendorErased(invitation.vendorId, NOW) }),
