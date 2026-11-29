@@ -73,6 +73,15 @@ are modifying was written, and changes read best when they match it:
   ([ADR 0007](docs/adr/0007-value-object-constructor-validation.md)) and in
   Zod at the transport edge
   ([ADR 0046](docs/adr/0046-request-shape-gated-by-zod-at-the-transport-edge.md)).
+- **The frontends hold their state in NgRx, behind facades**
+  ([ADR 0061](docs/adr/0061-admin-app-layers-like-the-vendor-app.md),
+  [ADR 0071](docs/adr/0071-the-storefront-layers-like-the-other-apps.md)). In
+  an effect that calls the api, the higher-order operator (`switchMap`,
+  `concatMap`, `exhaustMap`) sits in the effect's main pipe, and the `map` to
+  the success action and the `catchError` sit on the call's own pipe. A
+  `catchError` in the main pipe replaces the effect's stream at the first
+  error, and the effect stops listening for good. A lint rule for this comes
+  with the dependency upgrade in `NEXT_BEHAVIOURS.md`.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
   following the existing format. Small fixes don't need this ceremony.
