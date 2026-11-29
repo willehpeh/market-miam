@@ -38,6 +38,13 @@ const ACME: StorefrontViewModel = {
   ],
 };
 
+const ACME_LIVE_AT_SAINT_ANTOINE: StorefrontViewModel = {
+  ...ACME,
+  upcomingMarkets: [
+    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] },
+  ],
+};
+
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   function open(
@@ -237,15 +244,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers to add a dish from the live market\'s menu to the basket while the vendor can take payments', async () => {
-    const page = await open(
-      {
-        ...ACME,
-        upcomingMarkets: [
-          { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] },
-        ],
-      },
-      new StubOrderingFacade(true),
-    );
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
     page.openDish('Bœuf bourguignon');
 
