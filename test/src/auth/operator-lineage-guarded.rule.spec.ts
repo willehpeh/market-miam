@@ -59,4 +59,17 @@ describe('operator lineage guarded lint rule', () => {
 
     expect(messages).toHaveLength(1);
   });
+
+  it('reports a route that runs the operator lineage in a controller without OperatorAuthGuard', () => {
+    const messages = lint(`
+      @Controller('ops')
+      class OpsController {
+        @Get('accounts')
+        @UseInterceptors(OperatorLineageInterceptor)
+        accountList() {}
+      }
+    `);
+
+    expect(messages).toHaveLength(1);
+  });
 });
