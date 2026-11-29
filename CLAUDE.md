@@ -21,7 +21,8 @@ Tests  4 failed | 191 passed (195)   # catalogue-rebuild, market-day-close,
 **This is not a real failure, and the spec that failed is not broken.** The API specs drive
 HTTP through supertest against `app.getHttpServer()`, which binds an ephemeral port; macOS
 allocates those in a way that collides under vitest's parallelism. Diagnosed previously —
-CI runs the same suite on Linux and is green.
+CI runs the same suite on Linux and is green, and 24 runs in a row on Linux never showed it (F1, closed
+2026-11-29).
 
 So: never "fix" an API spec because it failed once, and never conclude a change broke the
 API suite from a single red run. Re-run it, and check a recent run on `main` before
