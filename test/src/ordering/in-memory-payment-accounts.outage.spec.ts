@@ -12,4 +12,13 @@ describe('InMemoryPaymentAccounts outage', () => {
     await expect(accounts.createFor(registration)).rejects.toThrow(PaymentAccountsUnreachableError);
     await expect(accounts.find('acct_registration-1')).rejects.toThrow(PaymentAccountsUnreachableError);
   });
+
+  it('answers again once it has come back', async () => {
+    const accounts = new InMemoryPaymentAccounts();
+
+    accounts.goUnreachable();
+    accounts.comeBack();
+
+    expect(await accounts.createFor(registration)).toBe('created');
+  });
 });
