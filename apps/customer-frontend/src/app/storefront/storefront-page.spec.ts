@@ -288,6 +288,25 @@ describe('StorefrontPage', () => {
     expect(dialog.textContent).toContain('Mijoté 7 heures');
   });
 
+  it('offers to add a dish from the live market\'s menu to the basket while the vendor can take payments', () => {
+    ordering = new StubOrderingFacade(true);
+    storefront.holding({
+      ...ACME,
+      upcomingMarkets: [
+        { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] },
+      ],
+    });
+    const fixture = TestBed.createComponent(StorefrontPage);
+    fixture.detectChanges();
+
+    (fixture.nativeElement.querySelector('app-market-card [data-item="item-1"]') as HTMLElement).click();
+    fixture.detectChanges();
+
+    const sheet = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+    const buttons = Array.from(sheet.querySelectorAll('button')) as HTMLButtonElement[];
+    expect(buttons.map((button) => button.textContent?.trim())).toContain('Ajouter au panier · 13,00 €');
+  });
+
   it('keeps the upcoming list to names and prices, without item cards', () => {
     storefront.holding({
       ...ACME,
