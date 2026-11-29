@@ -45,4 +45,18 @@ describe('operator lineage guarded lint rule', () => {
 
     expect(messages).toEqual([]);
   });
+
+  it('reports a controller guarded by another guard alone', () => {
+    const messages = lint(`
+      @Controller('ops')
+      @UseGuards(JwtAuthGuard)
+      @UseInterceptors(OperatorLineageInterceptor)
+      class OpsController {
+        @Get('accounts')
+        accountList() {}
+      }
+    `);
+
+    expect(messages).toHaveLength(1);
+  });
 });
