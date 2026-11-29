@@ -1,11 +1,5 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
-import { NotAnOperatorError, OperatorTokenVerifier, type VerifiedOperator } from '@market-miam/auth';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
+import { OperatorTokenVerifier, type VerifiedOperator } from '@market-miam/auth';
 import { bearerTokenFrom } from './bearer-token';
 
 export const VERIFIED_OPERATOR = 'verifiedOperator';
@@ -24,14 +18,7 @@ export class OperatorAuthGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<OperatorRequest>();
     const token = bearerTokenFrom(request.headers.authorization);
-    try {
-      request[VERIFIED_OPERATOR] = await this.operators.verify(token);
-      return true;
-    } catch (error) {
-      if (error instanceof NotAnOperatorError) {
-        throw new ForbiddenException();
-      }
-      throw new UnauthorizedException();
-    }
+    request[VERIFIED_OPERATOR] = await this.operators.verify(token);
+    return true;
   }
 }

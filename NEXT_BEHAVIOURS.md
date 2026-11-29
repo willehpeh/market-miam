@@ -82,7 +82,7 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 * F1, the api suite's *socket hang up* flake: run `nx test api` 24 times on Linux; if it never reproduces, close it as a macOS-only annoyance (`docs/findings/f1-api-suite-socket-hang-up-flake.md`)
 * act on the frontend test-audit findings — vacuous tests, untested seams, customer-frontend coverage config (`docs/archive/VENDOR-FRONTEND-TEST-AUDIT.md` · `docs/archive/CUSTOMER-FRONTEND-TEST-AUDIT.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
-* refactors on hand, found on 2026-11-28: `OperatorAuthGuard` chooses 403 or 401 by `error instanceof NotAnOperatorError`, and `Subscriptions` its retry branch and `pollDirectly` by `error instanceof CheckpointConflictError`, the check the polymorphism rule forbids (auth-nestjs and the api's event-sourcing folder are outside its lint). Left as decided: event-sourcing's `LineageIds` names the operator (ADR 0060)
+* refactors found on 2026-11-28: all done by 2026-11-29. Left as decided: event-sourcing's `LineageIds` names the operator (ADR 0060)
 * refactors on hand, found on 2026-11-29: the vendor and admin apps' facade fakes record the commands they receive (`loaded`, `savedInfo`, `loads`) and their page specs assert them, about ten in the vendor app, which makes them spies named as fakes; a working fake, whose command does what the store-backed facade's does, lets a page spec assert what shows, as the storefront's `FakeStorefrontFacade` now does (ADR 0071)
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)
@@ -96,4 +96,5 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 * lock-free appends — when appends stay above ~50/s or p99 append latency climbs; measured ceiling ~155/s at a 1.7 ms round trip (M6); design ready: a capped high-water mark
 * per-type span attributes — evidence-gated, design ready (`docs/O11Y-PLAN.md`; the stuck-subscription alert shipped with live-mode slice 1)
 * OTel collector + tail-based sampling — until volume warrants
+* a checkpoint conflict as an answer, not a throw — when a trigger is set on `subscription-poll-failed`: until then the conflict's failed poll span costs no alert, and `Subscriptions` asks its class (decided 2026-11-29, CLAUDE.md)
 * ops transport for `rebuild` — slice 6 of `docs/ADMIN-PLAN.md`; erasure's, with the automated Auth0 user delete, is slice 5, built
