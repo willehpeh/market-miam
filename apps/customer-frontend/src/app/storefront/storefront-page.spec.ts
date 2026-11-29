@@ -52,6 +52,13 @@ const ACME_SOLD_OUT_OF_BOURGUIGNON: StorefrontViewModel = {
   ],
 };
 
+const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
+  ...ACME,
+  upcomingMarkets: [
+    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[1], priceLabel: '6,50 €' }] },
+  ],
+};
+
 describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   function open(
@@ -291,6 +298,19 @@ describe('StorefrontPage', () => {
     storefront.refreshedTo(ACME_SOLD_OUT_OF_BOURGUIGNON);
     page.detectChanges();
 
+    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+  });
+
+  it('keeps showing a dish taken off the menu while its sheet is open, as sold out, at the next refresh', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    page.openDish('Bœuf bourguignon');
+
+    storefront.refreshedTo(ACME_BOURGUIGNON_OFF_THE_MENU);
+    page.detectChanges();
+
+    expect(page.sheet()).toHaveTextContent('Bœuf bourguignon');
     expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
