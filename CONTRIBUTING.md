@@ -73,6 +73,11 @@ are modifying was written, and changes read best when they match it:
   ([ADR 0007](docs/adr/0007-value-object-constructor-validation.md)) and in
   Zod at the transport edge
   ([ADR 0046](docs/adr/0046-request-shape-gated-by-zod-at-the-transport-edge.md)).
+- **A developer's slip fails before it ships, never on a user.** A route that
+  takes `@CurrentVendor()` without `JwtAuthGuard`, or a controller that runs
+  the operator lineage without `OperatorAuthGuard` on its class, fails lint
+  (`eslint-rules/`). Should one get past it, it answers the server's own
+  logged 500, never a 401 or 403 that blames the caller.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
   following the existing format. Small fixes don't need this ceremony.
