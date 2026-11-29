@@ -51,7 +51,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
               </ul>
             </div>
 
-            <app-item-sheet />
+            <app-item-sheet [items]="storefront.items" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
