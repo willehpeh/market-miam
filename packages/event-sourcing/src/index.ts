@@ -22,6 +22,7 @@ export { Lineage } from './ports/lineage';
 export { LineageIds } from './domain/lineage-ids';
 export { LineageDispatcher } from './adapters/lineage.dispatcher';
 export { InMemoryEventStore } from './adapters/in-memory/in-memory.event-store';
+export { EventStoreUnreachableError } from './adapters/in-memory/event-store-unreachable.error';
 export { DataKeys } from './ports/data-keys';
 export { InMemoryDataKeys } from './adapters/in-memory/in-memory.data-keys';
 export { PostgresDataKeys } from './adapters/postgres/postgres.data-keys';

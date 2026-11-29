@@ -5,6 +5,7 @@ import { DomainEvent } from '../../domain/domain-event';
 import { Events } from '../../ports/events';
 import { EventStore } from '../../ports/event-store';
 import { StoredEvent } from '../../domain/stored-event';
+import { EventStoreUnreachableError } from './event-store-unreachable.error';
 
 export class InMemoryEventStore implements EventStore, Events {
 
@@ -18,6 +19,7 @@ export class InMemoryEventStore implements EventStore, Events {
   // Mirrors PostgresNotifications' poke stream: fires "poll now" on every append so
   // subscriptions get read-after-write latency instead of waiting for the timer.
   private readonly pokes = new Subject<void>();
+  private reachable = true;
 
   append(streamId: string, events: DomainEvent[], expectedStreamPosition: number, metadata?: Record<string, unknown>): Promise<void> {
     const streamLength = this.streamOf(streamId).length;
@@ -35,7 +37,15 @@ export class InMemoryEventStore implements EventStore, Events {
   }
 
   load(streamId: string): Promise<StoredEvent[]> {
-    return Promise.resolve(this.streamOf(streamId));
+    return this.read(() => this.streamOf(streamId));
+  }
+
+  goUnreachable(): void {
+    this.reachable = false;
+  }
+
+  comeBack(): void {
+    this.reachable = true;
   }
 
   seedWith(streamId: string, events: DomainEvent[], metadata?: Record<string, unknown>): void {
@@ -69,7 +79,7 @@ export class InMemoryEventStore implements EventStore, Events {
   }
 
   loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]> {
-    return Promise.resolve(
+    return this.read(() =>
       this.log
         .filter(event => event.globalPosition > globalPosition)
         .slice(0, limit),
@@ -77,7 +87,11 @@ export class InMemoryEventStore implements EventStore, Events {
   }
 
   head(): Promise<number> {
-    return Promise.resolve(this.log.length === 0 ? 0 : this.log[this.log.length - 1].globalPosition);
+    return this.read(() => this.log.length === 0 ? 0 : this.log[this.log.length - 1].globalPosition);
+  }
+
+  private read<T>(answer: () => T): Promise<T> {
+    return this.reachable ? Promise.resolve(answer()) : Promise.reject(new EventStoreUnreachableError());
   }
 
 }

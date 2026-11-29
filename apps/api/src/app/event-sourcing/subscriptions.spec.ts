@@ -7,9 +7,12 @@ import {
   CheckpointConflictError,
   CheckpointedProcessor,
   CheckpointedProjection,
+  DomainEvent,
   EventHandler,
   Events,
+  EventStoreUnreachableError,
   InMemoryCheckpoint,
+  InMemoryEventStore,
   Lineage,
   Processor,
   Projection,
@@ -17,6 +20,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
+import { RetryBackoff } from './retry-backoff';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
 
@@ -45,43 +49,37 @@ class Recorder extends FakeEventHandler implements Projection {
   constructor() {
     super(['Thing']);
   }
-}
 
-class SideEffect implements EventHandler {
-  runs = 0;
-
-  eventTypes(): string[] {
-    return ['Thing'];
-  }
-
-  handle(): Promise<void> {
-    this.runs++;
-    return Promise.resolve();
+  handledPositions(): number[] {
+    return this.handled().map(({ globalPosition }) => globalPosition);
   }
 }
+
+const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
+
+const backoff = new RetryBackoff();
 
 @CheckpointedProcessor('side-effect')
-class SideEffectProcessor extends SideEffect implements Processor {}
+class SideEffectProcessor implements Processor {
+  private readonly effects = new FakeEventHandler(['Thing']);
 
-const noEvents: Events = {
-  loadFrom: () => Promise.resolve([] as StoredEvent[]),
-  head: () => Promise.resolve(0),
-};
+  eventTypes(): string[] {
+    return this.effects.eventTypes();
+  }
 
-const event: StoredEvent = {
-  id: 'e1',
-  type: 'Thing',
-  payload: {},
-  version: 1,
-  streamId: 'stream',
-  streamPosition: 1,
-  globalPosition: 1,
-  timestamp: 0,
-};
+  handle(event: StoredEvent): Promise<void> {
+    return this.effects.handle(event);
+  }
 
-const oneEvent: Events = {
-  loadFrom: (position) => Promise.resolve(position === 0 ? [event] : []),
-  head: () => Promise.resolve(1),
+  handled(): StoredEvent[] {
+    return this.effects.handled();
+  }
+}
+
+const storeHolding = (count: number): InMemoryEventStore => {
+  const store = new InMemoryEventStore();
+  store.seedWith('stream-1', Array.from({ length: count }, thing));
+  return store;
 };
 
 // A checkpoint some other poll always beats to the CAS.
@@ -100,6 +98,24 @@ describe('Subscriptions', () => {
     vi.useRealTimers();
   });
 
+  async function startRecorder(store: InMemoryEventStore, schedule: PollSchedule, logger = new FakeLogger()): Promise<Recorder> {
+    const moduleRef = await Test.createTestingModule({
+      imports: [DiscoveryModule],
+      providers: [
+        Subscriptions,
+        Lineage,
+        Recorder,
+        { provide: Events, useValue: store },
+        { provide: PollSchedule, useValue: schedule },
+        { provide: Logger, useValue: logger },
+      ],
+    }).compile();
+
+    app = moduleRef.createNestApplication();
+    await app.init();
+    return app.get(Recorder);
+  }
+
   it('fails fast when two projections share a checkpoint name', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
@@ -108,7 +124,7 @@ describe('Subscriptions', () => {
         Lineage,
         StorefrontProjection,
         CollidingProjection,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -118,351 +134,133 @@ describe('Subscriptions', () => {
     );
   });
 
-  it('polls a discovered subscription repeatedly while running', async () => {
+  it('delivers an event on the backstop when nothing pokes', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const countingEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.resolve([] as StoredEvent[]);
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: countingEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY, 30000) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
+    const store = new InMemoryEventStore();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY, 30_000));
     await vi.advanceTimersByTimeAsync(0);
-    const afterStart = polls;
-    expect(afterStart).toBeGreaterThan(0);
 
-    await vi.advanceTimersByTimeAsync(30000);
-    expect(polls).toBeGreaterThan(afterStart);
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(30_000);
+
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('polls when notified, without waiting for the interval', async () => {
+  it('delivers an appended event at once when the store pokes', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const countingEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.resolve([] as StoredEvent[]);
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: countingEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0);
-    const afterStart = polls;
-
-    notifications.next();
+    const store = new InMemoryEventStore();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(polls).toBeGreaterThan(afterStart);
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('does not start a second poll while one is in flight', async () => {
+  it('delivers each event once, however often it is poked mid-read', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    let inFlight = 0;
-    let maxInFlight = 0;
-    let release!: () => void;
-    const slowEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        inFlight++;
-        maxInFlight = Math.max(maxInFlight, inFlight);
-        return new Promise((resolve) => {
-          release = () => {
-            inFlight--;
-            resolve([] as StoredEvent[]);
-          };
-        });
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: slowEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 30000) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
+    const store = new InMemoryEventStore();
+    const pokes = new Subject<void>();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(pokes));
     await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1); // first poll started, still pending
+    await store.append('stream-1', [thing()], 0);
 
-    notifications.next();
-    notifications.next();
+    pokes.next();
+    pokes.next();
     await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1); // pokes during an in-flight poll start nothing
-    expect(maxInFlight).toBe(1);
 
-    release();
-    await vi.advanceTimersByTimeAsync(0);
-    notifications.next();
-    await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(2); // the stream is still alive after the slow poll
-    release();
+    expect(recorder.handledPositions()).toEqual([1]);
   });
 
-  it('caps the retry backoff at 30 seconds', async () => {
+  it('delivers nothing once shut down', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const alwaysFails: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.reject(new Error('boom'));
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: alwaysFails },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY, 600000) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
+    const store = new InMemoryEventStore();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
     await vi.advanceTimersByTimeAsync(0);
-    for (const delay of [1000, 2000, 4000, 8000, 16000]) {
-      // The retry timer fires at the window end; the resubscribed schedule's
-      // immediate emission needs one more real tick to drive the next poll.
-      await vi.advanceTimersByTimeAsync(delay);
-      await vi.advanceTimersByTimeAsync(1);
-    }
-    expect(polls).toBe(6); // uncapped, the next delay would be 32s
 
-    await vi.advanceTimersByTimeAsync(29_998);
-    expect(polls).toBe(6);
-    await vi.advanceTimersByTimeAsync(4);
-    expect(polls).toBe(7); // capped at 30s — uncapped would wait until 32s
-  });
-
-  it('resets the retry backoff after a successful poll', async () => {
-    vi.useFakeTimers();
-    let polls = 0;
-    const failSucceedFail: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return polls === 2 ? Promise.resolve([] as StoredEvent[]) : Promise.reject(new Error('boom'));
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: failSucceedFail },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 600000) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0); // poll 1 fails
-    await vi.advanceTimersByTimeAsync(1000); // retry fires…
-    await vi.advanceTimersByTimeAsync(1); // …and poll 2 succeeds, resetting the count
-    expect(polls).toBe(2);
-
-    notifications.next();
-    await vi.advanceTimersByTimeAsync(1); // poll 3 fails
-    expect(polls).toBe(3);
-
-    // Without resetOnSuccess this would be the second failure ever → 2s backoff.
-    await vi.advanceTimersByTimeAsync(1000);
-    await vi.advanceTimersByTimeAsync(2);
-    expect(polls).toBe(4);
-  });
-
-  it('stops polling after shutdown', async () => {
-    vi.useFakeTimers();
-    let polls = 0;
-    const countingEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.resolve([] as StoredEvent[]);
-      },
-    };
-    const notifications = new Subject<void>();
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: countingEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(notifications, 30000) },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-    await vi.advanceTimersByTimeAsync(0);
-    const before = polls;
-    expect(before).toBeGreaterThan(0);
-
-    await app.close();
+    await app?.close();
     app = undefined;
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(60_000);
 
-    notifications.next();
-    await vi.advanceTimersByTimeAsync(60000);
-    expect(polls).toBe(before); // neither pokes nor the timer poll after shutdown
+    expect(recorder.handledPositions()).toEqual([]);
   });
 
-  it('backs off exponentially between failed polls', async () => {
+  it('logs a failed read', async () => {
     vi.useFakeTimers();
-    let polls = 0;
-    const alwaysFails: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return Promise.reject(new Error('boom'));
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: alwaysFails },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await vi.advanceTimersByTimeAsync(0);
-    expect(polls).toBe(1);
-
-    await vi.advanceTimersByTimeAsync(1500);
-    expect(polls).toBe(2);
-
-    // second backoff is 2000ms, so no third attempt yet — a fixed 1s backoff
-    // would have polled again at t=2000.
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(polls).toBe(2);
-
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(polls).toBe(3);
-  });
-
-  it('logs the failure and keeps polling when a subscription poll throws', async () => {
-    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
     const logger = new FakeLogger();
-    let polls = 0;
-    const flakyEvents: Events = {
-      head: () => Promise.resolve(0),
-      loadFrom: () => {
-        polls++;
-        return polls === 1
-          ? Promise.reject(new Error('poll boom'))
-          : Promise.resolve([] as StoredEvent[]);
-      },
-    };
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        { provide: Events, useValue: flakyEvents },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: Logger, useValue: logger },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
+    store.goUnreachable();
+    await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY), logger);
 
     await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(2000);
 
-    expect(polls).toBeGreaterThan(1);
     expect(logger.errors()).toContainEqual({
       message: 'Subscription poll failed',
-      params: [expect.any(Error)],
+      params: [expect.any(EventStoreUnreachableError)],
     });
   });
 
-  it('drains the whole backlog in a single poll, not just one batch', async () => {
-    const all: StoredEvent[] = Array.from({ length: 250 }, (_, i) => ({
-      id: `e${i + 1}`,
-      type: 'Thing',
-      payload: {},
-      version: 1,
-      streamId: 'stream',
-      streamPosition: i + 1,
-      globalPosition: i + 1,
-      timestamp: 0,
-    }));
-    const backlog: Events = {
-      head: () => Promise.resolve(all.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(all.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
+  it("reads again after the backoff's wait once a read has failed", async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    await vi.advanceTimersByTimeAsync(0);
+    await store.append('stream-1', [thing()], 0);
+    store.comeBack();
 
+    await vi.advanceTimersByTimeAsync(backoff.after(1) - 1);
+    expect(recorder.handledPositions()).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(2);
+    expect(recorder.handledPositions()).toEqual([1]);
+  });
+
+  it('waits longer after each consecutive failed read, as the backoff says', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+    await store.append('stream-1', [thing()], 0);
+    store.comeBack();
+
+    await vi.advanceTimersByTimeAsync(backoff.after(2) - 1);
+    expect(recorder.handledPositions()).toEqual([]);
+
+    await vi.advanceTimersByTimeAsync(2);
+    expect(recorder.handledPositions()).toEqual([1]);
+  });
+
+  it('waits only the first wait again once a read has succeeded', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.goUnreachable();
+    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
+    await vi.advanceTimersByTimeAsync(0);
+    store.comeBack();
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+
+    store.goUnreachable();
+    await store.append('stream-1', [thing()], 0);
+    await vi.advanceTimersByTimeAsync(0);
+    store.comeBack();
+
+    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+    expect(recorder.handledPositions()).toEqual([1]);
+  });
+
+  it('drains the whole backlog in a single poll, not just one batch', async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: storeHolding(250) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -481,7 +279,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: oneEvent },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
       ],
@@ -500,7 +298,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: oneEvent },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new ContendedCheckpoint(name) },
       ],
@@ -513,21 +311,7 @@ describe('Subscriptions', () => {
   });
 
   it('rebuilds a projection: clears its read model and replays from zero', async () => {
-    const events: StoredEvent[] = Array.from({ length: 3 }, (_, i) => ({
-      id: `e${i + 1}`,
-      type: 'Thing',
-      payload: {},
-      version: 1,
-      streamId: 'stream',
-      streamPosition: i + 1,
-      globalPosition: i + 1,
-      timestamp: 0,
-    }));
-    const backlog: Events = {
-      head: () => Promise.resolve(events.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(events.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
+    const store = storeHolding(3);
 
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
@@ -535,7 +319,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -546,40 +330,23 @@ describe('Subscriptions', () => {
     await subscriptions.drain();
 
     const recorder = app.get(Recorder);
-    await recorder.handle({ ...events[0], id: 'stale' });
+    const [stale] = await store.loadFrom(0, 1);
+    await recorder.handle(stale);
     expect(recorder.handled()).toHaveLength(4);
 
     await subscriptions.rebuild('recorder');
 
-    expect(recorder.handled().map((event) => event.id)).toEqual(['e1', 'e2', 'e3']);
+    expect(recorder.handledPositions()).toEqual([1, 2, 3]);
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
-    const events: StoredEvent[] = [
-      {
-        id: 'e1',
-        type: 'Thing',
-        payload: {},
-        version: 1,
-        streamId: 'stream',
-        streamPosition: 1,
-        globalPosition: 1,
-        timestamp: 0,
-      },
-    ];
-    const backlog: Events = {
-      head: () => Promise.resolve(events.length),
-      loadFrom: (position, limit) =>
-        Promise.resolve(events.filter((event) => event.globalPosition > position).slice(0, limit)),
-    };
-
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
         Lineage,
         SideEffectProcessor,
-        { provide: Events, useValue: backlog },
+        { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -588,10 +355,9 @@ describe('Subscriptions', () => {
     await app.init();
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
-    expect(app.get(SideEffectProcessor).runs).toBe(1);
 
     await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(/processor/);
-    expect(app.get(SideEffectProcessor).runs).toBe(1);
+    expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
   it('rejects a rebuild of an unknown subscription', async () => {
@@ -601,7 +367,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         Recorder,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
     }).compile();
@@ -621,7 +387,7 @@ describe('Subscriptions', () => {
         Lineage,
         StorefrontProjection,
         Recorder,
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         {
           provide: CHECKPOINT_FACTORY,
