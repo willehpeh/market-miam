@@ -87,6 +87,14 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
     return screen.getByRole('button', { name: new RegExp(`^${day}$`, 'i') });
   }
 
+  initialOn(day: string): string {
+    return this.dayButton(day).textContent?.trim() ?? '';
+  }
+
+  hoursTitle(day: string): string {
+    return this.startTimeField(day).parentElement?.querySelector('span')?.textContent?.trim() ?? '';
+  }
+
   startTimeField(day: string): HTMLInputElement {
     return screen.getByLabelText(new RegExp(`début ${day}`, 'i')) as HTMLInputElement;
   }

@@ -39,6 +39,22 @@ describe('AddSchedule', () => {
     expect(page.queryStartTimeField('mardi')).toBeNull();
   });
 
+  it("shows each day's initial on its button", async () => {
+    const page = await AddSchedulePageObject.render();
+
+    const week = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+
+    expect(week.map((day) => page.initialOn(day))).toEqual(['L', 'M', 'M', 'J', 'V', 'S', 'D']);
+  });
+
+  it("titles a picked day's hours with the day's first three letters", async () => {
+    const page = await AddSchedulePageObject.render();
+
+    page.pickDay('mercredi');
+
+    expect(page.hoursTitle('mercredi')).toBe('Mer');
+  });
+
   it('flags a postal code that is not five digits', async () => {
     const page = await AddSchedulePageObject.render();
 
