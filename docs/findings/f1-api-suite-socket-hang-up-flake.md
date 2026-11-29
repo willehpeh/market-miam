@@ -5,8 +5,18 @@
 | Severity | Low — never observed in CI; a local-only annoyance (see *Environment*) |
 | Area | `apps/api` test harness, supertest |
 | Files | `apps/api/src/app/testing/api-test-app.ts`, every `apps/api/**/*.spec.ts` driving HTTP |
-| Status | **Open** — characterised, cause not found |
+| Status | **Closed** (accepted, macOS-only) — 0 failures in 24 Linux runs, 2026-11-29 |
 | Found | 2026-08-19, investigating a failure during `npm run test:all` |
+
+## Resolution
+
+**Closed as a macOS-only development annoyance, 2026-11-29.** The decisive experiment below ran: 24 full runs of
+`vitest run` in `apps/api` (what `nx test api` runs) on Linux, in a Claude Code cloud container (kernel 6.18, 4
+cores), against `main` at `f168e271`. All 24 passed, 364 of 364 tests each, with no `socket hang up` or `ECONNRESET`
+in any log, at 31-33 s a run. At the ~11% rate measured on macOS, 24 clean runs would happen by chance about 6% of
+the time (0.89²⁴). It matches CI, which runs Linux and has never shown it. Not chased further: the cause is
+left at the leading candidate, macOS's ephemeral-port reuse. If it ever appears on Linux or in CI, reopen this
+and start from *Where to look next*.
 
 ## Issue
 
