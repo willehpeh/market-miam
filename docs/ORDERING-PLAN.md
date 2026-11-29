@@ -295,10 +295,11 @@ All five land on `apps/api`, next to the public storefront route.
     `X-Forwarded-For` the client sends, leftmost, while Cloudflare refuses a request that carries its own
     `CF-Connecting-IP`. In place before Ordering reaches production, since a checkout costs a Stripe call on the
     vendor's account once it takes payments.
-- **Whether the vendor publishing a storefront can take payments**, from the storefront's server, then the
-  customer's browser. Nothing beyond being a read: asked once per page view on a live day, never polled, beside
-  Market Days' answer, which never carries Ordering's (ADR 0066); the storefront offers ordering on a live day of a
-  vendor who can. An error hides ordering, never the menu (2026-11-28).
+- **Whether the vendor publishing a storefront can take payments**, from the customer's browser only (2026-11-29:
+  nothing the server renders shows the answer, and a render waiting on Ordering would hold the menu back). Nothing
+  beyond being a read: asked once per page view on a live day, never polled, beside Market Days' answer, which never
+  carries Ordering's (ADR 0066); the storefront offers ordering on a live day of a vendor who can. An error hides
+  ordering, never the menu (2026-11-28).
 - **Order status**, from the customer's browser: a long random token in the link, never the order number, plus the
   same rate limit per IP.
 - **Cancel an order**, from the customer's browser: the status link's token, only while the order waits for the
