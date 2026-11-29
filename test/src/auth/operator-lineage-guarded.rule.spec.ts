@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
+import { operatorLineageGuardedRule } from '../../../eslint-rules/operator-lineage-guarded.mjs';
+
+function lint(code: string): Linter.LintMessage[] {
+  return new Linter().verify(
+    code,
+    {
+      files: ['**/*.ts'],
+      languageOptions: { parser: tseslint.parser as Linter.Parser },
+      plugins: { auth: { rules: { 'operator-lineage-guarded': operatorLineageGuardedRule } } },
+      rules: { 'auth/operator-lineage-guarded': 'error' },
+    },
+    'ops.controller.ts',
+  );
+}
+
+describe('operator lineage guarded lint rule', () => {
+  it('reports a controller that runs the operator lineage without OperatorAuthGuard', () => {
+    const messages = lint(`
+      @Controller('ops')
+      @UseInterceptors(OperatorLineageInterceptor)
+      class OpsController {
+        @Get('accounts')
+        accountList() {}
+      }
+    `);
+
+    expect(messages.map(({ message }) => message)).toEqual([
+      'A controller that runs the operator lineage must be guarded by OperatorAuthGuard on its class.',
+    ]);
+  });
+});
