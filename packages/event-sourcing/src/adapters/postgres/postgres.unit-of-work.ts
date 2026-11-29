@@ -8,12 +8,10 @@ import { Queryable } from './queryable';
 // AsyncLocalStorage; query() routes to that client while inside a transaction, else
 // the pool. One shared instance = one ambient transaction across every adapter that
 // enlists through it.
-export class PostgresUnitOfWork extends UnitOfWork implements Queryable {
+export class PostgresUnitOfWork implements UnitOfWork, Queryable {
   private readonly active = new AsyncLocalStorage<PoolClient>();
 
-  constructor(private readonly pool: Pool) {
-    super();
-  }
+  constructor(private readonly pool: Pool) {}
 
   // A nested transaction() joins the ambient transaction rather than opening a
   // second, independent one (ADR 0037): the owner's verified COMMIT alone decides

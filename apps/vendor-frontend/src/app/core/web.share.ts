@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Share } from './share';
 
 @Injectable()
-export class WebShare extends Share {
+export class WebShare implements Share {
   async link(title: string, url: string): Promise<'shared' | 'copied' | null> {
     try {
       if (navigator.share) {

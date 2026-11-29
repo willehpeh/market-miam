@@ -7,7 +7,7 @@ import type { VerifiedOperator } from './verified-operator';
 // verifies a real Auth0 signature and the `operate` permission.
 export const DEV_OPERATOR_ID = 'dev-operator';
 
-export class DevelopmentOperatorTokenVerifier extends OperatorTokenVerifier {
+export class DevelopmentOperatorTokenVerifier implements OperatorTokenVerifier {
   verify(): Promise<VerifiedOperator> {
     return Promise.resolve({ operatorId: DEV_OPERATOR_ID });
   }

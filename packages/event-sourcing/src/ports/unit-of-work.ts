@@ -10,7 +10,7 @@ export abstract class UnitOfWork {
   }
 }
 
-class NoOpUnitOfWork extends UnitOfWork {
+class NoOpUnitOfWork implements UnitOfWork {
   transaction<T>(fn: () => Promise<T>): Promise<T> {
     return fn();
   }

@@ -7,10 +7,8 @@ const PAGE_SIZE = 100;
 const MAX_PAGES = 10;
 
 // The accounts in the Auth0 tenant, read through its Management API with `read:users` only.
-export class Auth0Accounts extends Accounts {
-  constructor(private readonly users: Auth0Users) {
-    super();
-  }
+export class Auth0Accounts implements Accounts {
+  constructor(private readonly users: Auth0Users) {}
 
   async all(): Promise<Account[]> {
     const accounts: Account[] = [];

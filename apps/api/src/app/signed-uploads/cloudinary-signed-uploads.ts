@@ -19,15 +19,13 @@ import { CloudinaryUploadParams, CloudinarySignedUpload, SignedUploads } from '.
 // upload time there is nothing to choose a format for — so an f_auto image would never be
 // ready ahead of the request. The customer storefront does negotiate, and is left to
 // Cloudinary's first request: its readers arrive long after the upload.
-export class CloudinarySignedUploads extends SignedUploads {
+export class CloudinarySignedUploads implements SignedUploads {
   constructor(
     private readonly cloudName: string,
     private readonly apiKey: string,
     private readonly apiSecret: string,
     private readonly clock: Clock,
-  ) {
-    super();
-  }
+  ) {}
 
   forCoverPhoto(publicId: string): CloudinarySignedUpload {
     return this.signed(publicId, [COVER_PHOTO_PREVIEW_TRANSFORMATION]);

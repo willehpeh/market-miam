@@ -17,9 +17,12 @@ import {
   UnitOfWork
 } from '@market-miam/event-sourcing';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
+import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
+import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
 import { spanMetadata } from './tracing/span-metadata';
+import { UnknownSubscriptionError } from './unknown-subscription.error';
 
 // The durability seam. Default builds in-memory checkpoints; provide a factory that
 // returns PostgresCheckpoint to make checkpoints survive restart. The runner depends
@@ -128,10 +131,10 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   async rebuild(name: string): Promise<void> {
     const consumer = this.consumers.find((candidate) => candidate.name === name);
     if (!consumer) {
-      throw new Error(`No subscription '${name}' to rebuild`);
+      throw new UnknownSubscriptionError(name);
     }
     if (consumer.kind !== 'projection') {
-      throw new Error(`Refusing to replay '${name}': a ${consumer.kind} re-runs its side effects`);
+      throw new ProcessorNotReplayableError(name);
     }
     await this.unitOfWork.transaction(async () => {
       await consumer.handler.reset();
@@ -144,7 +147,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     const checkpoints = new Set<string>();
     return this.handlers().map(({ handler, name, kind }): CheckpointedConsumer => {
       if (checkpoints.has(name)) {
-        throw new Error(`Duplicate checkpoint '${name}'`);
+        throw new DuplicateCheckpointError(name);
       }
       checkpoints.add(name);
       const checkpoint = this.checkpointFor(name);

@@ -19,6 +19,11 @@ class ProtectedController {
   me(@CurrentVendor() vendor: VerifiedVendor) {
     return { vendorId: vendor.vendorId.value() };
   }
+
+  @Get('unguarded')
+  unguarded(@CurrentVendor() vendor: VerifiedVendor) {
+    return { vendor };
+  }
 }
 
 async function bootWith(verifier: TokenVerifier): Promise<INestApplication> {
@@ -69,5 +74,14 @@ describe('Auth integration (guard + decorator + module)', () => {
       call.set('Authorization', header);
     }
     await call.expect(401);
+  });
+
+  it("fails as the server's own error on a route that takes the vendor without its guard", async () => {
+    app = await bootWith(new FakeTokenVerifier({ 'the.access.token': VENDOR }));
+
+    await request(app.getHttpServer())
+      .get('/unguarded')
+      .set('Authorization', 'Bearer the.access.token')
+      .expect(500);
   });
 });

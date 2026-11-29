@@ -6,7 +6,7 @@ import { Instant } from './instant';
  * Reference implementation of the {@link Clock} port; swap for a fixed clock
  * in tests for deterministic time.
  */
-export class DateClock extends Clock {
+export class DateClock implements Clock {
   today(): LocalDate {
     const now = new Date();
     const year = now.getFullYear();

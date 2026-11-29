@@ -20,8 +20,11 @@ import {
   StoredEvent,
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
+import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
+import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
+import { UnknownSubscriptionError } from './unknown-subscription.error';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
 
@@ -139,9 +142,7 @@ describe('Subscriptions', () => {
       ],
     }).compile();
 
-    await expect(moduleRef.createNestApplication().init()).rejects.toThrow(
-      "Duplicate checkpoint 'storefront'",
-    );
+    await expect(moduleRef.createNestApplication().init()).rejects.toThrow(DuplicateCheckpointError);
   });
 
   it('delivers an event on the backstop when nothing pokes', async () => {
@@ -366,7 +367,7 @@ describe('Subscriptions', () => {
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
 
-    await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(/processor/);
+    await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(ProcessorNotReplayableError);
     expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
@@ -385,7 +386,7 @@ describe('Subscriptions', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toThrow("No subscription 'nope'");
+    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toThrow(UnknownSubscriptionError);
   });
 
   it('builds every checkpoint through CHECKPOINT_FACTORY', async () => {

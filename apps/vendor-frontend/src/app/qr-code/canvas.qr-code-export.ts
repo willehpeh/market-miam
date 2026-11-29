@@ -16,7 +16,7 @@ const PAPER = '#ffffff';
 // jsdom, which has none. The code itself is pure and tested in branded-qr-code.spec.ts;
 // what is left here is browser plumbing, and it rejects rather than fails quietly.
 @Injectable()
-export class CanvasQrCodeExport extends QrCodeExport {
+export class CanvasQrCodeExport implements QrCodeExport {
   // Asked with a stand-in file: canShare judges the type, and a share sheet that takes
   // one PNG takes ours.
   canShare(): boolean {

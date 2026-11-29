@@ -73,6 +73,11 @@ are modifying was written, and changes read best when they match it:
   ([ADR 0007](docs/adr/0007-value-object-constructor-validation.md)) and in
   Zod at the transport edge
   ([ADR 0046](docs/adr/0046-request-shape-gated-by-zod-at-the-transport-edge.md)).
+- **A developer's slip fails before it ships, never on a user.** A route that
+  takes `@CurrentVendor()` without `JwtAuthGuard`, or a controller that runs
+  the operator lineage without `OperatorAuthGuard` on its class, fails lint
+  (`eslint-rules/`). Should one get past it, it answers the server's own
+  logged 500, never a 401 or 403 that blames the caller.
 - **The frontends hold their state in NgRx, behind facades**
   ([ADR 0061](docs/adr/0061-admin-app-layers-like-the-vendor-app.md),
   [ADR 0071](docs/adr/0071-the-storefront-layers-like-the-other-apps.md)). In

@@ -10,14 +10,12 @@ import { traced } from './with-span';
 
 const tracer = trace.getTracer('event-store');
 
-export class ApplicationEventStore extends EventStore implements Events {
+export class ApplicationEventStore implements EventStore, Events {
   constructor(
     private readonly store: EventStore & Events,
     private readonly lineage: Lineage,
     private readonly spanMetadata: SpanMetadata = SpanMetadata.none(),
-  ) {
-    super();
-  }
+  ) {}
 
   append(
     streamId: string,

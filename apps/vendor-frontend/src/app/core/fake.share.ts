@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Share } from './share';
 
 @Injectable()
-export class FakeShare extends Share {
+export class FakeShare implements Share {
   outcome: 'shared' | 'copied' | null = 'shared';
   offered: { title: string; url: string } | null = null;
 

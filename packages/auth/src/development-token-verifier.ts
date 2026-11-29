@@ -10,10 +10,8 @@ import { Email } from '@market-miam/common';
 // Auth0 signatures, which `dev:anything` fails.
 export const DEV_FALLBACK_VENDOR_ID = 'dev-vendor';
 
-export class DevelopmentTokenVerifier extends TokenVerifier {
-  constructor(private readonly fallbackVendorId = DEV_FALLBACK_VENDOR_ID) {
-    super();
-  }
+export class DevelopmentTokenVerifier implements TokenVerifier {
+  constructor(private readonly fallbackVendorId = DEV_FALLBACK_VENDOR_ID) {}
 
   verify(bearerToken: string): Promise<VerifiedVendor> {
     const [, requested] = bearerToken.split(':');
