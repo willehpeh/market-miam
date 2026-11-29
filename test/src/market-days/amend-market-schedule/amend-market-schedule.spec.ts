@@ -39,7 +39,11 @@ describe('Amend Market Schedule', () => {
     const registered = scheduleRegistered();
     given(registered);
 
-    await handler.execute(amend({ days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }], frequency: { weeks: 2 } }));
+    await handler.execute(amend({
+      startDate: '2023-10-04',
+      days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }],
+      frequency: { weeks: 2 },
+    }));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
@@ -47,6 +51,7 @@ describe('Amend Market Schedule', () => {
         payload: expect.objectContaining({
           scheduleId: registered.payload.scheduleId,
           market: registered.payload.market,
+          startDate: '2023-10-04',
           days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }],
           frequency: { weeks: 2 },
         }),
