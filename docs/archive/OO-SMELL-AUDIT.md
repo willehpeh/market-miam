@@ -1,11 +1,11 @@
 # OO smell audit
 
-> **Archived 2026-08-02** — the open items (#4, #8, #9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1–3, #5–7 and #10 are fixed.
+> **Archived 2026-08-02** — the open items (#4, #9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1–3, #5–8 and #10 are fixed.
 
 Source: fan-out review (9 regions, one finder each) + per-finding adversarial verify. 22 raised → **12 confirmed**; 10 rejected as intentional (VO `value()`, deliberate constructor work, ponytail shortcuts, single-interface ports). `md-readmodels` and `customer-frontend` clean.
 
 Ranked by severity. #1 (the `Pricing` VO), #2 (`ItemId.equals`), #3 (`Market.from`, `Schedule.from`),
-#5 (the ADR 0035 refactor), #6 (`withSpan`), #7 (`Weekday`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
+#5 (the ADR 0035 refactor), #6 (`withSpan`), #7 (`Weekday`), #8 (`OpeningHours`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
 the code 2026-11-29).
 
 ## Themes
@@ -37,7 +37,7 @@ The "priced XOR variants" concept — invariant, event serialization, rehydratio
 
 | # | Location | Smell | Issue | Fix |
 |---|---|---|---|---|
-| 8 | `calendar/schedule/schedule-day.ts:18` | redundant state | `_startTime` held twice (also inside `_window`'s `TimeRange`); `value()` needs a 3-way branch; the `window.start == _startTime` invariant is implicit | make `TimeRange.end` optional; store only `_window`; `return { day, ...(_window?.value() ?? {}) }`. Also rename `isValidDay`, which answers true for an invalid day (found 2026-11-29) |
+| 8 | `calendar/schedule/schedule-day.ts:18` | redundant state | `_startTime` held twice (also inside `_window`'s `TimeRange`); `value()` needs a 3-way branch; the `window.start == _startTime` invariant is implicit | **Fixed** (2026-11-29), further than suggested: `TimeRange` became `OpeningHours`, an interface with three kinds chosen once by `OpeningHours.from` (`NoHours`, `OpensAt`, `OpenBetween`), built on `LocalTime`, so a malformed time is now refused at registration; the market day's `MarketHours` folded into it, `Calendar.hoursFor` answering the hours. `ScheduleDay` holds its hours and a `Weekday`, now in `common` and shared by the server and both apps, which retired `isValidDay`, which answered true for an invalid day |
 | 9 | `event-sourcing/src/adapters/polling.subscription.ts:30` | feature-envy (tell-don't-ask) | subscription pulls `eventTypes()` to decide dispatch; the guard only exists because `handle()` throws on an unmapped type | `handle()` no-ops on unmapped types (`this.map()[event.type]?.(event) ?? Promise.resolve()`); call `handle(event)` unconditionally; drop `eventTypes()` from `EventHandler`/`ProjectionFor` |
 | 10 | `common/src/instant.ts:7` | misplaced concept | generic point-in-time VO names its field/param `_registeredAt`, baking one caller's use (vendor registration) into a shared-common VO | **Fixed** (2026-11-29): renamed `registeredAt`/`_registeredAt` → `value`/`_value` |
 | 11 | `common/src/phone-number.ts:5` | anemic value object | unlike every sibling VO (`Email`, `Url`, `LocalDate`, …) enforces no invariant — trims and silently accepts `''`/garbage | throw `EmptyValueError` when empty after trim (add a shape check if a phone format is defined) |
