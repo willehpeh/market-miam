@@ -11,10 +11,10 @@ export class MarketHours {
 
   // No startTime counts as the start of the calendar day, no endTime as its end.
   opening(): LocalTime {
-    return new LocalTime(this._startTime || '00:00');
+    return this._startTime ? new LocalTime(this._startTime) : LocalTime.startOfDay();
   }
 
   closing(): LocalTime {
-    return new LocalTime(this._endTime || '23:59');
+    return this._endTime ? new LocalTime(this._endTime) : LocalTime.endOfDay();
   }
 }
