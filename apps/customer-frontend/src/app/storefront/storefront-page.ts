@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, viewChild
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../core/storefront-host';
 import { ItemViewModel } from './storefront-view-model';
-import { StorefrontFeed } from './storefront-feed';
+import { StorefrontFacade } from './storefront.facade';
 import { StorefrontMetadata } from './storefront-metadata';
 import { ComingSoonPage } from './coming-soon/coming-soon-page';
 import { StorefrontHero } from './layout/storefront-hero';
@@ -98,9 +98,9 @@ import { StorefrontFooter } from './layout/storefront-footer';
   `,
 })
 export class StorefrontPage {
-  // Read from the feed, not the resolve snapshot: while the vendor is live, the
-  // feed's re-asks land here without a navigation (decision 8).
-  protected readonly storefront = inject(StorefrontFeed).view;
+  // Read from the store, not the resolve snapshot: while the vendor is live, the
+  // re-asks land here without a navigation (decision 8).
+  protected readonly storefront = inject(StorefrontFacade).view;
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
   // to know the next market is off more than they need the one after it.
@@ -119,7 +119,8 @@ export class StorefrontPage {
   private readonly sheet = viewChild.required(ItemSheet);
 
   constructor() {
-    // Meta and Title are imperative services with no signal input, so mirroring the feed
+    inject(StorefrontFacade).load();
+    // Meta and Title are imperative services with no signal input, so mirroring the storefront
     // into them is what effect() is for. It runs inside the SSR render pass, which is what
     // puts the finished card in the HTML a crawler reads.
     const metadata = inject(StorefrontMetadata);

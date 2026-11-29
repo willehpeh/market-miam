@@ -1,3 +1,4 @@
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -42,9 +43,10 @@ describe('Storefront', () => {
   let storefront: StorefrontFacade;
   let httpCtrl: HttpTestingController;
 
-  function open(subdomain: string | null = 'acme'): void {
+  function open(subdomain: string | null = 'acme', platform = 'browser'): void {
     TestBed.configureTestingModule({
       providers: [
+        { provide: PLATFORM_ID, useValue: platform },
         provideNgrx(),
         provideStorefront(),
         provideHttpClient(),
@@ -127,6 +129,17 @@ describe('Storefront', () => {
       vi.advanceTimersByTime(60_000);
 
       httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+    });
+
+    it('never re-asks on the server, where a timer would hold the render open', () => {
+      open('acme', 'server');
+      storefront.load();
+      httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+
+      vi.advanceTimersByTime(60_000);
+      becomeVisible();
+
+      httpCtrl.expectNone(({ url }) => isFetch(url));
     });
   });
 

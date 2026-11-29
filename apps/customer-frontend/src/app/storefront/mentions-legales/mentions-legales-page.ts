@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../../core/storefront-host';
-import { StorefrontFeed } from '../storefront-feed';
+import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
 
@@ -174,11 +174,12 @@ const RENDER = {
   `,
 })
 export class MentionsLegalesPage {
-  protected readonly storefront = inject(StorefrontFeed).view;
+  protected readonly storefront = inject(StorefrontFacade).view;
   protected readonly marketMiam = MARKET_MIAM;
   protected readonly render = RENDER;
 
   constructor() {
+    inject(StorefrontFacade).load();
     const metadata = inject(StorefrontMetadata);
     const origin = inject(StorefrontHost).origin;
     effect(() => metadata.set(this.storefront(), `${origin}/mentions-legales`));

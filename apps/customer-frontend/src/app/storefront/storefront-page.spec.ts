@@ -1,9 +1,10 @@
-import { signal, WritableSignal } from '@angular/core';
+import { WritableSignal } from '@angular/core';
 import { provideCloudinaryLoader } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { StorefrontPage } from './storefront-page';
-import { StorefrontFeed } from './storefront-feed';
+import { FakeStorefrontFacade } from './fake.storefront.facade';
+import { StorefrontFacade } from './storefront.facade';
 import { StorefrontViewModel } from './storefront-view-model';
 
 const ACME: StorefrontViewModel = {
@@ -41,18 +42,26 @@ const ACME: StorefrontViewModel = {
 };
 
 describe('StorefrontPage', () => {
-  // The page renders whatever the feed holds; how the feed comes by it is its own spec.
+  // The page renders whatever the store holds; how the store comes by it is its own spec.
+  let storefront: FakeStorefrontFacade;
   let view: WritableSignal<StorefrontViewModel | null>;
 
   beforeEach(() => {
-    view = signal<StorefrontViewModel | null>(null);
+    storefront = new FakeStorefrontFacade();
+    view = storefront.view;
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: StorefrontFeed, useValue: { view } },
+        { provide: StorefrontFacade, useValue: storefront },
         provideCloudinaryLoader('https://res.cloudinary.com/test-cloud'),
       ],
     });
+  });
+
+  it('asks for the storefront on arrival', () => {
+    TestBed.createComponent(StorefrontPage);
+
+    expect(storefront.loaded).toBe(true);
   });
 
   it('renders the vendor name, description and phone for a published storefront', () => {

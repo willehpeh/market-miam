@@ -6,6 +6,8 @@ import { Meta, Title } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
 import { appRoutes } from './app.routes';
 import { StorefrontHost } from './core/storefront-host';
+import { provideNgrx } from './core/ngrx.providers';
+import { provideStorefront } from './storefront/storefront.providers';
 import { CustomerStorefront, Editeur } from './storefront/customer-storefront';
 
 const ORIGIN = 'https://acme.marketmiam.fr';
@@ -40,8 +42,8 @@ const ACME_EDITEUR: Editeur = {
   mediator: null,
 };
 
-// Answering from the backend rather than from HttpTestingController: the feed fetches on
-// its own schedule, so flushing it by hand means racing the resource.
+// Answering from the backend rather than from HttpTestingController: the pages ask for the
+// storefront as they arrive, so flushing it by hand means racing the navigation.
 class FakeApi implements HttpBackend {
   readonly fetched: string[] = [];
   body: CustomerStorefront = ACME;
@@ -60,6 +62,8 @@ describe('storefront routes', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
+        provideNgrx(),
+        provideStorefront(),
         provideHttpClient(),
         { provide: HttpBackend, useValue: api },
         // The vendor is named by the address the browser was pointed at, which a router
@@ -76,9 +80,6 @@ describe('storefront routes', () => {
 
   async function navigateTo(url: string): Promise<HTMLElement> {
     await harness.navigateByUrl(url);
-    // The feed's request is issued and resolved through the resource's effect, so the page
-    // renders its storefront on the tick after the navigation settles.
-    TestBed.tick();
     harness.detectChanges();
     return harness.routeNativeElement as HTMLElement;
   }
@@ -144,8 +145,8 @@ describe('storefront routes', () => {
     expect(canonical()).toBe(`${ORIGIN}/carte`);
   });
 
-  // Both pages are the same vendor's storefront: the feed sits on the parent route and is
-  // keyed on the subdomain, so moving between them costs nothing.
+  // Both pages are the same vendor's storefront, held once in the store, so moving between
+  // them costs nothing.
   it('serves both pages from a single fetch', async () => {
     await navigateTo('/');
     await navigateTo('/carte');
