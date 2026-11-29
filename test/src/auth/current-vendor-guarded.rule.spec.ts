@@ -30,4 +30,17 @@ describe('current vendor guarded lint rule', () => {
       'A route that takes @CurrentVendor() must be guarded by JwtAuthGuard, on the route or its controller.',
     ]);
   });
+
+  it('accepts a route guarded by JwtAuthGuard', () => {
+    const messages = lint(`
+      @Controller('catalogue')
+      class CatalogueController {
+        @Get()
+        @UseGuards(JwtAuthGuard)
+        list(@CurrentVendor() vendor: VerifiedVendor) {}
+      }
+    `);
+
+    expect(messages).toEqual([]);
+  });
 });
