@@ -1,11 +1,11 @@
 # OO smell audit
 
-> **Archived 2026-08-02** — the open items (#3, #4, #7–9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1, #2, #5, #6 and #10 are fixed.
+> **Archived 2026-08-02** — the open items (#4, #7–9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1–3, #5, #6 and #10 are fixed.
 
 Source: fan-out review (9 regions, one finder each) + per-finding adversarial verify. 22 raised → **12 confirmed**; 10 rejected as intentional (VO `value()`, deliberate constructor work, ponytail shortcuts, single-interface ports). `md-readmodels` and `customer-frontend` clean.
 
-Ranked by severity. #1 (the `Pricing` VO), #2 (`ItemId.equals`), #5 (the ADR 0035
-refactor), #6 (`withSpan`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
+Ranked by severity. #1 (the `Pricing` VO), #2 (`ItemId.equals`), #3 (`Market.from`, `Schedule.from`),
+#5 (the ADR 0035 refactor), #6 (`withSpan`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
 the code 2026-11-29).
 
 ## Themes
@@ -27,7 +27,7 @@ The "priced XOR variants" concept — invariant, event serialization, rehydratio
 | # | Location | Smell | Issue | Fix |
 |---|---|---|---|---|
 | 2 | `catalogue/item/item.ts:44` | identity by field-poking | `hasId` compares raw `value()`, bypassing the VO's own equality | **Fixed** (2026-11-29): `return this._itemId.equals(itemId);` |
-| 3 | `amend-market-schedule/amend-market-schedule.handler.ts:26` | duplicated construction | `marketFrom`/`scheduleFrom` byte-identical to `register-market-schedule.handler.ts:29-48`; the two Command classes also duplicate `MarketDetails` + every field | `Market.from(details)` / `Schedule.from(details)` static factories; share the `MarketDetails` type. Named `from` on 2026-11-29, not `fromPrimitives` or `fromSnapshot`: a command carries what the vendor asks for, its frequency maybe missing, so `Recurrence.fromSnapshot` becomes `Recurrence.from` to match |
+| 3 | `amend-market-schedule/amend-market-schedule.handler.ts:26` | duplicated construction | `marketFrom`/`scheduleFrom` byte-identical to `register-market-schedule.handler.ts:29-48`; the two Command classes also duplicate `MarketDetails` + every field | **Fixed** (2026-11-29): `Market.from(details)` / `Schedule.from(details)` static factories, the commands sharing `MarketScheduleParams` and holding a market and a schedule; share the `MarketDetails` type. Named `from` on 2026-11-29, not `fromPrimitives` or `fromSnapshot`: a command carries what the vendor asks for, its frequency maybe missing, so `Recurrence.fromSnapshot` becomes `Recurrence.from` to match |
 | 4 | `storefront/storefront.ts` | feature-envy | readiness predicates (`hasTitle`/`hasCoverPhoto` since ADR 0043 dropped description) exist only so `StorefrontPublication` can branch on internal state; `publish()` raises `StorefrontPublished` with no readiness invariant of its own, so a direct call bypasses the check | one `missingForPublication(): string[]` behaviour method; `StorefrontPublication` concatenates it into `missing[]` |
 | 5 | `event-sourcing/src/adapters/postgres/append-transaction.ts:6` | temporal coupling | 5 public methods must be called in one exact order; the ordering leaks into `PostgresEventStore` | **Fixed** (ADR 0035): now `SerializedAppend.execute(events, expected, metadata)`, run through `PostgresUnitOfWork.inTransaction(fn)` — lifecycle owned by the UoW, protocol owned by the append |
 | 6 | `apps/api/src/app/event-sourcing/tracing/command-gateway.ts:16` | duplicated conditional | identical span try/catch/finally (`exception.slug` + `recordException` + `setStatus(ERROR)` + `span.end`) copy-pasted across 6 methods in 5 files (`command-gateway.ts:16`, `query-gateway.ts:13`, `event-handler.ts:15`, `subscription.ts:20`, `event-store.ts:22` & `:44`) | **Fixed**: `withSpan(span, slug, work)` in `tracing/with-span.ts`; call sites keep `startActiveSpan` + attributes. `event-store load` failures are now recorded too (`event-store-load-failed`) — they previously ended the span silently |
