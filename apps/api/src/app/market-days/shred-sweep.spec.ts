@@ -5,26 +5,13 @@ import { DataKeys, InMemoryDataKeys } from '@market-miam/event-sourcing';
 import { apiTestModule, fixedClock, startApp } from '../testing/api-test-app';
 import { SHRED_SWEEP_TICKS } from './shred-sweep';
 
-// The database is unreachable for the first sweep only.
-class OnceUnreachableDataKeys extends InMemoryDataKeys {
-  private unreachable = true;
-
-  override shredDue(now: Date): Promise<void> {
-    if (this.unreachable) {
-      this.unreachable = false;
-      return Promise.reject(new Error('connection refused'));
-    }
-    return super.shredDue(now);
-  }
-}
-
 describe('The shred sweep', () => {
   let app: INestApplication;
-  let keys: DataKeys;
+  let keys: InMemoryDataKeys;
   let ticks: Subject<void>;
 
   beforeEach(async () => {
-    keys = new OnceUnreachableDataKeys();
+    keys = new InMemoryDataKeys();
     ticks = new Subject<void>();
     app = await startApp(
       apiTestModule({ clock: fixedClock })
@@ -41,8 +28,10 @@ describe('The shred sweep', () => {
     await keys.getOrCreateKeyFor('acme-bakery:legal');
     await keys.scheduleShred('acme-bakery:legal', new Date(fixedClock.now().value()));
 
+    keys.goUnreachable();
     ticks.next();
     await new Promise((resolve) => setImmediate(resolve));
+    keys.comeBack();
     ticks.next();
 
     expect(await keys.findKeyFor('acme-bakery:legal')).toBeNull();
