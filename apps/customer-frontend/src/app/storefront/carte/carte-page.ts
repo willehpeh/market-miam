@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../../core/storefront-host';
-import { ItemViewModel } from '../storefront-view-model';
 import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
@@ -46,12 +45,12 @@ import { StorefrontFooter } from '../layout/storefront-footer';
               }
               <ul aria-labelledby="carte-title" class="mt-6 grid gap-4 lg:grid-cols-3">
                 @for (item of storefront.items; track item.itemId) {
-                  <li><app-item-card [item]="item" (chosen)="openItem($event)" /></li>
+                  <li><app-item-card [item]="item" (chosen)="sheet.open($event)" /></li>
                 }
               </ul>
             </div>
 
-            <app-item-sheet [items]="storefront.items" />
+            <app-item-sheet #sheet [items]="storefront.items" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
@@ -74,8 +73,6 @@ export class CartePage {
     return storefront?.status === 'published' && storefront.items.some((item) => item.priceLabel);
   });
 
-  private readonly sheet = viewChild.required(ItemSheet);
-
   constructor() {
     inject(StorefrontFacade).load();
     // The carte is the page a search engine is most likely to land on, so it carries the
@@ -84,9 +81,5 @@ export class CartePage {
     const metadata = inject(StorefrontMetadata);
     const origin = inject(StorefrontHost).origin;
     effect(() => metadata.set(this.storefront(), `${origin}/carte`));
-  }
-
-  protected openItem(item: ItemViewModel): void {
-    this.sheet().open(item);
   }
 }
