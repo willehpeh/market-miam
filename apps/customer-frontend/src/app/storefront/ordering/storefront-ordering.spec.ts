@@ -40,10 +40,7 @@ describe('StorefrontOrdering', () => {
   let ordering: StorefrontOrdering;
   let httpCtrl: HttpTestingController;
 
-  const settled = async (): Promise<void> => {
-    await new Promise((resolve) => setTimeout(resolve));
-    TestBed.tick();
-  };
+  const answered = (): Promise<void> => new Promise((resolve) => setTimeout(resolve));
 
   beforeEach(() => {
     view = signal<StorefrontViewModel | null>(null);
@@ -76,7 +73,7 @@ describe('StorefrontOrdering', () => {
     TestBed.tick();
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
-    await settled();
+    await answered();
 
     expect(ordering.canTakePayments()).toBe(true);
   });
