@@ -4,17 +4,14 @@ import { LocalDate } from '@market-miam/common';
 
 export class ScheduleDay {
   private readonly _day: string;
-  private readonly _hours?: OpeningHours;
+  private readonly _hours: OpeningHours;
 
   constructor(day: string, startTime?: string, endTime?: string) {
     if (!this.isWeekday(day)) {
       throw new InvalidScheduleError(`Invalid day: ${ day }`);
     }
-    if (endTime && !startTime) {
-      throw new InvalidScheduleError(`Start time is required when an end time is given for day ${ day }`);
-    }
     this._day = day;
-    this._hours = startTime ? new OpeningHours(startTime, endTime) : undefined;
+    this._hours = OpeningHours.from({ startTime, endTime });
   }
 
   private isWeekday(day: string) {
@@ -26,6 +23,6 @@ export class ScheduleDay {
   }
 
   value(): { day: string; startTime?: string; endTime?: string } {
-    return { day: this._day, ...this._hours?.value() };
+    return { day: this._day, ...this._hours.value() };
   }
 }
