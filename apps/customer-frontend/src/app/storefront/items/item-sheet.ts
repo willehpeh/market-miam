@@ -156,8 +156,11 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
 export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
-  private readonly openItemId = signal<string | null>(null);
-  protected readonly item = computed(() => this.items().find((item) => item.itemId === this.openItemId()) ?? null);
+  private readonly opened = signal<ItemViewModel | null>(null);
+  protected readonly item = computed(() => {
+    const opened = this.opened();
+    return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
+  });
   protected readonly dragOffset = signal<number | null>(null);
   protected readonly dragStyle = computed(() => {
     const offset = this.dragOffset();
@@ -167,7 +170,7 @@ export class ItemSheet {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(item: ItemViewModel): void {
-    this.openItemId.set(item.itemId);
+    this.opened.set(item);
     this.dialog().nativeElement.showModal();
   }
 
@@ -177,7 +180,7 @@ export class ItemSheet {
   // one loads, no inherited scroll offset. The close event also covers Escape, which the
   // native dialog handles without going through dismiss().
   protected onClosed(): void {
-    this.openItemId.set(null);
+    this.opened.set(null);
   }
 
   protected dismissOnBackdrop(event: MouseEvent): void {
