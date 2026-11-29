@@ -102,7 +102,8 @@ légales, publish, Stripe. The live client connects Stripe like any vendor.
 Event-stormed with Stripe Connect first, the timeline agreed as a first pass on 2026-10-24. Step 1, vendor
 onboarding, is decided down to the payment account's events (Q1, 2026-10-31), save the lawyer's Q10 and Stripe
 support's answer on the preview our Connect setup needs (Q14); its build went into ADRs 0066 to 0069 on
-2026-11-15. Steps 2 to 6 were stormed at sticky-note level on 2026-10-31, and added to while building.
+2026-11-15: the context and its contract with Market Days, Stripe's notices, the payment account, and how the
+Stripe adapter is tested. Steps 2 to 6 were stormed at sticky-note level on 2026-10-31, and added to while building.
 
 Events in italics; *whenever X, then Y* is a policy; Stripe's outcomes are recorded from its webhooks (R2).
 
@@ -429,8 +430,8 @@ Per `BOI-TVA-DECLA-30-10-30` (version of 2025-10-01), checked 2026-10-04:
 
 ## Open
 
-Each is tagged *Decide*, ours; *Check*, in Stripe's docs, at the source, or with Stripe support, before building on
-it; or *Lawyer*, in the brief.
+Each is tagged *Decide*, ours; *Check*, in Stripe's docs, at the source, before building on it; or *Lawyer*, in
+the brief.
 
 - **Q5** (*Check*; step 3a, R2). When a capture is refused for good, which webhook reports it, if any? An expired
   hold sends `charge.expired` and `payment_intent.canceled`. No page names an event for a capture call Stripe
