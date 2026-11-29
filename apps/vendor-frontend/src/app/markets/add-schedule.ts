@@ -4,7 +4,7 @@ import { form, FormField, required, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
 import { SubmitButton } from '../core/submit-button';
 import { Spinner } from '../core/spinner';
-import { Weekday } from '../core/weekday';
+import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { MarketScheduleView } from './market-schedules';
 

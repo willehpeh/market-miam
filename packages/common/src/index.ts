@@ -10,4 +10,5 @@ export * from './phone-number';
 export * from './image-reference';
 export * from './photo-upload';
 export * from './week';
+export * from './weekday';
 export * from './sign-in-address';
