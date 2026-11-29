@@ -9,9 +9,6 @@ import { ItemCard } from '../items/item-card';
 import { ItemSheet } from '../items/item-sheet';
 import { StorefrontFooter } from '../layout/storefront-footer';
 
-// Everything the vendor ever makes, on its own page: the home page answers "should I go",
-// this one answers "what can they make". Same resolve as the home page, inherited from the
-// parent route — no second fetch.
 @Component({
   selector: 'app-carte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
