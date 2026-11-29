@@ -2,6 +2,8 @@ import { provideRouter } from '@angular/router';
 import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { OrderingFacade } from '../ordering/ordering.facade';
+import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { CartePage } from './carte-page';
 
@@ -16,9 +18,16 @@ export class CartePageObject extends PageObject<CartePage> {
     super(view);
   }
 
-  static async render({ storefront = new FakeStorefrontFacade() }: { storefront?: StorefrontFacade } = {}) {
+  static async render({
+    storefront = new FakeStorefrontFacade(),
+    ordering = new StubOrderingFacade(),
+  }: { storefront?: StorefrontFacade; ordering?: OrderingFacade } = {}) {
     const view = await render(CartePage, {
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
+      providers: [
+        provideRouter([]),
+        { provide: StorefrontFacade, useValue: storefront },
+        { provide: OrderingFacade, useValue: ordering },
+      ],
     });
     return new CartePageObject(view);
   }
@@ -83,6 +92,10 @@ export class CartePageObject extends PageObject<CartePage> {
 
   sheetIcon(): HTMLElement {
     return this.sheet().querySelector('.fa-utensils') as HTMLElement;
+  }
+
+  querySheetButton(name: string | RegExp): HTMLElement | null {
+    return within(this.sheet()).queryByRole('button', { name });
   }
 
   pressSheetContent(): this {

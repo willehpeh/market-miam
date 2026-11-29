@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/angular';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { CartePageObject } from './carte-page.page-object';
 
@@ -29,10 +30,10 @@ const ACME: Extract<StorefrontViewModel, { status: 'published' }> = {
 };
 
 describe('CartePage', () => {
-  function open(view: StorefrontViewModel | null): Promise<CartePageObject> {
+  function open(view: StorefrontViewModel | null, ordering = new StubOrderingFacade()): Promise<CartePageObject> {
     const storefront = new FakeStorefrontFacade();
     storefront.holding(view);
-    return CartePageObject.render({ storefront });
+    return CartePageObject.render({ storefront, ordering });
   }
 
   // The carte is tied to no market, so it quotes no money: the same dish sells for
@@ -161,6 +162,14 @@ describe('CartePage', () => {
     expect(description.textContent).toContain('\n\n');
     expect(description.className).toContain('whitespace-pre-line');
     expect(detail.className).toContain('whitespace-pre-line');
+  });
+
+  it('offers nothing to add to the basket, even while the storefront takes orders', async () => {
+    const page = await open(ACME, new StubOrderingFacade(true));
+
+    page.openDish('Bœuf bourguignon');
+
+    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('scrolls the whole sheet content, photo and title included', async () => {
