@@ -38,8 +38,8 @@ export class CartePageObject extends PageObject<CartePage> {
     return screen.getByRole('heading', { level: 1 });
   }
 
-  storefrontLink(): HTMLAnchorElement {
-    return this.view.container.querySelector('header a') as HTMLAnchorElement;
+  storefrontLink(vendorName: string): HTMLElement {
+    return screen.getByRole('link', { name: vendorName });
   }
 
   comingSoonNotice(): HTMLElement {
@@ -50,10 +50,8 @@ export class CartePageObject extends PageObject<CartePage> {
     return screen.getByText('Boutique introuvable');
   }
 
-  dishIds(): string[] {
-    return Array.from(this.view.container.querySelectorAll<HTMLElement>('button[data-item]')).map(
-      (dish) => dish.dataset['item'] as string,
-    );
+  dishes(): HTMLElement[] {
+    return within(screen.getByRole('list', { name: 'Notre carte' })).getAllByRole('button');
   }
 
   dish(name: string): HTMLElement {

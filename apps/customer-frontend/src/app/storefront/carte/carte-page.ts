@@ -33,7 +33,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
             </header>
 
             <div class="px-5 py-6 lg:px-8 lg:py-10">
-              <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Notre carte</h1>
+              <h1 id="carte-title" class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Notre carte</h1>
               @if (priced()) {
                 <!-- ADR 0054: a market can charge differently from the carte, so its figure is
                      a guide and the market's list governs. Required wording, not decoration. -->
@@ -44,7 +44,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
                   }
                 </p>
               }
-              <ul class="mt-6 grid gap-4 lg:grid-cols-3">
+              <ul aria-labelledby="carte-title" class="mt-6 grid gap-4 lg:grid-cols-3">
                 @for (item of storefront.items; track item.itemId) {
                   <li><app-item-card [item]="item" (chosen)="openItem($event)" /></li>
                 }

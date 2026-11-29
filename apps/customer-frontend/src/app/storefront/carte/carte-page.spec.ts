@@ -53,7 +53,7 @@ describe('CartePage', () => {
   it('shows each item as a card, with its photo or an icon in its place', async () => {
     const page = await open(ACME);
 
-    expect(page.dishIds()).toEqual(['item-1', 'item-2']);
+    expect(page.dishes()).toEqual([page.dish('Bœuf bourguignon'), page.dish('Tarte tatin')]);
     const photo = page.dishPhoto('Bœuf bourguignon');
     expect(photo.src).toBe('https://cdn.test/photo/item-1');
     expect(photo.getAttribute('srcset')).toBe('https://cdn.test/photo/item-1 800w, https://cdn.test/photo/item-1-big 1600w');
@@ -89,8 +89,7 @@ describe('CartePage', () => {
   it('leads back to the storefront under the vendor name', async () => {
     const page = await open(ACME);
 
-    expect(page.storefrontLink()).toHaveAttribute('href', '/');
-    expect(page.storefrontLink()).toHaveTextContent('Acme Bakery');
+    expect(page.storefrontLink('Acme Bakery')).toHaveAttribute('href', '/');
   });
 
   it('opens the item sheet with the full details when an item is clicked', async () => {
