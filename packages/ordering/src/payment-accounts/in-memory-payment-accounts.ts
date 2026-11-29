@@ -1,8 +1,10 @@
 import { AccountCreation, PaymentAccount, PaymentAccounts, Registration } from './payment-accounts';
+import { PaymentAccountsUnreachableError } from './payment-accounts-unreachable.error';
 
 export class InMemoryPaymentAccounts implements PaymentAccounts {
   private readonly created: Registration[] = [];
   private readonly accountsById: Map<string, PaymentAccount>;
+  private reachable = true;
 
   static accountIdFor(registrationId: string): string {
     return `acct_${registrationId}`;
@@ -13,10 +15,12 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
-    this.created.push({ vendorId, registrationId, accountToken });
-    const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
-    this.accountsById.set(accountId, { accountId, vendorId, registrationId, cardPayments: 'inactive' });
-    return Promise.resolve('created');
+    return this.whenReachable(() => {
+      this.created.push({ vendorId, registrationId, accountToken });
+      const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
+      this.accountsById.set(accountId, { accountId, vendorId, registrationId, cardPayments: 'inactive' });
+      return Promise.resolve('created');
+    });
   }
 
   enableCardPayments(accountId: string): void {
@@ -27,10 +31,18 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   find(accountId: string): Promise<PaymentAccount | undefined> {
-    return Promise.resolve(this.accountsById.get(accountId));
+    return this.whenReachable(() => Promise.resolve(this.accountsById.get(accountId)));
+  }
+
+  goUnreachable(): void {
+    this.reachable = false;
   }
 
   all(): Registration[] {
     return this.created.slice();
+  }
+
+  private whenReachable<T>(call: () => Promise<T>): Promise<T> {
+    return this.reachable ? call() : Promise.reject(new PaymentAccountsUnreachableError());
   }
 }
