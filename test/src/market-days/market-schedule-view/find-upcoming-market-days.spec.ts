@@ -283,9 +283,20 @@ describe('FindUpcomingMarketDays', () => {
       'vendor-id',
     );
 
-    const { marketDays } = await upcoming('vendor-id', '2024-01-06', '2024-01-06T21:00:00.000Z');
+    const { marketDays } = await upcoming('vendor-id', '2024-01-06', '2024-01-06T22:59:00.000Z');
 
     expect(marketDays[0].date).toEqual('2024-01-06');
+  });
+
+  it('reads an untimed today as trading from midnight', async () => {
+    await views.recordSchedule(
+      scheduleWith({ startDate: '2024-01-06', days: [{ day: 'SAT' }] }),
+      'vendor-id',
+    );
+
+    const { marketDays } = await upcoming('vendor-id', '2024-01-06', '2024-01-05T23:00:00.000Z');
+
+    expect(marketDays[0]).toMatchObject({ date: '2024-01-06', phase: 'trading' });
   });
 
   // 10:00Z is 11:00 in February's Paris (CET) — mid-market for an 08:00–14:00 day.
