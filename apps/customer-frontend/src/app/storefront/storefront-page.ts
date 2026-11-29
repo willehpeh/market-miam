@@ -82,7 +82,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
               }
             </div>
 
-            <app-item-sheet [takingOrders]="takingOrders()" />
+            <app-item-sheet [items]="nextMarket()?.items ?? []" [takingOrders]="takingOrders()" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
