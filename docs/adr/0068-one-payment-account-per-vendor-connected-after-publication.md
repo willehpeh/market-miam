@@ -6,11 +6,11 @@ Builds on ADRs 0015, 0031, 0058, 0059, 0063, 0066 and 0067.
 
 ## Context
 
-Step 1 of the ordering board: a vendor connects Stripe, and their storefront takes orders once the
-account can take payments (R4). The board settled the rules R1 to R4, the Connect setup (Accounts
-v2, direct charges, the Express Dashboard, Stripe collecting its fees from the vendor and covering
-losses) and the prefill from the mentions légales, sent to Stripe from the vendor's browser as an
-account token (R3).
+Step 1 of the order's flow (`docs/ORDERING-PLAN.md`, then on the ordering board): a vendor
+connects Stripe, and their storefront takes orders once the account can take payments (R4). The
+board settled the rules R1 to R4, the Connect setup (Accounts v2, direct charges, the Express
+Dashboard, Stripe collecting its fees from the vendor and covering losses) and the prefill from the
+mentions légales, sent to Stripe from the vendor's browser as an account token (R3).
 
 The sandbox settled more on 2026-11-15, from the French platform:
 
@@ -31,11 +31,11 @@ The sandbox settled more on 2026-11-15, from the French platform:
 
 **Ordering keeps its own record of each vendor's payment account**: whether a registration is
 open, the account's ID, whether card payments are active, whether it is retired. That is what its
-rules decide on, and nothing else of Stripe's is kept (board, Q1).
+rules decide on, and nothing else of Stripe's is kept (plan, Q1).
 
 **A vendor registers once their storefront is published.** Before that, registration is refused.
 Publication requires a complete legal identity (ADR 0031), so the prefill has its source; the live
-client, published before that rule, fills in their mentions légales first, by hand (board, R3).
+client, published before that rule, fills in their mentions légales first, by hand (plan, R3).
 
 **One registration at a time, each made once.** The vendor app gives each registration its ID and
 makes the account token at the tap. A resent request is a quiet success; a second registration

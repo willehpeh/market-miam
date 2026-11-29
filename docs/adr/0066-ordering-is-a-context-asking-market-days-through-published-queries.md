@@ -7,8 +7,9 @@ ADRs 0015, 0027, 0030, 0035, 0036, 0051, 0052 and 0058.
 
 ## Context
 
-Ordering is decided (`docs/ORDERING-PLAN.md`, the ordering board): customers order and pay from a
-live market day's menu, the vendor confirms each order, and the customer collects with a code.
+Ordering is decided (`docs/ORDERING-PLAN.md`, and the ordering board since retired into it):
+customers order and pay from a live market day's menu, the vendor confirms each order, and the
+customer collects with a code.
 ADR 0048 placed it as a context of its own, where the vendor is the merchant, with no design until
 it was real. It is real now.
 
