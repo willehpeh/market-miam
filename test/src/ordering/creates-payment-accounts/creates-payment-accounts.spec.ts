@@ -19,12 +19,6 @@ import { TestStartPaymentAccountRegistration } from '../start-payment-account-re
 
 const NOW = '2026-11-16T09:00:05.000Z';
 
-class RefusingPaymentAccounts extends InMemoryPaymentAccounts {
-  override createFor() {
-    return Promise.resolve('refused' as const);
-  }
-}
-
 describe('Creates Payment Accounts', () => {
   const registration = TestStartPaymentAccountRegistration.valid();
   const requested: Registration = {
@@ -69,9 +63,11 @@ describe('Creates Payment Accounts', () => {
   });
 
   it('records the registration failed when Stripe refuses the account for good', async () => {
+    const accounts = new InMemoryPaymentAccounts();
+    await accounts.createFor({ ...requested, registrationId: 'another-registration' });
     await start();
 
-    await subscribe(new RefusingPaymentAccounts()).poll();
+    await subscribe(accounts).poll();
 
     expect(await store.load(merchantStream())).toEqual([
       expect.objectContaining(registrationStarted()),
