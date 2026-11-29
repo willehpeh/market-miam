@@ -7,11 +7,11 @@ import { environment } from '../../environments/environment';
 import { StorefrontHost } from '../core/storefront-host';
 import { CustomerStorefront } from './customer-storefront';
 import { StorefrontViewModel, toViewModel } from './storefront-view-model';
-import { broadcasting } from './live-status';
+import { live } from './live-status';
 
 const LIVE_POLL_MS = 60_000;
 
-// The storefront the pages render, kept fresh while the vendor is broadcasting: fetched
+// The storefront the pages render, kept fresh while the vendor is live: fetched
 // once, then re-asked every minute and on the tab becoming visible — the real behaviour is
 // open, walk, pocket the phone, pull it out at the stall (decision 8).
 // Provided on the parent route, so one feed serves both children (decision 17).
@@ -54,7 +54,7 @@ export class StorefrontFeed {
     merge(interval(LIVE_POLL_MS), fromEvent(this.document, 'visibilitychange'))
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
-        if (broadcasting(this.view()) && this.document.visibilityState === 'visible') {
+        if (live(this.view()) && this.document.visibilityState === 'visible') {
           this.storefront.reload();
         }
       });

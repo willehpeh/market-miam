@@ -5,7 +5,7 @@ import { StorefrontViewModel } from './storefront-view-model';
 // server-said fields (decision 21), and extracted so the poll's gate is drivable without
 // fake timers (decision 32b). An absent day arrives with its menu suppressed, so
 // cancellation needs no clause of its own.
-export const broadcasting = (view: StorefrontViewModel | null): boolean => {
+export const live = (view: StorefrontViewModel | null): boolean => {
   if (view?.status !== 'published') {
     return false;
   }

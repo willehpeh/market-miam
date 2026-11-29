@@ -98,7 +98,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
   `,
 })
 export class StorefrontPage {
-  // Read from the feed, not the resolve snapshot: while the vendor is broadcasting, the
+  // Read from the feed, not the resolve snapshot: while the vendor is live, the
   // feed's re-asks land here without a navigation (decision 8).
   protected readonly storefront = inject(StorefrontFeed).view;
 
