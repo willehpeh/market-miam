@@ -1,4 +1,4 @@
-import baseConfig, { behaviourNeverChosenByType, domainObjectsExposeNoAccessors, spansOnlyThroughTraced, vendorRoutesAreGuarded } from '../../eslint.config.mjs';
+import baseConfig, { behaviourNeverChosenByType, domainObjectsExposeNoAccessors, spansOnlyThroughTraced, routesAreGuarded } from '../../eslint.config.mjs';
 
 const commandBusOnlyInTheGateway = {
   name: '@nestjs/cqrs',
@@ -22,7 +22,7 @@ const restrictedImports = (...paths) => ({ 'no-restricted-imports': ['error', { 
 export default [
   ...baseConfig,
   domainObjectsExposeNoAccessors,
-  vendorRoutesAreGuarded,
+  routesAreGuarded,
   {
     // Commands must be dispatched through CommandGateway, so every command
     // is uniformly traced. Importing the raw bus anywhere else bypasses the
