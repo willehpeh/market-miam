@@ -16,6 +16,9 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
 
   createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
     return this.whenReachable(() => {
+      if (this.madeAnotherAccount(accountToken, registrationId)) {
+        return Promise.resolve('refused');
+      }
       this.created.push({ vendorId, registrationId, accountToken });
       const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
       this.accountsById.set(accountId, { accountId, vendorId, registrationId, cardPayments: 'inactive' });
@@ -44,6 +47,10 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
 
   all(): Registration[] {
     return this.created.slice();
+  }
+
+  private madeAnotherAccount(accountToken: string, registrationId: string): boolean {
+    return this.created.some((made) => made.accountToken === accountToken && made.registrationId !== registrationId);
   }
 
   private whenReachable<T>(call: () => Promise<T>): Promise<T> {
