@@ -7,7 +7,10 @@ const runsOperatorLineage = (decorator) =>
   callTo(decorator, 'UseInterceptors') &&
   decorator.expression.arguments.some((interceptor) => interceptor.name === 'OperatorLineageInterceptor');
 
-const guarded = (node) => (node.decorators ?? []).some((decorator) => callTo(decorator, 'UseGuards'));
+const guardsOperators = (decorator) =>
+  callTo(decorator, 'UseGuards') && decorator.expression.arguments.some((guard) => guard.name === 'OperatorAuthGuard');
+
+const guarded = (node) => (node.decorators ?? []).some(guardsOperators);
 
 export const operatorLineageGuardedRule = {
   meta: {
