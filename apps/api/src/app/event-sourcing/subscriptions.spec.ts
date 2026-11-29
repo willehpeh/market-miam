@@ -366,7 +366,7 @@ describe('Subscriptions', () => {
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
 
-    await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(/processor/);
+    await expect(subscriptions.rebuild('side-effect')).rejects.toMatchObject({ name: 'ProcessorNotReplayableError' });
     expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
