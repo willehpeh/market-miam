@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { timeRange } from '../core/french-date';
-import { Weekday } from '../core/weekday';
+import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
 
 type DayLine = { day: string; label: string; time: string };

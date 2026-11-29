@@ -1,4 +1,4 @@
-import { Weekday } from './weekday';
+import { Weekday } from '@market-miam/common';
 
 // ponytail: French single-region labels, keyed off the weekday the API already sends and
 // the ISO date's own parts — no Intl and no locale registration, matching the customer
