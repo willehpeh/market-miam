@@ -136,7 +136,7 @@ export class Calendar extends Aggregate {
   // it has always been, and the caller falls back to the end of the calendar day.
   hoursFor(marketId: MarketId, date: LocalDate): Occurrence | undefined {
     return this.schedulesAt(marketId)
-      .flatMap(schedule => Recurrence.fromSnapshot(schedule.recurrence).occurrencesWithin(date, date))
+      .flatMap(schedule => Recurrence.from(schedule.recurrence).occurrencesWithin(date, date))
       .at(0);
   }
 

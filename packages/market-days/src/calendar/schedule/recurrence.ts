@@ -4,11 +4,13 @@ import { ScheduleFrequency } from './schedule-frequency';
 import { InvalidScheduleError } from '../errors';
 import { DateRange } from '../date-range';
 
-export type RecurrenceSnapshot = {
+export type RecurrenceDetails = {
   startDate: string;
   days: { day: string; startTime?: string; endTime?: string }[];
-  frequency: { weeks: number } | 'once';
+  frequency?: { weeks: number } | 'once';
 };
+
+export type RecurrenceSnapshot = Required<RecurrenceDetails>;
 
 export type Occurrence = {
   date: string;
@@ -33,11 +35,11 @@ export class Recurrence {
     this._days.push(...days);
   }
 
-  static fromSnapshot(snapshot: RecurrenceSnapshot): Recurrence {
+  static from(details: RecurrenceDetails): Recurrence {
     return new Recurrence(
-      new LocalDate(snapshot.startDate),
-      snapshot.days.map(d => new ScheduleDay(d.day, d.startTime, d.endTime)),
-      new ScheduleFrequency(snapshot.frequency)
+      new LocalDate(details.startDate),
+      details.days.map(d => new ScheduleDay(d.day, d.startTime, d.endTime)),
+      new ScheduleFrequency(details.frequency)
     );
   }
 
