@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
-import { Visitor } from '../testing/visitor';
+import { TERMS_OF_SALE, Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { openForOrders } from './open-for-orders';
 import { planTuesday, TUESDAY } from './tuesday-at-belleville';
@@ -25,7 +25,7 @@ describe('Starting a checkout over HTTP', () => {
     await app.close();
   });
 
-  it('answers the address of the checkout started for a visitor’s basket on the vendor’s account', async () => {
+  it('answers the address of the checkout started for a visitor’s basket, under the terms of sale they accepted, on the vendor’s account', async () => {
     const accountId = await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
 
@@ -48,6 +48,7 @@ describe('Starting a checkout over HTTP', () => {
         { dishId: 'item-1', quantity: 2, unitPrice: 1300 },
         { dishId: 'item-2', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
       ],
+      acceptedTermsOfSale: TERMS_OF_SALE,
     });
   });
 
