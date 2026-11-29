@@ -17,6 +17,7 @@ import {
   UnitOfWork
 } from '@market-miam/event-sourcing';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
+import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
@@ -146,7 +147,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     const checkpoints = new Set<string>();
     return this.handlers().map(({ handler, name, kind }): CheckpointedConsumer => {
       if (checkpoints.has(name)) {
-        throw new Error(`Duplicate checkpoint '${name}'`);
+        throw new DuplicateCheckpointError(name);
       }
       checkpoints.add(name);
       const checkpoint = this.checkpointFor(name);
