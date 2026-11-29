@@ -282,6 +282,18 @@ describe('StorefrontPage', () => {
     expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
   });
 
+  it('says a dish that sells out while its sheet is open is sold out, at the next refresh', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    page.openDish('Bœuf bourguignon');
+
+    storefront.refreshedTo(ACME_SOLD_OUT_OF_BOURGUIGNON);
+    page.detectChanges();
+
+    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+  });
+
   it('keeps the upcoming list to names and prices, without item cards', async () => {
     const page = await open({
       ...ACME,
