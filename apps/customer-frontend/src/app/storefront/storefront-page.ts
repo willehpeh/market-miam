@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../core/storefront-host';
 import { ItemViewModel } from './storefront-view-model';
 import { StorefrontFacade } from './storefront.facade';
+import { OrderingFacade } from './ordering/ordering.facade';
 import { StorefrontMetadata } from './storefront-metadata';
 import { ComingSoonPage } from './coming-soon/coming-soon-page';
 import { StorefrontHero } from './layout/storefront-hero';
@@ -81,7 +82,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
               }
             </div>
 
-            <app-item-sheet />
+            <app-item-sheet [takingOrders]="takingOrders()" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
@@ -101,6 +102,7 @@ export class StorefrontPage {
   // Read from the store: while the vendor is live, its refreshes land here without a
   // navigation (decision 8).
   protected readonly storefront = inject(StorefrontFacade).view;
+  protected readonly takingOrders = inject(OrderingFacade).canTakePayments;
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
   // to know the next market is off more than they need the one after it.

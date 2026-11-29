@@ -8,6 +8,7 @@ import { appRoutes } from './app.routes';
 import { StorefrontHost } from './core/storefront-host';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
+import { provideOrdering } from './storefront/ordering/ordering.providers';
 import { CustomerStorefront, Editeur } from './storefront/customer-storefront';
 
 const ORIGIN = 'https://acme.marketmiam.fr';
@@ -64,6 +65,7 @@ describe('storefront routes', () => {
         provideRouter(appRoutes),
         provideNgrx(),
         provideStorefront(),
+        provideOrdering(),
         provideHttpClient(),
         { provide: HttpBackend, useValue: api },
         // The vendor is named by the address the browser was pointed at, which a router
