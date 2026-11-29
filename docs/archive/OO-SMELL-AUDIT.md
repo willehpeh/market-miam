@@ -1,11 +1,11 @@
 # OO smell audit
 
-> **Archived 2026-08-02** — the open items (#3, #4, #7–12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1, #2, #5 and #6 are fixed.
+> **Archived 2026-08-02** — the open items (#3, #4, #7–9, #11, #12) are tracked as one line in the root `NEXT_BEHAVIOURS.md`; this file keeps the per-item locations and fixes. #1, #2, #5, #6 and #10 are fixed.
 
 Source: fan-out review (9 regions, one finder each) + per-finding adversarial verify. 22 raised → **12 confirmed**; 10 rejected as intentional (VO `value()`, deliberate constructor work, ponytail shortcuts, single-interface ports). `md-readmodels` and `customer-frontend` clean.
 
 Ranked by severity. #1 (the `Pricing` VO), #2 (`ItemId.equals`), #5 (the ADR 0035
-refactor) and #6 (`withSpan`) have since been fixed; the rest are open (verified against
+refactor), #6 (`withSpan`) and #10 (`Instant`'s `value`) have since been fixed; the rest are open (verified against
 the code 2026-11-29).
 
 ## Themes
@@ -39,6 +39,6 @@ The "priced XOR variants" concept — invariant, event serialization, rehydratio
 |---|---|---|---|---|
 | 8 | `calendar/schedule/schedule-day.ts:18` | redundant state | `_startTime` held twice (also inside `_window`'s `TimeRange`); `value()` needs a 3-way branch; the `window.start == _startTime` invariant is implicit | make `TimeRange.end` optional; store only `_window`; `return { day, ...(_window?.value() ?? {}) }` |
 | 9 | `event-sourcing/src/adapters/polling.subscription.ts:30` | feature-envy (tell-don't-ask) | subscription pulls `eventTypes()` to decide dispatch; the guard only exists because `handle()` throws on an unmapped type | `handle()` no-ops on unmapped types (`this.map()[event.type]?.(event) ?? Promise.resolve()`); call `handle(event)` unconditionally; drop `eventTypes()` from `EventHandler`/`ProjectionFor` |
-| 10 | `common/src/instant.ts:7` | misplaced concept | generic point-in-time VO names its field/param `_registeredAt`, baking one caller's use (vendor registration) into a shared-common VO | rename `registeredAt`/`_registeredAt` → `value`/`_value` |
+| 10 | `common/src/instant.ts:7` | misplaced concept | generic point-in-time VO names its field/param `_registeredAt`, baking one caller's use (vendor registration) into a shared-common VO | **Fixed** (2026-11-29): renamed `registeredAt`/`_registeredAt` → `value`/`_value` |
 | 11 | `common/src/phone-number.ts:5` | anemic value object | unlike every sibling VO (`Email`, `Url`, `LocalDate`, …) enforces no invariant — trims and silently accepts `''`/garbage | throw `EmptyValueError` when empty after trim (add a shape check if a phone format is defined) |
 | 12 | `apps/api/src/app/market-days/storefront.controller.ts:66` | misplaced knowledge | Cloudinary public-ID layout + `v{version}/{publicId}` reference format hand-built in the request handlers; two encodings of one scheme split across the controller and `SignedUploads` | move builders onto `SignedUploads` (`forCoverPhoto(vendorId)`, `coverPhotoReference(vendorId, version)`) |

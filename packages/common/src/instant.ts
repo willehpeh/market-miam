@@ -4,30 +4,30 @@ export class Instant {
 
   private static readonly ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-  private readonly _registeredAt: string;
+  private readonly _value: string;
 
-  constructor(registeredAt: string) {
-    if (this.isWrongShape(registeredAt) || this.isInvalidIsoString(registeredAt)) {
+  constructor(value: string) {
+    if (this.isWrongShape(value) || this.isInvalidIsoString(value)) {
       throw new InvalidInstantError();
     }
-    this._registeredAt = registeredAt;
+    this._value = value;
   }
 
-  private isInvalidIsoString(registeredAt: string) {
-    const parsed = new Date(registeredAt);
-    return Number.isNaN(parsed.getTime()) || parsed.toISOString() !== registeredAt;
+  private isInvalidIsoString(value: string) {
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) || parsed.toISOString() !== value;
   }
 
-  private isWrongShape(registeredAt: string) {
-    return !Instant.ISO_INSTANT.test(registeredAt);
+  private isWrongShape(value: string) {
+    return !Instant.ISO_INSTANT.test(value);
   }
 
   plusMinutes(minutes: number): Instant {
-    return new Instant(new Date(Date.parse(this._registeredAt) + minutes * 60_000).toISOString());
+    return new Instant(new Date(Date.parse(this._value) + minutes * 60_000).toISOString());
   }
 
   value(): string {
-    return this._registeredAt;
+    return this._value;
   }
 }
 
