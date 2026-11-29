@@ -60,10 +60,10 @@ describe('Operator auth integration (guard + module)', () => {
     await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer signed.in').expect(403);
   });
 
-  it('answers 401 when verification fails for any other reason', async () => {
-    app = await bootWith(new FakeOperatorTokenVerifier({}, { any: new Error('JWKS unreachable') }));
+  it("answers the server's own 500 when verification fails in a way the verifier doesn't name", async () => {
+    app = await bootWith(new FakeOperatorTokenVerifier({}, { any: new Error('a bug in the verifier') }));
 
-    await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer any').expect(401);
+    await request(app.getHttpServer()).get('/operator').set('Authorization', 'Bearer any').expect(500);
   });
 
   it.each([
