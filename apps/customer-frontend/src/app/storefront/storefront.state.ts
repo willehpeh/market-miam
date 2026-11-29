@@ -1,22 +1,21 @@
-import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { CustomerStorefront } from './customer-storefront';
-import { toViewModel } from './storefront-view-model';
+import { createAction, createFeature, createReducer, on, props } from '@ngrx/store';
+import { StorefrontViewModel } from './storefront-view-model';
 
 export const LoadStorefront = createAction('[Storefront] Load Storefront', props<{ subdomain: string }>());
 export const LoadStorefrontSuccess = createAction(
   '[Storefront] Load Storefront Success',
-  props<{ subdomain: string; storefront: CustomerStorefront }>(),
+  props<{ subdomain: string; view: StorefrontViewModel }>(),
 );
 export const LoadStorefrontFailure = createAction('[Storefront] Load Storefront Failure');
 
 export interface StorefrontState {
   loading: boolean;
-  storefront: CustomerStorefront | undefined;
+  view: StorefrontViewModel | null;
 }
 
 export const initialState: StorefrontState = {
   loading: false,
-  storefront: undefined,
+  view: null,
 };
 
 export const storefrontFeature = createFeature({
@@ -24,11 +23,7 @@ export const storefrontFeature = createFeature({
   reducer: createReducer<StorefrontState>(
     initialState,
     on(LoadStorefront, (state): StorefrontState => ({ ...state, loading: true })),
-    on(LoadStorefrontSuccess, (state, { storefront }): StorefrontState => ({ ...state, loading: false, storefront })),
+    on(LoadStorefrontSuccess, (state, { view }): StorefrontState => ({ ...state, loading: false, view })),
     on(LoadStorefrontFailure, (state): StorefrontState => ({ ...state, loading: false })),
   ),
 });
-
-export const selectView = createSelector(storefrontFeature.selectStorefront, (storefront) =>
-  storefront ? toViewModel(storefront) : null,
-);

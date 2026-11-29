@@ -1,6 +1,6 @@
 import { Observable } from 'rxjs';
-import { CustomerStorefront } from './customer-storefront';
+import { StorefrontViewModel } from './storefront-view-model';
 
 export abstract class Storefronts {
-  abstract at(subdomain: string): Observable<CustomerStorefront>;
+  abstract at(subdomain: string): Observable<StorefrontViewModel>;
 }

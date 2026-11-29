@@ -37,13 +37,13 @@ const dto = (...upcomingMarkets: UpcomingMarket[]): PublishedCustomerStorefront 
   upcomingMarkets,
 });
 
-const isFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
+const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
 
 describe('Storefront', () => {
   let storefront: StorefrontFacade;
   let httpCtrl: HttpTestingController;
 
-  function open(subdomain: string | null = 'acme', platform = 'browser'): void {
+  function visit(subdomain: string | null = 'acme', platform = 'browser'): void {
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: platform },
@@ -58,39 +58,52 @@ describe('Storefront', () => {
     httpCtrl = TestBed.inject(HttpTestingController);
   }
 
-  const holding = (answer: CustomerStorefront): void => {
-    open();
+  const answer = (body: CustomerStorefront | object): void => {
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(body);
+  };
+
+  const fail = (): void => {
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(null, { status: 500, statusText: 'Server Error' });
+  };
+
+  const holding = (storefrontAnswer: CustomerStorefront, platform = 'browser'): void => {
+    visit('acme', platform);
     storefront.load();
-    httpCtrl.expectOne(({ url }) => isFetch(url)).flush(answer);
+    answer(storefrontAnswer);
   };
 
   const becomeVisible = (): void => {
     document.dispatchEvent(new Event('visibilitychange'));
   };
 
-  const sitsStillOver = (answer: CustomerStorefront): void => {
-    holding(answer);
+  const hideTab = (): void => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+  };
+
+  const sitsStillOver = (storefrontAnswer: CustomerStorefront): void => {
+    holding(storefrontAnswer);
 
     becomeVisible();
 
-    httpCtrl.expectNone(({ url }) => isFetch(url));
+    httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
   };
 
   afterEach(() => {
     httpCtrl.verify();
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
   });
 
   it('asks for the storefront named by the host', () => {
-    open();
+    visit();
 
     storefront.load();
 
-    httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+    answer(dto(day()));
     expect(storefront.view()?.status).toBe('published');
   });
 
   it('asks for nothing when the host names no vendor', () => {
-    open(null);
+    visit(null);
 
     storefront.load();
 
@@ -99,14 +112,25 @@ describe('Storefront', () => {
   });
 
   it('asks once for the storefront, however many pages ask for it', () => {
-    open();
+    visit();
 
     storefront.load();
     storefront.load();
-    httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+    answer(dto(day()));
     storefront.load();
 
-    httpCtrl.expectNone(({ url }) => isFetch(url));
+    httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
+  });
+
+  it('asks again when the next page arrives after the first ask failed', () => {
+    visit();
+    storefront.load();
+    fail();
+
+    storefront.load();
+
+    answer(dto(day()));
+    expect(storefront.view()?.status).toBe('published');
   });
 
   it('re-asks when the tab becomes visible while live', () => {
@@ -114,9 +138,29 @@ describe('Storefront', () => {
 
     becomeVisible();
 
-    httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day({ soldOutItemIds: ['item-1'] })));
+    answer(dto(day({ soldOutItemIds: ['item-1'] })));
     const refreshed = storefront.view();
     expect(refreshed?.status === 'published' && refreshed.upcomingMarkets[0].items[0].soldOut).toBe(true);
+  });
+
+  it('stops re-asking once a re-ask finds the market over', () => {
+    holding(dto(day()));
+    becomeVisible();
+    answer(dto(day({ inProgress: false })));
+
+    becomeVisible();
+
+    httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
+  });
+
+  it('keeps re-asking after a re-ask fails', () => {
+    holding(dto(day()));
+    becomeVisible();
+    fail();
+
+    becomeVisible();
+
+    answer(dto(day()));
   });
 
   describe('every minute', () => {
@@ -128,18 +172,37 @@ describe('Storefront', () => {
 
       vi.advanceTimersByTime(60_000);
 
-      httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+      answer(dto(day()));
     });
 
-    it('never re-asks on the server, where a timer would hold the render open', () => {
-      open('acme', 'server');
-      storefront.load();
-      httpCtrl.expectOne(({ url }) => isFetch(url)).flush(dto(day()));
+    it('re-asks once a minute, however many answers came before', () => {
+      holding(dto(day()));
+      vi.advanceTimersByTime(60_000);
+      answer(dto(day()));
 
       vi.advanceTimersByTime(60_000);
-      becomeVisible();
 
-      httpCtrl.expectNone(({ url }) => isFetch(url));
+      answer(dto(day()));
+    });
+
+    it('stays quiet while the tab is hidden', () => {
+      holding(dto(day()));
+      hideTab();
+
+      vi.advanceTimersByTime(60_000);
+
+      httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
+    });
+
+    it.each<[string, () => void]>([
+      ['a minute passing', () => vi.advanceTimersByTime(60_000)],
+      ['the tab becoming visible', becomeVisible],
+    ])('never re-asks on the server, which has no tab to keep fresh, on %s', (_, wake) => {
+      holding(dto(day()), 'server');
+
+      wake();
+
+      httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
     });
   });
 
@@ -159,18 +222,26 @@ describe('Storefront', () => {
     holding(dto(day()));
 
     becomeVisible();
-    httpCtrl.expectOne(({ url }) => isFetch(url)).flush(null, { status: 500, statusText: 'Server Error' });
+    fail();
+
+    expect(storefront.view()).toEqual(toViewModel(dto(day())));
+  });
+
+  it('keeps the last view when a re-ask answers something it cannot read', () => {
+    holding(dto(day()));
+
+    becomeVisible();
+    answer({ status: 'published' });
 
     expect(storefront.view()).toEqual(toViewModel(dto(day())));
   });
 
   it('stays quiet while the tab is hidden', () => {
     holding(dto(day()));
-    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    hideTab();
 
     becomeVisible();
 
-    httpCtrl.expectNone(({ url }) => isFetch(url));
-    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
   });
 });
