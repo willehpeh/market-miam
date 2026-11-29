@@ -10,4 +10,13 @@ describe('InMemoryPaymentAccounts account tokens', () => {
 
     expect(await accounts.createFor({ ...first, registrationId: 'registration-2' })).toBe('refused');
   });
+
+  it('makes one account for a registration, however often it is sent', async () => {
+    const accounts = new InMemoryPaymentAccounts();
+    await accounts.createFor(first);
+
+    await accounts.createFor(first);
+
+    expect(accounts.all()).toEqual([first]);
+  });
 });
