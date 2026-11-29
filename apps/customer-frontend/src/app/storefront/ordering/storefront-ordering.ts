@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import { StorefrontHost } from '../../core/storefront-host';
@@ -13,5 +13,5 @@ export class StorefrontOrdering {
   private readonly answer = httpResource<{ canTakePayments: boolean }>(() =>
     this.live() ? { url: `${environment.apiBaseUrl}/api/public/storefront/${this.subdomain}/ordering` } : undefined,
   );
-  readonly canTakePayments = signal(false).asReadonly();
+  readonly canTakePayments = computed(() => (this.answer.hasValue() ? this.answer.value().canTakePayments : false));
 }
