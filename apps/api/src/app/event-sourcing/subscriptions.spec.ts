@@ -21,6 +21,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
+import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
@@ -366,7 +367,7 @@ describe('Subscriptions', () => {
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
 
-    await expect(subscriptions.rebuild('side-effect')).rejects.toMatchObject({ name: 'ProcessorNotReplayableError' });
+    await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(ProcessorNotReplayableError);
     expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
