@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
-import { Basket } from '../order';
+import { AcceptedTermsOfSale, Basket } from '../order';
 import { Payments } from '../payments';
 import { PublishedStorefronts } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
@@ -22,6 +22,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
 
   async execute({ subdomain, marketId, basket: lines, acceptedTermsOfSale }: StartCheckout): Promise<string> {
     const basket = new Basket(lines);
+    const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
     const vendor = await this.storefronts.vendorPublishingAt(subdomain);
     const date = this.clock.today().value();
     const [day, merchant] = await Promise.all([
@@ -37,7 +38,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         date,
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES).value(),
-        acceptedTermsOfSale,
+        acceptedTermsOfSale: termsOfSale.value(),
       },
       this.payments,
     );
