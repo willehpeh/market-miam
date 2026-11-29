@@ -142,6 +142,9 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
           <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
+          <button type="button" class="mt-6 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
+            Ajouter au panier · {{ item.priceLabel }}
+          </button>
         </div>
       }
     </dialog>
