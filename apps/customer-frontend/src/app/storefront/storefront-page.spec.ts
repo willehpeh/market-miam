@@ -333,6 +333,18 @@ describe('StorefrontPage', () => {
     expect(page.quantity()).toHaveTextContent('1');
   });
 
+  it('keeps the quantity chosen when the storefront refreshes', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
+
+    storefront.refreshedTo(structuredClone(ACME_LIVE_AT_SAINT_ANTOINE));
+    page.detectChanges();
+
+    expect(page.quantity()).toHaveTextContent('3');
+  });
+
   it.each([
     { dish: 'Bœuf bourguignon', quantity: 2, total: '26,00 €' },
     { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
