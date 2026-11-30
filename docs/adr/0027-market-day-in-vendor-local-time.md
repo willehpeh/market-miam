@@ -1,6 +1,6 @@
 # 0027. Market day is the vendor's local calendar date
 
-Date: 2026-06-29 · Status: Accepted
+Date: 2026-06-29 · Status: Accepted · Amended 2026-11-30 by [0072](0072-the-markets-time-comes-from-one-instant-read-in-paris.md) — the vendor's date is read in Paris from the instant, not from the host's zone
 
 ## Context
 

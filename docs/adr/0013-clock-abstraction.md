@@ -1,6 +1,6 @@
 # 0013. Clock abstraction for time-dependent domain logic
 
-Date: 2026-05-23 · Status: Accepted
+Date: 2026-05-23 · Status: Accepted · Amended 2026-11-30 by [0072](0072-the-markets-time-comes-from-one-instant-read-in-paris.md) — a `Clock` answers only `now()`; today is `now().inParis().date()`
 
 ## Context
 
