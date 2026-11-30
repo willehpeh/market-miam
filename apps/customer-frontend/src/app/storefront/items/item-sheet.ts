@@ -165,18 +165,19 @@ export class ItemSheet {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
-  protected readonly dragOffset = signal<number | null>(null);
-  protected readonly dragStyle = computed(() => {
-    const offset = this.dragOffset();
-    return offset === null ? null : { transform: `translateY(${offset}px)`, transition: 'none' };
-  });
-  protected readonly closing = signal(false);
   protected readonly quantity = signal(1);
   protected readonly line = computed(() => {
     const price = this.item()?.price;
     return price === undefined ? null : new BasketLine(Euros.ofCents(price), this.quantity());
   });
+
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  protected readonly closing = signal(false);
+  protected readonly dragOffset = signal<number | null>(null);
+  protected readonly dragStyle = computed(() => {
+    const offset = this.dragOffset();
+    return offset === null ? null : { transform: `translateY(${offset}px)`, transition: 'none' };
+  });
 
   open(item: ItemViewModel): void {
     this.opened.set(item);
