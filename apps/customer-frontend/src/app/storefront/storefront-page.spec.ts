@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/angular';
-import { FakeStorefrontFacade } from './fake.storefront.facade';
+import { storefrontOf } from './fake.storefront.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
 import { StorefrontPageObject } from './storefront-page.page-object';
@@ -96,9 +96,7 @@ describe('StorefrontPage', () => {
     view: StorefrontViewModel | null,
     ordering = new StubOrderingFacade(),
   ): Promise<StorefrontPageObject> {
-    const storefront = new FakeStorefrontFacade();
-    storefront.holding(view);
-    return StorefrontPageObject.render({ storefront, ordering });
+    return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering });
   }
 
   it('renders the vendor name, description and phone for a published storefront', async () => {
@@ -334,8 +332,7 @@ describe('StorefrontPage', () => {
   });
 
   it('keeps the quantity chosen when the storefront refreshes', async () => {
-    const storefront = new FakeStorefrontFacade();
-    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
     page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
 
@@ -391,8 +388,7 @@ describe('StorefrontPage', () => {
   });
 
   it('says a dish that sells out while its sheet is open is sold out, at the next refresh', async () => {
-    const storefront = new FakeStorefrontFacade();
-    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
     page.openDish('Bœuf bourguignon');
 
@@ -403,8 +399,7 @@ describe('StorefrontPage', () => {
   });
 
   it('keeps showing a dish taken off the menu while its sheet is open, as sold out, at the next refresh', async () => {
-    const storefront = new FakeStorefrontFacade();
-    storefront.holding(ACME_LIVE_AT_SAINT_ANTOINE);
+    const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
     page.openDish('Bœuf bourguignon');
 

@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/angular';
-import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { storefrontOf } from '../fake.storefront.facade';
 import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { CartePageObject } from './carte-page.page-object';
@@ -31,9 +31,7 @@ const ACME: Extract<StorefrontViewModel, { status: 'published' }> = {
 
 describe('CartePage', () => {
   function open(view: StorefrontViewModel | null, ordering = new StubOrderingFacade()): Promise<CartePageObject> {
-    const storefront = new FakeStorefrontFacade();
-    storefront.holding(view);
-    return CartePageObject.render({ storefront, ordering });
+    return CartePageObject.render({ storefront: storefrontOf(view), ordering });
   }
 
   // The carte is tied to no market, so it quotes no money: the same dish sells for

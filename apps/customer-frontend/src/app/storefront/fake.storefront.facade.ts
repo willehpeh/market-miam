@@ -21,3 +21,9 @@ export class FakeStorefrontFacade implements StorefrontFacade {
     this.loaded.set(storefront);
   }
 }
+
+export function storefrontOf(storefront: StorefrontViewModel | null): FakeStorefrontFacade {
+  const fake = new FakeStorefrontFacade();
+  fake.holding(storefront);
+  return fake;
+}
