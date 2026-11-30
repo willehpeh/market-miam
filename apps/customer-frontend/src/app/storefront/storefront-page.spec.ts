@@ -273,6 +273,15 @@ describe('StorefrontPage', () => {
     expect(page.quantity()).toHaveTextContent('1');
   });
 
+  it('raises the quantity by one with +', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    page.openDish('Bœuf bourguignon');
+
+    page.increaseQuantity();
+
+    expect(page.quantity()).toHaveTextContent('2');
+  });
+
   it('offers nothing to add to the basket while the storefront takes no orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
 
