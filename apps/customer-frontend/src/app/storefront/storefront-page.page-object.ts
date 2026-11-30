@@ -112,6 +112,14 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return within(this.sheet()).queryByRole('status', { name: 'quantité' });
   }
 
+  decreaseQuantityButton(): HTMLElement {
+    return within(this.sheet()).getByRole('button', { name: 'Diminuer la quantité' });
+  }
+
+  decreaseQuantity(): this {
+    return this.press(this.decreaseQuantityButton());
+  }
+
   increaseQuantity(): this {
     return this.press(within(this.sheet()).getByRole('button', { name: 'Augmenter la quantité' }));
   }
