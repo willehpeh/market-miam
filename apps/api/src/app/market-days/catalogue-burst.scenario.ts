@@ -30,7 +30,7 @@ describe('A burst of catalogue commands across two instances', () => {
         name: `Item ${index}`,
         description: 'Mijoté maison',
         price: 1000 + index,
-        imageReference: `v1/dishes/acme-bakery/item-${index}`,
+        imageReference: `v1/vendors/acme-bakery/dishes/item-${index}`,
         allergens: [],
       });
   }

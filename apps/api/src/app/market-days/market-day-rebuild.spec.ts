@@ -13,7 +13,7 @@ const item = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: [],
 };
 

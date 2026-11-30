@@ -10,7 +10,7 @@ const item = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: ['gluten', 'milk'],
 };
 
@@ -54,7 +54,7 @@ describe('Managing a catalogue over HTTP', () => {
       itemId: 'pizza',
       name: 'Pizza',
       description: 'Wood-fired',
-      imageReference: 'v1/dishes/acme-bakery/pizza',
+      imageReference: 'v1/vendors/acme-bakery/dishes/pizza',
       allergens: ['gluten', 'milk'],
       variants: [
         { name: 'Margherita', description: '', price: 900 },
@@ -110,7 +110,7 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('reorders the catalogue, listing the items back in the order the vendor chose', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
     await post(item).expect(201);
     await post(second).expect(201);
 
@@ -130,7 +130,7 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('retires an item, dropping it from the listed catalogue', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
     await post(item).expect(201);
     await post(second).expect(201);
 
@@ -163,8 +163,8 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('reorders the items that are left after a retirement', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
-    const third = { ...item, itemId: 'item-3', name: 'Coq au vin', imageReference: 'v1/dishes/acme-bakery/item-3' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
+    const third = { ...item, itemId: 'item-3', name: 'Coq au vin', imageReference: 'v1/vendors/acme-bakery/dishes/item-3' };
     await post(item).expect(201);
     await post(second).expect(201);
     await post(third).expect(201);
