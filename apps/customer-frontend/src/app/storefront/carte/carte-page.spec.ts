@@ -162,7 +162,10 @@ describe('CartePage', () => {
   });
 
   it('offers nothing to add to the basket, even while the storefront takes orders', async () => {
-    const page = await open(ACME, new StubOrderingFacade(true));
+    const page = await open(
+      { ...ACME, items: [{ ...ACME.items[0], priceLabel: '13,00 €', price: 1300 }] },
+      new StubOrderingFacade(true),
+    );
 
     page.openDish('Bœuf bourguignon');
 
