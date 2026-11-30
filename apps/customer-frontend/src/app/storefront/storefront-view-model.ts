@@ -14,6 +14,7 @@ export type ItemViewModel = {
   // while the carte — tied to no market — can only name the catalogue price. The days
   // below the featured one are a schedule rather than a menu, so they name nothing.
   priceLabel?: string;
+  price?: number;
   variants?: { name: string; description: string; priceLabel?: string }[];
   photo: { src: string; srcset: string } | null;
   // What the sheet says under "Allergènes": their names, none of the 14, or ask the traiteur.
