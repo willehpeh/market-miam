@@ -5,6 +5,10 @@ export class Euros {
     return new Euros(cents);
   }
 
+  inCents(): number {
+    return this.cents;
+  }
+
   times(quantity: number): Euros {
     return new Euros(this.cents * quantity);
   }
