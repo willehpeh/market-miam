@@ -265,6 +265,14 @@ describe('StorefrontPage', () => {
     expect(page.sheetButton('Ajouter au panier · 13,00 €')).toBeInTheDocument();
   });
 
+  it('offers a quantity of 1 for a dish while the storefront takes orders', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+
+    page.openDish('Bœuf bourguignon');
+
+    expect(page.quantity()).toHaveTextContent('1');
+  });
+
   it('offers nothing to add to the basket while the storefront takes no orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
 
