@@ -1,4 +1,5 @@
 import { environment } from '../../environments/environment';
+import { Euros } from '../core/euros';
 import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
 import { UpcomingMarket } from './markets/upcoming-market';
@@ -101,10 +102,6 @@ function itemPhoto(reference: string): { src: string; srcset: string } {
   };
 }
 
-function formatEuros(cents: number): string {
-  return `${(cents / 100).toFixed(2).replace('.', ',')} €`;
-}
-
 // One mapping for both the carte and a market day's menu — they are the same catalogue
 // items, and an item must not read differently depending on which section it lands in,
 // beyond whether a market is charging for it there.
@@ -114,14 +111,14 @@ function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
   return item.variants
     ? {
         ...base,
-        ...(priced ? { priceLabel: `dès ${formatEuros(Math.min(...item.variants.map(variant => variant.price)))}` } : {}),
+        ...(priced ? { priceLabel: `dès ${Euros.ofCents(Math.min(...item.variants.map(variant => variant.price))).label()}` } : {}),
         variants: item.variants.map(variant => ({
           name: variant.name,
           description: variant.description,
-          ...(priced ? { priceLabel: formatEuros(variant.price) } : {}),
+          ...(priced ? { priceLabel: Euros.ofCents(variant.price).label() } : {}),
         })),
       }
-    : { ...base, ...(priced ? { priceLabel: formatEuros(item.price ?? 0) } : {}) };
+    : { ...base, ...(priced ? { priceLabel: Euros.ofCents(item.price ?? 0).label() } : {}) };
 }
 
 // ponytail: French single-region labels, keyed off the DTO's own weekday + date parts
