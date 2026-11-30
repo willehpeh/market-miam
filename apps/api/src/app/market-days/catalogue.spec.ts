@@ -211,6 +211,43 @@ describe('Managing a catalogue over HTTP', () => {
     expect(response.body).toEqual({ items: [{ ...withoutPhoto, imageReference: '' }] });
   });
 
+  describe("a dish's photo", () => {
+    const notTheVendorsUpload = [
+      ["another vendor's dish photo", 'v1/vendors/other-bakery/dishes/item-1'],
+      ["another of the vendor's dishes' photos", 'v1/vendors/acme-bakery/dishes/item-2'],
+      ['a path stepping out of the upload', 'v1/vendors/acme-bakery/dishes/item-1/../../../../../fetch/https://example.com/photo.jpg'],
+      ['a remote image', 'https://example.com/photo.jpg'],
+      ['an upload with no version', 'vendors/acme-bakery/dishes/item-1'],
+    ];
+
+    function changePhoto(itemId: string, imageReference: string) {
+      return request(app.getHttpServer())
+        .put(`/catalogue/${itemId}/photo`)
+        .set('Authorization', 'Bearer any-token')
+        .send({ imageReference });
+    }
+
+    it("changes to the vendor's own upload of that dish", async () => {
+      const { imageReference: _, ...withoutPhoto } = item;
+      await post(withoutPhoto).expect(201);
+
+      await changePhoto(item.itemId, 'v3/vendors/acme-bakery/dishes/item-1').expect(200);
+      await app.get(Subscriptions).drain();
+
+      expect((await list().expect(200)).body.items[0].imageReference).toBe('v3/vendors/acme-bakery/dishes/item-1');
+    });
+
+    it.each(notTheVendorsUpload)('refuses a dish added with %s as its photo', async (_, imageReference) => {
+      await post({ ...item, imageReference }).expect(400);
+    });
+
+    it.each(notTheVendorsUpload)("refuses to change a dish's photo to %s", async (_, imageReference) => {
+      await post(item).expect(201);
+
+      await changePhoto(item.itemId, imageReference).expect(400);
+    });
+  });
+
   describe('allergens (INCO 1169/2011)', () => {
     function revise(itemId: string, body: object) {
       return request(app.getHttpServer()).put(`/catalogue/${itemId}`).set('Authorization', 'Bearer any-token').send(body);
