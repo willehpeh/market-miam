@@ -13,7 +13,7 @@ let steppers = 0;
         aria-label="Diminuer la quantité"
         class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
         [disabled]="quantity() === 1"
-        (click)="quantity.set(quantity() - 1)"
+        (click)="decrease()"
       >
         −
       </button>
@@ -22,7 +22,7 @@ let steppers = 0;
         type="button"
         aria-label="Augmenter la quantité"
         class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
-        (click)="quantity.set(quantity() + 1)"
+        (click)="increase()"
       >
         +
       </button>
@@ -33,4 +33,12 @@ let steppers = 0;
 export class QuantityStepper {
   readonly quantity = model.required<number>();
   protected readonly id = `quantity-${++steppers}`;
+
+  protected decrease(): void {
+    this.quantity.update((quantity) => quantity - 1);
+  }
+
+  protected increase(): void {
+    this.quantity.update((quantity) => quantity + 1);
+  }
 }
