@@ -21,6 +21,7 @@ import {
   UploadCoverPhotoFailure,
   UploadCoverPhotoSuccess,
 } from './storefront.state';
+import { ImageReference } from '@market-miam/common';
 
 export interface StorefrontRetry {
   delayMs: number;
@@ -83,7 +84,7 @@ export class StorefrontEffects {
                 this.storefront.setCoverPhoto(uploaded.version).pipe(
                   map(() =>
                     UploadCoverPhotoSuccess({
-                      imageReference: `v${uploaded.version}/${uploaded.publicId}`,
+                      imageReference: ImageReference.uploaded(uploaded.version, uploaded.publicId).value(),
                     }),
                   ),
                 ),

@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Post, Put, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
+import { ImageReference } from '@market-miam/common';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import {
@@ -66,7 +67,10 @@ export class StorefrontController {
     @Body(shapeOf(CoverPhotoBody)) body: z.infer<typeof CoverPhotoBody>,
   ): Promise<void> {
     await this.commands.execute(
-      new SetStorefrontCoverPhoto(vendor.vendorId.value(), `v${body.version}/${new VendorPhotos(vendor.vendorId).coverPhoto()}`),
+      new SetStorefrontCoverPhoto(
+        vendor.vendorId.value(),
+        ImageReference.uploaded(body.version, new VendorPhotos(vendor.vendorId).coverPhoto()).value(),
+      ),
     );
   }
 
