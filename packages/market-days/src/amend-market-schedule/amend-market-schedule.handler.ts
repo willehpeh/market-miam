@@ -4,6 +4,7 @@ import { Calendars } from '../calendar';
 import { Schedule } from '../calendar/schedule/schedule';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Market } from '../market';
+import { MarketSchedule } from '../calendar/market-schedule';
 
 @CommandHandler(AmendMarketSchedule)
 export class AmendMarketScheduleHandler implements ICommandHandler<AmendMarketSchedule> {
@@ -12,10 +13,9 @@ export class AmendMarketScheduleHandler implements ICommandHandler<AmendMarketSc
 
   async execute(command: AmendMarketSchedule): Promise<void> {
     const vendorId = new VendorId(command.vendorId);
-    const market = Market.from(command.market);
-    const schedule = Schedule.from(command.schedule);
+    const marketSchedule = new MarketSchedule(Market.from(command.market), Schedule.from(command.schedule));
     const calendar = await this.calendars.forVendor(vendorId);
-    calendar.amendMarketSchedule(market, schedule);
+    calendar.amendMarketSchedule(marketSchedule);
     await this.calendars.save(calendar, vendorId);
   }
 }
