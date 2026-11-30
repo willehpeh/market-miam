@@ -59,6 +59,30 @@ const ACME_SOLD_OUT_OF_BOURGUIGNON: StorefrontViewModel = {
   ],
 };
 
+const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
+  ...ACME,
+  upcomingMarkets: [
+    {
+      ...ACME.upcomingMarkets[0],
+      inProgress: true,
+      items: [
+        {
+          itemId: 'pizza',
+          name: 'Pizza',
+          description: 'Au feu de bois',
+          priceLabel: 'dès 9,00 €',
+          variants: [
+            { name: 'Margherita', description: '', priceLabel: '9,00 €' },
+            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €' },
+          ],
+          allergens: '',
+          photo: null,
+        },
+      ],
+    },
+  ],
+};
+
 const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
   ...ACME,
   upcomingMarkets: [
@@ -299,6 +323,15 @@ describe('StorefrontPage', () => {
     page.raiseQuantityTo(quantity);
 
     expect(page.sheetButton(`Ajouter au panier · ${total}`)).toBeInTheDocument();
+  });
+
+  it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+
+    page.openDish('Pizza');
+
+    expect(page.queryQuantity()).not.toBeInTheDocument();
+    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('offers nothing to add to the basket while the storefront takes no orders', async () => {
