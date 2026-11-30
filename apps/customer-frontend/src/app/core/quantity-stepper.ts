@@ -8,6 +8,15 @@ let steppers = 0;
   host: { class: 'flex items-center gap-3' },
   template: `
     <span class="inline-flex items-center rounded-card border-2 border-ink">
+      <button
+        type="button"
+        aria-label="Diminuer la quantité"
+        class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
+        [disabled]="quantity() === 1"
+        (click)="quantity.set(quantity() - 1)"
+      >
+        −
+      </button>
       <output [id]="id" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">{{ quantity() }}</output>
       <button
         type="button"
