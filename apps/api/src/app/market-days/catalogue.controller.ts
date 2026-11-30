@@ -54,6 +54,7 @@ export class CatalogueController {
     @CurrentVendor() vendor: VerifiedVendor,
     @Body(shapeOf(ItemBody)) body: z.infer<typeof ItemBody>,
   ): Promise<void> {
+    const photos = new VendorPhotos(vendor.vendorId);
     await this.commands.execute(
       new AddItemToCatalogue({
         itemId: body.itemId,
@@ -61,7 +62,7 @@ export class CatalogueController {
         name: body.name,
         description: body.description,
         price: body.price,
-        imageReference: body.imageReference && new VendorPhotos(vendor.vendorId).uploadOfDish(body.itemId, body.imageReference).value(),
+        imageReference: body.imageReference ? photos.uploadOfDish(body.itemId, body.imageReference).value() : undefined,
         variants: body.variants,
         allergens: body.allergens,
       }),
@@ -115,8 +116,7 @@ export class CatalogueController {
     @Param('itemId') itemId: string,
     @Body(shapeOf(PhotoBody)) body: z.infer<typeof PhotoBody>,
   ): Promise<void> {
-    await this.commands.execute(
-      new ChangeItemPhoto(itemId, vendor.vendorId.value(), new VendorPhotos(vendor.vendorId).uploadOfDish(itemId, body.imageReference).value()),
-    );
+    const photo = new VendorPhotos(vendor.vendorId).uploadOfDish(itemId, body.imageReference);
+    await this.commands.execute(new ChangeItemPhoto(itemId, vendor.vendorId.value(), photo.value()));
   }
 }
