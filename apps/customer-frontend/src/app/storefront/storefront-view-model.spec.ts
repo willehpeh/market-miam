@@ -312,6 +312,14 @@ describe('toViewModel', () => {
     expect(view.upcomingMarkets[0].items[0].priceLabel).toBe('13,00 €');
   });
 
+  it("carries a featured dish's price in cents beside its label, for the sheet to add up", () => {
+    const storefront = withMarkets([market('2026-06-18', 'Marché Saint-Antoine', [dish])]);
+
+    const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
+
+    expect(view.upcomingMarkets[0].items[0].price).toBe(1300);
+  });
+
   // Only the featured card. The days below it are a schedule, not a menu — pricing all five
   // puts the same catalogue on the page five times over, each with its own numbers.
   it('leaves the markets below the featured one unpriced', () => {
