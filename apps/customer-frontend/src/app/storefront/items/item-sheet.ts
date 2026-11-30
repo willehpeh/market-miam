@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { Euros } from '../../core/euros';
+import { BasketLine } from '../basket/basket-line';
 import { ItemViewModel } from '../storefront-view-model';
 import { DragToDismiss } from '../../core/drag-to-dismiss';
 
@@ -143,7 +145,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (takingOrders()) {
+          } @else if (takingOrders() && line(); as line) {
             <div class="mt-6 flex items-center gap-3">
               <span class="inline-flex items-center rounded-card border-2 border-ink">
                 <output id="item-sheet-quantity" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">{{ quantity() }}</output>
@@ -159,7 +161,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
               <label for="item-sheet-quantity" class="text-ink-soft">quantité</label>
             </div>
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
-              Ajouter au panier · {{ item.priceLabel }}
+              Ajouter au panier · {{ line.price().label() }}
             </button>
           }
         </div>
@@ -182,6 +184,10 @@ export class ItemSheet {
   });
   protected readonly closing = signal(false);
   protected readonly quantity = signal(1);
+  protected readonly line = computed(() => {
+    const price = this.item()?.price;
+    return price === undefined ? null : new BasketLine(Euros.ofCents(price), this.quantity());
+  });
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(item: ItemViewModel): void {
