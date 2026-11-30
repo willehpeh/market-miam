@@ -1,9 +1,9 @@
 import { environment } from '../../environments/environment';
-import { Euros } from '../core/euros';
 import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
 import { UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
+import { dishPrice } from './items/dish-price';
 
 export type ItemViewModel = {
   itemId: string;
@@ -107,18 +107,15 @@ function itemPhoto(reference: string): { src: string; srcset: string } {
 // beyond whether a market is charging for it there.
 function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
   const photo = item.imageReference ? itemPhoto(item.imageReference) : null;
-  const base = { itemId: item.itemId, name: item.name, description: item.description, photo, allergens: allergensLine(item.allergens) };
-  return item.variants
-    ? {
-        ...base,
-        ...(priced ? { priceLabel: `dès ${Euros.ofCents(Math.min(...item.variants.map(variant => variant.price))).label()}` } : {}),
-        variants: item.variants.map(variant => ({
-          name: variant.name,
-          description: variant.description,
-          ...(priced ? { priceLabel: Euros.ofCents(variant.price).label() } : {}),
-        })),
-      }
-    : { ...base, ...(priced ? { priceLabel: Euros.ofCents(item.price ?? 0).label(), price: item.price ?? 0 } : {}) };
+  const price = dishPrice(item);
+  return {
+    itemId: item.itemId,
+    name: item.name,
+    description: item.description,
+    photo,
+    allergens: allergensLine(item.allergens),
+    ...(priced ? price.shown() : price.hidden()),
+  };
 }
 
 // ponytail: French single-region labels, keyed off the DTO's own weekday + date parts
