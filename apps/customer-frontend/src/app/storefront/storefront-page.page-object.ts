@@ -104,6 +104,12 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
   }
 
+  async pressBackdrop(): Promise<this> {
+    this.press(this.sheet());
+    await new Promise((resolve) => setTimeout(resolve));
+    return this.detectChanges();
+  }
+
   quantity(): HTMLElement {
     return this.queryQuantity() as HTMLElement;
   }
