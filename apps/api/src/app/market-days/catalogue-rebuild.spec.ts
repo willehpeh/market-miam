@@ -58,7 +58,7 @@ describe('Rebuilding the catalogue projection', () => {
       await request(app.getHttpServer())
         .post('/catalogue')
         .set('Authorization', 'Bearer any-token')
-        .send({ ...item, itemId, name: itemId.toUpperCase() })
+        .send({ ...item, itemId, name: itemId.toUpperCase(), imageReference: `v1/vendors/acme-bakery/dishes/${itemId}` })
         .expect(201);
     }
     await request(app.getHttpServer())

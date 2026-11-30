@@ -15,6 +15,11 @@ export class ImageReference {
     return new ImageReference(`v${version}/${publicId}`);
   }
 
+  isUploadOf(publicId: string): boolean {
+    const [version, ...path] = this._value.split('/');
+    return /^v\d+$/.test(version) && path.join('/') === publicId;
+  }
+
   value(): string {
     return this._value;
   }

@@ -61,7 +61,7 @@ export class CatalogueController {
         name: body.name,
         description: body.description,
         price: body.price,
-        imageReference: body.imageReference,
+        imageReference: body.imageReference && new VendorPhotos(vendor.vendorId).uploadOfDish(body.itemId, body.imageReference).value(),
         variants: body.variants,
         allergens: body.allergens,
       }),
@@ -116,7 +116,7 @@ export class CatalogueController {
     @Body(shapeOf(PhotoBody)) body: z.infer<typeof PhotoBody>,
   ): Promise<void> {
     await this.commands.execute(
-      new ChangeItemPhoto(itemId, vendor.vendorId.value(), body.imageReference),
+      new ChangeItemPhoto(itemId, vendor.vendorId.value(), new VendorPhotos(vendor.vendorId).uploadOfDish(itemId, body.imageReference).value()),
     );
   }
 }
