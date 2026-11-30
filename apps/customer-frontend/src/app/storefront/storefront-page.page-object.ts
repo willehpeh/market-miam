@@ -105,7 +105,11 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
   }
 
   quantity(): HTMLElement {
-    return within(this.sheet()).getByRole('status', { name: 'quantité' });
+    return this.queryQuantity() as HTMLElement;
+  }
+
+  queryQuantity(): HTMLElement | null {
+    return within(this.sheet()).queryByRole('status', { name: 'quantité' });
   }
 
   increaseQuantity(): this {
@@ -121,7 +125,7 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return within(this.sheet()).getByRole('button', { name });
   }
 
-  querySheetButton(name: string): HTMLElement | null {
+  querySheetButton(name: string | RegExp): HTMLElement | null {
     return within(this.sheet()).queryByRole('button', { name });
   }
 
