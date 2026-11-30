@@ -1,5 +1,4 @@
 import { DomainError, EmptyValueError } from './errors';
-import type { Instant } from './instant';
 import { Weekday } from './weekday';
 
 export class InvalidDateError extends DomainError {
@@ -8,11 +7,6 @@ export class InvalidDateError extends DomainError {
   constructor() {
     super('Date must be in YYYY-MM-DD format');
   }
-}
-
-export abstract class Clock {
-  abstract today(): LocalDate;
-  abstract now(): Instant;
 }
 
 export class LocalDate {

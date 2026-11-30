@@ -1,5 +1,6 @@
 export * from './errors';
 export * from './local-date';
+export * from './clock';
 export * from './local-time';
 export * from './local-date-time';
 export * from './url';

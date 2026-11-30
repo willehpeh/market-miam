@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { Subject } from 'rxjs';
-import { Clock, Instant, LocalDate } from '@market-miam/common';
+import { Clock, Instant } from '@market-miam/common';
 import { CommandGateway, DataKeys, EventStore, SHREDDED } from '@market-miam/event-sourcing';
 import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorLegalIdentityProvided } from '@market-miam/market-days';
 import { apiTestModule, bootApiTestApp, FIXED_NOW, startApp } from '../testing/api-test-app';
@@ -94,7 +94,6 @@ describe("The erased vendor's legal identity", () => {
   let sweepTicks: Subject<void>;
 
   const clock: Clock = {
-    today: () => new LocalDate(now.slice(0, 10)),
     now: () => new Instant(now),
   };
 
