@@ -112,6 +112,11 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return this.press(within(this.sheet()).getByRole('button', { name: 'Augmenter la quantité' }));
   }
 
+  raiseQuantityTo(quantity: number): this {
+    Array.from({ length: quantity - 1 }).forEach(() => this.increaseQuantity());
+    return this;
+  }
+
   sheetButton(name: string): HTMLElement {
     return within(this.sheet()).getByRole('button', { name });
   }

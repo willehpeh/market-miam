@@ -41,7 +41,14 @@ const ACME: StorefrontViewModel = {
 const ACME_LIVE_AT_SAINT_ANTOINE: StorefrontViewModel = {
   ...ACME,
   upcomingMarkets: [
-    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €', price: 1300 }] },
+    {
+      ...ACME.upcomingMarkets[0],
+      inProgress: true,
+      items: [
+        { ...ACME.items[0], priceLabel: '13,00 €', price: 1300 },
+        { ...ACME.items[1], priceLabel: '6,50 €', price: 650 },
+      ],
+    },
   ],
 };
 
@@ -282,13 +289,16 @@ describe('StorefrontPage', () => {
     expect(page.quantity()).toHaveTextContent('2');
   });
 
-  it('names on its button the total for the quantity chosen', async () => {
+  it.each([
+    { dish: 'Bœuf bourguignon', quantity: 2, total: '26,00 €' },
+    { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
+  ])('names on its button the total for the quantity chosen: $quantity × $dish', async ({ dish, quantity, total }) => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-    page.openDish('Bœuf bourguignon');
+    page.openDish(dish);
 
-    page.increaseQuantity();
+    page.raiseQuantityTo(quantity);
 
-    expect(page.sheetButton('Ajouter au panier · 26,00 €')).toBeInTheDocument();
+    expect(page.sheetButton(`Ajouter au panier · ${total}`)).toBeInTheDocument();
   });
 
   it('offers nothing to add to the basket while the storefront takes no orders', async () => {
