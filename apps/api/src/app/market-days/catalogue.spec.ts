@@ -10,7 +10,7 @@ const item = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: ['gluten', 'milk'],
 };
 
@@ -54,7 +54,7 @@ describe('Managing a catalogue over HTTP', () => {
       itemId: 'pizza',
       name: 'Pizza',
       description: 'Wood-fired',
-      imageReference: 'v1/dishes/acme-bakery/pizza',
+      imageReference: 'v1/vendors/acme-bakery/dishes/pizza',
       allergens: ['gluten', 'milk'],
       variants: [
         { name: 'Margherita', description: '', price: 900 },
@@ -110,7 +110,7 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('reorders the catalogue, listing the items back in the order the vendor chose', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
     await post(item).expect(201);
     await post(second).expect(201);
 
@@ -130,7 +130,7 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('retires an item, dropping it from the listed catalogue', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
     await post(item).expect(201);
     await post(second).expect(201);
 
@@ -163,8 +163,8 @@ describe('Managing a catalogue over HTTP', () => {
   });
 
   it('reorders the items that are left after a retirement', async () => {
-    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/dishes/acme-bakery/item-2' };
-    const third = { ...item, itemId: 'item-3', name: 'Coq au vin', imageReference: 'v1/dishes/acme-bakery/item-3' };
+    const second = { ...item, itemId: 'item-2', name: 'Blanquette de veau', imageReference: 'v1/vendors/acme-bakery/dishes/item-2' };
+    const third = { ...item, itemId: 'item-3', name: 'Coq au vin', imageReference: 'v1/vendors/acme-bakery/dishes/item-3' };
     await post(item).expect(201);
     await post(second).expect(201);
     await post(third).expect(201);
@@ -209,6 +209,44 @@ describe('Managing a catalogue over HTTP', () => {
       .expect(200);
 
     expect(response.body).toEqual({ items: [{ ...withoutPhoto, imageReference: '' }] });
+  });
+
+  describe("a dish's photo", () => {
+    const notTheVendorsUpload = [
+      ["another vendor's dish photo", 'v1/vendors/other-bakery/dishes/item-1'],
+      ["another of the vendor's dishes' photos", 'v1/vendors/acme-bakery/dishes/item-2'],
+      ['a path stepping out of the upload', 'v1/vendors/acme-bakery/dishes/item-1/../../../../../fetch/https://example.com/photo.jpg'],
+      ['a remote image', 'https://example.com/photo.jpg'],
+      ['an upload with no version', 'vendors/acme-bakery/dishes/item-1'],
+      ['a transformation in place of its version', 'e_grayscale/vendors/acme-bakery/dishes/item-1'],
+    ];
+
+    function changePhoto(itemId: string, imageReference: string) {
+      return request(app.getHttpServer())
+        .put(`/catalogue/${itemId}/photo`)
+        .set('Authorization', 'Bearer any-token')
+        .send({ imageReference });
+    }
+
+    it("changes to the vendor's own upload of that dish", async () => {
+      const { imageReference: _, ...withoutPhoto } = item;
+      await post(withoutPhoto).expect(201);
+
+      await changePhoto(item.itemId, 'v3/vendors/acme-bakery/dishes/item-1').expect(200);
+      await app.get(Subscriptions).drain();
+
+      expect((await list().expect(200)).body.items[0].imageReference).toBe('v3/vendors/acme-bakery/dishes/item-1');
+    });
+
+    it.each(notTheVendorsUpload)('refuses a dish added with %s as its photo', async (_, imageReference) => {
+      await post({ ...item, imageReference }).expect(400);
+    });
+
+    it.each(notTheVendorsUpload)("refuses to change a dish's photo to %s", async (_, imageReference) => {
+      await post(item).expect(201);
+
+      await changePhoto(item.itemId, imageReference).expect(400);
+    });
   });
 
   describe('allergens (INCO 1169/2011)', () => {

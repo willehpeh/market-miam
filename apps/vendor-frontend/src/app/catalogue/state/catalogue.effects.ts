@@ -25,6 +25,7 @@ import {
   RetireItemFailure, RetireItemSuccess, ReviseItem, ReviseItemFailure, ReviseItemSuccess, UploadItemPhoto,
   UploadItemPhotoFailure, UploadItemPhotoSuccess, UploadItemPhotoTooLarge
 } from './catalogue.actions';
+import { ImageReference } from '@market-miam/common';
 
 @Injectable()
 export class CatalogueEffects {
@@ -67,7 +68,7 @@ export class CatalogueEffects {
                   switchMap((signed) =>
                     this.photoUploads.upload(prepared, signed).pipe(
                       map((uploaded) =>
-                        UploadItemPhotoSuccess({ itemId, imageReference: `v${uploaded.version}/${uploaded.publicId}` }),
+                        UploadItemPhotoSuccess({ itemId, imageReference: ImageReference.uploaded(uploaded.version, uploaded.publicId).value() }),
                       ),
                     ),
                   ),

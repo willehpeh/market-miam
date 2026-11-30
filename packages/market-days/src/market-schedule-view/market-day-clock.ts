@@ -1,33 +1,10 @@
-import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
-import { MarketHours } from '../market-day/market-hours';
+import { LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
+import { OpeningHours } from '../calendar/schedule/opening-hours';
 
 type Timed = { date: string; startTime?: string; endTime?: string };
 
-// ponytail: Europe/Paris is the single-region calendar constant; becomes a Market timezone
-// attribute when multi-region. h23 avoids the ICU 24:00 midnight quirk, which LocalTime
-// rejects outright.
-export function parisWallClock(now: Instant): LocalDateTime {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Paris', hourCycle: 'h23',
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-  }).formatToParts(new Date(now.value()));
-  const at = (type: string) => parts.find(part => part.type === type)?.value ?? '';
-  return new LocalDateTime(
-    new LocalDate(`${at('year')}-${at('month')}-${at('day')}`),
-    new LocalTime(`${at('hour')}:${at('minute')}`),
-  );
-}
-
-// The stamp the availability events carry — what time it is at the market, right now.
-export function parisTime(now: Instant): LocalTime {
-  return parisWallClock(now).time();
-}
-
-const MIDNIGHT = new LocalTime('00:00');
-const END_OF_DAY = new LocalTime('23:59');
-
-function hoursOf(day: Timed): MarketHours {
-  return new MarketHours(day.startTime, day.endTime);
+function hoursOf(day: Timed): OpeningHours {
+  return OpeningHours.from(day);
 }
 
 // The time a day opens, in the form the vendor's list sorts on (decision 25).
@@ -47,7 +24,7 @@ export function calledOff(day: Timed, closedAt?: string): boolean {
 }
 
 // A market day lives until it ends, not until it starts — customers want the menu during
-// the market, and a vendor plans the morning of. What a missing time means is MarketHours'
+// the market, and a vendor plans the morning of. What a missing time means is OpeningHours'
 // to say (decision 62).
 export function notYetEnded(day: Timed, now: LocalDateTime): boolean {
   return now.isNotAfter(wallClockOn(day, hoursOf(day).closing()));
@@ -62,16 +39,16 @@ export type MarketDayPhase = 'future' | 'due' | 'trading' | 'over' | 'past';
 // inline in each handler: stamping it twice is how the list and the point lookup came to
 // disagree about what a past day is, and one walk of the boundaries answers both questions,
 // where deriving the countdown from the phase afterwards would put the same closing time in
-// two places (decisions 56, 59). Untimed days keep MarketHours' fallbacks, so an untimed
-// today reads as trading throughout.
+// two places (decisions 56, 59). An untimed day's hours are NoHours, midnight to 23:59, so
+// an untimed today reads as trading throughout.
 export type MarketDayStanding = { phase: MarketDayPhase; nextPhaseInMs?: number };
 
 export function standingOf(day: Timed, now: LocalDateTime): MarketDayStanding {
   const hours = hoursOf(day);
-  if (!wallClockOn(day, MIDNIGHT).isNotAfter(now)) {
+  if (!wallClockOn(day, LocalTime.startOfDay()).isNotAfter(now)) {
     return { phase: 'future' };
   }
-  const endOfDay = wallClockOn(day, END_OF_DAY);
+  const endOfDay = wallClockOn(day, LocalTime.endOfDay());
   if (!now.isNotAfter(endOfDay)) {
     return { phase: 'past' };
   }

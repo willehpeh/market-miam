@@ -12,7 +12,7 @@ const item = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: [],
 };
 
@@ -70,7 +70,7 @@ describe('Pricing a market over HTTP', () => {
         { name: 'Margherita', description: '', price: 900 },
         { name: 'Pepperoni', description: 'piquante', price: 1200 },
       ],
-      imageReference: 'v1/dishes/acme-bakery/pizza',
+      imageReference: 'v1/vendors/acme-bakery/dishes/pizza',
       allergens: [],
     }).expect(201);
     await authed('post', '/market-schedules').send(schedule).expect(201);

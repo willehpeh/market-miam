@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Post, Put, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
+import { ImageReference } from '@market-miam/common';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import {
@@ -12,16 +13,12 @@ import {
   ShowCartePrices,
   VendorStorefront,
 } from '@market-miam/market-days';
-import { CloudinarySignedUpload, SignedUploads } from '../signed-uploads';
+import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
 
 const InformationBody = z.object({ name: z.string(), description: z.string(), phone: z.string().optional() });
 const CoverPhotoBody = z.object({ version: z.number() });
 const CartePricesBody = z.object({ visible: z.boolean() });
-
-function coverPhotoPublicId(vendorId: string): string {
-  return `vendors/${vendorId}/storefront/cover-photo`;
-}
 
 @Controller('storefront')
 export class StorefrontController {
@@ -60,7 +57,7 @@ export class StorefrontController {
   @Post('cover-photo/signature')
   @UseGuards(JwtAuthGuard)
   signCoverPhotoUpload(@CurrentVendor() vendor: VerifiedVendor): CloudinarySignedUpload {
-    return this.signedUploads.forCoverPhoto(coverPhotoPublicId(vendor.vendorId.value()));
+    return this.signedUploads.forCoverPhoto(new VendorPhotos(vendor.vendorId).coverPhoto());
   }
 
   @Put('cover-photo')
@@ -69,9 +66,11 @@ export class StorefrontController {
     @CurrentVendor() vendor: VerifiedVendor,
     @Body(shapeOf(CoverPhotoBody)) body: z.infer<typeof CoverPhotoBody>,
   ): Promise<void> {
-    const vendorId = vendor.vendorId.value();
     await this.commands.execute(
-      new SetStorefrontCoverPhoto(vendorId, `v${body.version}/${coverPhotoPublicId(vendorId)}`),
+      new SetStorefrontCoverPhoto(
+        vendor.vendorId.value(),
+        ImageReference.uploaded(body.version, new VendorPhotos(vendor.vendorId).coverPhoto()).value(),
+      ),
     );
   }
 

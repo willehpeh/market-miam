@@ -102,6 +102,10 @@ describe('Managing market schedules over HTTP', () => {
     await post({ ...schedule, market: { ...schedule.market, codePostal: '750' } }).expect(400);
   });
 
+  it('rejects hours not written HH:mm as a bad request', async () => {
+    await post({ ...schedule, days: [{ day: 'SAT', startTime: '8h' }] }).expect(400);
+  });
+
   it('lists a registered schedule back for the authenticated vendor', async () => {
     await post(schedule).expect(201);
     await app.get(Subscriptions).drain();

@@ -22,8 +22,20 @@ export class Weekday {
     return Weekday.WEEK.filter((weekday) => weekday.is(code));
   }
 
+  static daysAfterSunday(days: number): Weekday {
+    return Weekday.WEEK[(days + 6) % 7];
+  }
+
   is(code: string): boolean {
     return this.code === code;
+  }
+
+  equals(other: Weekday): boolean {
+    return this.code === other.code;
+  }
+
+  daysFromMonday(): number {
+    return Weekday.WEEK.indexOf(this);
   }
 
   value(): string {

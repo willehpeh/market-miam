@@ -78,9 +78,8 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 
 * add/revise error banners (`AddItemFailure`/`ReviseItemFailure` emitted but unreduced)
 * variant follow-ups: per-variant photos · per-variant sold-out · incremental variant commands · drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
-* five small OO refactors (#4, #8, #9, #11, #12 — per-item fixes in `docs/archive/OO-SMELL-AUDIT.md`)
+* one small OO refactor, #11, left until something calls for it: a phone number checks nothing, and a format would need the same rule in the vendor app's two forms, ideally one phone type in place of PhoneNumber and ContactPhone (`docs/archive/OO-SMELL-AUDIT.md`)
 * a `MarketSchedule`, after OO audit #3 (found 2026-11-29): `Calendar.registerMarketSchedule` and `amendMarketSchedule` each build the same event payload from a market and a schedule; one object, a schedule at its market, whose `value()` is that payload, lets both take it whole
-* the Paris time zone, to explore with the owner (asked 2026-11-29): Paris time has two sources. `Clock.today()` is the host's local date, Paris only because `render.yaml` sets `TZ=Europe/Paris` (ADR 0027), and the specs set `America/New_York`; `parisWallClock(clock.now())` formats the moment in Europe/Paris itself. `FindUpcomingMarketDays` and `FindUnratedMarketDays` read both, Ordering's `StartCheckout` dates its trading day from `today()`, and a per-vendor time zone would now change `parisWallClock` too, not only `DateClock` as ADR 0027 says
 * act on the frontend test-audit findings — vacuous tests, untested seams, customer-frontend coverage config (`docs/archive/VENDOR-FRONTEND-TEST-AUDIT.md` · `docs/archive/CUSTOMER-FRONTEND-TEST-AUDIT.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
 * refactors found on 2026-11-28: all done by 2026-11-29. Left as decided: event-sourcing's `LineageIds` names the operator (ADR 0060)

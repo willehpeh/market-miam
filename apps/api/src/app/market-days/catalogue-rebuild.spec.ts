@@ -10,7 +10,7 @@ const item = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: ['gluten', 'milk'],
 };
 
@@ -58,7 +58,7 @@ describe('Rebuilding the catalogue projection', () => {
       await request(app.getHttpServer())
         .post('/catalogue')
         .set('Authorization', 'Bearer any-token')
-        .send({ ...item, itemId, name: itemId.toUpperCase() })
+        .send({ ...item, itemId, name: itemId.toUpperCase(), imageReference: `v1/vendors/acme-bakery/dishes/${itemId}` })
         .expect(201);
     }
     await request(app.getHttpServer())

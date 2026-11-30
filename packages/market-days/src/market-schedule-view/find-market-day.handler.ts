@@ -8,7 +8,7 @@ import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { dayMenus, menuFor } from './day-menus';
 import { scheduledDayAt } from './scheduled-days';
-import { calledOff, parisWallClock, standingOf } from './market-day-clock';
+import { calledOff, standingOf } from './market-day-clock';
 
 @QueryHandler(FindMarketDay)
 export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
@@ -28,7 +28,7 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       return undefined;
     }
     const { schedule: scheduled, occurrence } = covering;
-    const now = parisWallClock(this.clock.now());
+    const now = this.clock.now().inParis();
     const { absent } = occurrence;
     const day = menuFor(
       await dayMenus({ catalogues: this.catalogues, menus: this.menus, prices: this.prices }, query.vendorId, query.date, query.date),

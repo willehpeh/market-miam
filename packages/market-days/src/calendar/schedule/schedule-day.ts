@@ -1,39 +1,25 @@
 import { InvalidScheduleError } from '../errors/';
-import { TimeRange } from './time-range';
-import { LocalDate } from '@market-miam/common';
+import { OpeningHours } from './opening-hours';
+import { LocalDate, Weekday } from '@market-miam/common';
 
 export class ScheduleDay {
-  private readonly _day: string;
-  private readonly _startTime?: string;
-  private readonly _window?: TimeRange;
+  private readonly _weekday: Weekday;
+  private readonly _hours: OpeningHours;
 
   constructor(day: string, startTime?: string, endTime?: string) {
-    if (this.isValidDay(day)) {
+    const weekday = Weekday.named(day).at(0);
+    if (!weekday) {
       throw new InvalidScheduleError(`Invalid day: ${ day }`);
     }
-    if (endTime && !startTime) {
-      throw new InvalidScheduleError(`Start time is required when an end time is given for day ${ day }`);
-    }
-    this._day = day;
-    this._startTime = startTime;
-    this._window = startTime && endTime ? new TimeRange(startTime, endTime) : undefined;
-  }
-
-  private isValidDay(day: string) {
-    return !['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].includes(day);
+    this._weekday = weekday;
+    this._hours = OpeningHours.from({ startTime, endTime });
   }
 
   fallsOn(date: LocalDate): boolean {
-    return this._day === date.dayOfWeek();
+    return date.dayOfWeek().equals(this._weekday);
   }
 
   value(): { day: string; startTime?: string; endTime?: string } {
-    if (this._window) {
-      return { day: this._day, ...this._window.value() };
-    }
-    if (this._startTime) {
-      return { day: this._day, startTime: this._startTime };
-    }
-    return { day: this._day };
+    return { day: this._weekday.value(), ...this._hours.value() };
   }
 }

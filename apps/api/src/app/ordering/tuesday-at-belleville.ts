@@ -9,7 +9,7 @@ export const bourguignon = {
   name: 'Bœuf bourguignon',
   description: 'Mijoté maison',
   price: 1300,
-  imageReference: 'v1/dishes/acme-bakery/item-1',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-1',
   allergens: [],
 };
 
@@ -17,7 +17,7 @@ export const pizza = {
   itemId: 'item-2',
   name: 'Pizza',
   description: 'Au feu de bois',
-  imageReference: 'v1/dishes/acme-bakery/item-2',
+  imageReference: 'v1/vendors/acme-bakery/dishes/item-2',
   allergens: ['gluten', 'milk'],
   variants: [
     { name: 'Margherita', description: '', price: 900 },

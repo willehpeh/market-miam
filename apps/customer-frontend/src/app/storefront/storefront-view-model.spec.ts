@@ -72,6 +72,20 @@ describe('toViewModel', () => {
     });
   });
 
+  it.each([
+    ['MON', 'LUN'],
+    ['TUE', 'MAR'],
+    ['WED', 'MER'],
+    ['THU', 'JEU'],
+    ['FRI', 'VEN'],
+    ['SAT', 'SAM'],
+    ['SUN', 'DIM'],
+  ])('badges a market day on %s with %s', (weekday, badge) => {
+    const view = toViewModel(withMarkets([{ ...market('2026-06-18', 'Marché Saint-Antoine', []), weekday }])) as Extract<StorefrontViewModel, { status: 'published' }>;
+
+    expect(view.upcomingMarkets[0].weekday).toBe(badge);
+  });
+
   it("carries the vendor's éditeur block for the mentions légales", () => {
     const view = toViewModel({ ...withMarkets([]), editeur: EDITEUR } as CustomerStorefront);
 

@@ -42,4 +42,17 @@ describe('Instant', () => {
   ])('should fail with a well-formed but impossible date-time with %s', (_, invalidInstantString) => {
     expect(() => new Instant(invalidInstantString)).toThrow(InvalidInstantError);
   });
+
+  describe('inParis', () => {
+    it.each([
+      ['in winter, an hour ahead of UTC', '2026-01-15T23:30:00.000Z', '2026-01-16', '00:30'],
+      ['in summer, two hours ahead of UTC', '2026-06-23T22:30:00.000Z', '2026-06-24', '00:30'],
+      ['at midnight, as 00:00 rather than 24:00', '2026-06-23T22:00:00.000Z', '2026-06-24', '00:00'],
+      ['with single-digit months, days, hours and minutes zero-padded', '2026-05-09T07:05:00.000Z', '2026-05-09', '09:05'],
+    ])('reads the date and time in Paris %s, whatever the host\'s time zone', (_, instant, date, time) => {
+      const inParis = new Instant(instant).inParis();
+
+      expect([inParis.date().value(), inParis.time().value()]).toEqual([date, time]);
+    });
+  });
 });

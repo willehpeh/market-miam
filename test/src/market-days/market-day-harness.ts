@@ -51,10 +51,10 @@ export const rescheduledTo = (day: MarketDayHours): MarketScheduleAmended =>
 // the slice presupposes events rather than other commands and store.newEvents() holds
 // only what the command under test appended; the command helpers remain for the specs
 // not yet written that way. Assert on store.newEvents().
-export function marketDayHarness() {
+export function marketDayHarness(now?: string) {
   const store = new InMemoryEventStore();
   const events = new VendorScopedEvents(store);
-  const clock = clockAt(TODAY);
+  const clock = clockAt(TODAY, now);
   const calendars = new Calendars(events);
   const marketDays = new MarketDays(events, clock, calendars);
   seedCatalogue(store, 'vendor-1', 'item-1', 'item-2');

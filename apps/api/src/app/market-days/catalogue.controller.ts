@@ -4,15 +4,11 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AddItemToCatalogue, CatalogueView, ChangeItemPhoto, FindVendorCatalogue, ReorderItems, RetireItem, ReviseItem } from '@market-miam/market-days';
-import { CloudinarySignedUpload, SignedUploads } from '../signed-uploads';
+import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
 
 // The `dishes` segment is the historical Cloudinary folder; existing uploads live under
 // it, and moving new ones would split the media library across two folders for no reader.
-function itemPhotoPublicId(vendorId: string, itemId: string): string {
-  return `vendors/${vendorId}/dishes/${itemId}`;
-}
-
 const VariantBody = z.object({ name: z.string(), description: z.string(), price: z.number() });
 const ItemBody = z.object({
   itemId: z.string(),
@@ -49,7 +45,7 @@ export class CatalogueController {
     @CurrentVendor() vendor: VerifiedVendor,
     @Body(shapeOf(PhotoSignatureBody)) body: z.infer<typeof PhotoSignatureBody>,
   ): CloudinarySignedUpload {
-    return this.signedUploads.forItemPhoto(itemPhotoPublicId(vendor.vendorId.value(), body.itemId));
+    return this.signedUploads.forItemPhoto(new VendorPhotos(vendor.vendorId).dishPhoto(body.itemId));
   }
 
   @Post()
@@ -58,6 +54,7 @@ export class CatalogueController {
     @CurrentVendor() vendor: VerifiedVendor,
     @Body(shapeOf(ItemBody)) body: z.infer<typeof ItemBody>,
   ): Promise<void> {
+    const photos = new VendorPhotos(vendor.vendorId);
     await this.commands.execute(
       new AddItemToCatalogue({
         itemId: body.itemId,
@@ -65,7 +62,7 @@ export class CatalogueController {
         name: body.name,
         description: body.description,
         price: body.price,
-        imageReference: body.imageReference,
+        imageReference: body.imageReference ? photos.uploadOfDish(body.itemId, body.imageReference).value() : undefined,
         variants: body.variants,
         allergens: body.allergens,
       }),
@@ -119,8 +116,7 @@ export class CatalogueController {
     @Param('itemId') itemId: string,
     @Body(shapeOf(PhotoBody)) body: z.infer<typeof PhotoBody>,
   ): Promise<void> {
-    await this.commands.execute(
-      new ChangeItemPhoto(itemId, vendor.vendorId.value(), body.imageReference),
-    );
+    const photo = new VendorPhotos(vendor.vendorId).uploadOfDish(itemId, body.imageReference);
+    await this.commands.execute(new ChangeItemPhoto(itemId, vendor.vendorId.value(), photo.value()));
   }
 }

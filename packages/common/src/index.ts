@@ -1,5 +1,6 @@
 export * from './errors';
 export * from './local-date';
+export * from './clock';
 export * from './local-time';
 export * from './local-date-time';
 export * from './url';
@@ -10,4 +11,5 @@ export * from './phone-number';
 export * from './image-reference';
 export * from './photo-upload';
 export * from './week';
+export * from './weekday';
 export * from './sign-in-address';

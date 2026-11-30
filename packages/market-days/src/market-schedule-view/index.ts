@@ -14,4 +14,4 @@ export { FindUnratedMarketDays } from './find-unrated-market-days';
 export { FindUnratedMarketDaysHandler } from './find-unrated-market-days.handler';
 export { FindUpcomingMarketDays } from './find-upcoming-market-days';
 export { FindUpcomingMarketDaysHandler } from './find-upcoming-market-days.handler';
-export { notYetEnded, parisTime, parisWallClock } from './market-day-clock';
+export { notYetEnded } from './market-day-clock';
