@@ -7,8 +7,12 @@ import { LocalTime } from './local-time';
 export class LocalDateTime {
   private readonly _value: string;
 
-  constructor(date: LocalDate, private readonly _time: LocalTime) {
-    this._value = `${date.value()}T${_time.value()}`;
+  constructor(private readonly _date: LocalDate, private readonly _time: LocalTime) {
+    this._value = `${_date.value()}T${_time.value()}`;
+  }
+
+  date(): LocalDate {
+    return this._date;
   }
 
   time(): LocalTime {

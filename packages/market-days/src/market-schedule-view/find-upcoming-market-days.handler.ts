@@ -9,7 +9,7 @@ import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { DayMenus, dayMenus, menuFor } from './day-menus';
 import { scheduledDays } from './scheduled-days';
-import { calledOff, notYetEnded, opensAt, parisWallClock, standingOf } from './market-day-clock';
+import { calledOff, notYetEnded, opensAt, standingOf } from './market-day-clock';
 
 @QueryHandler(FindUpcomingMarketDays)
 export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcomingMarketDays> {
@@ -39,7 +39,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
   // finished this afternoon is offered tomorrow rather than a day they can no longer sell on.
   // Days are dropped, not flagged — no past-day read path exists to list them with.
   private marketDaysFrom(schedules: MarketScheduleView[], today: LocalDate, horizon: LocalDate, items: DayMenus) {
-    const now = parisWallClock(this.clock.now());
+    const now = this.clock.now().inParis();
     return schedules
       .flatMap(schedule => this.occurrencesOf(schedule, today, horizon, items))
       .filter(day => notYetEnded(day, now))

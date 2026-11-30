@@ -3,7 +3,6 @@ import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { Clock, LocalDate } from '@market-miam/common';
 import { RecordBilan } from './record-bilan';
 import { ItemOutcomes, MarketDayId, MarketDays } from '../market-day';
-import { parisTime } from '../market-schedule-view';
 
 @CommandHandler(RecordBilan)
 export class RecordBilanHandler implements ICommandHandler<RecordBilan> {
@@ -16,7 +15,7 @@ export class RecordBilanHandler implements ICommandHandler<RecordBilan> {
     const id = new MarketDayId(new MarketId(command.marketId), new LocalDate(command.date));
 
     const marketDay = await this.marketDays.forVendorAtMarketOn(vendorId, id);
-    marketDay.recordBilan(new ItemOutcomes(command.outcomes), parisTime(this.clock.now()));
+    marketDay.recordBilan(new ItemOutcomes(command.outcomes), this.clock.now().inParis().time());
 
     await this.marketDays.save(marketDay, vendorId);
   }

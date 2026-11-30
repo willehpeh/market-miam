@@ -1,27 +1,7 @@
-import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
+import { LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 
 type Timed = { date: string; startTime?: string; endTime?: string };
-
-// ponytail: Europe/Paris is the single-region calendar constant; becomes a Market timezone
-// attribute when multi-region. h23 avoids the ICU 24:00 midnight quirk, which LocalTime
-// rejects outright.
-export function parisWallClock(now: Instant): LocalDateTime {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Paris', hourCycle: 'h23',
-    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
-  }).formatToParts(new Date(now.value()));
-  const at = (type: string) => parts.find(part => part.type === type)?.value ?? '';
-  return new LocalDateTime(
-    new LocalDate(`${at('year')}-${at('month')}-${at('day')}`),
-    new LocalTime(`${at('hour')}:${at('minute')}`),
-  );
-}
-
-// The stamp the availability events carry — what time it is at the market, right now.
-export function parisTime(now: Instant): LocalTime {
-  return parisWallClock(now).time();
-}
 
 function hoursOf(day: Timed): OpeningHours {
   return OpeningHours.from(day);

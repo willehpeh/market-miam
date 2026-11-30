@@ -1,5 +1,5 @@
 import { DomainError, EmptyValueError } from './errors';
-import { Instant } from './instant';
+import type { Instant } from './instant';
 import { Weekday } from './weekday';
 
 export class InvalidDateError extends DomainError {

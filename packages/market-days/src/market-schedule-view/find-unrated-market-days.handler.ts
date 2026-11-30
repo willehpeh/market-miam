@@ -8,7 +8,7 @@ import { MarketDayView } from '../market-day-view/market-day-view';
 import { MarketDayViews } from '../market-day-view/market-day-views';
 import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { scheduledDays } from './scheduled-days';
-import { calledOff, parisWallClock, standingOf } from './market-day-clock';
+import { calledOff, standingOf } from './market-day-clock';
 
 // The occurrence as the schedule describes it, before it is narrowed to what the prompt
 // renders: the hours are what the clock needs to say whether the market is finished.
@@ -49,7 +49,7 @@ export class FindUnratedMarketDaysHandler implements IQueryHandler<FindUnratedMa
     ]);
     const inCatalogue = new Set(items.map(item => item.itemId));
     const byDay = new Map(menus.map(menu => [dayKey(menu.marketId, menu.date), menu]));
-    const now = parisWallClock(this.clock.now());
+    const now = this.clock.now().inParis();
     return {
       marketDays: schedules
         .flatMap(schedule => this.occurrencesOf(schedule, from, today))
