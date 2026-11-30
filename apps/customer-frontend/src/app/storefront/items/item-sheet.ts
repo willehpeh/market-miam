@@ -150,7 +150,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
                 <button
                   type="button"
                   aria-label="Augmenter la quantité"
-                  class="grid size-10 place-items-center text-xl text-ink"
+                  class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
                   (click)="quantity.set(quantity() + 1)"
                 >
                   +
