@@ -104,6 +104,10 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
   }
 
+  quantity(): HTMLElement {
+    return within(this.sheet()).getByRole('status', { name: 'quantité' });
+  }
+
   sheetButton(name: string): HTMLElement {
     return within(this.sheet()).getByRole('button', { name });
   }
