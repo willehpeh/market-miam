@@ -146,7 +146,15 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           } @else if (takingOrders()) {
             <div class="mt-6 flex items-center gap-3">
               <span class="inline-flex items-center rounded-card border-2 border-ink">
-                <output id="item-sheet-quantity" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">1</output>
+                <output id="item-sheet-quantity" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">{{ quantity() }}</output>
+                <button
+                  type="button"
+                  aria-label="Augmenter la quantité"
+                  class="grid size-10 place-items-center text-xl text-ink"
+                  (click)="quantity.set(quantity() + 1)"
+                >
+                  +
+                </button>
               </span>
               <label for="item-sheet-quantity" class="text-ink-soft">quantité</label>
             </div>
@@ -173,6 +181,7 @@ export class ItemSheet {
     return offset === null ? null : { transform: `translateY(${offset}px)`, transition: 'none' };
   });
   protected readonly closing = signal(false);
+  protected readonly quantity = signal(1);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   open(item: ItemViewModel): void {
