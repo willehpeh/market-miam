@@ -218,6 +218,7 @@ describe('Managing a catalogue over HTTP', () => {
       ['a path stepping out of the upload', 'v1/vendors/acme-bakery/dishes/item-1/../../../../../fetch/https://example.com/photo.jpg'],
       ['a remote image', 'https://example.com/photo.jpg'],
       ['an upload with no version', 'vendors/acme-bakery/dishes/item-1'],
+      ['a transformation in place of its version', 'e_grayscale/vendors/acme-bakery/dishes/item-1'],
     ];
 
     function changePhoto(itemId: string, imageReference: string) {
