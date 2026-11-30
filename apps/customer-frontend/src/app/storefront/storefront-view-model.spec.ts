@@ -280,7 +280,7 @@ describe('toViewModel', () => {
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
     expect(view.upcomingMarkets[0].items).toEqual([
-      { itemId: 'boeuf', name: 'Bourguignon', description: '', priceLabel: '13,00 €', photo: null, allergens: 'Renseignez-vous auprès du traiteur', soldOut: false },
+      { itemId: 'boeuf', name: 'Bourguignon', description: '', priceLabel: '13,00 €', price: 1300, photo: null, allergens: 'Renseignez-vous auprès du traiteur', soldOut: false },
       {
         itemId: 'pizza',
         name: 'Pizza',

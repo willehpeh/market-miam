@@ -118,7 +118,7 @@ function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
           ...(priced ? { priceLabel: Euros.ofCents(variant.price).label() } : {}),
         })),
       }
-    : { ...base, ...(priced ? { priceLabel: Euros.ofCents(item.price ?? 0).label() } : {}) };
+    : { ...base, ...(priced ? { priceLabel: Euros.ofCents(item.price ?? 0).label(), price: item.price ?? 0 } : {}) };
 }
 
 // ponytail: French single-region labels, keyed off the DTO's own weekday + date parts
