@@ -363,12 +363,13 @@ describe('StorefrontPage', () => {
     expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
-  it('offers nothing to add to the basket while the storefront takes no orders', async () => {
+  it('offers no quantity and nothing to add while the storefront takes no orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
 
     page.openDish('Bœuf bourguignon');
 
-    expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
+    expect(page.queryQuantity()).not.toBeInTheDocument();
+    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('says a sold-out dish is sold out for the day in its sheet, even while the storefront takes no orders', async () => {
