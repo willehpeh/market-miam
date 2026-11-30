@@ -144,7 +144,13 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders()) {
-            <button type="button" class="mt-6 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
+            <div class="mt-6 flex items-center gap-3">
+              <span class="inline-flex items-center rounded-card border-2 border-ink">
+                <output id="item-sheet-quantity" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">1</output>
+              </span>
+              <label for="item-sheet-quantity" class="text-ink-soft">quantité</label>
+            </div>
+            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
               Ajouter au panier · {{ item.priceLabel }}
             </button>
           }
