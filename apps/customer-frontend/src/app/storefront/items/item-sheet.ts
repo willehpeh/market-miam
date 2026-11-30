@@ -3,13 +3,14 @@ import { Euros } from '../../core/euros';
 import { BasketLine } from '../basket/basket-line';
 import { ItemViewModel } from '../storefront-view-model';
 import { DragToDismiss } from '../../core/drag-to-dismiss';
+import { QuantityStepper } from '../../core/quantity-stepper';
 
 @Component({
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
   host: { class: 'contents' },
-  imports: [DragToDismiss],
+  imports: [DragToDismiss, QuantityStepper],
   styles: `
     .item-sheet {
       transform: translateY(100%);
@@ -146,20 +147,7 @@ import { DragToDismiss } from '../../core/drag-to-dismiss';
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders() && line(); as line) {
-            <div class="mt-6 flex items-center gap-3">
-              <span class="inline-flex items-center rounded-card border-2 border-ink">
-                <output id="item-sheet-quantity" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">{{ quantity() }}</output>
-                <button
-                  type="button"
-                  aria-label="Augmenter la quantité"
-                  class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
-                  (click)="quantity.set(quantity() + 1)"
-                >
-                  +
-                </button>
-              </span>
-              <label for="item-sheet-quantity" class="text-ink-soft">quantité</label>
-            </div>
+            <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
               Ajouter au panier · {{ line.price().label() }}
             </button>
