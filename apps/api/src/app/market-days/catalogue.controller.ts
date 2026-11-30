@@ -4,15 +4,11 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AddItemToCatalogue, CatalogueView, ChangeItemPhoto, FindVendorCatalogue, ReorderItems, RetireItem, ReviseItem } from '@market-miam/market-days';
-import { CloudinarySignedUpload, SignedUploads } from '../signed-uploads';
+import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
 
 // The `dishes` segment is the historical Cloudinary folder; existing uploads live under
 // it, and moving new ones would split the media library across two folders for no reader.
-function itemPhotoPublicId(vendorId: string, itemId: string): string {
-  return `vendors/${vendorId}/dishes/${itemId}`;
-}
-
 const VariantBody = z.object({ name: z.string(), description: z.string(), price: z.number() });
 const ItemBody = z.object({
   itemId: z.string(),
@@ -49,7 +45,7 @@ export class CatalogueController {
     @CurrentVendor() vendor: VerifiedVendor,
     @Body(shapeOf(PhotoSignatureBody)) body: z.infer<typeof PhotoSignatureBody>,
   ): CloudinarySignedUpload {
-    return this.signedUploads.forItemPhoto(itemPhotoPublicId(vendor.vendorId.value(), body.itemId));
+    return this.signedUploads.forItemPhoto(new VendorPhotos(vendor.vendorId).dishPhoto(body.itemId));
   }
 
   @Post()
