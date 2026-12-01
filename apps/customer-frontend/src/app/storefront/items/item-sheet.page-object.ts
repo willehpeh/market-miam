@@ -1,0 +1,105 @@
+import { fireEvent, RenderResult, screen, within } from '@testing-library/angular';
+import { PageObject } from '../../core/page-object';
+
+function pointer(type: string, clientY: number): Event {
+  const event = new Event(type, { bubbles: true });
+  Object.assign(event, { clientY, pointerType: 'touch', pointerId: 1 });
+  return event;
+}
+
+export class ItemSheetPageObject extends PageObject<unknown> {
+  private finger = 0;
+
+  constructor(view: RenderResult<unknown>) {
+    super(view);
+  }
+
+  dialog(): HTMLDialogElement {
+    return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
+  }
+
+  scroller(): HTMLElement {
+    return this.dialog().querySelector('.overflow-y-auto') as HTMLElement;
+  }
+
+  photo(): HTMLImageElement {
+    return this.queryPhoto() as HTMLImageElement;
+  }
+
+  queryPhoto(): HTMLImageElement | null {
+    return this.dialog().querySelector('img');
+  }
+
+  icon(): HTMLElement {
+    return this.dialog().querySelector('.fa-utensils') as HTMLElement;
+  }
+
+  quantity(): HTMLElement {
+    return this.queryQuantity() as HTMLElement;
+  }
+
+  queryQuantity(): HTMLElement | null {
+    return within(this.dialog()).queryByRole('status', { name: 'quantité' });
+  }
+
+  decreaseQuantityButton(): HTMLElement {
+    return within(this.dialog()).getByRole('button', { name: 'Diminuer la quantité' });
+  }
+
+  button(name: string): HTMLElement {
+    return within(this.dialog()).getByRole('button', { name });
+  }
+
+  queryButton(name: string | RegExp): HTMLElement | null {
+    return within(this.dialog()).queryByRole('button', { name });
+  }
+
+  decreaseQuantity(): this {
+    return this.press(this.decreaseQuantityButton());
+  }
+
+  increaseQuantity(): this {
+    return this.press(within(this.dialog()).getByRole('button', { name: 'Augmenter la quantité' }));
+  }
+
+  raiseQuantityTo(quantity: number): this {
+    Array.from({ length: quantity - 1 }).forEach(() => this.increaseQuantity());
+    return this;
+  }
+
+  pressContent(): this {
+    return this.press(within(this.dialog()).getByRole('heading'));
+  }
+
+  async pressBackdrop(): Promise<this> {
+    this.press(this.dialog());
+    await new Promise((resolve) => setTimeout(resolve));
+    return this.detectChanges();
+  }
+
+  scroll(scrollTop: number): this {
+    fireEvent.scroll(this.scroller(), { target: { scrollTop } });
+    return this;
+  }
+
+  touch(): this {
+    this.finger = 0;
+    fireEvent(this.scroller(), pointer('pointerdown', this.finger));
+    return this;
+  }
+
+  slideDown(distance: number): this {
+    this.finger += distance;
+    fireEvent(this.scroller(), pointer('pointermove', this.finger));
+    return this;
+  }
+
+  letGo(): this {
+    fireEvent(this.scroller(), pointer('pointerup', this.finger));
+    return this;
+  }
+
+  dragDown(distance: number): this {
+    return this.touch().slideDown(distance).letGo();
+  }
+}

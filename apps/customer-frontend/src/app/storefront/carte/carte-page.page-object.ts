@@ -1,23 +1,19 @@
 import { provideRouter } from '@angular/router';
-import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
+import { ItemSheetPageObject } from '../items/item-sheet.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { CartePage } from './carte-page';
 
-function pointer(type: string, clientY: number): Event {
-  const event = new Event(type, { bubbles: true });
-  Object.assign(event, { clientY, pointerType: 'touch', pointerId: 1 });
-  return event;
-}
-
 export class CartePageObject extends PageObject<CartePage> {
-  private finger = 0;
+  private readonly itemSheet: ItemSheetPageObject;
 
   private constructor(view: RenderResult<CartePage>) {
     super(view);
+    this.itemSheet = new ItemSheetPageObject(view);
   }
 
   static async render({
@@ -70,67 +66,12 @@ export class CartePageObject extends PageObject<CartePage> {
     return this.dish(name).querySelector('.fa-utensils') as HTMLElement;
   }
 
-  openDish(name: string): this {
-    return this.press(this.dish(name));
+  openDish(name: string): ItemSheetPageObject {
+    this.press(this.dish(name));
+    return this.itemSheet;
   }
 
-  sheet(): HTMLDialogElement {
-    return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
-  }
-
-  sheetScroller(): HTMLElement {
-    return this.sheet().querySelector('.overflow-y-auto') as HTMLElement;
-  }
-
-  sheetPhoto(): HTMLImageElement {
-    return this.querySheetPhoto() as HTMLImageElement;
-  }
-
-  querySheetPhoto(): HTMLImageElement | null {
-    return this.sheet().querySelector('img');
-  }
-
-  sheetIcon(): HTMLElement {
-    return this.sheet().querySelector('.fa-utensils') as HTMLElement;
-  }
-
-  querySheetButton(name: string | RegExp): HTMLElement | null {
-    return within(this.sheet()).queryByRole('button', { name });
-  }
-
-  pressSheetContent(): this {
-    return this.press(within(this.sheet()).getByRole('heading'));
-  }
-
-  async pressBackdrop(): Promise<this> {
-    this.press(this.sheet());
-    await new Promise((resolve) => setTimeout(resolve));
-    return this.detectChanges();
-  }
-
-  scrollSheet(scrollTop: number): this {
-    fireEvent.scroll(this.sheetScroller(), { target: { scrollTop } });
-    return this;
-  }
-
-  touchSheet(): this {
-    this.finger = 0;
-    fireEvent(this.sheetScroller(), pointer('pointerdown', this.finger));
-    return this;
-  }
-
-  slideSheetDown(distance: number): this {
-    this.finger += distance;
-    fireEvent(this.sheetScroller(), pointer('pointermove', this.finger));
-    return this;
-  }
-
-  letGoOfSheet(): this {
-    fireEvent(this.sheetScroller(), pointer('pointerup', this.finger));
-    return this;
-  }
-
-  dragSheetDown(distance: number): this {
-    return this.touchSheet().slideSheetDown(distance).letGoOfSheet();
+  sheet(): ItemSheetPageObject {
+    return this.itemSheet;
   }
 }

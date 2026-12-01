@@ -2,6 +2,7 @@ import { provideCloudinaryLoader } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../core/page-object';
+import { ItemSheetPageObject } from './items/item-sheet.page-object';
 import { StorefrontPage } from './storefront-page';
 import { StorefrontFacade } from './storefront.facade';
 import { FakeStorefrontFacade } from './fake.storefront.facade';
@@ -9,8 +10,11 @@ import { OrderingFacade } from './ordering/ordering.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 
 export class StorefrontPageObject extends PageObject<StorefrontPage> {
+  private readonly itemSheet: ItemSheetPageObject;
+
   private constructor(view: RenderResult<StorefrontPage>) {
     super(view);
+    this.itemSheet = new ItemSheetPageObject(view);
   }
 
   static async render({
@@ -96,51 +100,13 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('button', { name: (accessibleName) => accessibleName.includes(name) });
   }
 
-  openDish(name: string): this {
-    return this.press(this.dish(name));
+  openDish(name: string): ItemSheetPageObject {
+    this.press(this.dish(name));
+    return this.itemSheet;
   }
 
-  sheet(): HTMLDialogElement {
-    return screen.getByRole('dialog', { hidden: true }) as HTMLDialogElement;
-  }
-
-  async pressBackdrop(): Promise<this> {
-    this.press(this.sheet());
-    await new Promise((resolve) => setTimeout(resolve));
-    return this.detectChanges();
-  }
-
-  quantity(): HTMLElement {
-    return this.queryQuantity() as HTMLElement;
-  }
-
-  queryQuantity(): HTMLElement | null {
-    return within(this.sheet()).queryByRole('status', { name: 'quantité' });
-  }
-
-  decreaseQuantityButton(): HTMLElement {
-    return within(this.sheet()).getByRole('button', { name: 'Diminuer la quantité' });
-  }
-
-  decreaseQuantity(): this {
-    return this.press(this.decreaseQuantityButton());
-  }
-
-  increaseQuantity(): this {
-    return this.press(within(this.sheet()).getByRole('button', { name: 'Augmenter la quantité' }));
-  }
-
-  raiseQuantityTo(quantity: number): this {
-    Array.from({ length: quantity - 1 }).forEach(() => this.increaseQuantity());
-    return this;
-  }
-
-  sheetButton(name: string): HTMLElement {
-    return within(this.sheet()).getByRole('button', { name });
-  }
-
-  querySheetButton(name: string | RegExp): HTMLElement | null {
-    return within(this.sheet()).queryByRole('button', { name });
+  sheet(): ItemSheetPageObject {
+    return this.itemSheet;
   }
 
   carteLink(): HTMLElement {
