@@ -51,6 +51,10 @@ export class Market {
     this._pitch = params.pitch;
   }
 
+  isAt(marketId: MarketId): boolean {
+    return this._id.equals(marketId);
+  }
+
   value(): MarketDetails {
     return {
       id: this._id.value(),

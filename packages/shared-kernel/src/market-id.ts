@@ -14,4 +14,8 @@ export class MarketId {
   value(): string {
     return this._value;
   }
+
+  equals(other: MarketId): boolean {
+    return this._value === other._value;
+  }
 }

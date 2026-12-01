@@ -7,11 +7,10 @@ import {
   MarketScheduleRegistered
 } from './events';
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Schedule } from './schedule/schedule';
 import { ScheduleId } from './schedule/schedule-id';
 import { DateRange } from './date-range';
 import { ImmutableMarketError, NoSuchScheduleError, ScheduleAlreadyRegisteredError, UnscheduledMarketError } from './errors';
-import { Market } from '../market';
+import { MarketSchedule } from './market-schedule';
 import { LocalDate } from '@market-miam/common';
 import { Recurrence, RecurrenceSnapshot } from './schedule/recurrence';
 import { NoHours, OpeningHours } from './schedule/opening-hours';
@@ -45,47 +44,25 @@ export class Calendar extends Aggregate {
     }
   }
 
-  registerMarketSchedule(market: Market, schedule: Schedule): void {
-    const { days, frequency, startDate } = schedule.value();
-    const scheduleId = schedule.id();
+  registerMarketSchedule(marketSchedule: MarketSchedule): void {
+    const scheduleId = marketSchedule.id();
     if (this.containsSchedule(scheduleId)) {
       throw new ScheduleAlreadyRegisteredError(`Schedule already registered with ID ${ scheduleId.value() }`);
     }
-    const event: MarketScheduleRegistered = {
-      type: 'MarketScheduleRegistered',
-      payload: {
-        market: market.value(),
-        scheduleId: scheduleId.value(),
-        startDate,
-        days,
-        frequency
-      },
-      version: 1
-    };
+    const event: MarketScheduleRegistered = { type: 'MarketScheduleRegistered', payload: marketSchedule.value(), version: 1 };
     this.raise(event);
   }
 
-  amendMarketSchedule(market: Market, schedule: Schedule): void {
-    const { days, frequency, startDate } = schedule.value();
-    const scheduleId = schedule.id();
-    if (!this.containsSchedule(scheduleId)) {
+  amendMarketSchedule(marketSchedule: MarketSchedule): void {
+    const scheduleId = marketSchedule.id();
+    const registered = this._schedules.get(scheduleId.value());
+    if (!registered) {
       throw new NoSuchScheduleError(`No schedule with ID ${ scheduleId.value() }`);
     }
-    const marketSnapshot = market.value();
-    if (this._schedules.get(scheduleId.value())?.marketId !== marketSnapshot.id) {
+    if (!marketSchedule.isAt(new MarketId(registered.marketId))) {
       throw new ImmutableMarketError(`Cannot change the market of schedule ${ scheduleId.value() }`);
     }
-    const event: MarketScheduleAmended = {
-      type: 'MarketScheduleAmended',
-      payload: {
-        market: marketSnapshot,
-        scheduleId: scheduleId.value(),
-        startDate,
-        days,
-        frequency
-      },
-      version: 1
-    };
+    const event: MarketScheduleAmended = { type: 'MarketScheduleAmended', payload: marketSchedule.value(), version: 1 };
     this.raise(event);
   }
 
