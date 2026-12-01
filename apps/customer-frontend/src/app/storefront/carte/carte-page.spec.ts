@@ -64,22 +64,22 @@ describe('CartePage', () => {
   it('opens the item sheet from a card, keeping the icon for an item with no photo', async () => {
     const page = await open(ACME);
 
-    page.openDish('Tarte tatin');
+    const sheet = page.openDish('Tarte tatin');
 
-    expect(page.sheet().open).toBe(true);
-    expect(page.sheet()).toHaveTextContent('Aux pommes');
-    expect(page.querySheetPhoto()).not.toBeInTheDocument();
-    expect(page.sheetIcon()).toBeInTheDocument();
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog()).toHaveTextContent('Aux pommes');
+    expect(sheet.queryPhoto()).not.toBeInTheDocument();
+    expect(sheet.icon()).toBeInTheDocument();
   });
 
   // INCO 1169/2011 art. 14: before anyone buys, the dish says what it contains.
   it("says what the dish contains in its sheet, under Allergènes", async () => {
     const page = await open({ ...ACME, items: [{ ...ACME.items[0], allergens: 'céleri, lait' }] });
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheet()).toHaveTextContent('Allergènes');
-    expect(page.sheet()).toHaveTextContent('céleri, lait');
+    expect(sheet.dialog()).toHaveTextContent('Allergènes');
+    expect(sheet.dialog()).toHaveTextContent('céleri, lait');
   });
 
   // Most visitors arrive from a search result with nothing to go back to, so the way home
@@ -93,15 +93,15 @@ describe('CartePage', () => {
   it('opens the item sheet with the full details when an item is clicked', async () => {
     const page = await open(ACME);
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheet().open).toBe(true);
-    expect(page.sheet()).toHaveTextContent('Bœuf bourguignon');
-    expect(page.sheet()).toHaveTextContent('Mijoté 7 heures');
-    expect(page.sheet()).not.toHaveTextContent('€');
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog()).toHaveTextContent('Bœuf bourguignon');
+    expect(sheet.dialog()).toHaveTextContent('Mijoté 7 heures');
+    expect(sheet.dialog()).not.toHaveTextContent('€');
     // The same candidates as the card, so the sheet opens on a photo the browser
     // already has instead of fetching a second URL while the old pixels linger.
-    const photo = page.sheetPhoto();
+    const photo = sheet.photo();
     expect(photo.src).toBe('https://cdn.test/photo/item-1');
     expect(photo.getAttribute('srcset')).toBe('https://cdn.test/photo/item-1 800w, https://cdn.test/photo/item-1-big 1600w');
     expect(photo.getAttribute('sizes')).toBeTruthy();
@@ -125,14 +125,14 @@ describe('CartePage', () => {
       ],
     });
 
-    page.openDish('Pizza');
+    const sheet = page.openDish('Pizza');
 
-    expect(page.sheet()).toHaveTextContent(/formats/i);
-    expect(page.sheet()).toHaveTextContent('Margherita');
-    expect(page.sheet()).toHaveTextContent('tomato & basil');
-    expect(page.sheet()).toHaveTextContent('Pepperoni');
-    expect(page.sheet()).toHaveTextContent('spicy');
-    expect(page.sheet()).not.toHaveTextContent('€');
+    expect(sheet.dialog()).toHaveTextContent(/formats/i);
+    expect(sheet.dialog()).toHaveTextContent('Margherita');
+    expect(sheet.dialog()).toHaveTextContent('tomato & basil');
+    expect(sheet.dialog()).toHaveTextContent('Pepperoni');
+    expect(sheet.dialog()).toHaveTextContent('spicy');
+    expect(sheet.dialog()).not.toHaveTextContent('€');
   });
 
   // Same reasoning as the storefront description: jsdom lays nothing out, so the class is
@@ -152,10 +152,10 @@ describe('CartePage', () => {
       ],
     });
 
-    page.openDish('Pizza');
+    const sheet = page.openDish('Pizza');
 
-    const description = within(page.sheet()).getByText(/Pâte maturée/);
-    const detail = within(page.sheet()).getByText(/250 g/);
+    const description = within(sheet.dialog()).getByText(/Pâte maturée/);
+    const detail = within(sheet.dialog()).getByText(/250 g/);
     expect(description.textContent).toContain('\n\n');
     expect(description.className).toContain('whitespace-pre-line');
     expect(detail.className).toContain('whitespace-pre-line');
@@ -167,19 +167,19 @@ describe('CartePage', () => {
       new StubOrderingFacade(true),
     );
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
+    expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('scrolls the whole sheet content, photo and title included', async () => {
     const page = await open(ACME);
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheetScroller()).toContainElement(page.sheetPhoto());
-    expect(page.sheetScroller()).toHaveTextContent('Bœuf bourguignon');
-    expect(page.sheetScroller()).toHaveTextContent('Mijoté 7 heures');
+    expect(sheet.scroller()).toContainElement(sheet.photo());
+    expect(sheet.scroller()).toHaveTextContent('Bœuf bourguignon');
+    expect(sheet.scroller()).toHaveTextContent('Mijoté 7 heures');
   });
 
   // The dialog element survives between items, and an <img> keeps its old pixels on a
@@ -187,62 +187,62 @@ describe('CartePage', () => {
   // empty, or the next item flashes the previous item's photo while its own downloads.
   it('empties the sheet when it closes, so the next item never opens on the previous photo', async () => {
     const page = await open(ACME);
-    page.openDish('Bœuf bourguignon');
-    expect(page.sheetPhoto()).toBeInTheDocument();
+    const sheet = page.openDish('Bœuf bourguignon');
+    expect(sheet.photo()).toBeInTheDocument();
 
-    await page.pressBackdrop();
+    await sheet.pressBackdrop();
 
-    expect(page.sheet().open).toBe(false);
-    expect(page.querySheetPhoto()).not.toBeInTheDocument();
+    expect(sheet.dialog().open).toBe(false);
+    expect(sheet.queryPhoto()).not.toBeInTheDocument();
   });
 
   it('closes the item sheet on a backdrop click, but not when its content is clicked', async () => {
     const page = await open(ACME);
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    page.pressSheetContent();
-    expect(page.sheet().open).toBe(true);
+    sheet.pressContent();
+    expect(sheet.dialog().open).toBe(true);
 
-    await page.pressBackdrop();
-    expect(page.sheet().open).toBe(false);
+    await sheet.pressBackdrop();
+    expect(sheet.dialog().open).toBe(false);
   });
 
   it('dismisses the item sheet when its content is dragged past the threshold, but snaps back on a small drag', async () => {
     const page = await open(ACME);
-    page.openDish('Bœuf bourguignon');
-    Object.defineProperty(page.sheet(), 'offsetHeight', { value: 400, configurable: true });
+    const sheet = page.openDish('Bœuf bourguignon');
+    Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
 
-    page.dragSheetDown(20);
-    expect(page.sheet().open).toBe(true);
+    sheet.dragDown(20);
+    expect(sheet.dialog().open).toBe(true);
 
-    page.dragSheetDown(300);
-    expect(page.sheet().open).toBe(false);
+    sheet.dragDown(300);
+    expect(sheet.dialog().open).toBe(false);
   });
 
   it('follows a finger dragging the sheet down, then settles back when let go short of the threshold', async () => {
     const page = await open(ACME);
-    page.openDish('Bœuf bourguignon');
-    Object.defineProperty(page.sheet(), 'offsetHeight', { value: 400, configurable: true });
+    const sheet = page.openDish('Bœuf bourguignon');
+    Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
 
-    page.touchSheet().slideSheetDown(30);
-    expect(page.sheet().style.transform).toBe('translateY(30px)');
-    expect(page.sheet().style.transition).toBe('none');
+    sheet.touch().slideDown(30);
+    expect(sheet.dialog().style.transform).toBe('translateY(30px)');
+    expect(sheet.dialog().style.transition).toBe('none');
 
-    page.letGoOfSheet();
-    expect(page.sheet().open).toBe(true);
-    expect(page.sheet().style.transform).toBe('');
-    expect(page.sheet().style.transition).toBe('');
+    sheet.letGo();
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog().style.transform).toBe('');
+    expect(sheet.dialog().style.transition).toBe('');
   });
 
   it('scrolls instead of dragging when the sheet content is not at the top', async () => {
     const page = await open(ACME);
-    page.openDish('Bœuf bourguignon');
-    Object.defineProperty(page.sheet(), 'offsetHeight', { value: 400, configurable: true });
+    const sheet = page.openDish('Bœuf bourguignon');
+    Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
 
-    page.scrollSheet(200).dragSheetDown(300);
+    sheet.scroll(200).dragDown(300);
 
-    expect(page.sheet().open).toBe(true);
-    expect(page.sheet().style.transform).toBe('');
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog().style.transform).toBe('');
   });
 
   it('shows a coming-soon message for an unpublished storefront', async () => {

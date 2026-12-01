@@ -280,65 +280,65 @@ describe('StorefrontPage', () => {
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[0]] }],
     });
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheet().open).toBe(true);
-    expect(page.sheet()).toHaveTextContent('Mijoté 7 heures');
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog()).toHaveTextContent('Mijoté 7 heures');
   });
 
   it('offers to add a dish from the menu to the basket while the storefront takes orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheetButton('Ajouter au panier · 13,00 €')).toBeInTheDocument();
+    expect(sheet.button('Ajouter au panier · 13,00 €')).toBeInTheDocument();
   });
 
   it('offers a quantity of 1 for a dish while the storefront takes orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.quantity()).toHaveTextContent('1');
+    expect(sheet.quantity()).toHaveTextContent('1');
   });
 
   it('raises the quantity by one with +', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    page.increaseQuantity();
+    sheet.increaseQuantity();
 
-    expect(page.quantity()).toHaveTextContent('2');
+    expect(sheet.quantity()).toHaveTextContent('2');
   });
 
   it('lowers the quantity by one with −', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
     page.openDish('Bœuf bourguignon').raiseQuantityTo(2);
 
-    page.decreaseQuantity();
+    page.sheet().decreaseQuantity();
 
-    expect(page.quantity()).toHaveTextContent('1');
+    expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
   it('keeps − within reach at 1 but unavailable, so the quantity stays at 1', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    page.decreaseQuantity();
+    sheet.decreaseQuantity();
 
-    expect(page.quantity()).toHaveTextContent('1');
-    expect(page.decreaseQuantityButton()).toBeEnabled();
-    expect(page.decreaseQuantityButton()).toHaveAttribute('aria-disabled', 'true');
+    expect(sheet.quantity()).toHaveTextContent('1');
+    expect(sheet.decreaseQuantityButton()).toBeEnabled();
+    expect(sheet.decreaseQuantityButton()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('opens another dish at a quantity of 1', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
     page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
-    await page.pressBackdrop();
+    await page.sheet().pressBackdrop();
 
     page.openDish('Tarte tatin');
 
-    expect(page.quantity()).toHaveTextContent('1');
+    expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
   it('keeps the quantity chosen when the storefront refreshes', async () => {
@@ -349,7 +349,7 @@ describe('StorefrontPage', () => {
     storefront.refreshedTo(structuredClone(ACME_LIVE_AT_SAINT_ANTOINE));
     page.detectChanges();
 
-    expect(page.quantity()).toHaveTextContent('3');
+    expect(page.sheet().quantity()).toHaveTextContent('3');
   });
 
   it.each([
@@ -357,68 +357,68 @@ describe('StorefrontPage', () => {
     { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
   ])('names on its button the total for the quantity chosen: $quantity × $dish', async ({ dish, quantity, total }) => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-    page.openDish(dish);
+    const sheet = page.openDish(dish);
 
-    page.raiseQuantityTo(quantity);
+    sheet.raiseQuantityTo(quantity);
 
-    expect(page.sheetButton(`Ajouter au panier · ${total}`)).toBeInTheDocument();
+    expect(sheet.button(`Ajouter au panier · ${total}`)).toBeInTheDocument();
   });
 
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
 
-    page.openDish('Pizza');
+    const sheet = page.openDish('Pizza');
 
-    expect(page.queryQuantity()).not.toBeInTheDocument();
-    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+    expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('offers no quantity and nothing to add while the storefront takes no orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.queryQuantity()).not.toBeInTheDocument();
-    expect(page.querySheetButton(/Ajouter au panier/)).not.toBeInTheDocument();
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+    expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
   });
 
   it('says a sold-out dish is sold out for the day in its sheet, even while the storefront takes no orders', async () => {
     const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(false));
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+    expect(sheet.dialog()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
   it('offers nothing to add for a sold-out dish while the storefront takes orders', async () => {
     const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(true));
 
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
-    expect(page.querySheetButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
+    expect(sheet.queryButton('Ajouter au panier · 13,00 €')).not.toBeInTheDocument();
   });
 
   it('says a dish that sells out while its sheet is open is sold out, at the next refresh', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
     storefront.refreshedTo(ACME_SOLD_OUT_OF_BOURGUIGNON);
     page.detectChanges();
 
-    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+    expect(sheet.dialog()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
   it('keeps showing a dish taken off the menu while its sheet is open, as sold out, at the next refresh', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
-    page.openDish('Bœuf bourguignon');
+    const sheet = page.openDish('Bœuf bourguignon');
 
     storefront.refreshedTo(ACME_BOURGUIGNON_OFF_THE_MENU);
     page.detectChanges();
 
-    expect(page.sheet()).toHaveTextContent('Bœuf bourguignon');
-    expect(page.sheet()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+    expect(sheet.dialog()).toHaveTextContent('Bœuf bourguignon');
+    expect(sheet.dialog()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
   });
 
   it('keeps the upcoming list to names and prices, without item cards', async () => {
