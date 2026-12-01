@@ -1,104 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, ElementRef, input, signal, viewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, signal, viewChild } from '@angular/core';
+import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
+import { QuantityStepper } from '../../core/quantity-stepper';
 import { BasketLine } from '../basket/basket-line';
 import { ItemViewModel } from '../storefront-view-model';
-import { DragToDismiss } from '../../core/drag-to-dismiss';
-import { QuantityStepper } from '../../core/quantity-stepper';
 
 @Component({
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  encapsulation: ViewEncapsulation.None,
   host: { class: 'contents' },
-  imports: [DragToDismiss, QuantityStepper],
-  styles: `
-    .item-sheet {
-      transform: translateY(100%);
-      transition-property: transform, overlay, display;
-      transition-duration: 0.3s;
-      transition-timing-function: ease-out;
-      transition-behavior: allow-discrete;
-    }
-    .item-sheet[open] {
-      transform: translateY(0);
-    }
-    .item-sheet.closing {
-      transform: translateY(100%);
-    }
-    @starting-style {
-      .item-sheet[open] {
-        transform: translateY(100%);
-      }
-    }
-    .item-sheet::backdrop {
-      background-color: rgb(0 0 0 / 0);
-      transition-property: background-color, overlay, display;
-      transition-duration: 0.3s;
-      transition-timing-function: ease-out;
-      transition-behavior: allow-discrete;
-    }
-    .item-sheet[open]::backdrop {
-      background-color: rgb(0 0 0 / 0.5);
-    }
-    .item-sheet.closing::backdrop {
-      background-color: rgb(0 0 0 / 0);
-    }
-    @starting-style {
-      .item-sheet[open]::backdrop {
-        background-color: rgb(0 0 0 / 0);
-      }
-    }
-    @media (min-width: 40rem) {
-      .item-sheet {
-        transform: scale(0.96);
-        opacity: 0;
-        transition-property: transform, opacity, overlay, display;
-      }
-      .item-sheet[open] {
-        transform: scale(1);
-        opacity: 1;
-      }
-      .item-sheet.closing {
-        transform: scale(0.96);
-        opacity: 0;
-      }
-      @starting-style {
-        .item-sheet[open] {
-          transform: scale(0.96);
-          opacity: 0;
-        }
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .item-sheet,
-      .item-sheet::backdrop {
-        transition: none;
-      }
-    }
-  `,
+  imports: [BottomSheet, QuantityStepper],
   template: `
-    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- native dialog closes on Escape; click is backdrop-dismiss only -->
-    <dialog
-      #dialog
-      aria-labelledby="item-sheet-title"
-      class="item-sheet mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-3xl bg-canvas p-0 sm:mb-auto sm:mt-auto sm:rounded-3xl"
-      [class.closing]="closing()"
-      [style]="dragStyle()"
-      (click)="dismissOnBackdrop($event)"
-      (close)="onClosed()"
-      (transitionend)="onSlideEnd($event)"
-    >
-      @if (item(); as item) {
-        <div
-          class="h-[80dvh] overflow-y-auto overscroll-y-none p-5 pt-2 sm:h-auto sm:max-h-[85dvh] sm:pt-5"
-          [appDragToDismiss]="dialog"
-          (dragTo)="dragOffset.set($event)"
-          (dismissed)="dismiss()"
-        >
-          <div class="-mt-1 mb-2 flex cursor-grab justify-center py-2 sm:hidden">
-            <span class="h-1.5 w-10 rounded-pill bg-line-strong"></span>
-          </div>
+    <app-bottom-sheet labelledBy="item-sheet-title">
+      <ng-template>
+        @if (item(); as item) {
           @if (item.photo; as photo) {
             <!-- Same srcset as the card, so this is usually a cache hit on the photo the
                  card already loaded. sizes: the sheet's max-w-xl minus its p-5. -->
@@ -152,9 +67,9 @@ import { QuantityStepper } from '../../core/quantity-stepper';
               Ajouter au panier · {{ line.price().label() }}
             </button>
           }
-        </div>
-      }
-    </dialog>
+        }
+      </ng-template>
+    </app-bottom-sheet>
   `,
 })
 export class ItemSheet {
@@ -170,52 +85,11 @@ export class ItemSheet {
     const price = this.item()?.price;
     return price === undefined ? null : new BasketLine(Euros.ofCents(price), this.quantity());
   });
-
-  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  protected readonly closing = signal(false);
-  protected readonly dragOffset = signal<number | null>(null);
-  protected readonly dragStyle = computed(() => {
-    const offset = this.dragOffset();
-    return offset === null ? null : { transform: `translateY(${offset}px)`, transition: 'none' };
-  });
+  private readonly sheet = viewChild.required(BottomSheet);
 
   open(item: ItemViewModel): void {
     this.opened.set(item);
     this.quantity.set(1);
-    this.dialog().nativeElement.showModal();
-  }
-
-  // The dialog element survives between items, and an <img> keeps its old pixels on a src
-  // change until the new photo decodes. Tearing the content down on close means the next
-  // open builds a fresh <img> and a fresh scroller — no previous item's photo while the new
-  // one loads, no inherited scroll offset. The close event also covers Escape, which the
-  // native dialog handles without going through dismiss().
-  protected onClosed(): void {
-    this.opened.set(null);
-  }
-
-  protected dismissOnBackdrop(event: MouseEvent): void {
-    if (event.target === this.dialog().nativeElement) {
-      this.dismiss();
-    }
-  }
-
-  // Slide the sheet out via the `.closing` class while it stays in the top layer, then close on
-  // transitionend — WebKit doesn't animate the native `overlay`/top-layer exit, so a plain close()
-  // vanishes. Reduced-motion (and non-browser/test) skips straight to close.
-  protected dismiss(): void {
-    this.dragOffset.set(null);
-    if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
-      this.closing.set(true);
-    } else {
-      this.dialog().nativeElement.close();
-    }
-  }
-
-  protected onSlideEnd(event: TransitionEvent): void {
-    if (event.propertyName === 'transform' && this.closing()) {
-      this.closing.set(false);
-      this.dialog().nativeElement.close();
-    }
+    this.sheet().open();
   }
 }
