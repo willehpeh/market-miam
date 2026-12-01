@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
 
+const FEWEST = 1;
 let steppers = 0;
 
 @Component({
@@ -11,8 +12,8 @@ let steppers = 0;
       <button
         type="button"
         aria-label="Diminuer la quantité"
-        class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
-        [disabled]="quantity() === 1"
+        class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk aria-disabled:cursor-default aria-disabled:opacity-50"
+        [aria-disabled]="atFewest()"
         (click)="decrease()"
       >
         −
@@ -33,9 +34,10 @@ let steppers = 0;
 export class QuantityStepper {
   readonly quantity = model.required<number>();
   protected readonly id = `quantity-${++steppers}`;
+  protected readonly atFewest = computed(() => this.quantity() === FEWEST);
 
   protected decrease(): void {
-    this.quantity.update((quantity) => quantity - 1);
+    this.quantity.update((quantity) => Math.max(FEWEST, quantity - 1));
   }
 
   protected increase(): void {
