@@ -1,7 +1,10 @@
+import { Signal } from '@angular/core';
 import { screen } from '@testing-library/angular';
 import { FakeAuthFacade } from '../core/auth/fake.auth.facade';
 import { FakeInvitationFacade } from '../invitations/fake.invitation.facade';
 import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
+import { AccountsFacade } from '../accounts/accounts.facade';
+import { AccountListing } from '../accounts/accounts';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { OperatorPageObject } from './operator-page.page-object';
@@ -9,6 +12,30 @@ import { OperatorPageObject } from './operator-page.page-object';
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };
 const BRIOCHE = { email: 'owner@brioche.test', vendorId: 'brioche-co', subdomain: null };
 const CROISSANT = { email: 'owner@croissant.test', vendorId: 'croissant-co', subdomain: null };
+
+class SpyAccountsFacade implements AccountsFacade {
+  private asked = 0;
+  readonly accounts: Signal<AccountListing[]>;
+  readonly loading: Signal<boolean>;
+  readonly failed: Signal<boolean>;
+  readonly refused: Signal<boolean>;
+
+  constructor(private readonly fake: FakeAccountsFacade) {
+    this.accounts = fake.accounts;
+    this.loading = fake.loading;
+    this.failed = fake.failed;
+    this.refused = fake.refused;
+  }
+
+  load(): void {
+    this.asked++;
+    this.fake.load();
+  }
+
+  loads(): number {
+    return this.asked;
+  }
+}
 
 describe('OperatorPage', () => {
   let auth: FakeAuthFacade;
@@ -34,10 +61,11 @@ describe('OperatorPage', () => {
   }
 
   it('offers to sign in when no one is, without calling the API', async () => {
-    const page = await open();
+    const spy = new SpyAccountsFacade(accounts);
+    const page = await OperatorPageObject.render({ auth, invitations, accounts: spy, erasures, assignments });
 
     expect(page.signInButton()).toBeInTheDocument();
-    expect(accounts.loads).toBe(0);
+    expect(spy.loads()).toBe(0);
   });
 
   it('says it is loading while the sign-in is still pending', async () => {
@@ -64,19 +92,20 @@ describe('OperatorPage', () => {
   });
 
   it('asks for the accounts once someone is signed in, not before', async () => {
-    const page = await open();
-    expect(accounts.loads).toBe(0);
+    const spy = new SpyAccountsFacade(accounts);
+    const page = await OperatorPageObject.render({ auth, invitations, accounts: spy, erasures, assignments });
+    expect(spy.loads()).toBe(0);
 
     page.signIn();
 
-    expect(accounts.loads).toBe(1);
+    expect(spy.loads()).toBe(1);
   });
 
   it('lists each account with its storefront and its vendor id', async () => {
-    accounts.accounts.set([
+    accounts.holding(
       { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' },
       { email: 'owner@brioche.test', vendorId: 'brioche-co', subdomain: null },
-    ]);
+    );
 
     const page = await signedIn();
 
@@ -88,10 +117,10 @@ describe('OperatorPage', () => {
   });
 
   it('marks an account that is not a vendor, and one without an email', async () => {
-    accounts.accounts.set([
+    accounts.holding(
       { email: 'operator@marketmiam.test', vendorId: null, subdomain: null },
       { email: null, vendorId: 'no-email-vendor', subdomain: null },
-    ]);
+    );
 
     const page = await signedIn();
 
@@ -103,7 +132,7 @@ describe('OperatorPage', () => {
 
   // Its account opens once the processor has run (ADR 0060): until then it is an invitation.
   it('shows an invited vendor as invited, with its vendor id', async () => {
-    accounts.accounts.set([{ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true }]);
+    accounts.holding({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true });
 
     const page = await signedIn();
 
@@ -112,7 +141,7 @@ describe('OperatorPage', () => {
 
   // Their address waits for their first sign-in (ADR 0065).
   it("shows an invited vendor's storefront once assigned, still invited", async () => {
-    accounts.accounts.set([{ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: 'chez-marie', invited: true }]);
+    accounts.holding({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: 'chez-marie', invited: true });
 
     const page = await signedIn();
 
@@ -126,7 +155,7 @@ describe('OperatorPage', () => {
   });
 
   it('says so when the accounts cannot be loaded', async () => {
-    accounts.failed.set(true);
+    accounts.goUnreachable();
 
     await signedIn();
 
@@ -134,7 +163,7 @@ describe('OperatorPage', () => {
   });
 
   it('says it is loading the accounts', async () => {
-    accounts.loading.set(true);
+    accounts.answerLater();
 
     await signedIn();
 
@@ -142,7 +171,7 @@ describe('OperatorPage', () => {
   });
 
   it('says so when the API refuses the sign-in, and offers no invitation', async () => {
-    accounts.refused.set(true);
+    accounts.refuseTheSignIn();
 
     const page = await signedIn();
 
@@ -204,7 +233,7 @@ describe('OperatorPage', () => {
 
   // Their storefront's address, which their printed QR codes will carry (ADR 0065).
   it("assigns the subdomain typed on the row of a vendor with none", async () => {
-    accounts.accounts.set([ACME, BRIOCHE]);
+    accounts.holding(ACME, BRIOCHE);
     const page = await signedIn();
 
     await page.assignSubdomain('owner@brioche.test', 'brioche');
@@ -217,7 +246,7 @@ describe('OperatorPage', () => {
     ['a vendor who has one', ACME],
     ['an erased vendor', { ...BRIOCHE, erased: true as const }],
   ])('offers no subdomain to %s', async (_, account) => {
-    accounts.accounts.set([account]);
+    accounts.holding(account);
     const page = await signedIn();
 
     expect(page.querySubdomainField(account.email)).not.toBeInTheDocument();
@@ -226,7 +255,7 @@ describe('OperatorPage', () => {
   // One assignment at a time: a second asked for while one is in flight would be ignored, so none
   // is offered until the api answers.
   it('holds every Assign button while an assignment is in flight', async () => {
-    accounts.accounts.set([BRIOCHE, CROISSANT]);
+    accounts.holding(BRIOCHE, CROISSANT);
     assignments.assigning.set('brioche-co');
     const page = await signedIn();
 
@@ -240,7 +269,7 @@ describe('OperatorPage', () => {
     ['invalid', 'Not assigned: no storefront can have that subdomain.'],
     ['not-assigned', 'Not assigned: try again.'],
   ] as const)('says why a subdomain was not assigned (%s), beside its row', async (refusal, message) => {
-    accounts.accounts.set([BRIOCHE, CROISSANT]);
+    accounts.holding(BRIOCHE, CROISSANT);
     const page = await signedIn();
     await page.assignSubdomain('owner@brioche.test', 'brioche');
 
@@ -256,11 +285,11 @@ describe('OperatorPage', () => {
 
   // Assign would otherwise give the name typed to whichever vendor's row took its place.
   it('keeps a name typed with its vendor when an invitation joins the list above them', async () => {
-    accounts.accounts.set([BRIOCHE]);
+    accounts.holding(BRIOCHE);
     const page = await signedIn();
     page.typeSubdomain('owner@brioche.test', 'brioche');
 
-    accounts.accounts.set([{ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true }, BRIOCHE]);
+    accounts.refreshedTo({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true }, BRIOCHE);
     page.detectChanges();
 
     expect(page.subdomainField('owner@brioche.test')).toHaveValue('brioche');
@@ -269,7 +298,7 @@ describe('OperatorPage', () => {
 
   // Erasure cannot be undone (ADR 0058): the operator confirms it before it goes.
   it('erases a vendor once the operator confirms', async () => {
-    accounts.accounts.set([ACME]);
+    accounts.holding(ACME);
     const page = await signedIn();
 
     page.askToErase('owner@acme.test').confirmErasure();
@@ -279,7 +308,7 @@ describe('OperatorPage', () => {
 
   // Its account closes once the processor has run: there is nothing left to erase (ADR 0063).
   it('shows an erased vendor as erased, with nothing left to erase', async () => {
-    accounts.accounts.set([{ ...ACME, erased: true }]);
+    accounts.holding({ ...ACME, erased: true });
     const page = await signedIn();
 
     expect(page.accounts()).toEqual(['owner@acme.test erased acme-bakery']);
@@ -289,7 +318,7 @@ describe('OperatorPage', () => {
   // One erasure at a time: a second asked for while one is in flight would be ignored, so none is
   // offered until the api answers.
   it('holds every Erase button while an erasure is in flight', async () => {
-    accounts.accounts.set([ACME, BRIOCHE]);
+    accounts.holding(ACME, BRIOCHE);
     erasures.erasing.set('acme-bakery');
     const page = await signedIn();
 
@@ -299,7 +328,7 @@ describe('OperatorPage', () => {
 
   // Beside the row it concerns, whose Erase button is there to try again.
   it('says which vendor could not be erased, beside their row', async () => {
-    accounts.accounts.set([ACME, BRIOCHE]);
+    accounts.holding(ACME, BRIOCHE);
     erasures.failed.set('acme-bakery');
     const page = await signedIn();
 
