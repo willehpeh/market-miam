@@ -311,14 +311,24 @@ describe('StorefrontPage', () => {
     expect(page.quantity()).toHaveTextContent('2');
   });
 
-  it('lowers the quantity by one with −, which is disabled at 1', async () => {
+  it('lowers the quantity by one with −', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
     page.openDish('Bœuf bourguignon').raiseQuantityTo(2);
 
     page.decreaseQuantity();
 
     expect(page.quantity()).toHaveTextContent('1');
-    expect(page.decreaseQuantityButton()).toBeDisabled();
+  });
+
+  it('keeps − within reach at 1 but unavailable, so the quantity stays at 1', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    page.openDish('Bœuf bourguignon');
+
+    page.decreaseQuantity();
+
+    expect(page.quantity()).toHaveTextContent('1');
+    expect(page.decreaseQuantityButton()).toBeEnabled();
+    expect(page.decreaseQuantityButton()).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('opens another dish at a quantity of 1', async () => {
