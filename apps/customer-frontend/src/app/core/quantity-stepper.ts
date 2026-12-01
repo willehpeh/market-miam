@@ -12,7 +12,7 @@ let steppers = 0;
       <button
         type="button"
         aria-label="Diminuer la quantité"
-        class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk aria-disabled:cursor-default aria-disabled:opacity-50"
+        class="icon-btn size-10 text-2xl font-normal"
         [aria-disabled]="atFewest()"
         (click)="decrease()"
       >
@@ -22,7 +22,7 @@ let steppers = 0;
       <button
         type="button"
         aria-label="Augmenter la quantité"
-        class="size-10 rounded-none bg-transparent p-0 text-2xl font-normal text-ink shadow-none hover:bg-surface-sunk active:bg-surface-sunk"
+        class="icon-btn size-10 text-2xl font-normal"
         (click)="increase()"
       >
         +
