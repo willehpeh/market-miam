@@ -63,7 +63,7 @@ import { ItemViewModel } from '../storefront-view-model';
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders() && line(); as line) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">
+            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add()">
               Ajouter au panier · {{ line.price().label() }}
             </button>
           }
@@ -91,5 +91,9 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.sheet().open();
+  }
+
+  protected add(): void {
+    this.sheet().close();
   }
 }

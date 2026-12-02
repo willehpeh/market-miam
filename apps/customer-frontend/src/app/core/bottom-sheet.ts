@@ -102,7 +102,7 @@ import { DragToDismiss } from './drag-to-dismiss';
           class="h-[80dvh] overflow-y-auto overscroll-y-none p-5 pt-2 sm:h-auto sm:max-h-[85dvh] sm:pt-5"
           [appDragToDismiss]="dialog"
           (dragTo)="dragOffset.set($event)"
-          (dismissed)="dismiss()"
+          (dismissed)="close()"
         >
           <div class="-mt-1 mb-2 flex cursor-grab justify-center py-2 sm:hidden">
             <span class="h-1.5 w-10 rounded-pill bg-line-strong"></span>
@@ -120,7 +120,7 @@ export class BottomSheet {
   // change until the new photo decodes. Tearing the content down on close means the next
   // open builds a fresh <img> and a fresh scroller — no previous content's photo while the new
   // one loads, no inherited scroll offset. The close event also covers Escape, which the
-  // native dialog handles without going through dismiss().
+  // native dialog handles without going through close().
   protected readonly shown = signal(false);
   protected readonly closing = signal(false);
   protected readonly dragOffset = signal<number | null>(null);
@@ -137,14 +137,14 @@ export class BottomSheet {
 
   protected dismissOnBackdrop(event: MouseEvent): void {
     if (event.target === this.dialog().nativeElement) {
-      this.dismiss();
+      this.close();
     }
   }
 
   // Slide the sheet out via the `.closing` class while it stays in the top layer, then close on
   // transitionend — WebKit doesn't animate the native `overlay`/top-layer exit, so a plain close()
   // vanishes. Reduced-motion (and non-browser/test) skips straight to close.
-  protected dismiss(): void {
+  close(): void {
     this.dragOffset.set(null);
     if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
       this.closing.set(true);
