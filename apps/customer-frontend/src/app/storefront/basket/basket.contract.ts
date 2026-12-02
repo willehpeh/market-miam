@@ -62,5 +62,15 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.total().label()).toBe('32,50 €');
     });
+
+    it('empties once orders stop', () => {
+      const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+      ordersStop();
+
+      expect(basket.dishCount()).toBe(0);
+      expect(basket.total().label()).toBe('0,00 €');
+    });
   });
 }
