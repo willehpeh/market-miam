@@ -371,6 +371,15 @@ describe('StorefrontPage', () => {
     expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
   });
 
+  it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+
+    page.openDish('Bœuf bourguignon').addToBasket();
+
+    expect(page.footerCredit().compareDocumentPosition(page.basketLinkRoom()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(page.basketLinkRoom()).toHaveClass('h-24');
+  });
+
   it('names a single dish in the singular on the basket link', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
