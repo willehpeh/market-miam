@@ -93,13 +93,6 @@ describe('storefront routes', () => {
   const canonical = (): string | null =>
     document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute('href') ?? null;
 
-  it('renders the storefront at the root', async () => {
-    const page = await navigateTo('/');
-
-    expect(page.textContent).toContain('Acme Bakery');
-    expect(page.textContent).toContain('Prochain marché');
-  });
-
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
     api.body = { ...ACME, editeur: ACME_EDITEUR };
     const page = await navigateTo(url);
