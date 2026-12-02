@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/angular';
+import { basketFor } from './basket/fake.basket.facade';
 import { storefrontOf } from './fake.storefront.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
@@ -96,7 +97,7 @@ describe('StorefrontPage', () => {
     view: StorefrontViewModel | null,
     ordering = new StubOrderingFacade(),
   ): Promise<StorefrontPageObject> {
-    return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering });
+    return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering, basket: basketFor(view) });
   }
 
   it('renders the vendor name, description and phone for a published storefront', async () => {
