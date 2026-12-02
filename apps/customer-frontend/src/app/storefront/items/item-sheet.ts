@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
@@ -63,7 +63,7 @@ import { ItemViewModel } from '../storefront-view-model';
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders() && line(); as line) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add()">
+            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
               Ajouter au panier · {{ line.price().label() }}
             </button>
           }
@@ -75,6 +75,7 @@ import { ItemViewModel } from '../storefront-view-model';
 export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
+  readonly added = output<{ itemId: string; quantity: number }>();
   private readonly opened = signal<ItemViewModel | null>(null);
   protected readonly item = computed(() => {
     const opened = this.opened();
@@ -93,7 +94,8 @@ export class ItemSheet {
     this.sheet().open();
   }
 
-  protected add(): void {
+  protected add(item: ItemViewModel): void {
+    this.added.emit({ itemId: item.itemId, quantity: this.quantity() });
     this.sheet().close();
   }
 }

@@ -10,6 +10,7 @@ import { appRoutes } from './app.routes';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideOrdering } from './storefront/ordering/ordering.providers';
+import { provideBasket } from './storefront/basket/basket.providers';
 import {
   provideClientHydration,
   withEventReplay,
@@ -34,5 +35,6 @@ export const appConfig: ApplicationConfig = {
     provideNgrx(),
     provideStorefront(),
     provideOrdering(),
+    provideBasket(),
   ],
 };

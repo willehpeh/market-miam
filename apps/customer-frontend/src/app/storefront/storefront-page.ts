@@ -3,6 +3,8 @@ import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../core/storefront-host';
 import { StorefrontFacade } from './storefront.facade';
 import { OrderingFacade } from './ordering/ordering.facade';
+import { BasketFacade } from './basket/basket.facade';
+import { BasketLink } from './basket/basket-link';
 import { StorefrontMetadata } from './storefront-metadata';
 import { ComingSoonPage } from './coming-soon/coming-soon-page';
 import { StorefrontHero } from './layout/storefront-hero';
@@ -13,7 +15,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 @Component({
   selector: 'app-storefront-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ComingSoonPage, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter],
+  imports: [RouterLink, ComingSoonPage, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter, BasketLink],
   template: `
     @if (storefront(); as storefront) {
       @switch (storefront.status) {
@@ -81,7 +83,16 @@ import { StorefrontFooter } from './layout/storefront-footer';
               }
             </div>
 
-            <app-item-sheet #sheet [items]="nextMarket()?.items ?? []" [takingOrders]="takingOrders()" />
+            <app-item-sheet
+              #sheet
+              [items]="nextMarket()?.items ?? []"
+              [takingOrders]="takingOrders()"
+              (added)="basket.add($event.itemId, $event.quantity)"
+            />
+
+            @if (basket.dishCount()) {
+              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
+            }
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
           </main>
@@ -102,6 +113,7 @@ export class StorefrontPage {
   // navigation (decision 8).
   protected readonly storefront = inject(StorefrontFacade).view;
   protected readonly takingOrders = inject(OrderingFacade).takingOrders;
+  protected readonly basket = inject(BasketFacade);
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
   // to know the next market is off more than they need the one after it.
