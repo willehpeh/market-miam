@@ -1,6 +1,6 @@
 import { computed, signal } from '@angular/core';
 import { Euros } from '../../core/euros';
-import { ItemViewModel, StorefrontViewModel } from '../storefront-view-model';
+import { featuredMarket, ItemViewModel, StorefrontViewModel } from '../storefront-view-model';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
 
@@ -23,5 +23,5 @@ export class FakeBasketFacade implements BasketFacade {
 }
 
 export function basketFor(storefront: StorefrontViewModel | null): FakeBasketFacade {
-  return new FakeBasketFacade(storefront?.status === 'published' ? (storefront.upcomingMarkets[0]?.items ?? []) : []);
+  return new FakeBasketFacade(featuredMarket(storefront)?.items ?? []);
 }
