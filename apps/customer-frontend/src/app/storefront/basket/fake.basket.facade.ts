@@ -15,6 +15,10 @@ export class FakeBasketFacade implements BasketFacade {
   add(line: BasketLine): void {
     this.lines.update((lines) => [...lines, line]);
   }
+
+  ordersStop(): void {
+    this.lines.set([]);
+  }
 }
 
 export function basketFor(storefront: StorefrontViewModel | null): FakeBasketFacade {

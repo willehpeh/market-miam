@@ -31,17 +31,22 @@ const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   ],
 };
 
-export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketFacade): void {
+export interface BasketUnderTest {
+  basket: BasketFacade;
+  ordersStop(): void;
+}
+
+export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketUnderTest): void {
   describe(`Basket facade contract: ${name}`, () => {
     it('holds nothing at first', () => {
-      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       expect(basket.dishCount()).toBe(0);
       expect(basket.total().label()).toBe('0,00 €');
     });
 
     it('counts the dishes added', () => {
-      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       basket.add({ itemId: 'bourguignon', quantity: 2 });
       basket.add({ itemId: 'tatin', quantity: 1 });
@@ -50,7 +55,7 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
     });
 
     it("prices the dishes added from the featured market's menu", () => {
-      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       basket.add({ itemId: 'bourguignon', quantity: 2 });
       basket.add({ itemId: 'tatin', quantity: 1 });
