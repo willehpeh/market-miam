@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { AccountsFacade } from './accounts.facade';
 import { AccountListing } from './accounts';
+import { Answers } from '../core/answers';
 
 @Injectable()
 export class FakeAccountsFacade implements AccountsFacade {
@@ -8,8 +9,9 @@ export class FakeAccountsFacade implements AccountsFacade {
   private readonly asking = signal(false);
   private readonly unreachable = signal(false);
   private readonly refusing = signal(false);
+  private readonly answers = new Answers();
   private held: AccountListing[] = [];
-  private answer = (): void => {
+  private outcome = (): void => {
     this.asking.set(false);
     this.listed.set(this.held);
   };
@@ -29,27 +31,31 @@ export class FakeAccountsFacade implements AccountsFacade {
   }
 
   goUnreachable(): void {
-    this.answer = () => {
+    this.outcome = () => {
       this.asking.set(false);
       this.unreachable.set(true);
     };
   }
 
   refuseTheSignIn(): void {
-    this.answer = () => {
+    this.outcome = () => {
       this.asking.set(false);
       this.refusing.set(true);
     };
   }
 
   answerLater(): void {
-    this.answer = () => undefined;
+    this.answers.holdBack();
+  }
+
+  answer(): void {
+    this.answers.release();
   }
 
   load(): void {
     this.asking.set(true);
     this.unreachable.set(false);
     this.refusing.set(false);
-    this.answer();
+    this.answers.give(() => this.outcome());
   }
 }
