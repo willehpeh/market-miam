@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { PublishedCustomerStorefront } from '../customer-storefront';
+import { BasketFacade } from './basket.facade';
+
+const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
+  status: 'published',
+  editeur: null,
+  name: 'Chez Marie',
+  description: '',
+  phone: '',
+  coverPhoto: null,
+  cartePricesVisible: true,
+  items: [],
+  upcomingMarkets: [
+    {
+      date: '2026-06-23',
+      weekday: 'TUE',
+      marketName: 'Marché de Belleville',
+      startTime: '07:00',
+      endTime: '14:30',
+      postalCode: '75011',
+      town: 'Paris',
+      cancelled: false,
+      inProgress: true,
+      items: [
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', price: 1300, imageReference: '', allergens: null },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', price: 650, imageReference: '', allergens: null },
+      ],
+      soldOutItemIds: [],
+    },
+  ],
+};
+
+export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketFacade): void {
+  describe(`Basket facade contract: ${name}`, () => {
+    it('holds nothing at first', () => {
+      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      expect(basket.dishCount()).toBe(0);
+      expect(basket.total().label()).toBe('0,00 €');
+    });
+  });
+}
