@@ -208,16 +208,24 @@ describe('OperatorPage', () => {
   it.each([
     ['email-in-use', 'An account already has this address'],
     ['invalid-email', "That isn't a valid email address"],
-    ['not-sent', "The invitation couldn't be sent. Try again."],
-  ] as const)('says why an invitation was refused (%s), keeping the address to correct or retry', async (refusal, message) => {
+  ] as const)('says why the api refused an address (%s), keeping it to correct', async (refusal, message) => {
+    invitations.refusing(refusal);
     const page = await signedIn();
-    await page.invite('owner@acme.test');
 
-    invitations.refusal.set(refusal);
-    page.detectChanges();
+    await page.invite('owner@acme.test');
 
     expect(screen.getByText(message, { exact: false })).toBeInTheDocument();
     expect(page.addressField()).toHaveValue('owner@acme.test');
+  });
+
+  it("says when an invitation couldn't be sent, keeping the address to retry", async () => {
+    invitations.goUnreachable();
+    const page = await signedIn();
+
+    await page.invite('marie@example.com');
+
+    expect(screen.getByText("The invitation couldn't be sent. Try again.", { exact: false })).toBeInTheDocument();
+    expect(page.addressField()).toHaveValue('marie@example.com');
   });
 
   it('says whom the invitation went to, and clears the address for the next', async () => {

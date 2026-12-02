@@ -49,7 +49,7 @@ export const accountsFeature = createFeature({
 });
 
 // The api's order: by email, accounts without one last.
-function byEmail(a: AccountListing, b: AccountListing): number {
+export function byEmail(a: AccountListing, b: AccountListing): number {
   if (a.email === b.email) return 0;
   if (a.email === null) return 1;
   if (b.email === null) return -1;
@@ -57,6 +57,6 @@ function byEmail(a: AccountListing, b: AccountListing): number {
 }
 
 // The vendor's row changed, every other row as it was.
-function changed(vendorId: string, change: Partial<AccountListing>): (account: AccountListing) => AccountListing {
+export function changed(vendorId: string, change: Partial<AccountListing>): (account: AccountListing) => AccountListing {
   return (account) => (account.vendorId === vendorId ? { ...account, ...change } : account);
 }

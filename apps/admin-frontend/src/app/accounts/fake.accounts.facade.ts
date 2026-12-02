@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { AccountsFacade } from './accounts.facade';
 import { AccountListing } from './accounts';
 import { Answers } from '../core/answers';
+import { byEmail, changed } from './accounts.state';
 
 @Injectable()
 export class FakeAccountsFacade implements AccountsFacade {
@@ -50,6 +51,18 @@ export class FakeAccountsFacade implements AccountsFacade {
 
   answer(): void {
     this.answers.release();
+  }
+
+  invited(email: string, vendorId: string): void {
+    this.listed.set([...this.listed(), { email, vendorId, subdomain: null, invited: true as const }].sort(byEmail));
+  }
+
+  erased(vendorId: string): void {
+    this.listed.set(this.listed().map(changed(vendorId, { erased: true })));
+  }
+
+  assigned(vendorId: string, subdomain: string): void {
+    this.listed.set(this.listed().map(changed(vendorId, { subdomain: subdomain.toLowerCase() })));
   }
 
   load(): void {
