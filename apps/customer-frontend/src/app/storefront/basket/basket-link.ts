@@ -1,0 +1,25 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Euros } from '../../core/euros';
+
+@Component({
+  selector: 'app-basket-link',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterLink],
+  template: `
+    <a
+      routerLink="/panier"
+      queryParamsHandling="preserve"
+      [aria-label]="label()"
+      class="fixed inset-x-3 bottom-4 z-10 mx-auto flex min-h-14 max-w-xl items-center justify-center gap-3 rounded-card bg-brand text-xl font-bold text-white no-underline shadow-soft"
+    >
+      <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
+      <span>{{ dishCount() }} · {{ total().label() }}</span>
+    </a>
+  `,
+})
+export class BasketLink {
+  readonly dishCount = input.required<number>();
+  readonly total = input.required<Euros>();
+  protected readonly label = computed(() => `Panier : ${this.dishCount()} plats, ${this.total().label()}`);
+}
