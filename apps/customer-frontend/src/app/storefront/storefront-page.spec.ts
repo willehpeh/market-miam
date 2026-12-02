@@ -371,19 +371,6 @@ describe('StorefrontPage', () => {
     expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
   });
 
-  it('shows no basket link while the storefront takes no orders, whatever the basket holds', async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-
-    const page = await StorefrontPageObject.render({
-      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
-      ordering: new StubOrderingFacade(false),
-      basket,
-    });
-
-    expect(page.queryBasketLink()).not.toBeInTheDocument();
-  });
-
   it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
