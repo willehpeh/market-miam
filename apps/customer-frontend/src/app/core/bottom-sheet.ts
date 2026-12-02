@@ -142,8 +142,8 @@ export class BottomSheet {
   }
 
   // Slide the sheet out via the `.closing` class while it stays in the top layer, then close on
-  // transitionend — WebKit doesn't animate the native `overlay`/top-layer exit, so a plain close()
-  // vanishes. Reduced-motion (and non-browser/test) skips straight to close.
+  // transitionend — WebKit doesn't animate the native `overlay`/top-layer exit, so the dialog's own
+  // close() vanishes. Reduced-motion (and non-browser/test) skips straight to it.
   close(): void {
     this.dragOffset.set(null);
     if (globalThis.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
