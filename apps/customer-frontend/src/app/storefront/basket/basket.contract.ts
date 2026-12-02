@@ -39,5 +39,14 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.dishCount()).toBe(0);
       expect(basket.total().label()).toBe('0,00 €');
     });
+
+    it('counts the dishes added', () => {
+      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add('bourguignon', 2);
+      basket.add('tatin', 1);
+
+      expect(basket.dishCount()).toBe(3);
+    });
   });
 }
