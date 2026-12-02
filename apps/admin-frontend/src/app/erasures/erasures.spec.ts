@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -30,9 +31,8 @@ describe('Erasures', () => {
     });
     facade = TestBed.inject(ErasureFacade);
     api = new FakeOperatorApi(TestBed.inject(HttpTestingController));
+    onTestFinished(() => api.verify());
   });
-
-  afterEach(() => api.verify());
 
   it("sends the vendor's erasure to the operator API", () => {
     facade.erase('acme-bakery');

@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PhotoUploads, UploadedPhoto } from './photo-uploads';
@@ -32,9 +33,8 @@ describe('CloudinaryPhotoUploads', () => {
     });
     uploads = TestBed.inject(PhotoUploads);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
   });
-
-  afterEach(() => httpCtrl.verify());
 
   it('posts the signed form data to the account upload endpoint and maps the response', () => {
     const file = new File(['bytes'], 'stand.jpg', { type: 'image/jpeg' });

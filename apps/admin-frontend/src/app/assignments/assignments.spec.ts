@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -30,9 +31,8 @@ describe('Assignments', () => {
     });
     facade = TestBed.inject(AssignmentFacade);
     api = new FakeOperatorApi(TestBed.inject(HttpTestingController));
+    onTestFinished(() => api.verify());
   });
-
-  afterEach(() => api.verify());
 
   it("sends the vendor's subdomain to the operator API", () => {
     facade.assign('brioche-co', 'brioche');

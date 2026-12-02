@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
@@ -56,10 +57,7 @@ describe('Storefront', () => {
     });
     facade = TestBed.inject(StorefrontFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   // Every screen that reads the storefront asks for it, as the catalogue's readers ask for

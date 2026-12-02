@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideState, provideStore } from '@ngrx/store';
@@ -34,10 +35,7 @@ describe('Vendor', () => {
     });
     auth = TestBed.inject(AuthFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   it('registers the vendor once they have signed in', () => {

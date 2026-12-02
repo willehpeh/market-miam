@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { render, screen, fireEvent, waitFor } from '@testing-library/angular';
 import { provideRouter, Router } from '@angular/router';
@@ -96,12 +97,11 @@ describe('Onboarding launch', () => {
     const auth = TestBed.inject(Auth) as FakeAuth;
     const router = TestBed.inject(Router);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
     await router.navigate(['/']);
     view.detectChanges();
     return { view, auth, router };
   }
-
-  afterEach(() => httpCtrl.verify());
 
   it('sends a vendor with an empty storefront to the welcome screen', async () => {
     const { view, auth, router } = await launch();

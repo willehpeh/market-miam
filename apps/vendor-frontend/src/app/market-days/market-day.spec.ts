@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { waitFor } from '@testing-library/angular';
 import { provideRouter, Router } from '@angular/router';
@@ -69,10 +70,7 @@ describe('MarketDays', () => {
     facade = TestBed.inject(MarketDayFacade);
     schedules = TestBed.inject(MarketScheduleFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   it('requests the upcoming days when asked to load', () => {

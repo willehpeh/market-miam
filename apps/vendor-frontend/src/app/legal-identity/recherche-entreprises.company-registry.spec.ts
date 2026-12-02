@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -34,10 +35,9 @@ describe('RechercheEntreprisesCompanyRegistry', () => {
     });
     registry = TestBed.inject(CompanyRegistry);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
     found = undefined;
   });
-
-  afterEach(() => httpCtrl.verify());
 
   function search(siret: string) {
     registry.find(siret).subscribe((company) => (found = company));

@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -107,6 +108,7 @@ function storeFacades(): OperatorFacades & { http: FakeOperatorApi } {
     ],
   });
   const http = new FakeOperatorApi(TestBed.inject(HttpTestingController));
+  onTestFinished(() => http.verify());
   return {
     accounts: TestBed.inject(AccountsFacade),
     invitations: TestBed.inject(InvitationFacade),
@@ -121,15 +123,7 @@ function storeFacades(): OperatorFacades & { http: FakeOperatorApi } {
 // list, the invitations that join it, the erasures that mark it and the subdomain assignments
 // that fill it in.
 describe('Operator facades over the store and the operator API', () => {
-  let http: FakeOperatorApi;
-
-  afterEach(() => http.verify());
-
-  operatorContract('the store', () => {
-    const facades = storeFacades();
-    http = facades.http;
-    return facades;
-  });
+  operatorContract('the store', storeFacades);
 
   // What only the store knows: the requests it sends.
   describe('requests', () => {
@@ -137,13 +131,12 @@ describe('Operator facades over the store and the operator API', () => {
 
     beforeEach(() => {
       facades = storeFacades();
-      http = facades.http;
     });
 
     it('asks for the accounts with a GET', () => {
       facades.accounts.load();
 
-      const request = http.accounts();
+      const request = facades.http.accounts();
       expect(request.method).toBe('GET');
       request.answer([]);
     });
@@ -152,7 +145,7 @@ describe('Operator facades over the store and the operator API', () => {
     // is the API refusing this sign-in, not a list that failed to load.
     it('takes a 403 as the API refusing the sign-in, as it takes a 401', () => {
       facades.accounts.load();
-      http.accounts().refuse(403);
+      facades.http.accounts().refuse(403);
 
       expect(facades.accounts.refused()).toBe(true);
       expect(facades.accounts.failed()).toBe(false);

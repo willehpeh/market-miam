@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
@@ -49,9 +50,8 @@ describe('Legal identity', () => {
     facade = TestBed.inject(LegalIdentityFacade);
     registry = TestBed.inject(CompanyRegistry) as FakeCompanyRegistry;
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
   });
-
-  afterEach(() => httpCtrl.verify());
 
   it('exposes the recorded identity once loaded', () => {
     facade.load();

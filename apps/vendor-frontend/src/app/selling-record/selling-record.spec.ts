@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideState, provideStore } from '@ngrx/store';
@@ -44,10 +45,7 @@ describe('SellingRecord', () => {
     facade = TestBed.inject(SellingRecordFacade);
     marketDays = TestBed.inject(MarketDayFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   it('asks for the whole set when asked to load', () => {

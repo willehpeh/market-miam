@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
@@ -28,10 +29,7 @@ describe('MarketPrices', () => {
     });
     facade = TestBed.inject(MarketPricesFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   it('requests every market it prices when asked to load', () => {

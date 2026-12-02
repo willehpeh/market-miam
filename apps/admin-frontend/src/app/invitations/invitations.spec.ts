@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -31,9 +32,8 @@ describe('Invitations', () => {
     });
     facade = TestBed.inject(InvitationFacade);
     http = TestBed.inject(HttpTestingController);
+    onTestFinished(() => http.verify());
   });
-
-  afterEach(() => http.verify());
 
   it('sends the address to the operator API', () => {
     facade.invite('marie@example.com');

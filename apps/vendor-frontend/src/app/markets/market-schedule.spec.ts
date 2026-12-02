@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { waitFor } from '@testing-library/angular';
 import { provideRouter, Router } from '@angular/router';
@@ -40,6 +41,7 @@ describe('MarketSchedules', () => {
     });
     facade = TestBed.inject(MarketScheduleFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
   });
 
   const content: NewSchedule = {
@@ -47,10 +49,6 @@ describe('MarketSchedules', () => {
     days: [{ day: 'TUE', startTime: '08:00', endTime: '13:00' }],
     frequency: { weeks: 1 },
   };
-
-  afterEach(() => {
-    httpCtrl.verify();
-  });
 
   it('requests the schedules when asked to load', () => {
     facade.load();

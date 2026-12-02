@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -15,9 +16,9 @@ describe('Dev auth interceptor', () => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(withInterceptors([devAuthInterceptor])), provideHttpClientTesting()],
     });
+    const http = TestBed.inject(HttpTestingController);
+    onTestFinished(() => http.verify());
   });
-
-  afterEach(() => TestBed.inject(HttpTestingController).verify());
 
   it('sends the stub token the API accepts in development', () => {
     expect(authorizationSentTo('/api/ops/accounts')).toBe('Bearer dev');

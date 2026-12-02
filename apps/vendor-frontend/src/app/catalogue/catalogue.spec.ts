@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { waitFor } from '@testing-library/angular';
 import { provideState, provideStore } from '@ngrx/store';
@@ -70,10 +71,7 @@ describe('Catalogue', () => {
     });
     facade = TestBed.inject(CatalogueFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
-  });
-
-  afterEach(() => {
-    httpCtrl.verify();
+    onTestFinished(() => httpCtrl.verify());
   });
 
   it('requests the catalogue when asked to load', () => {

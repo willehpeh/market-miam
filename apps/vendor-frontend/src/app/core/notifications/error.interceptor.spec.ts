@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -22,10 +23,9 @@ describe('errorInterceptor', () => {
     });
     http = TestBed.inject(HttpClient);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
     notifications = TestBed.inject(NotificationsFacade);
   });
-
-  afterEach(() => httpCtrl.verify());
 
   it('raises a generic error when the server fails', () => {
     http.get('/api/anything').subscribe({ error: () => undefined });
