@@ -1,5 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { within } from '@testing-library/angular';
+import { BasketFacade } from '../basket/basket.facade';
+import { FakeBasketFacade } from '../basket/fake.basket.facade';
 import { MentionsLegalesPage } from './mentions-legales-page';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
@@ -43,6 +46,7 @@ const published = (editeur: Editeur | null): StorefrontViewModel => ({
 });
 
 let storefront: FakeStorefrontFacade;
+let basket: FakeBasketFacade;
 
 function render(view: StorefrontViewModel | null): HTMLElement {
   storefront.holding(view);
@@ -56,8 +60,15 @@ const text = (page: HTMLElement) => (page.textContent ?? '').replace(/\s+/g, ' '
 describe('MentionsLegalesPage', () => {
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
+    basket = new FakeBasketFacade([
+      { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
+    ]);
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
+      providers: [
+        provideRouter([]),
+        { provide: StorefrontFacade, useValue: storefront },
+        { provide: BasketFacade, useValue: basket },
+      ],
     });
   });
 
@@ -115,6 +126,14 @@ describe('MentionsLegalesPage', () => {
 
     expect(text(page)).not.toContain('Directeur de la publication');
     expect(text(page)).toContain('Page introuvable');
+  });
+
+  it('shows the basket link while the basket holds a dish', () => {
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+    const page = render(published(SOLE_TRADER));
+
+    expect(within(page).getByRole('link', { name: /^Panier/ })).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
   });
 
   it('leads back to the storefront by its name', () => {
