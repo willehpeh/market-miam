@@ -1,0 +1,46 @@
+// Stub storefront API. Usage: node stub-api.mjs [port]  (default 3000). No dependencies.
+import { createServer } from 'node:http';
+
+const port = Number(process.argv[2] ?? process.env.STUB_PORT ?? 3000);
+const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
+const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', weekday: 'short' }).format(new Date()).slice(0, 3).toUpperCase();
+
+const items = [
+  { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté au vin rouge pendant six heures.', price: 1300, imageReference: 'sample', allergens: ['gluten', 'celery'] },
+  { itemId: 'item-2', name: 'Tarte tatin', description: 'Pommes caramélisées, pâte feuilletée.', price: 650, imageReference: 'sample', allergens: ['gluten', 'milk', 'eggs'] },
+];
+const storefront = {
+  status: 'published',
+  name: 'Chez Acme Traiteur',
+  description: 'Cuisine de marché faite maison.',
+  phone: '0102030405',
+  coverPhoto: null,
+  items,
+  cartePricesVisible: true,
+  upcomingMarkets: [{
+    marketId: 'market-1', date: today, weekday, marketName: 'Marché des Lices',
+    startTime: '08:00', endTime: '13:00', street: 'Place des Lices', postalCode: '35000', town: 'Rennes',
+    cancelled: false, inProgress: true, items, soldOutItemIds: [],
+  }, ...(process.env.STUB_LATER_MARKET ? [{
+    marketId: 'market-2', date: '2099-01-06', weekday: 'TUE', marketName: 'Marché Sainte-Thérèse',
+    startTime: '07:30', endTime: '12:30', street: 'Place Sainte-Thérèse', postalCode: '35000', town: 'Rennes',
+    cancelled: false, inProgress: false, items, soldOutItemIds: [],
+  }] : [])],
+  editeur: null,
+};
+
+let counter = 0;
+const server = createServer((req, res) => {
+  const path = req.url.split('?')[0];
+  let status = 404, body = { error: 'not found' };
+  if (req.method === 'GET' && path === '/api/public/storefront/acme') { status = 200; body = storefront; }
+  else if (req.method === 'GET' && path === '/api/public/storefront/acme/ordering') { status = 200; body = { canTakePayments: true }; }
+  counter += 1;
+  console.log(`[stub] #${counter} ${req.method} ${req.url} -> ${status}`);
+  const origin = req.headers.origin;
+  const cors = origin && /^http:\/\/([a-z0-9-]+\.)?localhost:\d+$/.test(origin) ? { 'access-control-allow-origin': origin } : {};
+  res.writeHead(status, { 'content-type': 'application/json', ...cors });
+  res.end(JSON.stringify(body));
+});
+server.listen(port, () => console.log(`[stub] listening on ${port}, market date ${today} (${weekday})`));
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => server.close(() => process.exit(0)));
