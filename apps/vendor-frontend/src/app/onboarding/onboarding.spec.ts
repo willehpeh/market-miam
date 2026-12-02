@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { provideState, provideStore } from '@ngrx/store';
@@ -7,7 +8,6 @@ import { Auth } from '../core/auth/auth';
 import { FakeAuth } from '../core/auth/fake.auth';
 import { authFeature } from '../core/auth/auth.state';
 import { AuthEffects } from '../core/auth/auth.effects';
-import { FakeVendorApi } from '../core/http/fake-vendor-api';
 import { Vendor } from '../vendor/vendor';
 import { HttpVendor } from '../vendor/http.vendor';
 import { VendorEffects } from '../vendor/vendor.effects';
@@ -21,7 +21,6 @@ import { onboardingFeature } from './onboarding.state';
 import { OnboardingEffects } from './onboarding.effects';
 import { OnboardingFacade } from './onboarding.facade';
 import { StoreOnboardingFacade } from './store.onboarding.facade';
-import { OnboardingApiAnswers, onboardingContract } from './onboarding.contract';
 
 const EMPTY: StorefrontView = {
   name: '',
@@ -33,32 +32,15 @@ const EMPTY: StorefrontView = {
   cartePricesVisible: true,
 };
 
-class StoreOnboardingApiAnswers implements OnboardingApiAnswers {
-  constructor(private readonly api: FakeVendorApi) {}
+const badGateway = { status: 502, statusText: 'Bad Gateway' };
 
-  failsTheRegistration(status: number): void {
-    this.api.registration().fail(status);
-  }
+const serverError = { status: 500, statusText: 'Server Error' };
 
-  acceptsTheRegistration(): void {
-    this.api.registration().answer(null);
-  }
+describe('Onboarding', () => {
+  let onboarding: OnboardingFacade;
+  let httpCtrl: HttpTestingController;
 
-  failsTheStorefront(status: number): void {
-    this.api.storefront().fail(status);
-  }
-
-  answersTheStorefront(): void {
-    this.api.storefront().answer(EMPTY);
-  }
-}
-
-describe('Onboarding over the store and the api', () => {
-  let api: FakeVendorApi;
-
-  afterEach(() => api.verify());
-
-  onboardingContract('the store', () => {
+  beforeEach(() => {
     const auth = new FakeAuth();
     TestBed.configureTestingModule({
       providers: [
@@ -77,9 +59,39 @@ describe('Onboarding over the store and the api', () => {
         { provide: OnboardingFacade, useClass: StoreOnboardingFacade },
       ],
     });
-    const onboarding = TestBed.inject(OnboardingFacade);
-    api = new FakeVendorApi(TestBed.inject(HttpTestingController));
+    onboarding = TestBed.inject(OnboardingFacade);
+    httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
     auth.login();
-    return { onboarding, api: new StoreOnboardingApiAnswers(api) };
+  });
+
+  it('reports the status of a registration that fails', () => {
+    httpCtrl.expectOne('/api/vendors').flush(null, badGateway);
+
+    expect(onboarding.errorCode()).toBe(502);
+  });
+
+  it('reports the status of a storefront that fails to load', () => {
+    httpCtrl.expectOne('/api/vendors').flush(null);
+    httpCtrl.expectOne('/api/storefront').flush(null, serverError);
+
+    expect(onboarding.errorCode()).toBe(500);
+  });
+
+  it('reports no error once the storefront arrives', () => {
+    httpCtrl.expectOne('/api/vendors').flush(null);
+    httpCtrl.expectOne('/api/storefront').flush(EMPTY);
+
+    expect(onboarding.errorCode()).toBeUndefined();
+  });
+
+  it('forgets the error as soon as the vendor retries', () => {
+    httpCtrl.expectOne('/api/vendors').flush(null, badGateway);
+
+    onboarding.retry();
+
+    expect(onboarding.errorCode()).toBeUndefined();
+    httpCtrl.expectOne('/api/vendors').flush(null);
+    httpCtrl.expectOne('/api/storefront').flush(EMPTY);
   });
 });
