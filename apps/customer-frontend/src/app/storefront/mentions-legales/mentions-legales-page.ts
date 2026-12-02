@@ -150,9 +150,7 @@ const RENDER = {
                 </p>
               </div>
 
-              @if (basket.dishCount()) {
-                <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
-              }
+              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
             </main>
           } @else {
             <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">

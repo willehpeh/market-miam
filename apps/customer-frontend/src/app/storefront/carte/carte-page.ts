@@ -56,9 +56,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
 
-            @if (basket.dishCount()) {
-              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
-            }
+            <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
           </main>
         }
         @case ('coming-soon') {
