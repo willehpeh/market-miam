@@ -127,6 +127,11 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   may offer read-back methods for what it holds; a stub, which only answers, is `Stub…` named for the type it stands
   in for, as `StubEvents` is. A spy, which records how it was called, is the exception: only where the requirement
   is the calls themselves, composed around a fake and named `Spy…`, as `SpyDataKeys` pins one key lookup per read.
+  A double that should answer otherwise is a condition the fake learns, where the real service has one to name
+  (`goUnreachable()`, `refuseTheSignIn()`, `answerLater()`), or else a `Stub…` that implements the port; no double
+  extends a fake. A frontend facade's fake holds what the api would answer, publishes it on load and changes what it
+  holds as the store-backed facade's reducers do, so a page spec asserts what the page shows; a contract runs the
+  same cases against the store and the fake, as `operator.contract.ts` does, so the fake cannot drift.
 - **Polymorphism only when it is clean.** No `instanceof`, or anything equivalent, to choose behaviour: callers send
   a message without knowing which kind of object receives it, and the kind is chosen once, where the object is
   built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). A refusal

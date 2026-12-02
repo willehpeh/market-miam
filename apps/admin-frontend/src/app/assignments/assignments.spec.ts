@@ -42,43 +42,4 @@ describe('Assignments', () => {
     expect(request.body).toEqual({ subdomain: 'brioche' });
     request.noContent();
   });
-
-  // So the list can hold the field while it goes.
-  it('reports whose assignment is in flight, and only while it is', () => {
-    expect(facade.assigning()).toBeNull();
-
-    facade.assign('brioche-co', 'brioche');
-    const request = api.assignmentOf('brioche-co');
-    expect(facade.assigning()).toBe('brioche-co');
-
-    request.noContent();
-    expect(facade.assigning()).toBeNull();
-  });
-
-  // So the list can say why beside the vendor's row, until the next assignment starts.
-  it.each([
-    [409, 'taken'],
-    [400, 'invalid'],
-  ] as const)('reports a name the API refuses with a %i as %s', (status, refusal) => {
-    facade.assign('brioche-co', 'brioche');
-    api.assignmentOf('brioche-co').refuse(status);
-
-    expect(facade.refused()).toEqual({ vendorId: 'brioche-co', refusal });
-    expect(facade.assigning()).toBeNull();
-
-    facade.assign('brioche-co', 'brioche-co');
-    expect(facade.refused()).toBeNull();
-    api.assignmentOf('brioche-co').noContent();
-  });
-
-  it('reports an assignment that failed as not assigned, and takes the next', () => {
-    facade.assign('brioche-co', 'brioche');
-    api.assignmentOf('brioche-co').fail();
-
-    expect(facade.refused()).toEqual({ vendorId: 'brioche-co', refusal: 'not-assigned' });
-    expect(facade.assigning()).toBeNull();
-
-    facade.assign('brioche-co', 'brioche');
-    api.assignmentOf('brioche-co').noContent();
-  });
 });
