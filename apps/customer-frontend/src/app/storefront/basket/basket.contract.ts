@@ -43,8 +43,8 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
     it('counts the dishes added', () => {
       const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
-      basket.add('bourguignon', 2);
-      basket.add('tatin', 1);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
 
       expect(basket.dishCount()).toBe(3);
     });
