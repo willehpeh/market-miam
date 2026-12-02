@@ -371,6 +371,12 @@ describe('StorefrontPage', () => {
     expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
   });
 
+  it('shows no basket link while the basket is empty', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+
+    expect(page.queryBasketLink()).not.toBeInTheDocument();
+  });
+
   it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
 
