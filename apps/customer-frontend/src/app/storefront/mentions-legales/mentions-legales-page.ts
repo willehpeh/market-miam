@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
+import { BasketFacade } from '../basket/basket.facade';
+import { BasketLink } from '../basket/basket-link';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
 
@@ -22,7 +24,7 @@ const RENDER = {
 @Component({
   selector: 'app-mentions-legales-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ComingSoonPage],
+  imports: [RouterLink, ComingSoonPage, BasketLink],
   template: `
     @if (storefront(); as storefront) {
       @switch (storefront.status) {
@@ -147,6 +149,10 @@ const RENDER = {
                   (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).
                 </p>
               </div>
+
+              @if (basket.dishCount()) {
+                <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
+              }
             </main>
           } @else {
             <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">
@@ -175,6 +181,7 @@ const RENDER = {
 })
 export class MentionsLegalesPage {
   protected readonly storefront = inject(StorefrontFacade).view;
+  protected readonly basket = inject(BasketFacade);
   protected readonly marketMiam = MARKET_MIAM;
   protected readonly render = RENDER;
 
