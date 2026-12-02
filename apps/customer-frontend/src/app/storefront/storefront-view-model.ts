@@ -65,6 +65,10 @@ export type StorefrontViewModel =
       name: string | null;
     };
 
+export function featuredMarket(view: StorefrontViewModel | null): MarketViewModel | undefined {
+  return view?.status === 'published' ? view.upcomingMarkets[0] : undefined;
+}
+
 export function toViewModel(storefront: CustomerStorefront): StorefrontViewModel {
   if (storefront.status === 'coming-soon') {
     return storefront;
