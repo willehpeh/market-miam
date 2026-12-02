@@ -26,11 +26,6 @@ export class FakeAccountsFacade implements AccountsFacade {
     this.held = accounts;
   }
 
-  refreshedTo(...accounts: AccountListing[]): void {
-    this.held = accounts;
-    this.listed.set(accounts);
-  }
-
   goUnreachable(): void {
     this.outcome = () => {
       this.asking.set(false);

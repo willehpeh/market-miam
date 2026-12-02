@@ -46,10 +46,10 @@ describe('OperatorPage', () => {
 
   beforeEach(() => {
     auth = new FakeAuthFacade();
-    invitations = new FakeInvitationFacade();
     accounts = new FakeAccountsFacade();
-    erasures = new FakeErasureFacade();
-    assignments = new FakeAssignmentFacade();
+    invitations = new FakeInvitationFacade(accounts);
+    erasures = new FakeErasureFacade(accounts);
+    assignments = new FakeAssignmentFacade(accounts);
   });
 
   function open(): Promise<OperatorPageObject> {
@@ -187,20 +187,25 @@ describe('OperatorPage', () => {
     expect(auth.loggedOut).toBe(true);
   });
 
-  it('invites the vendor whose address is typed', async () => {
+  it('invites the vendor whose address is typed, listing them as invited', async () => {
+    accounts.holding(ACME);
+    invitations.mintingVendorId('new-vendor');
     const page = await signedIn();
 
     await page.invite('marie@example.com');
 
-    expect(invitations.invited).toEqual(['marie@example.com']);
+    expect(page.accounts()).toEqual([
+      'marie@example.com invited new-vendor',
+      'owner@acme.test acme.marketmiam.fr acme-bakery',
+    ]);
   });
 
   it('lets no one press Invite while an invitation is sending', async () => {
+    invitations.answerLater();
     const page = await signedIn();
     expect(page.inviteButton()).toBeEnabled();
 
-    invitations.sending.set(true);
-    page.detectChanges();
+    await page.invite('marie@example.com');
 
     expect(page.inviteButton()).toBeDisabled();
   });
@@ -232,21 +237,21 @@ describe('OperatorPage', () => {
     const page = await signedIn();
     await page.invite('marie@example.com');
 
-    invitations.sentTo.set('marie@example.com');
-    page.detectChanges();
-
     expect(screen.getByText('Invitation sent to marie@example.com', { exact: false })).toBeInTheDocument();
     expect(page.addressField()).toHaveValue('');
   });
 
   // Their storefront's address, which their printed QR codes will carry (ADR 0065).
-  it("assigns the subdomain typed on the row of a vendor with none", async () => {
+  it("assigns the subdomain typed on the row of a vendor with none, listing their storefront", async () => {
     accounts.holding(ACME, BRIOCHE);
     const page = await signedIn();
 
     await page.assignSubdomain('owner@brioche.test', 'brioche');
 
-    expect(assignments.assigned).toEqual([{ vendorId: 'brioche-co', subdomain: 'brioche' }]);
+    expect(page.accounts()).toEqual([
+      'owner@acme.test acme.marketmiam.fr acme-bakery',
+      'owner@brioche.test brioche.marketmiam.fr brioche-co',
+    ]);
   });
 
   // A vendor keeps the subdomain they were given: their QR codes carry it (ADR 0065).
@@ -264,8 +269,10 @@ describe('OperatorPage', () => {
   // is offered until the api answers.
   it('holds every Assign button while an assignment is in flight', async () => {
     accounts.holding(BRIOCHE, CROISSANT);
-    assignments.assigning.set('brioche-co');
+    assignments.answerLater();
     const page = await signedIn();
+
+    await page.assignSubdomain('owner@brioche.test', 'brioche');
 
     expect(page.assignButton('owner@brioche.test')).toBeDisabled();
     expect(page.assignButton('owner@croissant.test')).toBeDisabled();
@@ -275,14 +282,12 @@ describe('OperatorPage', () => {
   it.each([
     ['taken', 'Not assigned: that subdomain is taken, or this vendor has one already.'],
     ['invalid', 'Not assigned: no storefront can have that subdomain.'],
-    ['not-assigned', 'Not assigned: try again.'],
-  ] as const)('says why a subdomain was not assigned (%s), beside its row', async (refusal, message) => {
+  ] as const)('says why the api refused a subdomain (%s), beside its row', async (refusal, message) => {
     accounts.holding(BRIOCHE, CROISSANT);
+    assignments.refusing(refusal);
     const page = await signedIn();
-    await page.assignSubdomain('owner@brioche.test', 'brioche');
 
-    assignments.refused.set({ vendorId: 'brioche-co', refusal });
-    page.detectChanges();
+    await page.assignSubdomain('owner@brioche.test', 'brioche');
 
     expect(page.accounts()).toEqual([
       `owner@brioche.test no subdomain brioche-co ${message}`,
@@ -291,27 +296,41 @@ describe('OperatorPage', () => {
     expect(page.subdomainField('owner@brioche.test')).toHaveValue('brioche');
   });
 
+  it("says beside its row when a subdomain couldn't be assigned, keeping the name to retry", async () => {
+    accounts.holding(BRIOCHE, CROISSANT);
+    assignments.goUnreachable();
+    const page = await signedIn();
+
+    await page.assignSubdomain('owner@brioche.test', 'brioche');
+
+    expect(page.accounts()).toEqual([
+      'owner@brioche.test no subdomain brioche-co Not assigned: try again.',
+      'owner@croissant.test no subdomain croissant-co',
+    ]);
+    expect(page.subdomainField('owner@brioche.test')).toHaveValue('brioche');
+  });
+
   // Assign would otherwise give the name typed to whichever vendor's row took its place.
   it('keeps a name typed with its vendor when an invitation joins the list above them', async () => {
     accounts.holding(BRIOCHE);
+    invitations.mintingVendorId('new-vendor');
     const page = await signedIn();
     page.typeSubdomain('owner@brioche.test', 'brioche');
 
-    accounts.refreshedTo({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true }, BRIOCHE);
-    page.detectChanges();
+    await page.invite('marie@example.com');
 
     expect(page.subdomainField('owner@brioche.test')).toHaveValue('brioche');
     expect(page.subdomainField('marie@example.com')).toHaveValue('');
   });
 
   // Erasure cannot be undone (ADR 0058): the operator confirms it before it goes.
-  it('erases a vendor once the operator confirms', async () => {
+  it('erases a vendor once the operator confirms, listing them as erased', async () => {
     accounts.holding(ACME);
     const page = await signedIn();
 
     page.askToErase('owner@acme.test').confirmErasure();
 
-    expect(erasures.erased).toEqual(['acme-bakery']);
+    expect(page.accounts()).toEqual(['owner@acme.test erased acme-bakery']);
   });
 
   // Its account closes once the processor has run: there is nothing left to erase (ADR 0063).
@@ -327,8 +346,10 @@ describe('OperatorPage', () => {
   // offered until the api answers.
   it('holds every Erase button while an erasure is in flight', async () => {
     accounts.holding(ACME, BRIOCHE);
-    erasures.erasing.set('acme-bakery');
+    erasures.answerLater();
     const page = await signedIn();
+
+    page.askToErase('owner@acme.test').confirmErasure();
 
     expect(page.eraseButton('owner@acme.test')).toBeDisabled();
     expect(page.eraseButton('owner@brioche.test')).toBeDisabled();
@@ -337,8 +358,10 @@ describe('OperatorPage', () => {
   // Beside the row it concerns, whose Erase button is there to try again.
   it('says which vendor could not be erased, beside their row', async () => {
     accounts.holding(ACME, BRIOCHE);
-    erasures.failed.set('acme-bakery');
+    erasures.goUnreachable();
     const page = await signedIn();
+
+    page.askToErase('owner@acme.test').confirmErasure();
 
     expect(page.accounts()).toEqual([
       'owner@acme.test acme.marketmiam.fr acme-bakery Not erased: try again.',

@@ -5,11 +5,13 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { Answers } from '../core/answers';
 
 export class FakeAssignmentFacade implements AssignmentFacade {
-  readonly assigning = signal<string | null>(null);
-  readonly refused = signal<RefusedAssignment | null>(null);
-  readonly assigned: { vendorId: string; subdomain: string }[] = [];
+  private readonly inFlight = signal<string | null>(null);
+  private readonly refusedFor = signal<RefusedAssignment | null>(null);
   private readonly answers = new Answers();
   private outcome = (vendorId: string, subdomain: string): void => this.accepted(vendorId, subdomain);
+
+  readonly assigning = this.inFlight.asReadonly();
+  readonly refused = this.refusedFor.asReadonly();
 
   constructor(private readonly accounts = new FakeAccountsFacade()) {}
 
@@ -18,11 +20,11 @@ export class FakeAssignmentFacade implements AssignmentFacade {
   }
 
   refusing(refusal: NameRefusal): void {
-    this.outcome = (vendorId) => this.refusedFor(vendorId, refusal);
+    this.outcome = (vendorId) => this.refusedWith(vendorId, refusal);
   }
 
   goUnreachable(): void {
-    this.outcome = (vendorId) => this.refusedFor(vendorId, 'not-assigned');
+    this.outcome = (vendorId) => this.refusedWith(vendorId, 'not-assigned');
   }
 
   answerLater(): void {
@@ -34,19 +36,18 @@ export class FakeAssignmentFacade implements AssignmentFacade {
   }
 
   assign(vendorId: string, subdomain: string): void {
-    this.assigned.push({ vendorId, subdomain });
-    this.assigning.set(vendorId);
-    this.refused.set(null);
+    this.inFlight.set(vendorId);
+    this.refusedFor.set(null);
     this.answers.give(() => this.outcome(vendorId, subdomain));
   }
 
   private accepted(vendorId: string, subdomain: string): void {
-    this.assigning.set(null);
+    this.inFlight.set(null);
     this.accounts.assigned(vendorId, subdomain);
   }
 
-  private refusedFor(vendorId: string, refusal: AssignmentRefusal): void {
-    this.assigning.set(null);
-    this.refused.set({ vendorId, refusal });
+  private refusedWith(vendorId: string, refusal: AssignmentRefusal): void {
+    this.inFlight.set(null);
+    this.refusedFor.set({ vendorId, refusal });
   }
 }

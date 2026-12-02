@@ -5,12 +5,15 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { Answers } from '../core/answers';
 
 export class FakeInvitationFacade implements InvitationFacade {
-  readonly sending = signal(false);
-  readonly refusal = signal<InvitationRefusal | null>(null);
-  readonly sentTo = signal<string | null>(null);
-  readonly invited: string[] = [];
+  private readonly inFlight = signal(false);
+  private readonly refused = signal<InvitationRefusal | null>(null);
+  private readonly sentToAddress = signal<string | null>(null);
   private readonly answers = new Answers();
   private outcome = (email: string): void => this.accepted(email, 'new-vendor');
+
+  readonly sending = this.inFlight.asReadonly();
+  readonly refusal = this.refused.asReadonly();
+  readonly sentTo = this.sentToAddress.asReadonly();
 
   constructor(private readonly accounts = new FakeAccountsFacade()) {}
 
@@ -19,11 +22,11 @@ export class FakeInvitationFacade implements InvitationFacade {
   }
 
   refusing(refusal: AddressRefusal): void {
-    this.outcome = () => this.refused(refusal);
+    this.outcome = () => this.refusedWith(refusal);
   }
 
   goUnreachable(): void {
-    this.outcome = () => this.refused('not-sent');
+    this.outcome = () => this.refusedWith('not-sent');
   }
 
   answerLater(): void {
@@ -35,20 +38,19 @@ export class FakeInvitationFacade implements InvitationFacade {
   }
 
   invite(email: string): void {
-    this.invited.push(email);
-    this.sending.set(true);
-    this.refusal.set(null);
+    this.inFlight.set(true);
+    this.refused.set(null);
     this.answers.give(() => this.outcome(email));
   }
 
   private accepted(email: string, vendorId: string): void {
-    this.sending.set(false);
-    this.sentTo.set(email);
+    this.inFlight.set(false);
+    this.sentToAddress.set(email);
     this.accounts.invited(email, vendorId);
   }
 
-  private refused(refusal: InvitationRefusal): void {
-    this.sending.set(false);
-    this.refusal.set(refusal);
+  private refusedWith(refusal: InvitationRefusal): void {
+    this.inFlight.set(false);
+    this.refused.set(refusal);
   }
 }

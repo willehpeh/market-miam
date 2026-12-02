@@ -4,11 +4,13 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { Answers } from '../core/answers';
 
 export class FakeErasureFacade implements ErasureFacade {
-  readonly erasing = signal<string | null>(null);
-  readonly failed = signal<string | null>(null);
-  readonly erased: string[] = [];
+  private readonly inFlight = signal<string | null>(null);
+  private readonly failedFor = signal<string | null>(null);
   private readonly answers = new Answers();
   private outcome = (vendorId: string): void => this.accepted(vendorId);
+
+  readonly erasing = this.inFlight.asReadonly();
+  readonly failed = this.failedFor.asReadonly();
 
   constructor(private readonly accounts = new FakeAccountsFacade()) {}
 
@@ -18,8 +20,8 @@ export class FakeErasureFacade implements ErasureFacade {
 
   goUnreachable(): void {
     this.outcome = (vendorId) => {
-      this.erasing.set(null);
-      this.failed.set(vendorId);
+      this.inFlight.set(null);
+      this.failedFor.set(vendorId);
     };
   }
 
@@ -32,14 +34,13 @@ export class FakeErasureFacade implements ErasureFacade {
   }
 
   erase(vendorId: string): void {
-    this.erased.push(vendorId);
-    this.erasing.set(vendorId);
-    this.failed.set(null);
+    this.inFlight.set(vendorId);
+    this.failedFor.set(null);
     this.answers.give(() => this.outcome(vendorId));
   }
 
   private accepted(vendorId: string): void {
-    this.erasing.set(null);
+    this.inFlight.set(null);
     this.accounts.erased(vendorId);
   }
 }
