@@ -147,12 +147,14 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   costs, a recommendation. Check Stripe facts against Stripe's docs or the sandbox and say when something is
   unverified. The sandbox key is a network secret for `api.stripe.com` on the cloud environment, never in GitHub;
   tag sandbox objects with a `purpose` in their metadata.
-- **A decision lives in the backlog item it shapes**, and in an ADR when it is hard to reverse or crosses contexts,
-  written when the code lands. The ordering plan (`docs/ORDERING-PLAN.md`) holds the rules, the order's flow and the
+- **A decision lives in the backlog item it shapes** until the item lands, and in an ADR when it is hard to reverse
+  or crosses contexts, written when the code lands; once built, the code and its specs hold it. The ordering plan (`docs/ORDERING-PLAN.md`) holds the rules, the order's flow and the
   questions open with outsiders: what was decided and why, never how. A decision in the plan is a default: when
   building shows something new, put it back to the owner rather than ruling it out.
-- **Keep `NEXT_BEHAVIOURS.md`'s *Ordering, by importance and urgency* current**: strike a behaviour when it lands,
-  add one where it ranks when it is found, and say which is next.
+- **Keep `NEXT_BEHAVIOURS.md`'s *Ordering, by importance and urgency* current**: delete a behaviour when it lands,
+  with its notes and decisions, rather than striking it through or recording it as done; add one where it ranks when
+  it is found, and say which is next. The same holds for every line of the file: it says what is left, never what
+  was done.
 - **Push failing specs to the branch only.** Before pushing to `main`, run CI's steps on the affected projects
   (`lint`, `typecheck`, `test`, `test:container`, `build`) and `nx scenario api`, both against the throwaway
   Postgres above.
