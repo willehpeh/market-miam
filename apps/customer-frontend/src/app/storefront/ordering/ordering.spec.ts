@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -61,11 +62,8 @@ describe('Ordering', () => {
     storefront = TestBed.inject(StorefrontFacade);
     ordering = TestBed.inject(OrderingFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
   }
-
-  afterEach(() => {
-    httpCtrl.verify();
-  });
 
   const storefrontAnswers = (answer: PublishedCustomerStorefront): void => {
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(answer);

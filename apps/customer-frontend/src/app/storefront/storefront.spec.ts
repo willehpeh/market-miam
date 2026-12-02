@@ -1,3 +1,4 @@
+import { onTestFinished } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -56,6 +57,7 @@ describe('Storefront', () => {
     });
     storefront = TestBed.inject(StorefrontFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
   }
 
   const answer = (body: CustomerStorefront | object): void => {
@@ -89,7 +91,6 @@ describe('Storefront', () => {
   };
 
   afterEach(() => {
-    httpCtrl.verify();
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
   });
 
