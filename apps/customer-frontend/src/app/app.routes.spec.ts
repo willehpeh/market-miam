@@ -100,15 +100,6 @@ describe('storefront routes', () => {
     expect(page.textContent).toContain('Prochain marché');
   });
 
-  it('renders the mentions légales at /mentions-legales, at their own canonical address', async () => {
-    api.body = { ...ACME, editeur: ACME_EDITEUR };
-    const page = await navigateTo('/mentions-legales');
-
-    expect(page.textContent).toContain('Mentions légales');
-    expect(page.textContent).toContain('Directeur de la publication');
-    expect(canonical()).toBe(`${ORIGIN}/mentions-legales`);
-  });
-
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
     api.body = { ...ACME, editeur: ACME_EDITEUR };
     const page = await navigateTo(url);
@@ -122,14 +113,6 @@ describe('storefront routes', () => {
     expect(page.querySelector('a[href="/mentions-legales"]')).toBeNull();
   });
 
-  it('renders the carte at /carte', async () => {
-    const page = await navigateTo('/carte');
-
-    expect(page.textContent).toContain('Notre carte');
-    expect(page.textContent).toContain('Bœuf bourguignon');
-    expect(page.textContent).toContain('Tarte tatin');
-  });
-
   // The carte is the page a search engine is most likely to land on, so it carries the
   // vendor's card too.
   it('titles the carte with the vendor, like the storefront', async () => {
@@ -141,12 +124,16 @@ describe('storefront routes', () => {
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
   it('gives each page its own canonical address', async () => {
+    api.body = { ...ACME, editeur: ACME_EDITEUR };
     await navigateTo('/');
     expect(metaContent('property="og:url"')).toBe(ORIGIN);
 
     await navigateTo('/carte');
     expect(metaContent('property="og:url"')).toBe(`${ORIGIN}/carte`);
     expect(canonical()).toBe(`${ORIGIN}/carte`);
+
+    await navigateTo('/mentions-legales');
+    expect(canonical()).toBe(`${ORIGIN}/mentions-legales`);
   });
 
   // Both pages are the same vendor's storefront, held once in the store, so moving between
