@@ -362,6 +362,15 @@ describe('StorefrontPage', () => {
     expect(sheet.dialog().open).toBe(false);
   });
 
+  it('shows the basket link, with its dishes and their total, once a dish is added', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+
+    page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket();
+
+    expect(page.basketLink()).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
+    expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
+  });
+
   it.each([
     { dish: 'Bœuf bourguignon', quantity: 2, total: '26,00 €' },
     { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
