@@ -1,9 +1,10 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
+import { BasketLine } from './basket-line';
 
-export const AddToBasket = createAction('[Basket] Add To Basket', props<{ itemId: string; quantity: number }>());
+export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
 
 export interface BasketState {
-  lines: { itemId: string; quantity: number }[];
+  lines: BasketLine[];
 }
 
 const initialState: BasketState = { lines: [] };
