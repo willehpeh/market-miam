@@ -2,6 +2,8 @@ import { provideCloudinaryLoader } from '@angular/common';
 import { provideRouter } from '@angular/router';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../core/page-object';
+import { BasketFacade } from './basket/basket.facade';
+import { FakeBasketFacade } from './basket/fake.basket.facade';
 import { ItemSheetPageObject } from './items/item-sheet.page-object';
 import { StorefrontPage } from './storefront-page';
 import { StorefrontFacade } from './storefront.facade';
@@ -20,12 +22,14 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
   static async render({
     storefront = new FakeStorefrontFacade(),
     ordering = new StubOrderingFacade(),
-  }: { storefront?: StorefrontFacade; ordering?: OrderingFacade } = {}) {
+    basket = new FakeBasketFacade(),
+  }: { storefront?: StorefrontFacade; ordering?: OrderingFacade; basket?: BasketFacade } = {}) {
     const view = await render(StorefrontPage, {
       providers: [
         provideRouter([]),
         { provide: StorefrontFacade, useValue: storefront },
         { provide: OrderingFacade, useValue: ordering },
+        { provide: BasketFacade, useValue: basket },
         provideCloudinaryLoader('https://res.cloudinary.com/test-cloud'),
       ],
     });
