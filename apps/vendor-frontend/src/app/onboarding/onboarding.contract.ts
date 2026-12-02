@@ -4,6 +4,7 @@ import { OnboardingFacade } from './onboarding.facade';
 export interface OnboardingApiAnswers {
   failsTheRegistration(status: number): void;
   acceptsTheRegistration(): void;
+  failsTheStorefront(status: number): void;
   answersTheStorefront(): void;
 }
 
@@ -19,6 +20,26 @@ export function onboardingContract(name: string, create: () => OnboardingUnderTe
 
     beforeEach(() => {
       ({ onboarding, api } = create());
+    });
+
+    it('reports the status of a registration that fails', () => {
+      api.failsTheRegistration(502);
+
+      expect(onboarding.errorCode()).toBe(502);
+    });
+
+    it('reports the status of a storefront that fails to load', () => {
+      api.acceptsTheRegistration();
+      api.failsTheStorefront(500);
+
+      expect(onboarding.errorCode()).toBe(500);
+    });
+
+    it('reports no error once the storefront arrives', () => {
+      api.acceptsTheRegistration();
+      api.answersTheStorefront();
+
+      expect(onboarding.errorCode()).toBeUndefined();
     });
 
     it('forgets the error as soon as the vendor retries', () => {

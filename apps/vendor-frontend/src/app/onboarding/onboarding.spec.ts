@@ -44,6 +44,10 @@ class StoreOnboardingApiAnswers implements OnboardingApiAnswers {
     this.api.registration().answer(null);
   }
 
+  failsTheStorefront(status: number): void {
+    this.api.storefront().fail(status);
+  }
+
   answersTheStorefront(): void {
     this.api.storefront().answer(EMPTY);
   }
