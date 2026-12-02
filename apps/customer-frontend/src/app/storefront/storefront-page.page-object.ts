@@ -113,6 +113,10 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return this.itemSheet;
   }
 
+  basketLink(): HTMLElement {
+    return screen.getByRole('link', { name: /^Panier/ });
+  }
+
   carteLink(): HTMLElement {
     return screen.getByRole('link', { name: /notre carte/i });
   }
