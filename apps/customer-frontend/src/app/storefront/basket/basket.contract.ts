@@ -48,5 +48,14 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.dishCount()).toBe(3);
     });
+
+    it("prices the dishes added from the featured market's menu", () => {
+      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+
+      expect(basket.total().label()).toBe('32,50 €');
+    });
   });
 }
