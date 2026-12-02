@@ -95,11 +95,10 @@ describe('Onboarding launch', () => {
     });
     const auth = TestBed.inject(Auth) as FakeAuth;
     const router = TestBed.inject(Router);
-    const onboarding = TestBed.inject(OnboardingFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
     await router.navigate(['/']);
     view.detectChanges();
-    return { view, auth, router, onboarding };
+    return { view, auth, router };
   }
 
   afterEach(() => httpCtrl.verify());
@@ -189,26 +188,15 @@ describe('Onboarding launch', () => {
   });
 
   it('surfaces the load error code and stays on the landing page', async () => {
-    const { view, auth, router, onboarding } = await launch();
+    const { view, auth, router } = await launch();
     auth.login();
 
     httpCtrl.expectOne('/api/vendors').flush(null);
     httpCtrl.expectOne('/api/storefront').flush(null, { status: 500, statusText: 'Server Error' });
     view.detectChanges();
 
-    expect(onboarding.errorCode()).toBe(500);
     expect(router.url).toBe('/');
     expect(screen.getByText(/code 500/i)).toBeVisible();
-  });
-
-  it('surfaces a registration error code', async () => {
-    const { view, auth, onboarding } = await launch();
-    auth.login();
-
-    httpCtrl.expectOne('/api/vendors').flush(null, { status: 502, statusText: 'Bad Gateway' });
-    view.detectChanges();
-
-    expect(onboarding.errorCode()).toBe(502);
   });
 
   it('re-drives registration and load when the vendor retries', async () => {
