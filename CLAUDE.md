@@ -129,9 +129,12 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   is the calls themselves, composed around a fake and named `Spy…`, as `SpyDataKeys` pins one key lookup per read.
   A double that should answer otherwise is a condition the fake learns, where the real service has one to name
   (`goUnreachable()`, `refuseTheSignIn()`, `answerLater()`), or else a `Stub…` that implements the port; no double
-  extends a fake. A frontend facade's fake holds what the api would answer, publishes it on load and changes what it
-  holds as the store-backed facade's reducers do, so a page spec asserts what the page shows; a contract runs the
-  same cases against the store and the fake, as `operator.contract.ts` does, so the fake cannot drift.
+  extends a fake. A frontend facade's fake is filled by the page spec and records the commands the page sends,
+  which are the page's output at its boundary (ADR 0061); the feature spec, from the facade down to
+  `HttpTestingController`, covers what each command leads to. Only where a page spec needs the fake to change what it
+  holds after a command, as the admin operator page's and the storefront basket's do, does the fake follow the
+  store's reducers, held to them by a contract run against both (`operator.contract.ts`, `basket.contract.ts`): a
+  working fake copies its reducer, so it is built only where a page cannot be specified without one.
 - **Polymorphism only when it is clean.** No `instanceof`, or anything equivalent, to choose behaviour: callers send
   a message without knowing which kind of object receives it, and the kind is chosen once, where the object is
   built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). A refusal
