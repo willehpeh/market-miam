@@ -1,12 +1,1 @@
-import { Euros } from '../../core/euros';
-
-export class BasketLine {
-  constructor(
-    private readonly unitPrice: Euros,
-    private readonly quantity: number,
-  ) {}
-
-  price(): Euros {
-    return this.unitPrice.times(this.quantity);
-  }
-}
+export type BasketLine = { itemId: string; quantity: number };

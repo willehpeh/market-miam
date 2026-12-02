@@ -3,6 +3,7 @@ import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { BasketLine } from '../basket/basket-line';
+import { PricedLine } from '../basket/priced-line';
 import { ItemViewModel } from '../storefront-view-model';
 
 @Component({
@@ -75,7 +76,7 @@ import { ItemViewModel } from '../storefront-view-model';
 export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
-  readonly added = output<{ itemId: string; quantity: number }>();
+  readonly added = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
   protected readonly item = computed(() => {
     const opened = this.opened();
@@ -84,7 +85,7 @@ export class ItemSheet {
   protected readonly quantity = signal(1);
   protected readonly line = computed(() => {
     const price = this.item()?.price;
-    return price === undefined ? null : new BasketLine(Euros.ofCents(price), this.quantity());
+    return price === undefined ? null : new PricedLine(Euros.ofCents(price), this.quantity());
   });
   private readonly sheet = viewChild.required(BottomSheet);
 
