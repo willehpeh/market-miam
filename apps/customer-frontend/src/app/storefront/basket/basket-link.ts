@@ -21,5 +21,8 @@ import { Euros } from '../../core/euros';
 export class BasketLink {
   readonly dishCount = input.required<number>();
   readonly total = input.required<Euros>();
-  protected readonly label = computed(() => `Panier : ${this.dishCount()} plats, ${this.total().label()}`);
+  protected readonly label = computed(() => {
+    const dishes = this.dishCount() === 1 ? 'plat' : 'plats';
+    return `Panier : ${this.dishCount()} ${dishes}, ${this.total().label()}`;
+  });
 }
