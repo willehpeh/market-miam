@@ -4,6 +4,7 @@ import { Basket } from './basket';
 import { BasketLine } from './basket-line';
 
 export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
+export const EmptyBasket = createAction('[Basket] Empty Basket');
 
 export interface BasketState {
   lines: BasketLine[];
@@ -16,6 +17,7 @@ export const basketFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(AddToBasket, (state, { itemId, quantity }): BasketState => ({ lines: [...state.lines, { itemId, quantity }] })),
+    on(EmptyBasket, (): BasketState => initialState),
   ),
   extraSelectors: ({ selectLines }) => ({
     selectDishCount: createSelector(selectLines, (lines) => new Basket(lines).dishCount()),
