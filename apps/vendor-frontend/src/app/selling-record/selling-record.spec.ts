@@ -96,6 +96,15 @@ describe('SellingRecord', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  it('asks again on the next load after a failed one', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/selling-record').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(httpCtrl.expectOne('/api/selling-record').request.method).toBe('GET');
+  });
+
   // Every menu editor opened asks for this, once per market day the vendor plans. The set
   // is the largest of the editor's four feeds and it only moves when a bilan is recorded.
   it('does not refetch a set it already holds', () => {
