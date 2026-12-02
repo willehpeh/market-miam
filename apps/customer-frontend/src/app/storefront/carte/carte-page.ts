@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
+import { BasketFacade } from '../basket/basket.facade';
+import { BasketLink } from '../basket/basket-link';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
 import { ItemCard } from '../items/item-card';
@@ -11,7 +13,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 @Component({
   selector: 'app-carte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ComingSoonPage, ItemCard, ItemSheet, StorefrontFooter],
+  imports: [RouterLink, ComingSoonPage, ItemCard, ItemSheet, StorefrontFooter, BasketLink],
   template: `
     @if (storefront(); as storefront) {
       @switch (storefront.status) {
@@ -53,6 +55,10 @@ import { StorefrontFooter } from '../layout/storefront-footer';
             <app-item-sheet #sheet [items]="storefront.items" />
 
             <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
+
+            @if (basket.dishCount()) {
+              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
+            }
           </main>
         }
         @case ('coming-soon') {
@@ -68,6 +74,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 })
 export class CartePage {
   protected readonly storefront = inject(StorefrontFacade).view;
+  protected readonly basket = inject(BasketFacade);
   protected readonly priced = computed(() => {
     const storefront = this.storefront();
     return storefront?.status === 'published' && storefront.items.some((item) => item.priceLabel);
