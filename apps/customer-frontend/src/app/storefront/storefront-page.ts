@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import { RouterLink } from '@angular/router';
 import { StorefrontHost } from '../core/storefront-host';
 import { StorefrontFacade } from './storefront.facade';
+import { featuredMarket } from './storefront-view-model';
 import { OrderingFacade } from './ordering/ordering.facade';
 import { BasketFacade } from './basket/basket.facade';
 import { BasketLink } from './basket/basket-link';
@@ -117,10 +118,7 @@ export class StorefrontPage {
 
   // Cancelled days are not skipped, unlike the vendor's card: a customer heading out needs
   // to know the next market is off more than they need the one after it.
-  protected readonly nextMarket = computed(() => {
-    const storefront = this.storefront();
-    return storefront?.status === 'published' ? storefront.upcomingMarkets[0] : undefined;
-  });
+  protected readonly nextMarket = computed(() => featuredMarket(this.storefront()));
   // The list is whatever comes after the card above it. Repeating the promoted day was the
   // earlier rule, from when a long carte separated the two and the featured card carried a
   // menu; with the carte a single button, the same market reads twice in one screen.

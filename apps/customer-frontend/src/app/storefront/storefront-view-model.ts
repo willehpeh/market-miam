@@ -81,9 +81,8 @@ export function toViewModel(storefront: CustomerStorefront): StorefrontViewModel
     coverReference: storefront.coverPhoto,
     socialImageUrl: storefront.coverPhoto ? cloudinaryUrl(storefront.coverPhoto, 'c_fill,w_1200,h_630,q_auto,f_auto') : null,
     items: storefront.items.map((item) => toItemViewModel(item, storefront.cartePricesVisible)),
-    // Index 0 is the featured day, the same way `storefront-page.ts` and `live-status.ts`
-    // read it. That card is where the trip gets decided — at home, before setting out,
-    // which is exactly when a price is worth knowing.
+    // Index 0 is the featured day, as featuredMarket() reads it. That card is where the trip
+    // gets decided — at home, before setting out, which is exactly when a price is worth knowing.
     upcomingMarkets: storefront.upcomingMarkets.map((market, index) => toMarketViewModel(market, index === 0)),
     editeur: storefront.editeur,
     vatExempt: storefront.editeur?.vatRegime === 'franchise',
