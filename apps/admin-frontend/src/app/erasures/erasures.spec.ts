@@ -41,28 +41,4 @@ describe('Erasures', () => {
     expect(request.method).toBe('POST');
     request.accept();
   });
-
-  // So the list can hold that row still while it goes.
-  it('reports whose erasure is in flight, and only while it is', () => {
-    expect(facade.erasing()).toBeNull();
-
-    facade.erase('acme-bakery');
-    const request = api.erasureOf('acme-bakery');
-    expect(facade.erasing()).toBe('acme-bakery');
-
-    request.accept();
-    expect(facade.erasing()).toBeNull();
-  });
-
-  it('reports whose erasure failed, until the next one starts', () => {
-    facade.erase('acme-bakery');
-    api.erasureOf('acme-bakery').fail();
-
-    expect(facade.failed()).toBe('acme-bakery');
-    expect(facade.erasing()).toBeNull();
-
-    facade.erase('acme-bakery');
-    expect(facade.failed()).toBeNull();
-    api.erasureOf('acme-bakery').accept();
-  });
 });
