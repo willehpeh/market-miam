@@ -5,6 +5,7 @@ import { Euros } from '../../core/euros';
 @Component({
   selector: 'app-basket-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'block h-24' },
   imports: [RouterLink],
   template: `
     <a
