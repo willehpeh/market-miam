@@ -1,5 +1,4 @@
 import { createAction, createFeature, createReducer, on } from '@ngrx/store';
-import { LoginSuccess } from '../core/auth/auth.state';
 import { RegisterVendorFailure } from '../vendor/vendor.actions';
 import { LoadStorefrontFailure, LoadStorefrontSuccess } from '../storefront/storefront.state';
 
@@ -17,7 +16,7 @@ export const onboardingFeature = createFeature({
   name: 'onboarding',
   reducer: createReducer<OnboardingState>(
     initialState,
-    on(LoginSuccess, RetryOnboarding, LoadStorefrontSuccess, (): OnboardingState => ({ errorCode: undefined })),
+    on(RetryOnboarding, LoadStorefrontSuccess, (): OnboardingState => ({ errorCode: undefined })),
     on(RegisterVendorFailure, LoadStorefrontFailure, (_state, { status }): OnboardingState => ({ errorCode: status })),
   ),
 });
