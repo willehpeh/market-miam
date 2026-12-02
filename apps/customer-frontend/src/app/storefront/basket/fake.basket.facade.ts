@@ -1,24 +1,19 @@
 import { computed, signal } from '@angular/core';
-import { Euros } from '../../core/euros';
 import { featuredMarket, ItemViewModel, StorefrontViewModel } from '../storefront-view-model';
+import { Basket } from './basket';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
 
 export class FakeBasketFacade implements BasketFacade {
   private readonly lines = signal<BasketLine[]>([]);
-  readonly dishCount = computed(() => this.lines().reduce((count, line) => count + line.quantity, 0));
-  readonly total = computed(() =>
-    Euros.ofCents(this.lines().reduce((cents, line) => cents + this.priceOf(line.itemId) * line.quantity, 0)),
-  );
+  private readonly basket = computed(() => new Basket(this.lines()));
+  readonly dishCount = computed(() => this.basket().dishCount());
+  readonly total = computed(() => this.basket().total(this.menu));
 
   constructor(private readonly menu: ItemViewModel[] = []) {}
 
   add(line: BasketLine): void {
     this.lines.update((lines) => [...lines, line]);
-  }
-
-  private priceOf(itemId: string): number {
-    return this.menu.find((dish) => dish.itemId === itemId)?.price ?? 0;
   }
 }
 

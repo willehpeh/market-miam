@@ -9,6 +9,10 @@ export class Euros {
     return this.cents;
   }
 
+  plus(other: Euros): Euros {
+    return new Euros(this.cents + other.cents);
+  }
+
   times(quantity: number): Euros {
     return new Euros(this.cents * quantity);
   }
