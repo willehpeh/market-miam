@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
-import { BasketFacade } from '../basket/basket.facade';
-import { BasketLink } from '../basket/basket-link';
 import { StorefrontMetadata } from '../storefront-metadata';
 
 // Market Miam hosts the vendor's page, and Render hosts Market Miam (ADR 0054): the same
@@ -23,7 +21,7 @@ const RENDER = {
 @Component({
   selector: 'app-mentions-legales-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, BasketLink],
+  imports: [BackToStorefrontHeader],
   template: `
     @if (storefront(); as storefront) {
       @if (storefront.editeur; as editeur) {
@@ -136,7 +134,6 @@ const RENDER = {
           </p>
         </div>
 
-        <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
       } @else {
         <div class="grid min-h-dvh place-items-center p-8 text-center">
           <p class="text-ink-soft">Page introuvable</p>
@@ -155,7 +152,6 @@ const RENDER = {
 })
 export class MentionsLegalesPage {
   protected readonly storefront = inject(StorefrontFacade).published;
-  protected readonly basket = inject(BasketFacade);
   protected readonly marketMiam = MARKET_MIAM;
   protected readonly render = RENDER;
 

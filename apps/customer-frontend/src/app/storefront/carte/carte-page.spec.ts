@@ -1,5 +1,4 @@
 import { screen, within } from '@testing-library/angular';
-import { basketFor } from '../basket/fake.basket.facade';
 import { storefrontOf } from '../fake.storefront.facade';
 import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
@@ -160,32 +159,6 @@ describe('CartePage', () => {
     expect(description.textContent).toContain('\n\n');
     expect(description.className).toContain('whitespace-pre-line');
     expect(detail.className).toContain('whitespace-pre-line');
-  });
-
-  it('shows the basket link while the basket holds a dish', async () => {
-    const live: StorefrontViewModel = {
-      ...ACME,
-      upcomingMarkets: [
-        {
-          date: '2026-06-18',
-          weekday: 'JEU',
-          day: '18',
-          month: 'JUIN',
-          marketName: 'Marché Saint-Antoine',
-          hours: '8h – 13h30',
-          address: 'Quai Saint-Antoine, Lyon',
-          cancelled: false,
-          inProgress: true,
-          items: [{ ...ACME.items[0], priceLabel: '13,00 €', price: 1300 }],
-        },
-      ],
-    };
-    const basket = basketFor(live);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-
-    const page = await CartePageObject.render({ storefront: storefrontOf(live), basket });
-
-    expect(page.basketLink()).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
   });
 
   it('offers nothing to add to the basket, even while the storefront takes orders', async () => {

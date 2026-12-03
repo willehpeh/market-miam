@@ -188,4 +188,15 @@ describe('storefront routes', () => {
     expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
   });
+
+  it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    harness.detectChanges();
+
+    const room = screen.getByRole('link', { name: /^Panier/ }).parentElement as HTMLElement;
+    expect(screen.getByText(/Vitrine mijotée par/).compareDocumentPosition(room) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(room).toHaveClass('h-24');
+  });
 });

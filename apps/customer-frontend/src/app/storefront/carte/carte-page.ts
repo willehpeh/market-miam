@@ -2,8 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@a
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
-import { BasketFacade } from '../basket/basket.facade';
-import { BasketLink } from '../basket/basket-link';
 import { StorefrontMetadata } from '../storefront-metadata';
 import { ItemCard } from '../items/item-card';
 import { ItemSheet } from '../items/item-sheet';
@@ -12,7 +10,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 @Component({
   selector: 'app-carte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, ItemCard, ItemSheet, StorefrontFooter, BasketLink],
+  imports: [BackToStorefrontHeader, ItemCard, ItemSheet, StorefrontFooter],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -40,13 +38,11 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 
       <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
 
-      <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
     }
   `,
 })
 export class CartePage {
   protected readonly storefront = inject(StorefrontFacade).published;
-  protected readonly basket = inject(BasketFacade);
   protected readonly priced = computed(() => !!this.storefront()?.items.some((item) => item.priceLabel));
 
   constructor() {

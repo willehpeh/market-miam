@@ -5,7 +5,6 @@ import { StorefrontFacade } from './storefront.facade';
 import { featuredMarket } from './storefront-view-model';
 import { OrderingFacade } from './ordering/ordering.facade';
 import { BasketFacade } from './basket/basket.facade';
-import { BasketLink } from './basket/basket-link';
 import { StorefrontMetadata } from './storefront-metadata';
 import { StorefrontHero } from './layout/storefront-hero';
 import { ItemSheet } from './items/item-sheet';
@@ -15,7 +14,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 @Component({
   selector: 'app-storefront-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter, BasketLink],
+  imports: [RouterLink, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter],
   template: `
     @if (storefront(); as storefront) {
       <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
@@ -89,7 +88,6 @@ import { StorefrontFooter } from './layout/storefront-footer';
 
       <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
 
-      <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
     }
   `,
 })
