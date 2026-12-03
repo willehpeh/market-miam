@@ -61,8 +61,9 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
 - The basket's page, `BasketPage`, says *Votre panier est vide.* under *Votre panier*, with *Voir les plats* back
   to the storefront, under the carte's header, *‹ Chez Marie*, back to it too. It reads the storefront's view
   only, and has no route: nothing reaches it.
-- The app asks for the storefront once, as it starts (an app initializer in `provideStorefront()`, ADR 0071
-  amended 3 December); the pages only read it.
+- The app asks for the storefront once, as it starts (an app initializer in `provideStorefront()`), and a layout
+  above the pages shows *Bientôt en ligne* or *Boutique introuvable*, or else the page at the address inside the
+  storefront's `<main>`: ADR 0071, amended 3 December. The pages read the published storefront only.
 
 ## How it is built
 
@@ -75,7 +76,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   `basket.contract.ts` run by `basket.spec.ts` (the store) and `basket-fakes.spec.ts`, `BasketLink`, and now
   `BasketPage` with `BasketPageObject` (`render({ storefront })`, `heading()`, `storefrontLink(name)`,
   `dishesLink()`) and `basket-page.spec.ts`.
-- `featuredMarket(view)` is the one place that says which market is featured. `storefrontOf(view)` builds the
+- `storefront/layout/`: `StorefrontLayout`, the parent route's component, with `StorefrontLayoutPageObject` and
+  `storefront-layout.spec.ts`. `StorefrontFacade` offers `view` (the layout's) and `published` (the pages').
+- `featuredMarket(view)` is the one place that says which market is featured, `publishedStorefront(view)` which
+  storefront is published. `storefrontOf(view)` builds the
   storefront's fake, holding its view at once.
 - The storefront's feature specs verify open requests in `onTestFinished`, as the other apps' do, so a failing
   spec no longer fails the next file.
@@ -99,16 +103,15 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. *Boutique introuvable* with no storefront, then *Bientôt en ligne* for one coming soon, a red each: the
-        page switches on the storefront's status, as the carte and the mentions légales do (decided 3 December,
-        over showing the empty basket whatever the status). Then the refactor: the header and the `<main>`
-        wrapper, now on three pages, into one shared dumb component, keeping the basket link out of it.
+     1. The refactor: the header with *‹ Chez Marie*, now on three pages (the carte, the mentions légales, the
+        basket's), into one shared dumb component, keeping the basket link out of it. The `<main>` wrapper and
+        the storefront's status are the layout's since 3 December.
      2. The lines: name, *13,00 € l'unité*, quantity, line total, and *Votre panier est vide.* gone. A preparation
         commit gives the facade and the fake `lines`; after the page's green, the contract's case for the store gets
         its own red. Assert a line's total at quantity 2, where it differs from the unit price.
      3. The round trip, in `app.routes.spec.ts` on the real store: add a dish on the storefront, follow the basket
         link to `/panier` and find the line, follow *‹ Chez Marie* back and find the link's figures unchanged. It
-        brings the route, and fails if either link loads the page. Its fake api must answer Ordering and serve a
+        brings the route, a child of the layout's, and fails if either link loads the page. Its fake api must answer Ordering and serve a
         live market with a priced dish.
      4. The same dish added twice makes one line: the contract only, since merging is the reducer's.
      5. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
