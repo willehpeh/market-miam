@@ -77,7 +77,8 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   `BasketPage` with `BasketPageObject` (`render({ storefront })`, `heading()`, `storefrontLink(name)`,
   `dishesLink()`) and `basket-page.spec.ts`.
 - `storefront/layout/`: `StorefrontLayout`, the parent route's component, with `StorefrontLayoutPageObject` and
-  `storefront-layout.spec.ts`. `StorefrontFacade` offers `view` (the layout's) and `published` (the pages').
+  `storefront-layout.spec.ts`; `BackToStorefrontHeader` (dumb), *‹ Chez Marie* and the logo on the carte, the
+  mentions légales and the basket's page. `StorefrontFacade` offers `view` (the layout's) and `published` (the pages').
 - `featuredMarket(view)` is the one place that says which market is featured, `publishedStorefront(view)` which
   storefront is published. `storefrontOf(view)` builds the
   storefront's fake, holding its view at once.
@@ -103,26 +104,23 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. The refactor: the header with *‹ Chez Marie*, now on three pages (the carte, the mentions légales, the
-        basket's), into one shared dumb component, keeping the basket link out of it. The `<main>` wrapper and
-        the storefront's status are the layout's since 3 December.
-     2. The lines: name, *13,00 € l'unité*, quantity, line total, and *Votre panier est vide.* gone. A preparation
+     1. The lines: name, *13,00 € l'unité*, quantity, line total, and *Votre panier est vide.* gone. A preparation
         commit gives the facade and the fake `lines`; after the page's green, the contract's case for the store gets
         its own red. Assert a line's total at quantity 2, where it differs from the unit price.
-     3. The round trip, in `app.routes.spec.ts` on the real store: add a dish on the storefront, follow the basket
+     2. The round trip, in `app.routes.spec.ts` on the real store: add a dish on the storefront, follow the basket
         link to `/panier` and find the line, follow *‹ Chez Marie* back and find the link's figures unchanged. It
-        brings the route, a child of the layout's, and fails if either link loads the page. Its fake api must answer Ordering and serve a
-        live market with a priced dish.
-     4. The same dish added twice makes one line: the contract only, since merging is the reducer's.
-     5. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
+        brings the route, a child of the layout's, and fails if either link loads the page. Its fake api must answer
+        Ordering and serve a live market with a priced dish.
+     3. The same dish added twice makes one line: the contract only, since merging is the reducer's.
+     4. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
         none (contract). To decide then: the commands' names, the stepper's minimum (0 here, 1 in the sheet), and
         the stepper's *quantité* label, which wireframe 05 does not draw on the lines.
-     6. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
+     5. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
         already in the contract: the page test checks it is shown.
    - **Left out, on purpose**: a test that only finds a page at its address (the routes spec dropped the root's,
      the carte's and the mentions légales' on 2 December); a test that a link is a `routerLink` rather than a plain
      `href`, which pins Angular, not the customer (the round trip covers what it changes); a pin that the basket's
-     page shows no basket link, unless the header refactor puts the link in the shared component. The subtitle
+     page shows no basket link, which no shared component carries. The subtitle
      *Marché de Belleville · aujourd'hui · à retirer au stand avec votre code* waits for step 4's copy: it promises
      a code nothing makes yet.
 2. **A dish already in the basket edited from its sheet**: the sheet opens on the line's quantity, the stepper
