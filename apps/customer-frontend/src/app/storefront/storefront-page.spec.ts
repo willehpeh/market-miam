@@ -489,19 +489,6 @@ describe('StorefrontPage', () => {
     expect(page.nextMarketCard()).toHaveTextContent('En cours');
   });
 
-  it('shows a coming-soon message with the title for an unpublished storefront', async () => {
-    const page = await open({ status: 'coming-soon', name: 'Chez Demo' } satisfies StorefrontViewModel);
-
-    expect(page.comingSoonNotice()).toBeInTheDocument();
-    expect(page.vendorName()).toHaveTextContent('Chez Demo');
-  });
-
-  it('shows a not-found message when there is no storefront', async () => {
-    const page = await open(null);
-
-    expect(page.notFoundNotice()).toBeInTheDocument();
-  });
-
   // The cover is the LCP element on every storefront: it must be the one image the browser
   // is told to fetch first, and its URLs are built by the loader from a bare reference.
   it('renders the cover as a priority image built by the loader', async () => {

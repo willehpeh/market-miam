@@ -1,11 +1,12 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { StorefrontFacade } from './storefront.facade';
-import { StorefrontViewModel } from './storefront-view-model';
+import { publishedStorefront, StorefrontViewModel } from './storefront-view-model';
 
 @Injectable()
 export class FakeStorefrontFacade implements StorefrontFacade {
   private readonly held = signal<StorefrontViewModel | null>(null);
   readonly view = this.held.asReadonly();
+  readonly published = computed(() => publishedStorefront(this.held()));
 
   holding(storefront: StorefrontViewModel | null): void {
     this.held.set(storefront);

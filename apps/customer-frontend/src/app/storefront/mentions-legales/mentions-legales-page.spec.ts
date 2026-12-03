@@ -141,14 +141,4 @@ describe('MentionsLegalesPage', () => {
 
     expect(page.querySelector('header a')?.textContent).toContain('Chez Marie');
   });
-
-  it('shows a storefront not yet published as coming soon', () => {
-    const page = render({ status: 'coming-soon', name: 'Chez Marie' });
-
-    expect(page.querySelector('app-coming-soon')).not.toBeNull();
-  });
-
-  it('says so when there is no storefront at this address', () => {
-    expect(text(render(null))).toContain('Boutique introuvable');
-  });
 });

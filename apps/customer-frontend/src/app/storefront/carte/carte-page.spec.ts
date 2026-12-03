@@ -272,19 +272,6 @@ describe('CartePage', () => {
     expect(sheet.dialog().style.transform).toBe('');
   });
 
-  it('shows a coming-soon message for an unpublished storefront', async () => {
-    const page = await open({ status: 'coming-soon', name: 'Chez Demo' });
-
-    expect(page.comingSoonNotice()).toBeInTheDocument();
-    expect(page.heading()).toHaveTextContent('Chez Demo');
-  });
-
-  it('shows a not-found message when there is no storefront', async () => {
-    const page = await open(null);
-
-    expect(page.notFoundNotice()).toBeInTheDocument();
-  });
-
   // ADR 0054: a market can charge differently from the carte, so the carte's figure is
   // only a guide, and saying so is a publication requirement, not a copy preference.
   it("says its prices are indicative, the market's own governing", async () => {

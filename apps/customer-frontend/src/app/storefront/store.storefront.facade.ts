@@ -5,5 +5,7 @@ import { storefrontFeature } from './storefront.state';
 
 @Injectable()
 export class StoreStorefrontFacade implements StorefrontFacade {
-  readonly view = inject(Store).selectSignal(storefrontFeature.selectView);
+  private readonly store = inject(Store);
+  readonly view = this.store.selectSignal(storefrontFeature.selectView);
+  readonly published = this.store.selectSignal(storefrontFeature.selectPublished);
 }

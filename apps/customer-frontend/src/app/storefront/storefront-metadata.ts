@@ -16,7 +16,8 @@ type Card = {
 
 // Drives the per-vendor <title> and the Open Graph / Twitter tags that social
 // crawlers read from the server-rendered <head> — one distinct card per
-// subdomain. Set from StorefrontPage during the SSR render pass.
+// subdomain. Set from the layout, then from each page for its own address, during the SSR
+// render pass.
 @Injectable({ providedIn: 'root' })
 export class StorefrontMetadata {
   private readonly title = inject(Title);
