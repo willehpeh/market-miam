@@ -57,7 +57,7 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
 - Adding closes the sheet and puts the line in the basket. The basket keeps each line's dish ID and quantity only,
   priced from the featured market's menu, and empties itself once orders stop.
 - The basket link, `[panier] 2 · 26,00 €` (*Panier : 2 plats, 26,00 €* to screen readers), floats at the foot of
-  the storefront, the carte and the mentions légales while the basket holds a dish. It leads to `/panier`.
+  every page but the basket's own while the basket holds a dish, drawn by the layout. It leads to `/panier`.
 - The basket's page, `BasketPage`, under *‹ Chez Marie* back to the storefront, lists the basket's lines, each
   its dish's name, *13,00 € l'unité* and its total, from the store as from the fake; the quantity comes with the
   stepper (decided 3 December). With no lines it says *Votre panier est vide.* with *Voir les plats*. It is at
@@ -79,7 +79,7 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   `BasketPage` with `BasketPageObject` (`render({ storefront })`, `heading()`, `storefrontLink(name)`,
   `dishesLink()`) and `basket-page.spec.ts`.
 - `storefront/layout/`: `StorefrontLayout`, the parent route's component, with `StorefrontLayoutPageObject` and
-  `storefront-layout.spec.ts`; `BackToStorefrontHeader` (dumb), *‹ Chez Marie* and the logo on the carte, the
+  `storefront-layout.spec.ts`, drawing the basket link except on `/panier`; `BackToStorefrontHeader` (dumb), *‹ Chez Marie* and the logo on the carte, the
   mentions légales and the basket's page. `StorefrontFacade` offers `view` (the layout's) and `published` (the pages').
 - `featuredMarket(view)` is the one place that says which market is featured, `publishedStorefront(view)` which
   storefront is published. `storefrontOf(view)` builds the
@@ -114,8 +114,8 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
         already in the contract: the page test checks it is shown.
    - **Left out, on purpose**: a test that only finds a page at its address (the routes spec dropped the root's,
      the carte's and the mentions légales' on 2 December); a test that a link is a `routerLink` rather than a plain
-     `href`, which pins Angular, not the customer (the round trip covers what it changes); a pin that the basket's
-     page shows no basket link, which no shared component carries. The subtitle
+     `href`, which pins Angular, not the customer (the round trip covers what it changes); the routes spec pins that the
+     basket's page shows no basket link. The subtitle
      *Marché de Belleville · aujourd'hui · à retirer au stand avec votre code* waits for step 4's copy: it promises
      a code nothing makes yet.
 2. **A dish already in the basket edited from its sheet**: the sheet opens on the line's quantity, the stepper
