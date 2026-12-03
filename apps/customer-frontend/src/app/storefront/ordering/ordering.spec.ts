@@ -7,7 +7,6 @@ import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
-import { StorefrontFacade } from '../storefront.facade';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
 import { provideOrdering } from './ordering.providers';
@@ -43,7 +42,6 @@ const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/
 const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acme/ordering');
 
 describe('Ordering', () => {
-  let storefront: StorefrontFacade;
   let ordering: OrderingFacade;
   let httpCtrl: HttpTestingController;
 
@@ -59,7 +57,6 @@ describe('Ordering', () => {
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
       ],
     });
-    storefront = TestBed.inject(StorefrontFacade);
     ordering = TestBed.inject(OrderingFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
     onTestFinished(() => httpCtrl.verify());
@@ -71,7 +68,6 @@ describe('Ordering', () => {
 
   it('asks Ordering whether the vendor can take payments once their market is in progress', () => {
     visit();
-    storefront.load();
 
     storefrontAnswers(chezMarieAt(belleville()));
 
@@ -80,7 +76,6 @@ describe('Ordering', () => {
 
   it('takes orders once Ordering says the vendor can take payments while their market is in progress', () => {
     visit();
-    storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
@@ -90,7 +85,6 @@ describe('Ordering', () => {
 
   it('takes no orders once the market is no longer in progress, whatever Ordering said', () => {
     visit();
-    storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
@@ -102,7 +96,6 @@ describe('Ordering', () => {
 
   it('asks nothing before the market is in progress', () => {
     visit();
-    storefront.load();
 
     storefrontAnswers(chezMarieAt(belleville({ inProgress: false })));
 
@@ -111,7 +104,6 @@ describe('Ordering', () => {
 
   it('asks nothing while the server renders the page', () => {
     visit('server');
-    storefront.load();
 
     storefrontAnswers(chezMarieAt(belleville()));
 
@@ -120,7 +112,6 @@ describe('Ordering', () => {
 
   it('asks once per page view, however often the storefront is refreshed', () => {
     visit();
-    storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status: 500, statusText: 'Server Error' });
 
@@ -135,7 +126,6 @@ describe('Ordering', () => {
     ['fails', 500, 'Server Error'],
   ])('takes no orders when Ordering %s', (_, status, statusText) => {
     visit();
-    storefront.load();
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status, statusText });

@@ -1,6 +1,6 @@
 # 0071. The storefront layers like the other apps: NgRx behind facades, its live refresh an effect
 
-Date: 2026-11-29 · Status: Accepted
+Date: 2026-11-29 · Status: Accepted · Amended 2026-12-03 — the storefront is asked for once, as the app starts, rather than by each page
 
 Extends ADRs 0022 and 0061 to the storefront (`apps/customer-frontend`). Builds on ADR 0019.
 
@@ -25,7 +25,7 @@ for each thing it asks the api, NgRx Store and Effects holding the state, and fa
 signals and commands, each with a store-backed implementation and a fake. Its features are the
 **storefront** (`Storefronts.at(subdomain)`, `StorefrontFacade`) and **Ordering**
 (`Ordering.canTakePayments(subdomain)`, `OrderingFacade`). Ports name the address explicitly; the
-store-backed facade reads it from `StorefrontHost` and asks for nothing when the host names no
+app reads it from `StorefrontHost` as it starts, and asks for nothing when the host names no
 vendor. The storefront's adapter turns the api's answer into the view model the pages render, as
 the old service's parse did, so each answer is mapped once and one the storefront cannot read
 fails like a failed request, keeping the last view; the store holds the view model.
@@ -38,8 +38,13 @@ Where the storefront departs from the other apps, and why:
   and does nothing there: `createEffect`
   marks the observable it is given, so returning RxJS's shared `EMPTY` on the server marked one
   constant on the first render and failed every render after it.
-- **Each page asks the facade for the storefront as it arrives**, as the vendor app's pages do, and
-  the facade asks once however many pages ask.
+- **The storefront is asked for once, as the app starts**, by an app initializer in
+  `provideStorefront()`, on the server and in the browser alike; the pages only read it. Every page
+  shows the one vendor the host names, where each of the vendor app's pages loads a feature of its
+  own. Amended 2026-12-03: until then each page asked as it arrived, as the vendor app's pages do,
+  and the facade asked once however many pages asked, a line four pages repeated with nothing to
+  choose. A failed first ask is no longer asked again by the next page; it shows *Boutique
+  introuvable*, which has no link to follow, and a reload asks again.
 - **No store devtools.** It is a public page, read on phones: no weight for a tool nobody uses
   there.
 - **Ordering is asked once per page view**, when the storefront first loads live, and never again
