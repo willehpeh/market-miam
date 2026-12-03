@@ -58,6 +58,10 @@ export class PriceEditorPageObject extends PageObject<PriceEditor> {
     return screen.getByRole('alert');
   }
 
+  queryPriceAlert(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
   enterPrice(name: string, price: string): this {
     return this.type(this.priceField(name), price);
   }
