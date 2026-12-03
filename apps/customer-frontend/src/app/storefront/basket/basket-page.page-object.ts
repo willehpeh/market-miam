@@ -3,16 +3,21 @@ import { render, RenderResult, screen } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
+import { BasketFacade } from './basket.facade';
 import { BasketPage } from './basket-page';
+import { FakeBasketFacade } from './fake.basket.facade';
 
 export class BasketPageObject extends PageObject<BasketPage> {
   private constructor(view: RenderResult<BasketPage>) {
     super(view);
   }
 
-  static async render({ storefront = new FakeStorefrontFacade() }: { storefront?: StorefrontFacade } = {}): Promise<BasketPageObject> {
+  static async render({
+    storefront = new FakeStorefrontFacade(),
+    basket = new FakeBasketFacade(),
+  }: { storefront?: StorefrontFacade; basket?: BasketFacade } = {}): Promise<BasketPageObject> {
     const view = await render(BasketPage, {
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }, { provide: BasketFacade, useValue: basket }],
     });
     return new BasketPageObject(view);
   }

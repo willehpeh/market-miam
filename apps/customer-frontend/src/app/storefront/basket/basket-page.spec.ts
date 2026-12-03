@@ -1,5 +1,7 @@
 import { screen } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
+import { BasketFacade } from './basket.facade';
+import { FakeBasketFacade } from './fake.basket.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
@@ -13,12 +15,28 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   coverReference: null,
   socialImageUrl: null,
   items: [],
-  upcomingMarkets: [],
+  upcomingMarkets: [
+    {
+      date: '2026-06-23',
+      weekday: 'mar.',
+      day: '23',
+      month: 'juin',
+      marketName: 'Marché de Belleville',
+      hours: '7h – 14h30',
+      address: 'Boulevard de Belleville, 75011 Paris',
+      cancelled: false,
+      inProgress: true,
+      items: [
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+      ],
+    },
+  ],
 };
 
 describe('BasketPage', () => {
-  function open(view: StorefrontViewModel | null): Promise<BasketPageObject> {
-    return BasketPageObject.render({ storefront: storefrontOf(view) });
+  function open(view: StorefrontViewModel | null, basket: BasketFacade = new FakeBasketFacade()): Promise<BasketPageObject> {
+    return BasketPageObject.render({ storefront: storefrontOf(view), basket });
   }
 
   it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {

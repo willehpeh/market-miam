@@ -3,21 +3,23 @@ import { featuredMarket, ItemViewModel, StorefrontViewModel } from '../storefron
 import { Basket } from './basket';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
+import { PricedLine } from './priced-line';
 
 export class FakeBasketFacade implements BasketFacade {
-  private readonly lines = signal<BasketLine[]>([]);
-  private readonly basket = computed(() => new Basket(this.lines()));
+  private readonly added = signal<BasketLine[]>([]);
+  private readonly basket = computed(() => new Basket(this.added()));
   readonly dishCount = computed(() => this.basket().dishCount());
   readonly total = computed(() => this.basket().total(this.menu));
+  readonly lines = signal<PricedLine[]>([]).asReadonly();
 
   constructor(private readonly menu: ItemViewModel[] = []) {}
 
   add(line: BasketLine): void {
-    this.lines.update((lines) => [...lines, line]);
+    this.added.update((lines) => [...lines, line]);
   }
 
   ordersStop(): void {
-    this.lines.set([]);
+    this.added.set([]);
   }
 }
 
