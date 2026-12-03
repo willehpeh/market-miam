@@ -60,8 +60,9 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   the storefront, the carte and the mentions légales while the basket holds a dish. It leads to `/panier`.
 - The basket's page, `BasketPage`, under *‹ Chez Marie* back to the storefront, lists the basket's lines, each
   its dish's name, *13,00 € l'unité* and its total, from the store as from the fake; the quantity comes with the
-  stepper (decided 3 December). With no lines it says *Votre panier est vide.* with *Voir les plats*. It has no
-  route yet: nothing reaches it.
+  stepper (decided 3 December). With no lines it says *Votre panier est vide.* with *Voir les plats*. It is at
+  `/panier`, a child of the layout, rendered on the server (empty there, as decided on 2 December); the routes
+  spec's round trip keeps the basket on the way there and back.
 - The app asks for the storefront once, as it starts (an app initializer in `provideStorefront()`), and a layout
   above the pages shows *Bientôt en ligne* or *Boutique introuvable*, or else the page at the address inside the
   storefront's `<main>`: ADR 0071, amended 3 December. The pages read the published storefront only.
@@ -105,15 +106,11 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. The round trip, in `app.routes.spec.ts` on the real store: add a dish on the storefront, follow the basket
-        link to `/panier` and find the line, follow *‹ Chez Marie* back and find the link's figures unchanged. It
-        brings the route, a child of the layout's, and fails if either link loads the page. Its fake api must answer
-        Ordering and serve a live market with a priced dish.
-     2. The same dish added twice makes one line: the contract only, since merging is the reducer's.
-     3. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
+     1. The same dish added twice makes one line: the contract only, since merging is the reducer's.
+     2. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
         none (contract). To decide then: the commands' names, the stepper's minimum (0 here, 1 in the sheet), and
         the stepper's *quantité* label, which wireframe 05 does not draw on the lines.
-     4. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
+     3. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
         already in the contract: the page test checks it is shown.
    - **Left out, on purpose**: a test that only finds a page at its address (the routes spec dropped the root's,
      the carte's and the mentions légales' on 2 December); a test that a link is a `routerLink` rather than a plain
