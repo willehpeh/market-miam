@@ -1,21 +1,16 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [BackToStorefrontHeader, RouterLink],
   template: `
-    <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
-      @if (storefront(); as storefront) {
-        <a routerLink="/" queryParamsHandling="preserve" class="flex min-w-0 items-center gap-2 font-bold text-brand">
-          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-          <span class="truncate">{{ storefront.name }}</span>
-        </a>
-      }
-      <img src="logo-transparent.png" alt="Market Miam" class="ml-auto h-6 w-auto" />
-    </header>
+    @if (storefront(); as storefront) {
+      <app-back-to-storefront-header [name]="storefront.name" />
+    }
 
     <div class="px-5 py-6 lg:px-8 lg:py-10">
       <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
