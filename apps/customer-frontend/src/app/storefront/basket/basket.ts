@@ -18,8 +18,6 @@ export class Basket {
   }
 
   total(menu: ItemViewModel[]): Euros {
-    return this.added
-      .map((line) => new PricedLine(line.itemId, '', Euros.ofCents(menu.find((dish) => dish.itemId === line.itemId)?.price ?? 0), line.quantity))
-      .reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+    return this.lines(menu).reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
   }
 }
