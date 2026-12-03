@@ -1,8 +1,9 @@
 import { Signal } from '@angular/core';
 import { ItemRevision, NewItem } from './catalogue';
 import { Dish } from './dish';
+import { Feed } from '../core/feeds';
 
-export abstract class CatalogueFacade {
+export abstract class CatalogueFacade implements Feed {
   abstract readonly items: Signal<Dish[]>;
   abstract readonly loading: Signal<boolean>;
   abstract readonly photoUploading: Signal<boolean>;

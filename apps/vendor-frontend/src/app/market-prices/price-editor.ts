@@ -7,6 +7,7 @@ import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 import { Dish } from '../catalogue/dish';
 import { Euros } from '../core/euros';
+import { Feeds } from '../core/feeds';
 import { MarketPricesFacade } from './market-prices.facade';
 import { MarketPrice, PriceList } from './market-prices';
 
@@ -23,7 +24,7 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
     <mm-card back="/dashboard/markets">
       <h1 class="text-xl leading-tight">Tarifs</h1>
 
-      @if (loading()) {
+      @if (feeds.loading()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement des tarifs…" />
         </div>
@@ -112,9 +113,7 @@ export class PriceEditor {
   // Every feed gates the screen. Schedules arriving late would state that a market the
   // vendor stands at weekly is no longer programmed; prices arriving late would seed every
   // row at its carte price, and a vendor typing into that saves over what they never saw.
-  protected readonly loading = computed(
-    () => this.schedules.loading() || this.catalogue.loading() || this.prices.loading(),
-  );
+  protected readonly feeds = Feeds.of(this.catalogue, this.prices, this.schedules);
 
   // Named from the schedules, which is also what says the market is still stood at: the
   // domain refuses prices for a market the vendor has stopped scheduling.
@@ -144,9 +143,7 @@ export class PriceEditor {
   });
 
   constructor() {
-    this.catalogue.load();
-    this.prices.load();
-    this.schedules.load();
+    this.feeds.load();
   }
 
   // How many rows differ from what this market charges today — the cue a vendor forty rows
