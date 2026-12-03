@@ -4,12 +4,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse, provideHttpClient } from '@angular/common/http';
 import { Meta, Title } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
+import { fireEvent, screen } from '@testing-library/angular';
 import { appRoutes } from './app.routes';
 import { StorefrontHost } from './core/storefront-host';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideOrdering } from './storefront/ordering/ordering.providers';
 import { provideBasket } from './storefront/basket/basket.providers';
+import { BasketFacade } from './storefront/basket/basket.facade';
 import { CustomerStorefront, Editeur } from './storefront/customer-storefront';
 
 const ORIGIN = 'https://acme.marketmiam.fr';
@@ -29,6 +31,11 @@ const ACME: CustomerStorefront = {
   upcomingMarkets: [
     { date: '2026-06-18', weekday: 'THU', marketName: 'Marché Saint-Antoine', startTime: '08:00', endTime: '13:30', street: 'Quai Saint-Antoine', postalCode: '69002', town: 'Lyon', cancelled: false, inProgress: false, items: [], soldOutItemIds: [] },
   ],
+};
+
+const ACME_LIVE: CustomerStorefront = {
+  ...ACME,
+  upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true, items: [ACME.items[0]] }],
 };
 
 const ACME_EDITEUR: Editeur = {
@@ -53,7 +60,7 @@ class FakeApi implements HttpBackend {
 
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     this.fetched.push(request.url);
-    return of(new HttpResponse({ body: this.body }));
+    return of(new HttpResponse({ body: request.url.endsWith('/ordering') ? { canTakePayments: true } : this.body }));
   }
 }
 
@@ -90,6 +97,12 @@ describe('storefront routes', () => {
     await harness.navigateByUrl(url);
     harness.detectChanges();
     return harness.routeNativeElement as HTMLElement;
+  }
+
+  async function follow(link: HTMLElement): Promise<void> {
+    fireEvent.click(link);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
   }
 
   const metaContent = (selector: string): string | null =>
@@ -150,5 +163,18 @@ describe('storefront routes', () => {
     await navigateTo('/carte');
 
     expect(api.fetched).toEqual(['/api/public/storefront/acme']);
+  });
+
+  it('keeps the basket on the way to its page and back', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    harness.detectChanges();
+
+    await follow(screen.getByRole('link', { name: /^Panier/ }));
+    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toHaveTextContent('26,00 €');
+
+    await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
+    expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
   });
 });
