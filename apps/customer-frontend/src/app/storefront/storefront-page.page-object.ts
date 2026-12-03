@@ -48,14 +48,6 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('link', { name: /^\d+$/ });
   }
 
-  comingSoonNotice(): HTMLElement {
-    return screen.getByText('Bientôt en ligne');
-  }
-
-  notFoundNotice(): HTMLElement {
-    return screen.getByText('Boutique introuvable');
-  }
-
   cover(): HTMLImageElement {
     return this.queryCover() as HTMLImageElement;
   }

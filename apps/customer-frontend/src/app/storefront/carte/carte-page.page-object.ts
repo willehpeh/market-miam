@@ -42,14 +42,6 @@ export class CartePageObject extends PageObject<CartePage> {
     return screen.getByRole('link', { name: vendorName });
   }
 
-  comingSoonNotice(): HTMLElement {
-    return screen.getByText('Bientôt en ligne');
-  }
-
-  notFoundNotice(): HTMLElement {
-    return screen.getByText('Boutique introuvable');
-  }
-
   dishes(): HTMLElement[] {
     return within(screen.getByRole('list', { name: 'Notre carte' })).getAllByRole('button');
   }

@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { featuredMarket, StorefrontViewModel } from './storefront-view-model';
+import { featuredMarket, publishedStorefront, StorefrontViewModel } from './storefront-view-model';
 
 export const LoadStorefront = createAction('[Storefront] Load Storefront', props<{ subdomain: string }>());
 export const LoadStorefrontSuccess = createAction(
@@ -24,5 +24,6 @@ export const storefrontFeature = createFeature({
   ),
   extraSelectors: ({ selectView }) => ({
     selectFeaturedMarket: createSelector(selectView, featuredMarket),
+    selectPublished: createSelector(selectView, publishedStorefront),
   }),
 });
