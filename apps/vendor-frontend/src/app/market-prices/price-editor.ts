@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { applyEach, form, FormField, validate } from '@angular/forms/signals';
+import { applyEach, FieldTree, form, FormField, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
@@ -13,7 +13,7 @@ import { MarketPrice, PriceList } from './market-prices';
 
 // `stored` is what this market charges as last saved; `price` is what the field holds.
 // Their difference is the whole of the two row states (decision 7).
-type RowModel = { label: string; carte: string; stored: string; price: string };
+type RowModel = { label: string; carte: string; stored: string; price: string; tried: string | null };
 type DishModel = { itemId: string; name: string; rows: RowModel[] };
 
 @Component({
@@ -70,11 +70,13 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
                       inputmode="decimal"
                       class="min-w-0 flex-1"
                       [formField]="row.price"
+                      [attr.aria-invalid]="flagged(row)"
+                      [attr.aria-describedby]="flagged(row) ? 'price-error-' + d + '-' + r : null"
                     />
                     <span class="shrink-0 text-sm text-muted">{{ row.carte().value() }}</span>
                   </div>
-                  @if (row.price().invalid()) {
-                    <p role="alert" class="mt-1 text-xs text-danger">
+                  @if (flagged(row)) {
+                    <p role="alert" [id]="'price-error-' + d + '-' + r" class="mt-1 text-xs text-danger">
                       Indiquez un prix, par exemple 12,00, ou laissez vide pour le prix de la carte.
                     </p>
                   }
@@ -90,7 +92,6 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
           <button
             type="button"
             class="mt-6 flex w-full max-w-xs mx-auto justify-center"
-            [disabled]="fields().invalid()"
             (click)="save()"
           >
             Enregistrer @if (changed(); as count) { ({{ count }}) }
@@ -131,7 +132,7 @@ export class PriceEditor {
   });
 
   // Blank is a valid answer here — it is the dish selling at its carte price — so only a
-  // filled field that will not parse is an error, and it says so without waiting for a blur.
+  // filled field that will not parse is an error.
   protected readonly fields = form(this.model, (path) => {
     applyEach(path.dishes, (dish) => {
       applyEach(dish.rows, (row) => {
@@ -160,6 +161,11 @@ export class PriceEditor {
   // The whole list, every time: a row left blank is not an omission to merge over the
   // stored one, it is the dish going back to its carte price.
   save(): void {
+    for (const dish of this.fields.dishes) {
+      for (const row of dish.rows) {
+        row.tried().value.set(row.price().value());
+      }
+    }
     if (this.fields().invalid()) {
       return;
     }
@@ -178,10 +184,14 @@ export class PriceEditor {
     return list;
   }
 
+  protected flagged(row: FieldTree<RowModel, number>): boolean {
+    return row.price().invalid() && row.price().value() === row.tried().value();
+  }
+
   private modelOf(dish: Dish, market: MarketPrice | undefined): DishModel {
     const rows = dish.pricing().marketRows(market).map((row) => {
       const stored = row.market()?.asTyped() ?? '';
-      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored };
+      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored, tried: null };
     });
     return { itemId: dish.itemId(), name: dish.name(), rows };
   }
