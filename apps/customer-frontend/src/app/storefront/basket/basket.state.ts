@@ -27,3 +27,7 @@ export const basketFeature = createFeature({
 export const selectBasketTotal = createSelector(basketFeature.selectLines, storefrontFeature.selectFeaturedMarket, (lines, market) =>
   new Basket(lines).total(market?.items ?? []),
 );
+
+export const selectBasketLines = createSelector(basketFeature.selectLines, storefrontFeature.selectFeaturedMarket, (lines, market) =>
+  new Basket(lines).lines(market?.items ?? []),
+);
