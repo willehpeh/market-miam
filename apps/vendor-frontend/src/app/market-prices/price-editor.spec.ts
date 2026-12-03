@@ -65,6 +65,16 @@ describe('PriceEditor', () => {
     expect(page.queryPriceField('Pizza')).toBeNull();
   });
 
+  it('gives a dish at one price its field and no heading', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', name: 'Bœuf bourguignon', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    expect(page.priceField('Bœuf bourguignon')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Bœuf bourguignon' })).toBeNull();
+  });
+
   it('fills a field with what the dish already costs at this market', async () => {
     const page = await PriceEditorPageObject.render({
       catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
