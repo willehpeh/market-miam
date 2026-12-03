@@ -28,4 +28,10 @@ describe('BasketPage', () => {
     expect(screen.getByText('Votre panier est vide.')).toBeInTheDocument();
     expect(page.dishesLink()).toHaveAttribute('href', '/');
   });
+
+  it('leads back to the storefront under the vendor name', async () => {
+    const page = await open(CHEZ_MARIE);
+
+    expect(page.storefrontLink('Chez Marie')).toHaveAttribute('href', '/');
+  });
 });
