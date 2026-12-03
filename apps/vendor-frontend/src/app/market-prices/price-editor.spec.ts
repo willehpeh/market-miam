@@ -3,7 +3,7 @@ import { PriceEditorPageObject } from './price-editor.page-object';
 import { FakeMarketPricesFacade, pricesOf } from './fake.market-prices.facade';
 import { catalogueOf, FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
 import { catalogueItem } from '../catalogue/catalogue-item.builder';
-import { schedulesOf } from '../markets/fake.market-schedule.facade';
+import { FakeMarketScheduleFacade, schedulesOf } from '../markets/fake.market-schedule.facade';
 import { MarketScheduleView } from '../markets/market-schedules';
 
 const schedule = (marketId: string, name: string): MarketScheduleView => ({
@@ -253,6 +253,17 @@ describe('PriceEditor', () => {
     await PriceEditorPageObject.render({ schedules: schedulesOf(belleville) });
 
     expect(screen.getByText('Marché de Belleville')).toBeInTheDocument();
+  });
+
+  it('loads every feed it needs', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const prices = new FakeMarketPricesFacade();
+    const schedules = new FakeMarketScheduleFacade();
+    await PriceEditorPageObject.render({ catalogue, prices, schedules });
+
+    expect(catalogue.loaded).toBe(true);
+    expect(prices.loaded).toBe(true);
+    expect(schedules.loaded).toBe(true);
   });
 
   // A stale bookmark, or a schedule cancelled since. The domain refuses prices for a market
