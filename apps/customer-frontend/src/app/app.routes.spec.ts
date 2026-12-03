@@ -44,8 +44,9 @@ const ACME_EDITEUR: Editeur = {
   mediator: null,
 };
 
-// Answering from the backend rather than from HttpTestingController: the pages ask for the
-// storefront as they arrive, so flushing it by hand means racing the navigation.
+// Answering from the backend rather than from HttpTestingController: the app asks for the
+// storefront as it starts and the pages render as the harness navigates, so the api answers
+// whatever it holds, as the real one does.
 class FakeApi implements HttpBackend {
   readonly fetched: string[] = [];
   body: CustomerStorefront = ACME;
@@ -60,7 +61,7 @@ describe('storefront routes', () => {
   const api = new FakeApi();
   let harness: RouterTestingHarness;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
@@ -76,11 +77,14 @@ describe('storefront routes', () => {
       ],
     });
     api.fetched.length = 0;
-    api.body = ACME;
+  });
+
+  async function start(body: CustomerStorefront = ACME): Promise<void> {
+    api.body = body;
     // One jsdom document serves the whole file, so a title set by an earlier test outlives it.
     TestBed.inject(Title).setTitle('');
     harness = await RouterTestingHarness.create();
-  });
+  }
 
   async function navigateTo(url: string): Promise<HTMLElement> {
     await harness.navigateByUrl(url);
@@ -94,13 +98,14 @@ describe('storefront routes', () => {
     document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute('href') ?? null;
 
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
-    api.body = { ...ACME, editeur: ACME_EDITEUR };
+    await start({ ...ACME, editeur: ACME_EDITEUR });
     const page = await navigateTo(url);
 
     expect(page.querySelector('a[href="/mentions-legales"]')).not.toBeNull();
   });
 
   it.each(['/', '/carte'])('offers %s no link to mentions légales the vendor has not provided', async (url) => {
+    await start();
     const page = await navigateTo(url);
 
     expect(page.querySelector('a[href="/mentions-legales"]')).toBeNull();
@@ -109,6 +114,7 @@ describe('storefront routes', () => {
   // The carte is the page a search engine is most likely to land on, so it carries the
   // vendor's card too.
   it('titles the carte with the vendor, like the storefront', async () => {
+    await start();
     await navigateTo('/carte');
 
     expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
@@ -117,7 +123,7 @@ describe('storefront routes', () => {
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
   it('gives each page its own canonical address', async () => {
-    api.body = { ...ACME, editeur: ACME_EDITEUR };
+    await start({ ...ACME, editeur: ACME_EDITEUR });
     await navigateTo('/');
     expect(metaContent('property="og:url"')).toBe(ORIGIN);
 
@@ -132,6 +138,7 @@ describe('storefront routes', () => {
   // Both pages are the same vendor's storefront, held once in the store, so moving between
   // them costs nothing.
   it('serves both pages from a single fetch', async () => {
+    await start();
     await navigateTo('/');
     await navigateTo('/carte');
 

@@ -184,7 +184,6 @@ export class MentionsLegalesPage {
   protected readonly render = RENDER;
 
   constructor() {
-    inject(StorefrontFacade).load();
     const metadata = inject(StorefrontMetadata);
     const origin = inject(StorefrontHost).origin;
     effect(() => metadata.set(this.storefront(), `${origin}/mentions-legales`));

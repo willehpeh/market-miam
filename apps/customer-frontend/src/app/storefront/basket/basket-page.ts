@@ -31,8 +31,4 @@ import { StorefrontFacade } from '../storefront.facade';
 })
 export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).view;
-
-  constructor() {
-    inject(StorefrontFacade).load();
-  }
 }

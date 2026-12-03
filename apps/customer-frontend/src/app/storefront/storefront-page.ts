@@ -127,7 +127,6 @@ export class StorefrontPage {
   protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.priceLabel));
 
   constructor() {
-    inject(StorefrontFacade).load();
     // Meta and Title are imperative services with no signal input, so mirroring the storefront
     // into them is what effect() is for. It runs inside the SSR render pass, which is what
     // puts the finished card in the HTML a crawler reads.

@@ -4,21 +4,15 @@ import { StorefrontViewModel } from './storefront-view-model';
 
 @Injectable()
 export class FakeStorefrontFacade implements StorefrontFacade {
-  private storefront: StorefrontViewModel | null = null;
-  private readonly loaded = signal<StorefrontViewModel | null>(null);
-  readonly view = this.loaded.asReadonly();
+  private readonly held = signal<StorefrontViewModel | null>(null);
+  readonly view = this.held.asReadonly();
 
   holding(storefront: StorefrontViewModel | null): void {
-    this.storefront = storefront;
-  }
-
-  load(): void {
-    this.loaded.set(this.storefront);
+    this.held.set(storefront);
   }
 
   refreshedTo(storefront: StorefrontViewModel): void {
-    this.storefront = storefront;
-    this.loaded.set(storefront);
+    this.held.set(storefront);
   }
 }
 

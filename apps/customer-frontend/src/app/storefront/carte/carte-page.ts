@@ -79,7 +79,6 @@ export class CartePage {
   });
 
   constructor() {
-    inject(StorefrontFacade).load();
     // The carte is the page a search engine is most likely to land on, so it carries the
     // vendor's card too — but at its own address, or a shared link resolves to the home
     // page and the two compete for the same canonical URL.

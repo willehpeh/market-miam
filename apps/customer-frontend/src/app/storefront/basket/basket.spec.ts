@@ -5,7 +5,6 @@ import { provideNgrx } from '../../core/ngrx.providers';
 import { StorefrontHost } from '../../core/storefront-host';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { provideOrdering } from '../ordering/ordering.providers';
-import { StorefrontFacade } from '../storefront.facade';
 import { provideStorefront } from '../storefront.providers';
 import { basketContract, BasketUnderTest } from './basket.contract';
 import { BasketFacade } from './basket.facade';
@@ -27,7 +26,6 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
     ],
   });
   const api = TestBed.inject(HttpTestingController);
-  TestBed.inject(StorefrontFacade).load();
   api.expectOne(({ url }) => isStorefrontFetch(url)).flush(storefront);
   api.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
   return {
