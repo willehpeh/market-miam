@@ -177,4 +177,15 @@ describe('storefront routes', () => {
     await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
     expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
   });
+
+  it('shows no basket link on the basket page itself', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    await navigateTo('/panier');
+
+    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
+  });
 });
