@@ -182,7 +182,7 @@ describe('PriceEditor', () => {
     expect(prices.saved).toEqual({ marketId: 'market-1', prices: {} });
   });
 
-  it('flags a price it cannot read', async () => {
+  it('says nothing of an unreadable price before the vendor saves', async () => {
     const page = await PriceEditorPageObject.render({
       catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
       schedules: schedulesOf(belleville),
@@ -190,7 +190,52 @@ describe('PriceEditor', () => {
 
     page.enterPrice('Bœuf bourguignon', 'quinze');
 
+    expect(page.queryPriceAlert()).toBeNull();
+  });
+
+  it('lets the vendor press Enregistrer with a price it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze');
+
+    expect(page.saveButton()).toBeEnabled();
+  });
+
+  it('flags a price it cannot read when the vendor tries to save it', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save();
+
     expect(page.priceAlert()).toHaveTextContent(/12,00/);
+  });
+
+  it('marks the field it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save();
+
+    expect(page.priceField('Bœuf bourguignon')).toBeInvalid();
+    expect(page.priceField('Bœuf bourguignon')).toHaveAccessibleDescription(/12,00/);
+  });
+
+  it('clears the flag once the vendor changes the price', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save().enterPrice('Bœuf bourguignon', 'quinz');
+
+    expect(page.queryPriceAlert()).toBeNull();
   });
 
   // Dropping it silently would send the dish back to its carte price — the vendor typed a
