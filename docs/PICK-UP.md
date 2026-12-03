@@ -104,9 +104,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. The lines: name, *13,00 € l'unité*, quantity, line total, and *Votre panier est vide.* gone. A preparation
-        commit gives the facade and the fake `lines`; after the page's green, the contract's case for the store gets
-        its own red. Assert a line's total at quantity 2, where it differs from the unit price.
+     1. The store's lines: the page lists them (name, *13,00 € l'unité*, line total) from the fake since
+        3 December, and the store still answers none, a placeholder. The contract's case gets its own red, failing
+        for the store only; its green is `selectBasketLines`. Then look at the page in a browser, a route added for
+        the shot. The quantity comes with the stepper (decided 3 December).
      2. The round trip, in `app.routes.spec.ts` on the real store: add a dish on the storefront, follow the basket
         link to `/panier` and find the line, follow *‹ Chez Marie* back and find the link's figures unchanged. It
         brings the route, a child of the layout's, and fails if either link loads the page. Its fake api must answer
