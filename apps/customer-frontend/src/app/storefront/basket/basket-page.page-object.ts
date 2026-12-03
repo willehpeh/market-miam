@@ -21,6 +21,10 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return screen.getByRole('heading', { level: 1 });
   }
 
+  storefrontLink(vendorName: string): HTMLElement {
+    return screen.getByRole('link', { name: vendorName });
+  }
+
   dishesLink(): HTMLElement {
     return screen.getByRole('link', { name: 'Voir les plats' });
   }
