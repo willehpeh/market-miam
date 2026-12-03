@@ -53,7 +53,7 @@ describe('BasketPage', () => {
     expect(page.storefrontLink('Chez Marie')).toHaveAttribute('href', '/');
   });
 
-  it("lists each dish added with its price l'unité and its line's total, and no longer says the basket is empty", async () => {
+  it("lists each dish added, priced l'unité and in total", async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
     basket.add({ itemId: 'tatin', quantity: 1 });

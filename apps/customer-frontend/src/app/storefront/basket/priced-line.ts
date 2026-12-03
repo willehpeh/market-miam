@@ -2,8 +2,10 @@ import { Euros } from '../../core/euros';
 
 export class PricedLine {
   constructor(
-    private readonly unitPrice: Euros,
-    private readonly quantity: number,
+    readonly itemId: string,
+    readonly name: string,
+    readonly unitPrice: Euros,
+    readonly quantity: number,
   ) {}
 
   price(): Euros {
