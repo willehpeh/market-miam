@@ -59,7 +59,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
 - The basket link, `[panier] 2 · 26,00 €` (*Panier : 2 plats, 26,00 €* to screen readers), floats at the foot of
   the storefront, the carte and the mentions légales while the basket holds a dish. It leads to `/panier`.
 - The basket's page, `BasketPage`, says *Votre panier est vide.* under *Votre panier*, with *Voir les plats* back
-  to the storefront. It reads no facade yet, and has no route: nothing reaches it.
+  to the storefront, under the carte's header, *‹ Chez Marie*, back to it too. It reads the storefront's view
+  only, and has no route: nothing reaches it.
+- The app asks for the storefront once, as it starts (an app initializer in `provideStorefront()`, ADR 0071
+  amended 3 December); the pages only read it.
 
 ## How it is built
 
@@ -70,9 +73,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   `total(menu)`), `basketFeature` (`AddToBasket`, `EmptyBasket`), `selectBasketTotal`, `BasketEffects`,
   `BasketFacade` with `StoreBasketFacade` and `FakeBasketFacade` (`basketFor(view)`, `ordersStop()`),
   `basket.contract.ts` run by `basket.spec.ts` (the store) and `basket-fakes.spec.ts`, `BasketLink`, and now
-  `BasketPage` with `BasketPageObject` (`render()`, `heading()`, `dishesLink()`) and `basket-page.spec.ts`.
+  `BasketPage` with `BasketPageObject` (`render({ storefront })`, `heading()`, `storefrontLink(name)`,
+  `dishesLink()`) and `basket-page.spec.ts`.
 - `featuredMarket(view)` is the one place that says which market is featured. `storefrontOf(view)` builds the
-  storefront's fake, which publishes its view only on `load()`.
+  storefront's fake, holding its view at once.
 - The storefront's feature specs verify open requests in `onTestFinished`, as the other apps' do, so a failing
   spec no longer fails the next file.
 
@@ -95,9 +99,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. *‹ Chez Marie* leads back to the storefront. Also the one test that the page calls `load()`, which a direct
-        visit needs. Its refactor: the header and the `<main>` wrapper, now on three pages, into one shared dumb
-        component, keeping the basket link out of it.
+     1. *Boutique introuvable* with no storefront, then *Bientôt en ligne* for one coming soon, a red each: the
+        page switches on the storefront's status, as the carte and the mentions légales do (decided 3 December,
+        over showing the empty basket whatever the status). Then the refactor: the header and the `<main>`
+        wrapper, now on three pages, into one shared dumb component, keeping the basket link out of it.
      2. The lines: name, *13,00 € l'unité*, quantity, line total, and *Votre panier est vide.* gone. A preparation
         commit gives the facade and the fake `lines`; after the page's green, the contract's case for the store gets
         its own red. Assert a line's total at quantity 2, where it differs from the unit price.
