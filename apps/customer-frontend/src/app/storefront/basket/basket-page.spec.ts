@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
 import { BasketFacade } from './basket.facade';
-import { FakeBasketFacade } from './fake.basket.facade';
+import { basketFor, FakeBasketFacade } from './fake.basket.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
@@ -51,5 +51,18 @@ describe('BasketPage', () => {
     const page = await open(CHEZ_MARIE);
 
     expect(page.storefrontLink('Chez Marie')).toHaveAttribute('href', '/');
+  });
+
+  it("lists each dish added with its price l'unité and its line's total, and no longer says the basket is empty", async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent("13,00 € l'unité");
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent('26,00 €');
+    expect(page.line('Tarte tatin')).toHaveTextContent("6,50 € l'unité");
+    expect(screen.queryByText('Votre panier est vide.')).not.toBeInTheDocument();
   });
 });

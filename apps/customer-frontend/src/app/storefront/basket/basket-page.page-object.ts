@@ -30,6 +30,10 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return screen.getByRole('link', { name: vendorName });
   }
 
+  line(dishName: string): HTMLElement {
+    return screen.getByRole('group', { name: dishName });
+  }
+
   dishesLink(): HTMLElement {
     return screen.getByRole('link', { name: 'Voir les plats' });
   }
