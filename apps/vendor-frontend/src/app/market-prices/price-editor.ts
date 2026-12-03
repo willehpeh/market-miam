@@ -158,6 +158,10 @@ export class PriceEditor {
         .filter((row) => row.price !== row.stored).length,
   );
 
+  protected flagged(row: FieldTree<RowModel, number>): boolean {
+    return row.price().invalid() && row.price().value() === row.tried().value();
+  }
+
   // The whole list, every time: a row left blank is not an omission to merge over the
   // stored one, it is the dish going back to its carte price.
   save(): void {
@@ -182,10 +186,6 @@ export class PriceEditor {
       }
     }
     return list;
-  }
-
-  protected flagged(row: FieldTree<RowModel, number>): boolean {
-    return row.price().invalid() && row.price().value() === row.tried().value();
   }
 
   private modelOf(dish: Dish, market: MarketPrice | undefined): DishModel {
