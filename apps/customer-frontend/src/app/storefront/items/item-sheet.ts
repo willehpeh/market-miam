@@ -84,8 +84,9 @@ export class ItemSheet {
   });
   protected readonly quantity = signal(1);
   protected readonly line = computed(() => {
-    const price = this.item()?.price;
-    return price === undefined ? null : new PricedLine(Euros.ofCents(price), this.quantity());
+    const item = this.item();
+    const price = item?.price;
+    return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
   });
   private readonly sheet = viewChild.required(BottomSheet);
 
