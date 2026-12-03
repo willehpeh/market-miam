@@ -19,15 +19,17 @@ export const basketFeature = createFeature({
     on(AddToBasket, (state, { itemId, quantity }): BasketState => ({ lines: [...state.lines, { itemId, quantity }] })),
     on(EmptyBasket, (): BasketState => initialState),
   ),
-  extraSelectors: ({ selectLines }) => ({
-    selectDishCount: createSelector(selectLines, (lines) => new Basket(lines).dishCount()),
-  }),
+  extraSelectors: ({ selectLines }) => {
+    const selectBasket = createSelector(selectLines, (lines) => new Basket(lines));
+    return {
+      selectBasket,
+      selectDishCount: createSelector(selectBasket, (basket) => basket.dishCount()),
+    };
+  },
 });
 
-export const selectBasketTotal = createSelector(basketFeature.selectLines, storefrontFeature.selectFeaturedMarket, (lines, market) =>
-  new Basket(lines).total(market?.items ?? []),
-);
+const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
 
-export const selectBasketLines = createSelector(basketFeature.selectLines, storefrontFeature.selectFeaturedMarket, (lines, market) =>
-  new Basket(lines).lines(market?.items ?? []),
-);
+export const selectBasketTotal = createSelector(basketFeature.selectBasket, selectFeaturedMenu, (basket, menu) => basket.total(menu));
+
+export const selectBasketLines = createSelector(basketFeature.selectBasket, selectFeaturedMenu, (basket, menu) => basket.lines(menu));
