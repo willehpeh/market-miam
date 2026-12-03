@@ -227,6 +227,20 @@ describe('PriceEditor', () => {
     expect(page.priceField('Bœuf bourguignon')).toHaveAccessibleDescription(/12,00/);
   });
 
+  it('marks only the fields it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(
+        catalogueItem({ itemId: 'item-1', name: 'Bœuf bourguignon', price: 1300 }),
+        catalogueItem({ itemId: 'item-2', name: 'Tarte aux pommes', price: 650 }),
+      ),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').enterPrice('Tarte aux pommes', '7').save();
+
+    expect(page.priceField('Tarte aux pommes')).not.toBeInvalid();
+  });
+
   it('clears the flag once the vendor changes the price', async () => {
     const page = await PriceEditorPageObject.render({
       catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
