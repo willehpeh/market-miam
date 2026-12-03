@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
@@ -12,22 +12,10 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 @Component({
   selector: 'app-carte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, ItemCard, ItemSheet, StorefrontFooter, BasketLink],
+  imports: [BackToStorefrontHeader, ItemCard, ItemSheet, StorefrontFooter, BasketLink],
   template: `
     @if (storefront(); as storefront) {
-      <!-- The link names the vendor rather than saying "retour": most visitors will
-           arrive here from a search result, with nothing to go back to. -->
-      <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
-        <a
-          routerLink="/"
-          queryParamsHandling="preserve"
-          class="flex min-w-0 items-center gap-2 font-bold text-brand"
-        >
-          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
-          <span class="truncate">{{ storefront.name }}</span>
-        </a>
-        <img src="logo-transparent.png" alt="Market Miam" class="ml-auto h-6 w-auto" />
-      </header>
+      <app-back-to-storefront-header [name]="storefront.name" />
 
       <div class="px-5 py-6 lg:px-8 lg:py-10">
         <h1 id="carte-title" class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Notre carte</h1>
