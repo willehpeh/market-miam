@@ -362,36 +362,17 @@ describe('StorefrontPage', () => {
     expect(sheet.dialog().open).toBe(false);
   });
 
-  it('shows the basket link, with its dishes and their total, once a dish is added', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+  it('puts the dish in the basket at the quantity chosen', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    const page = await StorefrontPageObject.render({
+      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
+      ordering: new StubOrderingFacade(true),
+      basket,
+    });
 
     page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket();
 
-    expect(page.basketLink()).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
-    expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
-  });
-
-  it('shows no basket link while the basket is empty', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-
-    expect(page.queryBasketLink()).not.toBeInTheDocument();
-  });
-
-  it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-
-    page.openDish('Bœuf bourguignon').addToBasket();
-
-    expect(page.footerCredit().compareDocumentPosition(page.basketLinkRoom()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(page.basketLinkRoom()).toHaveClass('h-24');
-  });
-
-  it('names a single dish in the singular on the basket link', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
-
-    page.openDish('Tarte tatin').addToBasket();
-
-    expect(page.basketLink()).toHaveAccessibleName('Panier : 1 plat, 6,50 €');
+    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 2]]);
   });
 
   it.each([

@@ -1,10 +1,40 @@
+import { basketFor, FakeBasketFacade } from '../basket/fake.basket.facade';
 import { storefrontOf } from '../fake.storefront.facade';
-import { StorefrontViewModel } from '../storefront-view-model';
+import { PublishedStorefrontViewModel, StorefrontViewModel } from '../storefront-view-model';
 import { StorefrontLayoutPageObject } from './storefront-layout.page-object';
 
+const CHEZ_MARIE: PublishedStorefrontViewModel = {
+  status: 'published',
+  editeur: null,
+  vatExempt: false,
+  name: 'Chez Marie',
+  description: '',
+  phone: '0102030405',
+  coverReference: null,
+  socialImageUrl: null,
+  items: [],
+  upcomingMarkets: [
+    {
+      date: '2026-06-23',
+      weekday: 'mar.',
+      day: '23',
+      month: 'juin',
+      marketName: 'Marché de Belleville',
+      hours: '7h – 14h30',
+      address: 'Boulevard de Belleville, 75011 Paris',
+      cancelled: false,
+      inProgress: true,
+      items: [
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+      ],
+    },
+  ],
+};
+
 describe('StorefrontLayout', () => {
-  function open(view: StorefrontViewModel | null): Promise<StorefrontLayoutPageObject> {
-    return StorefrontLayoutPageObject.render({ storefront: storefrontOf(view) });
+  function open(view: StorefrontViewModel | null, basket = new FakeBasketFacade()): Promise<StorefrontLayoutPageObject> {
+    return StorefrontLayoutPageObject.render({ storefront: storefrontOf(view), basket });
   }
 
   it('shows a coming-soon message with the vendor name for an unpublished storefront', async () => {
@@ -18,5 +48,30 @@ describe('StorefrontLayout', () => {
     const page = await open(null);
 
     expect(page.notFoundNotice()).toBeInTheDocument();
+  });
+
+  it('shows the basket link, with its dishes and their total, while the basket holds a dish', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.basketLink()).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
+    expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
+  });
+
+  it('shows no basket link while the basket is empty', async () => {
+    const page = await open(CHEZ_MARIE, basketFor(CHEZ_MARIE));
+
+    expect(page.queryBasketLink()).not.toBeInTheDocument();
+  });
+
+  it('names a single dish in the singular on the basket link', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.basketLink()).toHaveAccessibleName('Panier : 1 plat, 6,50 €');
   });
 });

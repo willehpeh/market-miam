@@ -48,7 +48,8 @@ Where the storefront departs from the other apps, and why:
   introuvable*, which has no link to follow, and a reload asks again.
 - **A layout above the pages**, added 2026-12-03. `StorefrontLayout`, the component of the parent
   route, shows *Bientôt en ligne* for a storefront coming soon and *Boutique introuvable* for none,
-  and otherwise the page at the address inside the storefront's `<main>`. It titles the
+  and otherwise the page at the address inside the storefront's `<main>`, with the basket link below
+  it on every page but the basket's own (Angular's `isActive`). It titles the
   storefront, and each page titles its own address over it, a child's effect running after its
   parent's. The pages read the published storefront alone (`published`) and keep only their own
   cases, such as the mentions légales without an éditeur. Until then each page repeated the same
