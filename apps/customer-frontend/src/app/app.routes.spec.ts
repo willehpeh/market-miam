@@ -120,6 +120,13 @@ describe('storefront routes', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
   });
 
+  it('titles a storefront coming soon with its name', async () => {
+    await start({ status: 'coming-soon', name: 'Acme Bakery' });
+    await navigateTo('/');
+
+    expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
+  });
+
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
   it('gives each page its own canonical address', async () => {
