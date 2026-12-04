@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -181,7 +181,7 @@ export class LiveScreen {
   // Both row lists in one query, in DOM order — how a moved row is found again after the
   // render that moved it.
   private readonly rows = viewChildren<ElementRef<HTMLButtonElement>>('row');
-  private readonly pendingFocus = signal<string | null>(null);
+  private readonly injector = inject(Injector);
 
   constructor() {
     this.reask();
@@ -194,19 +194,6 @@ export class LiveScreen {
           this.reask();
         }
       });
-    // Decision 20: the tapped row's element is destroyed when it changes group, which
-    // strands keyboard and switch-control focus — so focus follows the row once the
-    // render that moved it has run. Focus is a DOM write, hence the write phase.
-    afterRenderEffect({
-      write: () => {
-        const itemId = this.pendingFocus();
-        if (!itemId) {
-          return;
-        }
-        this.rows().find(row => row.nativeElement.dataset['item'] === itemId)?.nativeElement.focus();
-        this.pendingFocus.set(null);
-      },
-    });
   }
 
   private isSoldOut(item: Dish): boolean {
@@ -235,8 +222,14 @@ export class LiveScreen {
     this.moved(`${item.name()} disponible`, item.itemId());
   }
 
+  // Decision 20: the tapped row's element is destroyed when it changes group, which
+  // strands keyboard and switch-control focus — so focus follows the row once the
+  // render that moved it has run. Focus is a DOM write, hence the write phase.
   private moved(note: string, itemId: string): void {
     this.note.set(note);
-    this.pendingFocus.set(itemId);
+    afterNextRender(
+      { write: () => this.rows().find((row) => row.nativeElement.dataset['item'] === itemId)?.nativeElement.focus() },
+      { injector: this.injector },
+    );
   }
 }
