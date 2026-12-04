@@ -107,6 +107,18 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       ]);
     });
 
+    it('makes a line of each format of a dish', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
+      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([
+        ['Pizza · Margherita', 1],
+        ['Pizza · Pepperoni', 2],
+      ]);
+    });
+
     it('changes a line to the quantity given', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
       basket.add({ itemId: 'bourguignon', quantity: 2 });
