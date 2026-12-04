@@ -194,6 +194,17 @@ describe('storefront routes', () => {
     expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
   });
 
+  it('opens the CGV from the basket', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    await navigateTo('/panier');
+
+    await follow(screen.getByRole('link', { name: 'conditions générales de vente' }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Conditions générales de vente');
+  });
+
   it('shows no basket link on the basket page itself', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
