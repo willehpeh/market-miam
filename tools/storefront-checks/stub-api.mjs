@@ -26,7 +26,11 @@ const storefront = {
     startTime: '07:30', endTime: '12:30', street: 'Place Sainte-Thérèse', postalCode: '35000', town: 'Rennes',
     cancelled: false, inProgress: false, items, soldOutItemIds: [],
   }] : [])],
-  editeur: null,
+  editeur: process.env.STUB_NO_EDITEUR ? null : {
+    legalName: 'Acme Traiteur', address: '1 place des Lices, 35000 Rennes', siret: '73282932000074',
+    contactEmail: 'contact@acme.test', phone: '02 99 00 00 00', publicationDirector: 'Alice Acme', vatRegime: 'franchise',
+    vatNumber: null, company: null, mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
+  },
 };
 
 let counter = 0;
