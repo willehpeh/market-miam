@@ -373,6 +373,16 @@ describe('StorefrontPage', () => {
     expect(sheet.dialog()).toHaveTextContent('Dans votre panier · 26,00 €');
   });
 
+  it('offers nothing to add for a dish already in the basket', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 2 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.queryButton(/^Ajouter au panier/)).not.toBeInTheDocument();
+  });
+
   it('keeps the quantity chosen when the storefront refreshes', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
