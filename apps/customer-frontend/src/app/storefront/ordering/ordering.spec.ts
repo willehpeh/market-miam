@@ -9,6 +9,7 @@ import { PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
+import { BasketFacade } from '../basket/basket.facade';
 import { provideBasket } from '../basket/basket.providers';
 import { provideOrdering } from './ordering.providers';
 
@@ -42,6 +43,7 @@ const chezMarieAt = (market: UpcomingMarket): PublishedCustomerStorefront => ({
 
 const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
 const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acme/ordering');
+const isCheckout = (url: string) => url.endsWith('/api/public/storefront/acme/checkout');
 
 describe('Ordering', () => {
   let ordering: OrderingFacade;
@@ -134,5 +136,19 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status, statusText });
 
     expect(ordering.takingOrders()).toBe(false);
+  });
+
+  it("checks out the basket's lines at the featured market", () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    ordering.checkOut();
+
+    const checkout = httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url));
+    expect(checkout.request.body).toEqual(
+      expect.objectContaining({ marketId: 'belleville', basket: [{ dishId: 'item-1', quantity: 2 }] }),
+    );
   });
 });
