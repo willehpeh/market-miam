@@ -6,6 +6,7 @@ import {
   contentChild,
   ElementRef,
   input,
+  output,
   signal,
   TemplateRef,
   viewChild,
@@ -94,7 +95,7 @@ import { DragToDismiss } from './drag-to-dismiss';
       [class.closing]="closing()"
       [style]="dragStyle()"
       (click)="dismissOnBackdrop($event)"
-      (close)="shown.set(false)"
+      (close)="shown.set(false); closed.emit()"
       (transitionend)="onSlideEnd($event)"
     >
       @if (shown()) {
@@ -115,6 +116,7 @@ import { DragToDismiss } from './drag-to-dismiss';
 })
 export class BottomSheet {
   readonly labelledBy = input.required<string>();
+  readonly closed = output();
   protected readonly content = contentChild.required(TemplateRef);
   // The dialog element survives between openings, and an <img> keeps its old pixels on a src
   // change until the new photo decodes. Tearing the content down on close means the next
