@@ -69,6 +69,7 @@ import { ItemViewModel } from '../storefront-view-model';
                 [quantity]="inBasket.quantity"
                 (quantityChange)="changed.emit({ itemId: inBasket.itemId, quantity: $event })"
               />
+              <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
             } @else {
               <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             }
