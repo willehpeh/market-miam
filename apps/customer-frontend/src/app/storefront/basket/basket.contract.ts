@@ -75,6 +75,17 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       ]);
     });
 
+    it('makes one line of the same dish added twice', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+      expect(basket.lines().map((line) => [line.name, line.quantity, line.price().label()])).toEqual([
+        ['Bœuf bourguignon', 3, '39,00 €'],
+      ]);
+    });
+
     it('empties once orders stop', () => {
       const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
       basket.add({ itemId: 'bourguignon', quantity: 2 });
