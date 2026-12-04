@@ -391,6 +391,14 @@ describe('StorefrontPage', () => {
       expect(basket.lines()).toEqual([]);
     });
 
+    it('keeps its line until the sheet has closed', async () => {
+      const sheet = await openBourguignonInBasket(1);
+
+      sheet.removeFromBasket();
+
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 1]]);
+    });
+
     it('closes the sheet once the bin removes its line', async () => {
       const sheet = await openBourguignonInBasket(1);
 
