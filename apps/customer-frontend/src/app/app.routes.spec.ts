@@ -149,6 +149,13 @@ describe('storefront routes', () => {
     expect(metaContent('name="robots"')).toBe('noindex');
   });
 
+  it('keeps the basket page out of search engines', async () => {
+    await start();
+    await navigateTo('/panier');
+
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
   it('gives each page its own canonical address', async () => {
