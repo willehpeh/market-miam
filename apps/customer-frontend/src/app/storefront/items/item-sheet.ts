@@ -6,6 +6,8 @@ import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
 import { ItemViewModel } from '../storefront-view-model';
 
+const nothing = (): void => undefined;
+
 @Component({
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -100,7 +102,7 @@ export class ItemSheet {
     return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
   });
   private readonly sheet = viewChild.required(BottomSheet);
-  private onceClosed = (): void => undefined;
+  private onceClosed = nothing;
 
   open(item: ItemViewModel): void {
     this.opened.set(item);
@@ -111,8 +113,7 @@ export class ItemSheet {
   protected change(line: PricedLine, quantity: number): void {
     const changed = { itemId: line.itemId, quantity };
     if (quantity === 0) {
-      this.onceClosed = () => this.changed.emit(changed);
-      this.sheet().close();
+      this.closeThen(() => this.changed.emit(changed));
     } else {
       this.changed.emit(changed);
     }
@@ -120,12 +121,16 @@ export class ItemSheet {
 
   protected add(item: ItemViewModel): void {
     const line = { itemId: item.itemId, quantity: this.quantity() };
-    this.onceClosed = () => this.added.emit(line);
-    this.sheet().close();
+    this.closeThen(() => this.added.emit(line));
   }
 
   protected closed(): void {
     this.onceClosed();
-    this.onceClosed = () => undefined;
+    this.onceClosed = nothing;
+  }
+
+  private closeThen(send: () => void): void {
+    this.onceClosed = send;
+    this.sheet().close();
   }
 }
