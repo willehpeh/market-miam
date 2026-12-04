@@ -83,6 +83,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   async pressBackdrop(): Promise<this> {
     this.press(this.dialog());
+    return this.afterClosing();
+  }
+
+  async afterClosing(): Promise<this> {
     await new Promise((resolve) => setTimeout(resolve));
     return this.detectChanges();
   }
