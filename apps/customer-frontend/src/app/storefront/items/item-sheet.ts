@@ -64,7 +64,11 @@ import { ItemViewModel } from '../storefront-view-model';
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders() && draft(); as draft) {
             @if (inBasket(); as inBasket) {
-              <app-quantity-stepper class="mt-6" [quantity]="inBasket.quantity" />
+              <app-quantity-stepper
+                class="mt-6"
+                [quantity]="inBasket.quantity"
+                (quantityChange)="changed.emit({ itemId: inBasket.itemId, quantity: $event })"
+              />
             } @else {
               <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             }
@@ -82,6 +86,7 @@ export class ItemSheet {
   readonly takingOrders = input(false);
   readonly lines = input<PricedLine[]>([]);
   readonly added = output<BasketLine>();
+  readonly changed = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
   protected readonly item = computed(() => {
     const opened = this.opened();
