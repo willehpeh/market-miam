@@ -25,6 +25,7 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   items: [],
   upcomingMarkets: [
     {
+      marketId: 'belleville',
       date: '2026-06-23',
       weekday: 'mar.',
       day: '23',

@@ -31,6 +31,7 @@ export type MarketViewModel = {
   // The day itself, kept so a market can be tracked by which market it is rather than by
   // where it sits in the list: the live refresh rebuilds this array every minute, and a
   // positional key rebinds every card below a day that drops off.
+  marketId: string;
   date: string;
   weekday: string;
   day: string;
@@ -140,6 +141,7 @@ function badgeFor(code: string): string {
 function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketViewModel {
   const [, month, day] = market.date.split('-');
   return {
+    marketId: market.marketId,
     date: market.date,
     weekday: badgeFor(market.weekday),
     day: String(Number(day)),
