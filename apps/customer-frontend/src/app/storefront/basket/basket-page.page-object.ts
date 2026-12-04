@@ -47,8 +47,8 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return this.press(this.stepperOf(dishName).increaseButton());
   }
 
-  decreaseQuantityOf(dishName: string): this {
-    return this.press(this.stepperOf(dishName).decreaseButton());
+  removeFromBasket(dishName: string): this {
+    return this.press(this.stepperOf(dishName).removeButton());
   }
 
   private stepperOf(dishName: string): QuantityStepperPageObject {

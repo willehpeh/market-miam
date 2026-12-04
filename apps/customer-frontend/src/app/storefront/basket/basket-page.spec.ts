@@ -77,13 +77,13 @@ describe('BasketPage', () => {
     expect(page.line('Bœuf bourguignon')).toHaveTextContent('39,00 €');
   });
 
-  it('removes a line with − at 1', async () => {
+  it('removes a line with the bin that takes the place of − at 1', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
     basket.add({ itemId: 'tatin', quantity: 1 });
     const page = await open(CHEZ_MARIE, basket);
 
-    page.decreaseQuantityOf('Tarte tatin');
+    page.removeFromBasket('Tarte tatin');
 
     expect(page.queryLine('Tarte tatin')).not.toBeInTheDocument();
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
