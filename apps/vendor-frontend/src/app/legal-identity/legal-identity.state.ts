@@ -50,7 +50,7 @@ export const legalIdentityFeature = createFeature({
     on(LoadLegalIdentitySuccess, (state, { identity }): LegalIdentityState => ({ ...state, loading: false, identity })),
     // Left unknown, so the next screen visit asks again.
     on(LoadLegalIdentityFailure, (state): LegalIdentityState => ({ ...state, loading: false })),
-    on(ProvideLegalIdentity, (state): LegalIdentityState => ({ ...state, saved: false, saveFailed: false })),
+    on(ProvideLegalIdentity, (state): LegalIdentityState => ({ ...state, saveFailed: false })),
     on(ProvideLegalIdentitySuccess, (state, { identity }): LegalIdentityState => ({
       ...state,
       identity,
