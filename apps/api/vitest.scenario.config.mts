@@ -1,6 +1,5 @@
 import { defineConfig } from 'vitest/config';
 import swc from 'unplugin-swc';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 // Exploratory scenarios: the whole api on a real Postgres, run by hand, not in CI.
 // Deliberately separate from `nx test api` (fast, in-memory) and from the container
@@ -10,8 +9,8 @@ process.env.TZ = 'America/New_York';
 export default defineConfig(() => ({
   root: __dirname,
   cacheDir: '../../node_modules/.vite/api-scenario',
+  resolve: { tsconfigPaths: true },
   plugins: [
-    nxViteTsPaths(),
     swc.vite({
       jsc: {
         target: 'es2021',

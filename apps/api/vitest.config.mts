@@ -1,12 +1,11 @@
 import { defineConfig, configDefaults } from 'vitest/config';
 import swc from 'unplugin-swc';
-import { nxViteTsPaths } from '@nx/vite/plugins/nx-tsconfig-paths.plugin';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../node_modules/.vite/api',
+  resolve: { tsconfigPaths: true },
   plugins: [
-    nxViteTsPaths(),
     // SWC transform so @nestjs decorators emit `design:paramtypes` metadata,
     // which esbuild (vitest's default transform) does not.
     swc.vite({
