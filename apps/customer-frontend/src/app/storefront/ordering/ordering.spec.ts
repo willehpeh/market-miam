@@ -156,4 +156,16 @@ describe('Ordering', () => {
       expect.objectContaining({ marketId: 'belleville', basket: [{ dishId: 'item-1', quantity: 2 }] }),
     );
   });
+
+  it('sends the browser to the payment page Ordering answers with', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    ordering.checkOut();
+
+    httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url)).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+
+    expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
+  });
 });
