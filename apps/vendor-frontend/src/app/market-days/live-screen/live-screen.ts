@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, signal, viewChildren } from '@angular/core';
+import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, ElementRef, inject, signal, viewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { fromEvent } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -176,11 +176,6 @@ export class LiveScreen {
   readonly active = computed(() => this.planned().filter((item) => !this.isSoldOut(item)));
   readonly epuises = computed(() => this.planned().filter((item) => this.isSoldOut(item)));
 
-  // The duration alone, not the day it came from: the day object changes on every
-  // optimistic tap, and re-arming the timer there would push the boundary further away
-  // with each one — a vendor marking dishes all morning would never be re-asked.
-  private readonly countdown = computed(() => this.occurrence()?.nextPhaseInMs());
-
   readonly note = signal('');
 
   // Both row lists in one query, in DOM order — how a moved row is found again after the
@@ -191,17 +186,6 @@ export class LiveScreen {
   constructor() {
     this.reask();
     this.catalogue.load();
-    // Decision 59: one timer, set from the server's own duration, instead of asking every
-    // 60s all morning. It decides when to ask and nothing else — the phase stays
-    // server-said, so a timer that fires early or late corrects itself on the next answer.
-    effect((onCleanup) => {
-      const countdown = this.countdown();
-      if (countdown === undefined) {
-        return;
-      }
-      const timer = setTimeout(() => this.reask(), countdown);
-      onCleanup(() => clearTimeout(timer));
-    });
     // A backgrounded phone fires no timer, so the tab coming back asks for itself.
     fromEvent(document, 'visibilitychange')
       .pipe(takeUntilDestroyed())

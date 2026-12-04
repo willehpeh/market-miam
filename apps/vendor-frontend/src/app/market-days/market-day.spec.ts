@@ -117,6 +117,32 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
     });
 
+    it('waits for the whole phase, counted from the answer, so a tap in the meantime does not restart it', () => {
+      vi.useFakeTimers();
+      onTestFinished(() => { vi.useRealTimers(); });
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', nextPhaseInMs: 60_000, items: [{ itemId: 'item-1' }] });
+
+      vi.advanceTimersByTime(30_000);
+      httpCtrl.expectNone(point);
+      facade.markSoldOut('market-1', '2026-08-15', 'item-1');
+      httpCtrl.expectOne(availability('item-1')).flush(null);
+      vi.advanceTimersByTime(30_000);
+
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [{ itemId: 'item-1' }] });
+    });
+
+    it('sets no timer on a day that carries no countdown', () => {
+      vi.useFakeTimers();
+      onTestFinished(() => { vi.useRealTimers(); });
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [] });
+
+      vi.advanceTimersByTime(24 * 60 * 60_000);
+
+      httpCtrl.expectNone(point);
+    });
+
     it('is still loading until the answer arrives, so no guard state flashes', () => {
       facade.loadDay('market-1', '2026-08-15');
 
