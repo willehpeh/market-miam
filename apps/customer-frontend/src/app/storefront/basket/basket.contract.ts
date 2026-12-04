@@ -25,6 +25,17 @@ const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
       items: [
         { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', price: 1300, imageReference: '', allergens: null },
         { itemId: 'tatin', name: 'Tarte tatin', description: '', price: 650, imageReference: '', allergens: null },
+        {
+          itemId: 'pizza',
+          name: 'Pizza',
+          description: '',
+          variants: [
+            { name: 'Margherita', description: '', price: 900 },
+            { name: 'Pepperoni', description: '', price: 1200 },
+          ],
+          imageReference: '',
+          allergens: null,
+        },
       ],
       soldOutItemIds: [],
     },
@@ -72,6 +83,16 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.lines().map((line) => [line.name, line.unitPrice.label(), line.price().label()])).toEqual([
         ['Bœuf bourguignon', '13,00 €', '26,00 €'],
         ['Tarte tatin', '6,50 €', '6,50 €'],
+      ]);
+    });
+
+    it("prices a format's line at its format's price", () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+
+      expect(basket.lines().map((line) => [line.name, line.unitPrice.label(), line.price().label()])).toEqual([
+        ['Pizza · Pepperoni', '12,00 €', '24,00 €'],
       ]);
     });
 
