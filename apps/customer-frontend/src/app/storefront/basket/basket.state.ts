@@ -18,7 +18,11 @@ export const basketFeature = createFeature({
   name: 'basket',
   reducer: createReducer(
     initialState,
-    on(AddToBasket, (state, { itemId, quantity }): BasketState => ({ lines: [...state.lines, { itemId, quantity }] })),
+    on(AddToBasket, (state, { itemId, quantity }): BasketState => ({
+      lines: state.lines.some((line) => line.itemId === itemId)
+        ? state.lines.map((line) => (line.itemId === itemId ? { itemId, quantity: line.quantity + quantity } : line))
+        : [...state.lines, { itemId, quantity }],
+    })),
     on(EmptyBasket, (): BasketState => initialState),
   ),
   extraSelectors: ({ selectLines }) => {
