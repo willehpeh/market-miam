@@ -108,11 +108,10 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
      a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
      actions unchanged; a refactor under a green bar.
    - **The reds left, in order**:
-     1. The same dish added twice makes one line: the contract only, since merging is the reducer's.
-     2. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
+     1. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
         none (contract). To decide then: the commands' names, the stepper's minimum (0 here, 1 in the sheet), and
         the stepper's *quantité* label, which wireframe 05 does not draw on the lines.
-     3. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
+     2. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
         already in the contract: the page test checks it is shown.
    - **Left out, on purpose**: a test that only finds a page at its address (the routes spec dropped the root's,
      the carte's and the mentions légales' on 2 December); a test that a link is a `routerLink` rather than a plain
