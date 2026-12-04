@@ -14,7 +14,11 @@ export class FakeBasketFacade implements BasketFacade {
   constructor(private readonly menu: ItemViewModel[] = []) {}
 
   add(line: BasketLine): void {
-    this.added.update((lines) => [...lines, line]);
+    this.added.update((lines) =>
+      lines.some((held) => held.itemId === line.itemId)
+        ? lines.map((held) => (held.itemId === line.itemId ? { itemId: held.itemId, quantity: held.quantity + line.quantity } : held))
+        : [...lines, line],
+    );
   }
 
   ordersStop(): void {
