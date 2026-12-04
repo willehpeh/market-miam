@@ -199,7 +199,7 @@ export class LegalIdentityForm {
   // Said under the button because a field's own message waits for a touch.
   protected readonly blockers = computed(() => {
     const fields = this.fields;
-    const missing = [
+    return [
       { field: fields.siret, label: 'un SIRET valide' },
       { field: fields.legalName, label: 'la dénomination légale' },
       { field: fields.address, label: "l'adresse professionnelle" },
@@ -215,7 +215,6 @@ export class LegalIdentityForm {
     ]
       .filter(({ field }) => field().invalid())
       .map(({ label }) => `Indiquez ${label}.`);
-    return missing;
   });
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
@@ -245,8 +244,8 @@ export class LegalIdentityForm {
       contactEmail: value.contactEmail,
       phone: value.phone,
       vatRegime: value.vatRegime,
-      mediatorName: value.mediatorName.trim() || null,
-      mediatorUrl: value.mediatorUrl.trim() || null,
+      mediatorName: value.mediatorName.trim(),
+      mediatorUrl: value.mediatorUrl.trim(),
       legalForm: company ? value.legalForm : null,
       shareCapital: company ? value.shareCapital : null,
       registryCity: company ? value.registryCity : null,
