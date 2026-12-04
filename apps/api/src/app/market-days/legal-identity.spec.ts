@@ -50,8 +50,8 @@ describe('The vendor providing their legal identity over HTTP', () => {
     expect(response.body).toEqual(identity);
   });
 
-  it('reads an EI without médiateur or société details as nulls', async () => {
-    const ei = { ...identity, legalName: 'Marie Dupont', mediatorName: null, mediatorUrl: null, legalForm: null, shareCapital: null, registryCity: null, legalRepresentative: null };
+  it('reads an EI without société details as nulls', async () => {
+    const ei = { ...identity, legalName: 'Marie Dupont', legalForm: null, shareCapital: null, registryCity: null, legalRepresentative: null };
     await authed('put', '/legal-identity').send(ei).expect(200);
     await app.get(Subscriptions).drain();
 

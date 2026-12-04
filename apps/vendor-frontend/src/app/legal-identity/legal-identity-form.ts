@@ -102,18 +102,14 @@ import { SubmitButton } from '../core/submit-button';
             <div class="rounded-card border border-line-strong bg-surface-sunk p-4 text-sm">
               <p>
                 La loi (art. L616-1 du Code de la consommation) vous oblige à proposer un médiateur de la
-                consommation à vos clients. Sans médiateur, vous risquez une amende de la DGCCRF.
-                Abonnement d'environ 50 à 100 € par an, par exemple :
+                consommation à vos clients. Si vous n'en avez pas encore, abonnez-vous à l'un d'eux, pour
+                environ 50 à 100 € par an, par exemple :
               </p>
               <ul class="mt-2 list-disc pl-5">
                 @for (mediator of mediators; track mediator.name) {
                   <li><a [href]="mediator.url" target="_blank" rel="noopener" class="underline">{{ mediator.name }}</a></li>
                 }
               </ul>
-              <label class="mt-3 flex items-start gap-2">
-                <input type="checkbox" [formField]="fields.mediatorWarningAcknowledged" />
-                <span>Je sais que je dois désigner un médiateur, et que l'amende me revient si je n'en ai pas.</span>
-              </label>
             </div>
           }
         </div>
@@ -188,12 +184,10 @@ export class LegalIdentityForm {
       },
     );
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
-    // A médiateur is named with its site or not at all (the Mediator value object's rule).
+    // A médiateur is named, with its site (the Mediator value object's rule).
+    validate(path.mediatorName, ({ value }) => (value().trim() === '' ? { kind: 'required' } : undefined));
     validate(path.mediatorUrl, ({ value, valueOf }) =>
       !!valueOf(path.mediatorName).trim() !== !!value().trim() ? { kind: 'mediatorPair' } : undefined,
-    );
-    validate(path.mediatorWarningAcknowledged, ({ value, valueOf }) =>
-      !valueOf(path.mediatorName).trim() && !value() ? { kind: 'mediatorWarning' } : undefined,
     );
   });
 
@@ -216,13 +210,12 @@ export class LegalIdentityForm {
       { field: fields.shareCapital, label: 'le capital social' },
       { field: fields.registryCity, label: 'la ville du greffe' },
       { field: fields.legalRepresentative, label: 'le représentant légal' },
+      { field: fields.mediatorName, label: 'le nom du médiateur' },
       { field: fields.mediatorUrl, label: 'le site du médiateur' },
     ]
       .filter(({ field }) => field().invalid())
       .map(({ label }) => `Indiquez ${label}.`);
-    return fields.mediatorWarningAcknowledged().invalid()
-      ? [...missing, "Cochez l'avertissement sur le médiateur."]
-      : missing;
+    return missing;
   });
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
@@ -264,8 +257,6 @@ export class LegalIdentityForm {
 
 type IdentityModel = ReturnType<typeof modelOf>;
 
-// The acknowledgement starts unticked even when a null médiateur is on record: each save
-// is its own evidence that the warning was shown.
 function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone: string) {
   return {
     siret: identity?.siret ?? '',
@@ -276,7 +267,6 @@ function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone
     vatRegime: identity?.vatRegime ?? '',
     mediatorName: identity?.mediatorName ?? '',
     mediatorUrl: identity?.mediatorUrl ?? '',
-    mediatorWarningAcknowledged: false,
     structure: identity?.legalForm ? 'company' : 'individual',
     legalForm: identity?.legalForm ?? '',
     shareCapital: identity?.shareCapital ?? '',
