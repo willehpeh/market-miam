@@ -383,6 +383,16 @@ describe('StorefrontPage', () => {
     expect(sheet.queryButton(/^Ajouter au panier/)).not.toBeInTheDocument();
   });
 
+  it("removes a dish's line from the basket with the bin at 1", async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 1 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+
+    page.openDish('Bœuf bourguignon').removeFromBasket();
+
+    expect(basket.lines()).toEqual([]);
+  });
+
   it('keeps the quantity chosen when the storefront refreshes', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
