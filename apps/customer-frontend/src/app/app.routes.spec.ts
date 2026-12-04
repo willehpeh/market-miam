@@ -88,8 +88,10 @@ describe('storefront routes', () => {
 
   async function start(body: CustomerStorefront = ACME): Promise<void> {
     api.body = body;
-    // One jsdom document serves the whole file, so a title set by an earlier test outlives it.
+    // One jsdom document serves the whole file, so a title or a robots tag set by an earlier
+    // test outlives it.
     TestBed.inject(Title).setTitle('');
+    TestBed.inject(Meta).removeTag('name="robots"');
     harness = await RouterTestingHarness.create();
   }
 
@@ -138,6 +140,13 @@ describe('storefront routes', () => {
     await navigateTo('/');
 
     expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
+  });
+
+  it('keeps a storefront coming soon out of search engines', async () => {
+    await start({ status: 'coming-soon', name: 'Acme Bakery' });
+    await navigateTo('/');
+
+    expect(metaContent('name="robots"')).toBe('noindex');
   });
 
   // Same card, but not the same address: two pages advertising one og:url compete for the
