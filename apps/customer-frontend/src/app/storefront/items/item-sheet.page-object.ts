@@ -64,6 +64,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.press(this.stepper.increaseButton());
   }
 
+  chooseFormat(name: string): this {
+    return this.press(within(this.dialog()).getByRole('radio', { name }));
+  }
+
   removeFromBasket(): this {
     return this.press(this.stepper.removeButton());
   }
