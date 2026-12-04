@@ -54,7 +54,11 @@ import { BasketFacade } from './basket.facade';
               [attr.aria-invalid]="refused()"
               [attr.aria-describedby]="refused() ? 'terms-refused' : null"
             />
-            <span>J'accepte les conditions générales de vente de {{ storefront()?.name }}.</span>
+            <span>
+              J'accepte les
+              <a routerLink="/conditions-generales-de-vente" queryParamsHandling="preserve" class="font-semibold text-brand underline">conditions générales de vente</a>
+              de {{ storefront()?.name }}.
+            </span>
           </label>
           @if (refused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
