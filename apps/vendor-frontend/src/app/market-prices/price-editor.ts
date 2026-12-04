@@ -30,6 +30,7 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
         </div>
       } @else if (feeds.failed()) {
         <p class="mt-3 text-sm text-ink-soft">Les tarifs n'ont pas pu être chargés.</p>
+        <button type="button" class="mt-4" (click)="feeds.load()">Réessayer</button>
       } @else if (marketName(); as name) {
         <p class="mt-3 text-sm text-ink-soft">{{ name }}</p>
 
