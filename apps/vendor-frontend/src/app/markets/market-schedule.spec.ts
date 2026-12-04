@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { waitFor } from '@testing-library/angular';
 import { provideRouter, Router } from '@angular/router';
@@ -158,6 +158,38 @@ describe('MarketSchedules', () => {
     req.flush(null);
   });
 
+  it('starts a registration today, by the vendor\'s own calendar', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    onTestFinished(() => { vi.useRealTimers(); });
+    vi.setSystemTime(new Date(2026, 2, 5, 23, 30));
+
+    facade.registerSchedule(content);
+
+    const req = httpCtrl.expectOne('/api/market-schedules');
+    expect(req.request.body.startDate).toBe('2026-03-05');
+    req.flush(null);
+  });
+
+  it('gives each registration a market of its own', () => {
+    facade.registerSchedule(content);
+    const first = httpCtrl.expectOne('/api/market-schedules');
+    first.flush(null);
+    facade.registerSchedule(content);
+    const second = httpCtrl.expectOne('/api/market-schedules');
+    second.flush(null);
+
+    expect(first.request.body.market.id).not.toBe(second.request.body.market.id);
+  });
+
+  it('adds the new schedule after those already held', () => {
+    seedOneSchedule();
+
+    facade.registerSchedule(content);
+    httpCtrl.expectOne('/api/market-schedules').flush(null);
+
+    expect(facade.schedules().map((schedule) => schedule.market.name)).toEqual(['Marché de la Croix-Rousse', 'Marché de Monplaisir']);
+  });
+
   it('inserts the new schedule optimistically on success', () => {
     facade.registerSchedule(content);
 
@@ -217,6 +249,18 @@ describe('MarketSchedules', () => {
     httpCtrl.expectOne('/api/market-schedules/schedule-1').flush(null);
 
     expect(facade.schedules().map((schedule) => schedule.market.name)).toEqual(['Marché Renommé']);
+  });
+
+  it('replaces only the schedule it amended', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-schedules').flush({
+      schedules: [...schedules, { ...schedules[0], scheduleId: 'schedule-2', marketId: 'market-2', market: { ...schedules[0].market, name: 'Marché Saint-Antoine' } }],
+    });
+
+    facade.amendSchedule('schedule-1', amendment);
+    httpCtrl.expectOne('/api/market-schedules/schedule-1').flush(null);
+
+    expect(facade.schedules().map((schedule) => schedule.market.name)).toEqual(['Marché Renommé', 'Marché Saint-Antoine']);
   });
 
   it('navigates to the calendar on amend success', async () => {
