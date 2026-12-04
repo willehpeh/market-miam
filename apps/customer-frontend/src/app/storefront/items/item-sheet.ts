@@ -57,7 +57,7 @@ const nothing = (): void => undefined;
           </div>
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
           @if (item.variants; as variants) {
-            @if (takingOrders()) {
+            @if (takingOrders() && !item.soldOut) {
               <fieldset class="mt-5 border-t border-line pt-4">
                 <legend class="field-label float-left">Formats</legend>
                 <div class="clear-left pt-1">
