@@ -141,6 +141,29 @@ describe('StorefrontForm', () => {
     expect(screen.getByText(/10 Mo/i)).toBeVisible();
   });
 
+  it('accepts a photo of exactly 10 Mo', async () => {
+    const storefront = new FakeStorefrontFacade();
+    const page = await StorefrontFormPageObject.render({ storefront });
+    const limit = new File(['x'], 'limit.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(limit, 'size', { value: 10 * 1024 * 1024 });
+
+    page.choosePhoto(limit);
+
+    expect(storefront.uploadedFile).toBe(limit);
+  });
+
+  it('stops warning about the size once the vendor picks a lighter photo', async () => {
+    const storefront = new FakeStorefrontFacade();
+    const page = await StorefrontFormPageObject.render({ storefront });
+    const big = new File(['x'], 'huge.jpg', { type: 'image/jpeg' });
+    Object.defineProperty(big, 'size', { value: 11 * 1024 * 1024 });
+    page.choosePhoto(big);
+
+    page.choosePhoto(new File(['bytes'], 'stand.jpg', { type: 'image/jpeg' }));
+
+    expect(screen.queryByText(/10 Mo/i)).not.toBeInTheDocument();
+  });
+
   it('shows an uploading state while the photo is sent', async () => {
     const storefront = new FakeStorefrontFacade();
     const page = await StorefrontFormPageObject.render({ storefront });
@@ -161,6 +184,15 @@ describe('StorefrontForm', () => {
       'src',
       'https://res.cloudinary.com/test-cloud/image/upload/c_fill,w_400,h_300/storefronts/acme/cover-photo',
     );
+  });
+
+  it('offers to change the photo once there is one', async () => {
+    const storefront = new FakeStorefrontFacade();
+    const page = await StorefrontFormPageObject.render({ storefront });
+    storefront.view.set({ name: '', description: '', phone: '', imageReference: 'storefronts/acme/cover-photo', subdomain: null, published: false, cartePricesVisible: true });
+    page.detectChanges();
+
+    expect(page.changePhotoButton()).toBeInTheDocument();
   });
 
   it('confirms the save with a status message', async () => {

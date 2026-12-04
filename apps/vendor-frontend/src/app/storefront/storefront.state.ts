@@ -75,10 +75,9 @@ export const storefrontFeature = createFeature({
   name: 'storefront',
   reducer: createReducer<StorefrontState>(
     initialState,
-    on(LoadStorefront, (state): StorefrontState => ({ ...state, loading: true, saved: false })),
+    on(LoadStorefront, (state): StorefrontState => ({ ...state, loading: true })),
     on(LoadStorefrontSuccess, (state, { view }): StorefrontState => ({ ...state, loading: false, view })),
     on(LoadStorefrontFailure, (state): StorefrontState => ({ ...state, loading: false })),
-    on(EditStorefront, (state): StorefrontState => ({ ...state, saved: false })),
     on(EditStorefrontSuccess, (state, { name, description, phone }): StorefrontState => ({
       ...state,
       saved: true,

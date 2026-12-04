@@ -30,6 +30,10 @@ export class StorefrontFormPageObject extends PageObject<StorefrontForm> {
     return screen.getByRole('button', { name: /ajouter image/i });
   }
 
+  changePhotoButton(): HTMLElement {
+    return screen.getByRole('button', { name: /changer la photo/i });
+  }
+
   photo(): HTMLElement {
     return screen.getByAltText(/photo de votre stand/i);
   }

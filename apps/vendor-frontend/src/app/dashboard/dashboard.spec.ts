@@ -716,6 +716,19 @@ describe('Dashboard', () => {
       expect(screen.getByText(/dimanche 16 août/i)).toBeTruthy();
     });
 
+    it('gives each of today\'s markets its card, ahead of the market after them', async () => {
+      const evening = { name: 'Marché du soir', town: 'Lyon', codePostal: '69001' };
+      const page = await publishedHome(marketDaysOf(
+        day({ phase: 'due' }),
+        day({ marketId: 'market-2', phase: 'due', market: evening }),
+        day({ date: '2026-08-16', day: 'SUN' }),
+      ));
+
+      expect(page.marketDayHeadings().map(heading => heading.textContent?.trim()))
+        .toEqual(["Aujourd'hui", "Aujourd'hui", 'Prochain marché']);
+      expect(screen.getByText('Marché du soir')).toBeTruthy();
+    });
+
     // The bug decision 76 was written for: a closed today held the only card in the app that
     // opens a menu, so the vendor who called off Saturday morning could not plan Sunday until
     // Saturday's hours ran out.
