@@ -96,8 +96,9 @@ describe('StorefrontPage', () => {
   function open(
     view: StorefrontViewModel | null,
     ordering = new StubOrderingFacade(),
+    basket = basketFor(view),
   ): Promise<StorefrontPageObject> {
-    return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering, basket: basketFor(view) });
+    return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering, basket });
   }
 
   it('renders the vendor name, description and phone for a published storefront', async () => {
@@ -345,11 +346,7 @@ describe('StorefrontPage', () => {
   it('opens a dish already in the basket at its line\'s quantity', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await StorefrontPageObject.render({
-      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
-      ordering: new StubOrderingFacade(true),
-      basket,
-    });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -359,11 +356,7 @@ describe('StorefrontPage', () => {
   it('changes the line of a dish already in the basket with +', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await StorefrontPageObject.render({
-      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
-      ordering: new StubOrderingFacade(true),
-      basket,
-    });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
 
     page.openDish('Bœuf bourguignon').increaseQuantity();
 
@@ -392,11 +385,7 @@ describe('StorefrontPage', () => {
 
   it('puts the dish in the basket at the quantity chosen', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await StorefrontPageObject.render({
-      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
-      ordering: new StubOrderingFacade(true),
-      basket,
-    });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
 
     page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket();
 
