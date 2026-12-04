@@ -15,13 +15,16 @@ const nothing = (): void => undefined;
   host: { class: 'contents' },
   imports: [BottomSheet, NgTemplateOutlet, QuantityStepper],
   template: `
-    <ng-template #format let-format let-nameId="nameId">
+    <ng-template #format let-format let-nameId="nameId" let-held="held">
       <span class="flex items-baseline justify-between gap-3">
         <span [attr.id]="nameId" class="text-lg font-bold text-ink">{{ format.name }}</span>
         @if (format.priceLabel) {
           <span class="shrink-0 text-lg font-semibold text-ink">{{ format.priceLabel }}</span>
         }
       </span>
+      @if (held) {
+        <span class="block text-base text-ink-soft">{{ held }} dans votre panier</span>
+      }
       @if (format.description) {
         <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ format.description }}</span>
       }
@@ -69,7 +72,9 @@ const nothing = (): void => undefined;
                         (change)="chosen.set(variant)"
                       />
                       <span class="min-w-0 flex-1">
-                        <ng-container *ngTemplateOutlet="format; context: { $implicit: variant, nameId: 'item-sheet-format-' + $index }" />
+                        <ng-container
+                          *ngTemplateOutlet="format; context: { $implicit: variant, nameId: 'item-sheet-format-' + $index, held: held().get(variant.name) }"
+                        />
                       </span>
                     </label>
                   }
@@ -122,6 +127,9 @@ export class ItemSheet {
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
   protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
+  protected readonly held = computed(
+    () => new Map(this.lines().filter((line) => line.itemId === this.item()?.itemId).map((line) => [line.variant, line.quantity])),
+  );
   protected readonly quantity = signal(1);
   protected readonly chosen = signal<FormatViewModel | null>(null);
   protected readonly draft = computed(() => {
