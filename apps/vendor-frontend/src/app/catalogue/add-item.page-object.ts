@@ -110,6 +110,10 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return screen.getAllByLabelText(/^prix$/i) as HTMLInputElement[];
   }
 
+  formatDetails(): HTMLTextAreaElement[] {
+    return screen.getAllByLabelText(/^détail/i) as HTMLTextAreaElement[];
+  }
+
   deleteFormatButton(row: number): HTMLElement {
     return screen.getByRole('button', { name: `Supprimer le format ${row}` });
   }
@@ -143,6 +147,10 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return this.press(screen.getByRole('button', { name: /plusieurs formats/i }));
   }
 
+  chooseSinglePrice(): this {
+    return this.press(screen.getByRole('button', { name: /prix unique/i }));
+  }
+
   addFormat(): this {
     return this.press(screen.getByRole('button', { name: /ajouter un format/i }));
   }
@@ -153,12 +161,20 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return price === undefined ? this : this.type(this.formatPrices()[row - 1], price);
   }
 
+  enterFormatDetail(row: number, detail: string): this {
+    return this.type(this.formatDetails()[row - 1], detail);
+  }
+
   askToDeleteFormat(row: number): this {
     return this.press(this.deleteFormatButton(row));
   }
 
   confirmFormatDelete(row: number): this {
     return this.press(this.confirmFormatDeleteButton(row));
+  }
+
+  moveFormatUp(row: number): this {
+    return this.press(this.moveFormatUpButton(row));
   }
 
   moveFormatDown(row: number): this {

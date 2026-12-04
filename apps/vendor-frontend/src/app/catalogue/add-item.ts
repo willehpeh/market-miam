@@ -346,7 +346,7 @@ export class AddItem {
   // A new dish has nothing to wait for; an edit link waits for the dish it names, and
   // says so if the catalogue settles without it.
   protected readonly loading = computed(() => this.isEditing && this.catalogue.loading());
-  protected readonly missing = computed(() => this.isEditing && !this.loading() && this.dish() === undefined);
+  protected readonly missing = computed(() => this.isEditing && this.dish() === undefined);
   protected readonly itemId = computed(() => this.dish()?.itemId() ?? this.newItemId);
 
   protected readonly previewTransformation = ITEM_PHOTO_PREVIEW_TRANSFORMATION;
@@ -439,11 +439,8 @@ export class AddItem {
     if (this.allergens() === null) {
       reasons.push('Indiquez les allergènes du plat.');
     }
-    if (this.mode() === 'single') {
-      if (this.fields.price().invalid()) {
-        reasons.push('Indiquez le prix.');
-      }
-      return reasons;
+    if (this.fields.price().invalid()) {
+      reasons.push('Indiquez le prix.');
     }
     // Row count off the value, so adding or removing a format re-runs this; the verdict
     // per row still comes from the field.

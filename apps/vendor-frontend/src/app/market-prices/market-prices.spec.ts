@@ -9,6 +9,8 @@ import { marketPricesFeature } from './market-prices.state';
 import { MarketPricesEffects } from './market-prices.effects';
 import { MarketPricesFacade } from './market-prices.facade';
 import { StoreMarketPricesFacade } from './store.market-prices.facade';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const markets: MarketPricesView[] = [{ marketId: 'market-1', prices: { 'item-1': 1500 } }];
 
@@ -25,6 +27,7 @@ describe('MarketPrices', () => {
         provideEffects(MarketPricesEffects),
         provideHttpClientTesting(),
         { provide: MarketPricesFacade, useClass: StoreMarketPricesFacade },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(MarketPricesFacade);
@@ -134,6 +137,14 @@ describe('MarketPrices', () => {
     httpCtrl.expectOne('/api/market-prices/market-1').flush(null, { status: 500, statusText: 'Server Error' });
 
     expect(facade.pricesFor('market-1')()).toEqual({ 'item-1': 1500 });
+  });
+
+  it('says the prices were not saved when the save fails', () => {
+    facade.setPrices('market-1', { 'item-1': 1700 });
+
+    httpCtrl.expectOne('/api/market-prices/market-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Les tarifs n'ont pas été enregistrés. Veuillez réessayer.");
   });
 
   // A second GET would land after the patch and put the lagging projection back over it.

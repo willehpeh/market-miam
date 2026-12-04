@@ -43,6 +43,15 @@ describe('errorInterceptor', () => {
     expect(notifications.message()).toBe(GENERIC_ERROR);
   });
 
+  it('clears the error once the vendor dismisses it', () => {
+    http.get('/api/anything').subscribe({ error: () => undefined });
+    httpCtrl.expectOne('/api/anything').flush(null, { status: 500, statusText: 'Server Error' });
+
+    notifications.dismiss();
+
+    expect(notifications.message()).toBeUndefined();
+  });
+
   it('leaves client errors to their own handlers', () => {
     let caught: number | undefined;
     http.get('/api/anything').subscribe({ error: (e) => (caught = e.status) });

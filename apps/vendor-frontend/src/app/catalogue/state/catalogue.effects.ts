@@ -25,6 +25,7 @@ import {
   UploadItemPhotoFailure, UploadItemPhotoSuccess, UploadItemPhotoTooLarge
 } from './catalogue.actions';
 import { ImageReference } from '@market-miam/common';
+import { ErrorRaised } from '../../core/notifications/notifications.state';
 
 @Injectable()
 export class CatalogueEffects {
@@ -97,7 +98,7 @@ export class CatalogueEffects {
       switchMap(({ itemId, name, description, price, imageReference, variants, allergens }) =>
         this.catalogue.add({ itemId, name, description, price, imageReference, variants, allergens }).pipe(
           map(() => AddItemSuccess({ item: { itemId, name, description, price, imageReference: imageReference ?? '', variants, allergens } })),
-          catchError(() => of(AddItemFailure())),
+          catchError(() => of(AddItemFailure(), ErrorRaised({ message: "Le plat n'a pas été ajouté. Veuillez réessayer." }))),
         ),
       ),
     ),
@@ -110,7 +111,7 @@ export class CatalogueEffects {
         const revision = { itemId, name, description, price, variants, allergens };
         return this.catalogue.revise(revision).pipe(
           map(() => ReviseItemSuccess(revision)),
-          catchError(() => of(ReviseItemFailure())),
+          catchError(() => of(ReviseItemFailure(), ErrorRaised({ message: "Le plat n'a pas été modifié. Veuillez réessayer." }))),
         );
       }),
     ),
@@ -122,7 +123,7 @@ export class CatalogueEffects {
       switchMap(({ itemIds }) =>
         this.catalogue.reorder(itemIds).pipe(
           map(() => ReorderItemsSuccess({ itemIds })),
-          catchError(() => of(ReorderItemsFailure())),
+          catchError(() => of(ReorderItemsFailure(), ErrorRaised({ message: "Le nouvel ordre n'a pas été enregistré. Veuillez réessayer." }))),
         ),
       ),
     ),
@@ -134,7 +135,7 @@ export class CatalogueEffects {
       switchMap(({ itemId }) =>
         this.catalogue.retire(itemId).pipe(
           map(() => RetireItemSuccess({ itemId })),
-          catchError(() => of(RetireItemFailure())),
+          catchError(() => of(RetireItemFailure(), ErrorRaised({ message: "Le plat n'a pas été supprimé. Veuillez réessayer." }))),
         ),
       ),
     ),
@@ -146,7 +147,7 @@ export class CatalogueEffects {
       switchMap(({ itemId, imageReference }) =>
         this.catalogue.changePhoto(itemId, imageReference).pipe(
           map(() => ChangeItemPhotoSuccess({ itemId, imageReference })),
-          catchError(() => of(ChangeItemPhotoFailure())),
+          catchError(() => of(ChangeItemPhotoFailure(), ErrorRaised({ message: "La photo du plat n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
       ),
     ),

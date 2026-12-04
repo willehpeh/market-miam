@@ -11,6 +11,8 @@ import { marketScheduleFeature } from './market-schedule.state';
 import { MarketScheduleEffects } from './market-schedule.effects';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { StoreMarketScheduleFacade } from './store.market-schedule.facade';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const schedules: MarketScheduleView[] = [
   {
@@ -37,6 +39,7 @@ describe('MarketSchedules', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: 'dashboard/markets', children: [] }]),
         { provide: MarketScheduleFacade, useClass: StoreMarketScheduleFacade },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(MarketScheduleFacade);
@@ -214,6 +217,14 @@ describe('MarketSchedules', () => {
     expect(facade.schedules()).toEqual([]);
   });
 
+  it('says the market was not added when registration fails', () => {
+    facade.registerSchedule(content);
+
+    httpCtrl.expectOne('/api/market-schedules').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le marché n'a pas été ajouté. Veuillez réessayer.");
+  });
+
   const amendment: NewSchedule = {
     market: { name: 'Marché Renommé', codePostal: '69001', town: 'Lyon' },
     days: [{ day: 'WED', startTime: '09:00', endTime: '13:00' }],
@@ -270,6 +281,15 @@ describe('MarketSchedules', () => {
     httpCtrl.expectOne('/api/market-schedules/schedule-1').flush(null);
 
     await waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard/markets'));
+  });
+
+  it('says the market was not changed when the amend fails', () => {
+    seedOneSchedule();
+
+    facade.amendSchedule('schedule-1', amendment);
+    httpCtrl.expectOne('/api/market-schedules/schedule-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le marché n'a pas été modifié. Veuillez réessayer.");
   });
 
   it('does not replace when the amend fails', () => {

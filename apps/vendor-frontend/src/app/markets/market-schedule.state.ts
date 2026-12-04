@@ -54,8 +54,7 @@ export const marketScheduleFeature = createFeature({
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
     on(LoadMarketSchedulesFailure, (state): MarketScheduleState => ({ ...state, loading: false, failed: true })),
     // ponytail: optimistic — append on success so the list shows the new schedule
-    // without waiting for the projection to catch up. RegisterMarketScheduleFailure is
-    // unreduced; the global error interceptor surfaces 5xx/network.
+    // without waiting for the projection to catch up.
     // fresh too: the add screen is deep-linkable, so the append can land on a cold store,
     // and the appended copy is newer than the projection — a follow-up GET could only
     // clobber it.
