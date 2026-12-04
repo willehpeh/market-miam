@@ -98,4 +98,14 @@ describe('BasketPage', () => {
 
     expect(page.total()).toHaveTextContent('32,50 €');
   });
+
+  it('says VAT does not apply under the franchise en base', async () => {
+    const underTheFranchise: StorefrontViewModel = { ...CHEZ_MARIE, vatExempt: true };
+    const basket = basketFor(underTheFranchise);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(underTheFranchise, basket);
+
+    expect(screen.getByText('TVA non applicable, art. 293 B du CGI.')).toBeInTheDocument();
+  });
 });
