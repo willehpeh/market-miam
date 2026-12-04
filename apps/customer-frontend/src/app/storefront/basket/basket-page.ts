@@ -29,7 +29,7 @@ import { BasketFacade } from './basket.facade';
                   [quantity]="line.quantity"
                   [labelShown]="false"
                   [fewest]="0"
-                  (quantityChange)="basket.change({ itemId: line.itemId, quantity: $event })"
+                  (quantityChange)="basket.change(line.changedTo($event))"
                 />
                 <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
               </div>
