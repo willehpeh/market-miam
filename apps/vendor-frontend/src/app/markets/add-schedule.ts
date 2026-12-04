@@ -201,7 +201,7 @@ export class AddSchedule {
       : this.markets.schedules().find((schedule) => schedule.scheduleId === this.routeScheduleId)
   );
   protected readonly loading = computed(() => this.isEditing && this.markets.loading());
-  protected readonly missing = computed(() => this.isEditing && !this.loading() && this.editing() === undefined);
+  protected readonly missing = computed(() => this.isEditing && this.editing() === undefined);
 
   // Both seeded on the market's identity, not its contents: a linkedSignal recomputes
   // whenever its source's dependencies change rather than comparing source values, so
@@ -316,8 +316,8 @@ export class AddSchedule {
       },
       days: this.rows().map((day) => ({
         day: day.day,
-        startTime: day.startTime || undefined,
-        endTime: day.endTime || undefined
+        startTime: day.startTime,
+        endTime: day.endTime
       })),
       frequency: this.editing()?.frequency ?? { weeks: 1 }
     };

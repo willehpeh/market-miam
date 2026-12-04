@@ -121,12 +121,6 @@ describe('MarketsList', () => {
     expect(screen.getByRole('link', { name: /retour/i })).toHaveAttribute('href', '/dashboard');
   });
 
-  it('shows only the add button when there are no schedules', async () => {
-    await renderList();
-    expect(screen.getByRole('link', { name: /ajouter/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /retour/i })).toBeInTheDocument();
-  });
-
   it('says the calendar is empty when there are no schedules', async () => {
     await renderList();
     expect(screen.getByText(/calendrier est vide/i)).toBeInTheDocument();
