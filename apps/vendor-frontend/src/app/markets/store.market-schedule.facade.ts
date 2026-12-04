@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { MarketScheduleView, NewSchedule } from './market-schedules';
@@ -10,7 +10,7 @@ export class StoreMarketScheduleFacade implements MarketScheduleFacade {
 
   readonly schedules = this.store.selectSignal(marketScheduleFeature.selectSchedules);
   readonly loading = this.store.selectSignal(marketScheduleFeature.selectLoading);
-  readonly failed = signal(false).asReadonly();
+  readonly failed = this.store.selectSignal(marketScheduleFeature.selectFailed);
   private readonly fresh = this.store.selectSignal(marketScheduleFeature.selectFresh);
 
   // Only a stale cache refetches: a re-GET would put a projection that lags the response

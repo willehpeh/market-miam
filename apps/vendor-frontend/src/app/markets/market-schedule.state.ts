@@ -33,12 +33,14 @@ export const AmendMarketScheduleFailure = createAction('[Market Schedules] Amend
 
 export interface MarketScheduleState {
   loading: boolean;
+  failed: boolean;
   fresh: boolean;
   schedules: MarketScheduleView[];
 }
 
 export const initialState: MarketScheduleState = {
   loading: false,
+  failed: false,
   fresh: false,
   schedules: [],
 };
@@ -50,7 +52,7 @@ export const marketScheduleFeature = createFeature({
     on(LoadMarketSchedules, (state): MarketScheduleState => ({ ...state, loading: true })),
     on(LoadMarketSchedulesSuccess, (state, { schedules }): MarketScheduleState => ({ ...state, loading: false, fresh: true, schedules })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
-    on(LoadMarketSchedulesFailure, (state): MarketScheduleState => ({ ...state, loading: false })),
+    on(LoadMarketSchedulesFailure, (state): MarketScheduleState => ({ ...state, loading: false, failed: true })),
     // ponytail: optimistic — append on success so the list shows the new schedule
     // without waiting for the projection to catch up. RegisterMarketScheduleFailure is
     // unreduced; the global error interceptor surfaces 5xx/network.
