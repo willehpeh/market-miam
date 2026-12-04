@@ -43,7 +43,7 @@ export const catalogueFeature = createFeature({
   name: 'catalogue',
   reducer: createReducer<CatalogueState>(
     initialState,
-    on(LoadCatalogue, (state): CatalogueState => ({ ...state, loading: true })),
+    on(LoadCatalogue, (state): CatalogueState => ({ ...state, loading: true, failed: false })),
     on(LoadCatalogueSuccess, (state, { items }): CatalogueState => ({ ...state, loading: false, fresh: true, items })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
     on(LoadCatalogueFailure, (state): CatalogueState => ({ ...state, loading: false, failed: true })),
