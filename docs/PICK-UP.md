@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once a dish sold by format could be ordered and a dish's price became one object. Replace it at the next handover.
+Handover note, written 4 December 2026 once *Commander* reached Stripe's page and the customers' CGV were drafted. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -52,13 +52,18 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
   draft alike.
 - **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
   when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
+- ***Commander*** (basket page, lazily loaded): the CGV box a signal form, *Acceptez les CGV pour commander* until
+  ticked; then `OrderingFacade.checkOut()`, whose effect posts the lines and the featured market's `marketId` and
+  sends the browser to Stripe's `url` through `BrowserLocation`. The box links to `/conditions-generales-de-vente`,
+  a page with only its heading so far. The stub API answers *Check out* with a stand-in payment page.
 
 ## Next, in order
 
-1. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
-   then *Check out* and Stripe's page.
-2. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*): the upgrade landed on 4 December
-   without it.
+1. **The CGV's text**: `docs/CGV-CLIENTS.md`, approved, in one object the page renders and *Commander* hashes
+   (SHA-256, Web Crypto) into `acceptedTermsOfSale`; the guarantees' box drawn as a box. Then the withdrawal line
+   beside the box, and no orders without a médiateur.
+2. The rest of slice 1 (NEXT_BEHAVIOURS item 1): refusals in words, the cap, the poll, the day's end.
+3. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
 
