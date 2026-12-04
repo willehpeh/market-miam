@@ -29,6 +29,7 @@ comes next; each line points at the doc that holds the detail. Update it when a 
 **Next**
 
 * the dependency upgrade, right after slice 1's screens (decided 2026-11-29), in four steps landed one at a time with CI green between: Nx 24 with Angular 22.3, through `nx migrate`; ESLint 10, `typescript-eslint` at 8.57 or later, and `eslint-plugin-rxjs-x` for its `no-unsafe-catch`, so an effect's `catchError` stays on the server call's own pipe; Vitest 5; NestJS 12. TypeScript 7 waits until Angular and `typescript-eslint` accept it (both cap it below 6.1). Still to decide: who writes the lockfile, here with Node 24 and its npm 11 (the platform binaries counted before and after, `npm ci` run before pushing and once on the owner's Mac before landing, and CLAUDE.md's rule reworded to only npm 11 writing it) or on the owner's machine
+* the code-quality review of 2026-12-04, after the dependency upgrade: its fixes ranked in *Code quality, by priority* below; the first three are behaviours, built test-first, the rest refactors under a green bar
 * design: lo-fi wireframes of the market-day screen and the two-phase checklist, drafted and to agree (`docs/design/vendor-app-wireframes.html`); then the design system as a Design System artifact, and the screens mocked up in it (`docs/ORDERING-PLAN.md`, *Vendor app*)
 * waiting for their moment in ordering: the order learns its vendor from its first event at 3a's first red, since a vendor may accept only their own orders; the order's state becomes state objects once 3a gives it a lifecycle; card payments become two kinds, each starting a checkout or refusing it and naming the event it is recorded as, read from Stripe's observation once, when item 11 gives the inactive one behaviour of its own (three comparisons of `'active'` choose behaviour today), and in the same refactor the merchant tells its account what Stripe observed and records the facts it answers, rather than asking it `is`, `cardPaymentsChangeWith` and `issueChangesWith`, so `NoAccount` keeps no method nothing reaches; one repository shape for vendor-scoped streams; the two order event builders' shared facts
 
@@ -59,6 +60,28 @@ Every ordering behaviour still to build, back end and front end, most important 
 21. the customer emails and the vendor's pushes, each landing with the step that sends it once the email provider is in (plan, *Customer emails*, *Vendor pushes*, and step 7)
 
 Held for a trigger, unranked: a refused capture marking the order *payment refused, don't hand over* and alerting the vendor, when Stripe support answers Q5, since the sandbox can't refuse one; whether today's absence closes the day for orders or is refused in favour of closing it, when a screen can declare it (the api takes an absence already, `POST /market-schedules/:scheduleId/absences`, and the live day leaves it out); a checkout without our order ID going quiet and logged, if Q14 moves vendors to the full Dashboard, where they can sell through their own account; which of closed and ended wins, unpinned while only the customer's message differs; the rate limit counting IPv6 visitors by their /64, when `api.marketmiam.fr` gets an IPv6 address; its counts shared between instances, when the api runs a second one; the vendor's CGV page and the copy before *Commander*, when the lawyer answers A1, every text shown producible again from its hash, and *Check out* comparing the accepted hash with the vendor's current text, a stale one refused in words of its own; the storefront saying, before the market opens, that it takes orders from its opening, when the pilot shows customers coming early, Market Days' storefront answer then carrying the day's phase. No vendor's account takes live payments before those, and the customers' privacy policy, are on the storefront.
+
+## Code quality, by priority
+
+From the review of 2026-12-04: drift and correctness first, then boundaries, then naming, most costly to put off first.
+
+1. the live day folds its events apart from the aggregate: `Stand` (`packages/market-days/src/live-market-day/stand.ts`) repeats `MarketDay.apply`, and `market-day-clock.ts` repeats the called-off rule; one source for both
+2. a missing view answered by a domain refusal and a `@Catch` filter, as `no-storefront.filter.ts` does for Ordering, not by a `NotFoundException` in four Market Days controllers (`market-day`, `legal-identity`, `public-storefront`, `storefront`; ADR 0045)
+3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by injecting `FindUpcomingMarketDaysHandler`
+4. the package barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters (`/postgres`, `/testing`), so a consumer can't reach an adapter by accident
+5. Ordering's ports and records in value objects, not strings: `TradingDays.forVendorAtMarketOn`, `MerchantViews.findByVendor`, `HeldOrder`, `Checkout` (`VendorId`, `MarketId`, `LocalDate`)
+6. `DishPrices.read` choosing a price by `typeof` (`catalogue/item/dish-prices.ts`): a stored discriminant or one factory per stored shape
+7. Ordering's account vocabulary: `Merchant`, `MerchantAccount`, `CurrentAccount`, `ObservedAccount` and `MerchantView` for one idea; `MerchantViewStore` beside `MerchantViews`; `NoAccount` to `NoPaymentAccount`. Names to agree with the owner
+8. one style for Ordering's ports, agent nouns recommended: today `Merchants`, `CreatesPaymentAccounts` and `PaymentAccounts` take three
+9. names that mislead: `vendorIdFrom` returns a string, not a `VendorId`; `DataKeys.getOrCreateKeyFor`, `keyFor` proposed; the commands `RecordVendorAccountOpened`/`Closed` read as events; *bilan* and *unrated* (`FindUnratedMarketDays`) name one thing
+10. file names: `in-memory.event-store.ts` beside `in-memory-vendor-accounts.ts`, one separator; files named for their class, as `TracingPostgresNotifications`, `TracingCommandGateway` and `TracingQueryGateway` are not (`apps/api/src/app/event-sourcing/tracing/`)
+11. frontend ports named apart from what they serve: vendor `Vendor` only registers (`VendorRegistration`); `Catalogue`, `MarketDays` and `Storefronts` collide with components and view models
+12. frontend suffixes and layout: `-form` and `-page` throughout (`AddItem`, `AddSchedule`, `landing`, `welcome`, `bilan`); one state folder (`catalogue/state/` against `market-days/store/`, flat elsewhere) and actions in one place; one selector prefix per app (`mm-`, `app-`, `admin-`)
+13. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): diff each pair, then share what has not drifted
+14. `add-item.ts` (556 lines) split into presentational parts, a single price and variants
+15. the test project's `test-data.ts` files and `Test*` classes named for their command, as builders (`RegisterVendorBuilder`)
+16. `StubClient` (`test/src/event-sourcing/postgres-notifications.spec.ts`) is a spy: named `SpyPgClient`, or a fake with conditions and the spec asserting its lifecycle
+17. fakes' file names in one form: `fake.token-verifier.ts` beside `fake-event-handler.ts`
 
 ## Product
 
