@@ -73,7 +73,7 @@ const nothing = (): void => undefined;
                       />
                       <span class="min-w-0 flex-1">
                         <ng-container
-                          *ngTemplateOutlet="format; context: { $implicit: variant, nameId: 'item-sheet-format-' + $index, held: held().get(variant.name) }"
+                          *ngTemplateOutlet="format; context: { $implicit: variant, nameId: 'item-sheet-format-' + $index, held: heldPerFormat().get(variant.name) }"
                         />
                       </span>
                     </label>
@@ -127,7 +127,7 @@ export class ItemSheet {
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
   protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
-  protected readonly held = computed(
+  protected readonly heldPerFormat = computed(
     () => new Map(this.lines().filter((line) => line.itemId === this.item()?.itemId).map((line) => [line.variant, line.quantity])),
   );
   protected readonly quantity = signal(1);
