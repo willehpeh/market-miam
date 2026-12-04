@@ -506,7 +506,7 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Margherita', 3]]);
   });
 
-  it('reopens a dish by format with no format chosen', async () => {
+  it('forgets a format chosen but not added once the sheet is dismissed, so the dish reopens with none chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
     await page.openDish('Pizza').chooseFormat('Pepperoni').pressBackdrop();
 
