@@ -18,6 +18,6 @@ import { LineageMiddleware } from './lineage.middleware';
 })
 export class LineageModule implements NestModule {
   configure(consumer: MiddlewareConsumer): void {
-    consumer.apply(LineageMiddleware).forRoutes('*');
+    consumer.apply(LineageMiddleware).forRoutes('{*path}');
   }
 }
