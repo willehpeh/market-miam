@@ -99,7 +99,7 @@ export abstract class Pricing {
   abstract marketRows(market: MarketPrice | undefined): MarketRow[];
 
   // What the vendor typed, one per row of marketRows and in its order. A blank row sells at
-  // the carte price, and a dish with every row blank has no market price at all.
+  // the carte price, and a flat dish left blank has no market price at all.
   abstract marketPriceFrom(typed: readonly (Euros | null)[]): MarketPrice | undefined;
 
   abstract value(): PricingValue;
@@ -186,7 +186,7 @@ class VariantPricing extends Pricing {
       const price = typed[row];
       return price ? [[variant.name(), price.inCents()]] : [];
     });
-    return priced.length ? Object.fromEntries(priced) : undefined;
+    return Object.fromEntries(priced);
   }
 
   value(): PricingValue {
