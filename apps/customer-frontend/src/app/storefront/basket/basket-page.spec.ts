@@ -108,4 +108,13 @@ describe('BasketPage', () => {
 
     expect(screen.getByText('TVA non applicable, art. 293 B du CGI.')).toBeInTheDocument();
   });
+
+  it('says nothing of VAT for a vendor registered for it', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.queryByText(/TVA non applicable/)).not.toBeInTheDocument();
+  });
 });
