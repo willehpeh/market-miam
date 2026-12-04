@@ -12,6 +12,7 @@ import { provideStorefront } from './storefront.providers';
 import { toViewModel } from './storefront-view-model';
 
 const day = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => ({
+  marketId: 'saint-antoine',
   date: '2026-08-15',
   weekday: 'SAT',
   marketName: 'Marché de la Croix-Rousse',

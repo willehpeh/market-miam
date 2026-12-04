@@ -1,6 +1,7 @@
 import { CatalogueItem } from '../items/catalogue-item';
 
 export type UpcomingMarket = {
+  marketId: string;
   date: string;
   weekday: string;
   marketName: string;
