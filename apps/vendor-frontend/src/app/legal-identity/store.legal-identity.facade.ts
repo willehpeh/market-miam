@@ -17,7 +17,7 @@ export class StoreLegalIdentityFacade implements LegalIdentityFacade {
   // Only an unknown identity refetches: the projection lags a save, and a re-GET could
   // 404 over the identity just provided.
   load(): void {
-    if (this.identity() === undefined && !this.loading()) {
+    if (this.identity() === undefined) {
       this.store.dispatch(LoadLegalIdentity());
     }
   }

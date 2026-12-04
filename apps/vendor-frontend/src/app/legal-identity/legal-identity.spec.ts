@@ -125,6 +125,25 @@ describe('Legal identity', () => {
     expect(facade.saveFailed()).toBe(true);
   });
 
+  it('stops saying the save failed while it tries again', () => {
+    facade.save(IDENTITY);
+    httpCtrl.expectOne('/api/legal-identity').flush({ message: 'SIRET' }, { status: 400, statusText: 'Bad Request' });
+
+    facade.save(IDENTITY);
+
+    expect(facade.saveFailed()).toBe(false);
+    httpCtrl.expectOne('/api/legal-identity').flush(null);
+  });
+
+  it('forgets what the registry answered once the identity is saved', () => {
+    facade.lookUpCompany('44306184100047');
+
+    facade.save(IDENTITY);
+    httpCtrl.expectOne('/api/legal-identity').flush(null);
+
+    expect(facade.company()).toBeUndefined();
+  });
+
   it('goes back to the dashboard once saved', async () => {
     const router = TestBed.inject(Router);
 
@@ -148,5 +167,14 @@ describe('Legal identity', () => {
     facade.lookUpCompany('44306184100047');
 
     expect(facade.company()).toBeNull();
+  });
+
+  it('forgets the last answer while it looks up another SIRET', () => {
+    facade.lookUpCompany('44306184100047');
+    registry.answerLater();
+
+    facade.lookUpCompany('73282932000074');
+
+    expect(facade.company()).toBeUndefined();
   });
 });
