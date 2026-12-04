@@ -123,7 +123,7 @@ export class CatalogueEffects {
       switchMap(({ itemIds }) =>
         this.catalogue.reorder(itemIds).pipe(
           map(() => ReorderItemsSuccess({ itemIds })),
-          catchError(() => of(ReorderItemsFailure())),
+          catchError(() => of(ReorderItemsFailure(), ErrorRaised({ message: "Le nouvel ordre n'a pas été enregistré. Veuillez réessayer." }))),
         ),
       ),
     ),

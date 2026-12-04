@@ -67,9 +67,8 @@ export const catalogueFeature = createFeature({
       ...state,
       items: state.items.map(item => item.itemId === itemId ? { ...item, name, description, price, variants, allergens } : item),
     })),
-    // ponytail: ReorderItemsFailure unreduced — the reorder screen keeps the vendor's
-    // order on its own until it saves, so a failure leaves the stored order untouched
-    // rather than wrong. Wire a banner in when there is an error UX to hang it on.
+    // The reorder screen keeps the vendor's order on its own until it saves, so a failure
+    // leaves the stored order untouched rather than wrong.
     on(ReorderItemsSuccess, (state, { itemIds }): CatalogueState => ({
       ...state,
       items: itemIds.flatMap(itemId => state.items.find(item => item.itemId === itemId) ?? []),

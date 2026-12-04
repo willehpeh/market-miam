@@ -473,6 +473,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual([second, ...items].map((item) => new Dish(item)));
   });
 
+  it('says the order was not saved when the reorder fails', () => {
+    facade.reorderItems(['item-2', 'item-1']);
+
+    httpCtrl.expectOne('/api/catalogue/order').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le nouvel ordre n'a pas été enregistré. Veuillez réessayer.");
+  });
+
   it('returns to the catalogue once the new order is saved', async () => {
     facade.reorderItems(['item-2', 'item-1']);
     httpCtrl.expectOne('/api/catalogue/order').flush(null);
