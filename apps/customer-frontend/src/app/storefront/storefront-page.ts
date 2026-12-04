@@ -105,5 +105,5 @@ export class StorefrontPage {
   // earlier rule, from when a long carte separated the two and the featured card carried a
   // menu; with the carte a single button, the same market reads twice in one screen.
   protected readonly followingMarkets = computed(() => this.storefront()?.upcomingMarkets.slice(1) ?? []);
-  protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.priceLabel));
+  protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.price.label()));
 }

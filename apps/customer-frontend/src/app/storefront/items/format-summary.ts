@@ -8,8 +8,8 @@ import { FormatViewModel } from '../storefront-view-model';
   template: `
     <span class="flex items-baseline justify-between gap-3">
       <span [attr.id]="nameId()" class="text-lg font-bold text-ink">{{ format().name }}</span>
-      @if (format().priceLabel; as priceLabel) {
-        <span class="shrink-0 text-lg font-semibold text-ink">{{ priceLabel }}</span>
+      @if (format().price; as price) {
+        <span class="shrink-0 text-lg font-semibold text-ink">{{ price.label() }}</span>
       }
     </span>
     @if (held(); as held) {

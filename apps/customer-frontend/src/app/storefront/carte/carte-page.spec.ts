@@ -1,3 +1,5 @@
+import { Euros } from '../../core/euros';
+import { FlatPrice, HiddenPrice } from '../items/dish-price';
 import { screen, within } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
 import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
@@ -19,12 +21,13 @@ const ACME: Extract<StorefrontViewModel, { status: 'published' }> = {
       name: 'Bœuf bourguignon',
       description: 'Mijoté 7 heures',
       allergens: '',
+      price: new HiddenPrice(),
       photo: {
         src: 'https://cdn.test/photo/item-1',
         srcset: 'https://cdn.test/photo/item-1 800w, https://cdn.test/photo/item-1-big 1600w',
       },
     },
-    { itemId: 'item-2', name: 'Tarte tatin', description: 'Aux pommes', allergens: '', photo: null },
+    { itemId: 'item-2', name: 'Tarte tatin', description: 'Aux pommes', allergens: '', price: new HiddenPrice(), photo: null },
   ],
   upcomingMarkets: [],
 };
@@ -120,6 +123,7 @@ describe('CartePage', () => {
             { name: 'Pepperoni', description: 'spicy' },
           ],
           allergens: '',
+          price: new HiddenPrice(),
           photo: null,
         },
       ],
@@ -147,6 +151,7 @@ describe('CartePage', () => {
           description: 'Pâte maturée 48 h.\n\nFour à bois.',
           variants: [{ name: 'Margherita', description: '250 g\npour une personne' }],
           allergens: '',
+          price: new HiddenPrice(),
           photo: null,
         },
       ],
@@ -163,7 +168,7 @@ describe('CartePage', () => {
 
   it('offers nothing to add to the basket, even while the storefront takes orders', async () => {
     const page = await open(
-      { ...ACME, items: [{ ...ACME.items[0], priceLabel: '13,00 €', price: 1300 }] },
+      { ...ACME, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) }] },
       new StubOrderingFacade(true),
     );
 
@@ -248,7 +253,7 @@ describe('CartePage', () => {
   // ADR 0054: a market can charge differently from the carte, so the carte's figure is
   // only a guide, and saying so is a publication requirement, not a copy preference.
   it("says its prices are indicative, the market's own governing", async () => {
-    await open({ ...ACME, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] });
+    await open({ ...ACME, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) }] });
 
     expect(screen.getByText(/Prix indicatifs : seuls les prix affichés au marché font foi\./)).toBeInTheDocument();
   });
@@ -260,13 +265,13 @@ describe('CartePage', () => {
   });
 
   it('says TVA does not apply beside its prices under the franchise en base', async () => {
-    await open({ ...ACME, vatExempt: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] });
+    await open({ ...ACME, vatExempt: true, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) }] });
 
     expect(screen.getByText(/TVA non applicable, art\. 293 B du CGI/)).toBeInTheDocument();
   });
 
   it('says nothing about TVA for a vendor who charges it', async () => {
-    await open({ ...ACME, items: [{ ...ACME.items[0], priceLabel: '13,00 €' }] });
+    await open({ ...ACME, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) }] });
 
     expect(screen.queryByText(/293 B/)).not.toBeInTheDocument();
   });

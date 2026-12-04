@@ -1,9 +1,16 @@
+import { Euros } from '../../core/euros';
+import { FlatPrice, PricePerVariant } from '../items/dish-price';
 import { screen } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
 import { BasketFacade } from './basket.facade';
 import { basketFor, FakeBasketFacade } from './fake.basket.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
+
+const PIZZA_FORMATS = [
+  { name: 'Margherita', description: '', price: Euros.ofCents(900) },
+  { name: 'Pepperoni', description: '', price: Euros.ofCents(1200) },
+];
 
 const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   status: 'published',
@@ -27,19 +34,16 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
       cancelled: false,
       inProgress: true,
       items: [
-        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
-        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(1300)) },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(650)) },
         {
           itemId: 'pizza',
           name: 'Pizza',
           description: '',
           allergens: '',
           photo: null,
-          priceLabel: 'dès 9,00 €',
-          variants: [
-            { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
-            { name: 'Pepperoni', description: '', priceLabel: '12,00 €', price: 1200 },
-          ],
+          price: new PricePerVariant(PIZZA_FORMATS),
+          variants: PIZZA_FORMATS,
         },
       ],
     },

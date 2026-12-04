@@ -1,4 +1,5 @@
 import nx from '@nx/eslint-plugin';
+import rxjsX from 'eslint-plugin-rxjs-x';
 import { checkpointDecoratorRule } from './eslint-rules/checkpoint-decorator.mjs';
 import { noAccessorsRule } from './eslint-rules/no-accessors.mjs';
 import { currentVendorGuardedRule } from './eslint-rules/current-vendor-guarded.mjs';
@@ -171,6 +172,13 @@ export default [
     },
     rules: {
       '@typescript-eslint/no-floating-promises': 'error',
+    },
+  },
+  {
+    files: ['**/*.effects.ts'],
+    plugins: { 'rxjs-x': rxjsX },
+    rules: {
+      'rxjs-x/no-unsafe-catch': 'error',
     },
   },
 ];

@@ -3,10 +3,11 @@ import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
 import { UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
-import { dishPrice } from './items/dish-price';
+import { DishPrice, priceOf } from './items/dish-price';
+import { Euros } from '../core/euros';
 import { Weekday } from '@market-miam/common';
 
-export type FormatViewModel = { name: string; description: string; priceLabel?: string; price?: number };
+export type FormatViewModel = { name: string; description: string; price?: Euros };
 
 export type ItemViewModel = {
   itemId: string;
@@ -16,8 +17,7 @@ export type ItemViewModel = {
   // The two figures differ on purpose: the featured card names what that market charges,
   // while the carte — tied to no market — can only name the catalogue price. The days
   // below the featured one are a schedule rather than a menu, so they name nothing.
-  priceLabel?: string;
-  price?: number;
+  price: DishPrice;
   variants?: FormatViewModel[];
   photo: { src: string; srcset: string } | null;
   // What the sheet says under "Allergènes": their names, none of the 14, or ask the traiteur.
@@ -119,14 +119,13 @@ function itemPhoto(reference: string): { src: string; srcset: string } {
 // beyond whether a market is charging for it there.
 function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
   const photo = item.imageReference ? itemPhoto(item.imageReference) : null;
-  const price = dishPrice(item);
   return {
     itemId: item.itemId,
     name: item.name,
     description: item.description,
     photo,
     allergens: allergensLine(item.allergens),
-    ...(priced ? price.shown() : price.hidden()),
+    ...priceOf(item, priced),
   };
 }
 

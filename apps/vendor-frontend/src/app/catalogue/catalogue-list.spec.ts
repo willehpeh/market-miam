@@ -67,6 +67,25 @@ describe('CatalogueList', () => {
     expect(screen.getByText('16,00 €')).toBeInTheDocument();
   });
 
+  it('counts the formats of a dish sold by format', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await CatalogueListPageObject.render({ catalogue });
+    catalogue.holding({
+      itemId: 'pizza',
+      name: 'Pizza',
+      description: '',
+      imageReference: '',
+      allergens: [],
+      variants: [
+        { name: 'Petite', description: '', price: 950 },
+        { name: 'Grande', description: '', price: 1600 },
+      ],
+    });
+    page.detectChanges();
+
+    expect(screen.getByText('2 formats')).toBeInTheDocument();
+  });
+
   // The live client's dishes predate allergens; this is how they find the ones left to declare.
   it('flags a dish whose allergens are not declared yet', async () => {
     const catalogue = new FakeCatalogueFacade();

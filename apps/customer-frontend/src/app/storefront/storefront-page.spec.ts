@@ -1,3 +1,5 @@
+import { Euros } from '../core/euros';
+import { FlatPrice, HiddenPrice, PricePerVariant } from './items/dish-price';
 import { screen, within } from '@testing-library/angular';
 import { basketFor, FakeBasketFacade } from './basket/fake.basket.facade';
 import { ItemSheetPageObject } from './items/item-sheet.page-object';
@@ -5,6 +7,11 @@ import { storefrontOf } from './fake.storefront.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
 import { StorefrontPageObject } from './storefront-page.page-object';
+
+const PIZZA_FORMATS = [
+  { name: 'Margherita', description: '', price: Euros.ofCents(900) },
+  { name: 'Pepperoni', description: 'épicée', price: Euros.ofCents(1200) },
+];
 
 const ACME: StorefrontViewModel = {
   status: 'published',
@@ -21,6 +28,7 @@ const ACME: StorefrontViewModel = {
       name: 'Bœuf bourguignon',
       description: 'Mijoté 7 heures',
       allergens: '',
+      price: new HiddenPrice(),
       photo: {
         src: 'https://cdn.test/photo/item-1',
         srcset: 'https://cdn.test/photo/item-1 800w, https://cdn.test/photo/item-1-big 1600w',
@@ -31,6 +39,7 @@ const ACME: StorefrontViewModel = {
       name: 'Tarte tatin',
       description: 'Aux pommes',
       allergens: '',
+      price: new HiddenPrice(),
       photo: null,
     },
   ],
@@ -47,8 +56,8 @@ const ACME_LIVE_AT_SAINT_ANTOINE: StorefrontViewModel = {
       ...ACME.upcomingMarkets[0],
       inProgress: true,
       items: [
-        { ...ACME.items[0], priceLabel: '13,00 €', price: 1300 },
-        { ...ACME.items[1], priceLabel: '6,50 €', price: 650 },
+        { ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) },
+        { ...ACME.items[1], price: new FlatPrice(Euros.ofCents(650)) },
       ],
     },
   ],
@@ -57,7 +66,7 @@ const ACME_LIVE_AT_SAINT_ANTOINE: StorefrontViewModel = {
 const ACME_SOLD_OUT_OF_BOURGUIGNON: StorefrontViewModel = {
   ...ACME,
   upcomingMarkets: [
-    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], priceLabel: '13,00 €', soldOut: true }] },
+    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)), soldOut: true }] },
   ],
 };
 
@@ -72,11 +81,8 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
           itemId: 'pizza',
           name: 'Pizza',
           description: 'Au feu de bois',
-          priceLabel: 'dès 9,00 €',
-          variants: [
-            { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
-            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €', price: 1200 },
-          ],
+          price: new PricePerVariant(PIZZA_FORMATS),
+          variants: PIZZA_FORMATS,
           allergens: '',
           photo: null,
         },
@@ -88,7 +94,7 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
 const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
   ...ACME,
   upcomingMarkets: [
-    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[1], priceLabel: '6,50 €' }] },
+    { ...ACME.upcomingMarkets[0], inProgress: true, items: [{ ...ACME.items[1], price: new FlatPrice(Euros.ofCents(650)) }] },
   ],
 };
 
@@ -230,7 +236,7 @@ describe('StorefrontPage', () => {
     const page = await open({
       ...ACME,
       upcomingMarkets: [
-        { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
+        { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], price: new FlatPrice(Euros.ofCents(750)) }] },
       ],
     });
 
@@ -242,7 +248,7 @@ describe('StorefrontPage', () => {
       ...ACME,
       vatExempt: true,
       upcomingMarkets: [
-        { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], priceLabel: '7,50 €' }] },
+        { ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[1], price: new FlatPrice(Euros.ofCents(750)) }] },
       ],
     });
 
@@ -413,7 +419,10 @@ describe('StorefrontPage', () => {
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
     page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
 
-    storefront.refreshedTo(structuredClone(ACME_LIVE_AT_SAINT_ANTOINE));
+    storefront.refreshedTo({
+      ...ACME_LIVE_AT_SAINT_ANTOINE,
+      upcomingMarkets: ACME_LIVE_AT_SAINT_ANTOINE.upcomingMarkets.map((market) => ({ ...market, items: market.items.map((item) => ({ ...item })) })),
+    });
     page.detectChanges();
 
     expect(page.sheet().quantity()).toHaveTextContent('3');

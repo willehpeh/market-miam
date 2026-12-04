@@ -61,33 +61,21 @@ slice 8) gates *pushes*.
 
 ## Node in Claude Code web and mobile sessions
 
-`npm ci` fails in a Claude Code on the web / mobile container:
-
-```
-npm error `npm ci` can only install packages when your package.json and
-npm error package-lock.json ... are in sync.
-npm error Missing: chokidar@4.0.3 from lock file
-npm error Missing: readdirp@4.1.2 from lock file
-```
-
-**This is not lockfile drift.** Those containers ship Node 22 and npm 10, where
-`CONTRIBUTING.md` asks for Node 24+ — and `package-lock.json` is written by npm 11, which
-npm 10 cannot validate. CI runs the same `npm ci` on Node 24 and is green. Check a recent
-run on `main` before believing the lockfile is broken, and do not "fix" it.
-
-Use `npm install` to get a working `node_modules`. It takes about a minute and the test
-suites run normally afterwards. It also **rewrites `package-lock.json`** into npm 10's
-shape — some 300 changed lines unrelated to whatever you are working on — so restore it
-when you are done:
+Those containers ship Node 22 and npm 10, where `package.json` asks for Node 24.15+ (`engines`).
+npm 10 cannot validate the lockfile npm 11 writes, so its `npm ci` fails with *Missing: chokidar@4.0.3
+from lock file*: **this is not lockfile drift**, and npm 10's `npm install` rewrites the lockfile into
+its own shape. Install Node 24 with its npm 11 first; `npm ci` and the suites then run as in CI:
 
 ```sh
-npm install
-npx nx test <project>
-git checkout package-lock.json
+mkdir -p ~/node24 && curl -sSfL https://nodejs.org/dist/v24.23.0/node-v24.23.0-linux-x64.tar.xz \
+  | tar xJ -C ~/node24 --strip-components=1
+export PATH=~/node24/bin:$PATH
+npm ci
 ```
 
-Never commit a lockfile written from one of these sessions. The next `npm ci` on Node 24
-is where that would land, and it would be real drift rather than this phantom.
+Only npm 11 writes `package-lock.json`. Before committing one, check its platform binaries
+(`grep -cE '"node_modules/[^"]*(darwin|linux|win32)' package-lock.json`) are as many as before, unless the
+change explains the difference, and that `npm ci` passes on it.
 
 ## A push rejected with *missing necessary objects*
 

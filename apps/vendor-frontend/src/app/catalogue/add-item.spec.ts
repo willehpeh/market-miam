@@ -236,6 +236,142 @@ describe('AddItem', () => {
     expect(page.formatNames().map((name) => name.value)).toEqual(['Grande', 'Petite']);
   });
 
+  it('switches back to a single price', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats();
+
+    page.chooseSinglePrice();
+
+    expect(page.priceField()).toBeInTheDocument();
+  });
+
+  it('heads each format with its number and the name typed into it', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats();
+
+    page.enterFormat(1, 'Petite');
+
+    expect(screen.getByText('Petite', { selector: 'span' })).toBeInTheDocument();
+    expect(screen.getByText('2', { selector: 'span' })).toBeInTheDocument();
+  });
+
+  it('adds a format at the end', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().enterFormat(1, 'Petite').enterFormat(2, 'Grande');
+
+    page.addFormat();
+
+    expect(page.formatNames().map((name) => name.value)).toEqual(['Petite', 'Grande', '']);
+  });
+
+  it('moves a format up', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().enterFormat(1, 'Petite').enterFormat(2, 'Grande');
+
+    page.moveFormatUp(2);
+
+    expect(page.formatNames().map((name) => name.value)).toEqual(['Grande', 'Petite']);
+  });
+
+  it('deletes the format it confirmed', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().addFormat().enterFormat(1, 'Petite').enterFormat(2, 'Moyenne').enterFormat(3, 'Grande');
+
+    page.askToDeleteFormat(2).confirmFormatDelete(2);
+
+    expect(page.formatNames().map((name) => name.value)).toEqual(['Petite', 'Grande']);
+  });
+
+  it('asks nothing of the next format once one is deleted', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().addFormat();
+
+    page.askToDeleteFormat(1).confirmFormatDelete(1);
+
+    expect(page.queryConfirmFormatDeleteButton()).not.toBeInTheDocument();
+  });
+
+  it('drops a pending format delete when a format is added', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().addFormat().askToDeleteFormat(1);
+
+    page.addFormat();
+
+    expect(page.queryConfirmFormatDeleteButton()).not.toBeInTheDocument();
+  });
+
+  it('drops a pending format delete when another row is moved up', async () => {
+    const page = await AddItemPageObject.render();
+    page.chooseSeveralFormats().addFormat().askToDeleteFormat(1);
+
+    page.moveFormatUp(3);
+
+    expect(page.queryConfirmFormatDeleteButton()).not.toBeInTheDocument();
+  });
+
+  it('adds each format with its detail', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', '9,50')
+      .enterFormatDetail(1, '250 g')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
+
+    page.add();
+
+    expect(catalogue.addedItem?.variants).toEqual([
+      { name: 'Petite', description: '250 g', price: 950 },
+      { name: 'Grande', description: '', price: 1600 },
+    ]);
+  });
+
+  it('will not take a format named only with spaces', async () => {
+    const page = await AddItemPageObject.render();
+
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, '   ', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
+
+    expect(page.addButton()).toBeDisabled();
+    expect(screen.getByText('Complétez chaque format.')).toBeVisible();
+  });
+
+  it('will not take a format whose price does not read as euros', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', 'neuf')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
+
+    page.add();
+
+    expect(page.addButton()).toBeDisabled();
+    expect(screen.getByText('Complétez chaque format.')).toBeVisible();
+    expect(catalogue.addedItem).toBeUndefined();
+  });
+
+  it('counts format names that differ only by spaces as the same', async () => {
+    const page = await AddItemPageObject.render();
+
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Grande', '9,50')
+      .enterFormat(2, 'Grande ', '16,00')
+      .declareNoAllergens();
+
+    expect(page.addButton()).toBeDisabled();
+  });
+
   it('will not submit a formats item with duplicate format names', async () => {
     const page = await AddItemPageObject.render();
 
@@ -324,6 +460,27 @@ describe('AddItem', () => {
 
       expect(page.formatNames().map((name) => name.value)).toEqual(['Margherita', 'Pepperoni']);
       expect(page.formatPrices().map((price) => price.value)).toEqual(['9,00', '12,00']);
+    });
+
+    it('says it is changing a dish', async () => {
+      await AddItemPageObject.render({ catalogue: catalogueOf(existing), itemId: 'item-1' });
+
+      expect(screen.getByRole('heading', { name: 'Modifier le plat' })).toBeInTheDocument();
+    });
+
+    it('opens the dish its link names, not the first on the carte', async () => {
+      const page = await AddItemPageObject.render({
+        catalogue: catalogueOf(existing, { ...existing, itemId: 'item-2', name: 'Blanquette de veau' }),
+        itemId: 'item-2',
+      });
+
+      expect(page.nameField()).toHaveValue('Blanquette de veau');
+    });
+
+    it('prefills each format\'s detail', async () => {
+      const page = await AddItemPageObject.render({ catalogue: catalogueOf(pizza), itemId: 'item-1' });
+
+      expect(page.formatDetails().map((detail) => detail.value)).toEqual(['tomato', 'spicy']);
     });
 
     it('shows the current photo', async () => {
@@ -472,6 +629,16 @@ describe('AddItem', () => {
       expect(page.allergen(/^moutarde$/i)).toBeChecked();
     });
 
+    it('leaves the dish undeclared once the vendor unticks none', async () => {
+      const page = await AddItemPageObject.render();
+      page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
+
+      page.declareNoAllergens();
+
+      expect(page.noAllergensCheckbox()).not.toBeChecked();
+      expect(page.addButton()).toBeDisabled();
+    });
+
     // Unticking the last box is not a claim that the dish is safe.
     it('leaves the dish undeclared, not allergen-free, once its last allergen is unticked', async () => {
       const page = await AddItemPageObject.render();
@@ -577,6 +744,25 @@ describe('AddItem', () => {
       expect(screen.getByText('Donnez un nom différent à chaque format.')).toBeVisible();
     });
 
+    it('asks for no price while the dish is sold by format', async () => {
+      const page = await AddItemPageObject.render();
+
+      page.chooseSeveralFormats();
+
+      expect(screen.queryByText('Indiquez le prix.')).not.toBeInTheDocument();
+    });
+
+    it('will not add the dish while a photo is still uploading', async () => {
+      const catalogue = new FakeCatalogueFacade();
+      const page = await AddItemPageObject.render({ catalogue });
+      page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
+
+      catalogue.photoUploading.set(true);
+      page.detectChanges();
+
+      expect(page.addButton()).toBeDisabled();
+    });
+
     it('asks the vendor to wait while a photo is still uploading', async () => {
       const catalogue = new FakeCatalogueFacade();
       const page = await AddItemPageObject.render({ catalogue });
@@ -587,6 +773,24 @@ describe('AddItem', () => {
 
       expect(screen.getByText("Attendez la fin de l'envoi de la photo.")).toBeVisible();
     });
+  });
+
+  it('offers to retake the photo once there is one', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+
+    catalogue.newPhotoReference.set('v1/vendors/acme/items/coq');
+    page.detectChanges();
+
+    expect(screen.getByRole('button', { name: /reprendre/i })).toBeInTheDocument();
+  });
+
+  it('does not wait for the catalogue to start a new dish', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    catalogue.loading.set(true);
+    const page = await AddItemPageObject.render({ catalogue });
+
+    expect(page.nameField()).toBeInTheDocument();
   });
 
   it('offers no delete for an item that does not exist yet', async () => {
@@ -679,6 +883,18 @@ describe('AddItem', () => {
       page.detectChanges();
 
       expect(page.nameField()).toHaveValue('Bœuf mode');
+    });
+
+    it('keeps the pricing the vendor chose when the store updates underneath', async () => {
+      const catalogue = stillLoading();
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      deliver(catalogue, [existing]);
+      page.detectChanges().chooseSeveralFormats();
+
+      catalogue.holding({ ...existing, imageReference: 'v2/items/acme/item-1' });
+      page.detectChanges();
+
+      expect(page.formatNames()).toHaveLength(2);
     });
 
     it('says so when the dish is no longer on the carte, offering no save', async () => {

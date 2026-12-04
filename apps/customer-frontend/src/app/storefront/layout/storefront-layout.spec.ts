@@ -1,3 +1,5 @@
+import { Euros } from '../../core/euros';
+import { FlatPrice } from '../items/dish-price';
 import { basketFor, FakeBasketFacade } from '../basket/fake.basket.facade';
 import { storefrontOf } from '../fake.storefront.facade';
 import { PublishedStorefrontViewModel, StorefrontViewModel } from '../storefront-view-model';
@@ -25,8 +27,8 @@ const CHEZ_MARIE: PublishedStorefrontViewModel = {
       cancelled: false,
       inProgress: true,
       items: [
-        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
-        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(1300)) },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(650)) },
       ],
     },
   ],
