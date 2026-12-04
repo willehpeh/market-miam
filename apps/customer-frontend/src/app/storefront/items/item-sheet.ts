@@ -12,7 +12,7 @@ import { ItemViewModel } from '../storefront-view-model';
   host: { class: 'contents' },
   imports: [BottomSheet, QuantityStepper],
   template: `
-    <app-bottom-sheet labelledBy="item-sheet-title">
+    <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
           @if (item.photo; as photo) {
@@ -100,6 +100,7 @@ export class ItemSheet {
     return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
   });
   private readonly sheet = viewChild.required(BottomSheet);
+  private onceClosed = (): void => undefined;
 
   open(item: ItemViewModel): void {
     this.opened.set(item);
@@ -115,7 +116,13 @@ export class ItemSheet {
   }
 
   protected add(item: ItemViewModel): void {
-    this.added.emit({ itemId: item.itemId, quantity: this.quantity() });
+    const line = { itemId: item.itemId, quantity: this.quantity() };
+    this.onceClosed = () => this.added.emit(line);
     this.sheet().close();
+  }
+
+  protected closed(): void {
+    this.onceClosed();
+    this.onceClosed = () => undefined;
   }
 }
