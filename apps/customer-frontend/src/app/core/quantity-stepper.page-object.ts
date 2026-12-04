@@ -15,6 +15,10 @@ export class QuantityStepperPageObject {
     return within(this.container()).getByRole('button', { name: 'Diminuer la quantité' });
   }
 
+  removeButton(): HTMLElement {
+    return within(this.container()).getByRole('button', { name: 'Retirer du panier' });
+  }
+
   increaseButton(): HTMLElement {
     return within(this.container()).getByRole('button', { name: 'Augmenter la quantité' });
   }
