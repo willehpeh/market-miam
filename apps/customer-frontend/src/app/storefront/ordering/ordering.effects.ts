@@ -2,13 +2,13 @@ import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, EMPTY, exhaustMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, filter, from, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { BrowserLocation } from '../../core/browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
 import { LoadStorefrontSuccess } from '../storefront.state';
 import { Ordering } from './ordering';
-import { CheckOut, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout } from './ordering.state';
+import { CheckOut, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
 
 @Injectable()
 export class OrderingEffects {
@@ -46,8 +46,15 @@ export class OrderingEffects {
     () =>
       this.actions$.pipe(
         ofType(CheckOut),
-        withLatestFrom(this.store.select(selectCheckout)),
-        exhaustMap(([, checkout]) => (checkout && this.subdomain ? this.ordering.checkOut(this.subdomain, checkout) : EMPTY)),
+        withLatestFrom(this.store.select(selectCheckout), this.store.select(selectTermsOfSale)),
+        exhaustMap(([, checkout, terms]) => {
+          const subdomain = this.subdomain;
+          return checkout && terms && subdomain
+            ? from(terms.fingerprint()).pipe(
+                switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale })),
+              )
+            : EMPTY;
+        }),
         tap((url) => this.browserLocation.assign(url)),
       ),
     { dispatch: false },
