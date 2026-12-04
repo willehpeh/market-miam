@@ -135,7 +135,7 @@ export class CatalogueEffects {
       switchMap(({ itemId }) =>
         this.catalogue.retire(itemId).pipe(
           map(() => RetireItemSuccess({ itemId })),
-          catchError(() => of(RetireItemFailure())),
+          catchError(() => of(RetireItemFailure(), ErrorRaised({ message: "Le plat n'a pas été supprimé. Veuillez réessayer." }))),
         ),
       ),
     ),

@@ -517,6 +517,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual(items.map((item) => new Dish(item)));
   });
 
+  it('says the dish was not deleted when the deletion fails', () => {
+    facade.retireItem('item-1');
+
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été supprimé. Veuillez réessayer.");
+  });
+
   it('returns to the catalogue once the item is deleted', async () => {
     facade.retireItem('item-1');
     httpCtrl.expectOne('/api/catalogue/item-1').flush(null);

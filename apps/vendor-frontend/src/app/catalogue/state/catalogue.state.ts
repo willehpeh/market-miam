@@ -73,8 +73,7 @@ export const catalogueFeature = createFeature({
       ...state,
       items: itemIds.flatMap(itemId => state.items.find(item => item.itemId === itemId) ?? []),
     })),
-    // ponytail: RetireItemFailure unreduced — same no-error-UX stance as its siblings. The
-    // item stays put and the vendor stays on the form, which is at least not a lie.
+    // A failure leaves the item where it was and the vendor on the form.
     // Optimistic: drop it on success so the list is right without waiting for the projection.
     on(RetireItemSuccess, (state, { itemId }): CatalogueState => ({
       ...state,
