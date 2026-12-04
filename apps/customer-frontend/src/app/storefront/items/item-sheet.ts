@@ -62,14 +62,14 @@ import { ItemViewModel } from '../storefront-view-model';
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (takingOrders() && line(); as line) {
+          } @else if (takingOrders() && draft(); as draft) {
             @if (inBasket(); as inBasket) {
               <app-quantity-stepper class="mt-6" [quantity]="inBasket.quantity" />
             } @else {
               <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             }
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
-              Ajouter au panier · {{ line.price().label() }}
+              Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
         }
@@ -89,7 +89,7 @@ export class ItemSheet {
   });
   protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
   protected readonly quantity = signal(1);
-  protected readonly line = computed(() => {
+  protected readonly draft = computed(() => {
     const item = this.item();
     const price = item?.price;
     return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
