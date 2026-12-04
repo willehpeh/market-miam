@@ -4,6 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, retry, switchMap, throwError, timer } from 'rxjs';
 import { Storefront } from './storefront';
 import { PhotoUploads } from './photo-uploads';
+import { ErrorRaised } from '../core/notifications/notifications.state';
 import {
   EditStorefront,
   EditStorefrontFailure,
@@ -59,15 +60,13 @@ export class StorefrontEffects {
     ),
   );
 
-  // ponytail: EditStorefrontFailure is emitted but unreduced — no error UX yet.
-  // Wire an error banner into the reducer when the flow needs it.
   editStorefront$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EditStorefront),
       switchMap(({ name, description, phone }) =>
         this.storefront.edit(name, description, phone).pipe(
           map(() => EditStorefrontSuccess({ name, description, phone })),
-          catchError(() => of(EditStorefrontFailure())),
+          catchError(() => of(EditStorefrontFailure(), ErrorRaised({ message: "Les informations de la vitrine n'ont pas été enregistrées. Veuillez réessayer." }))),
         ),
       ),
     ),
