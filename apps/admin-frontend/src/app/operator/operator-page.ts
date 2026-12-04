@@ -1,4 +1,4 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { AuthFacade } from '../core/auth/auth.facade';
 import { AccountList } from '../accounts/account-list';
 import { AccountsFacade } from '../accounts/accounts.facade';
@@ -63,13 +63,4 @@ export class OperatorPage {
   protected readonly accounts = inject(AccountsFacade);
   protected readonly erasures = inject(ErasureFacade);
   protected readonly assignments = inject(AssignmentFacade);
-
-  constructor() {
-    // At each sign-in.
-    effect(() => {
-      if (this.auth.userId()) {
-        untracked(() => this.accounts.load());
-      }
-    });
-  }
 }

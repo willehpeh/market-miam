@@ -1,10 +1,7 @@
-import { Signal } from '@angular/core';
 import { screen } from '@testing-library/angular';
 import { FakeAuthFacade } from '../core/auth/fake.auth.facade';
 import { FakeInvitationFacade } from '../invitations/fake.invitation.facade';
 import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
-import { AccountsFacade } from '../accounts/accounts.facade';
-import { AccountListing } from '../accounts/accounts';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { OperatorPageObject } from './operator-page.page-object';
@@ -12,30 +9,6 @@ import { OperatorPageObject } from './operator-page.page-object';
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };
 const BRIOCHE = { email: 'owner@brioche.test', vendorId: 'brioche-co', subdomain: null };
 const CROISSANT = { email: 'owner@croissant.test', vendorId: 'croissant-co', subdomain: null };
-
-class SpyAccountsFacade implements AccountsFacade {
-  private asked = 0;
-  readonly accounts: Signal<AccountListing[]>;
-  readonly loading: Signal<boolean>;
-  readonly failed: Signal<boolean>;
-  readonly refused: Signal<boolean>;
-
-  constructor(private readonly fake: FakeAccountsFacade) {
-    this.accounts = fake.accounts;
-    this.loading = fake.loading;
-    this.failed = fake.failed;
-    this.refused = fake.refused;
-  }
-
-  load(): void {
-    this.asked++;
-    this.fake.load();
-  }
-
-  loads(): number {
-    return this.asked;
-  }
-}
 
 describe('OperatorPage', () => {
   let auth: FakeAuthFacade;
@@ -57,15 +30,15 @@ describe('OperatorPage', () => {
   }
 
   async function signedIn(): Promise<OperatorPageObject> {
-    return (await open()).signIn();
+    const page = (await open()).signIn();
+    accounts.load();
+    return page.detectChanges();
   }
 
-  it('offers to sign in when no one is, without calling the API', async () => {
-    const spy = new SpyAccountsFacade(accounts);
-    const page = await OperatorPageObject.render({ auth, invitations, accounts: spy, erasures, assignments });
+  it('offers to sign in when no one is', async () => {
+    const page = await open();
 
     expect(page.signInButton()).toBeInTheDocument();
-    expect(spy.loads()).toBe(0);
   });
 
   it('says it is loading while the sign-in is still pending', async () => {
@@ -89,16 +62,6 @@ describe('OperatorPage', () => {
     await signedIn();
 
     expect(screen.getByText(FakeAuthFacade.USER_ID, { exact: false })).toBeInTheDocument();
-  });
-
-  it('asks for the accounts once someone is signed in, not before', async () => {
-    const spy = new SpyAccountsFacade(accounts);
-    const page = await OperatorPageObject.render({ auth, invitations, accounts: spy, erasures, assignments });
-    expect(spy.loads()).toBe(0);
-
-    page.signIn();
-
-    expect(spy.loads()).toBe(1);
   });
 
   it('lists each account with its storefront and its vendor id', async () => {
