@@ -63,7 +63,11 @@ import { ItemViewModel } from '../storefront-view-model';
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (takingOrders() && line(); as line) {
-            <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
+            @if (inBasket(); as inBasket) {
+              <app-quantity-stepper class="mt-6" [quantity]="inBasket.quantity" />
+            } @else {
+              <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
+            }
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
               Ajouter au panier · {{ line.price().label() }}
             </button>
@@ -76,12 +80,14 @@ import { ItemViewModel } from '../storefront-view-model';
 export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
+  readonly lines = input<PricedLine[]>([]);
   readonly added = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
   protected readonly item = computed(() => {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
+  protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
   protected readonly quantity = signal(1);
   protected readonly line = computed(() => {
     const item = this.item();
