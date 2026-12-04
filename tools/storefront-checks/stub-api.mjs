@@ -35,12 +35,25 @@ const server = createServer((req, res) => {
   let status = 404, body = { error: 'not found' };
   if (req.method === 'GET' && path === '/api/public/storefront/acme') { status = 200; body = storefront; }
   else if (req.method === 'GET' && path === '/api/public/storefront/acme/ordering') { status = 200; body = { canTakePayments: true }; }
+  else if (req.method === 'POST' && path === '/api/public/storefront/acme/checkout') { status = 200; body = { url: `http://localhost:${port}/stripe-checkout` }; }
+  else if (req.method === 'OPTIONS') { status = 204; body = null; }
   counter += 1;
-  console.log(`[stub] #${counter} ${req.method} ${req.url} -> ${status}`);
-  const origin = req.headers.origin;
-  const cors = origin && /^http:\/\/([a-z0-9-]+\.)?localhost:\d+$/.test(origin) ? { 'access-control-allow-origin': origin } : {};
-  res.writeHead(status, { 'content-type': 'application/json', ...cors });
-  res.end(JSON.stringify(body));
+  let sent = '';
+  req.on('data', (chunk) => { sent += chunk; });
+  req.on('end', () => {
+    console.log(`[stub] #${counter} ${req.method} ${req.url} -> ${status}${sent ? ` ${sent}` : ''}`);
+    const origin = req.headers.origin;
+    const cors = origin && /^http:\/\/([a-z0-9-]+\.)?localhost:\d+$/.test(origin)
+      ? { 'access-control-allow-origin': origin, 'access-control-allow-methods': 'GET, POST', 'access-control-allow-headers': 'content-type' }
+      : {};
+    if (req.method === 'GET' && path === '/stripe-checkout') {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<!doctype html><title>Stripe Checkout (stub)</title><h1>Stripe Checkout (stub)</h1>');
+      return;
+    }
+    res.writeHead(status, { 'content-type': 'application/json', ...cors });
+    res.end(body === null ? '' : JSON.stringify(body));
+  });
 });
 server.listen(port, () => console.log(`[stub] listening on ${port}, market date ${today} (${weekday})`));
 for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => server.close(() => process.exit(0)));
