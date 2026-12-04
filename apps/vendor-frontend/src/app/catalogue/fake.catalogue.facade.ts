@@ -7,6 +7,7 @@ import { Dish } from './dish';
 export class FakeCatalogueFacade implements CatalogueFacade {
   readonly items = signal<Dish[]>([]);
   readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly photoUploading = signal(false);
   readonly photoError = signal(false);
   readonly photoTooLarge = signal(false);

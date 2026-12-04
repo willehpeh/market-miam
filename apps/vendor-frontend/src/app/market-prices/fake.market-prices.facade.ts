@@ -6,6 +6,7 @@ import { PriceList } from './market-prices';
 export class FakeMarketPricesFacade implements MarketPricesFacade {
   readonly byMarket = signal<Record<string, PriceList>>({});
   readonly loading = signal(false);
+  readonly failed = signal(false);
   loaded = false;
   saved: { marketId: string; prices: PriceList } | undefined;
 

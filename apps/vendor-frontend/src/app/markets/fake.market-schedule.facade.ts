@@ -6,6 +6,7 @@ import { MarketScheduleView, NewSchedule } from './market-schedules';
 export class FakeMarketScheduleFacade implements MarketScheduleFacade {
   readonly schedules = signal<MarketScheduleView[]>([]);
   readonly loading = signal(false);
+  readonly failed = signal(false);
   loaded = false;
   registered: NewSchedule | undefined;
   amended: { scheduleId: string; schedule: NewSchedule } | undefined;
