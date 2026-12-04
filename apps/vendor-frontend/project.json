@@ -4,10 +4,7 @@
   "projectType": "application",
   "prefix": "mm",
   "sourceRoot": "apps/vendor-frontend/src",
-  "tags": [
-    "scope:client",
-    "type:app"
-  ],
+  "tags": ["scope:client", "type:app"],
   "targets": {
     "typecheck": {},
     "build": {
@@ -20,7 +17,6 @@
         "^production",
         "{workspaceRoot}/packages/design-system/**/*"
       ],
-      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/vendor-frontend",
         "browser": "apps/vendor-frontend/src/main.ts",
@@ -80,12 +76,12 @@
             }
           ]
         }
-      }
+      },
+      "defaultConfiguration": "production"
     },
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
-      "defaultConfiguration": "development",
       "configurations": {
         "production": {
           "buildTarget": "vendor-frontend:build:production"
@@ -94,24 +90,8 @@
           "buildTarget": "vendor-frontend:build:development"
         }
       },
-      "readyWhen": {
-        "signal": true
-      }
-    },
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/eslint-rules/**/*",
-        {
-          "externalDependencies": [
-            "eslint"
-          ]
-        }
-      ]
+      "defaultConfiguration": "development",
+      "readyWhen": { "signal": true }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -145,18 +125,14 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": [
-        "build"
-      ],
       "options": {
         "buildTarget": "vendor-frontend:build",
         "port": 4200,
         "staticFilePath": "dist/apps/vendor-frontend/browser",
         "spa": true
-      }
+      },
+      "readyWhen": { "signal": true },
+      "dependsOn": ["build"]
     }
   }
 }

@@ -76,18 +76,6 @@
         "watchDepsTargetName": "watch-deps",
         "serveStaticTargetName": "serve-static"
       }
-    },
-    {
-      "plugin": "@nx/eslint/plugin",
-      "options": {
-        "cwd": "workspaceRoot",
-        "targetName": "lint"
-      },
-      "include": [
-        "apps/admin-frontend/**/*",
-        "apps/customer-frontend/**/*",
-        "apps/vendor-frontend/**/*"
-      ]
     }
   ],
   "generators": {

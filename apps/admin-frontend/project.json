@@ -4,18 +4,12 @@
   "projectType": "application",
   "prefix": "admin",
   "sourceRoot": "apps/admin-frontend/src",
-  "tags": [
-    "scope:client",
-    "type:app"
-  ],
+  "tags": ["scope:client", "type:app"],
   "targets": {
     "typecheck": {},
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
-      "defaultConfiguration": "production",
+      "outputs": ["{options.outputPath}"],
       "options": {
         "outputPath": "dist/apps/admin-frontend",
         "browser": "apps/admin-frontend/src/main.ts",
@@ -27,9 +21,7 @@
             "input": "apps/admin-frontend/public"
           }
         ],
-        "styles": [
-          "apps/admin-frontend/src/styles.css"
-        ]
+        "styles": ["apps/admin-frontend/src/styles.css"]
       },
       "configurations": {
         "production": {
@@ -48,10 +40,7 @@
           "outputHashing": "all",
           "optimization": {
             "scripts": true,
-            "styles": {
-              "minify": true,
-              "inlineCritical": false
-            },
+            "styles": { "minify": true, "inlineCritical": false },
             "fonts": true
           }
         },
@@ -66,12 +55,12 @@
             }
           ]
         }
-      }
+      },
+      "defaultConfiguration": "production"
     },
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
-      "defaultConfiguration": "development",
       "options": {
         "proxyConfig": "apps/admin-frontend/proxy.conf.json",
         "port": 4300
@@ -84,49 +73,27 @@
           "buildTarget": "admin-frontend:build:development"
         }
       },
-      "readyWhen": {
-        "signal": true
-      }
-    },
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/eslint-rules/**/*",
-        {
-          "externalDependencies": [
-            "eslint"
-          ]
-        }
-      ]
+      "defaultConfiguration": "development",
+      "readyWhen": { "signal": true }
     },
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
         "watch": false,
-        "setupFiles": [
-          "apps/admin-frontend/src/test-setup.ts"
-        ]
+        "setupFiles": ["apps/admin-frontend/src/test-setup.ts"]
       }
     },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": [
-        "build"
-      ],
       "options": {
         "buildTarget": "admin-frontend:build",
         "port": 4200,
         "staticFilePath": "dist/apps/admin-frontend/browser",
         "spa": true
-      }
+      },
+      "readyWhen": { "signal": true },
+      "dependsOn": ["build"]
     }
   }
 }

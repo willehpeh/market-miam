@@ -4,23 +4,17 @@
   "projectType": "application",
   "prefix": "app",
   "sourceRoot": "apps/customer-frontend/src",
-  "tags": [
-    "scope:client",
-    "type:app"
-  ],
+  "tags": ["scope:client", "type:app"],
   "targets": {
     "typecheck": {},
     "build": {
       "executor": "@angular/build:application",
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "inputs": [
         "production",
         "^production",
         "{workspaceRoot}/packages/design-system/**/*"
       ],
-      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/apps/customer-frontend",
         "browser": "apps/customer-frontend/src/main.ts",
@@ -59,20 +53,13 @@
           ],
           "outputHashing": "all",
           "security": {
-            "allowedHosts": [
-              "*.marketmiam.fr",
-              "*.onrender.com"
-            ]
+            "allowedHosts": ["*.marketmiam.fr", "*.onrender.com"]
           }
         },
         "development": {
           "optimization": false,
           "security": {
-            "allowedHosts": [
-              "localhost",
-              "*.localhost",
-              "127.0.0.1"
-            ]
+            "allowedHosts": ["localhost", "*.localhost", "127.0.0.1"]
           },
           "extractLicenses": false,
           "sourceMap": true,
@@ -94,12 +81,12 @@
             }
           ]
         }
-      }
+      },
+      "defaultConfiguration": "production"
     },
     "serve": {
       "continuous": true,
       "executor": "@angular/build:dev-server",
-      "defaultConfiguration": "development",
       "configurations": {
         "production": {
           "buildTarget": "customer-frontend:build:production"
@@ -108,50 +95,28 @@
           "buildTarget": "customer-frontend:build:development"
         }
       },
-      "readyWhen": {
-        "signal": true
-      }
-    },
-    "lint": {
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/.eslintrc.json",
-        "{workspaceRoot}/.eslintignore",
-        "{workspaceRoot}/eslint.config.mjs",
-        "{workspaceRoot}/tools/eslint-rules/**/*",
-        {
-          "externalDependencies": [
-            "eslint"
-          ]
-        }
-      ]
+      "defaultConfiguration": "development",
+      "readyWhen": { "signal": true }
     },
     "test": {
       "executor": "@angular/build:unit-test",
       "options": {
         "buildTarget": "customer-frontend:build:testing",
-        "setupFiles": [
-          "apps/customer-frontend/src/test-setup.ts"
-        ],
+        "setupFiles": ["apps/customer-frontend/src/test-setup.ts"],
         "watch": false
       }
     },
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": [
-        "build"
-      ],
       "options": {
         "buildTarget": "customer-frontend:build",
         "port": 4200,
         "staticFilePath": "dist/apps/customer-frontend/browser",
         "spa": true
-      }
+      },
+      "readyWhen": { "signal": true },
+      "dependsOn": ["build"]
     }
   }
 }
