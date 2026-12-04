@@ -1,7 +1,7 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { storefrontFeature } from '../storefront.state';
 import { Basket } from './basket';
-import { BasketLine } from './basket-line';
+import { BasketLine, sameLine } from './basket-line';
 
 export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
 export const ChangeInBasket = createAction('[Basket] Change In Basket', props<BasketLine>());
@@ -20,11 +20,12 @@ export const basketFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(AddToBasket, (state, { itemId, quantity, variant }): BasketState => {
-      const held = state.lines.find((line) => line.itemId === itemId && line.variant === variant);
+      const added = { itemId, quantity, variant };
+      const held = state.lines.find((line) => sameLine(line, added));
       return {
         lines: held
-          ? state.lines.map((line) => (line === held ? { itemId, quantity: held.quantity + quantity, variant } : line))
-          : [...state.lines, { itemId, quantity, variant }],
+          ? state.lines.map((line) => (line === held ? { ...held, quantity: held.quantity + quantity } : line))
+          : [...state.lines, added],
       };
     }),
     on(ChangeInBasket, (state, { itemId, quantity }): BasketState => ({
