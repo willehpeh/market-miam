@@ -6,6 +6,7 @@ import { Feed } from '../core/feeds';
 export abstract class CatalogueFacade implements Feed {
   abstract readonly items: Signal<Dish[]>;
   abstract readonly loading: Signal<boolean>;
+  abstract readonly failed: Signal<boolean>;
   abstract readonly photoUploading: Signal<boolean>;
   abstract readonly photoError: Signal<boolean>;
   abstract readonly photoTooLarge: Signal<boolean>;
