@@ -458,6 +458,15 @@ describe('StorefrontPage', () => {
     expect(sheet.button(`Ajouter au panier · ${total}`)).toBeInTheDocument();
   });
 
+  it('offers to add a format once chosen, at its price', async () => {
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    const sheet = page.openDish('Pizza');
+
+    sheet.chooseFormat('Pepperoni');
+
+    expect(sheet.button('Ajouter au panier · 12,00 €')).toBeInTheDocument();
+  });
+
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
 
