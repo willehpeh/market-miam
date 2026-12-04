@@ -4,20 +4,23 @@ import { BasketLine } from './basket-line';
 import { PricedLine } from './priced-line';
 
 export class Basket {
-  constructor(private readonly added: BasketLine[]) {}
+  constructor(
+    private readonly added: BasketLine[],
+    private readonly menu: ItemViewModel[],
+  ) {}
 
   dishCount(): number {
     return this.added.reduce((count, line) => count + line.quantity, 0);
   }
 
-  lines(menu: ItemViewModel[]): PricedLine[] {
+  lines(): PricedLine[] {
     return this.added.flatMap((line) => {
-      const dish = menu.find((item) => item.itemId === line.itemId);
+      const dish = this.menu.find((item) => item.itemId === line.itemId);
       return dish ? [new PricedLine(dish.itemId, dish.name, Euros.ofCents(dish.price ?? 0), line.quantity)] : [];
     });
   }
 
-  total(menu: ItemViewModel[]): Euros {
-    return this.lines(menu).reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+  total(): Euros {
+    return this.lines().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
   }
 }

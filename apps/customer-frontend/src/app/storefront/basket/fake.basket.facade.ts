@@ -6,10 +6,10 @@ import { BasketLine } from './basket-line';
 
 export class FakeBasketFacade implements BasketFacade {
   private readonly added = signal<BasketLine[]>([]);
-  private readonly basket = computed(() => new Basket(this.added()));
+  private readonly basket = computed(() => new Basket(this.added(), this.menu));
   readonly dishCount = computed(() => this.basket().dishCount());
-  readonly total = computed(() => this.basket().total(this.menu));
-  readonly lines = computed(() => this.basket().lines(this.menu));
+  readonly total = computed(() => this.basket().total());
+  readonly lines = computed(() => this.basket().lines());
 
   constructor(private readonly menu: ItemViewModel[] = []) {}
 
