@@ -2,6 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap } from 'rxjs';
 import { MarketPrices } from './market-prices';
+import { ErrorRaised } from '../core/notifications/notifications.state';
 import {
   LoadMarketPrices,
   LoadMarketPricesFailure,
@@ -34,7 +35,7 @@ export class MarketPricesEffects {
       switchMap(({ marketId, prices }) =>
         this.prices.set(marketId, prices).pipe(
           map(() => SetMarketPricesSuccess({ marketId, prices })),
-          catchError(() => of(SetMarketPricesFailure())),
+          catchError(() => of(SetMarketPricesFailure(), ErrorRaised({ message: "Les tarifs n'ont pas été enregistrés. Veuillez réessayer." }))),
         ),
       ),
     ),
