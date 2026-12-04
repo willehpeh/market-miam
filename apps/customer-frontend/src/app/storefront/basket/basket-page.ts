@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { QuantityStepper } from '../../core/quantity-stepper';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from './basket.facade';
@@ -7,7 +8,7 @@ import { BasketFacade } from './basket.facade';
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, RouterLink],
+  imports: [BackToStorefrontHeader, QuantityStepper, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -20,11 +21,17 @@ import { BasketFacade } from './basket.facade';
           @for (line of basket.lines(); track line.itemId) {
             <li class="border-b-2 border-dashed border-line py-4">
               <div role="group" [attr.aria-label]="line.name" class="flex items-center justify-between gap-4">
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <p class="text-lg text-ink">{{ line.name }}</p>
                   <p class="text-sm text-ink-soft">{{ line.unitPrice.label() }} l'unité</p>
                 </div>
-                <p class="shrink-0 text-lg font-bold text-ink">{{ line.price().label() }}</p>
+                <app-quantity-stepper
+                  [quantity]="line.quantity"
+                  [labelShown]="false"
+                  [fewest]="0"
+                  (quantityChange)="basket.change({ itemId: line.itemId, quantity: $event })"
+                />
+                <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
               </div>
             </li>
           }

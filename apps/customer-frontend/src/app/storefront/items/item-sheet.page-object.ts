@@ -1,5 +1,6 @@
 import { fireEvent, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
+import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 
 function pointer(type: string, clientY: number): Event {
   const event = new Event(type, { bubbles: true });
@@ -9,6 +10,7 @@ function pointer(type: string, clientY: number): Event {
 
 export class ItemSheetPageObject extends PageObject<unknown> {
   private finger = 0;
+  private readonly stepper = new QuantityStepperPageObject(() => this.dialog());
 
   constructor(view: RenderResult<unknown>) {
     super(view);
@@ -35,15 +37,15 @@ export class ItemSheetPageObject extends PageObject<unknown> {
   }
 
   quantity(): HTMLElement {
-    return this.queryQuantity() as HTMLElement;
+    return this.stepper.quantity();
   }
 
   queryQuantity(): HTMLElement | null {
-    return within(this.dialog()).queryByRole('status', { name: 'quantité' });
+    return this.stepper.queryQuantity();
   }
 
   decreaseQuantityButton(): HTMLElement {
-    return within(this.dialog()).getByRole('button', { name: 'Diminuer la quantité' });
+    return this.stepper.decreaseButton();
   }
 
   button(name: string): HTMLElement {
@@ -59,7 +61,7 @@ export class ItemSheetPageObject extends PageObject<unknown> {
   }
 
   increaseQuantity(): this {
-    return this.press(within(this.dialog()).getByRole('button', { name: 'Augmenter la quantité' }));
+    return this.press(this.stepper.increaseButton());
   }
 
   raiseQuantityTo(quantity: number): this {

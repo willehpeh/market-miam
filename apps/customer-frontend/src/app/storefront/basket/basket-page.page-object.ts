@@ -1,6 +1,7 @@
 import { provideRouter } from '@angular/router';
 import { render, RenderResult, screen } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
+import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from './basket.facade';
@@ -32,6 +33,26 @@ export class BasketPageObject extends PageObject<BasketPage> {
 
   line(dishName: string): HTMLElement {
     return screen.getByRole('group', { name: dishName });
+  }
+
+  queryLine(dishName: string): HTMLElement | null {
+    return screen.queryByRole('group', { name: dishName });
+  }
+
+  quantityOf(dishName: string): HTMLElement {
+    return this.stepperOf(dishName).quantity();
+  }
+
+  increaseQuantityOf(dishName: string): this {
+    return this.press(this.stepperOf(dishName).increaseButton());
+  }
+
+  removeFromBasket(dishName: string): this {
+    return this.press(this.stepperOf(dishName).removeButton());
+  }
+
+  private stepperOf(dishName: string): QuantityStepperPageObject {
+    return new QuantityStepperPageObject(() => this.line(dishName));
   }
 
   dishesLink(): HTMLElement {

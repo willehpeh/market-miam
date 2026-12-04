@@ -22,6 +22,12 @@ export class FakeBasketFacade implements BasketFacade {
     });
   }
 
+  change(line: BasketLine): void {
+    this.added.update((lines) =>
+      lines.map((each) => (each.itemId === line.itemId ? line : each)).filter((each) => each.quantity > 0),
+    );
+  }
+
   ordersStop(): void {
     this.added.set([]);
   }
