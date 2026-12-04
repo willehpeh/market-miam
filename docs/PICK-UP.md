@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once a dish in the basket could be edited from its sheet. Replace it at the next handover.
+Handover note, written 4 December 2026 once a dish sold by format could be ordered. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -40,17 +40,21 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
 - **Basket's page** at `/panier`: lines with name, *l'unité*, a stepper and the line's total; *Total TTC*;
   *TVA non applicable, art. 293 B du CGI.* under the franchise only; empty state with *Voir les plats*;
   `BackToStorefrontHeader` back. The routes spec's round trip keeps the basket both ways.
-- **Dish sheet** (`items/item-sheet.ts`), given the basket's `lines`: sold out; a dish in the basket, its stepper
-  showing the line's quantity, each tap sending `changed`, *Dans votre panier · total* where *Ajouter* stood, the
-  bin at 1 removing the line; or a draft with *Ajouter*. *Ajouter* and the bin send once the sheet has slid away
-  (`BottomSheet`'s `closed`), so the sheet never switches ending as it closes. Frame *2 bis* in the wireframes.
+- **Dish sheet** (`items/item-sheet.ts`), given the basket's `lines`: sold out; a line in the basket (the chosen
+  format's, or the plain dish's), its stepper sending `changed`, *Dans votre panier · total* where *Ajouter* stood,
+  the bin at 1 removing it; or a draft with *Ajouter*. *Ajouter* and the bin send once the sheet has slid away
+  (`BottomSheet`'s `closed`). Frames *2 bis* and *3 bis*.
+- **Formats**: radios (`FormatChoice`, `chosen` a `model()`) while orders are taken and the dish isn't sold out,
+  none chosen at each opening; each says *N dans votre panier* (`FormatSummary`, also the carte's plain list). A
+  basket line carries `variant`, Ordering's word, matched by dish and format (`sameLine`); `PricedLine.of(dish, line)`
+  names it *Pizza · Pepperoni* and prices it, for `Basket` and the sheet's draft alike.
 - **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
   when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
 
 ## Next, in order
 
-1. **A dish sold by format**: chosen in the sheet, bringing back its quantity and button; an edit changes the
-   chosen format's line. Then make a dish's price one thing in `ItemViewModel` (it holds cents and a label today).
+1. **A dish's price as one thing** in `ItemViewModel` (it holds `priceLabel` and `price` in cents today, and so does
+   a format): a refactor under green, screenshots before and after.
 2. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
    then *Check out* and Stripe's page.
 3. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
@@ -59,7 +63,8 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
 ## Open
 
 - K7 (VAT rates) is in the accountant's brief; meanwhile one rate per vendor, changeable per dish (item 4).
-- For a dish no longer on the menu, `dishCount()` counts it but `lines()` leaves it out: *Épuisé* decides.
+- A line `Basket` can't price (dish off the menu, format withdrawn, no price): `dishCount()` counts it, `lines()`
+  leaves it out. *Épuisé* decides.
 - *Boutique introuvable* answers HTTP 200.
 - Still from 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area;
   the stepper's IDs from a module counter; a dish without a price labelled *0,00 €*; links keeping the address's
