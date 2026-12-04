@@ -386,7 +386,7 @@ describe('StorefrontPage', () => {
     it('removes its line from the basket with the bin at 1', async () => {
       const sheet = await openBourguignonInBasket(1);
 
-      sheet.removeFromBasket();
+      await sheet.removeFromBasket().afterClosing();
 
       expect(basket.lines()).toEqual([]);
     });
@@ -424,7 +424,7 @@ describe('StorefrontPage', () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
 
-    page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket();
+    await page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket().afterClosing();
 
     expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 2]]);
   });
