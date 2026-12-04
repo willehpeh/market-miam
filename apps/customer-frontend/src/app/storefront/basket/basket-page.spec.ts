@@ -88,4 +88,14 @@ describe('BasketPage', () => {
     expect(page.queryLine('Tarte tatin')).not.toBeInTheDocument();
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
   });
+
+  it('shows the total TTC of every line', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.total()).toHaveTextContent('32,50 €');
+  });
 });
