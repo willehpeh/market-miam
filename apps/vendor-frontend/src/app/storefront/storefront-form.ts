@@ -4,7 +4,6 @@ import { COVER_PHOTO_PREVIEW_TRANSFORMATION } from '@market-miam/common';
 import { StorefrontFacade } from './storefront.facade';
 import { CloudinaryUrlPipe } from '../core/cloudinary-url.pipe';
 import { Card } from '../core/card';
-import { SubmitButton } from '../core/submit-button';
 import { PhotoButton } from '../core/photo-button';
 import { Spinner } from '../core/spinner';
 
@@ -13,10 +12,10 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 @Component({
   selector: 'mm-storefront-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, FormField, CloudinaryUrlPipe, PhotoButton, Spinner, SubmitButton],
+  imports: [Card, FormField, CloudinaryUrlPipe, PhotoButton, Spinner],
   template: `
     <mm-card back="/dashboard">
-      <form (submit)="submit($event)">
+      <form novalidate (submit)="submit($event)">
         <h1 class="text-xl leading-tight">Présentez votre stand</h1>
         <p class="mt-2 text-sm text-ink-soft">C'est ce que vos clients voient en premier.</p>
 
@@ -59,11 +58,11 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
               type="text"
               class="mt-1"
               [formField]="fields.name"
-              [attr.aria-invalid]="fields.name().touched() && fields.name().invalid()"
-              [attr.aria-describedby]="fields.name().touched() && fields.name().invalid() ? 'name-error' : null"
+              [attr.aria-invalid]="nameFlagged()"
+              [attr.aria-describedby]="nameFlagged() ? 'name-error' : null"
               placeholder="ex. La Table de Margaux"
             />
-            @if (fields.name().touched() && fields.name().invalid()) {
+            @if (nameFlagged()) {
               <p id="name-error" role="alert" class="mt-1 text-xs text-danger">Le nom du stand est requis.</p>
             }
           </div>
@@ -83,9 +82,7 @@ const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
           </div>
         </div>
 
-        <mm-submit-button [disabled]="fields().invalid()" [reasons]="blockers()">
-          Enregistrer
-        </mm-submit-button>
+        <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">Enregistrer</button>
       </form>
     </mm-card>
 
@@ -125,11 +122,9 @@ export class StorefrontForm {
     required(path.name);
   });
 
-  // Said under the button because the field's own message waits for a touch the vendor has
-  // no reason to give it.
-  protected readonly blockers = computed(() =>
-    this.fields.name().invalid() ? ['Indiquez le nom du stand.'] : [],
-  );
+  private readonly tried = signal(false);
+
+  protected readonly nameFlagged = computed(() => this.tried() && this.fields.name().invalid());
 
   protected uploadPhoto(photo: File): void {
     if (photo.size > MAX_PHOTO_BYTES) {
@@ -142,6 +137,10 @@ export class StorefrontForm {
 
   protected submit(event: Event): void {
     event.preventDefault();
+    this.tried.set(true);
+    if (this.fields().invalid()) {
+      return;
+    }
     const { name, description, phone } = this.fields().value();
     this.storefront.save(name, description, phone);
   }
