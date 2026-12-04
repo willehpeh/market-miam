@@ -57,7 +57,7 @@ const nothing = (): void => undefined;
           </div>
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
           @if (item.variants; as variants) {
-            @if (takingOrders() && !item.soldOut) {
+            @if (orderable()) {
               <fieldset class="mt-5 border-t border-line pt-4">
                 <legend class="field-label float-left">Formats</legend>
                 <div class="clear-left pt-1">
@@ -96,7 +96,7 @@ const nothing = (): void => undefined;
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (takingOrders() && inBasket(); as inBasket) {
+          } @else if (orderable() && inBasket(); as inBasket) {
             <app-quantity-stepper
               class="mt-6"
               [quantity]="inBasket.quantity"
@@ -104,7 +104,7 @@ const nothing = (): void => undefined;
               (quantityChange)="change(inBasket, $event)"
             />
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
-          } @else if (takingOrders() && draft(); as draft) {
+          } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
               Ajouter au panier · {{ draft.price().label() }}
@@ -126,6 +126,7 @@ export class ItemSheet {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
+  protected readonly orderable = computed(() => this.takingOrders() && !this.item()?.soldOut);
   protected readonly quantity = signal(1);
   protected readonly chosen = signal<FormatViewModel | null>(null);
   private readonly itemsLines = computed(() => this.lines().filter((line) => line.itemId === this.item()?.itemId));
