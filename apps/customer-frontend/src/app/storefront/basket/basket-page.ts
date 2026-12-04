@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
+import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
 
 @Component({
@@ -73,6 +74,7 @@ import { BasketFacade } from './basket.facade';
 export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
+  private readonly ordering = inject(OrderingFacade);
   protected readonly terms = form(signal({ accepted: false }), (path) => {
     required(path.accepted);
   });
@@ -80,6 +82,6 @@ export class BasketPage {
 
   protected order(event: Event): void {
     event.preventDefault();
-    void submit(this.terms, async () => undefined);
+    void submit(this.terms, async () => this.ordering.checkOut());
   }
 }
