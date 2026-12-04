@@ -148,7 +148,7 @@ export class ItemSheet {
   }
 
   protected add(item: ItemViewModel): void {
-    const line = { itemId: item.itemId, quantity: this.quantity() };
+    const line = { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name };
     this.closeThen(() => this.added.emit(line));
   }
 
