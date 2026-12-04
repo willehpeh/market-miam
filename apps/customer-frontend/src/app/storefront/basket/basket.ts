@@ -16,18 +16,12 @@ export class Basket {
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);
-      return dish ? [this.priced(dish, line)] : [];
+      const priced = dish && PricedLine.of(dish, line);
+      return priced ? [priced] : [];
     });
   }
 
   total(): Euros {
     return this.lines().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
-  }
-
-  private priced(dish: ItemViewModel, line: BasketLine): PricedLine {
-    const format = dish.variants?.find((variant) => variant.name === line.variant);
-    return format
-      ? new PricedLine(dish.itemId, `${dish.name} · ${format.name}`, Euros.ofCents(format.price ?? 0), line.quantity, format.name)
-      : new PricedLine(dish.itemId, dish.name, Euros.ofCents(dish.price ?? 0), line.quantity);
   }
 }
