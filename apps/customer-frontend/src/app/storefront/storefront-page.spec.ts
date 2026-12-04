@@ -390,6 +390,14 @@ describe('StorefrontPage', () => {
 
       expect(basket.lines()).toEqual([]);
     });
+
+    it('closes the sheet once the bin removes its line', async () => {
+      const sheet = await openBourguignonInBasket(1);
+
+      sheet.removeFromBasket();
+
+      expect(sheet.dialog().open).toBe(false);
+    });
   });
 
   it('keeps the quantity chosen when the storefront refreshes', async () => {
