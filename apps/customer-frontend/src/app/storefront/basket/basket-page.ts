@@ -40,7 +40,9 @@ import { BasketFacade } from './basket.facade';
           <span>Total TTC</span>
           <span>{{ basket.total().label() }}</span>
         </p>
-        <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
+        @if (storefront()?.vatExempt) {
+          <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
+        }
       } @else {
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
