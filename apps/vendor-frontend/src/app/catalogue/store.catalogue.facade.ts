@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CatalogueFacade } from './catalogue.facade';
 import { ItemRevision, NewItem } from './catalogue';
@@ -18,7 +18,7 @@ export class StoreCatalogueFacade implements CatalogueFacade {
 
   readonly items = this.store.selectSignal(selectDishes);
   readonly loading = this.store.selectSignal(catalogueFeature.selectLoading);
-  readonly failed = signal(false).asReadonly();
+  readonly failed = this.store.selectSignal(catalogueFeature.selectFailed);
   private readonly fresh = this.store.selectSignal(catalogueFeature.selectFresh);
   readonly photoUploading = this.store.selectSignal(catalogueFeature.selectPhotoUploading);
   readonly photoError = this.store.selectSignal(catalogueFeature.selectPhotoError);
