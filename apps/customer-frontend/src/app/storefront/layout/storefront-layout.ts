@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { isActive, Router, RouterOutlet } from '@angular/router';
-import { StorefrontHost } from '../../core/storefront-host';
 import { BasketFacade } from '../basket/basket.facade';
 import { BasketLink } from '../basket/basket-link';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
 import { StorefrontFacade } from '../storefront.facade';
-import { StorefrontMetadata } from '../storefront-metadata';
 
 @Component({
   selector: 'app-storefront-layout',
@@ -42,10 +40,4 @@ export class StorefrontLayout {
     matrixParams: 'ignored',
     fragment: 'ignored',
   });
-
-  constructor() {
-    const metadata = inject(StorefrontMetadata);
-    const origin = inject(StorefrontHost).origin;
-    effect(() => metadata.set(this.storefront(), origin));
-  }
 }

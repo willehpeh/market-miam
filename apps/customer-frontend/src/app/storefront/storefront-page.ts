@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StorefrontHost } from '../core/storefront-host';
 import { StorefrontFacade } from './storefront.facade';
 import { featuredMarket } from './storefront-view-model';
 import { OrderingFacade } from './ordering/ordering.facade';
 import { BasketFacade } from './basket/basket.facade';
-import { StorefrontMetadata } from './storefront-metadata';
 import { StorefrontHero } from './layout/storefront-hero';
 import { ItemSheet } from './items/item-sheet';
 import { MarketCard } from './markets/market-card';
@@ -106,13 +104,4 @@ export class StorefrontPage {
   // menu; with the carte a single button, the same market reads twice in one screen.
   protected readonly followingMarkets = computed(() => this.storefront()?.upcomingMarkets.slice(1) ?? []);
   protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.priceLabel));
-
-  constructor() {
-    // Meta and Title are imperative services with no signal input, so mirroring the storefront
-    // into them is what effect() is for. It runs inside the SSR render pass, which is what
-    // puts the finished card in the HTML a crawler reads.
-    const metadata = inject(StorefrontMetadata);
-    const origin = inject(StorefrontHost).origin;
-    effect(() => metadata.set(this.storefront(), origin));
-  }
 }

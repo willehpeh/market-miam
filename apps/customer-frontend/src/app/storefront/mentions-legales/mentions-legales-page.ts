@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
-import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
-import { StorefrontMetadata } from '../storefront-metadata';
 
 // Market Miam hosts the vendor's page, and Render hosts Market Miam (ADR 0054): the same
 // two the marketing site's mentions légales name.
@@ -155,9 +153,4 @@ export class MentionsLegalesPage {
   protected readonly marketMiam = MARKET_MIAM;
   protected readonly render = RENDER;
 
-  constructor() {
-    const metadata = inject(StorefrontMetadata);
-    const origin = inject(StorefrontHost).origin;
-    effect(() => metadata.set(this.storefront(), `${origin}/mentions-legales`));
-  }
 }

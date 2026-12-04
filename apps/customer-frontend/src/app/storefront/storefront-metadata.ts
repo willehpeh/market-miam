@@ -8,6 +8,7 @@ const DEFAULT_TITLE = 'Votre marchand';
 const DEFAULT_DESCRIPTION = 'Retrouvez votre traiteur de marché sur Market Miam.';
 
 type Card = {
+  indexed: boolean;
   title: string;
   description: string;
   imageUrl: string | null;
@@ -16,27 +17,28 @@ type Card = {
 
 // Drives the per-vendor <title> and the Open Graph / Twitter tags that social
 // crawlers read from the server-rendered <head> — one distinct card per
-// subdomain. Set from the layout, then from each page for its own address, during the SSR
-// render pass.
+// subdomain. Set by StorefrontHeadEffects on each navigation and each answer, the SSR render
+// pass included.
 @Injectable({ providedIn: 'root' })
 export class StorefrontMetadata {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  set(storefront: StorefrontViewModel | null, origin: string): void {
-    this.apply(this.cardFor(storefront, origin));
+  set(storefront: StorefrontViewModel | null, origin: string, indexed = true): void {
+    this.apply(this.cardFor(storefront, origin, indexed));
   }
 
-  private cardFor(storefront: StorefrontViewModel | null, origin: string): Card {
+  private cardFor(storefront: StorefrontViewModel | null, origin: string, indexed: boolean): Card {
     if (!storefront) {
-      return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, imageUrl: null, url: origin };
+      return { indexed, title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, imageUrl: null, url: origin };
     }
     if (storefront.status === 'coming-soon') {
       const name = storefront.name ?? DEFAULT_TITLE;
-      return { title: name, description: `${name} arrive bientôt sur Market Miam.`, imageUrl: null, url: origin };
+      return { indexed: false, title: name, description: `${name} arrive bientôt sur Market Miam.`, imageUrl: null, url: origin };
     }
     return {
+      indexed,
       title: storefront.name,
       description: storefront.description || `Découvrez le stand de ${storefront.name} et ses prochains marchés sur Market Miam.`,
       imageUrl: storefront.socialImageUrl,
@@ -45,6 +47,9 @@ export class StorefrontMetadata {
   }
 
   private apply(card: Card): void {
+    if (!card.indexed) {
+      this.meta.updateTag({ name: 'robots', content: 'noindex' });
+    }
     this.title.setTitle(card.title);
     // og:url is what a share preview reads; rel=canonical is what a crawler indexes on.
     // Both pages carry the same card, so without this they compete for one entry.

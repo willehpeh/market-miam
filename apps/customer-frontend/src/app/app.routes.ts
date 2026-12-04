@@ -13,7 +13,7 @@ export const appRoutes: Route[] = [
       { path: '', pathMatch: 'full', component: StorefrontPage },
       { path: 'carte', component: CartePage },
       { path: 'mentions-legales', component: MentionsLegalesPage },
-      { path: 'panier', component: BasketPage },
+      { path: 'panier', component: BasketPage, data: { indexed: false } },
     ],
   },
 ];
