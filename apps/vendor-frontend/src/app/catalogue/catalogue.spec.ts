@@ -128,6 +128,14 @@ describe('Catalogue', () => {
     httpCtrl.expectNone('/api/catalogue');
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/catalogue').flush(null, serverError);
+
+    expect(facade.failed()).toBe(true);
+  });
+
   // A failed load must not read as fresh, or the carte stays empty for the whole session.
   it('asks again after a failed load', () => {
     facade.load();
