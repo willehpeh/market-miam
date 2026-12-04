@@ -76,8 +76,6 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Open with the owner
 
-- **Two markets today.** The dashboard's *Prochain marché* card takes the first day that is not today, so a second
-  market today shows on no card. Leave it, or let the second card show it.
 - **The vendor facade fakes' name.** They record the commands they receive, and CLAUDE.md names a recording double
   `Spy…`. Keep `Fake…` as ADR 0061's facade fakes, rename them, or split each into a stub and a spy.
 - **Remote branches** a cloud container cannot delete: fully on `main`: `admin-account-list`, `admin-walking-skeleton`,

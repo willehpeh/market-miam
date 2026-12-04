@@ -25,7 +25,7 @@ import { ReopenStand } from './reopen-stand';
     }
   `,
   template: `
-    @for (card of cards(); track card.heading) {
+    @for (card of cards(); track card.link.join('/')) {
       <mm-card>
         <h2 class="text-xl leading-tight">{{ card.heading }}</h2>
 
@@ -66,16 +66,15 @@ export class MarketDayCards {
   readonly callOff = output<MarketDay>();
   readonly reopen = output<MarketDay>();
 
-  // Two cards, not one (decision 76): today is a market to run and the next one is a market
-  // to plan, and while a closed or trading today held the single card, the day after it was
-  // reachable from nowhere in the app. Today first — a vendor opening the app on a market
-  // morning wants the morning.
+  // Today's markets and the next one, not one card (decision 76): today is a market to run
+  // and the next one is a market to plan, and these cards are the only door into a day, so a
+  // day without one cannot be planned, run or closed. Today first — a vendor opening the app
+  // on a market morning wants the morning.
   readonly cards = computed(() => {
     const days = this.days().filter(day => !day.isAbsent());
-    const today = days.find(day => day.isToday());
     const next = days.find(day => !day.isToday());
     return [
-      ...(today ? [this.cardFor("Aujourd'hui", today)] : []),
+      ...days.filter(day => day.isToday()).map(today => this.cardFor("Aujourd'hui", today)),
       ...(next ? [this.cardFor('Prochain marché', next)] : []),
     ];
   });
