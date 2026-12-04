@@ -3,6 +3,8 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { BrowserLocation } from '../../core/browser-location';
+import { FakeBrowserLocation } from '../../core/fake.browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
 import { PublishedCustomerStorefront } from '../customer-storefront';
@@ -48,8 +50,10 @@ const isCheckout = (url: string) => url.endsWith('/api/public/storefront/acme/ch
 describe('Ordering', () => {
   let ordering: OrderingFacade;
   let httpCtrl: HttpTestingController;
+  let browserLocation: FakeBrowserLocation;
 
   function visit(platform = 'browser'): void {
+    browserLocation = new FakeBrowserLocation();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: platform },
@@ -60,6 +64,7 @@ describe('Ordering', () => {
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
+        { provide: BrowserLocation, useValue: browserLocation },
       ],
     });
     ordering = TestBed.inject(OrderingFacade);
