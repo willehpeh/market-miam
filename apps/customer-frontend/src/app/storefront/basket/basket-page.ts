@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
@@ -42,4 +43,8 @@ import { BasketFacade } from './basket.facade';
 export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
+
+  constructor() {
+    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
+  }
 }
