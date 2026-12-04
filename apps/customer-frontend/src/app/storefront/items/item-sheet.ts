@@ -146,7 +146,7 @@ export class ItemSheet {
   }
 
   protected change(line: PricedLine, quantity: number): void {
-    const changed = { itemId: line.itemId, quantity, variant: line.variant };
+    const changed = line.changedTo(quantity);
     if (quantity === 0) {
       this.closeThen(() => this.changed.emit(changed));
     } else {
