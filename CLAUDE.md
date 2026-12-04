@@ -110,6 +110,8 @@ API here, and have the owner pay it in their own browser with `4242 4242 4242 42
 
 The owner builds test-first with an agent, one step at a time, and reviews each step:
 
+- **Be brief.** Replies: what changed, what failed, the one question. Commit bodies: a few lines. Don't restate
+  what the owner has already seen.
 - **Red, green, refactor, one cycle at a time.** Show each red, its failing output included, and wait for the
   owner before going green unless they asked for several cycles at once.
 - **A red fails only its new test, on its assertion.** When the test needs scaffolding first, a preparation
