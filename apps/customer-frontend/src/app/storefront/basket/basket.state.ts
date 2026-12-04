@@ -28,9 +28,9 @@ export const basketFeature = createFeature({
           : [...state.lines, added],
       };
     }),
-    on(ChangeInBasket, (state, { itemId, quantity, variant }): BasketState => ({
+    on(ChangeInBasket, (state, changed): BasketState => ({
       lines: state.lines
-        .map((line) => (sameLine(line, { itemId, quantity, variant }) ? { ...line, quantity } : line))
+        .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (): BasketState => initialState),
