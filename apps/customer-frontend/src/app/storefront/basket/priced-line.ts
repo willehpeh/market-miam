@@ -1,4 +1,5 @@
 import { Euros } from '../../core/euros';
+import { BasketLine } from './basket-line';
 
 export class PricedLine {
   constructor(
@@ -8,6 +9,10 @@ export class PricedLine {
     readonly quantity: number,
     readonly variant?: string,
   ) {}
+
+  changedTo(quantity: number): BasketLine {
+    return { itemId: this.itemId, quantity, variant: this.variant };
+  }
 
   price(): Euros {
     return this.unitPrice.times(this.quantity);
