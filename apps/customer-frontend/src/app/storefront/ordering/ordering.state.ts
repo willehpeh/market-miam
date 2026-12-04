@@ -41,7 +41,7 @@ export const selectCheckout = createSelector(
     market
       ? {
           marketId: market.marketId,
-          basket: lines.map(({ itemId, variant, quantity }) => ({ dishId: itemId, quantity, ...(variant ? { variant } : {}) })),
+          basket: lines.map(({ itemId, variant, quantity }) => ({ dishId: itemId, variant, quantity })),
         }
       : null,
 );
