@@ -126,14 +126,11 @@ export class ItemSheet {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
-  protected readonly inBasket = computed(() =>
-    this.lines().find((line) => line.itemId === this.item()?.itemId && line.variant === this.chosen()?.name),
-  );
-  protected readonly heldPerFormat = computed(
-    () => new Map(this.lines().filter((line) => line.itemId === this.item()?.itemId).map((line) => [line.variant, line.quantity])),
-  );
   protected readonly quantity = signal(1);
   protected readonly chosen = signal<FormatViewModel | null>(null);
+  private readonly itemsLines = computed(() => this.lines().filter((line) => line.itemId === this.item()?.itemId));
+  protected readonly inBasket = computed(() => this.itemsLines().find((line) => line.variant === this.chosen()?.name));
+  protected readonly heldPerFormat = computed(() => new Map(this.itemsLines().map((line) => [line.variant, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
     const price = this.chosen()?.price ?? item?.price;
