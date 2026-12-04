@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once a dish sold by format could be ordered. Replace it at the next handover.
+Handover note, written 4 December 2026 once a dish sold by format could be ordered and a dish's price became one object. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -46,18 +46,18 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
   (`BottomSheet`'s `closed`). Frames *2 bis* and *3 bis*.
 - **Formats**: radios (`FormatChoice`, `chosen` a `model()`) while orders are taken and the dish isn't sold out,
   none chosen at each opening; each says *N dans votre panier* (`FormatSummary`, also the carte's plain list). A
-  basket line carries `variant`, Ordering's word, matched by dish and format (`sameLine`); `PricedLine.of(dish, line)`
-  names it *Pizza · Pepperoni* and prices it, for `Basket` and the sheet's draft alike.
+  basket line carries `variant`, Ordering's word, matched by dish and format (`sameLine`); a dish's `price`
+  (`items/dish-price.ts`: `FlatPrice`, `PricePerVariant` or `HiddenPrice`, chosen once in the view model) gives
+  its `label()` and `priced(name, line)`, naming a format's line *Pizza · Pepperoni*, for `Basket` and the sheet's
+  draft alike.
 - **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
   when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
 
 ## Next, in order
 
-1. **A dish's price as one thing** in `ItemViewModel` (it holds `priceLabel` and `price` in cents today, and so does
-   a format): a refactor under green, screenshots before and after.
-2. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
+1. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
    then *Check out* and Stripe's page.
-3. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
+2. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
    default, across all three apps.
 
 ## Open
