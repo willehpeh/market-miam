@@ -12,18 +12,31 @@ export interface BasketState {
 
 const initialState: BasketState = { lines: [] };
 
+const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
+
 export const basketFeature = createFeature({
   name: 'basket',
   reducer: createReducer(
     initialState,
-    on(AddToBasket, (state, { itemId, quantity }): BasketState => ({ lines: [...state.lines, { itemId, quantity }] })),
+    on(AddToBasket, (state, { itemId, quantity }): BasketState => {
+      const held = state.lines.find((line) => line.itemId === itemId);
+      return {
+        lines: held
+          ? state.lines.map((line) => (line === held ? { itemId, quantity: held.quantity + quantity } : line))
+          : [...state.lines, { itemId, quantity }],
+      };
+    }),
     on(EmptyBasket, (): BasketState => initialState),
   ),
-  extraSelectors: ({ selectLines }) => ({
-    selectDishCount: createSelector(selectLines, (lines) => new Basket(lines).dishCount()),
-  }),
+  extraSelectors: ({ selectLines }) => {
+    const selectBasket = createSelector(selectLines, selectFeaturedMenu, (lines, menu) => new Basket(lines, menu));
+    return {
+      selectBasket,
+      selectDishCount: createSelector(selectBasket, (basket) => basket.dishCount()),
+    };
+  },
 });
 
-export const selectBasketTotal = createSelector(basketFeature.selectLines, storefrontFeature.selectFeaturedMarket, (lines, market) =>
-  new Basket(lines).total(market?.items ?? []),
-);
+export const selectBasketTotal = createSelector(basketFeature.selectBasket, (basket) => basket.total());
+
+export const selectBasketLines = createSelector(basketFeature.selectBasket, (basket) => basket.lines());

@@ -65,6 +65,12 @@ export type StorefrontViewModel =
       name: string | null;
     };
 
+export type PublishedStorefrontViewModel = Extract<StorefrontViewModel, { status: 'published' }>;
+
+export function publishedStorefront(view: StorefrontViewModel | null): PublishedStorefrontViewModel | null {
+  return view?.status === 'published' ? view : null;
+}
+
 export function featuredMarket(view: StorefrontViewModel | null): MarketViewModel | undefined {
   return view?.status === 'published' ? view.upcomingMarkets[0] : undefined;
 }

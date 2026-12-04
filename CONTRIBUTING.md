@@ -87,6 +87,17 @@ are modifying was written, and changes read best when they match it:
   `catchError` in the main pipe replaces the effect's stream at the first
   error, and the effect stops listening for good. A lint rule for this comes
   with the dependency upgrade in `NEXT_BEHAVIOURS.md`.
+- **Side effects follow state through the store, not through a signal
+  `effect()`.** A value derived from state is a `computed`, or a
+  `linkedSignal` where the user can override it, never an effect writing a
+  signal. A side effect that follows the app's state (asking the api, a timer,
+  the page's head, emptying the basket) is an NgRx effect over actions or a
+  selector, `{ dispatch: false }` when it dispatches nothing: it runs alike on
+  the server and in the browser, and needs no component alive. Work on a
+  component's own DOM, or in answer to a gesture, stays in that component: in
+  its event handler, or in `afterNextRender` where the DOM must exist first.
+  A signal `effect()` only where none of these fits, with the reason in its
+  commit.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
   following the existing format. Small fixes don't need this ceremony.

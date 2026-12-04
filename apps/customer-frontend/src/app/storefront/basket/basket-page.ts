@@ -1,21 +1,45 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
+import { StorefrontFacade } from '../storefront.facade';
+import { BasketFacade } from './basket.facade';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [BackToStorefrontHeader, RouterLink],
   template: `
-    <main class="mx-auto min-h-dvh max-w-xl bg-surface-sunk lg:max-w-6xl">
-      <div class="px-5 py-6 lg:px-8 lg:py-10">
-        <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
+    @if (storefront(); as storefront) {
+      <app-back-to-storefront-header [name]="storefront.name" />
+    }
+
+    <div class="px-5 py-6 lg:px-8 lg:py-10">
+      <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
+      @if (basket.lines().length) {
+        <ul class="mt-6">
+          @for (line of basket.lines(); track line.itemId) {
+            <li class="border-b-2 border-dashed border-line py-4">
+              <div role="group" [attr.aria-label]="line.name" class="flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <p class="text-lg text-ink">{{ line.name }}</p>
+                  <p class="text-sm text-ink-soft">{{ line.unitPrice.label() }} l'unité</p>
+                </div>
+                <p class="shrink-0 text-lg font-bold text-ink">{{ line.price().label() }}</p>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
           <p class="text-lg text-ink">Votre panier est vide.</p>
           <a routerLink="/" queryParamsHandling="preserve" class="btn-link-alt">Voir les plats</a>
         </div>
-      </div>
-    </main>
+      }
+    </div>
   `,
 })
-export class BasketPage {}
+export class BasketPage {
+  protected readonly storefront = inject(StorefrontFacade).published;
+  protected readonly basket = inject(BasketFacade);
+}

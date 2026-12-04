@@ -1,8 +1,6 @@
 import { provideRouter } from '@angular/router';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
-import { BasketFacade } from '../basket/basket.facade';
-import { FakeBasketFacade } from '../basket/fake.basket.facade';
 import { ItemSheetPageObject } from '../items/item-sheet.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
@@ -21,14 +19,12 @@ export class CartePageObject extends PageObject<CartePage> {
   static async render({
     storefront = new FakeStorefrontFacade(),
     ordering = new StubOrderingFacade(),
-    basket = new FakeBasketFacade(),
-  }: { storefront?: StorefrontFacade; ordering?: OrderingFacade; basket?: BasketFacade } = {}) {
+  }: { storefront?: StorefrontFacade; ordering?: OrderingFacade } = {}) {
     const view = await render(CartePage, {
       providers: [
         provideRouter([]),
         { provide: StorefrontFacade, useValue: storefront },
         { provide: OrderingFacade, useValue: ordering },
-        { provide: BasketFacade, useValue: basket },
       ],
     });
     return new CartePageObject(view);
@@ -40,14 +36,6 @@ export class CartePageObject extends PageObject<CartePage> {
 
   storefrontLink(vendorName: string): HTMLElement {
     return screen.getByRole('link', { name: vendorName });
-  }
-
-  comingSoonNotice(): HTMLElement {
-    return screen.getByText('Bientôt en ligne');
-  }
-
-  notFoundNotice(): HTMLElement {
-    return screen.getByText('Boutique introuvable');
   }
 
   dishes(): HTMLElement[] {
@@ -68,10 +56,6 @@ export class CartePageObject extends PageObject<CartePage> {
 
   dishIcon(name: string): HTMLElement {
     return this.dish(name).querySelector('.fa-utensils') as HTMLElement;
-  }
-
-  basketLink(): HTMLElement {
-    return screen.getByRole('link', { name: /^Panier/ });
   }
 
   openDish(name: string): ItemSheetPageObject {

@@ -5,19 +5,25 @@ import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
 
 export class FakeBasketFacade implements BasketFacade {
-  private readonly lines = signal<BasketLine[]>([]);
-  private readonly basket = computed(() => new Basket(this.lines()));
+  private readonly added = signal<BasketLine[]>([]);
+  private readonly basket = computed(() => new Basket(this.added(), this.menu));
   readonly dishCount = computed(() => this.basket().dishCount());
-  readonly total = computed(() => this.basket().total(this.menu));
+  readonly total = computed(() => this.basket().total());
+  readonly lines = computed(() => this.basket().lines());
 
   constructor(private readonly menu: ItemViewModel[] = []) {}
 
   add(line: BasketLine): void {
-    this.lines.update((lines) => [...lines, line]);
+    this.added.update((lines) => {
+      const held = lines.find((each) => each.itemId === line.itemId);
+      return held
+        ? lines.map((each) => (each === held ? { itemId: held.itemId, quantity: held.quantity + line.quantity } : each))
+        : [...lines, line];
+    });
   }
 
   ordersStop(): void {
-    this.lines.set([]);
+    this.added.set([]);
   }
 }
 

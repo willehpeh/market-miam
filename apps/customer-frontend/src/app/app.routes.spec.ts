@@ -4,12 +4,14 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse, provideHttpClient } from '@angular/common/http';
 import { Meta, Title } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
+import { fireEvent, screen } from '@testing-library/angular';
 import { appRoutes } from './app.routes';
 import { StorefrontHost } from './core/storefront-host';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideOrdering } from './storefront/ordering/ordering.providers';
 import { provideBasket } from './storefront/basket/basket.providers';
+import { BasketFacade } from './storefront/basket/basket.facade';
 import { CustomerStorefront, Editeur } from './storefront/customer-storefront';
 
 const ORIGIN = 'https://acme.marketmiam.fr';
@@ -31,6 +33,11 @@ const ACME: CustomerStorefront = {
   ],
 };
 
+const ACME_LIVE: CustomerStorefront = {
+  ...ACME,
+  upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true, items: [ACME.items[0]] }],
+};
+
 const ACME_EDITEUR: Editeur = {
   legalName: 'Acme SARL',
   address: '1 quai Saint-Antoine, 69002 Lyon',
@@ -44,15 +51,16 @@ const ACME_EDITEUR: Editeur = {
   mediator: null,
 };
 
-// Answering from the backend rather than from HttpTestingController: the pages ask for the
-// storefront as they arrive, so flushing it by hand means racing the navigation.
+// Answering from the backend rather than from HttpTestingController: the app asks for the
+// storefront as it starts and the pages render as the harness navigates, so the api answers
+// whatever it holds, as the real one does.
 class FakeApi implements HttpBackend {
   readonly fetched: string[] = [];
   body: CustomerStorefront = ACME;
 
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     this.fetched.push(request.url);
-    return of(new HttpResponse({ body: this.body }));
+    return of(new HttpResponse({ body: request.url.endsWith('/ordering') ? { canTakePayments: true } : this.body }));
   }
 }
 
@@ -60,7 +68,7 @@ describe('storefront routes', () => {
   const api = new FakeApi();
   let harness: RouterTestingHarness;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),
@@ -76,16 +84,27 @@ describe('storefront routes', () => {
       ],
     });
     api.fetched.length = 0;
-    api.body = ACME;
-    // One jsdom document serves the whole file, so a title set by an earlier test outlives it.
-    TestBed.inject(Title).setTitle('');
-    harness = await RouterTestingHarness.create();
   });
+
+  async function start(body: CustomerStorefront = ACME): Promise<void> {
+    api.body = body;
+    // One jsdom document serves the whole file, so a title or a robots tag set by an earlier
+    // test outlives it.
+    TestBed.inject(Title).setTitle('');
+    TestBed.inject(Meta).removeTag('name="robots"');
+    harness = await RouterTestingHarness.create();
+  }
 
   async function navigateTo(url: string): Promise<HTMLElement> {
     await harness.navigateByUrl(url);
     harness.detectChanges();
     return harness.routeNativeElement as HTMLElement;
+  }
+
+  async function follow(link: HTMLElement): Promise<void> {
+    fireEvent.click(link);
+    await harness.fixture.whenStable();
+    harness.detectChanges();
   }
 
   const metaContent = (selector: string): string | null =>
@@ -94,13 +113,14 @@ describe('storefront routes', () => {
     document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute('href') ?? null;
 
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
-    api.body = { ...ACME, editeur: ACME_EDITEUR };
+    await start({ ...ACME, editeur: ACME_EDITEUR });
     const page = await navigateTo(url);
 
     expect(page.querySelector('a[href="/mentions-legales"]')).not.toBeNull();
   });
 
   it.each(['/', '/carte'])('offers %s no link to mentions légales the vendor has not provided', async (url) => {
+    await start();
     const page = await navigateTo(url);
 
     expect(page.querySelector('a[href="/mentions-legales"]')).toBeNull();
@@ -109,15 +129,37 @@ describe('storefront routes', () => {
   // The carte is the page a search engine is most likely to land on, so it carries the
   // vendor's card too.
   it('titles the carte with the vendor, like the storefront', async () => {
+    await start();
     await navigateTo('/carte');
 
     expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
   });
 
+  it('titles a storefront coming soon with its name', async () => {
+    await start({ status: 'coming-soon', name: 'Acme Bakery' });
+    await navigateTo('/');
+
+    expect(TestBed.inject(Title).getTitle()).toBe('Acme Bakery');
+  });
+
+  it('keeps a storefront coming soon out of search engines', async () => {
+    await start({ status: 'coming-soon', name: 'Acme Bakery' });
+    await navigateTo('/');
+
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
+  it('keeps the basket page out of search engines', async () => {
+    await start();
+    await navigateTo('/panier');
+
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
   it('gives each page its own canonical address', async () => {
-    api.body = { ...ACME, editeur: ACME_EDITEUR };
+    await start({ ...ACME, editeur: ACME_EDITEUR });
     await navigateTo('/');
     expect(metaContent('property="og:url"')).toBe(ORIGIN);
 
@@ -132,9 +174,45 @@ describe('storefront routes', () => {
   // Both pages are the same vendor's storefront, held once in the store, so moving between
   // them costs nothing.
   it('serves both pages from a single fetch', async () => {
+    await start();
     await navigateTo('/');
     await navigateTo('/carte');
 
     expect(api.fetched).toEqual(['/api/public/storefront/acme']);
+  });
+
+  it('keeps the basket on the way to its page and back', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    harness.detectChanges();
+
+    await follow(screen.getByRole('link', { name: /^Panier/ }));
+    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toHaveTextContent('26,00 €');
+
+    await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
+    expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
+  });
+
+  it('shows no basket link on the basket page itself', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    await navigateTo('/panier');
+
+    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
+  });
+
+  it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    harness.detectChanges();
+
+    const room = screen.getByRole('link', { name: /^Panier/ }).parentElement as HTMLElement;
+    expect(screen.getByText(/Vitrine mijotée par/).compareDocumentPosition(room) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(room).toHaveClass('h-24');
   });
 });

@@ -1,5 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { Meta } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-coming-soon',
@@ -21,8 +20,4 @@ import { Meta } from '@angular/platform-browser';
 })
 export class ComingSoonPage {
   readonly name = input<string | null>(null);
-
-  constructor() {
-    inject(Meta).updateTag({ name: 'robots', content: 'noindex' });
-  }
 }

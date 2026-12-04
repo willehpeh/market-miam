@@ -70,7 +70,6 @@ describe('Storefront', () => {
 
   const holding = (storefrontAnswer: CustomerStorefront, platform = 'browser'): void => {
     visit('acme', platform);
-    storefront.load();
     answer(storefrontAnswer);
   };
 
@@ -94,10 +93,8 @@ describe('Storefront', () => {
     Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
   });
 
-  it('asks for the storefront named by the host', () => {
+  it('asks, as the app starts, for the storefront named by the host', () => {
     visit();
-
-    storefront.load();
 
     answer(dto(day()));
     expect(storefront.view()?.status).toBe('published');
@@ -106,32 +103,8 @@ describe('Storefront', () => {
   it('asks for nothing when the host names no vendor', () => {
     visit(null);
 
-    storefront.load();
-
     httpCtrl.expectNone(() => true);
     expect(storefront.view()).toBeNull();
-  });
-
-  it('asks once for the storefront, however many pages ask for it', () => {
-    visit();
-
-    storefront.load();
-    storefront.load();
-    answer(dto(day()));
-    storefront.load();
-
-    httpCtrl.expectNone(({ url }) => isStorefrontFetch(url));
-  });
-
-  it('asks again when the next page arrives after the first ask failed', () => {
-    visit();
-    storefront.load();
-    fail();
-
-    storefront.load();
-
-    answer(dto(day()));
-    expect(storefront.view()?.status).toBe('published');
   });
 
   it('re-asks when the tab becomes visible while live', () => {

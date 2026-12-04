@@ -1,9 +1,11 @@
 import { Signal } from '@angular/core';
 import { Euros } from '../../core/euros';
 import { BasketLine } from './basket-line';
+import { PricedLine } from './priced-line';
 
 export abstract class BasketFacade {
   abstract readonly dishCount: Signal<number>;
   abstract readonly total: Signal<Euros>;
+  abstract readonly lines: Signal<PricedLine[]>;
   abstract add(line: BasketLine): void;
 }

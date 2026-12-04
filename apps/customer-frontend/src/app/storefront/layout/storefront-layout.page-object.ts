@@ -1,0 +1,44 @@
+import { provideRouter } from '@angular/router';
+import { render, RenderResult, screen } from '@testing-library/angular';
+import { PageObject } from '../../core/page-object';
+import { BasketFacade } from '../basket/basket.facade';
+import { FakeBasketFacade } from '../basket/fake.basket.facade';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
+import { StorefrontLayout } from './storefront-layout';
+
+export class StorefrontLayoutPageObject extends PageObject<StorefrontLayout> {
+  private constructor(view: RenderResult<StorefrontLayout>) {
+    super(view);
+  }
+
+  static async render({
+    storefront = new FakeStorefrontFacade(),
+    basket = new FakeBasketFacade(),
+  }: { storefront?: StorefrontFacade; basket?: BasketFacade } = {}): Promise<StorefrontLayoutPageObject> {
+    const view = await render(StorefrontLayout, {
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }, { provide: BasketFacade, useValue: basket }],
+    });
+    return new StorefrontLayoutPageObject(view);
+  }
+
+  vendorName(): HTMLElement {
+    return screen.getByRole('heading', { level: 1 });
+  }
+
+  comingSoonNotice(): HTMLElement {
+    return screen.getByText('Bientôt en ligne');
+  }
+
+  notFoundNotice(): HTMLElement {
+    return screen.getByText('Boutique introuvable');
+  }
+
+  basketLink(): HTMLElement {
+    return screen.getByRole('link', { name: /^Panier/ });
+  }
+
+  queryBasketLink(): HTMLElement | null {
+    return screen.queryByRole('link', { name: /^Panier/ });
+  }
+}

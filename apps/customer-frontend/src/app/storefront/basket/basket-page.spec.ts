@@ -1,12 +1,68 @@
 import { screen } from '@testing-library/angular';
+import { storefrontOf } from '../fake.storefront.facade';
+import { BasketFacade } from './basket.facade';
+import { basketFor, FakeBasketFacade } from './fake.basket.facade';
+import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
+const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
+  status: 'published',
+  editeur: null,
+  vatExempt: false,
+  name: 'Chez Marie',
+  description: 'Cuisine de marché',
+  phone: '0102030405',
+  coverReference: null,
+  socialImageUrl: null,
+  items: [],
+  upcomingMarkets: [
+    {
+      date: '2026-06-23',
+      weekday: 'mar.',
+      day: '23',
+      month: 'juin',
+      marketName: 'Marché de Belleville',
+      hours: '7h – 14h30',
+      address: 'Boulevard de Belleville, 75011 Paris',
+      cancelled: false,
+      inProgress: true,
+      items: [
+        { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
+        { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+      ],
+    },
+  ],
+};
+
 describe('BasketPage', () => {
+  function open(view: StorefrontViewModel | null, basket: BasketFacade = new FakeBasketFacade()): Promise<BasketPageObject> {
+    return BasketPageObject.render({ storefront: storefrontOf(view), basket });
+  }
+
   it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {
-    const page = await BasketPageObject.render();
+    const page = await open(CHEZ_MARIE);
 
     expect(page.heading()).toHaveTextContent('Votre panier');
     expect(screen.getByText('Votre panier est vide.')).toBeInTheDocument();
     expect(page.dishesLink()).toHaveAttribute('href', '/');
+  });
+
+  it('leads back to the storefront under the vendor name', async () => {
+    const page = await open(CHEZ_MARIE);
+
+    expect(page.storefrontLink('Chez Marie')).toHaveAttribute('href', '/');
+  });
+
+  it("lists each dish added, priced l'unité and in total", async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent("13,00 € l'unité");
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent('26,00 €');
+    expect(page.line('Tarte tatin')).toHaveTextContent("6,50 € l'unité");
+    expect(screen.queryByText('Votre panier est vide.')).not.toBeInTheDocument();
   });
 });

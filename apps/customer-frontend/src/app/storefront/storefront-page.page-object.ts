@@ -48,14 +48,6 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('link', { name: /^\d+$/ });
   }
 
-  comingSoonNotice(): HTMLElement {
-    return screen.getByText('Bientôt en ligne');
-  }
-
-  notFoundNotice(): HTMLElement {
-    return screen.getByText('Boutique introuvable');
-  }
-
   cover(): HTMLImageElement {
     return this.queryCover() as HTMLImageElement;
   }
@@ -111,18 +103,6 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
 
   sheet(): ItemSheetPageObject {
     return this.itemSheet;
-  }
-
-  basketLink(): HTMLElement {
-    return screen.getByRole('link', { name: /^Panier/ });
-  }
-
-  queryBasketLink(): HTMLElement | null {
-    return screen.queryByRole('link', { name: /^Panier/ });
-  }
-
-  basketLinkRoom(): HTMLElement {
-    return this.basketLink().parentElement as HTMLElement;
   }
 
   carteLink(): HTMLElement {
