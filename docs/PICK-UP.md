@@ -65,7 +65,9 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
   spec's round trip keeps the basket on the way there and back.
 - The app asks for the storefront once, as it starts (an app initializer in `provideStorefront()`), and a layout
   above the pages shows *Bientôt en ligne* or *Boutique introuvable*, or else the page at the address inside the
-  storefront's `<main>`: ADR 0071, amended 3 December. The pages read the published storefront only.
+  storefront's `<main>`: ADR 0071, amended 3 December. The pages read the published storefront only. One NgRx
+  effect, `StorefrontHeadEffects`, sets each page's head from the storefront and the address shown; `/panier`
+  and a storefront coming soon carry `robots: noindex` (4 December). The storefront uses no signal `effect()`.
 
 ## How it is built
 
