@@ -74,8 +74,8 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
 - `core/`: `BottomSheet`, `QuantityStepper` (dumb, `model()`), `Euros` (`ofCents`, `plus`, `times`, `label`),
   `PageObject`.
 - `storefront/items/`: `ItemSheet` (emits `added` with a `BasketLine`), `ItemSheetPageObject`, `dish-price.ts`.
-- `storefront/basket/`: `BasketLine` (`{ itemId, quantity }`), `PricedLine`, `Basket` (`dishCount()`,
-  `lines(menu)`, `total(menu)` adding them up), `basketFeature` (`AddToBasket`, `EmptyBasket`), `selectBasketTotal`, `BasketEffects`,
+- `storefront/basket/`: `BasketLine` (`{ itemId, quantity }`), `PricedLine`, `Basket` (the lines added
+  and the featured menu: `dishCount()`, `lines()`, `total()` adding them up), `basketFeature` (`AddToBasket`, `EmptyBasket`), `selectBasketTotal`, `BasketEffects`,
   `BasketFacade` with `StoreBasketFacade` and `FakeBasketFacade` (`basketFor(view)`, `ordersStop()`),
   `basket.contract.ts` run by `basket.spec.ts` (the store) and `basket-fakes.spec.ts`, `BasketLink`, and now
   `BasketPage` with `BasketPageObject` (`render({ storefront })`, `heading()`, `storefrontLink(name)`,
