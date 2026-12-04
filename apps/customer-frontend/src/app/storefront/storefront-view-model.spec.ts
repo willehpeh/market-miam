@@ -1,8 +1,12 @@
+import { Euros } from '../core/euros';
+import { FlatPrice, PricePerVariant } from './items/dish-price';
 import { StorefrontViewModel, toViewModel } from './storefront-view-model';
 import { CustomerStorefront } from './customer-storefront';
 
 type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;
 type Market = PublishedStorefront['upcomingMarkets'][number];
+
+const margherita = { name: 'Margherita', description: '', price: Euros.ofCents(900) };
 
 const dish = { itemId: 'boeuf', name: 'Bourguignon', description: '', price: 1300, imageReference: '', allergens: ['gluten', 'milk'] };
 
@@ -131,7 +135,7 @@ describe('toViewModel', () => {
 
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
-    expect(view.items[0].priceLabel).toBe('13,00 €');
+    expect(view.items[0].price.label()).toBe('13,00 €');
   });
 
   it('gives a carte item no price when the vendor has hidden them', () => {
@@ -149,7 +153,7 @@ describe('toViewModel', () => {
 
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
-    expect(view.items[0].priceLabel).toBeUndefined();
+    expect(view.items[0].price.label()).toBe('');
   });
 
   // One crop, a ladder of widths: the card and the sheet render the same candidates, so
@@ -211,10 +215,10 @@ describe('toViewModel', () => {
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
     const item = view.items[0];
 
-    expect(item.priceLabel).toBe('dès 9,00 €');
+    expect(item.price.label()).toBe('dès 9,00 €');
     expect(item.variants).toEqual([
-      { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
-      { name: 'Pepperoni', description: 'spicy', priceLabel: '12,00 €', price: 1200 },
+      { name: 'Margherita', description: '', price: Euros.ofCents(900) },
+      { name: 'Pepperoni', description: 'spicy', price: Euros.ofCents(1200) },
     ]);
   });
 
@@ -246,7 +250,7 @@ describe('toViewModel', () => {
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
     const item = view.items[0];
 
-    expect(item.priceLabel).toBeUndefined();
+    expect(item.price.label()).toBe('');
     expect(item.photo).toBeNull();
     expect(item.variants).toEqual([
       { name: 'Margherita', description: '' },
@@ -294,15 +298,15 @@ describe('toViewModel', () => {
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
     expect(view.upcomingMarkets[0].items).toEqual([
-      { itemId: 'boeuf', name: 'Bourguignon', description: '', priceLabel: '13,00 €', price: 1300, photo: null, allergens: 'Renseignez-vous auprès du traiteur', soldOut: false },
+      { itemId: 'boeuf', name: 'Bourguignon', description: '', price: new FlatPrice(Euros.ofCents(1300)), photo: null, allergens: 'Renseignez-vous auprès du traiteur', soldOut: false },
       {
         itemId: 'pizza',
         name: 'Pizza',
         description: '',
-        priceLabel: 'dès 9,00 €',
+        price: new PricePerVariant([margherita]),
         photo: null,
         allergens: 'Renseignez-vous auprès du traiteur',
-        variants: [{ name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 }],
+        variants: [margherita],
         // A variant dish greys whole (decision 9): sold-out is per item until a pilot
         // vendor puts a variant dish on a live menu.
         soldOut: true,
@@ -323,15 +327,15 @@ describe('toViewModel', () => {
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
     expect(view.upcomingMarkets[0].inProgress).toBe(false);
-    expect(view.upcomingMarkets[0].items[0].priceLabel).toBe('13,00 €');
+    expect(view.upcomingMarkets[0].items[0].price.label()).toBe('13,00 €');
   });
 
-  it("carries a featured dish's price in cents beside its label, for the sheet to add up", () => {
+  it("lets a featured dish price a basket line, for the sheet and the basket to add up", () => {
     const storefront = withMarkets([market('2026-06-18', 'Marché Saint-Antoine', [dish])]);
 
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
-    expect(view.upcomingMarkets[0].items[0].price).toBe(1300);
+    expect(view.upcomingMarkets[0].items[0].price.priced('Bourguignon', { itemId: 'boeuf', quantity: 2 })?.price().label()).toBe('26,00 €');
   });
 
   // Only the featured card. The days below it are a schedule, not a menu — pricing all five
@@ -344,7 +348,7 @@ describe('toViewModel', () => {
 
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
-    expect(view.upcomingMarkets[0].items[0].priceLabel).toBe('13,00 €');
-    expect(view.upcomingMarkets[1].items[0].priceLabel).toBeUndefined();
+    expect(view.upcomingMarkets[0].items[0].price.label()).toBe('13,00 €');
+    expect(view.upcomingMarkets[1].items[0].price.label()).toBe('');
   });
 });

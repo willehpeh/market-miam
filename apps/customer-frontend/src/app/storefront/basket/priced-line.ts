@@ -1,5 +1,4 @@
 import { Euros } from '../../core/euros';
-import { ItemViewModel } from '../storefront-view-model';
 import { BasketLine } from './basket-line';
 
 export class PricedLine {
@@ -10,13 +9,6 @@ export class PricedLine {
     readonly quantity: number,
     readonly variant?: string,
   ) {}
-
-  static of(dish: ItemViewModel, line: BasketLine): PricedLine | null {
-    const format = dish.variants?.find((variant) => variant.name === line.variant);
-    const price = format ? format.price : dish.price;
-    const name = format ? `${dish.name} · ${format.name}` : dish.name;
-    return price === undefined ? null : new PricedLine(dish.itemId, name, Euros.ofCents(price), line.quantity, format?.name);
-  }
 
   key(): string {
     return `${this.itemId}/${this.variant ?? ''}`;

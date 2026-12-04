@@ -37,8 +37,8 @@ const nothing = (): void => undefined;
           }
           <div class="mt-5 flex items-baseline justify-between gap-3">
             <h3 id="item-sheet-title" class="text-2xl font-bold text-ink">{{ item.name }}</h3>
-            @if (item.priceLabel) {
-              <p class="shrink-0 text-2xl font-bold text-ink">{{ item.priceLabel }}</p>
+            @if (item.price.label(); as label) {
+              <p class="shrink-0 text-2xl font-bold text-ink">{{ label }}</p>
             }
           </div>
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
@@ -99,7 +99,7 @@ export class ItemSheet {
   protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variant, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
-    return item && PricedLine.of(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
+    return item && item.price.priced(item.name, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
