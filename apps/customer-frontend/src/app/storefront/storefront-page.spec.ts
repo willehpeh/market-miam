@@ -496,6 +496,16 @@ describe('StorefrontPage', () => {
     expect(sheet.queryQuantity()).not.toBeInTheDocument();
   });
 
+  it("raises the chosen format's line in the basket with +", async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+
+    page.openDish('Pizza').chooseFormat('Margherita').increaseQuantity();
+
+    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Margherita', 3]]);
+  });
+
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
 
