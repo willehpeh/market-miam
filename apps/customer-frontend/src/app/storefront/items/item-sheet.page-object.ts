@@ -64,6 +64,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.press(this.stepper.increaseButton());
   }
 
+  removeFromBasket(): this {
+    return this.press(this.stepper.removeButton());
+  }
+
   raiseQuantityTo(quantity: number): this {
     Array.from({ length: quantity - 1 }).forEach(() => this.increaseQuantity());
     return this;
