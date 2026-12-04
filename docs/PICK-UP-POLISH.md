@@ -35,8 +35,8 @@ few lines where things stand and putting the next step's first question to me.
 ## Where things stand
 
 - **Measuring the vendor features** (break the code, see which specs notice, sort the survivors with the owner):
-  onboarding, selling record, market prices, market schedule and legal identity are done. Next: **storefront**, then
-  market day, catalogue, notifications.
+  onboarding, selling record, market prices, market schedule, legal identity and storefront are done. Next: **market
+  day**, then catalogue, notifications.
 - **Done on 3–4 December**, all on `main`:
   - The price editor holds its feeds as one `Feeds` (`core/feeds.ts`), which loads them and says when any is loading
     or failed; after a failed load it shows *Les tarifs n'ont pas pu être chargés.* and *Réessayer* in place of its
@@ -49,8 +49,8 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **Measure the storefront** (`apps/vendor-frontend/src/app/storefront/`): the form, the facade, the store, effects,
-   the adapter, the cover photo.
+1. **Measure the market day** (`apps/vendor-frontend/src/app/market-days/`): the live screen, the bilan, the prompt,
+   the facade, the store, effects, the adapter.
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
      list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once
      (check that before running: a bad break aborts the run).

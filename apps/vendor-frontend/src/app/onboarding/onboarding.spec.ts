@@ -18,9 +18,11 @@ import { FakePhotoUploads } from '../storefront/fake.photo-uploads';
 import { storefrontFeature } from '../storefront/storefront.state';
 import { STOREFRONT_RETRY, StorefrontEffects } from '../storefront/storefront.effects';
 import { onboardingFeature } from './onboarding.state';
-import { OnboardingEffects } from './onboarding.effects';
+import { OnboardingEffects, SAVED_REDIRECT_DELAY } from './onboarding.effects';
 import { OnboardingFacade } from './onboarding.facade';
 import { StoreOnboardingFacade } from './store.onboarding.facade';
+import { StorefrontFacade } from '../storefront/storefront.facade';
+import { StoreStorefrontFacade } from '../storefront/store.storefront.facade';
 
 const EMPTY: StorefrontView = {
   name: '',
@@ -38,6 +40,7 @@ const serverError = { status: 500, statusText: 'Server Error' };
 
 describe('Onboarding', () => {
   let onboarding: OnboardingFacade;
+  let storefront: StorefrontFacade;
   let httpCtrl: HttpTestingController;
 
   beforeEach(() => {
@@ -57,9 +60,12 @@ describe('Onboarding', () => {
         { provide: PhotoUploads, useClass: FakePhotoUploads },
         { provide: STOREFRONT_RETRY, useValue: { delayMs: 0, maxAttempts: 1 } },
         { provide: OnboardingFacade, useClass: StoreOnboardingFacade },
+        { provide: StorefrontFacade, useClass: StoreStorefrontFacade },
+        { provide: SAVED_REDIRECT_DELAY, useValue: 0 },
       ],
     });
     onboarding = TestBed.inject(OnboardingFacade);
+    storefront = TestBed.inject(StorefrontFacade);
     httpCtrl = TestBed.inject(HttpTestingController);
     onTestFinished(() => httpCtrl.verify());
     auth.login();
@@ -93,5 +99,16 @@ describe('Onboarding', () => {
     expect(onboarding.errorCode()).toBeUndefined();
     httpCtrl.expectOne('/api/vendors').flush(null);
     httpCtrl.expectOne('/api/storefront').flush(EMPTY);
+  });
+
+  it('stops confirming the save once it has sent the vendor to the dashboard', async () => {
+    httpCtrl.expectOne('/api/vendors').flush(null);
+    httpCtrl.expectOne('/api/storefront').flush(EMPTY);
+
+    storefront.save('La Table de Margaux', '', '');
+    httpCtrl.expectOne('/api/storefront').flush(null);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+
+    expect(storefront.saved()).toBe(false);
   });
 });

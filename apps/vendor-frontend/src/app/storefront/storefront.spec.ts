@@ -190,6 +190,21 @@ describe('Storefront', () => {
     expect(facade.saved()).toBe(true);
   });
 
+  it('holds a save made before the storefront has loaded, with a new storefront\'s defaults', () => {
+    facade.save('La Table de Margaux', 'Cuisine de marché', '06 12 34 56 78');
+    httpCtrl.expectOne('/api/storefront').flush(null);
+
+    expect(facade.view()).toEqual({
+      name: 'La Table de Margaux',
+      description: 'Cuisine de marché',
+      phone: '06 12 34 56 78',
+      imageReference: '',
+      subdomain: null,
+      published: false,
+      cartePricesVisible: true,
+    });
+  });
+
   it('uploads a cover photo by signing, uploading to Cloudinary, then persisting the reference', () => {
     facade.load();
     httpCtrl.expectOne('/api/storefront').flush(ACME);
@@ -227,6 +242,17 @@ describe('Storefront', () => {
 
     expect(facade.coverPhotoUploading()).toBe(false);
     expect(facade.coverPhotoError()).toBe(true);
+  });
+
+  it('forgets a failed upload once the vendor tries again', () => {
+    facade.uploadCoverPhoto(anImage());
+    httpCtrl.expectOne('/api/storefront/cover-photo/signature').flush(null, serverError);
+
+    facade.uploadCoverPhoto(anImage());
+
+    expect(facade.coverPhotoError()).toBe(false);
+    httpCtrl.expectOne('/api/storefront/cover-photo/signature').flush(SIGNED);
+    httpCtrl.expectOne('/api/storefront/cover-photo').flush(null);
   });
 
   it('publishes the storefront', () => {
@@ -268,6 +294,16 @@ describe('Storefront', () => {
     expect(facade.publishing()).toBe(false);
     expect(facade.published()).toBe(false);
     expect(facade.publishError()).toBe(true);
+  });
+
+  it('forgets a failed publish once the vendor tries again', () => {
+    facade.publish();
+    httpCtrl.expectOne('/api/storefront/publish').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    facade.publish();
+
+    expect(facade.publishError()).toBe(false);
+    httpCtrl.expectOne('/api/storefront/publish').flush(null);
   });
 
   describe('carte prices', () => {
