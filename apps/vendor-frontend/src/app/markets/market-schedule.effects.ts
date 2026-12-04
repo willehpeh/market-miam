@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap, tap } from 'rxjs';
 import { MarketSchedules } from './market-schedules';
+import { ErrorRaised } from '../core/notifications/notifications.state';
 import {
   AmendMarketSchedule,
   AmendMarketScheduleFailure,
@@ -40,7 +41,7 @@ export class MarketScheduleEffects {
       switchMap(({ schedule }) =>
         this.marketSchedules.register(schedule).pipe(
           map(() => RegisterMarketScheduleSuccess({ schedule })),
-          catchError(() => of(RegisterMarketScheduleFailure())),
+          catchError(() => of(RegisterMarketScheduleFailure(), ErrorRaised({ message: "Le marché n'a pas été ajouté. Veuillez réessayer." }))),
         ),
       ),
     ),
