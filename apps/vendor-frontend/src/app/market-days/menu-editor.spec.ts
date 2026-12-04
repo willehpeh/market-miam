@@ -49,6 +49,22 @@ describe('MenuEditor', () => {
     expect(screen.queryByText(/votre carte est vide/i)).toBeNull();
   });
 
+  it('says so when the carte is empty', async () => {
+    await MenuEditorPageObject.render({ marketDays: marketDaysOf(day()) });
+
+    expect(screen.getByText(/votre carte est vide/i)).toBeInTheDocument();
+  });
+
+  it('edits the date it was opened on, not another date at the same market', async () => {
+    const page = await MenuEditorPageObject.render({
+      marketDays: marketDaysOf(day({ date: '2026-08-22', closed: true }), day()),
+      catalogue: catalogueOf(item('item-1', 'Bourguignon')),
+    });
+
+    expect(screen.queryByText('Stand fermé')).toBeNull();
+    expect(page.querySaveButton()).not.toBeNull();
+  });
+
   // A stale bookmark, or a schedule amended since. Saying so beats a silent bounce, and
   // there is no save button in this branch to wipe a menu with.
   it('says so when the day is no longer scheduled', async () => {
