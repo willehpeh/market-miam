@@ -29,6 +29,18 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
       items: [
         { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, priceLabel: '13,00 €', price: 1300 },
         { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, priceLabel: '6,50 €', price: 650 },
+        {
+          itemId: 'pizza',
+          name: 'Pizza',
+          description: '',
+          allergens: '',
+          photo: null,
+          priceLabel: 'dès 9,00 €',
+          variants: [
+            { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
+            { name: 'Pepperoni', description: '', priceLabel: '12,00 €', price: 1200 },
+          ],
+        },
       ],
     },
   ],
@@ -75,6 +87,16 @@ describe('BasketPage', () => {
 
     expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('3');
     expect(page.line('Bœuf bourguignon')).toHaveTextContent('39,00 €');
+  });
+
+  it("raises a format's line and its total with +", async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.increaseQuantityOf('Pizza · Margherita');
+
+    expect(page.line('Pizza · Margherita')).toHaveTextContent('18,00 €');
   });
 
   it('removes a line with the bin that takes the place of − at 1', async () => {
