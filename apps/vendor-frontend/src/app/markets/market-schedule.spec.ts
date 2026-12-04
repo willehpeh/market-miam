@@ -283,6 +283,15 @@ describe('MarketSchedules', () => {
     await waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard/markets'));
   });
 
+  it('says the market was not changed when the amend fails', () => {
+    seedOneSchedule();
+
+    facade.amendSchedule('schedule-1', amendment);
+    httpCtrl.expectOne('/api/market-schedules/schedule-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le marché n'a pas été modifié. Veuillez réessayer.");
+  });
+
   it('does not replace when the amend fails', () => {
     seedOneSchedule();
 

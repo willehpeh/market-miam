@@ -53,7 +53,7 @@ export class MarketScheduleEffects {
       switchMap(({ schedule }) =>
         this.marketSchedules.amend(schedule.scheduleId, schedule).pipe(
           map(() => AmendMarketScheduleSuccess({ schedule })),
-          catchError(() => of(AmendMarketScheduleFailure())),
+          catchError(() => of(AmendMarketScheduleFailure(), ErrorRaised({ message: "Le marché n'a pas été modifié. Veuillez réessayer." }))),
         ),
       ),
     ),
