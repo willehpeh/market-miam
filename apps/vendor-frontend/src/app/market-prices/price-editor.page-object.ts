@@ -42,6 +42,14 @@ export class PriceEditorPageObject extends PageObject<PriceEditor> {
     return screen.getByRole('status', { name: /chargement/i });
   }
 
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   // The fields. Each is labelled with its dish's name, or, for a dish sold by variant, with
   // the variant's.
 
@@ -56,6 +64,10 @@ export class PriceEditorPageObject extends PageObject<PriceEditor> {
   // The screen's one alert: a price it cannot read.
   priceAlert(): HTMLElement {
     return screen.getByRole('alert');
+  }
+
+  queryPriceAlert(): HTMLElement | null {
+    return screen.queryByRole('alert');
   }
 
   enterPrice(name: string, price: string): this {

@@ -18,6 +18,7 @@ export class StoreCatalogueFacade implements CatalogueFacade {
 
   readonly items = this.store.selectSignal(selectDishes);
   readonly loading = this.store.selectSignal(catalogueFeature.selectLoading);
+  readonly failed = this.store.selectSignal(catalogueFeature.selectFailed);
   private readonly fresh = this.store.selectSignal(catalogueFeature.selectFresh);
   readonly photoUploading = this.store.selectSignal(catalogueFeature.selectPhotoUploading);
   readonly photoError = this.store.selectSignal(catalogueFeature.selectPhotoError);

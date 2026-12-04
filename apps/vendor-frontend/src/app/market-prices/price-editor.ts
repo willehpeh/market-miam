@@ -1,18 +1,19 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { applyEach, form, FormField, validate } from '@angular/forms/signals';
+import { applyEach, FieldTree, form, FormField, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 import { Dish } from '../catalogue/dish';
 import { Euros } from '../core/euros';
+import { Feeds } from '../core/feeds';
 import { MarketPricesFacade } from './market-prices.facade';
 import { MarketPrice, PriceList } from './market-prices';
 
 // `stored` is what this market charges as last saved; `price` is what the field holds.
 // Their difference is the whole of the two row states (decision 7).
-type RowModel = { label: string; carte: string; stored: string; price: string };
+type RowModel = { label: string; carte: string; stored: string; price: string; tried: string | null };
 type DishModel = { itemId: string; name: string; rows: RowModel[] };
 
 @Component({
@@ -23,10 +24,13 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
     <mm-card back="/dashboard/markets">
       <h1 class="text-xl leading-tight">Tarifs</h1>
 
-      @if (loading()) {
+      @if (feeds.loading()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement des tarifs…" />
         </div>
+      } @else if (feeds.failed()) {
+        <p class="mt-3 text-sm text-ink-soft">Les tarifs n'ont pas pu être chargés.</p>
+        <button type="button" class="mt-4" (click)="feeds.load()">Réessayer</button>
       } @else if (marketName(); as name) {
         <p class="mt-3 text-sm text-ink-soft">{{ name }}</p>
 
@@ -69,11 +73,13 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
                       inputmode="decimal"
                       class="min-w-0 flex-1"
                       [formField]="row.price"
+                      [attr.aria-invalid]="flagged(row)"
+                      [attr.aria-describedby]="flagged(row) ? 'price-error-' + d + '-' + r : null"
                     />
                     <span class="shrink-0 text-sm text-muted">{{ row.carte().value() }}</span>
                   </div>
-                  @if (row.price().invalid()) {
-                    <p role="alert" class="mt-1 text-xs text-danger">
+                  @if (flagged(row)) {
+                    <p role="alert" [id]="'price-error-' + d + '-' + r" class="mt-1 text-xs text-danger">
                       Indiquez un prix, par exemple 12,00, ou laissez vide pour le prix de la carte.
                     </p>
                   }
@@ -89,7 +95,6 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
           <button
             type="button"
             class="mt-6 flex w-full max-w-xs mx-auto justify-center"
-            [disabled]="fields().invalid()"
             (click)="save()"
           >
             Enregistrer @if (changed(); as count) { ({{ count }}) }
@@ -112,9 +117,7 @@ export class PriceEditor {
   // Every feed gates the screen. Schedules arriving late would state that a market the
   // vendor stands at weekly is no longer programmed; prices arriving late would seed every
   // row at its carte price, and a vendor typing into that saves over what they never saw.
-  protected readonly loading = computed(
-    () => this.schedules.loading() || this.catalogue.loading() || this.prices.loading(),
-  );
+  protected readonly feeds = Feeds.of(this.catalogue, this.prices, this.schedules);
 
   // Named from the schedules, which is also what says the market is still stood at: the
   // domain refuses prices for a market the vendor has stopped scheduling.
@@ -132,7 +135,7 @@ export class PriceEditor {
   });
 
   // Blank is a valid answer here — it is the dish selling at its carte price — so only a
-  // filled field that will not parse is an error, and it says so without waiting for a blur.
+  // filled field that will not parse is an error.
   protected readonly fields = form(this.model, (path) => {
     applyEach(path.dishes, (dish) => {
       applyEach(dish.rows, (row) => {
@@ -144,9 +147,7 @@ export class PriceEditor {
   });
 
   constructor() {
-    this.catalogue.load();
-    this.prices.load();
-    this.schedules.load();
+    this.feeds.load();
   }
 
   // How many rows differ from what this market charges today — the cue a vendor forty rows
@@ -160,9 +161,18 @@ export class PriceEditor {
         .filter((row) => row.price !== row.stored).length,
   );
 
+  protected flagged(row: FieldTree<RowModel, number>): boolean {
+    return row.price().invalid() && row.price().value() === row.tried().value();
+  }
+
   // The whole list, every time: a row left blank is not an omission to merge over the
   // stored one, it is the dish going back to its carte price.
   save(): void {
+    for (const dish of this.fields.dishes) {
+      for (const row of dish.rows) {
+        row.tried().value.set(row.price().value());
+      }
+    }
     if (this.fields().invalid()) {
       return;
     }
@@ -184,7 +194,7 @@ export class PriceEditor {
   private modelOf(dish: Dish, market: MarketPrice | undefined): DishModel {
     const rows = dish.pricing().marketRows(market).map((row) => {
       const stored = row.market()?.asTyped() ?? '';
-      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored };
+      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored, tried: null };
     });
     return { itemId: dish.itemId(), name: dish.name(), rows };
   }

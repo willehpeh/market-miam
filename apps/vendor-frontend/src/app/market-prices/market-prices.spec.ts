@@ -74,6 +74,33 @@ describe('MarketPrices', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/market-prices').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-prices').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/market-prices').flush({ markets });
+  });
+
+  it('asks again on the next load after a failed one', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-prices').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(httpCtrl.expectOne('/api/market-prices').request.method).toBe('GET');
+  });
+
   it('sends the whole list to the market it prices', () => {
     facade.setPrices('market-1', { 'item-1': 1500 });
 

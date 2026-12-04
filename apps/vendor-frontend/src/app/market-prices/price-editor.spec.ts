@@ -3,7 +3,7 @@ import { PriceEditorPageObject } from './price-editor.page-object';
 import { FakeMarketPricesFacade, pricesOf } from './fake.market-prices.facade';
 import { catalogueOf, FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
 import { catalogueItem } from '../catalogue/catalogue-item.builder';
-import { schedulesOf } from '../markets/fake.market-schedule.facade';
+import { FakeMarketScheduleFacade, schedulesOf } from '../markets/fake.market-schedule.facade';
 import { MarketScheduleView } from '../markets/market-schedules';
 
 const schedule = (marketId: string, name: string): MarketScheduleView => ({
@@ -17,6 +17,8 @@ const schedule = (marketId: string, name: string): MarketScheduleView => ({
 
 // The market the editor opens on, as the vendor's schedules name it.
 const belleville = schedule('market-1', 'Marché de Belleville');
+
+type FakeFeeds = { catalogue: FakeCatalogueFacade; prices: FakeMarketPricesFacade; schedules: FakeMarketScheduleFacade };
 
 describe('PriceEditor', () => {
   it('gives every dish in the catalogue a field of its own', async () => {
@@ -63,6 +65,16 @@ describe('PriceEditor', () => {
     expect(screen.getByText(/carte\s+9,00/)).toBeInTheDocument();
     expect(screen.getByText(/carte\s+12,00/)).toBeInTheDocument();
     expect(page.queryPriceField('Pizza')).toBeNull();
+  });
+
+  it('gives a dish at one price its field and no heading', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', name: 'Bœuf bourguignon', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    expect(page.priceField('Bœuf bourguignon')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Bœuf bourguignon' })).toBeNull();
   });
 
   it('fills a field with what the dish already costs at this market', async () => {
@@ -172,7 +184,7 @@ describe('PriceEditor', () => {
     expect(prices.saved).toEqual({ marketId: 'market-1', prices: {} });
   });
 
-  it('flags a price it cannot read', async () => {
+  it('says nothing of an unreadable price before the vendor saves', async () => {
     const page = await PriceEditorPageObject.render({
       catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
       schedules: schedulesOf(belleville),
@@ -180,7 +192,66 @@ describe('PriceEditor', () => {
 
     page.enterPrice('Bœuf bourguignon', 'quinze');
 
+    expect(page.queryPriceAlert()).toBeNull();
+  });
+
+  it('lets the vendor press Enregistrer with a price it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze');
+
+    expect(page.saveButton()).toBeEnabled();
+  });
+
+  it('flags a price it cannot read when the vendor tries to save it', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save();
+
     expect(page.priceAlert()).toHaveTextContent(/12,00/);
+  });
+
+  it('marks the field it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save();
+
+    expect(page.priceField('Bœuf bourguignon')).toBeInvalid();
+    expect(page.priceField('Bœuf bourguignon')).toHaveAccessibleDescription(/12,00/);
+  });
+
+  it('marks only the fields it cannot read', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(
+        catalogueItem({ itemId: 'item-1', name: 'Bœuf bourguignon', price: 1300 }),
+        catalogueItem({ itemId: 'item-2', name: 'Tarte aux pommes', price: 650 }),
+      ),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').enterPrice('Tarte aux pommes', '7').save();
+
+    expect(page.priceField('Tarte aux pommes')).not.toBeInvalid();
+  });
+
+  it('clears the flag once the vendor changes the price', async () => {
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Bœuf bourguignon', 'quinze').save().enterPrice('Bœuf bourguignon', 'quinz');
+
+    expect(page.queryPriceAlert()).toBeNull();
   });
 
   // Dropping it silently would send the dish back to its carte price — the vendor typed a
@@ -255,6 +326,17 @@ describe('PriceEditor', () => {
     expect(screen.getByText('Marché de Belleville')).toBeInTheDocument();
   });
 
+  it('loads every feed it needs', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const prices = new FakeMarketPricesFacade();
+    const schedules = new FakeMarketScheduleFacade();
+    await PriceEditorPageObject.render({ catalogue, prices, schedules });
+
+    expect(catalogue.loaded).toBe(true);
+    expect(prices.loaded).toBe(true);
+    expect(schedules.loaded).toBe(true);
+  });
+
   // A stale bookmark, or a schedule cancelled since. The domain refuses prices for a market
   // the vendor does not stand at, so a form here could only be typed into and rejected.
   it('says so when the market is no longer scheduled', async () => {
@@ -299,6 +381,38 @@ describe('PriceEditor', () => {
 
     expect(page.loadingStatus()).toBeInTheDocument();
     expect(page.queryPriceField('Bœuf bourguignon')).toBeNull();
+  });
+
+  it.each([
+    ['the catalogue', (feeds: FakeFeeds) => feeds.catalogue.failed.set(true)],
+    ['this market\'s prices', (feeds: FakeFeeds) => feeds.prices.failed.set(true)],
+    ['the schedules', (feeds: FakeFeeds) => feeds.schedules.failed.set(true)],
+  ])('says the prices could not be loaded when %s failed to arrive', async (_feed, fail) => {
+    const feeds = {
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      prices: new FakeMarketPricesFacade(),
+      schedules: schedulesOf(belleville),
+    };
+    fail(feeds);
+    const page = await PriceEditorPageObject.render(feeds);
+
+    expect(screen.getByText('Les tarifs n\'ont pas pu être chargés.')).toBeInTheDocument();
+    expect(page.querySaveButton()).toBeNull();
+  });
+
+  it('asks every feed again when the vendor retries', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const prices = new FakeMarketPricesFacade();
+    const schedules = new FakeMarketScheduleFacade();
+    prices.failed.set(true);
+    const page = await PriceEditorPageObject.render({ catalogue, prices, schedules });
+    catalogue.loaded = prices.loaded = schedules.loaded = false;
+
+    page.retry();
+
+    expect(catalogue.loaded).toBe(true);
+    expect(prices.loaded).toBe(true);
+    expect(schedules.loaded).toBe(true);
   });
 
   it('says the carte is empty when there is nothing to price', async () => {

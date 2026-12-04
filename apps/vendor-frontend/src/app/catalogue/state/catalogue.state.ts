@@ -19,6 +19,7 @@ import {
 
 export interface CatalogueState {
   loading: boolean;
+  failed: boolean;
   fresh: boolean;
   items: CatalogueItemView[];
   photoUploading: boolean;
@@ -29,6 +30,7 @@ export interface CatalogueState {
 
 export const initialState: CatalogueState = {
   loading: false,
+  failed: false,
   fresh: false,
   items: [],
   photoUploading: false,
@@ -41,10 +43,10 @@ export const catalogueFeature = createFeature({
   name: 'catalogue',
   reducer: createReducer<CatalogueState>(
     initialState,
-    on(LoadCatalogue, (state): CatalogueState => ({ ...state, loading: true })),
+    on(LoadCatalogue, (state): CatalogueState => ({ ...state, loading: true, failed: false })),
     on(LoadCatalogueSuccess, (state, { items }): CatalogueState => ({ ...state, loading: false, fresh: true, items })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
-    on(LoadCatalogueFailure, (state): CatalogueState => ({ ...state, loading: false })),
+    on(LoadCatalogueFailure, (state): CatalogueState => ({ ...state, loading: false, failed: true })),
     on(BeginItem, (state): CatalogueState => ({ ...state, photoUploading: false, photoError: false, photoTooLarge: false, newPhotoReference: '' })),
     on(UploadItemPhoto, (state): CatalogueState => ({ ...state, photoUploading: true, photoError: false, photoTooLarge: false })),
     on(UploadItemPhotoSuccess, (state, { imageReference }): CatalogueState => ({

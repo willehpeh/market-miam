@@ -10,6 +10,7 @@ export class StoreMarketScheduleFacade implements MarketScheduleFacade {
 
   readonly schedules = this.store.selectSignal(marketScheduleFeature.selectSchedules);
   readonly loading = this.store.selectSignal(marketScheduleFeature.selectLoading);
+  readonly failed = this.store.selectSignal(marketScheduleFeature.selectFailed);
   private readonly fresh = this.store.selectSignal(marketScheduleFeature.selectFresh);
 
   // Only a stale cache refetches: a re-GET would put a projection that lags the response

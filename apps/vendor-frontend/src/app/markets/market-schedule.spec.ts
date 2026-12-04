@@ -104,6 +104,24 @@ describe('MarketSchedules', () => {
     httpCtrl.expectNone('/api/market-schedules');
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/market-schedules').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-schedules').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/market-schedules').flush({ schedules });
+  });
+
   // A failed load must not read as fresh, or the list stays empty for the whole session.
   it('asks again after a failed load', () => {
     facade.load();
