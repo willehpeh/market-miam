@@ -39,7 +39,6 @@ export const marketPricesFeature = createFeature({
     // whole-list rollback would need the previous list carried on the failure.
     on(SetMarketPricesSuccess, (state, { marketId, prices }): MarketPricesState => ({
       ...state,
-      fresh: true,
       markets: [...state.markets.filter((market) => market.marketId !== marketId), { marketId, prices }],
     })),
   ),
