@@ -3,12 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { FakeOperatorApi } from '../core/http/fake-operator-api';
-import { provideState, provideStore } from '@ngrx/store';
+import { provideState, provideStore, Store } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { Accounts } from './accounts';
 import { HttpAccounts } from './http.accounts';
 import { accountsFeature } from './accounts.state';
 import { AccountsEffects } from './accounts.effects';
+import { LoginSuccess } from '../core/auth/auth.state';
 import { AccountsFacade } from './accounts.facade';
 import { StoreAccountsFacade } from './store.accounts.facade';
 import { Invitations } from '../invitations/invitations';
@@ -131,6 +132,12 @@ describe('Operator facades over the store and the operator API', () => {
 
     beforeEach(() => {
       facades = storeFacades();
+    });
+
+    it('asks for the accounts once someone signs in', () => {
+      TestBed.inject(Store).dispatch(LoginSuccess({ userId: 'github|1' }));
+
+      facades.http.accounts().answer([]);
     });
 
     it('asks for the accounts with a GET', () => {
