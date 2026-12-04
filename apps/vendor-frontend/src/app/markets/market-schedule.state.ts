@@ -49,7 +49,7 @@ export const marketScheduleFeature = createFeature({
   name: 'marketSchedules',
   reducer: createReducer<MarketScheduleState>(
     initialState,
-    on(LoadMarketSchedules, (state): MarketScheduleState => ({ ...state, loading: true })),
+    on(LoadMarketSchedules, (state): MarketScheduleState => ({ ...state, loading: true, failed: false })),
     on(LoadMarketSchedulesSuccess, (state, { schedules }): MarketScheduleState => ({ ...state, loading: false, fresh: true, schedules })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
     on(LoadMarketSchedulesFailure, (state): MarketScheduleState => ({ ...state, loading: false, failed: true })),
