@@ -1,7 +1,7 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { storefrontFeature } from '../storefront.state';
 import { Basket } from './basket';
-import { BasketLine } from './basket-line';
+import { BasketLine, sameLine } from './basket-line';
 
 export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
 export const ChangeInBasket = createAction('[Basket] Change In Basket', props<BasketLine>());
@@ -19,17 +19,18 @@ export const basketFeature = createFeature({
   name: 'basket',
   reducer: createReducer(
     initialState,
-    on(AddToBasket, (state, { itemId, quantity }): BasketState => {
-      const held = state.lines.find((line) => line.itemId === itemId);
+    on(AddToBasket, (state, { itemId, quantity, variant }): BasketState => {
+      const added = { itemId, quantity, variant };
+      const held = state.lines.find((line) => sameLine(line, added));
       return {
         lines: held
-          ? state.lines.map((line) => (line === held ? { itemId, quantity: held.quantity + quantity } : line))
-          : [...state.lines, { itemId, quantity }],
+          ? state.lines.map((line) => (line === held ? { ...held, quantity: held.quantity + quantity } : line))
+          : [...state.lines, added],
       };
     }),
-    on(ChangeInBasket, (state, { itemId, quantity }): BasketState => ({
+    on(ChangeInBasket, (state, changed): BasketState => ({
       lines: state.lines
-        .map((line) => (line.itemId === itemId ? { itemId, quantity } : line))
+        .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (): BasketState => initialState),

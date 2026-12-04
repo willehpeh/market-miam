@@ -18,7 +18,7 @@ import { BasketFacade } from './basket.facade';
       <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
       @if (basket.lines().length) {
         <ul class="mt-6">
-          @for (line of basket.lines(); track line.itemId) {
+          @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
               <div role="group" [attr.aria-label]="line.name" class="flex items-center justify-between gap-4">
                 <div class="min-w-0 flex-1">
@@ -29,7 +29,7 @@ import { BasketFacade } from './basket.facade';
                   [quantity]="line.quantity"
                   [labelShown]="false"
                   [fewest]="0"
-                  (quantityChange)="basket.change({ itemId: line.itemId, quantity: $event })"
+                  (quantityChange)="basket.change(line.changedTo($event))"
                 />
                 <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
               </div>

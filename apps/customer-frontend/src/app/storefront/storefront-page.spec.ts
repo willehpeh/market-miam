@@ -74,8 +74,8 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
           description: 'Au feu de bois',
           priceLabel: 'dès 9,00 €',
           variants: [
-            { name: 'Margherita', description: '', priceLabel: '9,00 €' },
-            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €' },
+            { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
+            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €', price: 1200 },
           ],
           allergens: '',
           photo: null,
@@ -456,6 +456,76 @@ describe('StorefrontPage', () => {
     sheet.raiseQuantityTo(quantity);
 
     expect(sheet.button(`Ajouter au panier · ${total}`)).toBeInTheDocument();
+  });
+
+  it('offers to add a format once chosen, at its price', async () => {
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    const sheet = page.openDish('Pizza');
+
+    sheet.chooseFormat('Pepperoni');
+
+    expect(sheet.button('Ajouter au panier · 12,00 €')).toBeInTheDocument();
+  });
+
+  it('puts the format chosen in the basket, named after it', async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+
+    await page.openDish('Pizza').chooseFormat('Pepperoni').addToBasket().afterClosing();
+
+    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Pepperoni', 1]]);
+  });
+
+  it('says how many of a format the basket holds, under its name', async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.format('Margherita')).toHaveTextContent('2 dans votre panier');
+  });
+
+  it('offers no quantity for a dish by format with a format in the basket, until one is chosen', async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+  });
+
+  it("raises the chosen format's line in the basket with +", async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+
+    page.openDish('Pizza').chooseFormat('Margherita').increaseQuantity();
+
+    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Margherita', 3]]);
+  });
+
+  it('forgets a format chosen but not added once the sheet is dismissed, so the dish reopens with none chosen', async () => {
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    await page.openDish('Pizza').chooseFormat('Pepperoni').pressBackdrop();
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+  });
+
+  it('offers no format to choose for a dish by format sold out for the day', async () => {
+    const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
+    const soldOut: StorefrontViewModel = {
+      ...ACME_LIVE_WITH_PIZZA_BY_FORMAT,
+      upcomingMarkets: [{ ...market, items: [{ ...market.items[0], soldOut: true }] }],
+    };
+    const page = await open(soldOut, new StubOrderingFacade(true));
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.formatChoices()).toEqual([]);
   });
 
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {

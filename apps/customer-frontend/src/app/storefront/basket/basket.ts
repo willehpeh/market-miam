@@ -16,7 +16,8 @@ export class Basket {
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);
-      return dish ? [new PricedLine(dish.itemId, dish.name, Euros.ofCents(dish.price ?? 0), line.quantity)] : [];
+      const priced = dish && PricedLine.of(dish, line);
+      return priced ? [priced] : [];
     });
   }
 

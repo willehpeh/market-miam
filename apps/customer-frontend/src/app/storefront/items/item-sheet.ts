@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
-import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
+import { FormatChoice } from './format-choice';
+import { FormatSummary } from './format-summary';
 import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
-import { ItemViewModel } from '../storefront-view-model';
+import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 
 const nothing = (): void => undefined;
 
@@ -12,7 +13,7 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, QuantityStepper],
+  imports: [BottomSheet, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
@@ -42,29 +43,25 @@ const nothing = (): void => undefined;
           </div>
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
           @if (item.variants; as variants) {
-            <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
-            <ul class="mt-1">
-              @for (variant of variants; track variant.name) {
-                <li class="border-t border-line py-3">
-                  <span class="flex items-baseline justify-between gap-3">
-                    <span class="text-lg font-bold text-ink">{{ variant.name }}</span>
-                    @if (variant.priceLabel) {
-                      <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
-                    }
-                  </span>
-                  @if (variant.description) {
-                    <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
-                  }
-                </li>
-              }
-            </ul>
+            @if (orderable()) {
+              <app-format-choice [formats]="variants" [held]="heldPerFormat()" [(chosen)]="chosen" />
+            } @else {
+              <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
+              <ul class="mt-1">
+                @for (variant of variants; track variant.name) {
+                  <li class="border-t border-line py-3">
+                    <app-format-summary [format]="variant" />
+                  </li>
+                }
+              </ul>
+            }
           }
           <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
           <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (takingOrders() && inBasket(); as inBasket) {
+          } @else if (orderable() && inBasket(); as inBasket) {
             <app-quantity-stepper
               class="mt-6"
               [quantity]="inBasket.quantity"
@@ -72,9 +69,9 @@ const nothing = (): void => undefined;
               (quantityChange)="change(inBasket, $event)"
             />
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
-          } @else if (takingOrders() && draft(); as draft) {
+          } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
+            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(draft)">
               Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
@@ -94,12 +91,15 @@ export class ItemSheet {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
-  protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
+  protected readonly orderable = computed(() => this.takingOrders() && !this.item()?.soldOut);
   protected readonly quantity = signal(1);
+  protected readonly chosen = signal<FormatViewModel | null>(null);
+  private readonly dishLines = computed(() => this.lines().filter((line) => line.itemId === this.item()?.itemId));
+  protected readonly inBasket = computed(() => this.dishLines().find((line) => line.variant === this.chosen()?.name));
+  protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variant, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
-    const price = item?.price;
-    return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
+    return item && PricedLine.of(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
@@ -107,11 +107,12 @@ export class ItemSheet {
   open(item: ItemViewModel): void {
     this.opened.set(item);
     this.quantity.set(1);
+    this.chosen.set(null);
     this.sheet().open();
   }
 
   protected change(line: PricedLine, quantity: number): void {
-    const changed = { itemId: line.itemId, quantity };
+    const changed = line.changedTo(quantity);
     if (quantity === 0) {
       this.closeThen(() => this.changed.emit(changed));
     } else {
@@ -119,9 +120,8 @@ export class ItemSheet {
     }
   }
 
-  protected add(item: ItemViewModel): void {
-    const line = { itemId: item.itemId, quantity: this.quantity() };
-    this.closeThen(() => this.added.emit(line));
+  protected add(draft: PricedLine): void {
+    this.closeThen(() => this.added.emit(draft.basketLine()));
   }
 
   protected closed(): void {

@@ -32,6 +32,7 @@ class PricePerVariant implements DishPrice {
         name: variant.name,
         description: variant.description,
         priceLabel: Euros.ofCents(variant.price).label(),
+        price: variant.price,
       })),
     };
   }

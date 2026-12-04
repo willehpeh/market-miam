@@ -1,5 +1,4 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -42,7 +41,7 @@ export class CatalogueEffects {
       switchMap(() =>
         this.catalogue.list().pipe(
           map(({ items }) => LoadCatalogueSuccess({ items })),
-          catchError((error: HttpErrorResponse) => of(LoadCatalogueFailure({ status: error.status }))),
+          catchError(() => of(LoadCatalogueFailure())),
         ),
       ),
     ),

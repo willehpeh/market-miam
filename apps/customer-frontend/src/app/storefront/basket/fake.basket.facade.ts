@@ -2,7 +2,7 @@ import { computed, signal } from '@angular/core';
 import { featuredMarket, ItemViewModel, StorefrontViewModel } from '../storefront-view-model';
 import { Basket } from './basket';
 import { BasketFacade } from './basket.facade';
-import { BasketLine } from './basket-line';
+import { BasketLine, sameLine } from './basket-line';
 
 export class FakeBasketFacade implements BasketFacade {
   private readonly added = signal<BasketLine[]>([]);
@@ -15,16 +15,16 @@ export class FakeBasketFacade implements BasketFacade {
 
   add(line: BasketLine): void {
     this.added.update((lines) => {
-      const held = lines.find((each) => each.itemId === line.itemId);
+      const held = lines.find((each) => sameLine(each, line));
       return held
-        ? lines.map((each) => (each === held ? { itemId: held.itemId, quantity: held.quantity + line.quantity } : each))
+        ? lines.map((each) => (each === held ? { ...held, quantity: held.quantity + line.quantity } : each))
         : [...lines, line];
     });
   }
 
   change(line: BasketLine): void {
     this.added.update((lines) =>
-      lines.map((each) => (each.itemId === line.itemId ? line : each)).filter((each) => each.quantity > 0),
+      lines.map((each) => (sameLine(each, line) ? line : each)).filter((each) => each.quantity > 0),
     );
   }
 

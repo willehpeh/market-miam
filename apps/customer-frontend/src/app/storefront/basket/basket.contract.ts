@@ -25,6 +25,17 @@ const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
       items: [
         { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', price: 1300, imageReference: '', allergens: null },
         { itemId: 'tatin', name: 'Tarte tatin', description: '', price: 650, imageReference: '', allergens: null },
+        {
+          itemId: 'pizza',
+          name: 'Pizza',
+          description: '',
+          variants: [
+            { name: 'Margherita', description: '', price: 900 },
+            { name: 'Pepperoni', description: '', price: 1200 },
+          ],
+          imageReference: '',
+          allergens: null,
+        },
       ],
       soldOutItemIds: [],
     },
@@ -75,6 +86,16 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       ]);
     });
 
+    it("prices a format's line at its format's price", () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+
+      expect(basket.lines().map((line) => [line.name, line.unitPrice.label(), line.price().label()])).toEqual([
+        ['Pizza · Pepperoni', '12,00 €', '24,00 €'],
+      ]);
+    });
+
     it('makes one line of the same dish added twice', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
@@ -86,6 +107,18 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       ]);
     });
 
+    it('makes a line of each format of a dish', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
+      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([
+        ['Pizza · Margherita', 1],
+        ['Pizza · Pepperoni', 2],
+      ]);
+    });
+
     it('changes a line to the quantity given', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
       basket.add({ itemId: 'bourguignon', quantity: 2 });
@@ -94,6 +127,19 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.lines().map((line) => [line.name, line.quantity, line.price().label()])).toEqual([
         ['Bœuf bourguignon', 5, '65,00 €'],
+      ]);
+    });
+
+    it('changes only the line of the format given', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
+      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+
+      basket.change({ itemId: 'pizza', quantity: 3, variant: 'Pepperoni' });
+
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([
+        ['Pizza · Margherita', 1],
+        ['Pizza · Pepperoni', 3],
       ]);
     });
 
