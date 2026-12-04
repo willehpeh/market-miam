@@ -4,7 +4,7 @@ import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
-import { ItemViewModel } from '../storefront-view-model';
+import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 
 const nothing = (): void => undefined;
 
@@ -42,22 +42,53 @@ const nothing = (): void => undefined;
           </div>
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
           @if (item.variants; as variants) {
-            <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
-            <ul class="mt-1">
-              @for (variant of variants; track variant.name) {
-                <li class="border-t border-line py-3">
-                  <span class="flex items-baseline justify-between gap-3">
-                    <span class="text-lg font-bold text-ink">{{ variant.name }}</span>
-                    @if (variant.priceLabel) {
-                      <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
-                    }
-                  </span>
-                  @if (variant.description) {
-                    <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
+            @if (takingOrders()) {
+              <fieldset class="mt-5 border-t border-line pt-4">
+                <legend class="field-label float-left">Formats</legend>
+                <div class="clear-left pt-1">
+                  @for (variant of variants; track variant.name) {
+                    <label class="flex cursor-pointer items-start gap-3 border-t border-line py-3">
+                      <input
+                        type="radio"
+                        name="item-sheet-format"
+                        class="mt-1.5 size-5 shrink-0 accent-brand"
+                        [attr.aria-labelledby]="'item-sheet-format-' + $index"
+                        [checked]="chosen()?.name === variant.name"
+                        (change)="chosen.set(variant)"
+                      />
+                      <span class="min-w-0 flex-1">
+                        <span class="flex items-baseline justify-between gap-3">
+                          <span [id]="'item-sheet-format-' + $index" class="text-lg font-bold text-ink">{{ variant.name }}</span>
+                          @if (variant.priceLabel) {
+                            <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
+                          }
+                        </span>
+                        @if (variant.description) {
+                          <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
+                        }
+                      </span>
+                    </label>
                   }
-                </li>
-              }
-            </ul>
+                </div>
+              </fieldset>
+            } @else {
+              <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
+              <ul class="mt-1">
+                @for (variant of variants; track variant.name) {
+                  <li class="border-t border-line py-3">
+                    <span class="flex items-baseline justify-between gap-3">
+                      <span class="text-lg font-bold text-ink">{{ variant.name }}</span>
+                      @if (variant.priceLabel) {
+                        <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
+                      }
+                    </span>
+                    @if (variant.description) {
+                      <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
           }
           <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
           <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
@@ -96,9 +127,10 @@ export class ItemSheet {
   });
   protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
   protected readonly quantity = signal(1);
+  protected readonly chosen = signal<FormatViewModel | null>(null);
   protected readonly draft = computed(() => {
     const item = this.item();
-    const price = item?.price;
+    const price = this.chosen()?.price ?? item?.price;
     return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
   });
   private readonly sheet = viewChild.required(BottomSheet);

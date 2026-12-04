@@ -6,6 +6,8 @@ import { allergensLine } from './items/allergens';
 import { dishPrice } from './items/dish-price';
 import { Weekday } from '@market-miam/common';
 
+export type FormatViewModel = { name: string; description: string; priceLabel?: string; price?: number };
+
 export type ItemViewModel = {
   itemId: string;
   name: string;
@@ -16,7 +18,7 @@ export type ItemViewModel = {
   // below the featured one are a schedule rather than a menu, so they name nothing.
   priceLabel?: string;
   price?: number;
-  variants?: { name: string; description: string; priceLabel?: string }[];
+  variants?: FormatViewModel[];
   photo: { src: string; srcset: string } | null;
   // What the sheet says under "Allergènes": their names, none of the 14, or ask the traiteur.
   allergens: string;

@@ -213,8 +213,8 @@ describe('toViewModel', () => {
 
     expect(item.priceLabel).toBe('dès 9,00 €');
     expect(item.variants).toEqual([
-      { name: 'Margherita', description: '', priceLabel: '9,00 €' },
-      { name: 'Pepperoni', description: 'spicy', priceLabel: '12,00 €' },
+      { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
+      { name: 'Pepperoni', description: 'spicy', priceLabel: '12,00 €', price: 1200 },
     ]);
   });
 
@@ -302,7 +302,7 @@ describe('toViewModel', () => {
         priceLabel: 'dès 9,00 €',
         photo: null,
         allergens: 'Renseignez-vous auprès du traiteur',
-        variants: [{ name: 'Margherita', description: '', priceLabel: '9,00 €' }],
+        variants: [{ name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 }],
         // A variant dish greys whole (decision 9): sold-out is per item until a pilot
         // vendor puts a variant dish on a live menu.
         soldOut: true,

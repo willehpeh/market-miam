@@ -74,8 +74,8 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
           description: 'Au feu de bois',
           priceLabel: 'dès 9,00 €',
           variants: [
-            { name: 'Margherita', description: '', priceLabel: '9,00 €' },
-            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €' },
+            { name: 'Margherita', description: '', priceLabel: '9,00 €', price: 900 },
+            { name: 'Pepperoni', description: 'épicée', priceLabel: '12,00 €', price: 1200 },
           ],
           allergens: '',
           photo: null,
