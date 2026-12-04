@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
-const FEWEST = 1;
 let steppers = 0;
 
 @Component({
@@ -34,11 +33,12 @@ let steppers = 0;
 export class QuantityStepper {
   readonly quantity = model.required<number>();
   readonly labelShown = input(true);
+  readonly fewest = input(1);
   protected readonly id = `quantity-${++steppers}`;
-  protected readonly atFewest = computed(() => this.quantity() === FEWEST);
+  protected readonly atFewest = computed(() => this.quantity() === this.fewest());
 
   protected decrease(): void {
-    this.quantity.update((quantity) => Math.max(FEWEST, quantity - 1));
+    this.quantity.update((quantity) => Math.max(this.fewest(), quantity - 1));
   }
 
   protected increase(): void {

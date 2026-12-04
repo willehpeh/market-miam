@@ -28,6 +28,7 @@ import { BasketFacade } from './basket.facade';
                 <app-quantity-stepper
                   [quantity]="line.quantity"
                   [labelShown]="false"
+                  [fewest]="0"
                   (quantityChange)="basket.change({ itemId: line.itemId, quantity: $event })"
                 />
                 <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
