@@ -88,4 +88,33 @@ describe('BasketPage', () => {
     expect(page.queryLine('Tarte tatin')).not.toBeInTheDocument();
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
   });
+
+  it('shows the total TTC of every line', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.total()).toHaveTextContent('32,50 €');
+  });
+
+  it('says VAT does not apply under the franchise en base', async () => {
+    const underTheFranchise: StorefrontViewModel = { ...CHEZ_MARIE, vatExempt: true };
+    const basket = basketFor(underTheFranchise);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(underTheFranchise, basket);
+
+    expect(screen.getByText('TVA non applicable, art. 293 B du CGI.')).toBeInTheDocument();
+  });
+
+  it('says nothing of VAT for a vendor registered for it', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.queryByText(/TVA non applicable/)).not.toBeInTheDocument();
+  });
 });

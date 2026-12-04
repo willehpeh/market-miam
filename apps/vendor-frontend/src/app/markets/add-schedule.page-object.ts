@@ -74,6 +74,20 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
     return this;
   }
 
+  leaveName(): this {
+    fireEvent.blur(this.nameField());
+    return this;
+  }
+
+  leaveTown(): this {
+    fireEvent.blur(this.townField());
+    return this;
+  }
+
+  postalCodeInput(): HTMLInputElement {
+    return this.postalCodeField();
+  }
+
   // The frequency
 
   oneOffButton(): HTMLElement {
