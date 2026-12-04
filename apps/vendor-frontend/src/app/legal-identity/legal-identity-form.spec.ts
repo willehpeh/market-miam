@@ -136,6 +136,46 @@ describe('LegalIdentityForm', () => {
     expect(page.phoneField()).toHaveValue('06 12 34 56 78');
   });
 
+  it('takes the storefront\'s phone even when it arrives after the form', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const storefront = new FakeStorefrontFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity, storefront });
+    legalIdentity.identity.set(null);
+    page.detectChanges();
+
+    storefront.view.set({
+      name: 'La Table de Margaux',
+      description: '',
+      phone: '06 12 34 56 78',
+      imageReference: '',
+      subdomain: 'margaux',
+      published: true,
+      cartePricesVisible: true,
+    });
+    page.detectChanges();
+
+    expect(page.phoneField()).toHaveValue('06 12 34 56 78');
+  });
+
+  it('starts the médiateur warning unticked, even with an identity on record', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    legalIdentity.identity.set({
+      ...individual,
+      vatRegime: 'franchise',
+      mediatorName: null,
+      mediatorUrl: null,
+      legalForm: null,
+      shareCapital: null,
+      registryCity: null,
+      legalRepresentative: null,
+    });
+    page.detectChanges();
+
+    expect(page.queryMediatorWarningCheckbox()).not.toBeChecked();
+  });
+
   it('looks the company up once the vendor has typed a valid SIRET', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
@@ -169,6 +209,29 @@ describe('LegalIdentityForm', () => {
     page.detectChanges();
 
     expect(screen.getByText(/introuvable/i)).toBeVisible();
+  });
+
+  it('keeps what the vendor typed when the registry finds nothing', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+    page.enterLegalName('Margaux Dupont').enterSiret(SIRET);
+
+    legalIdentity.company.set(null);
+    page.detectChanges();
+
+    expect(page.legalNameField()).toHaveValue('Margaux Dupont');
+  });
+
+  it('shows an entrepreneur individuel none of a société\'s fields', async () => {
+    await LegalIdentityFormPageObject.render();
+
+    expect(screen.queryByLabelText(/forme juridique/i)).toBeNull();
+  });
+
+  it('leads back to the dashboard', async () => {
+    await LegalIdentityFormPageObject.render();
+
+    expect(screen.getByRole('link', { name: /retour/i })).toHaveAttribute('href', '/dashboard');
   });
 
   it('says why it cannot be saved yet, and describes the button with it', async () => {
@@ -299,6 +362,51 @@ describe('LegalIdentityForm', () => {
     page.enterSiret('73282932000075').leaveSiret();
 
     expect(screen.getByText(/ce siret n'est pas valide/i)).toBeVisible();
+  });
+
+  it('marks a SIRET it cannot take, and says why', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.enterSiret('73282932000075').leaveSiret();
+
+    expect(page.siretField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.siretField()).toHaveAccessibleDescription(/n'est pas valide/i);
+  });
+
+  it('says a SIRET of thirteen digits is not valid, even when its check digit fits', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.enterSiret('7328293200000').leaveSiret();
+
+    expect(screen.getByText(/ce siret n'est pas valide/i)).toBeVisible();
+  });
+
+  it.each([/forme juridique/i, /capital social/i, /ville du greffe/i, /représentant légal/i])(
+    'will not save a société without %s',
+    async (label) => {
+      const page = await LegalIdentityFormPageObject.render();
+      page
+        .fillIn(individual)
+        .chooseFranchise()
+        .acknowledgeMediatorWarning()
+        .chooseCompany()
+        .enterLegalForm('SARL')
+        .enterShareCapital('5 000 €')
+        .enterRegistryCity('Lyon')
+        .enterLegalRepresentative('Margaux Dupont');
+
+      page.enterIn(label, '  ');
+
+      expect(page.saveButton()).toBeDisabled();
+    },
+  );
+
+  it('will not save a médiateur\'s site without its name', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.fillIn(individual).chooseFranchise().acknowledgeMediatorWarning().enterMediatorUrl('https://www.cm2c.net');
+
+    expect(page.saveButton()).toBeDisabled();
   });
 
   it('accepts a SIRET typed with spaces', async () => {
