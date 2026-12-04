@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { waitFor } from '@testing-library/angular';
 import { provideRouter, Router } from '@angular/router';
@@ -104,6 +104,17 @@ describe('MarketDays', () => {
       facade.loadDay('market-1', '2026-08-15');
 
       expect(httpCtrl.expectOne(point).request.method).toBe('GET');
+    });
+
+    it('asks again once the phase it is in has run out', () => {
+      vi.useFakeTimers();
+      onTestFinished(() => { vi.useRealTimers(); });
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
+
+      vi.advanceTimersByTime(60_000);
+
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
     });
 
     it('is still loading until the answer arrives, so no guard state flashes', () => {
