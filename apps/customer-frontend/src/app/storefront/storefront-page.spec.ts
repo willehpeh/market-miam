@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/angular';
-import { basketFor } from './basket/fake.basket.facade';
+import { basketFor, FakeBasketFacade } from './basket/fake.basket.facade';
+import { ItemSheetPageObject } from './items/item-sheet.page-object';
 import { storefrontOf } from './fake.storefront.facade';
 import { StubOrderingFacade } from './ordering/stub.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
@@ -343,54 +344,52 @@ describe('StorefrontPage', () => {
     expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
-  it('opens a dish already in the basket at its line\'s quantity', async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+  describe('a dish already in the basket', () => {
+    let basket: FakeBasketFacade;
 
-    const sheet = page.openDish('Bœuf bourguignon');
+    beforeEach(() => {
+      basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    });
 
-    expect(sheet.quantity()).toHaveTextContent('2');
-  });
+    async function openBourguignonInBasket(quantity: number): Promise<ItemSheetPageObject> {
+      basket.add({ itemId: 'item-1', quantity });
+      const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+      return page.openDish('Bœuf bourguignon');
+    }
 
-  it('changes the line of a dish already in the basket with +', async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+    it("opens at its line's quantity", async () => {
+      const sheet = await openBourguignonInBasket(2);
 
-    page.openDish('Bœuf bourguignon').increaseQuantity();
+      expect(sheet.quantity()).toHaveTextContent('2');
+    });
 
-    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 3]]);
-  });
+    it('changes its line with +', async () => {
+      const sheet = await openBourguignonInBasket(2);
 
-  it("says a dish is in the basket, with its line's total", async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+      sheet.increaseQuantity();
 
-    const sheet = page.openDish('Bœuf bourguignon');
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 3]]);
+    });
 
-    expect(sheet.dialog()).toHaveTextContent('Dans votre panier · 26,00 €');
-  });
+    it("says it is in the basket, with its line's total", async () => {
+      const sheet = await openBourguignonInBasket(2);
 
-  it('offers nothing to add for a dish already in the basket', async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 2 });
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+      expect(sheet.dialog()).toHaveTextContent('Dans votre panier · 26,00 €');
+    });
 
-    const sheet = page.openDish('Bœuf bourguignon');
+    it('offers nothing to add', async () => {
+      const sheet = await openBourguignonInBasket(2);
 
-    expect(sheet.queryButton(/^Ajouter au panier/)).not.toBeInTheDocument();
-  });
+      expect(sheet.queryButton(/^Ajouter au panier/)).not.toBeInTheDocument();
+    });
 
-  it("removes a dish's line from the basket with the bin at 1", async () => {
-    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    basket.add({ itemId: 'item-1', quantity: 1 });
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+    it('removes its line from the basket with the bin at 1', async () => {
+      const sheet = await openBourguignonInBasket(1);
 
-    page.openDish('Bœuf bourguignon').removeFromBasket();
+      sheet.removeFromBasket();
 
-    expect(basket.lines()).toEqual([]);
+      expect(basket.lines()).toEqual([]);
+    });
   });
 
   it('keeps the quantity chosen when the storefront refreshes', async () => {
