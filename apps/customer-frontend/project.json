@@ -95,10 +95,8 @@
           "buildTarget": "customer-frontend:build:development"
         }
       },
-      "defaultConfiguration": "development"
-    },
-    "lint": {
-      "executor": "@nx/eslint:lint"
+      "defaultConfiguration": "development",
+      "readyWhen": { "signal": true }
     },
     "test": {
       "executor": "@angular/build:unit-test",
@@ -116,7 +114,9 @@
         "port": 4200,
         "staticFilePath": "dist/apps/customer-frontend/browser",
         "spa": true
-      }
+      },
+      "readyWhen": { "signal": true },
+      "dependsOn": ["build"]
     }
   }
 }

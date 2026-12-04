@@ -85,8 +85,8 @@ are modifying was written, and changes read best when they match it:
   `concatMap`, `exhaustMap`) sits in the effect's main pipe, and the `map` to
   the success action and the `catchError` sit on the call's own pipe. A
   `catchError` in the main pipe replaces the effect's stream at the first
-  error, and the effect stops listening for good. A lint rule for this comes
-  with the dependency upgrade in `NEXT_BEHAVIOURS.md`.
+  error, and the effect stops listening for good. `rxjs-x/no-unsafe-catch`
+  fails lint on one in the main pipe of a `*.effects.ts` file.
 - **Side effects follow state through the store, not through a signal
   `effect()`.** A value derived from state is a `computed`, or a
   `linkedSignal` where the user can override it, never an effect writing a
