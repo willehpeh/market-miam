@@ -66,7 +66,7 @@ export async function seedDev(app: INestApplication): Promise<void> {
   await commands.execute(new RegisterVendor(DEMO_VENDOR, new Date().toISOString(), 'demo@marketmiam.fr'));
   await commands.execute(new ProvideVendorLegalIdentity(
     DEMO_VENDOR, '12345678900015', 'Démo Traiteur', '1 place du Marché, 69004 Lyon', 'demo@marketmiam.fr',
-    '04 00 00 00 00', 'franchise', null, null, null, null, null, null,
+    '04 00 00 00 00', 'franchise', 'CM2C', 'https://www.cm2c.net', null, null, null, null,
   ));
   await commands.execute(new PublishStorefront(DEMO_VENDOR));
   await subscriptions.drain();
