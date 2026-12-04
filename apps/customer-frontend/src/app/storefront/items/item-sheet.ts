@@ -142,6 +142,7 @@ export class ItemSheet {
   open(item: ItemViewModel): void {
     this.opened.set(item);
     this.quantity.set(1);
+    this.chosen.set(null);
     this.sheet().open();
   }
 
