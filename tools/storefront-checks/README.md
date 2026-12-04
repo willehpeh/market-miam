@@ -9,7 +9,7 @@ elsewhere.
 
 | Script | What it does |
 |---|---|
-| `stub-api.mjs` | A fake storefront api on port 3000: Chez Acme Traiteur, live at a market held today, answering that the vendor can take payments, so the basket shows. `STUB_LATER_MARKET=1` adds a later market. Real CORS for `*.localhost` origins. |
+| `stub-api.mjs` | A fake storefront api on port 3000: Chez Acme Traiteur, live at a market held today, answering that the vendor can take payments, so the basket shows, and answering *Check out* with a stand-in payment page at `/stripe-checkout`, logging the request's body. `STUB_LATER_MARKET=1` adds a later market. Real CORS for `*.localhost` origins. |
 | `ssr-check.mjs` | Builds the storefront's development configuration (`--build`) into `dist/baseline-ssr`, serves it on port 4000 against the stub, and checks that the server renders the menu, that its answer travels to the browser in the transfer cache, that the server asks Ordering nothing, and (`--browser`) that the browser hydrates with no error, asks Ordering once, and opens a dish's sheet. |
 | `shots.mjs` | Screenshots the storefront and the carte, phone and desktop, from the same build and stub; `--sheet` adds the open dish sheet. |
 | `shotdiff.py` | Compares two sets of those screenshots pixel for pixel. |
