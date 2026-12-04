@@ -8,12 +8,12 @@ What is done leaves this file: git, the specs and the ADRs hold it.
 
 ## Where we stand
 
-As of 2026-12-02. The one place that says what is moving, what waits on whom, and what
+As of 2026-12-04. The one place that says what is moving, what waits on whom, and what
 comes next; each line points at the doc that holds the detail. Update it when a line moves.
 
 **Now**
 
-* building ordering in `packages/ordering`, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`; ADRs 0066–0069): step 1's payment account, step 2's order placed (`POST /webhooks/stripe/payments`) and *Check out* (`POST /public/storefront/:subdomain/checkout`) built against the `Payments` fake and the in-memory profile. Ordering stays out of `AppModule` until the Stripe adapter (item 6), the rate limit (item 5) its gate. Now: the storefront's basket (item 1), slice 1's screens; next, the basket's page, then the rest of slice 1, then the dependency upgrade
+* building ordering in `packages/ordering`, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`; ADRs 0066–0069): step 1's payment account, step 2's order placed (`POST /webhooks/stripe/payments`) and *Check out* (`POST /public/storefront/:subdomain/checkout`) built against the `Payments` fake and the in-memory profile. Ordering stays out of `AppModule` until the Stripe adapter (item 6), the rate limit (item 5) its gate. Now: the storefront's basket (item 1), slice 1's screens, its page at `/panier` built; next, a dish in the basket edited from its sheet, then the rest of slice 1, then the dependency upgrade
 * ordering's design — rules R1–R4, the Connect setup (Accounts v2, direct charges, the Express Dashboard), the flow of steps 1–6, and the questions open with outsiders, in `docs/ORDERING-PLAN.md`; step 1's build in ADRs 0066–0069
 * price: one package at 50 € HT a month, ordering included, no commission (`docs/MARKET_MIAM.md`)
 * admin app — live at `admin.marketmiam.fr` (`docs/ADMIN-PLAN.md`): sign-in, the account list, inviting, erasing and assigning a subdomain built (slices 0–5, ADRs 0059–0065); the post-login Action's code still to come into the repo; assigning live once `api` and `admin-frontend` are deployed by hand on Render; next, rebuilding a projection (slice 6)
