@@ -20,11 +20,11 @@ export class Basket {
     });
   }
 
-  private nameOf(dish: ItemViewModel, line: BasketLine): string {
-    return line.variant ? `${dish.name} · ${line.variant}` : dish.name;
-  }
-
   total(): Euros {
     return this.lines().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+  }
+
+  private nameOf(dish: ItemViewModel, line: BasketLine): string {
+    return line.variant ? `${dish.name} · ${line.variant}` : dish.name;
   }
 }
