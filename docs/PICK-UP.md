@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once a dish sold by format could be ordered and a dish's price became one object. Replace it at the next handover.
+Handover note, written 4 December 2026 once *Commander* reached Stripe's page and the customers' CGV were drafted. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -52,13 +52,18 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
   draft alike.
 - **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
   when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
+- ***Commander*** (basket page, lazily loaded): the CGV box a signal form, *Acceptez les CGV pour commander* until
+  ticked; then `OrderingFacade.checkOut()`, whose effect posts the lines and the featured market's `marketId` and
+  sends the browser to Stripe's `url` through `BrowserLocation`. The box links to `/conditions-generales-de-vente`,
+  a page with only its heading so far. The stub API answers *Check out* with a stand-in payment page.
 
 ## Next, in order
 
-1. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
-   then *Check out* and Stripe's page.
-2. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
-   default, across all three apps.
+1. **The CGV's text**: `docs/CGV-CLIENTS.md`, approved, in one object the page renders and *Commander* hashes
+   (SHA-256, Web Crypto) into `acceptedTermsOfSale`; the guarantees' box drawn as a box. Then the withdrawal line
+   beside the box, and no orders without a médiateur.
+2. The rest of slice 1 (NEXT_BEHAVIOURS item 1): refusals in words, the cap, the poll, the day's end.
+3. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
 
@@ -91,7 +96,8 @@ push to `main` only if it has not moved; merge `main` back into the branch.
 
 ## Environment
 
-- Cloud session: `npm install`, then `git checkout package-lock.json`; push with `git -c push.negotiate=false`.
+- Cloud session: Node 24 and `npm ci` as CLAUDE.md says; the storefront checks need
+  `CHROMIUM_PATH=/opt/pw-browsers/chromium` since the upgrade's Playwright. Push with `git -c push.negotiate=false`.
   The Polish session pushes to `main` too: fetch before each landing.
 - Throwaway Postgres for container specs: see CLAUDE.md; check `pg_isready -h localhost -p 5433` first.
 - Stripe pages can't be paid from a cloud session: create by API, the owner pays.

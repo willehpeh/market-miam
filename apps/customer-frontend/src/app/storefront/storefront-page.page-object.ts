@@ -9,7 +9,7 @@ import { StorefrontPage } from './storefront-page';
 import { StorefrontFacade } from './storefront.facade';
 import { FakeStorefrontFacade } from './fake.storefront.facade';
 import { OrderingFacade } from './ordering/ordering.facade';
-import { StubOrderingFacade } from './ordering/stub.ordering.facade';
+import { FakeOrderingFacade } from './ordering/fake.ordering.facade';
 
 export class StorefrontPageObject extends PageObject<StorefrontPage> {
   private readonly itemSheet: ItemSheetPageObject;
@@ -21,7 +21,7 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
 
   static async render({
     storefront = new FakeStorefrontFacade(),
-    ordering = new StubOrderingFacade(),
+    ordering = new FakeOrderingFacade(),
     basket = new FakeBasketFacade(),
   }: { storefront?: StorefrontFacade; ordering?: OrderingFacade; basket?: BasketFacade } = {}) {
     const view = await render(StorefrontPage, {

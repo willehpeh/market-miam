@@ -11,6 +11,7 @@ const margherita = { name: 'Margherita', description: '', price: Euros.ofCents(9
 const dish = { itemId: 'boeuf', name: 'Bourguignon', description: '', price: 1300, imageReference: '', allergens: ['gluten', 'milk'] };
 
 const market = (date: string, marketName: string, items: Market['items']): Market => ({
+  marketId: marketName,
   date,
   weekday: 'THU',
   marketName,
@@ -272,6 +273,7 @@ describe('toViewModel', () => {
       items: [],
       upcomingMarkets: [
         {
+          marketId: 'saint-antoine',
           date: '2026-06-18',
           weekday: 'THU',
           marketName: 'Marché Saint-Antoine',

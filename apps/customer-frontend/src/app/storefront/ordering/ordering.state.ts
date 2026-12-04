@@ -1,10 +1,13 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { live } from '../live-status';
+import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
+import { Checkout } from './ordering';
 
 export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ subdomain: string }>());
 export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Success', props<{ canTakePayments: boolean }>());
 export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failure');
+export const CheckOut = createAction('[Ordering] Check Out');
 
 export interface OrderingState {
   asked: boolean;
@@ -29,4 +32,16 @@ export const selectTakingOrders = createSelector(
   storefrontFeature.selectView,
   orderingFeature.selectCanTakePayments,
   (view, canTakePayments) => live(view) && canTakePayments,
+);
+
+export const selectCheckout = createSelector(
+  basketFeature.selectLines,
+  storefrontFeature.selectFeaturedMarket,
+  (lines, market): Checkout | null =>
+    market
+      ? {
+          marketId: market.marketId,
+          basket: lines.map(({ itemId, variant, quantity }) => ({ dishId: itemId, variant, quantity })),
+        }
+      : null,
 );

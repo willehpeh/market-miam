@@ -3,15 +3,20 @@ import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { BrowserLocation } from '../../core/browser-location';
+import { FakeBrowserLocation } from '../../core/fake.browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
+import { BasketFacade } from '../basket/basket.facade';
+import { provideBasket } from '../basket/basket.providers';
 import { provideOrdering } from './ordering.providers';
 
 const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => ({
+  marketId: 'belleville',
   date: '2026-06-23',
   weekday: 'TUE',
   marketName: 'Marché de Belleville',
@@ -40,21 +45,26 @@ const chezMarieAt = (market: UpcomingMarket): PublishedCustomerStorefront => ({
 
 const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
 const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acme/ordering');
+const isCheckout = (url: string) => url.endsWith('/api/public/storefront/acme/checkout');
 
 describe('Ordering', () => {
   let ordering: OrderingFacade;
   let httpCtrl: HttpTestingController;
+  let browserLocation: FakeBrowserLocation;
 
   function visit(platform = 'browser'): void {
+    browserLocation = new FakeBrowserLocation();
     TestBed.configureTestingModule({
       providers: [
         { provide: PLATFORM_ID, useValue: platform },
         provideNgrx(),
         provideStorefront(),
         provideOrdering(),
+        provideBasket(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
+        { provide: BrowserLocation, useValue: browserLocation },
       ],
     });
     ordering = TestBed.inject(OrderingFacade);
@@ -131,5 +141,31 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush(null, { status, statusText });
 
     expect(ordering.takingOrders()).toBe(false);
+  });
+
+  it("checks out the basket's lines at the featured market", () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    ordering.checkOut();
+
+    const checkout = httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url));
+    expect(checkout.request.body).toEqual(
+      expect.objectContaining({ marketId: 'belleville', basket: [{ dishId: 'item-1', quantity: 2 }] }),
+    );
+  });
+
+  it('sends the browser to the payment page Ordering answers with', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    ordering.checkOut();
+
+    httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url)).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+
+    expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
   });
 });

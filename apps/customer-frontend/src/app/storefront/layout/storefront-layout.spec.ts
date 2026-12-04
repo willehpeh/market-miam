@@ -17,6 +17,7 @@ const CHEZ_MARIE: PublishedStorefrontViewModel = {
   items: [],
   upcomingMarkets: [
     {
+      marketId: 'belleville',
       date: '2026-06-23',
       weekday: 'mar.',
       day: '23',

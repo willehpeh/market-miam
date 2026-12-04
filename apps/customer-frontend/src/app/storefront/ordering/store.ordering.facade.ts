@@ -1,11 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrderingFacade } from './ordering.facade';
-import { selectTakingOrders } from './ordering.state';
+import { CheckOut, selectTakingOrders } from './ordering.state';
 
 @Injectable()
 export class StoreOrderingFacade implements OrderingFacade {
   private readonly store = inject(Store);
 
   readonly takingOrders = this.store.selectSignal(selectTakingOrders);
+
+  checkOut(): void {
+    this.store.dispatch(CheckOut());
+  }
 }

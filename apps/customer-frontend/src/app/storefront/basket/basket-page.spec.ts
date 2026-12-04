@@ -4,6 +4,7 @@ import { screen } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
 import { BasketFacade } from './basket.facade';
 import { basketFor, FakeBasketFacade } from './fake.basket.facade';
+import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
@@ -24,6 +25,7 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   items: [],
   upcomingMarkets: [
     {
+      marketId: 'belleville',
       date: '2026-06-23',
       weekday: 'mar.',
       day: '23',
@@ -51,8 +53,12 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
 };
 
 describe('BasketPage', () => {
-  function open(view: StorefrontViewModel | null, basket: BasketFacade = new FakeBasketFacade()): Promise<BasketPageObject> {
-    return BasketPageObject.render({ storefront: storefrontOf(view), basket });
+  function open(
+    view: StorefrontViewModel | null,
+    basket: BasketFacade = new FakeBasketFacade(),
+    ordering = new FakeOrderingFacade(true),
+  ): Promise<BasketPageObject> {
+    return BasketPageObject.render({ storefront: storefrontOf(view), basket, ordering });
   }
 
   it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {
@@ -113,6 +119,29 @@ describe('BasketPage', () => {
 
     expect(page.queryLine('Tarte tatin')).not.toBeInTheDocument();
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
+  });
+
+  it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.order();
+
+    expect(screen.queryByText('Acceptez les CGV pour commander.')).toBeInTheDocument();
+    expect(ordering.checkOuts()).toBe(0);
+  });
+
+  it('checks out once the CGV are accepted and Commander is pressed', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(1);
   });
 
   it('shows the total TTC of every line', async () => {

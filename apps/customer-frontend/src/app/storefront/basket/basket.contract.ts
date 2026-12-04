@@ -13,6 +13,7 @@ const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   items: [],
   upcomingMarkets: [
     {
+      marketId: 'belleville',
       date: '2026-06-23',
       weekday: 'TUE',
       marketName: 'Marché de Belleville',

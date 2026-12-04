@@ -29,7 +29,7 @@ const ACME: CustomerStorefront = {
     { itemId: 'item-2', name: 'Tarte tatin', description: 'Aux pommes', price: 600, imageReference: '', allergens: null },
   ],
   upcomingMarkets: [
-    { date: '2026-06-18', weekday: 'THU', marketName: 'Marché Saint-Antoine', startTime: '08:00', endTime: '13:30', street: 'Quai Saint-Antoine', postalCode: '69002', town: 'Lyon', cancelled: false, inProgress: false, items: [], soldOutItemIds: [] },
+    { marketId: 'saint-antoine', date: '2026-06-18', weekday: 'THU', marketName: 'Marché Saint-Antoine', startTime: '08:00', endTime: '13:30', street: 'Quai Saint-Antoine', postalCode: '69002', town: 'Lyon', cancelled: false, inProgress: false, items: [], soldOutItemIds: [] },
   ],
 };
 
@@ -192,6 +192,17 @@ describe('storefront routes', () => {
 
     await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
     expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
+  });
+
+  it('opens the CGV from the basket', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    await navigateTo('/panier');
+
+    await follow(screen.getByRole('link', { name: 'conditions générales de vente' }));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Conditions générales de vente');
   });
 
   it('shows no basket link on the basket page itself', async () => {
