@@ -20,11 +20,12 @@ export const SetMarketPricesFailure = createAction('[Market Prices] Set Market P
 
 export interface MarketPricesState {
   loading: boolean;
+  failed: boolean;
   fresh: boolean;
   markets: MarketPricesView[];
 }
 
-export const initialState: MarketPricesState = { loading: false, fresh: false, markets: [] };
+export const initialState: MarketPricesState = { loading: false, failed: false, fresh: false, markets: [] };
 
 export const marketPricesFeature = createFeature({
   name: 'marketPrices',
@@ -32,7 +33,7 @@ export const marketPricesFeature = createFeature({
     initialState,
     on(LoadMarketPrices, (state): MarketPricesState => ({ ...state, loading: true })),
     on(LoadMarketPricesSuccess, (state, { markets }): MarketPricesState => ({ ...state, loading: false, fresh: true, markets })),
-    on(LoadMarketPricesFailure, (state): MarketPricesState => ({ ...state, loading: false })),
+    on(LoadMarketPricesFailure, (state): MarketPricesState => ({ ...state, loading: false, failed: true })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
     // Patched on success, not optimistically: the editor is one form with one save, and a
     // whole-list rollback would need the previous list carried on the failure.
