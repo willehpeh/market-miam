@@ -65,4 +65,15 @@ describe('BasketPage', () => {
     expect(page.line('Tarte tatin')).toHaveTextContent("6,50 € l'unité");
     expect(screen.queryByText('Votre panier est vide.')).not.toBeInTheDocument();
   });
+
+  it('raises a line and its total with +', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.increaseQuantityOf('Bœuf bourguignon');
+
+    expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('3');
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent('39,00 €');
+  });
 });
