@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once the basket's page was done. Replace it at the next handover.
+Handover note, written 4 December 2026 once a dish in the basket could be edited from its sheet. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -40,18 +40,20 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
 - **Basket's page** at `/panier`: lines with name, *l'unité*, a stepper and the line's total; *Total TTC*;
   *TVA non applicable, art. 293 B du CGI.* under the franchise only; empty state with *Voir les plats*;
   `BackToStorefrontHeader` back. The routes spec's round trip keeps the basket both ways.
+- **Dish sheet** (`items/item-sheet.ts`), given the basket's `lines`: sold out; a dish in the basket, its stepper
+  showing the line's quantity, each tap sending `changed`, *Dans votre panier · total* where *Ajouter* stood, the
+  bin at 1 removing the line; or a draft with *Ajouter*. *Ajouter* and the bin send once the sheet has slid away
+  (`BottomSheet`'s `closed`), so the sheet never switches ending as it closes. Frame *2 bis* in the wireframes.
 - **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
   when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
 
 ## Next, in order
 
-1. **A dish already in the basket edited from its sheet** (decided 30 November): the sheet opens on its line's
-   quantity, each tap sends `change`, the bin at 1 removes the line and closes the sheet, no *Ajouter*. Draw its
-   frame in the wireframes first. The stepper's quantity there is the place for a `linkedSignal`.
-2. **A dish sold by format**: chosen in the sheet. Then make a dish's price one thing in `ItemViewModel` (it holds
-   cents and a label today).
-3. ***Commander***: the CGV box, the placeholder CGV page, then *Check out* and Stripe's page.
-4. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
+1. **A dish sold by format**: chosen in the sheet, bringing back its quantity and button; an edit changes the
+   chosen format's line. Then make a dish's price one thing in `ItemViewModel` (it holds cents and a label today).
+2. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
+   then *Check out* and Stripe's page.
+3. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
    default, across all three apps.
 
 ## Open
