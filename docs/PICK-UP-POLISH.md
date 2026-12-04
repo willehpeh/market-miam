@@ -16,7 +16,7 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Where the code is
 
-- Everything is on `origin/main`, up to `edeb3691` and whatever the basket session has pushed since.
+- Everything is on `origin/main`, up to `bfaf6d87` and whatever the basket session has pushed since.
 - **Commits**: in a cloud container, on the session's own `claude/…` branch, rebased onto `origin/main` before every
   push; pushed to `main` only when the owner says, with `git -c push.negotiate=false push origin HEAD:main`.
 - The session branch on GitHub cannot be force-pushed. After a rebase, merge the local branch into it from a scratch
@@ -38,6 +38,12 @@ few lines where things stand and putting the next step's first question to me.
   every feature is done: onboarding, selling record, market prices, market schedule, legal identity, storefront,
   market day, catalogue and notifications. The admin app and the customer storefront were not measured this way.
 - **Done on 3–4 December**, all on `main`:
+  - A failed save raises the layout's banner with a wording naming what was lost (*Le menu n'a pas été enregistré.
+    Veuillez réessayer.*), from each feature's effect beside its failure action: eleven of them, the catalogue's five,
+    market prices, the storefront's details, a day's menu, a bilan, a market's registration and amendment. The two
+    market wordings were chosen by the agent, not yet confirmed by the owner.
+  - The dashboard shows a card for each of today's markets, then the next market: the cards are the only door into a
+    day.
   - The price editor holds its feeds as one `Feeds` (`core/feeds.ts`), which loads them and says when any is loading
     or failed; after a failed load it shows *Les tarifs n'ont pas pu être chargés.* and *Réessayer* in place of its
     form.
@@ -49,8 +55,8 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the other forms to the price editor's error design; a failed feed
-   reads as emptiness outside the price editor; the live screen can show the wrong day; the Stryker spike.
+1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the other forms to
+   the price editor's error design; a failed feed reads as emptiness outside the price editor; the Stryker spike.
 2. **Measure another app the same way**, if the owner wants it: the admin app, or the customer storefront. The method:
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
      list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once
@@ -101,9 +107,10 @@ few lines where things stand and putting the next step's first question to me.
   shown red by breaking that code, then restored.
 - Grill decisions in chat, one question at a time, with a recommendation; never the question dialog.
 - Commit only on the owner's yes, staging files by name. No comments in new code.
-- Running suites: `npx nx test vendor-frontend --skip-nx-cache --coverage=false`, filtered with
+- Running suites: `npx nx test vendor-frontend --skip-nx-cache --coverage=false --output-style=static`, filtered with
   `--include='apps/vendor-frontend/src/app/<dir>/**/*.spec.ts'`; `npx nx run-many -t lint typecheck test -p
-  vendor-frontend --skip-nx-cache` before committing.
+  vendor-frontend --skip-nx-cache` before committing. Nx 24 prints a task's output only with `--output-style=static`
+  (or `stream`).
 
 ## Landing
 
@@ -115,6 +122,6 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Environment
 
-- A cloud container needs `npm install`, which rewrites `package-lock.json`: restore it with
-  `git checkout package-lock.json` and never commit it.
+- A cloud container ships Node 22: install Node 24 and run `npm ci` as CLAUDE.md's *Node in Claude Code web and mobile
+  sessions* says, and put `~/node24/bin` first on `PATH` in every shell. Never commit a lockfile npm 10 wrote.
 - Force pushes and remote branch deletions are refused. Only `gh api` REST works.

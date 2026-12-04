@@ -207,6 +207,16 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(point).flush({ ...day, items: [] });
     });
 
+    it('waits for another day asked after it, rather than show the one it holds', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
+
+      facade.loadDay('market-2', '2026-08-15');
+
+      expect(facade.day()).toEqual({ status: 'loading' });
+      httpCtrl.expectOne('/api/market-days/market-2/2026-08-15').flush({ ...day, marketId: 'market-2', items: [] });
+    });
+
     // The slot is a second copy of one day, and it is the copy the live screen renders —
     // so the optimistic patches the vendor's taps make have to reach it (decision 58).
     it('moves the row in the slot too, not only in the list', () => {

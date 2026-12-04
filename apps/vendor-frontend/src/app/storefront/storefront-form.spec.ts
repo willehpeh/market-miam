@@ -56,33 +56,38 @@ describe('StorefrontForm', () => {
     expect(storefront.savedInfo).toEqual({ name: 'La Table de Margaux', description: '', phone: '' });
   });
 
-  it('will not let the vendor save without a stand name', async () => {
+  it('lets the vendor press Enregistrer before the stand has a name', async () => {
     const page = await StorefrontFormPageObject.render();
-
-    expect(page.saveButton()).toBeDisabled();
-
-    page.enterName('La Table de Margaux');
 
     expect(page.saveButton()).toBeEnabled();
-  });
-
-  // A disabled button on its own leaves the vendor guessing, and the field's own message
-  // only appears once they have touched it.
-  it('says why it cannot be saved yet, and describes the button with it', async () => {
-    const page = await StorefrontFormPageObject.render();
-
-    expect(screen.getByText('Indiquez le nom du stand.')).toBeVisible();
-    expect(page.saveButton()).toHaveAttribute('aria-describedby');
-    expect(page.saveButton()).toHaveAccessibleDescription(expect.stringContaining('Indiquez le nom du stand.'));
-  });
-
-  it('stops saying so once the stand has a name', async () => {
-    const page = await StorefrontFormPageObject.render();
-
-    page.enterName('La Table de Margaux');
-
-    expect(screen.queryByText('Indiquez le nom du stand.')).not.toBeInTheDocument();
     expect(page.saveButton()).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('saves nothing without a stand name', async () => {
+    const storefront = new FakeStorefrontFacade();
+    const page = await StorefrontFormPageObject.render({ storefront });
+
+    page.enterDescription('Cuisine de saison').save();
+
+    expect(storefront.savedInfo).toBeUndefined();
+  });
+
+  it('flags the name when the vendor tries to save without one', async () => {
+    const page = await StorefrontFormPageObject.render();
+
+    page.save();
+
+    expect(page.nameField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.nameField()).toHaveAccessibleDescription('Le nom du stand est requis.');
+  });
+
+  it('stops flagging the name once the vendor gives one', async () => {
+    const page = await StorefrontFormPageObject.render();
+
+    page.save().enterName('La Table de Margaux');
+
+    expect(screen.queryByText(/nom du stand est requis/i)).not.toBeInTheDocument();
+    expect(page.nameField()).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   it.each([
@@ -111,12 +116,13 @@ describe('StorefrontForm', () => {
     });
   });
 
-  it('flags the name as required once the vendor leaves it blank', async () => {
+  it('leaves a blank name unflagged until the vendor tries to save', async () => {
     const page = await StorefrontFormPageObject.render();
 
     page.leaveNameBlank();
 
-    expect(screen.getByText(/nom du stand est requis/i)).toBeVisible();
+    expect(screen.queryByText(/nom du stand est requis/i)).not.toBeInTheDocument();
+    expect(page.nameField()).not.toHaveAttribute('aria-invalid', 'true');
   });
 
   it('uploads the photo the vendor picks', async () => {
