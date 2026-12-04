@@ -665,6 +665,14 @@ describe('MarketDays', () => {
     await waitFor(() => expect(router.url).toBe('/dashboard/markets'));
   });
 
+  it('says the bilan was not saved when recording it fails', () => {
+    facade.recordBilan('market-1', '2026-08-15', { 'item-1': 'did_well' }, true);
+
+    httpCtrl.expectOne(bilan).flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le bilan n'a pas été enregistré. Veuillez réessayer.");
+  });
+
   it('returns to the dashboard once the menu is saved', async () => {
     const router = TestBed.inject(Router);
     facade.setMenu('market-1', '2026-08-15', []);

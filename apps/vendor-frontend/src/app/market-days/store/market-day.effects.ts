@@ -123,7 +123,7 @@ export class MarketDayEffects {
       switchMap(({ marketId, date, outcomes, complete }) =>
         this.marketDays.recordBilan(marketId, date, outcomes).pipe(
           map(() => RecordBilanSuccess({ marketId, date, outcomes, complete })),
-          catchError(() => of(RecordBilanFailure())),
+          catchError(() => of(RecordBilanFailure(), ErrorRaised({ message: "Le bilan n'a pas été enregistré. Veuillez réessayer." }))),
         ),
       ),
     ),
