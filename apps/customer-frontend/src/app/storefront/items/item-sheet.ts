@@ -6,13 +6,15 @@ import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
 import { ItemViewModel } from '../storefront-view-model';
 
+const nothing = (): void => undefined;
+
 @Component({
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   imports: [BottomSheet, QuantityStepper],
   template: `
-    <app-bottom-sheet labelledBy="item-sheet-title">
+    <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
           @if (item.photo; as photo) {
@@ -62,10 +64,18 @@ import { ItemViewModel } from '../storefront-view-model';
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (takingOrders() && line(); as line) {
+          } @else if (takingOrders() && inBasket(); as inBasket) {
+            <app-quantity-stepper
+              class="mt-6"
+              [quantity]="inBasket.quantity"
+              [fewest]="0"
+              (quantityChange)="change(inBasket, $event)"
+            />
+            <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
+          } @else if (takingOrders() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
-              Ajouter au panier · {{ line.price().label() }}
+              Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
         }
@@ -76,19 +86,23 @@ import { ItemViewModel } from '../storefront-view-model';
 export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
+  readonly lines = input<PricedLine[]>([]);
   readonly added = output<BasketLine>();
+  readonly changed = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
   protected readonly item = computed(() => {
     const opened = this.opened();
     return opened && (this.items().find((item) => item.itemId === opened.itemId) ?? { ...opened, soldOut: true });
   });
+  protected readonly inBasket = computed(() => this.lines().find((line) => line.itemId === this.item()?.itemId));
   protected readonly quantity = signal(1);
-  protected readonly line = computed(() => {
+  protected readonly draft = computed(() => {
     const item = this.item();
     const price = item?.price;
     return item && price !== undefined ? new PricedLine(item.itemId, item.name, Euros.ofCents(price), this.quantity()) : null;
   });
   private readonly sheet = viewChild.required(BottomSheet);
+  private onceClosed = nothing;
 
   open(item: ItemViewModel): void {
     this.opened.set(item);
@@ -96,8 +110,27 @@ export class ItemSheet {
     this.sheet().open();
   }
 
+  protected change(line: PricedLine, quantity: number): void {
+    const changed = { itemId: line.itemId, quantity };
+    if (quantity === 0) {
+      this.closeThen(() => this.changed.emit(changed));
+    } else {
+      this.changed.emit(changed);
+    }
+  }
+
   protected add(item: ItemViewModel): void {
-    this.added.emit({ itemId: item.itemId, quantity: this.quantity() });
+    const line = { itemId: item.itemId, quantity: this.quantity() };
+    this.closeThen(() => this.added.emit(line));
+  }
+
+  protected closed(): void {
+    this.onceClosed();
+    this.onceClosed = nothing;
+  }
+
+  private closeThen(send: () => void): void {
+    this.onceClosed = send;
     this.sheet().close();
   }
 }

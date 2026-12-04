@@ -64,6 +64,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.press(this.stepper.increaseButton());
   }
 
+  removeFromBasket(): this {
+    return this.press(this.stepper.removeButton());
+  }
+
   raiseQuantityTo(quantity: number): this {
     Array.from({ length: quantity - 1 }).forEach(() => this.increaseQuantity());
     return this;
@@ -79,6 +83,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   async pressBackdrop(): Promise<this> {
     this.press(this.dialog());
+    return this.afterClosing();
+  }
+
+  async afterClosing(): Promise<this> {
     await new Promise((resolve) => setTimeout(resolve));
     return this.detectChanges();
   }
