@@ -18,6 +18,8 @@ const schedule = (marketId: string, name: string): MarketScheduleView => ({
 // The market the editor opens on, as the vendor's schedules name it.
 const belleville = schedule('market-1', 'Marché de Belleville');
 
+type FakeFeeds = { catalogue: FakeCatalogueFacade; prices: FakeMarketPricesFacade; schedules: FakeMarketScheduleFacade };
+
 describe('PriceEditor', () => {
   it('gives every dish in the catalogue a field of its own', async () => {
     const page = await PriceEditorPageObject.render({
@@ -379,6 +381,23 @@ describe('PriceEditor', () => {
 
     expect(page.loadingStatus()).toBeInTheDocument();
     expect(page.queryPriceField('Bœuf bourguignon')).toBeNull();
+  });
+
+  it.each([
+    ['the catalogue', (feeds: FakeFeeds) => feeds.catalogue.failed.set(true)],
+    ['this market\'s prices', (feeds: FakeFeeds) => feeds.prices.failed.set(true)],
+    ['the schedules', (feeds: FakeFeeds) => feeds.schedules.failed.set(true)],
+  ])('says the prices could not be loaded when %s failed to arrive', async (_feed, fail) => {
+    const feeds = {
+      catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),
+      prices: new FakeMarketPricesFacade(),
+      schedules: schedulesOf(belleville),
+    };
+    fail(feeds);
+    const page = await PriceEditorPageObject.render(feeds);
+
+    expect(screen.getByText('Les tarifs n\'ont pas pu être chargés.')).toBeInTheDocument();
+    expect(page.querySaveButton()).toBeNull();
   });
 
   it('says the carte is empty when there is nothing to price', async () => {
