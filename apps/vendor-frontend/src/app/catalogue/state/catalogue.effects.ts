@@ -25,6 +25,7 @@ import {
   UploadItemPhotoFailure, UploadItemPhotoSuccess, UploadItemPhotoTooLarge
 } from './catalogue.actions';
 import { ImageReference } from '@market-miam/common';
+import { ErrorRaised } from '../../core/notifications/notifications.state';
 
 @Injectable()
 export class CatalogueEffects {
@@ -97,7 +98,7 @@ export class CatalogueEffects {
       switchMap(({ itemId, name, description, price, imageReference, variants, allergens }) =>
         this.catalogue.add({ itemId, name, description, price, imageReference, variants, allergens }).pipe(
           map(() => AddItemSuccess({ item: { itemId, name, description, price, imageReference: imageReference ?? '', variants, allergens } })),
-          catchError(() => of(AddItemFailure())),
+          catchError(() => of(AddItemFailure(), ErrorRaised({ message: "Le plat n'a pas été ajouté. Veuillez réessayer." }))),
         ),
       ),
     ),

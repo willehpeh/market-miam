@@ -17,6 +17,8 @@ import { FakePhotoUploads } from '../storefront/fake.photo-uploads';
 import { MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES, PhotoDownscale } from '../storefront/photo-downscale';
 import { FakePhotoDownscale } from '../storefront/fake.photo-downscale';
 import { SignedUpload } from '../storefront/signed-upload';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const items: CatalogueItemView[] = [
   { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté maison', price: 1300, imageReference: 'v1/items/acme/item-1', allergens: ['gluten', 'milk'] },
@@ -67,6 +69,7 @@ describe('Catalogue', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: 'dashboard/catalogue', children: [] }]),
         { provide: CatalogueFacade, useClass: StoreCatalogueFacade },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(CatalogueFacade);
@@ -355,6 +358,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual([
       new Dish({ itemId: 'coq', name: 'Coq au vin', description: 'Mijoté', price: 1500, imageReference: 'v1/vendors/acme/items/coq', allergens: ['celery'] }),
     ]);
+  });
+
+  it('says the dish was not added when the add fails', () => {
+    facade.addItem({ itemId: 'coq', name: 'Coq au vin', description: '', price: 1500, allergens: [] });
+
+    httpCtrl.expectOne('/api/catalogue').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été ajouté. Veuillez réessayer.");
   });
 
   it('adds the item at the end of the ones it holds', () => {

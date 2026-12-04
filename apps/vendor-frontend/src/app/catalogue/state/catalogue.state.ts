@@ -56,8 +56,6 @@ export const catalogueFeature = createFeature({
     })),
     on(UploadItemPhotoFailure, (state): CatalogueState => ({ ...state, photoUploading: false, photoError: true })),
     on(UploadItemPhotoTooLarge, (state): CatalogueState => ({ ...state, photoUploading: false, photoTooLarge: true })),
-    // ponytail: AddItemFailure is emitted but unreduced — no add-error UX yet. Wire a banner
-    // into the reducer when the flow needs it (mirrors storefront's EditStorefrontFailure).
     // Optimistic: append on success so the list shows the item without waiting for the
     // projection to catch up (CatalogueList loads only when empty).
     // fresh too: the add screen is deep-linkable, so the append can land on a cold store,
