@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
@@ -12,8 +13,19 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, QuantityStepper],
+  imports: [BottomSheet, NgTemplateOutlet, QuantityStepper],
   template: `
+    <ng-template #format let-format let-nameId="nameId">
+      <span class="flex items-baseline justify-between gap-3">
+        <span [attr.id]="nameId" class="text-lg font-bold text-ink">{{ format.name }}</span>
+        @if (format.priceLabel) {
+          <span class="shrink-0 text-lg font-semibold text-ink">{{ format.priceLabel }}</span>
+        }
+      </span>
+      @if (format.description) {
+        <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ format.description }}</span>
+      }
+    </ng-template>
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
@@ -51,21 +63,13 @@ const nothing = (): void => undefined;
                       <input
                         type="radio"
                         name="item-sheet-format"
-                        class="mt-1.5 size-5 shrink-0 accent-brand"
+                        class="mt-1 size-5 shrink-0 accent-brand"
                         [attr.aria-labelledby]="'item-sheet-format-' + $index"
                         [checked]="chosen()?.name === variant.name"
                         (change)="chosen.set(variant)"
                       />
                       <span class="min-w-0 flex-1">
-                        <span class="flex items-baseline justify-between gap-3">
-                          <span [id]="'item-sheet-format-' + $index" class="text-lg font-bold text-ink">{{ variant.name }}</span>
-                          @if (variant.priceLabel) {
-                            <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
-                          }
-                        </span>
-                        @if (variant.description) {
-                          <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
-                        }
+                        <ng-container *ngTemplateOutlet="format; context: { $implicit: variant, nameId: 'item-sheet-format-' + $index }" />
                       </span>
                     </label>
                   }
@@ -76,15 +80,7 @@ const nothing = (): void => undefined;
               <ul class="mt-1">
                 @for (variant of variants; track variant.name) {
                   <li class="border-t border-line py-3">
-                    <span class="flex items-baseline justify-between gap-3">
-                      <span class="text-lg font-bold text-ink">{{ variant.name }}</span>
-                      @if (variant.priceLabel) {
-                        <span class="shrink-0 text-lg font-semibold text-ink">{{ variant.priceLabel }}</span>
-                      }
-                    </span>
-                    @if (variant.description) {
-                      <span class="mt-1 block whitespace-pre-line text-base text-ink-soft">{{ variant.description }}</span>
-                    }
+                    <ng-container *ngTemplateOutlet="format; context: { $implicit: variant }" />
                   </li>
                 }
               </ul>
