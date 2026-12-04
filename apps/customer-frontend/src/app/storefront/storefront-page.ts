@@ -81,6 +81,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
         #sheet
         [items]="nextMarket()?.items ?? []"
         [takingOrders]="takingOrders()"
+        [lines]="basket.lines()"
         (added)="basket.add($event)"
       />
 
