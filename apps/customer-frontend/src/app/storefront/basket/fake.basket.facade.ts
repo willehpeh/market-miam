@@ -23,7 +23,7 @@ export class FakeBasketFacade implements BasketFacade {
   }
 
   change(line: BasketLine): void {
-    void line;
+    this.added.update((lines) => lines.map((each) => (each.itemId === line.itemId ? line : each)));
   }
 
   ordersStop(): void {
