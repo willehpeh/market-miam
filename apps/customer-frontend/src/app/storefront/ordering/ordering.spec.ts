@@ -9,9 +9,11 @@ import { PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
+import { provideBasket } from '../basket/basket.providers';
 import { provideOrdering } from './ordering.providers';
 
 const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => ({
+  marketId: 'belleville',
   date: '2026-06-23',
   weekday: 'TUE',
   marketName: 'Marché de Belleville',
@@ -52,6 +54,7 @@ describe('Ordering', () => {
         provideNgrx(),
         provideStorefront(),
         provideOrdering(),
+        provideBasket(),
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
