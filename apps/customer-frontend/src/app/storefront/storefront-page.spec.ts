@@ -342,6 +342,20 @@ describe('StorefrontPage', () => {
     expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
+  it('opens a dish already in the basket at its line\'s quantity', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 2 });
+    const page = await StorefrontPageObject.render({
+      storefront: storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE),
+      ordering: new StubOrderingFacade(true),
+      basket,
+    });
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.quantity()).toHaveTextContent('2');
+  });
+
   it('keeps the quantity chosen when the storefront refreshes', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
     const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
