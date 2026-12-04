@@ -213,6 +213,22 @@ describe('Catalogue', () => {
     expect(facade.photoUploading()).toBe(false);
   });
 
+  it('accepts a source exactly at the decoding limit', () => {
+    downscale.returning(ofSize(300 * 1024));
+
+    facade.uploadItemPhoto('coq', ofSize(MAX_SOURCE_BYTES));
+
+    expect(facade.photoTooLarge()).toBe(false);
+    httpCtrl.expectOne('/api/catalogue/photo/signature').flush(signedFor('vendors/acme/items/coq'));
+  });
+
+  it('accepts a photo exactly at the upload ceiling', () => {
+    facade.uploadItemPhoto('coq', ofSize(MAX_UPLOAD_BYTES));
+
+    expect(facade.photoTooLarge()).toBe(false);
+    httpCtrl.expectOne('/api/catalogue/photo/signature').flush(signedFor('vendors/acme/items/coq'));
+  });
+
   it('clears a refusal when the next photo is picked', () => {
     facade.uploadItemPhoto('coq', ofSize(MAX_SOURCE_BYTES + 1));
     expect(facade.photoTooLarge()).toBe(true);
@@ -231,6 +247,53 @@ describe('Catalogue', () => {
     expect(facade.photoUploading()).toBe(false);
     expect(facade.photoError()).toBe(true);
     expect(facade.newPhotoReference()).toBe('');
+  });
+
+  it('clears a failed upload when the next photo is picked', () => {
+    facade.uploadItemPhoto('coq', anImage());
+    httpCtrl.expectOne('/api/catalogue/photo/signature').flush(null, serverError);
+
+    facade.uploadItemPhoto('coq', anImage());
+
+    expect(facade.photoError()).toBe(false);
+    httpCtrl.expectOne('/api/catalogue/photo/signature').flush(signedFor('vendors/acme/items/coq'));
+  });
+
+  describe('a new dish', () => {
+    it('starts with no photo staged', () => {
+      facade.uploadItemPhoto('coq', anImage());
+      httpCtrl.expectOne('/api/catalogue/photo/signature').flush(signedFor('vendors/acme/items/coq'));
+
+      facade.beginItem();
+
+      expect(facade.newPhotoReference()).toBe('');
+    });
+
+    it('starts with no failed upload', () => {
+      facade.uploadItemPhoto('coq', anImage());
+      httpCtrl.expectOne('/api/catalogue/photo/signature').flush(null, serverError);
+
+      facade.beginItem();
+
+      expect(facade.photoError()).toBe(false);
+    });
+
+    it('starts with no refused photo', () => {
+      facade.uploadItemPhoto('coq', ofSize(MAX_SOURCE_BYTES + 1));
+
+      facade.beginItem();
+
+      expect(facade.photoTooLarge()).toBe(false);
+    });
+
+    it('starts with no upload under way', () => {
+      facade.uploadItemPhoto('coq', anImage());
+
+      facade.beginItem();
+
+      expect(facade.photoUploading()).toBe(false);
+      httpCtrl.expectOne('/api/catalogue/photo/signature').flush(signedFor('vendors/acme/items/coq'));
+    });
   });
 
   it('persists an uploaded photo for an item already in the catalogue, then swaps it optimistically', () => {
@@ -294,6 +357,23 @@ describe('Catalogue', () => {
     ]);
   });
 
+  it('adds the item at the end of the ones it holds', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/catalogue').flush({ items });
+
+    facade.addItem({ itemId: 'coq', name: 'Coq au vin', description: '', price: 1500, allergens: [] });
+    httpCtrl.expectOne('/api/catalogue').flush(null);
+
+    expect(facade.items().map((dish) => dish.itemId())).toEqual(['item-1', 'coq']);
+  });
+
+  it('returns to the catalogue once the item is added', async () => {
+    facade.addItem({ itemId: 'coq', name: 'Coq au vin', description: '', price: 1500, allergens: [] });
+    httpCtrl.expectOne('/api/catalogue').flush(null);
+
+    await waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard/catalogue'));
+  });
+
   it('defaults the optimistic image reference to empty when there is no photo', () => {
     facade.addItem({ itemId: 'coq', name: 'Coq au vin', description: '', price: 1500, allergens: [] });
 
@@ -321,6 +401,37 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual([
       new Dish({ itemId: 'item-1', name: 'Bœuf mode', description: 'Version express', price: 1400, imageReference: 'v1/items/acme/item-1', allergens: ['eggs'] }),
     ]);
+  });
+
+  it('revises only the item it names', () => {
+    const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: '', price: 1100, imageReference: '', allergens: null };
+    facade.load();
+    httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });
+
+    facade.reviseItem({ itemId: 'item-1', name: 'Bœuf mode', description: '', price: 1400, allergens: [] });
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null);
+
+    expect(facade.items()[1]).toEqual(new Dish(second));
+  });
+
+  it('revises a dish sold by variant, its variants with it', () => {
+    const variants = [{ name: 'Petite', description: '', price: 900 }, { name: 'Grande', description: '', price: 1400 }];
+    facade.load();
+    httpCtrl.expectOne('/api/catalogue').flush({ items });
+
+    facade.reviseItem({ itemId: 'item-1', name: 'Pizza', description: '', variants, allergens: [] });
+    const req = httpCtrl.expectOne('/api/catalogue/item-1');
+    expect(req.request.body).toEqual({ name: 'Pizza', description: '', variants, allergens: [] });
+    req.flush(null);
+
+    expect(facade.items()[0].pricing().value()).toEqual({ variants });
+  });
+
+  it('returns to the catalogue once the item is revised', async () => {
+    facade.reviseItem({ itemId: 'item-1', name: 'Bœuf mode', description: '', price: 1400, allergens: [] });
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null);
+
+    await waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard/catalogue'));
   });
 
   it('reorders the items, putting the chosen order to the order route', () => {
@@ -393,6 +504,17 @@ describe('Catalogue', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ imageReference: 'v3/items/acme/item-1' });
     req.flush(null);
+  });
+
+  it('swaps only the image of the item it names', () => {
+    const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: '', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
+    facade.load();
+    httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });
+
+    facade.changeItemPhoto('item-1', 'v3/items/acme/item-1');
+    httpCtrl.expectOne('/api/catalogue/item-1/photo').flush(null);
+
+    expect(facade.items()[1].imageReference()).toBe('v1/items/acme/item-2');
   });
 
   it('swaps the item image optimistically on success, keeping its other fields', () => {

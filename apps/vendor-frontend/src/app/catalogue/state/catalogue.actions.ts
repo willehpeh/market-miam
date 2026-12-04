@@ -6,10 +6,7 @@ export const LoadCatalogueSuccess = createAction(
   '[Catalogue] Load Catalogue Success',
   props<{ items: CatalogueItemView[] }>()
 );
-export const LoadCatalogueFailure = createAction(
-  '[Catalogue] Load Catalogue Failure',
-  props<{ status: number }>()
-);
+export const LoadCatalogueFailure = createAction('[Catalogue] Load Catalogue Failure');
 export const BeginItem = createAction('[Catalogue] Begin Item');
 export const UploadItemPhoto = createAction('[Catalogue] Upload Item Photo', props<{ itemId: string; file: File }>());
 export const UploadItemPhotoSuccess = createAction(
