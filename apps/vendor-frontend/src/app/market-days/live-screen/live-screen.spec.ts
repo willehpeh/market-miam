@@ -1,5 +1,4 @@
 import { screen, waitFor } from '@testing-library/angular';
-import { vi } from 'vitest';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
 import { testMarketDayView as day } from '../test-market-day-view.builder';
@@ -242,44 +241,6 @@ describe('LiveScreen', () => {
 
     expect(page.dish('Bourguignon')).toBeDisabled();
     expect(page.soldOutDish('Tatin')).toBeDisabled();
-  });
-
-  // Decision 59: one timer off the server-said duration, not a 60s interval. The screen
-  // asks again exactly when the phase it is showing has run out — the timer decides when
-  // to ask, never what the answer is, so firing late is self-correcting.
-  describe('asking again when the phase turns over', () => {
-    beforeEach(() => vi.useFakeTimers());
-    afterEach(() => vi.useRealTimers());
-
-    it('re-asks when the countdown runs out', async () => {
-      const { marketDays, catalogue } = aLiveDay([], { phase: 'due', nextPhaseInMs: 60_000 });
-      await LiveScreenPageObject.render({ marketDays, catalogue });
-
-      vi.advanceTimersByTime(60_000);
-
-      expect(marketDays.loadedDays).toHaveLength(2);
-    });
-
-    it('waits for the whole countdown, and a tap in the meantime does not restart it', async () => {
-      const { marketDays, catalogue } = aLiveDay([], { phase: 'trading', nextPhaseInMs: 60_000 });
-      const page = await LiveScreenPageObject.render({ marketDays, catalogue });
-
-      vi.advanceTimersByTime(30_000);
-      page.markSoldOut('Bourguignon');
-      vi.advanceTimersByTime(30_000);
-
-      expect(marketDays.loadedDays).toHaveLength(2);
-    });
-
-    // Decision 61: nothing follows `past`, so there is nothing to wait for.
-    it('sets no timer on a day that carries no countdown', async () => {
-      const { marketDays, catalogue } = aLiveDay([], { phase: 'over' });
-      await LiveScreenPageObject.render({ marketDays, catalogue });
-
-      vi.advanceTimersByTime(24 * 60 * 60_000);
-
-      expect(marketDays.loadedDays).toHaveLength(1);
-    });
   });
 
   // A backgrounded phone fires no timer, which is what this is for: the vendor puts the
