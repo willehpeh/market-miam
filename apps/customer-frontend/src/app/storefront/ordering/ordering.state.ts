@@ -29,11 +29,7 @@ export const orderingFeature = createFeature({
   ),
 });
 
-export const selectTakingOrders = createSelector(
-  storefrontFeature.selectView,
-  orderingFeature.selectCanTakePayments,
-  (view, canTakePayments) => live(view) && canTakePayments,
-);
+
 
 export const selectCheckout = createSelector(
   basketFeature.selectLines,
@@ -48,3 +44,10 @@ export const selectCheckout = createSelector(
 );
 
 export const selectTermsOfSale = createSelector(storefrontFeature.selectPublished, (published) => published && TermsOfSale.of(published));
+
+export const selectTakingOrders = createSelector(
+  storefrontFeature.selectView,
+  orderingFeature.selectCanTakePayments,
+  selectTermsOfSale,
+  (view, canTakePayments, terms) => live(view) && canTakePayments && terms !== null,
+);
