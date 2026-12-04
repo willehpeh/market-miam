@@ -115,6 +115,64 @@ describe('AddSchedule', () => {
     });
   });
 
+  it('registers what the vendor typed without its stray spaces', async () => {
+    const markets = new FakeMarketScheduleFacade();
+    const page = await AddSchedulePageObject.render({ markets });
+    page.enterName('  Marché de Monplaisir ').enterPostalCode(' 69008 ').enterTown(' Lyon ').pickDay('mardi');
+
+    page.add();
+
+    expect(markets.registered?.market).toEqual({ name: 'Marché de Monplaisir', codePostal: '69008', town: 'Lyon' });
+  });
+
+  it('will not register a postal code of four digits', async () => {
+    const markets = new FakeMarketScheduleFacade();
+    const page = await AddSchedulePageObject.render({ markets });
+    page.enterName('Marché de Monplaisir').enterPostalCode('6900').enterTown('Lyon').pickDay('mardi');
+
+    page.add();
+
+    expect(markets.registered).toBeUndefined();
+  });
+
+  it('will not register a market with no name', async () => {
+    const markets = new FakeMarketScheduleFacade();
+    const page = await AddSchedulePageObject.render({ markets });
+    page.enterPostalCode('69008').enterTown('Lyon').pickDay('mardi');
+
+    page.add();
+
+    expect(markets.registered).toBeUndefined();
+  });
+
+  it('will not register a day that closes as it opens', async () => {
+    const markets = new FakeMarketScheduleFacade();
+    const page = await AddSchedulePageObject.render({ markets });
+    page.enterName('Marché de Monplaisir').enterPostalCode('69008').enterTown('Lyon').pickDay('mardi');
+
+    page.enterEndTime('mardi', '08:00').add();
+
+    expect(markets.registered).toBeUndefined();
+  });
+
+  it('marks each field it cannot take once the vendor leaves it', async () => {
+    const page = await AddSchedulePageObject.render();
+
+    page.leaveName().enterPostalCode('69').leavePostalCode().leaveTown();
+
+    expect(page.nameField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.postalCodeInput()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.townField()).toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('offers the new-market form without waiting for the calendar', async () => {
+    const markets = new FakeMarketScheduleFacade();
+    markets.loading.set(true);
+    const page = await AddSchedulePageObject.render({ markets });
+
+    expect(page.nameField()).toBeInTheDocument();
+  });
+
   it('will not submit when a day closes before it opens', async () => {
     const page = await AddSchedulePageObject.render();
     page.enterName('Marché de Monplaisir').enterPostalCode('69008').enterTown('Lyon').pickDay('mardi');
@@ -279,6 +337,40 @@ describe('AddSchedule', () => {
       expect(page.nameField()).toHaveValue('Marché Renommé');
     });
 
+    it('edits the schedule its link names', async () => {
+      const other = { ...existing, scheduleId: 'schedule-2', marketId: 'market-2', market: { ...existing.market, name: 'Marché Saint-Antoine' } };
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf(other, existing), scheduleId: 'schedule-1' });
+
+      expect(page.nameField()).toHaveValue('Marché de Belleville');
+    });
+
+    it('keeps a fortnightly market fortnightly', async () => {
+      const markets = schedulesOf({ ...existing, frequency: { weeks: 2 } });
+      const page = await AddSchedulePageObject.render({ markets, scheduleId: 'schedule-1' });
+
+      page.enterName('Marché Renommé').save();
+
+      expect(markets.amended?.schedule.frequency).toEqual({ weeks: 2 });
+    });
+
+    it('opens a stored day with no hours blank', async () => {
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf({ ...existing, days: [{ day: 'TUE' }] }), scheduleId: 'schedule-1' });
+
+      expect(page.startTimeField('mardi')).toHaveValue('');
+    });
+
+    it('keeps the days the vendor picked when the store updates underneath', async () => {
+      const markets = stillLoading();
+      const page = await AddSchedulePageObject.render({ markets, scheduleId: 'schedule-1' });
+      deliver(markets, [existing]);
+      page.detectChanges().pickDay('jeudi');
+
+      markets.schedules.set([{ ...existing, startDate: '2026-08-01' }]);
+      page.detectChanges();
+
+      expect(page.dayButton('jeudi')).toHaveAttribute('aria-pressed', 'true');
+    });
+
     it('says so when the market is no longer in the calendar, offering no save', async () => {
       const markets = stillLoading();
       const page = await AddSchedulePageObject.render({ markets, scheduleId: 'schedule-1' });
@@ -287,7 +379,7 @@ describe('AddSchedule', () => {
       page.detectChanges();
 
       expect(screen.getByText(/n'est plus dans votre calendrier/i)).toBeVisible();
-      expect(page.marketsLink()).toBeInTheDocument();
+      expect(page.marketsLink()).toHaveAttribute('href', '/dashboard/markets');
       expect(page.querySaveButton()).not.toBeInTheDocument();
     });
 
