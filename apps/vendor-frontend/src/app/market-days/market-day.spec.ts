@@ -19,6 +19,8 @@ import { marketScheduleFeature } from '../markets/market-schedule.state';
 import { MarketScheduleEffects } from '../markets/market-schedule.effects';
 import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 import { StoreMarketScheduleFacade } from '../markets/store.market-schedule.facade';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const day: Omit<MarketDayView, 'itemIds'> = {
   scheduleId: 'schedule-1',
@@ -65,6 +67,7 @@ describe('MarketDays', () => {
         provideState(marketScheduleFeature),
         provideEffects(MarketScheduleEffects),
         { provide: MarketScheduleFacade, useClass: StoreMarketScheduleFacade },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(MarketDayFacade);
@@ -318,6 +321,14 @@ describe('MarketDays', () => {
     const req = httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu');
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ itemIds: ['item-2', 'item-1'] });
+  });
+
+  it('says the menu was not saved when the save fails', () => {
+    facade.setMenu('market-1', '2026-08-15', ['item-1']);
+
+    httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le menu n'a pas été enregistré. Veuillez réessayer.");
   });
 
   it('patches the saved day in place rather than refetching', async () => {
