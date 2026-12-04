@@ -133,6 +133,14 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(0);
   });
 
+  it('links the CGV to their page', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.termsLink()).toHaveAttribute('href', '/conditions-generales-de-vente');
+  });
+
   it('checks out once the CGV are accepted and Commander is pressed', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
