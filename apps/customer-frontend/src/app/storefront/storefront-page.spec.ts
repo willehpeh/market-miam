@@ -515,6 +515,19 @@ describe('StorefrontPage', () => {
     expect(sheet.queryQuantity()).not.toBeInTheDocument();
   });
 
+  it('offers no format to choose for a dish by format sold out for the day', async () => {
+    const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
+    const soldOut: StorefrontViewModel = {
+      ...ACME_LIVE_WITH_PIZZA_BY_FORMAT,
+      upcomingMarkets: [{ ...market, items: [{ ...market.items[0], soldOut: true }] }],
+    };
+    const page = await open(soldOut, new StubOrderingFacade(true));
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.formatChoices()).toEqual([]);
+  });
+
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
 
