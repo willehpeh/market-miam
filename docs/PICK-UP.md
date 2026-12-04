@@ -91,42 +91,15 @@ All in `apps/customer-frontend`, none of it visible in production yet: Ordering 
 
 ## Next, in order
 
-1. **The basket's page at `/panier`.** Decided with the owner on 2 December:
-   - **The route**: `{ path: 'panier', component: BasketPage }`, rendered on the server like the other pages (the
-     `**` server route). The server holds no basket, so it renders the empty page, which is what a reload or a
-     direct visit should say. Revisit the render mode at backlog item 6, when the basket is kept in session storage
-     across Stripe's trip and the server's empty page would show before the browser's lines.
-   - **The lines**: a new facade signal, `lines: Signal<PricedLine[]>`. `PricedLine` gains the dish's ID and name
-     beside its unit price and quantity; `Basket` builds the lines from the menu and `total(menu)` sums them; the
-     store gets `selectBasketLines`, the fake a `computed` over the same `Basket`. A line whose dish left the menu
-     waits for *Épuisé* and the refusals.
-   - **The page object** reads the lines from a `<ul>`, each `<li>` holding a `<div role="group"
-     [attr.aria-label]="…">` named by the line (the dish, its format once formats come), so a screen reader hears
-     which dish each *Augmenter la quantité* belongs to, with no per-line IDs. It offers `lines()`, `line(name)`,
-     `increaseQuantityOf(name)`, `decreaseQuantityOf(name)` and `quantityOf(name)`, each scoped to the group. When
-     the basket first needs a stepper, the stepper's queries move into a shared `QuantityStepperPageObject` built on
-     a container, used by `ItemSheetPageObject` (on the dialog) and `BasketPageObject` (on each line), its own
-     actions unchanged; a refactor under a green bar.
-   - **The reds left, in order**:
-     1. + raises a line and its total; − at 1 removes the line (page). Changing a line, and removing one changed to
-        none (contract). To decide then: the commands' names, the stepper's minimum (0 here, 1 in the sheet), and
-        the stepper's *quantité* label, which wireframe 05 does not draw on the lines.
-     2. *Total TTC*, with *TVA non applicable, art. 293 B du CGI.* under the franchise. The total's arithmetic is
-        already in the contract: the page test checks it is shown.
-   - **Left out, on purpose**: a test that only finds a page at its address (the routes spec dropped the root's,
-     the carte's and the mentions légales' on 2 December); a test that a link is a `routerLink` rather than a plain
-     `href`, which pins Angular, not the customer (the round trip covers what it changes); the routes spec pins that the
-     basket's page shows no basket link. The subtitle
-     *Marché de Belleville · aujourd'hui · à retirer au stand avec votre code* waits for step 4's copy: it promises
-     a code nothing makes yet.
-2. **A dish already in the basket edited from its sheet**: the sheet opens on the line's quantity, the stepper
+1. **A dish already in the basket edited from its sheet**: the sheet opens on the line's quantity, the stepper
    changes the line at each tap, its − a bin at 1 that removes the line and closes the sheet, with no *Ajouter*
-   button (decided 30 November). Add a frame to the wireframes first.
-3. **A dish sold by format**: its format chosen in the sheet, which brings back its quantity and button.
-4. ***Commander*** asking for the CGV box until it is ticked; the placeholder CGV page; then *Commander* sending
+   button (decided 30 November). Add a frame to the wireframes first. The stepper already takes `fewest` and shows
+   the bin at 1 when it is 0, as the basket's lines do; `change(line)` sends the new quantity, 0 removing the line.
+2. **A dish sold by format**: its format chosen in the sheet, which brings back its quantity and button.
+3. ***Commander*** asking for the CGV box until it is ticked; the placeholder CGV page; then *Commander* sending
    the basket with the CGV text's SHA-256 (Web Crypto) and the featured market's ID, read at that moment, to
    *Check out*, and the customer to Stripe's page.
-5. Then the dependency upgrade (NEXT_BEHAVIOURS, *Next*).
+4. Then the dependency upgrade (NEXT_BEHAVIOURS, *Next*).
 
 ## Open with the owner
 
