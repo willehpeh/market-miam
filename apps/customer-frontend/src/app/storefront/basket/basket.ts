@@ -27,7 +27,7 @@ export class Basket {
   private priced(dish: ItemViewModel, line: BasketLine): PricedLine {
     const format = dish.variants?.find((variant) => variant.name === line.variant);
     return format
-      ? new PricedLine(dish.itemId, `${dish.name} · ${format.name}`, Euros.ofCents(format.price ?? 0), line.quantity)
+      ? new PricedLine(dish.itemId, `${dish.name} · ${format.name}`, Euros.ofCents(format.price ?? 0), line.quantity, format.name)
       : new PricedLine(dish.itemId, dish.name, Euros.ofCents(dish.price ?? 0), line.quantity);
   }
 }

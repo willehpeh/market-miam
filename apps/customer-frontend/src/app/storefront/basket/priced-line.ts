@@ -6,6 +6,7 @@ export class PricedLine {
     readonly name: string,
     readonly unitPrice: Euros,
     readonly quantity: number,
+    readonly variant?: string,
   ) {}
 
   price(): Euros {
