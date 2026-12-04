@@ -31,6 +31,10 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return new BasketPageObject(view);
   }
 
+  termsLink(): HTMLElement {
+    return screen.getByRole('link', { name: 'conditions générales de vente' });
+  }
+
   acceptTerms(): this {
     return this.press(screen.getByRole('checkbox', { name: /^J'accepte les conditions générales de vente/ }));
   }
