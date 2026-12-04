@@ -22,6 +22,10 @@ export class FakeBasketFacade implements BasketFacade {
     });
   }
 
+  change(line: BasketLine): void {
+    void line;
+  }
+
   ordersStop(): void {
     this.added.set([]);
   }
