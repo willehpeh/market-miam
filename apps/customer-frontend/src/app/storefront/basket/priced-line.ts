@@ -10,6 +10,10 @@ export class PricedLine {
     readonly variant?: string,
   ) {}
 
+  key(): string {
+    return `${this.itemId}/${this.variant ?? ''}`;
+  }
+
   changedTo(quantity: number): BasketLine {
     return { itemId: this.itemId, quantity, variant: this.variant };
   }
