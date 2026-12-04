@@ -429,6 +429,15 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 2]]);
   });
 
+  it('leaves the basket as it is until the sheet has closed, so the sheet keeps its ending as it slides away', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+
+    page.openDish('Bœuf bourguignon').addToBasket();
+
+    expect(basket.lines()).toEqual([]);
+  });
+
   it.each([
     { dish: 'Bœuf bourguignon', quantity: 2, total: '26,00 €' },
     { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
