@@ -4,6 +4,7 @@ import { screen } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
 import { BasketFacade } from './basket.facade';
 import { basketFor, FakeBasketFacade } from './fake.basket.facade';
+import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
@@ -51,8 +52,12 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
 };
 
 describe('BasketPage', () => {
-  function open(view: StorefrontViewModel | null, basket: BasketFacade = new FakeBasketFacade()): Promise<BasketPageObject> {
-    return BasketPageObject.render({ storefront: storefrontOf(view), basket });
+  function open(
+    view: StorefrontViewModel | null,
+    basket: BasketFacade = new FakeBasketFacade(),
+    ordering = new FakeOrderingFacade(true),
+  ): Promise<BasketPageObject> {
+    return BasketPageObject.render({ storefront: storefrontOf(view), basket, ordering });
   }
 
   it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {

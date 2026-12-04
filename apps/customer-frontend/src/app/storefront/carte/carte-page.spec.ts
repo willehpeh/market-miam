@@ -2,7 +2,7 @@ import { Euros } from '../../core/euros';
 import { FlatPrice, HiddenPrice } from '../items/dish-price';
 import { screen, within } from '@testing-library/angular';
 import { storefrontOf } from '../fake.storefront.facade';
-import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
+import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { CartePageObject } from './carte-page.page-object';
 
@@ -33,7 +33,7 @@ const ACME: Extract<StorefrontViewModel, { status: 'published' }> = {
 };
 
 describe('CartePage', () => {
-  function open(view: StorefrontViewModel | null, ordering = new StubOrderingFacade()): Promise<CartePageObject> {
+  function open(view: StorefrontViewModel | null, ordering = new FakeOrderingFacade()): Promise<CartePageObject> {
     return CartePageObject.render({ storefront: storefrontOf(view), ordering });
   }
 
@@ -169,7 +169,7 @@ describe('CartePage', () => {
   it('offers nothing to add to the basket, even while the storefront takes orders', async () => {
     const page = await open(
       { ...ACME, items: [{ ...ACME.items[0], price: new FlatPrice(Euros.ofCents(1300)) }] },
-      new StubOrderingFacade(true),
+      new FakeOrderingFacade(true),
     );
 
     const sheet = page.openDish('Bœuf bourguignon');

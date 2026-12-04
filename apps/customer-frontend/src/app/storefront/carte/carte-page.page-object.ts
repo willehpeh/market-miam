@@ -4,7 +4,7 @@ import { PageObject } from '../../core/page-object';
 import { ItemSheetPageObject } from '../items/item-sheet.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
-import { StubOrderingFacade } from '../ordering/stub.ordering.facade';
+import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { CartePage } from './carte-page';
 
@@ -18,7 +18,7 @@ export class CartePageObject extends PageObject<CartePage> {
 
   static async render({
     storefront = new FakeStorefrontFacade(),
-    ordering = new StubOrderingFacade(),
+    ordering = new FakeOrderingFacade(),
   }: { storefront?: StorefrontFacade; ordering?: OrderingFacade } = {}) {
     const view = await render(CartePage, {
       providers: [
