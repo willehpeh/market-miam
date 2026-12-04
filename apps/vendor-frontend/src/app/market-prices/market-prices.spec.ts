@@ -74,6 +74,14 @@ describe('MarketPrices', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/market-prices').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
   it('asks again on the next load after a failed one', () => {
     facade.load();
     httpCtrl.expectOne('/api/market-prices').flush(null, { status: 500, statusText: 'Server Error' });
