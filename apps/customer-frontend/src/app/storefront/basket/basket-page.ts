@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { form, FormField, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
@@ -8,7 +9,7 @@ import { BasketFacade } from './basket.facade';
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, QuantityStepper, RouterLink],
+  imports: [BackToStorefrontHeader, FormField, QuantityStepper, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -43,6 +44,22 @@ import { BasketFacade } from './basket.facade';
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
+        <form class="mt-6" novalidate (submit)="order($event)">
+          <label class="flex items-start gap-3 text-base text-ink">
+            <input
+              type="checkbox"
+              class="mt-1 size-5 shrink-0 accent-brand"
+              [formField]="terms.accepted"
+              [attr.aria-invalid]="refused()"
+              [attr.aria-describedby]="refused() ? 'terms-refused' : null"
+            />
+            <span>J'accepte les conditions générales de vente de {{ storefront()?.name }}.</span>
+          </label>
+          @if (refused()) {
+            <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
+          }
+          <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
+        </form>
       } @else {
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
@@ -56,4 +73,13 @@ import { BasketFacade } from './basket.facade';
 export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
+  protected readonly terms = form(signal({ accepted: false }), (path) => {
+    required(path.accepted);
+  });
+  protected readonly refused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
+
+  protected order(event: Event): void {
+    event.preventDefault();
+    void submit(this.terms, async () => undefined);
+  }
 }
