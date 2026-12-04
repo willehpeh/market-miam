@@ -400,6 +400,21 @@ describe('PriceEditor', () => {
     expect(page.querySaveButton()).toBeNull();
   });
 
+  it('asks every feed again when the vendor retries', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const prices = new FakeMarketPricesFacade();
+    const schedules = new FakeMarketScheduleFacade();
+    prices.failed.set(true);
+    const page = await PriceEditorPageObject.render({ catalogue, prices, schedules });
+    catalogue.loaded = prices.loaded = schedules.loaded = false;
+
+    page.retry();
+
+    expect(catalogue.loaded).toBe(true);
+    expect(prices.loaded).toBe(true);
+    expect(schedules.loaded).toBe(true);
+  });
+
   it('says the carte is empty when there is nothing to price', async () => {
     const page = await PriceEditorPageObject.render({ schedules: schedulesOf(belleville) });
 
