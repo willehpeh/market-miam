@@ -67,7 +67,7 @@ import { ItemViewModel } from '../storefront-view-model';
               class="mt-6"
               [quantity]="inBasket.quantity"
               [fewest]="0"
-              (quantityChange)="changed.emit({ itemId: inBasket.itemId, quantity: $event })"
+              (quantityChange)="change(inBasket, $event)"
             />
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (takingOrders() && draft(); as draft) {
@@ -105,6 +105,13 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.sheet().open();
+  }
+
+  protected change(line: PricedLine, quantity: number): void {
+    this.changed.emit({ itemId: line.itemId, quantity });
+    if (quantity === 0) {
+      this.sheet().close();
+    }
   }
 
   protected add(item: ItemViewModel): void {
