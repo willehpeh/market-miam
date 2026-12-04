@@ -8,7 +8,7 @@ import { FakeBrowserLocation } from '../../core/fake.browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
 import { CHEZ_MARIE_CGV } from '../cgv/chez-marie-cgv';
-import { PublishedCustomerStorefront } from '../customer-storefront';
+import { Editeur, PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
@@ -32,20 +32,22 @@ const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => 
   ...overrides,
 });
 
-const chezMarieAt = (market: UpcomingMarket): PublishedCustomerStorefront => ({
+const MARIE_DUPONT: Editeur = {
+  legalName: 'Marie Dupont',
+  address: '12 rue des Lilas, 75011 Paris',
+  siret: '73282932000074',
+  contactEmail: 'contact@chezmarie.fr',
+  phone: '01 23 45 67 89',
+  publicationDirector: 'Marie Dupont',
+  vatRegime: 'franchise',
+  vatNumber: null,
+  company: null,
+  mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
+};
+
+const chezMarieAt = (market: UpcomingMarket, editeur: Editeur = MARIE_DUPONT): PublishedCustomerStorefront => ({
   status: 'published',
-  editeur: {
-    legalName: 'Marie Dupont',
-    address: '12 rue des Lilas, 75011 Paris',
-    siret: '73282932000074',
-    contactEmail: 'contact@chezmarie.fr',
-    phone: '01 23 45 67 89',
-    publicationDirector: 'Marie Dupont',
-    vatRegime: 'franchise',
-    vatNumber: null,
-    company: null,
-    mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
-  },
+  editeur,
   name: 'Chez Marie',
   description: '',
   phone: '',
@@ -110,6 +112,15 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
     expect(ordering.takingOrders()).toBe(true);
+  });
+
+  it('takes no orders from a vendor who names no médiateur, whatever Ordering said', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville(), { ...MARIE_DUPONT, mediator: null }));
+
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    expect(ordering.takingOrders()).toBe(false);
   });
 
   it('takes no orders once the market is no longer in progress, whatever Ordering said', () => {
