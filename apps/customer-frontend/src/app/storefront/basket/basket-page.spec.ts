@@ -76,4 +76,16 @@ describe('BasketPage', () => {
     expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('3');
     expect(page.line('Bœuf bourguignon')).toHaveTextContent('39,00 €');
   });
+
+  it('removes a line with − at 1', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.decreaseQuantityOf('Tarte tatin');
+
+    expect(page.queryLine('Tarte tatin')).not.toBeInTheDocument();
+    expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
+  });
 });

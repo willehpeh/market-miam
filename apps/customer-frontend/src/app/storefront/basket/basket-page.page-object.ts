@@ -35,12 +35,20 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return screen.getByRole('group', { name: dishName });
   }
 
+  queryLine(dishName: string): HTMLElement | null {
+    return screen.queryByRole('group', { name: dishName });
+  }
+
   quantityOf(dishName: string): HTMLElement {
     return this.stepperOf(dishName).quantity();
   }
 
   increaseQuantityOf(dishName: string): this {
     return this.press(this.stepperOf(dishName).increaseButton());
+  }
+
+  decreaseQuantityOf(dishName: string): this {
+    return this.press(this.stepperOf(dishName).decreaseButton());
   }
 
   private stepperOf(dishName: string): QuantityStepperPageObject {
