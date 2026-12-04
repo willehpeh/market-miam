@@ -35,8 +35,8 @@ few lines where things stand and putting the next step's first question to me.
 ## Where things stand
 
 - **Measuring the vendor features** (break the code, see which specs notice, sort the survivors with the owner):
-  onboarding, selling record, market prices, market schedule, legal identity, storefront, market day and catalogue are done.
-  Next: **notifications**.
+  every feature is done: onboarding, selling record, market prices, market schedule, legal identity, storefront,
+  market day, catalogue and notifications. The admin app and the customer storefront were not measured this way.
 - **Done on 3–4 December**, all on `main`:
   - The price editor holds its feeds as one `Feeds` (`core/feeds.ts`), which loads them and says when any is loading
     or failed; after a failed load it shows *Les tarifs n'ont pas pu être chargés.* and *Réessayer* in place of its
@@ -49,24 +49,27 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **Measure notifications** (`apps/vendor-frontend/src/app/core/notifications/`): the banner, its store and the
-   error interceptor that raises it.
+1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: a refused change says
+   nothing (nine failure actions, one design); the other forms to the price editor's error design; a failed feed
+   reads as emptiness outside the price editor; the live screen can show the wrong day; the Stryker spike.
+2. **Measure another app the same way**, if the owner wants it: the admin app, or the customer storefront. The method:
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
      list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once
      (check that before running: a bad break aborts the run).
-   - Run warm, in the background: `python3 tools/storefront-checks/mutate.py 'apps/vendor-frontend/src/**/*.spec.ts'
-     <file> vendor-frontend --warm`. About 3 seconds a break.
+   - Run warm, in the background: `python3 tools/storefront-checks/mutate.py '<app>/src/**/*.spec.ts' <file> <project>
+     --warm`. A few seconds a break, minutes for a break in a file every spec loads.
    - List the tests no break failed and add breaks for them.
    - Sort the survivors for the owner, briefly: real rules to pin, rules no spec can motivate to delete, things to
      leave, removal candidates (a spec whose rule another states). The owner has so far approved each list whole:
      pin, show each pin failing under its break, delete, then commit and push to `main`.
    - Survivors that belong to a form's error design (a disabled submit, a message waiting for a touch, the reasons
      under the button) are left unpinned: the backlog line moving the forms to the price editor's design covers them.
-2. **The rest of Polish**, from the backlog, the owner choosing.
 
 ## What the measuring has taught
 
-- `no run` from `mutate.py` means the break did not compile: rewrite it.
+- `no run` from `mutate.py` means the break did not compile: rewrite it. A `no run` on the baseline means the script
+  cannot read the test output: since Nx 24 it asks for `--output-style=stream-without-prefixes`. Stop a run with
+  Ctrl-C (SIGINT), never by killing it or with `timeout`: only then does it put the broken file back.
 - `fireEvent.click` reaches a disabled button in jsdom, so a test that clicks pins the guard behind the button, not
   the button.
 - A field with Angular's `required` is natively invalid, so `toBeInvalid()` passes without `aria-invalid`: assert the
