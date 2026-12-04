@@ -53,7 +53,7 @@ Keep them in step with the files.
 
 ## Icons
 
-Font Awesome Free 6, as an npm dependency — `@fortawesome/fontawesome-free`. It used to
+Font Awesome Free 7, as an npm dependency — `@fortawesome/fontawesome-free`. It used to
 arrive from `kit.fontawesome.com`, which is the same third-party-IP problem the fonts had
 and the same reason it had to go: a storefront visitor should not be announced to anyone
 to see an icon.
