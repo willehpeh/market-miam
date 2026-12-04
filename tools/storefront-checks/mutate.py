@@ -35,7 +35,8 @@ def cold():
     for name, path, old, new in mutations:
         restore = broken(path, old, new)
         try:
-            out = subprocess.run(['npx', 'nx', 'test', project, f'--include={spec}', '--skip-nx-cache'],
+            out = subprocess.run(['npx', 'nx', 'test', project, f'--include={spec}', '--skip-nx-cache',
+                                  '--output-style=stream-without-prefixes'],
                                  cwd=root, capture_output=True, text=True).stdout
             report(name, ansi.sub('', out))
         finally:
@@ -44,7 +45,7 @@ def cold():
 
 def watched():
     proc = subprocess.Popen(['npx', 'nx', 'run', f'{project}:test:watch', f'--include={spec}', '--coverage=false',
-                             '--skip-nx-cache'], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                             '--skip-nx-cache', '--output-style=stream-without-prefixes'], cwd=root, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                             text=True, start_new_session=True, env={**os.environ, 'NX_TUI': 'false'})
     lines = queue.Queue()
     threading.Thread(target=lambda: [lines.put(ansi.sub('', line)) for line in proc.stdout], daemon=True).start()
