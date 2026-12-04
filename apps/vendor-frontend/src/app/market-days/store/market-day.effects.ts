@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, map, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MarketDays } from '../market-days';
 import { selectMarketDays } from './market-day.state';
@@ -59,6 +59,17 @@ export class MarketDayEffects {
           map(day => LoadMarketDaySuccess({ day })),
           catchError(() => of(LoadMarketDayFailure())),
         ),
+      ),
+    ),
+  );
+
+  reaskAtNextPhase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadMarketDaySuccess),
+      switchMap(({ day }) =>
+        day.nextPhaseInMs === undefined
+          ? EMPTY
+          : timer(day.nextPhaseInMs).pipe(map(() => LoadMarketDay({ marketId: day.marketId, date: day.date }))),
       ),
     ),
   );
