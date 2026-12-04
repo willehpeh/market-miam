@@ -50,6 +50,26 @@ describe('Bilan', () => {
     expect(screen.getByRole('status', { name: /chargement/i })).toBeTruthy();
   });
 
+  it('waits while the catalogue is still arriving', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past' }));
+      catalogue.loading.set(true);
+    });
+
+    expect(screen.getByRole('status', { name: /chargement/i })).toBeTruthy();
+  });
+
+  it('names the day and the market it is judging', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
+      catalogue.holding(...carte);
+    });
+
+    expect(screen.getByRole('heading', { name: /samedi 15 août/i })).toBeInTheDocument();
+    expect(screen.getByText(/Marché de la Croix-Rousse/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Bilan' })).toBeInTheDocument();
+  });
+
   // The live screen's own slot, read by a second screen (decision 70): one lazy-loaded
   // route, and no new data path for it to bring.
   it('asks for the one day it is judging', async () => {
@@ -72,6 +92,34 @@ describe('Bilan', () => {
       'Tatin',
     ]);
     expect(group('Bourguignon').getAllByRole('radio')).toHaveLength(3);
+  });
+
+  it('offers the answers worst to best', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
+      catalogue.holding(...carte);
+    });
+
+    expect(group('Bourguignon').getAllByRole('radio').map(radio => radio.closest('label')?.textContent?.trim())).toEqual([
+      'Moins bien vendu',
+      'Bien vendu',
+      'Épuisé',
+    ]);
+  });
+
+  it('keeps each dish\'s answer when the next dish is answered', async () => {
+    const { marketDays } = await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'] }));
+      catalogue.holding(...carte);
+    });
+
+    answer('Bourguignon', 'Bien vendu');
+    answer('Rôti', 'Épuisé');
+    finish();
+
+    expect(chosen('Bourguignon')).toEqual(['Bien vendu']);
+    expect(chosen('Rôti')).toEqual(['Épuisé']);
+    expect(marketDays.recordedBilan?.outcomes).toEqual({ 'item-1': 'did_well', 'item-2': 'sold_out' });
   });
 
   // Decision 49: a vendor who marked four dishes during service arrives at four answered
@@ -134,7 +182,7 @@ describe('Bilan', () => {
     answer('Bourguignon', 'Bien vendu');
     finish();
 
-    expect(marketDays.recordedBilan?.outcomes).toEqual({ 'item-1': 'did_well' });
+    expect(marketDays.recordedBilan?.outcomes).toStrictEqual({ 'item-1': 'did_well' });
   });
 
   // The word the dashboard's prompt turns on: a bilan the vendor left half-answered is one

@@ -35,9 +35,8 @@ few lines where things stand and putting the next step's first question to me.
 ## Where things stand
 
 - **Measuring the vendor features** (break the code, see which specs notice, sort the survivors with the owner):
-  onboarding, selling record, market prices, market schedule, legal identity and storefront are done, and the market day's
-  store, effects, facade, adapter, model and live screen. Next: **the market day's menu editor, bilan, prompt and
-  cards**, then catalogue, notifications.
+  onboarding, selling record, market prices, market schedule, legal identity, storefront and market day are done. Next:
+  **catalogue**, then notifications.
 - **Done on 3–4 December**, all on `main`:
   - The price editor holds its feeds as one `Feeds` (`core/feeds.ts`), which loads them and says when any is loading
     or failed; after a failed load it shows *Les tarifs n'ont pas pu être chargés.* and *Réessayer* in place of its
@@ -50,8 +49,8 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **Measure the rest of the market day** (`apps/vendor-frontend/src/app/market-days/`): the menu editor, the bilan,
-   the prompt, the cards, the closed notice and reopen button, `UnratedMarketDay`.
+1. **Measure the catalogue** (`apps/vendor-frontend/src/app/catalogue/`): the list, the add and revise form, the
+   reorder, the store, effects, facade, adapter, `Dish`, `Pricing`, allergens. Large: split it in two rounds.
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
      list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once
      (check that before running: a bad break aborts the run).
@@ -77,6 +76,8 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Open with the owner
 
+- **Two markets today.** The dashboard's *Prochain marché* card takes the first day that is not today, so a second
+  market today shows on no card. Leave it, or let the second card show it.
 - **The vendor facade fakes' name.** They record the commands they receive, and CLAUDE.md names a recording double
   `Spy…`. Keep `Fake…` as ADR 0061's facade fakes, rename them, or split each into a stub and a spy.
 - **Remote branches** a cloud container cannot delete: fully on `main`: `admin-account-list`, `admin-walking-skeleton`,
