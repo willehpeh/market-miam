@@ -130,6 +130,17 @@ describe('BasketPage', () => {
     expect(screen.queryByText('Acceptez les CGV pour commander.')).toBeInTheDocument();
   });
 
+  it('checks out once the CGV are accepted and Commander is pressed', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(1);
+  });
+
   it('shows the total TTC of every line', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
