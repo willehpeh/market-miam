@@ -414,6 +414,14 @@ describe('Catalogue', () => {
     ]);
   });
 
+  it('says the dish was not changed when the revision fails', () => {
+    facade.reviseItem({ itemId: 'item-1', name: 'Bœuf mode', description: '', price: 1400, allergens: [] });
+
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été modifié. Veuillez réessayer.");
+  });
+
   it('revises only the item it names', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: '', price: 1100, imageReference: '', allergens: null };
     facade.load();

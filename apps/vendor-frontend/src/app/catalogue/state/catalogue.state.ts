@@ -62,7 +62,6 @@ export const catalogueFeature = createFeature({
     // and the appended copy is newer than the projection — a follow-up GET could only
     // clobber it.
     on(AddItemSuccess, (state, { item }): CatalogueState => ({ ...state, fresh: true, items: [...state.items, item], newPhotoReference: '' })),
-    // ponytail: ReviseItemFailure is emitted but unreduced — same no-error-UX stance as AddItemFailure.
     // Optimistic: merge the revised fields by id on success, preserving the item's other fields (image).
     on(ReviseItemSuccess, (state, { itemId, name, description, price, variants, allergens }): CatalogueState => ({
       ...state,

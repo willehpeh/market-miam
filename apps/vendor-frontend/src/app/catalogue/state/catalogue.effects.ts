@@ -111,7 +111,7 @@ export class CatalogueEffects {
         const revision = { itemId, name, description, price, variants, allergens };
         return this.catalogue.revise(revision).pipe(
           map(() => ReviseItemSuccess(revision)),
-          catchError(() => of(ReviseItemFailure())),
+          catchError(() => of(ReviseItemFailure(), ErrorRaised({ message: "Le plat n'a pas été modifié. Veuillez réessayer." }))),
         );
       }),
     ),
