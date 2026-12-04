@@ -23,6 +23,10 @@ export class BasketPageObject extends PageObject<BasketPage> {
     return new BasketPageObject(view);
   }
 
+  order(): this {
+    return this.press(screen.getByRole('button', { name: 'Commander' }));
+  }
+
   heading(): HTMLElement {
     return screen.getByRole('heading', { level: 1 });
   }
