@@ -57,8 +57,8 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
 
 1. ***Commander***: the CGV box (signal forms, public API since Angular 22.0, fit it), the placeholder CGV page,
    then *Check out* and Stripe's page.
-2. The dependency upgrade (NEXT_BEHAVIOURS, *Next*), with a sweep of the explicit `OnPush`, now Angular 22's
-   default, across all three apps.
+2. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*): the upgrade landed on 4 December
+   without it.
 
 ## Open
 
@@ -91,7 +91,8 @@ push to `main` only if it has not moved; merge `main` back into the branch.
 
 ## Environment
 
-- Cloud session: `npm install`, then `git checkout package-lock.json`; push with `git -c push.negotiate=false`.
+- Cloud session: Node 24 and `npm ci` as CLAUDE.md says; the storefront checks need
+  `CHROMIUM_PATH=/opt/pw-browsers/chromium` since the upgrade's Playwright. Push with `git -c push.negotiate=false`.
   The Polish session pushes to `main` too: fetch before each landing.
 - Throwaway Postgres for container specs: see CLAUDE.md; check `pg_isready -h localhost -p 5433` first.
 - Stripe pages can't be paid from a cloud session: create by API, the owner pays.
