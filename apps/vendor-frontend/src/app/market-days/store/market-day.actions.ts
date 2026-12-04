@@ -3,7 +3,7 @@ import { ItemOutcome, MarketDayView, UnratedMarketDayView } from '../market-days
 
 export const LoadMarketDays = createAction('[Market Days] Load');
 export const LoadMarketDaysSuccess = createAction('[Market Days] Load Success', props<{ days: MarketDayView[] }>());
-export const LoadMarketDaysFailure = createAction('[Market Days] Load Failure', props<{ status: number }>());
+export const LoadMarketDaysFailure = createAction('[Market Days] Load Failure');
 // The live screen's own read (decision 58). Unlike the list it is never cached: the screen
 // is entered once per market and the day it shows changes under the vendor all morning.
 export const LoadMarketDay = createAction('[Market Days] Load Day', props<{ marketId: string; date: string }>());
