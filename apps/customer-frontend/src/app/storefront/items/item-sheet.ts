@@ -62,20 +62,18 @@ import { ItemViewModel } from '../storefront-view-model';
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
+          } @else if (takingOrders() && inBasket(); as inBasket) {
+            <app-quantity-stepper
+              class="mt-6"
+              [quantity]="inBasket.quantity"
+              (quantityChange)="changed.emit({ itemId: inBasket.itemId, quantity: $event })"
+            />
+            <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (takingOrders() && draft(); as draft) {
-            @if (inBasket(); as inBasket) {
-              <app-quantity-stepper
-                class="mt-6"
-                [quantity]="inBasket.quantity"
-                (quantityChange)="changed.emit({ itemId: inBasket.itemId, quantity: $event })"
-              />
-              <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
-            } @else {
-              <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-              <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
-                Ajouter au panier · {{ draft.price().label() }}
-              </button>
-            }
+            <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
+            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
+              Ajouter au panier · {{ draft.price().label() }}
+            </button>
           }
         }
       </ng-template>
