@@ -85,8 +85,10 @@ export const marketDayFeature = createFeature({
     // A re-ask over a day already on screen must not flip to loading: the phase timer and
     // the tab coming back both fire on a screen the vendor is using, and a spinner over it
     // would be the poll's old sin in a new place.
-    on(LoadMarketDay, (state): MarketDayState =>
-      (state.day.status === 'found' ? state : { ...state, day: { status: 'loading' } })),
+    on(LoadMarketDay, (state, { marketId, date }): MarketDayState =>
+      (state.day.status === 'found' && new MarketDay(state.day.day).isOn(marketId, date)
+        ? state
+        : { ...state, day: { status: 'loading' } })),
     on(LoadMarketDaySuccess, (state, { day }): MarketDayState => ({ ...state, day: { status: 'found', day } })),
     on(LoadMarketDayFailure, (state): MarketDayState => ({ ...state, day: { status: 'missing' } })),
     // Optimistic: the response is void and the projection lags it by 4–275ms, so the day
