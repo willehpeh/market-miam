@@ -17,6 +17,8 @@ import { FakePhotoUploads } from '../storefront/fake.photo-uploads';
 import { MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES, PhotoDownscale } from '../storefront/photo-downscale';
 import { FakePhotoDownscale } from '../storefront/fake.photo-downscale';
 import { SignedUpload } from '../storefront/signed-upload';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const items: CatalogueItemView[] = [
   { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté maison', price: 1300, imageReference: 'v1/items/acme/item-1', allergens: ['gluten', 'milk'] },
@@ -67,6 +69,7 @@ describe('Catalogue', () => {
         provideHttpClientTesting(),
         provideRouter([{ path: 'dashboard/catalogue', children: [] }]),
         { provide: CatalogueFacade, useClass: StoreCatalogueFacade },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(CatalogueFacade);
@@ -357,6 +360,14 @@ describe('Catalogue', () => {
     ]);
   });
 
+  it('says the dish was not added when the add fails', () => {
+    facade.addItem({ itemId: 'coq', name: 'Coq au vin', description: '', price: 1500, allergens: [] });
+
+    httpCtrl.expectOne('/api/catalogue').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été ajouté. Veuillez réessayer.");
+  });
+
   it('adds the item at the end of the ones it holds', () => {
     facade.load();
     httpCtrl.expectOne('/api/catalogue').flush({ items });
@@ -401,6 +412,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual([
       new Dish({ itemId: 'item-1', name: 'Bœuf mode', description: 'Version express', price: 1400, imageReference: 'v1/items/acme/item-1', allergens: ['eggs'] }),
     ]);
+  });
+
+  it('says the dish was not changed when the revision fails', () => {
+    facade.reviseItem({ itemId: 'item-1', name: 'Bœuf mode', description: '', price: 1400, allergens: [] });
+
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été modifié. Veuillez réessayer.");
   });
 
   it('revises only the item it names', () => {
@@ -454,6 +473,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual([second, ...items].map((item) => new Dish(item)));
   });
 
+  it('says the order was not saved when the reorder fails', () => {
+    facade.reorderItems(['item-2', 'item-1']);
+
+    httpCtrl.expectOne('/api/catalogue/order').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le nouvel ordre n'a pas été enregistré. Veuillez réessayer.");
+  });
+
   it('returns to the catalogue once the new order is saved', async () => {
     facade.reorderItems(['item-2', 'item-1']);
     httpCtrl.expectOne('/api/catalogue/order').flush(null);
@@ -490,6 +517,14 @@ describe('Catalogue', () => {
     expect(facade.items()).toEqual(items.map((item) => new Dish(item)));
   });
 
+  it('says the dish was not deleted when the deletion fails', () => {
+    facade.retireItem('item-1');
+
+    httpCtrl.expectOne('/api/catalogue/item-1').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été supprimé. Veuillez réessayer.");
+  });
+
   it('returns to the catalogue once the item is deleted', async () => {
     facade.retireItem('item-1');
     httpCtrl.expectOne('/api/catalogue/item-1').flush(null);
@@ -504,6 +539,14 @@ describe('Catalogue', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ imageReference: 'v3/items/acme/item-1' });
     req.flush(null);
+  });
+
+  it('says the photo was not saved when the change fails', () => {
+    facade.changeItemPhoto('item-1', 'v3/items/acme/item-1');
+
+    httpCtrl.expectOne('/api/catalogue/item-1/photo').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("La photo du plat n'a pas été enregistrée. Veuillez réessayer.");
   });
 
   it('swaps only the image of the item it names', () => {

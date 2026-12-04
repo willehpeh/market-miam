@@ -12,6 +12,8 @@ import { StoreStorefrontFacade } from './store.storefront.facade';
 import { PhotoUploads } from './photo-uploads';
 import { FakePhotoUploads } from './fake.photo-uploads';
 import { SignedUpload } from './signed-upload';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 const ACME = { name: 'Acme Bakery', description: 'Fresh bread daily', phone: '', imageReference: '', subdomain: null, published: false, cartePricesVisible: true };
 
@@ -53,6 +55,7 @@ describe('Storefront', () => {
         provideHttpClientTesting(),
         { provide: StorefrontFacade, useClass: StoreStorefrontFacade },
         { provide: STOREFRONT_RETRY, useValue: { delayMs: 0, maxAttempts: 1 } },
+        provideNotifications(),
       ],
     });
     facade = TestBed.inject(StorefrontFacade);
@@ -169,6 +172,14 @@ describe('Storefront', () => {
       phone: '06 12 34 56 78',
     });
     req.flush(null);
+  });
+
+  it('says the information was not saved when the save fails', () => {
+    facade.save('La Table de Margaux', '', '');
+
+    httpCtrl.expectOne('/api/storefront').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("Les informations de la vitrine n'ont pas été enregistrées. Veuillez réessayer.");
   });
 
   it('reflects the saved information optimistically without re-fetching, keeping the photo', () => {

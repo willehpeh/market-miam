@@ -91,8 +91,6 @@ export const marketDayFeature = createFeature({
     on(LoadMarketDayFailure, (state): MarketDayState => ({ ...state, day: { status: 'missing' } })),
     // Optimistic: the response is void and the projection lags it by 4–275ms, so the day
     // takes the ids that were just sent rather than waiting for a re-read that never comes.
-    // ponytail: SetMarketDayMenuFailure is unreduced — same no-error-UX stance as the
-    // catalogue's siblings; the interceptor surfaces 5xx and network failures.
     on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds }): MarketDayState =>
       patchDay(state, marketId, date, day => day.withMenu(itemIds))),
     on(LoadUnratedMarketDays, (state): MarketDayState => ({ ...state, unratedLoading: true })),

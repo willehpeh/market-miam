@@ -4,6 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, concatMap, EMPTY, map, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MarketDays } from '../market-days';
+import { ErrorRaised } from '../../core/notifications/notifications.state';
 import { selectMarketDays } from './market-day.state';
 import {
   ChangeItemAvailability,
@@ -79,7 +80,7 @@ export class MarketDayEffects {
       switchMap(({ marketId, date, itemIds }) =>
         this.marketDays.setMenu(marketId, date, itemIds).pipe(
           map(() => SetMarketDayMenuSuccess({ marketId, date, itemIds })),
-          catchError(() => of(SetMarketDayMenuFailure())),
+          catchError(() => of(SetMarketDayMenuFailure(), ErrorRaised({ message: "Le menu n'a pas été enregistré. Veuillez réessayer." }))),
         ),
       ),
     ),
@@ -122,7 +123,7 @@ export class MarketDayEffects {
       switchMap(({ marketId, date, outcomes, complete }) =>
         this.marketDays.recordBilan(marketId, date, outcomes).pipe(
           map(() => RecordBilanSuccess({ marketId, date, outcomes, complete })),
-          catchError(() => of(RecordBilanFailure())),
+          catchError(() => of(RecordBilanFailure(), ErrorRaised({ message: "Le bilan n'a pas été enregistré. Veuillez réessayer." }))),
         ),
       ),
     ),

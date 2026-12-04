@@ -49,8 +49,7 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: a refused change says
-   nothing (nine failure actions, one design); the other forms to the price editor's error design; a failed feed
+1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the other forms to the price editor's error design; a failed feed
    reads as emptiness outside the price editor; the live screen can show the wrong day; the Stryker spike.
 2. **Measure another app the same way**, if the owner wants it: the admin app, or the customer storefront. The method:
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
