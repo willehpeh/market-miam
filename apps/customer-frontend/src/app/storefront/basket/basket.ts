@@ -16,7 +16,7 @@ export class Basket {
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);
-      return dish ? [new PricedLine(dish.itemId, this.nameOf(dish, line), Euros.ofCents(dish.price ?? 0), line.quantity)] : [];
+      return dish ? [new PricedLine(dish.itemId, this.nameOf(dish, line), this.unitPriceOf(dish, line), line.quantity)] : [];
     });
   }
 
@@ -26,5 +26,10 @@ export class Basket {
 
   private nameOf(dish: ItemViewModel, line: BasketLine): string {
     return line.variant ? `${dish.name} · ${line.variant}` : dish.name;
+  }
+
+  private unitPriceOf(dish: ItemViewModel, line: BasketLine): Euros {
+    const format = dish.variants?.find((variant) => variant.name === line.variant);
+    return Euros.ofCents(format?.price ?? dish.price ?? 0);
   }
 }
