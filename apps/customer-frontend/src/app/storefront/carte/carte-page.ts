@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
-import { StorefrontHost } from '../../core/storefront-host';
 import { StorefrontFacade } from '../storefront.facade';
-import { StorefrontMetadata } from '../storefront-metadata';
 import { ItemCard } from '../items/item-card';
 import { ItemSheet } from '../items/item-sheet';
 import { StorefrontFooter } from '../layout/storefront-footer';
@@ -45,12 +43,4 @@ export class CartePage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly priced = computed(() => !!this.storefront()?.items.some((item) => item.priceLabel));
 
-  constructor() {
-    // The carte is the page a search engine is most likely to land on, so it carries the
-    // vendor's card too — but at its own address, or a shared link resolves to the home
-    // page and the two compete for the same canonical URL.
-    const metadata = inject(StorefrontMetadata);
-    const origin = inject(StorefrontHost).origin;
-    effect(() => metadata.set(this.storefront(), `${origin}/carte`));
-  }
 }

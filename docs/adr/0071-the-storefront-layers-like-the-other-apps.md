@@ -1,6 +1,6 @@
 # 0071. The storefront layers like the other apps: NgRx behind facades, its live refresh an effect
 
-Date: 2026-11-29 · Status: Accepted · Amended 2026-12-03 — the storefront is asked for once, as the app starts, rather than by each page, and a layout above the pages answers for a storefront that isn't published
+Date: 2026-11-29 · Status: Accepted · Amended 2026-12-03 — the storefront is asked for once, as the app starts, rather than by each page, a layout above the pages answers for a storefront that isn't published, and one NgRx effect sets the page's head
 
 Extends ADRs 0022 and 0061 to the storefront (`apps/customer-frontend`). Builds on ADR 0019.
 
@@ -49,11 +49,16 @@ Where the storefront departs from the other apps, and why:
 - **A layout above the pages**, added 2026-12-03. `StorefrontLayout`, the component of the parent
   route, shows *Bientôt en ligne* for a storefront coming soon and *Boutique introuvable* for none,
   and otherwise the page at the address inside the storefront's `<main>`, with the basket link below
-  it on every page but the basket's own (Angular's `isActive`). It titles the
-  storefront, and each page titles its own address over it, a child's effect running after its
-  parent's. The pages read the published storefront alone (`published`) and keep only their own
+  it on every page but the basket's own (Angular's `isActive`). The pages read the published storefront alone (`published`) and keep only their own
   cases, such as the mentions légales without an éditeur. Until then each page repeated the same
   two cases.
+- **The page's head follows the store and the router**, decided 2026-12-04. One NgRx effect, which
+  dispatches nothing, sets the title, the card, the canonical link and `robots` from the stored
+  storefront and the address shown, on every navigation and every answer, the server's render
+  included. A route keeps its page out of search engines with `data: { indexed: false }`, as the
+  basket's page does; a storefront coming soon is always kept out. It replaced a signal `effect()`
+  in the layout and in each page, each page naming its own address: side effects that follow the
+  app's state are the store's, beside the state they follow.
 - **No store devtools.** It is a public page, read on phones: no weight for a tool nobody uses
   there.
 - **Ordering is asked once per page view**, when the storefront first loads live, and never again
