@@ -18,7 +18,7 @@ let steppers = 0;
         @if (removes()) {
           <i class="fa-solid fa-trash-can text-lg" aria-hidden="true"></i>
         } @else {
-          −
+          <i class="fa-solid fa-minus text-lg" aria-hidden="true"></i>
         }
       </button>
       <output [id]="id" class="min-w-10 px-3 py-2 text-center text-lg font-bold text-ink">{{ quantity() }}</output>
@@ -28,7 +28,7 @@ let steppers = 0;
         class="icon-btn size-10 text-2xl font-normal"
         (click)="increase()"
       >
-        +
+        <i class="fa-solid fa-plus text-lg" aria-hidden="true"></i>
       </button>
     </span>
     <label [for]="id" class="text-ink-soft" [class.sr-only]="!labelShown()">quantité</label>
