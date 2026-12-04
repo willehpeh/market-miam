@@ -72,10 +72,10 @@ import { ItemViewModel } from '../storefront-view-model';
               <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
             } @else {
               <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
+              <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
+                Ajouter au panier · {{ draft.price().label() }}
+              </button>
             }
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(item)">
-              Ajouter au panier · {{ draft.price().label() }}
-            </button>
           }
         }
       </ng-template>
