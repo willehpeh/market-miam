@@ -2,7 +2,8 @@ import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, EMPTY, exhaustMap, filter, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { BrowserLocation } from '../../core/browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
 import { LoadStorefrontSuccess } from '../storefront.state';
@@ -16,6 +17,7 @@ export class OrderingEffects {
   private readonly store = inject(Store);
   private readonly inBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly subdomain = inject(StorefrontHost).subdomain;
+  private readonly browserLocation = inject(BrowserLocation);
 
   loadOrdering$ = createEffect(() =>
     this.actions$.pipe(
@@ -46,6 +48,7 @@ export class OrderingEffects {
         ofType(CheckOut),
         withLatestFrom(this.store.select(selectCheckout)),
         exhaustMap(([, checkout]) => (checkout && this.subdomain ? this.ordering.checkOut(this.subdomain, checkout) : EMPTY)),
+        tap((url) => this.browserLocation.assign(url)),
       ),
     { dispatch: false },
   );
