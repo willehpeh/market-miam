@@ -120,14 +120,16 @@ describe('BasketPage', () => {
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
   });
 
-  it('asks for the CGV to be accepted when Commander is pressed with the box unticked', async () => {
+  it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const page = await open(CHEZ_MARIE, basket);
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(CHEZ_MARIE, basket, ordering);
 
     page.order();
 
     expect(screen.queryByText('Acceptez les CGV pour commander.')).toBeInTheDocument();
+    expect(ordering.checkOuts()).toBe(0);
   });
 
   it('checks out once the CGV are accepted and Commander is pressed', async () => {
