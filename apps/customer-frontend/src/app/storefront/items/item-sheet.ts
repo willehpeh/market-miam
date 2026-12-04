@@ -109,9 +109,12 @@ export class ItemSheet {
   }
 
   protected change(line: PricedLine, quantity: number): void {
-    this.changed.emit({ itemId: line.itemId, quantity });
+    const changed = { itemId: line.itemId, quantity };
     if (quantity === 0) {
+      this.onceClosed = () => this.changed.emit(changed);
       this.sheet().close();
+    } else {
+      this.changed.emit(changed);
     }
   }
 
