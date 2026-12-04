@@ -122,6 +122,13 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   // The phone coming out of the apron: the tab is shown again.
+  leaveTab(): this {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Reflect.deleteProperty(document, 'visibilityState');
+    return this.detectChanges();
+  }
+
   comeBackToTab(): this {
     document.dispatchEvent(new Event('visibilitychange'));
     return this.detectChanges();

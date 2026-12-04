@@ -83,6 +83,14 @@ describe('MarketDays', () => {
   // The API joins each day's menu to the catalogue. Nothing here renders that join: the
   // card counts ids, the editor ticks them, and both take names and prices from the
   // catalogue store.
+  it('shows the days as loading until they arrive', () => {
+    facade.load();
+
+    expect(facade.loading()).toBe(true);
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([]));
+    expect(facade.loading()).toBe(false);
+  });
+
   it('keeps the item ids and drops the detail joined onto them', () => {
     facade.load();
 
@@ -132,6 +140,19 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [{ itemId: 'item-1' }] });
     });
 
+    it('counts from the latest answer, not one an earlier ask set', () => {
+      vi.useFakeTimers();
+      onTestFinished(() => { vi.useRealTimers(); });
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 30_000, items: [] });
+
+      vi.advanceTimersByTime(30_000);
+
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+    });
+
     it('sets no timer on a day that carries no countdown', () => {
       vi.useFakeTimers();
       onTestFinished(() => { vi.useRealTimers(); });
@@ -159,6 +180,16 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
 
       expect(facade.day()).toEqual({ status: 'missing' });
+    });
+
+    it('waits again when asked after a day it found missing', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
+
+      facade.loadDay('market-1', '2026-08-15');
+
+      expect(facade.day()).toEqual({ status: 'loading' });
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
     });
 
     // The phase timer and the tab coming back both re-ask over a screen the vendor is
@@ -420,6 +451,14 @@ describe('MarketDays', () => {
     req.flush(null);
   });
 
+  it('queues a reopen behind the close still in flight', () => {
+    facade.close('market-1', '2026-08-15');
+    facade.reopen('market-1', '2026-08-15');
+
+    httpCtrl.expectOne(closure).flush(null);
+    httpCtrl.expectOne(closure).flush(null);
+  });
+
   // Decision 38's whole-screen flip is decision 7's receipt at screen scale, so it cannot
   // wait on market wifi either: the vendor packing up sees the stand shut on the tap.
   it('flips the day closed before the request settles, and never refetches', () => {
@@ -478,6 +517,14 @@ describe('MarketDays', () => {
       expect(facade.unrated()).toEqual([
         new UnratedMarketDay({ marketId: 'market-1', date: '2026-08-15', day: 'SAT', marketName: 'Le marché' }),
       ]));
+  });
+
+  it('shows the unrated days as loading until they arrive', () => {
+    facade.loadUnrated();
+
+    expect(facade.unratedLoading()).toBe(true);
+    httpCtrl.expectOne('/api/market-days/unrated').flush({ marketDays: [] });
+    expect(facade.unratedLoading()).toBe(false);
   });
 
   // Arriving at a dashboard that no longer nags is the receipt the bilan needs no toast

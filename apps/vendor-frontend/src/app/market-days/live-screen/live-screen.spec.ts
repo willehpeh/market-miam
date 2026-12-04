@@ -23,6 +23,23 @@ describe('LiveScreen', () => {
     expect(page.loadingStatus()).toBeTruthy();
   });
 
+  it('waits while the catalogue is still arriving', async () => {
+    const marketDays = showing(day({ phase: 'due' }));
+    const catalogue = catalogueOf();
+    catalogue.loading.set(true);
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue });
+
+    expect(page.loadingStatus()).toBeTruthy();
+  });
+
+  it('asks for the catalogue its rows are named from', async () => {
+    const marketDays = showing(day({ phase: 'due' }));
+    const catalogue = catalogueOf();
+    await LiveScreenPageObject.render({ marketDays, catalogue });
+
+    expect(catalogue.loaded).toBe(true);
+  });
+
   it('names the day it is standing in', async () => {
     await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'due' })) });
 
@@ -252,6 +269,15 @@ describe('LiveScreen', () => {
     page.comeBackToTab();
 
     expect(marketDays.loadedDays).toHaveLength(2);
+  });
+
+  it('does not ask again when the tab is left', async () => {
+    const { marketDays, catalogue } = aLiveDay([], { phase: 'trading' });
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue });
+
+    page.leaveTab();
+
+    expect(marketDays.loadedDays).toHaveLength(1);
   });
 
   // Decision 60: `over` is a full state, not the else-branch of the foot. Before the point

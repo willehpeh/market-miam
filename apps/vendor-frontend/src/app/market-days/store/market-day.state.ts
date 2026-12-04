@@ -123,7 +123,7 @@ export const marketDayFeature = createFeature({
       return {
         ...patchDay(state, marketId, date, day => day.withOutcomes(outcomes)),
         unrated: state.unrated.filter(day => dayKey(day.marketId, day.date) !== key),
-        judged: complete && !state.judged.includes(key) ? [...state.judged, key] : state.judged,
+        judged: complete ? [...state.judged, key] : state.judged,
       };
     }),
     // Optimistic on dispatch like the marks below, and for the same reason one rung up:
