@@ -506,6 +506,15 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Margherita', 3]]);
   });
 
+  it('reopens a dish by format with no format chosen', async () => {
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    await page.openDish('Pizza').chooseFormat('Pepperoni').pressBackdrop();
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+  });
+
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
 
