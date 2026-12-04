@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
 
 const FEWEST = 1;
 let steppers = 0;
@@ -28,11 +28,12 @@ let steppers = 0;
         +
       </button>
     </span>
-    <label [for]="id" class="text-ink-soft">quantité</label>
+    <label [for]="id" class="text-ink-soft" [class.sr-only]="!labelShown()">quantité</label>
   `,
 })
 export class QuantityStepper {
   readonly quantity = model.required<number>();
+  readonly labelShown = input(true);
   protected readonly id = `quantity-${++steppers}`;
   protected readonly atFewest = computed(() => this.quantity() === FEWEST);
 
