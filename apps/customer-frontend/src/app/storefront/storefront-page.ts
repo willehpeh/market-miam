@@ -83,6 +83,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
         [takingOrders]="takingOrders()"
         [lines]="basket.lines()"
         (added)="basket.add($event)"
+        (changed)="basket.change($event)"
       />
 
       <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
