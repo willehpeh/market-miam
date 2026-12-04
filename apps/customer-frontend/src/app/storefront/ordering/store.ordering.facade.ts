@@ -8,4 +8,6 @@ export class StoreOrderingFacade implements OrderingFacade {
   private readonly store = inject(Store);
 
   readonly takingOrders = this.store.selectSignal(selectTakingOrders);
+
+  checkOut(): void {}
 }

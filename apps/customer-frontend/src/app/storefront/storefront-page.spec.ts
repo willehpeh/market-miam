@@ -4,7 +4,7 @@ import { screen, within } from '@testing-library/angular';
 import { basketFor, FakeBasketFacade } from './basket/fake.basket.facade';
 import { ItemSheetPageObject } from './items/item-sheet.page-object';
 import { storefrontOf } from './fake.storefront.facade';
-import { StubOrderingFacade } from './ordering/stub.ordering.facade';
+import { FakeOrderingFacade } from './ordering/fake.ordering.facade';
 import { StorefrontViewModel } from './storefront-view-model';
 import { StorefrontPageObject } from './storefront-page.page-object';
 
@@ -102,7 +102,7 @@ describe('StorefrontPage', () => {
   // The page renders whatever the store holds; how the store comes by it is its own spec.
   function open(
     view: StorefrontViewModel | null,
-    ordering = new StubOrderingFacade(),
+    ordering = new FakeOrderingFacade(),
     basket = basketFor(view),
   ): Promise<StorefrontPageObject> {
     return StorefrontPageObject.render({ storefront: storefrontOf(view), ordering, basket });
@@ -296,7 +296,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers to add a dish from the menu to the basket while the storefront takes orders', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -304,7 +304,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers a quantity of 1 for a dish while the storefront takes orders', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -312,7 +312,7 @@ describe('StorefrontPage', () => {
   });
 
   it('raises the quantity by one with +', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     const sheet = page.openDish('Bœuf bourguignon');
 
     sheet.increaseQuantity();
@@ -321,7 +321,7 @@ describe('StorefrontPage', () => {
   });
 
   it('lowers the quantity by one with −', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     page.openDish('Bœuf bourguignon').raiseQuantityTo(2);
 
     page.sheet().decreaseQuantity();
@@ -330,7 +330,7 @@ describe('StorefrontPage', () => {
   });
 
   it('keeps − within reach at 1 but unavailable, so the quantity stays at 1', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     const sheet = page.openDish('Bœuf bourguignon');
 
     sheet.decreaseQuantity();
@@ -341,7 +341,7 @@ describe('StorefrontPage', () => {
   });
 
   it('opens another dish at a quantity of 1', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
     await page.sheet().pressBackdrop();
 
@@ -359,7 +359,7 @@ describe('StorefrontPage', () => {
 
     async function openBourguignonInBasket(quantity: number): Promise<ItemSheetPageObject> {
       basket.add({ itemId: 'item-1', quantity });
-      const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+      const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
       return page.openDish('Bœuf bourguignon');
     }
 
@@ -416,7 +416,7 @@ describe('StorefrontPage', () => {
 
   it('keeps the quantity chosen when the storefront refreshes', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true) });
     page.openDish('Bœuf bourguignon').raiseQuantityTo(3);
 
     storefront.refreshedTo({
@@ -429,7 +429,7 @@ describe('StorefrontPage', () => {
   });
 
   it('closes the sheet once its dish is added to the basket', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     const sheet = page.openDish('Bœuf bourguignon').raiseQuantityTo(2);
 
     sheet.addToBasket();
@@ -439,7 +439,7 @@ describe('StorefrontPage', () => {
 
   it('puts the dish in the basket at the quantity chosen', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
 
     await page.openDish('Bœuf bourguignon').raiseQuantityTo(2).addToBasket().afterClosing();
 
@@ -448,7 +448,7 @@ describe('StorefrontPage', () => {
 
   it('leaves the basket as it is until the sheet has closed, so the sheet keeps its ending as it slides away', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
 
     page.openDish('Bœuf bourguignon').addToBasket();
 
@@ -459,7 +459,7 @@ describe('StorefrontPage', () => {
     { dish: 'Bœuf bourguignon', quantity: 2, total: '26,00 €' },
     { dish: 'Tarte tatin', quantity: 3, total: '19,50 €' },
   ])('names on its button the total for the quantity chosen: $quantity × $dish', async ({ dish, quantity, total }) => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
     const sheet = page.openDish(dish);
 
     sheet.raiseQuantityTo(quantity);
@@ -468,7 +468,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers to add a format once chosen, at its price', async () => {
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
     const sheet = page.openDish('Pizza');
 
     sheet.chooseFormat('Pepperoni');
@@ -478,7 +478,7 @@ describe('StorefrontPage', () => {
 
   it('puts the format chosen in the basket, named after it', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     await page.openDish('Pizza').chooseFormat('Pepperoni').addToBasket().afterClosing();
 
@@ -488,7 +488,7 @@ describe('StorefrontPage', () => {
   it('says how many of a format the basket holds, under its name', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
     basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     const sheet = page.openDish('Pizza');
 
@@ -498,7 +498,7 @@ describe('StorefrontPage', () => {
   it('offers no quantity for a dish by format with a format in the basket, until one is chosen', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
     basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     const sheet = page.openDish('Pizza');
 
@@ -508,7 +508,7 @@ describe('StorefrontPage', () => {
   it("raises the chosen format's line in the basket with +", async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
     basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true), basket);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     page.openDish('Pizza').chooseFormat('Margherita').increaseQuantity();
 
@@ -516,7 +516,7 @@ describe('StorefrontPage', () => {
   });
 
   it('forgets a format chosen but not added once the sheet is dismissed, so the dish reopens with none chosen', async () => {
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
     await page.openDish('Pizza').chooseFormat('Pepperoni').pressBackdrop();
 
     const sheet = page.openDish('Pizza');
@@ -530,7 +530,7 @@ describe('StorefrontPage', () => {
       ...ACME_LIVE_WITH_PIZZA_BY_FORMAT,
       upcomingMarkets: [{ ...market, items: [{ ...market.items[0], soldOut: true }] }],
     };
-    const page = await open(soldOut, new StubOrderingFacade(true));
+    const page = await open(soldOut, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Pizza');
 
@@ -538,7 +538,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
-    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new StubOrderingFacade(true));
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Pizza');
 
@@ -547,7 +547,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers no quantity and nothing to add while the storefront takes no orders', async () => {
-    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new StubOrderingFacade(false));
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(false));
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -556,7 +556,7 @@ describe('StorefrontPage', () => {
   });
 
   it('says a sold-out dish is sold out for the day in its sheet, even while the storefront takes no orders', async () => {
-    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(false));
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new FakeOrderingFacade(false));
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -564,7 +564,7 @@ describe('StorefrontPage', () => {
   });
 
   it('offers nothing to add for a sold-out dish while the storefront takes orders', async () => {
-    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new StubOrderingFacade(true));
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Bœuf bourguignon');
 
@@ -573,7 +573,7 @@ describe('StorefrontPage', () => {
 
   it('says a dish that sells out while its sheet is open is sold out, at the next refresh', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true) });
     const sheet = page.openDish('Bœuf bourguignon');
 
     storefront.refreshedTo(ACME_SOLD_OUT_OF_BOURGUIGNON);
@@ -584,7 +584,7 @@ describe('StorefrontPage', () => {
 
   it('keeps showing a dish taken off the menu while its sheet is open, as sold out, at the next refresh', async () => {
     const storefront = storefrontOf(ACME_LIVE_AT_SAINT_ANTOINE);
-    const page = await StorefrontPageObject.render({ storefront, ordering: new StubOrderingFacade(true) });
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true) });
     const sheet = page.openDish('Bœuf bourguignon');
 
     storefront.refreshedTo(ACME_BOURGUIGNON_OFF_THE_MENU);

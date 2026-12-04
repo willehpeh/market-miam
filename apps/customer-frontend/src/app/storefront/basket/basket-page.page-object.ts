@@ -3,6 +3,8 @@ import { render, RenderResult, screen } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
+import { OrderingFacade } from '../ordering/ordering.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from './basket.facade';
 import { BasketPage } from './basket-page';
@@ -16,11 +18,21 @@ export class BasketPageObject extends PageObject<BasketPage> {
   static async render({
     storefront = new FakeStorefrontFacade(),
     basket = new FakeBasketFacade(),
-  }: { storefront?: StorefrontFacade; basket?: BasketFacade } = {}): Promise<BasketPageObject> {
+    ordering = new FakeOrderingFacade(true),
+  }: { storefront?: StorefrontFacade; basket?: BasketFacade; ordering?: OrderingFacade } = {}): Promise<BasketPageObject> {
     const view = await render(BasketPage, {
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }, { provide: BasketFacade, useValue: basket }],
+      providers: [
+        provideRouter([]),
+        { provide: StorefrontFacade, useValue: storefront },
+        { provide: BasketFacade, useValue: basket },
+        { provide: OrderingFacade, useValue: ordering },
+      ],
     });
     return new BasketPageObject(view);
+  }
+
+  acceptTerms(): this {
+    return this.press(screen.getByRole('checkbox', { name: /^J'accepte les conditions générales de vente/ }));
   }
 
   order(): this {
