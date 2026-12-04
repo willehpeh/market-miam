@@ -14,4 +14,8 @@ export class StoreBasketFacade implements BasketFacade {
   add(line: BasketLine): void {
     this.store.dispatch(AddToBasket(line));
   }
+
+  change(line: BasketLine): void {
+    void line;
+  }
 }
