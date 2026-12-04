@@ -79,7 +79,6 @@ export const catalogueFeature = createFeature({
       ...state,
       items: state.items.filter(item => item.itemId !== itemId),
     })),
-    // ponytail: ChangeItemPhotoFailure unreduced — same no-error-UX stance.
     on(ChangeItemPhotoSuccess, (state, { itemId, imageReference }): CatalogueState => ({
       ...state,
       items: state.items.map(item => item.itemId === itemId ? { ...item, imageReference } : item),

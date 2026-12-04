@@ -147,7 +147,7 @@ export class CatalogueEffects {
       switchMap(({ itemId, imageReference }) =>
         this.catalogue.changePhoto(itemId, imageReference).pipe(
           map(() => ChangeItemPhotoSuccess({ itemId, imageReference })),
-          catchError(() => of(ChangeItemPhotoFailure())),
+          catchError(() => of(ChangeItemPhotoFailure(), ErrorRaised({ message: "La photo du plat n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
       ),
     ),

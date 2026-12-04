@@ -541,6 +541,14 @@ describe('Catalogue', () => {
     req.flush(null);
   });
 
+  it('says the photo was not saved when the change fails', () => {
+    facade.changeItemPhoto('item-1', 'v3/items/acme/item-1');
+
+    httpCtrl.expectOne('/api/catalogue/item-1/photo').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBe("La photo du plat n'a pas été enregistrée. Veuillez réessayer.");
+  });
+
   it('swaps only the image of the item it names', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: '', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
     facade.load();
