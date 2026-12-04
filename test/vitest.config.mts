@@ -2,7 +2,7 @@ import { defineConfig, configDefaults } from 'vitest/config';
 
 // Pin a fixed, non-UTC timezone so date/time behaviour is deterministic and
 // timezone bugs (e.g. UTC vs local calendar date) are caught rather than masked.
-process.env.TZ = 'America/New_York';
+process.env['TZ'] = 'America/New_York';
 
 export default defineConfig(() => ({
   root: `${import.meta.dirname}/..`,

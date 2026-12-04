@@ -8,7 +8,6 @@
     "noFallthroughCasesInSwitch": true,
     "isolatedModules": true,
     "target": "es2022",
-    "lib": ["es2022", "dom"],
     "moduleResolution": "bundler",
     "emitDecoratorMetadata": false,
     "module": "preserve"
