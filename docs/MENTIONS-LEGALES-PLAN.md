@@ -88,7 +88,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 
 - **Form** at `/dashboard/legal-identity` (`apps/vendor-frontend/src/app/legal-identity/`), Signal Forms.
   EI / société switch; the société's four fields are required together, and sent as `null` for an EI.
-- **Médiateur evidence:** an empty médiateur needs the vendor to tick an L616-1 acknowledgement
+- **Médiateur evidence** *(superseded 2026-12-04: the médiateur is required, ADR 0054's last amendment)*: an empty médiateur needed the vendor to tick an L616-1 acknowledgement
   next to links to CM2C, Medicys and AME. The form cannot send a null médiateur without it, so
   each `VendorLegalIdentityProvided` with `mediatorName: null` is the evidence, read alongside
   the form's git history. No event field. The tick starts unticked on every edit (ADR 0054 amendment).

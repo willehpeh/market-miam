@@ -290,8 +290,8 @@ All five land on `apps/api`, next to the public storefront route.
     refused; the acceptance comes back with the completed page into the order, so nothing is recorded before Stripe
     holds the card (2026-11-28). It names the CGV by the SHA-256 of their text, so each order says which text it was
     taken under with no version number to keep, provided every text shown can be produced again; checked against
-    the vendor's current text once their CGV page exists (2026-11-29). The copy is a placeholder until the lawyer
-    answers A1.
+    the vendor's current text once their CGV page exists (2026-11-29). The CGV are a model every vendor adopts,
+    drafted on the safest reading and approved 2026-12-04 (`CGV-CLIENTS.md`), until the lawyer answers A1.
   - Rate limit per IP, the visitor named by Cloudflare's `CF-Connecting-IP` (2026-11-28): Render keeps whatever
     `X-Forwarded-For` the client sends, leftmost, while Cloudflare refuses a request that carries its own
     `CF-Connecting-IP`. In place before Ordering reaches production, since a checkout costs a Stripe call on the
@@ -400,7 +400,7 @@ Prerequisite: `MENTIONS-LEGALES-PLAN.md` slices 3–9 (vendor identity + médiat
 
 | Area | Point |
 |---|---|
-| Consumer (vendor = seller) | Distance contract (L221-1). CGV template from Market Miam: charge captured on confirmation; no withdrawal for perishables (L221-28 4°); confirmation email = durable medium (L221-13) |
+| Consumer (vendor = seller) | Distance contract (L221-1). CGV template from Market Miam, drafted in `CGV-CLIENTS.md`: charge captured on confirmation; no withdrawal for perishables (L221-28 4°); confirmation email = durable medium (L221-13) |
 | No-show clause | Typed code proves collection; *remis sans code* is weaker; no entry does **not** prove the customer never came. Word clause accordingly |
 | P2B Reg. 2019/1150 | Vendor terms need specific clauses |
 | DSA | Marketplace duties (arts. 29–32) likely exempt for micro-enterprise — confirm |

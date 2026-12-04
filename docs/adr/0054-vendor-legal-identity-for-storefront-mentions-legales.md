@@ -1,6 +1,6 @@
 # 0054. Vendor legal identity: the storefront's mentions légales
 
-Date: 2026-09-03 · Status: Accepted · Amended 2026-09-23 by [0056](0056-legal-identity-outlives-erasure.md) — the legal identity outlives erasure by 5 years under its own key, and carries its own phone · Amended 2026-10-13 — evidence of the médiateur warning, and what the form prefills
+Date: 2026-09-03 · Status: Accepted · Amended 2026-09-23 by [0056](0056-legal-identity-outlives-erasure.md) — the legal identity outlives erasure by 5 years under its own key, and carries its own phone · Amended 2026-10-13 — evidence of the médiateur warning, and what the form prefills · Amended 2026-12-04 — the médiateur is required
 
 ## Context
 
@@ -62,7 +62,7 @@ the way Catalogue and Calendar already are — no new mechanism:
 | Email de contact public | LCEN art. 19 | **not** the Auth0 one; default it, don't reuse it |
 | Téléphone | LCEN art. 19 | ~~reuse `phone`~~ its own copy, prefilled from `phone` (ADR 0056) |
 | Régime TVA (assujetti / franchise) | | drives the TVA line |
-| Médiateur : nom + site | C. conso. L616-1 | optional — see below |
+| Médiateur : nom + site | C. conso. L616-1, L612-1 | required since 2026-12-04 — see the last amendment |
 
 Only if a société: forme juridique, capital social, ville du greffe (RCS),
 représentant légal (→ directeur de la publication). For an EI capital does not
@@ -103,7 +103,7 @@ duty and move onto the page only if a sale is ever concluded there.
   légale*, not contrat — the erasure right does not reach it while the page
   lives, and the 404 on erasure is what makes shredding it coherent. Record this
   in the art. 30 register (`PRIVACY-PLAN.md` §2) as its own entry.
-- **The médiateur is warned, not required.** L616-1 obliges the *vendor* to
+- **The médiateur is warned, not required** *(superseded 2026-12-04: required, last amendment)*. L616-1 obliges the *vendor* to
   name one on their own supports. It is not part of the LCEN notice, so a
   storefront without it still carries a complete art. 19 page, and the
   infraction — L641-1, up to 3 000 € personne physique / 15 000 € morale,
@@ -128,7 +128,7 @@ duty and move onto the page only if a sale is ever concluded there.
 | Market Miam's own mentions covering the storefronts | We are not the éditeur of vendor content; identifying ourselves does not identify them |
 | The fields in Billing | Inverts ADR 0048's seam; a Stripe-less deployment still owes LCEN |
 | The fields on `Storefront` | It holds presentation; the legal identity outlives the shop window and is what Billing would later duplicate |
-| Requiring the médiateur | Enforcing the vendor's own L616-1 duty at the cost of onboarding; the notice is complete without it |
+| Requiring the médiateur | Enforcing the vendor's own L616-1 duty at the cost of onboarding; the notice is complete without it *(reversed 2026-12-04)* |
 
 ## Amendment (2026-10-13): the form (plan slice 5)
 
@@ -142,5 +142,18 @@ duty and move onto the page only if a sale is ever concluded there.
   forme juridique only as a code, and neither capital nor ville du greffe; the vendor types them.
 - **The contact email is not defaulted.** The vendor app doesn't hold the login email, and a
   vendor's login is often not the address they publish. Required, empty, with a hint.
+
+## Amendment (2026-12-04): the médiateur is required
+
+- **Every legal identity names a médiateur, with its site.** `Mediator` refuses neither with
+  `MissingMediatorError`, half of one with `IncompleteMediatorError`. L612-1 binds every sale to a
+  consumer, the stall's included, so a vendor without one was already in breach; with online
+  ordering, the customers' CGV name the médiateur (`docs/CGV-CLIENTS.md`, article 12) and cannot be
+  written without one.
+- **The form's L616-1 tick goes**; the médiateur's name and site are required, and the links to
+  CM2C, Medicys and AME stay while none is named. The 2026-10-13 evidence rule ends with it.
+- **Identities recorded without one stay readable.** The event and the views keep `mediatorName:
+  null`; the storefront takes no orders from such a vendor, since it cannot write their terms of
+  sale, and the vendor is asked again at their next edit.
 
 Builds on ADRs 0009, 0024, 0025, 0031, 0045, 0046, 0048, 0052, 0053.
