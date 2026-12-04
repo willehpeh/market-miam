@@ -1,51 +1,57 @@
 import { Euros } from '../../core/euros';
-import { ItemViewModel } from '../storefront-view-model';
+import { BasketLine } from '../basket/basket-line';
+import { PricedLine } from '../basket/priced-line';
+import { FormatViewModel } from '../storefront-view-model';
 import { CatalogueItem } from './catalogue-item';
 
-type Variants = NonNullable<CatalogueItem['variants']>;
-type PriceView = Pick<ItemViewModel, 'priceLabel' | 'price' | 'variants'>;
-
-interface DishPrice {
-  shown(): PriceView;
-  hidden(): PriceView;
+export interface DishPrice {
+  label(): string;
+  priced(dishName: string, line: BasketLine): PricedLine | null;
 }
 
-class FlatPrice implements DishPrice {
+export class FlatPrice implements DishPrice {
   constructor(private readonly price: Euros) {}
 
-  shown(): PriceView {
-    return { priceLabel: this.price.label(), price: this.price.inCents() };
+  label(): string {
+    return this.price.label();
   }
 
-  hidden(): PriceView {
-    return {};
-  }
-}
-
-class PricePerVariant implements DishPrice {
-  constructor(private readonly variants: Variants) {}
-
-  shown(): PriceView {
-    return {
-      priceLabel: `dès ${this.cheapest().label()}`,
-      variants: this.variants.map((variant) => ({
-        name: variant.name,
-        description: variant.description,
-        priceLabel: Euros.ofCents(variant.price).label(),
-        price: variant.price,
-      })),
-    };
-  }
-
-  hidden(): PriceView {
-    return { variants: this.variants.map((variant) => ({ name: variant.name, description: variant.description })) };
-  }
-
-  private cheapest(): Euros {
-    return Euros.ofCents(Math.min(...this.variants.map((variant) => variant.price)));
+  priced(dishName: string, line: BasketLine): PricedLine {
+    return new PricedLine(line.itemId, dishName, this.price, line.quantity);
   }
 }
 
-export function dishPrice(item: CatalogueItem): DishPrice {
-  return item.variants ? new PricePerVariant(item.variants) : new FlatPrice(Euros.ofCents(item.price ?? 0));
+type PricedFormat = { name: string; price: Euros };
+
+export class PricePerVariant implements DishPrice {
+  constructor(private readonly formats: PricedFormat[]) {}
+
+  label(): string {
+    return `dès ${Euros.ofCents(Math.min(...this.formats.map((format) => format.price.inCents()))).label()}`;
+  }
+
+  priced(dishName: string, line: BasketLine): PricedLine | null {
+    const format = this.formats.find((each) => each.name === line.variant);
+    return format ? new PricedLine(line.itemId, `${dishName} · ${format.name}`, format.price, line.quantity, format.name) : null;
+  }
+}
+
+export class HiddenPrice implements DishPrice {
+  label(): string {
+    return '';
+  }
+
+  priced(): null {
+    return null;
+  }
+}
+
+export function priceOf(item: CatalogueItem, shown: boolean): { price: DishPrice; variants?: FormatViewModel[] } {
+  if (item.variants) {
+    const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price) }));
+    return shown
+      ? { price: new PricePerVariant(formats), variants: formats }
+      : { price: new HiddenPrice(), variants: formats.map(({ name, description }) => ({ name, description })) };
+  }
+  return { price: shown ? new FlatPrice(Euros.ofCents(item.price ?? 0)) : new HiddenPrice() };
 }

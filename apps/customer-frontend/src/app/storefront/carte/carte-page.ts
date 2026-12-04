@@ -41,6 +41,6 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 })
 export class CartePage {
   protected readonly storefront = inject(StorefrontFacade).published;
-  protected readonly priced = computed(() => !!this.storefront()?.items.some((item) => item.priceLabel));
+  protected readonly priced = computed(() => !!this.storefront()?.items.some((item) => item.price.label()));
 
 }
