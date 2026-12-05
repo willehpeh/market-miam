@@ -289,6 +289,33 @@ describe('Bilan', () => {
     expect(screen.queryByRole('group')).toBeNull();
   });
 
+  it('says the market could not be loaded when the day failed to arrive', async () => {
+    await renderBilan((marketDays) => marketDays.day.set({ status: 'failed' }));
+
+    expect(screen.getByText("Le marché n'a pas pu être chargé.")).toBeInTheDocument();
+    expect(screen.queryByText(/n.est plus programmé/i)).toBeNull();
+  });
+
+  it('says the market could not be loaded when the catalogue failed to arrive', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
+      catalogue.failed.set(true);
+    });
+
+    expect(screen.getByText("Le marché n'a pas pu être chargé.")).toBeInTheDocument();
+  });
+
+  it('asks for the day and the catalogue again when the vendor retries', async () => {
+    const { marketDays, catalogue } = await renderBilan((marketDays) => marketDays.day.set({ status: 'failed' }));
+    marketDays.loadedDays = [];
+    catalogue.loaded = false;
+
+    fireEvent.click(screen.getByRole('button', { name: /réessayer/i }));
+
+    expect(marketDays.loadedDays).toEqual([{ marketId: 'market-1', date: '2026-08-15' }]);
+    expect(catalogue.loaded).toBe(true);
+  });
+
   // A stale bookmark or a hand-typed URL, on the editor's precedent — the API answers 404
   // and the slot says missing.
   it('says so when the day is unknown', async () => {

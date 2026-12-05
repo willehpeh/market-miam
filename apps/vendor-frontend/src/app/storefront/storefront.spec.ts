@@ -161,6 +161,24 @@ describe('Storefront', () => {
     expect(facade.view()).toBeUndefined();
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/storefront').flush(null, serverError);
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/storefront').flush(null, serverError);
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/storefront').flush(ACME);
+  });
+
   it('sends the edited storefront information', () => {
     facade.save('La Table de Margaux', 'Cuisine de marché, mijotée maison.', '06 12 34 56 78');
 

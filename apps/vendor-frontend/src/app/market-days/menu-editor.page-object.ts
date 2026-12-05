@@ -67,6 +67,14 @@ export class MenuEditorPageObject extends PageObject<MenuEditor> {
     return screen.queryByRole('checkbox', { name });
   }
 
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   private saveButton(): HTMLElement {
     return screen.getByRole('button', { name: /enregistrer/i });
   }

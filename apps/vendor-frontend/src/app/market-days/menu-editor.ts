@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
+import { Feeds } from '../core/feeds';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketPricesFacade } from '../market-prices/market-prices.facade';
 import { SellingRecordFacade } from '../selling-record/selling-record.facade';
@@ -24,10 +25,13 @@ const TONES: Record<PileName, string> = {
   imports: [Card, ClosedNotice, ReopenStand, RouterLink, Spinner],
   template: `
     <mm-card [back]="back()">
-      @if (loading()) {
+      @if (feeds.loading() || record.loading()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement du marché…" />
         </div>
+      } @else if (feeds.failed()) {
+        <p class="text-sm text-ink-soft">Le menu n'a pas pu être chargé.</p>
+        <button type="button" class="mt-4" (click)="load()">Réessayer</button>
       } @else if (day(); as marketDay) {
         <h1 class="text-xl leading-tight">{{ marketDay.label() }}</h1>
         <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
@@ -86,19 +90,13 @@ export class MenuEditor {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly catalogue = inject(CatalogueFacade);
   private readonly prices = inject(MarketPricesFacade);
-  private readonly record = inject(SellingRecordFacade);
+  protected readonly record = inject(SellingRecordFacade);
   private readonly route = inject(ActivatedRoute);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
 
-  readonly loading = computed(
-    () =>
-      this.marketDays.loading() ||
-      this.catalogue.loading() ||
-      this.prices.loading() ||
-      this.record.loading(),
-  );
+  protected readonly feeds = Feeds.of(this.marketDays, this.catalogue, this.prices);
 
   readonly day = computed(() => this.marketDays.days().find((day) => day.isOn(this.marketId, this.date)));
 
@@ -131,9 +129,11 @@ export class MenuEditor {
   });
 
   constructor() {
-    this.marketDays.load();
-    this.catalogue.load();
-    this.prices.load();
+    this.load();
+  }
+
+  protected load(): void {
+    this.feeds.load();
     this.record.load();
   }
 

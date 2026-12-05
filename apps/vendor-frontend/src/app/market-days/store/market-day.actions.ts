@@ -8,9 +8,7 @@ export const LoadMarketDaysFailure = createAction('[Market Days] Load Failure');
 // is entered once per market and the day it shows changes under the vendor all morning.
 export const LoadMarketDay = createAction('[Market Days] Load Day', props<{ marketId: string; date: string }>());
 export const LoadMarketDaySuccess = createAction('[Market Days] Load Day Success', props<{ day: MarketDayView }>());
-// 404 and 5xx land in the same place — the screen's guard state — matching the list, whose
-// failed load also leaves the screen with nothing to render. The interceptor surfaces 5xx.
-export const LoadMarketDayFailure = createAction('[Market Days] Load Day Failure');
+export const LoadMarketDayFailure = createAction('[Market Days] Load Day Failure', props<{ status: number }>());
 export const SetMarketDayMenu = createAction(
   '[Market Days] Set Menu',
   props<{ marketId: string; date: string; itemIds: string[] }>()

@@ -185,6 +185,34 @@ describe('MarketDays', () => {
       expect(facade.day()).toEqual({ status: 'missing' });
     });
 
+    it('reads a server error as a failed load, not a day that does not exist', () => {
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.day()).toEqual({ status: 'failed' });
+    });
+
+    it('keeps the day on screen when a re-ask for it fails', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.day()).toMatchObject({ status: 'found' });
+    });
+
+    it('lets the day go when a re-ask says it no longer exists', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
+
+      expect(facade.day()).toEqual({ status: 'missing' });
+    });
+
     it('waits again when asked after a day it found missing', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
@@ -713,6 +741,24 @@ describe('MarketDays', () => {
 
     expect(facade.loading()).toBe(false);
     expect(facade.days()).toEqual([]);
+  });
+
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/market-days/upcoming').flush({ marketDays: [] });
   });
 
   // A failed load must not read as fresh, or the dashboard stays empty for the whole

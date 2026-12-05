@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, concatMap, EMPTY, map, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
@@ -57,7 +58,7 @@ export class MarketDayEffects {
       switchMap(({ marketId, date }) =>
         this.marketDays.day(marketId, date).pipe(
           map(day => LoadMarketDaySuccess({ day })),
-          catchError(() => of(LoadMarketDayFailure())),
+          catchError((error: HttpErrorResponse) => of(LoadMarketDayFailure({ status: error.status }))),
         ),
       ),
     ),

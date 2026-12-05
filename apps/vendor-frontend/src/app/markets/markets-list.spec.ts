@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { render, screen } from '@testing-library/angular';
+import { fireEvent, render, screen } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
 import { MarketsList } from './markets-list';
 import { MarketScheduleFacade } from './market-schedule.facade';
@@ -119,6 +119,36 @@ describe('MarketsList', () => {
   it('returns to the dashboard', async () => {
     await renderList();
     expect(screen.getByRole('link', { name: /retour/i })).toHaveAttribute('href', '/dashboard');
+  });
+
+  it('says the markets could not be loaded when they failed to arrive', async () => {
+    const { view, markets } = await renderList();
+    markets.failed.set(true);
+    view.detectChanges();
+
+    expect(screen.getByText("Vos marchés n'ont pas pu être chargés.")).toBeInTheDocument();
+    expect(screen.queryByText(/calendrier est vide/i)).toBeNull();
+    expect(screen.queryByRole('link', { name: /ajouter/i })).toBeNull();
+  });
+
+  it('waits while the markets are still arriving, rather than call the calendar empty', async () => {
+    const { view, markets } = await renderList();
+    markets.loading.set(true);
+    view.detectChanges();
+
+    expect(screen.getByRole('status', { name: /chargement/i })).toBeInTheDocument();
+    expect(screen.queryByText(/calendrier est vide/i)).toBeNull();
+  });
+
+  it('asks for the markets again when the vendor retries', async () => {
+    const { view, markets } = await renderList();
+    markets.failed.set(true);
+    view.detectChanges();
+    markets.loaded = false;
+
+    fireEvent.click(screen.getByRole('button', { name: /réessayer/i }));
+
+    expect(markets.loaded).toBe(true);
   });
 
   it('says the calendar is empty when there are no schedules', async () => {
