@@ -11,8 +11,8 @@ import { planTuesday, TUESDAY } from './tuesday-at-belleville';
 const registration = { registrationId: 'registration-1', accountToken: 'accttok_test_1' };
 
 const lines = [
-  { dishId: 'item-1', quantity: 2, unitPrice: 1300 },
-  { dishId: 'item-2', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
+  { dishId: 'item-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
+  { dishId: 'item-2', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
 ];
 
 describe('Placing an order over HTTP', () => {

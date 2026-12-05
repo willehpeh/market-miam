@@ -1,21 +1,25 @@
 import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
 import { DishPricing } from './dish-pricing';
+import { OrderLine } from './order-line';
 
 export interface DishOnMenu {
   isOnSale(): boolean;
-  unitPriceFor(line: BasketLine): number;
+  lineFor(line: BasketLine): OrderLine;
 }
 
 export class DishOnSale implements DishOnMenu {
-  constructor(private readonly pricing: DishPricing) {}
+  constructor(
+    private readonly name: string,
+    private readonly pricing: DishPricing,
+  ) {}
 
   isOnSale(): boolean {
     return true;
   }
 
-  unitPriceFor(line: BasketLine): number {
-    return this.pricing.unitPriceFor(line);
+  lineFor(line: BasketLine): OrderLine {
+    return { ...line, name: this.name, unitPrice: this.pricing.unitPriceFor(line) };
   }
 }
 
@@ -24,7 +28,7 @@ export class SoldOutDish implements DishOnMenu {
     return false;
   }
 
-  unitPriceFor(): number {
+  lineFor(): OrderLine {
     throw new BasketRefusedError('sold-out');
   }
 }

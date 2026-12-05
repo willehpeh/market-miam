@@ -36,7 +36,7 @@ export class MarketDaysTradingDays implements TradingDays {
   }
 
   private dishOnMenu(dish: LiveDish): DishOnMenu {
-    return dish.soldOut ? new SoldOutDish() : new DishOnSale(this.pricingOf(dish));
+    return dish.soldOut ? new SoldOutDish() : new DishOnSale(dish.name, this.pricingOf(dish));
   }
 
   private pricingOf({ price, variants = [] }: LiveDish): DishPricing {

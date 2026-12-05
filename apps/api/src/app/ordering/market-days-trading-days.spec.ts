@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
-import { Availability, Basket, OrderLine } from '@market-miam/ordering';
+import { Availability, Basket, BasketLine } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
@@ -18,9 +18,9 @@ class StubQueryGateway implements QueryGateway {
   }
 }
 
-const lines: OrderLine[] = [
-  { dishId: 'dish-1', quantity: 2, unitPrice: 1250 },
-  { dishId: 'dish-2', variant: 'Small', quantity: 1, unitPrice: 900 },
+const lines: BasketLine[] = [
+  { dishId: 'dish-1', quantity: 2 },
+  { dishId: 'dish-2', variant: 'Small', quantity: 1 },
 ];
 
 const dishOne: LiveDish = { itemId: 'dish-1', name: 'Dish one', price: 1250, soldOut: false };
@@ -45,8 +45,8 @@ describe('Trading days, from Market Days’ live day', () => {
     );
 
     expect(quote.lines()).toEqual([
-      { dishId: 'dish-1', quantity: 2, unitPrice: 1250 },
-      { dishId: 'dish-2', variant: 'Small', quantity: 1, unitPrice: 900 },
+      { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250 },
+      { dishId: 'dish-2', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900 },
     ]);
   });
 

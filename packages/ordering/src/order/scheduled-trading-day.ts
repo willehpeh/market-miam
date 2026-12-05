@@ -37,7 +37,7 @@ export class ScheduledTradingDay implements TradingDay {
     if (availability !== 'available') {
       throw new BasketRefusedError(availability);
     }
-    return new Quote(lines.map(line => ({ ...line, unitPrice: this.dishFor(line).unitPriceFor(line) })));
+    return new Quote(lines.map(line => this.dishFor(line).lineFor(line)));
   }
 
   private dishFor({ dishId }: BasketLine): DishOnMenu {

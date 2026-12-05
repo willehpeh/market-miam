@@ -27,8 +27,8 @@ export class TestCompletedCheckout {
         marketId: 'market-id',
         date: '2026-11-21',
         lines: [
-          { dishId: 'dish-id', quantity: 2, unitPrice: 1250 },
-          { dishId: 'another-dish-id', variant: 'Small', quantity: 1, unitPrice: 900 },
+          { dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250 },
+          { dishId: 'another-dish-id', name: 'Another dish', variant: 'Small', quantity: 1, unitPrice: 900 },
         ],
         paymentId: 'pi_test_1',
       },
