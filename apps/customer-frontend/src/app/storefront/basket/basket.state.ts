@@ -41,7 +41,7 @@ export const basketFeature = createFeature({
         .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
     })),
-    on(EmptyBasket, (): BasketState => ({ ...initialState, emptied: true })),
+    on(EmptyBasket, (state): BasketState => ({ ...initialState, emptied: state.lines.length > 0 })),
     on(CheckOut, (state): BasketState => ({ ...state, withdrawn: false })),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
       const basket = new Basket(state.lines, featuredMarket(view)?.items ?? []);
