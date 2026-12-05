@@ -1,16 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { QuantityStepper } from '../../core/quantity-stepper';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
+import { BasketLineRow } from './basket-line-row';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, FormField, QuantityStepper, RouterLink],
+  imports: [BackToStorefrontHeader, BasketLineRow, FormField, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -30,26 +30,7 @@ import { BasketFacade } from './basket.facade';
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
-              <div role="group" [attr.aria-label]="line.name" class="flex items-center justify-between gap-4">
-                <div class="min-w-0 flex-1">
-                  <p class="text-lg text-ink">{{ line.name }}</p>
-                  <p class="text-sm text-ink-soft">{{ line.unitPrice.label() }} l'unité</p>
-                </div>
-                @if (line.soldOut) {
-                  <div class="flex items-center gap-4">
-                    <p class="font-semibold text-ink-soft">Épuisé</p>
-                    <button type="button" class="quiet" (click)="basket.change(line.changedTo(0))">Retirer</button>
-                  </div>
-                } @else {
-                  <app-quantity-stepper
-                    [quantity]="line.quantity"
-                    [labelShown]="false"
-                    [fewest]="0"
-                    (quantityChange)="basket.change(line.changedTo($event))"
-                  />
-                }
-                <p class="w-20 shrink-0 text-right text-lg font-bold text-ink" [class.line-through]="line.soldOut">{{ line.price().label() }}</p>
-              </div>
+              <app-basket-line-row [line]="line" (changed)="basket.change($event)" />
             </li>
           }
         </ul>
