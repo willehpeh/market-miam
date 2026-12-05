@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
@@ -10,6 +10,7 @@ export class StoreBasketFacade implements BasketFacade {
   readonly dishCount = this.store.selectSignal(basketFeature.selectDishCount);
   readonly total = this.store.selectSignal(selectBasketTotal);
   readonly lines = this.store.selectSignal(selectBasketLines);
+  readonly withdrawn = signal(false).asReadonly();
 
   add(line: BasketLine): void {
     this.store.dispatch(AddToBasket(line));
