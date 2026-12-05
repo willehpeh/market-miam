@@ -12,7 +12,7 @@ export class InMemoryOrderListViews implements OrderListViews, OrderListViewStor
 
   async add(day: VendorMarketDay, order: ListedOrder): Promise<void> {
     const key = this.keyOf(day);
-    this.marketDays.set(key, [...(this.marketDays.get(key) ?? []), order]);
+    this.marketDays.set(key, [...(this.marketDays.get(key) ?? []), order].sort((a, b) => a.number - b.number));
   }
 
   async clear(): Promise<void> {
