@@ -60,6 +60,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.press(this.decreaseQuantityButton());
   }
 
+  increaseButton(): HTMLElement {
+    return this.stepper.increaseButton();
+  }
+
   increaseQuantity(): this {
     return this.press(this.stepper.increaseButton());
   }
