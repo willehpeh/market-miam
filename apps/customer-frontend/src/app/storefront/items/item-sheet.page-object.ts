@@ -2,9 +2,9 @@ import { fireEvent, RenderResult, screen, within } from '@testing-library/angula
 import { PageObject } from '../../core/page-object';
 import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 
-function pointer(type: string, clientY: number): Event {
+function pointer(type: string, clientY: number, pointerType = 'touch'): Event {
   const event = new Event(type, { bubbles: true });
-  Object.assign(event, { clientY, pointerType: 'touch', pointerId: 1 });
+  Object.assign(event, { clientY, pointerType, pointerId: 1 });
   return event;
 }
 
@@ -60,6 +60,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.press(this.decreaseQuantityButton());
   }
 
+  increaseButton(): HTMLElement {
+    return this.stepper.increaseButton();
+  }
+
   increaseQuantity(): this {
     return this.press(this.stepper.increaseButton());
   }
@@ -86,7 +90,11 @@ export class ItemSheetPageObject extends PageObject<unknown> {
   }
 
   addToBasket(): this {
-    return this.press(within(this.dialog()).getByRole('button', { name: /^Ajouter au panier/ }));
+    return this.press(this.addButton());
+  }
+
+  addButton(): HTMLElement {
+    return within(this.dialog()).getByRole('button', { name: /^Ajouter au panier/ });
   }
 
   pressContent(): this {
@@ -100,6 +108,11 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   async afterClosing(): Promise<this> {
     await new Promise((resolve) => setTimeout(resolve));
+    return this.detectChanges();
+  }
+
+  finishSliding(): this {
+    fireEvent(this.dialog(), Object.assign(new Event('transitionend'), { propertyName: 'transform' }));
     return this.detectChanges();
   }
 
@@ -122,6 +135,18 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   letGo(): this {
     fireEvent(this.scroller(), pointer('pointerup', this.finger));
+    return this;
+  }
+
+  loseTheTouch(): this {
+    fireEvent(this.scroller(), pointer('pointercancel', this.finger));
+    return this;
+  }
+
+  dragDownWithMouse(distance: number): this {
+    fireEvent(this.scroller(), pointer('pointerdown', 0, 'mouse'));
+    fireEvent(this.scroller(), pointer('pointermove', distance, 'mouse'));
+    fireEvent(this.scroller(), pointer('pointerup', distance, 'mouse'));
     return this;
   }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, model } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
 let steppers = 0;
 
@@ -25,6 +25,7 @@ let steppers = 0;
       <button
         type="button"
         aria-label="Augmenter la quantité"
+        [attr.aria-describedby]="increaseDescribedBy()"
         class="icon-btn size-10 text-2xl font-normal"
         (click)="increase()"
       >
@@ -38,6 +39,9 @@ export class QuantityStepper {
   readonly quantity = model.required<number>();
   readonly labelShown = input(true);
   readonly fewest = input(1);
+  readonly canIncrease = input(true);
+  readonly increaseDescribedBy = input<string | null>(null);
+  readonly increaseRefused = output();
   protected readonly id = `quantity-${++steppers}`;
   protected readonly atFewest = computed(() => this.quantity() === this.fewest());
   protected readonly removes = computed(() => this.fewest() === 0 && this.quantity() === 1);
@@ -47,6 +51,10 @@ export class QuantityStepper {
   }
 
   protected increase(): void {
-    this.quantity.update((quantity) => quantity + 1);
+    if (this.canIncrease()) {
+      this.quantity.update((quantity) => quantity + 1);
+    } else {
+      this.increaseRefused.emit();
+    }
   }
 }

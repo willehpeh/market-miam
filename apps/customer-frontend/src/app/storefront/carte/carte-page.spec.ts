@@ -212,6 +212,22 @@ describe('CartePage', () => {
     expect(sheet.dialog().open).toBe(false);
   });
 
+  describe('where the browser allows motion', () => {
+    beforeEach(() => vi.stubGlobal('matchMedia', (query: string) => ({ matches: query === '(prefers-reduced-motion: no-preference)' })));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('slides the item sheet away before closing it', async () => {
+      const page = await open(ACME);
+      const sheet = page.openDish('Bœuf bourguignon');
+
+      await sheet.pressBackdrop();
+      expect(sheet.dialog().open).toBe(true);
+
+      sheet.finishSliding();
+      expect(sheet.dialog().open).toBe(false);
+    });
+  });
+
   it('dismisses the item sheet when its content is dragged past the threshold, but snaps back on a small drag', async () => {
     const page = await open(ACME);
     const sheet = page.openDish('Bœuf bourguignon');
@@ -237,6 +253,44 @@ describe('CartePage', () => {
     expect(sheet.dialog().open).toBe(true);
     expect(sheet.dialog().style.transform).toBe('');
     expect(sheet.dialog().style.transition).toBe('');
+  });
+
+  describe('on a desktop', () => {
+    const windowWide = (wide: boolean) => (query: string) => ({ matches: wide && query === '(min-width: 40rem)' });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('lets a mouse drag the item sheet away while it is a bottom sheet', async () => {
+      vi.stubGlobal('matchMedia', windowWide(false));
+      const page = await open(ACME);
+      const sheet = page.openDish('Bœuf bourguignon');
+      Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
+
+      sheet.dragDownWithMouse(300);
+
+      expect(sheet.dialog().open).toBe(false);
+    });
+
+    it('keeps the item sheet in place when it is dragged in a wide window', async () => {
+      vi.stubGlobal('matchMedia', windowWide(true));
+      const page = await open(ACME);
+      const sheet = page.openDish('Bœuf bourguignon');
+      Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
+
+      sheet.dragDown(300);
+
+      expect(sheet.dialog().open).toBe(true);
+    });
+  });
+
+  it('settles the sheet back when the browser takes the touch away mid-drag', async () => {
+    const page = await open(ACME);
+    const sheet = page.openDish('Bœuf bourguignon');
+    Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
+
+    sheet.touch().slideDown(30).loseTheTouch();
+
+    expect(sheet.dialog().open).toBe(true);
+    expect(sheet.dialog().style.transform).toBe('');
   });
 
   it('scrolls instead of dragging when the sheet content is not at the top', async () => {

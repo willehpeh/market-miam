@@ -32,13 +32,15 @@ import { ItemViewModel } from '../storefront-view-model';
           <i class="fa-solid fa-utensils" aria-hidden="true"></i>
         </span>
       }
-      <span class="block w-full">
-        <span class="flex justify-between gap-3 w-full">
-          <span class="line-clamp-2 text-lg font-bold" [class.text-ink]="!dish.soldOut" [class.text-neutral-500]="dish.soldOut">{{ dish.name }}</span>
-          @if (dish.price.label(); as label) {
-            <span class="shrink-0 text-lg font-bold" [class.text-ink]="!dish.soldOut" [class.text-neutral-500]="dish.soldOut">{{ label }}</span>
-          }
-        </span>
+      <span
+        class="flex w-full justify-between gap-3 text-lg font-bold"
+        [class.text-ink]="!dish.soldOut"
+        [class.text-neutral-500]="dish.soldOut"
+      >
+        <span class="line-clamp-2">{{ dish.name }}</span>
+        @if (dish.price.label(); as label) {
+          <span class="shrink-0">{{ label }}</span>
+        }
       </span>
       <!-- Availability is the badge's text, never the greying alone (decision 20) — and
            the card stays tappable: a customer may still want to read what they missed. -->

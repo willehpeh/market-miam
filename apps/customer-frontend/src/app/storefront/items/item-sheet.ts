@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
+import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { FormatChoice } from './format-choice';
 import { FormatSummary } from './format-summary';
 import { BasketLine } from '../basket/basket-line';
+import { CAP_WARNING, CapWarning } from '../basket/cap-warning';
+import { ORDER_CAP } from '../basket/order-cap';
 import { PricedLine } from '../basket/priced-line';
 import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 
@@ -13,7 +16,7 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, FormatChoice, FormatSummary, QuantityStepper],
+  imports: [BottomSheet, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
@@ -66,12 +69,32 @@ const nothing = (): void => undefined;
               class="mt-6"
               [quantity]="inBasket.quantity"
               [fewest]="0"
+              [canIncrease]="!lineRaisingOverCap()"
+              [increaseDescribedBy]="lineRaisingOverCap() ? capWarning : null"
               (quantityChange)="change(inBasket, $event)"
+              (increaseRefused)="pressedOverCap.set(true)"
             />
+            @if (lineRaisingOverCap()) {
+              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
+            }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
-            <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(draft)">
+            <app-quantity-stepper
+              class="mt-6"
+              [(quantity)]="quantity"
+              [canIncrease]="!draftRaisingOverCap()"
+              [increaseDescribedBy]="draftRaisingOverCap() ? capWarning : null"
+              (increaseRefused)="pressedOverCap.set(true)"
+            />
+            @if (draftRaisingOverCap()) {
+              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
+            }
+            <button
+              type="button"
+              class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
+              [attr.aria-describedby]="draftOverCap() ? capWarning : null"
+              (click)="add(draft)"
+            >
               Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
@@ -84,6 +107,7 @@ export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
   readonly lines = input<PricedLine[]>([]);
+  readonly total = input(Euros.ofCents(0));
   readonly added = output<BasketLine>();
   readonly changed = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
@@ -101,6 +125,24 @@ export class ItemSheet {
     const item = this.item();
     return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
+  private readonly cap = ORDER_CAP;
+  protected readonly capWarning = CAP_WARNING;
+  protected readonly draftRaisingOverCap = computed(() => {
+    const draft = this.draft();
+    return !!draft && this.cap.refusesAdding(draft.price().plus(draft.unitPrice), this.total());
+  });
+  protected readonly draftOverCap = computed(() => {
+    const draft = this.draft();
+    return !!draft && this.cap.refusesAdding(draft.price(), this.total());
+  });
+  protected readonly lineRaisingOverCap = computed(() => {
+    const line = this.inBasket();
+    return !!line && this.cap.refusesAdding(line.unitPrice, this.total());
+  });
+  protected readonly pressedOverCap = linkedSignal({
+    source: () => [this.draftRaisingOverCap(), this.lineRaisingOverCap()],
+    computation: () => false,
+  });
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
 
@@ -108,6 +150,7 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.chosen.set(null);
+    this.pressedOverCap.set(false);
     this.sheet().open();
   }
 
@@ -121,7 +164,11 @@ export class ItemSheet {
   }
 
   protected add(draft: PricedLine): void {
-    this.closeThen(() => this.added.emit(draft.basketLine()));
+    if (this.draftOverCap()) {
+      this.pressedOverCap.set(true);
+    } else {
+      this.closeThen(() => this.added.emit(draft.basketLine()));
+    }
   }
 
   protected closed(): void {

@@ -10,7 +10,7 @@ export class Basket {
   ) {}
 
   dishCount(): number {
-    return this.added.reduce((count, line) => count + line.quantity, 0);
+    return this.forSale().reduce((count, line) => count + line.quantity, 0);
   }
 
   offered(): BasketLine[] {
@@ -30,8 +30,10 @@ export class Basket {
   }
 
   total(): Euros {
-    return this.lines()
-      .filter((line) => !line.soldOut)
-      .reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+    return this.forSale().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+  }
+
+  private forSale(): PricedLine[] {
+    return this.lines().filter((line) => !line.soldOut);
   }
 }

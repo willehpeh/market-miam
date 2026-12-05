@@ -63,6 +63,20 @@ describe('StorefrontLayout', () => {
     expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
   });
 
+  it('keeps a plain Panier link while every dish in the basket has sold out', async () => {
+    const [market] = CHEZ_MARIE.upcomingMarkets;
+    const soldOut: StorefrontViewModel = {
+      ...CHEZ_MARIE,
+      upcomingMarkets: [{ ...market, items: market.items.map((item) => ({ ...item, soldOut: true })) }],
+    };
+    const basket = basketFor(soldOut);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    const page = await open(soldOut, basket);
+
+    expect(page.basketLink()).toBeInTheDocument();
+  });
+
   it('shows no basket link while the basket is empty', async () => {
     const page = await open(CHEZ_MARIE, basketFor(CHEZ_MARIE));
 

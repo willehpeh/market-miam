@@ -77,6 +77,16 @@ describe('BasketPage', () => {
     expect(page.dishesLink()).toHaveAttribute('href', '/');
   });
 
+  it('says the market has ended and the basket was emptied, once orders stop', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.ordersStop();
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('leads back to the storefront under the vendor name', async () => {
     const page = await open(CHEZ_MARIE);
 
@@ -115,6 +125,38 @@ describe('BasketPage', () => {
     page.increaseQuantityOf('Pizza · Margherita');
 
     expect(page.line('Pizza · Margherita')).toHaveTextContent('18,00 €');
+  });
+
+  it('leaves a line unchanged and alerts when + would take the basket over its cap', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.increaseQuantityOf('Bœuf bourguignon');
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('9');
+  });
+
+  it("warns, before a line's + is pressed, that raising it would take the basket over its cap", async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.increaseButtonOf('Bœuf bourguignon')).toHaveAccessibleDescription();
+  });
+
+  it('warns again without alerting once the basket comes back to its cap', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+    const page = await open(CHEZ_MARIE, basket);
+    page.increaseQuantityOf('Bœuf bourguignon').decreaseQuantityOf('Bœuf bourguignon');
+
+    page.increaseQuantityOf('Bœuf bourguignon');
+
+    expect(page.increaseButtonOf('Bœuf bourguignon')).toHaveAccessibleDescription();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('removes a line with the bin that takes the place of − at 1', async () => {

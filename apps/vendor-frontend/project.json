@@ -103,12 +103,12 @@
         ],
         "coverage": true,
         "coverageInclude": [
-          "src/**/*.ts"
+          "apps/vendor-frontend/src/**/*.ts"
         ],
         "coverageExclude": [
-          "src/**/*.spec.ts",
-          "src/main.ts",
-          "src/**/*.config.ts"
+          "apps/vendor-frontend/src/**/*.spec.ts",
+          "apps/vendor-frontend/src/main.ts",
+          "apps/vendor-frontend/src/**/*.config.ts"
         ],
         "coverageReporters": [
           "text-summary",

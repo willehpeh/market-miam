@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { BasketLine } from './basket-line';
+import { CAP_WARNING } from './cap-warning';
 import { PricedLine } from './priced-line';
 
 @Component({
@@ -26,7 +27,10 @@ import { PricedLine } from './priced-line';
             [quantity]="line.quantity"
             [labelShown]="false"
             [fewest]="0"
+            [canIncrease]="!atTheCap()"
+            [increaseDescribedBy]="atTheCap() ? capWarning : null"
             (quantityChange)="changed.emit(line.changedTo($event))"
+            (increaseRefused)="increaseRefused.emit()"
           />
         }
       </div>
@@ -35,5 +39,8 @@ import { PricedLine } from './priced-line';
 })
 export class BasketLineRow {
   readonly line = input.required<PricedLine>();
+  readonly atTheCap = input(false);
   readonly changed = output<BasketLine>();
+  readonly increaseRefused = output();
+  protected readonly capWarning = CAP_WARNING;
 }

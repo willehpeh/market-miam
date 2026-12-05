@@ -1,16 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Alert } from '../../core/alert';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
+import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
+import { CapWarning } from './cap-warning';
+import { ORDER_CAP } from './order-cap';
+import { PricedLine } from './priced-line';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, BasketLineRow, FormField, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -20,22 +25,27 @@ import { BasketLineRow } from './basket-line-row';
       <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
       @if (basket.lines().length) {
         @if (ordering.unsent()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">
+          <app-alert class="mt-4">
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
-          </p>
+          </app-alert>
         }
         @if (basket.withdrawn()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier n'est plus proposé : il a été retiré.</p>
+          <app-alert class="mt-4">Un plat de votre panier n'est plus proposé : il a été retiré.</app-alert>
         }
         @if (aDishSoldOut()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
+          <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
         } @else if (ordering.refused()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</p>
+          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
-              <app-basket-line-row [line]="line" (changed)="basket.change($event)" />
+              <app-basket-line-row
+                [line]="line"
+                [atTheCap]="raisingOverCap(line)"
+                (changed)="basket.change($event)"
+                (increaseRefused)="pressedOverCap.set(true)"
+              />
             </li>
           }
         </ul>
@@ -43,6 +53,9 @@ import { BasketLineRow } from './basket-line-row';
           <span>Total TTC</span>
           <span>{{ basket.total().label() }}</span>
         </p>
+        @if (aLineAtTheCap()) {
+          <app-cap-warning class="mt-2" [alerted]="pressedOverCap()" />
+        }
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
@@ -70,6 +83,7 @@ import { BasketLineRow } from './basket-line-row';
           <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
         </form>
       } @else {
+        <app-basket-emptied class="mt-4 block" />
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
           <p class="text-lg text-ink">Votre panier est vide.</p>
@@ -87,7 +101,13 @@ export class BasketPage {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
+  protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
+  protected readonly pressedOverCap = linkedSignal({ source: this.aLineAtTheCap, computation: () => false });
   protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
+
+  protected raisingOverCap(line: PricedLine): boolean {
+    return ORDER_CAP.refusesAdding(line.unitPrice, this.basket.total());
+  }
 
   protected order(event: Event): void {
     event.preventDefault();

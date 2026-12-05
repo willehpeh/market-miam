@@ -49,4 +49,16 @@ export const DishMarketPrices = {
       ? new FlatMarketPrice(Euros.ofCents(stored))
       : new MarketPricePerVariant(new Map(Object.entries(stored).map(([name, cents]) => [name, Euros.ofCents(cents)])));
   },
+
+  atCarte(): DishMarketPrice {
+    return new NoMarketPrice();
+  },
+
+  write(entries: readonly MarketPrice[]): MarketPrice | undefined {
+    const [first, ...rest] = entries;
+    if (first === undefined) {
+      return undefined;
+    }
+    return typeof first === 'number' ? first : Object.assign({}, first, ...rest);
+  },
 };

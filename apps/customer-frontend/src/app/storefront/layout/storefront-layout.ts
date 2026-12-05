@@ -16,7 +16,7 @@ import { StorefrontFacade } from '../storefront.facade';
           <main class="mx-auto min-h-dvh max-w-xl bg-surface-sunk lg:max-w-6xl">
             <router-outlet />
             @if (!onBasketPage()) {
-              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" />
+              <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" [holdsLines]="basket.lines().length > 0" />
             }
           </main>
         }

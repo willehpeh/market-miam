@@ -350,6 +350,72 @@ describe('StorefrontPage', () => {
     expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
+  it('adds nothing and alerts when Ajouter would take the basket over its cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    page.openDish('Tarte tatin').addToBasket();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(basket.dishCount()).toBe(9);
+  });
+
+  it('warns, before Ajouter is pressed, that adding would take the basket over its cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Tarte tatin');
+
+    expect(sheet.addButton()).toHaveAccessibleDescription();
+  });
+
+  it("leaves a line unchanged and alerts when + would take the basket over its cap", async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Bœuf bourguignon').increaseQuantity();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(sheet.quantity()).toHaveTextContent('9');
+    expect(basket.dishCount()).toBe(9);
+  });
+
+  it("warns, before a line's + is pressed, that raising it would take the basket over its cap", async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.increaseButton()).toHaveAccessibleDescription();
+  });
+
+  it('keeps the quantity to add and alerts when + would take the basket over its cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 8 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Tarte tatin').increaseQuantity().increaseQuantity();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(sheet.quantity()).toHaveTextContent('2');
+  });
+
+  it('warns again without alerting once a line comes back to the cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+    const sheet = page.openDish('Bœuf bourguignon').increaseQuantity().decreaseQuantity();
+
+    sheet.increaseQuantity();
+
+    expect(sheet.increaseButton()).toHaveAccessibleDescription();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('says the market has ended and the basket was emptied, once orders stop', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 1 });
