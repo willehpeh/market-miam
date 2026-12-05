@@ -147,6 +147,18 @@ describe('BasketPage', () => {
     expect(page.increaseButtonOf('Bœuf bourguignon')).toHaveAccessibleDescription();
   });
 
+  it('warns again without alerting once the basket comes back to its cap', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+    const page = await open(CHEZ_MARIE, basket);
+    page.increaseQuantityOf('Bœuf bourguignon').decreaseQuantityOf('Bœuf bourguignon');
+
+    page.increaseQuantityOf('Bœuf bourguignon');
+
+    expect(page.increaseButtonOf('Bœuf bourguignon')).toHaveAccessibleDescription();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('removes a line with the bin that takes the place of − at 1', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
