@@ -1,7 +1,7 @@
-# Pick up: the storefront's basket
+# Pick up: ordering, the vendor's orders as they arrive
 
-Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, the day's end, the basket kept in the tab, and the cap. Replace it at the next handover.
-`docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
+Handover note, written 5 December 2026 once the storefront's side of slice 1 was built. Replace it at the next
+handover. `docs/PICK-UP-POLISH.md` is the other workstream's (the vendor app's Pricing): leave it alone.
 
 ## The prompt
 
@@ -16,98 +16,73 @@ telling me in a few lines where things stand and putting the next step's first q
 ## Read first
 
 1. `CLAUDE.md`, all of *Working with the owner*. Be brief.
-2. `NEXT_BEHAVIOURS.md`: *Where we stand*, and item 1 of *Ordering*, which holds every product decision.
-3. `docs/ORDERING-PLAN.md`: Rules, Flow, *Calls with no login*.
-4. ADRs 0054 (amended 4 December), 0061, 0062, 0071 (amended 3–4 December), and `CONTRIBUTING.md`'s frontend bullets: NgRx behind
-   facades, and side effects through the store, never a signal `effect()`.
-5. `docs/design/storefront-basket-wireframes.html` and its PNGs; `docs/CGV-CLIENTS.md`.
-6. `tools/storefront-checks/README.md`.
+2. `NEXT_BEHAVIOURS.md`: *Where we stand*, and items 1 to 3 of *Ordering*: item 1 holds the storefront's decisions,
+   items 2 and 3 the next work and its decisions.
+3. `docs/ORDERING-PLAN.md`: Rules, Flow (step 2), *Domain / API*, *Calls with no login*, *Live updates*, *Vendor app*.
+4. ADRs 0016, 0028, 0030, 0061, 0064, 0066–0069, and `CONTRIBUTING.md`: NgRx behind facades, side effects through
+   the store, never a signal `effect()`.
+5. `docs/design/vendor-app-wireframes.html` and its PNGs, frames 1 and 2 first; the
+   [mock-ups](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
+6. The step-2 code: `packages/ordering` (the order placed from Stripe's webhook, *Check out*) and its use cases under
+   `test/src/ordering/`.
 
 ## Where things stand
 
-Everything is on `main`. The storefront's part is hidden in production: Ordering answers 404 until it joins
-`AppModule` (backlog item 6), which the storefront reads as taking no orders.
+Everything is on `main`. Ordering stays out of `AppModule` (it answers 404 in production) until the Stripe adapter
+(item 6), the rate limit (item 5) its gate.
 
-- **Layout, head, basket, basket page, stepper**: as the code and its specs hold them (`storefront/layout`,
-  `storefront-head.effects.ts`, `storefront/basket`, `core/quantity-stepper.ts`). The store and its fake share
-  `basket.contract.ts`; a line is its dish and format (`sameLine`), priced by the dish's `price`.
-- **A dish's price** (`items/dish-price.ts`): `FlatPrice`, `PricePerVariant` or `HiddenPrice`, chosen once in the
-  view model, answering `label()` and `priced(name, line)`.
-- **Dish sheet**: sold out; a line in the basket (the chosen format's), edited in place, *Dans votre panier · total*;
-  or a draft with *Ajouter*. Formats are radios (`FormatChoice`, none chosen at each opening), each saying *N dans
-  votre panier* (`FormatSummary`). *Ajouter* and the bin send once the sheet has slid away (`BottomSheet.closed`).
-- ***Commander*** (basket page, lazily loaded): the CGV box a signal form, described by the line saying there is no
-  right of withdrawal; `OrderingFacade.checkOut()`, whose effect posts the lines, the featured market's `marketId`
-  and the SHA-256 of the CGV (Web Crypto), then `CheckoutOpened` sends the browser to Stripe's `url` through
-  `BrowserLocation`. The storefront takes orders only from a vendor it can write terms for: a legal identity with a
-  médiateur.
-- **When *Commander* fails** (`ordering.actions.ts`, `CheckoutFailed`): a lost connection says *La commande n'a pas pu
-  être envoyée* (`OrderingFacade.unsent`); a 409 holds its reason (`refused`) and fetches the storefront again, and
-  the page says the vendor can't take the order for now, unless a dish sold out, which the basket says. A new
-  *Commander* clears both.
-- **The day's end**: once a loaded storefront shows no live market, the basket empties (`emptyOnceTheMarketIsOver$`)
-  and, if it held something, the storefront and the basket page say so (`BasketEmptied`, `BasketFacade.emptied`).
-- **The basket kept in the tab** (`KeptBasket`, `SessionKeptBasket`): saved on every change, and the store's initial
-  state on load, so a reload or a return from Stripe keeps it. The server keeps nothing. Specs use `FakeKeptBasket`.
-- Alerts are `<app-alert>` (`core/alert.ts`); specs find them by role.
-- **The cap** (`basket/order-cap.ts`, `basket/cap-warning.ts`): once *Ajouter* or a *+* would pass 119,99 €, a muted
-  warning describes the control; pressed anyway, it changes nothing and the warning becomes an alert, until the
-  basket crosses the cap again. The stepper learns `canIncrease`, `increaseRefused` and `increaseDescribedBy`.
-- **The basket follows the menu** (`basket.ts`, `basket.state.ts`): each line its own row (`BasketLineRow`), price
-  above, controls below. A sold-out dish's line shows *Épuisé* and *Retirer*, its price struck and out of the
-  total; the page says so and checks nothing out. A line the refreshed menu no longer offers is taken out, and the
-  page says so (`BasketFacade.withdrawn`) until the basket changes or *Commander* is pressed. The storefront already
-  refreshes every minute while the market is live (`refreshWhileLive$`).
-- **The customers' CGV** (`docs/CGV-CLIENTS.md`, approved 4 December, unread by a lawyer, the guarantees' box of
-  art. D211-2 pasted from Légifrance): `cgv/terms-of-sale.ts` writes them for a vendor, as blocks the page at
-  `/conditions-generales-de-vente` draws and as the text *Commander* hashes. `cgv/chez-marie-cgv.ts` is the text
-  filled in for the specs' Chez Marie: any wording change breaks two specs, on purpose.
-- **A médiateur is required** of every vendor's legal identity (ADR 0054, amended 4 December): `MissingMediatorError`
-  in the domain, the field required in the vendor app's form, its L616-1 tick gone.
+- **Back end**: step 1's payment account, step 2's order placed (`POST /webhooks/stripe/payments`) and *Check out*
+  (`POST /public/storefront/:subdomain/checkout`, refusing with 409 and a reason), against the `Payments` fake and
+  the in-memory profile.
+- **The storefront's side of slice 1 is built** (`apps/customer-frontend/src/app/storefront/`): the dish sheet, the
+  basket and its page, *Commander* to Stripe with the CGV's SHA-256, every failure and refusal said in words, the
+  basket following the menu (sold out, withdrawn, the day's end), kept in the tab (`KeptBasket`), and the cap of
+  119,99 €. The code and its specs hold the details; item 1 holds the decisions.
+- **A médiateur is required** of every vendor (ADR 0054, amended 4 December); no legal identity predates the rule.
+- Still waiting from item 1: the server checking the CGV's hash, which waits for the lawyer's A1.
 
 ## Next, in order
 
-1. NEXT_BEHAVIOURS item 2 onwards: slice 1's storefront side is built, bar the server's check of the CGV's hash,
-   which waits for the lawyer's A1.
-2. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
+1. **Item 2, the vendor sees today's orders as they arrive**: number, dishes, status, never the code; the list alone,
+   as wireframes 1 and 2 draw it. Outside in: a use case in `test/src/ordering/` first, the API spec last (ADR 0064),
+   then the vendor app's page. The read model and how the vendor's screen polls it (plan, *Live updates*) are the
+   first questions.
+2. Item 3, the vendor app's live order list as a *Commandes* tab.
+3. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
 
-- The lawyer: A1 now points at `docs/CGV-CLIENTS.md`; its *Left to the lawyer* list (the L221-14 button, the
-  guarantees for food, Market Miam's liability, the privacy section) is theirs.
+- The lawyer: A1 points at `docs/CGV-CLIENTS.md`; its *Left to the lawyer* list is theirs.
 - K7 (VAT rates) is in the accountant's brief; meanwhile one rate per vendor, changeable per dish (item 4).
-- The wireframes still draw a basket line on one row, and the sold-out line in the total (frame 8).
-- A 500 from *Check out* reads as a lost connection.
-- *Boutique introuvable* answers HTTP 200.
-- Still from 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area;
-  the stepper's IDs from a module counter; links keeping the address's query.
+- The storefront wireframes still draw a basket line on one row, and the sold-out line in the total (frame 8).
+- A 500 from *Check out* reads as a lost connection. *Boutique introuvable* answers HTTP 200.
+- From 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; the stepper's
+  IDs from a module counter; links keeping the address's query.
 - From before: a hold recorded after midnight (board vs item 4); the Ordering read and rate limits; 6- vs 4-digit
   codes; CORS for `*.localhost:4200`; the Render probe service to delete.
 
 ## Practice
 
-- Specs assert a message by its role (`getByRole('alert')`), never its wording: i18n would break them; copy is
-  checked by hand.
-- Show each red with its output and wait, unless asked for several cycles. One question at a time, with a
-  recommendation. Expect "is this worth it?" of every test.
-- Show a spec bites with `tools/storefront-checks/mutate.py`; pin existing code red by breaking it.
-- Markup changes: screenshots before and after (`shots.mjs`, `shotdiff.py`), measured where alignment matters.
-  Before landing: `node tools/storefront-checks/ssr-check.mjs --build --browser`.
-- One spec: `npx nx test customer-frontend --include=apps/customer-frontend/src/app/<path>.spec.ts --skip-nx-cache
-  --output-style=static` (Nx 24 shows a task's output only so); in `test`: `npx nx test test --output-style=static
-  -- <path>`. A red needs no preparation when it names nothing missing; a refusal is asserted with its error class.
+- Show each red with its test code and its failing output, and wait, unless asked for several cycles. One question at
+  a time, with a recommendation. Expect "is this worth it?" of every test, and of every test description.
+- Specs assert a message by its role (`getByRole('alert')`), never its wording: i18n would break them; copy is checked
+  by hand.
+- Pin existing code red by breaking it, then restore it. Markup changes: screenshots before and after
+  (`tools/storefront-checks/shots.mjs`, `shotdiff.py`); a mock-up can be the real build with the change inserted.
+- One spec: `npx nx test <app> --include=<path>.spec.ts --skip-nx-cache --output-style=static` (Nx 24 shows a task's
+  output only so); in `test`: `npx nx test test --output-style=static -- <path>`.
 
 ## Landing
 
-Linear history: in a worktree on `origin/main`, cherry-pick the branch's commits since its last merge of `main`;
-merge `origin/main` into the branch and check the trees match; run `npx nx affected -t lint typecheck test build
---base=origin/main --head=HEAD` (and `test:container`, `nx scenario api` when affected) and the storefront check;
-push to `main` only if it has not moved; merge `main` back into the branch.
+Linear history: in a worktree on `origin/main`, cherry-pick the branch's commits since its last merge of `main`
+(resolve a `NEXT_BEHAVIOURS.md` conflict by keeping each side's own items); merge `origin/main` into the branch and
+check the trees match; run `npx nx affected -t lint typecheck test build --base=origin/main --head=HEAD` (and
+`test:container`, `nx scenario api` when affected; `node tools/storefront-checks/ssr-check.mjs --build --browser` when
+the storefront is); push to `main` only if it has not moved; merge `main` back into the branch.
 
 ## Environment
 
-- Cloud session: Node 24 and `npm ci` as CLAUDE.md says; the storefront checks need
-  `CHROMIUM_PATH=/opt/pw-browsers/chromium` since the upgrade's Playwright. Push with `git -c push.negotiate=false`.
-  The Polish session pushes to `main` too: fetch before each landing.
+- Cloud session: Node 24 and `npm ci` as CLAUDE.md says; Playwright needs `CHROMIUM_PATH=/opt/pw-browsers/chromium`.
+  Push with `git -c push.negotiate=false`. The Polish session pushes to `main` too: fetch before each landing.
 - Throwaway Postgres for container specs: see CLAUDE.md; check `pg_isready -h localhost -p 5433` first.
 - Stripe pages can't be paid from a cloud session: create by API, the owner pays.
