@@ -1,3 +1,4 @@
+import { BasketEmptied } from './basket/basket-emptied';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { StorefrontFacade } from './storefront.facade';
@@ -12,7 +13,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 @Component({
   selector: 'app-storefront-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter],
+  imports: [RouterLink, StorefrontHero, ItemSheet, MarketCard, StorefrontFooter, BasketEmptied],
   template: `
     @if (storefront(); as storefront) {
       <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
@@ -23,9 +24,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 
       <div class="px-5 py-6 lg:grid lg:grid-cols-3 lg:items-start lg:gap-10 lg:px-8 lg:py-10">
         <div class="space-y-6 lg:col-span-2 lg:space-y-8">
-          @if (basket.emptied()) {
-            <p role="alert" class="font-semibold text-brand">Le marché est terminé : votre panier a été vidé.</p>
-          }
+          <app-basket-emptied />
           @if (storefront.description) {
             <section>
               <!-- pre-line, not pre-wrap: honours the paragraph breaks a vendor typed
