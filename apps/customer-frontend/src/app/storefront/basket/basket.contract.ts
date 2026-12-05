@@ -229,5 +229,13 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.emptied()).toBe(true);
     });
+
+    it('says nothing of being emptied when it held nothing', () => {
+      const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      ordersStop();
+
+      expect(basket.emptied()).toBe(false);
+    });
   });
 }
