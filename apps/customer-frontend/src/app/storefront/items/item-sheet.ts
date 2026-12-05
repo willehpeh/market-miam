@@ -1,11 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
-import { Alert } from '../../core/alert';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { FormatChoice } from './format-choice';
 import { FormatSummary } from './format-summary';
 import { BasketLine } from '../basket/basket-line';
+import { CAP_WARNING, CapWarning } from '../basket/cap-warning';
 import { ORDER_CAP } from '../basket/order-cap';
 import { PricedLine } from '../basket/priced-line';
 import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
@@ -16,12 +16,11 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [Alert, BottomSheet, FormatChoice, FormatSummary, QuantityStepper],
+  imports: [BottomSheet, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
-          @let overCapWarning = 'Une commande ne peut pas dépasser ' + cap.label() + '.';
           @if (item.photo; as photo) {
             <!-- Same srcset as the card, so this is usually a cache hit on the photo the
                  card already loaded. sizes: the sheet's max-w-xl minus its p-5. -->
@@ -71,31 +70,23 @@ const nothing = (): void => undefined;
               [quantity]="inBasket.quantity"
               [fewest]="0"
               [canIncrease]="!lineOverCap()"
-              [increaseDescribedBy]="lineOverCap() ? 'over-cap' : null"
+              [increaseDescribedBy]="lineOverCap() ? capWarning : null"
               (quantityChange)="change(inBasket, $event)"
               (increaseRefused)="pressedOverCap.set(true)"
             />
             @if (lineOverCap()) {
-              @if (pressedOverCap()) {
-                <app-alert id="over-cap" class="mt-4 text-center">{{ overCapWarning }}</app-alert>
-              } @else {
-                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">{{ overCapWarning }}</p>
-              }
+              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
             }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             @if (overCap()) {
-              @if (pressedOverCap()) {
-                <app-alert id="over-cap" class="mt-4 text-center">{{ overCapWarning }}</app-alert>
-              } @else {
-                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">{{ overCapWarning }}</p>
-              }
+              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
             }
             <button
               type="button"
               class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
-              [attr.aria-describedby]="overCap() ? 'over-cap' : null"
+              [attr.aria-describedby]="overCap() ? capWarning : null"
               (click)="add(draft)"
             >
               Ajouter au panier · {{ draft.price().label() }}
@@ -128,7 +119,8 @@ export class ItemSheet {
     const item = this.item();
     return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
-  protected readonly cap = ORDER_CAP;
+  private readonly cap = ORDER_CAP;
+  protected readonly capWarning = CAP_WARNING;
   protected readonly overCap = computed(() => {
     const draft = this.draft();
     return !!draft && this.cap.refuses(this.total().plus(draft.price()));
