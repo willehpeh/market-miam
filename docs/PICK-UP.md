@@ -67,9 +67,9 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
-2. Then NEXT_BEHAVIOURS item 2 onwards: slice 1's storefront side is otherwise built.
-4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
+1. NEXT_BEHAVIOURS item 2 onwards: slice 1's storefront side is built, bar the server's check of the CGV's hash,
+   which waits for the lawyer's A1.
+2. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
 
