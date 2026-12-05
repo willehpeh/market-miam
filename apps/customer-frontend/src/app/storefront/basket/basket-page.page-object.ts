@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { render, RenderResult, screen } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
@@ -69,6 +69,10 @@ export class BasketPageObject extends PageObject<BasketPage> {
 
   removeFromBasket(dishName: string): this {
     return this.press(this.stepperOf(dishName).removeButton());
+  }
+
+  withdraw(dishName: string): this {
+    return this.press(within(this.line(dishName)).getByRole('button', { name: 'Retirer' }));
   }
 
   private stepperOf(dishName: string): QuantityStepperPageObject {

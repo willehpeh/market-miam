@@ -121,6 +121,23 @@ describe('BasketPage', () => {
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
   });
 
+  it('marks a dish sold out since it was added Épuisé, and takes it out with Retirer', async () => {
+    const [market] = CHEZ_MARIE.upcomingMarkets;
+    const soldOut: StorefrontViewModel = {
+      ...CHEZ_MARIE,
+      upcomingMarkets: [
+        { ...market, items: market.items.map((item) => ({ ...item, soldOut: item.itemId === 'bourguignon' })) },
+      ],
+    };
+    const basket = basketFor(soldOut);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(soldOut, basket);
+
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent('Épuisé');
+    page.withdraw('Bœuf bourguignon');
+    expect(page.queryLine('Bœuf bourguignon')).not.toBeInTheDocument();
+  });
+
   it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
