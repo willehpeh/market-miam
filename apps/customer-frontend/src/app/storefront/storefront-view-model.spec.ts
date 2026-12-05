@@ -337,7 +337,7 @@ describe('toViewModel', () => {
 
     const view = toViewModel(storefront) as Extract<StorefrontViewModel, { status: 'published' }>;
 
-    expect(view.upcomingMarkets[0].items[0].price.priced('Bourguignon', { itemId: 'boeuf', quantity: 2 })?.price().label()).toBe('26,00 €');
+    expect(view.upcomingMarkets[0].items[0].price.priced({ name: 'Bourguignon' }, { itemId: 'boeuf', quantity: 2 })?.price().label()).toBe('26,00 €');
   });
 
   // Only the featured card. The days below it are a schedule, not a menu — pricing all five

@@ -99,7 +99,7 @@ export class ItemSheet {
   protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variant, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
-    return item && item.price.priced(item.name, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
+    return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
