@@ -2,7 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant, LocalDate } from '@market-miam/common';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { Merchants } from '../merchant';
-import { OrderBookId, OrderBooks } from '../order';
+import { OrderBooks, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
 import { TradingDays } from '../trading-days';
 import { PlaceOrder } from './place-order';
@@ -21,7 +21,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     const vendorId = new VendorId(checkout.vendorId);
     const held = checkout.order;
     const [book, day, merchant] = await Promise.all([
-      this.orderBooks.forDay(new OrderBookId(vendorId, new MarketId(held.marketId), new LocalDate(held.date))),
+      this.orderBooks.forDay(new VendorMarketDay(vendorId, new MarketId(held.marketId), new LocalDate(held.date))),
       this.tradingDays.forVendorAtMarketOn(vendorId, held.marketId, held.date),
       this.merchants.forVendor(vendorId),
     ]);

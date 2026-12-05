@@ -15,7 +15,7 @@ export * from './quote';
 export * from './trading-day';
 export * from './scheduled-trading-day';
 export * from './no-trading-day';
-export * from './order-book-id';
+export * from './vendor-market-day';
 export * from './order-book';
 export * from './order-books';
 export * from './events';

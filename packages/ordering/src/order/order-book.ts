@@ -4,13 +4,13 @@ import { OrderEvent, OrderPlaced, OrderRefused } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
-import { OrderBookId } from './order-book-id';
+import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
 
-  constructor(private readonly _id: OrderBookId) {
+  constructor(private readonly _day: VendorMarketDay) {
     super();
   }
 
@@ -25,7 +25,8 @@ export class OrderBook extends Aggregate {
   }
 
   streamId(): string {
-    return this._id.streamId();
+    const { vendorId, marketId, date } = this._day.value();
+    return ['ordering-order-book', vendorId, marketId, date].join('/');
   }
 
   apply(event: OrderEvent): void {
@@ -44,7 +45,7 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderPlaced',
       payload: {
-        ...this._id.value(),
+        ...this._day.value(),
         orderId: held.orderId,
         lines: held.lines,
         number: this._ordersPlaced + 1,
@@ -59,7 +60,7 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderRefused',
       payload: {
-        ...this._id.value(),
+        ...this._day.value(),
         orderId: held.orderId,
         lines: held.lines,
         paymentId: held.paymentId,
