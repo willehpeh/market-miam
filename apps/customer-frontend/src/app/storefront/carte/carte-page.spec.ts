@@ -255,6 +255,33 @@ describe('CartePage', () => {
     expect(sheet.dialog().style.transition).toBe('');
   });
 
+  describe('on a desktop', () => {
+    const windowWide = (wide: boolean) => (query: string) => ({ matches: wide && query === '(min-width: 40rem)' });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('lets a mouse drag the item sheet away while it is a bottom sheet', async () => {
+      vi.stubGlobal('matchMedia', windowWide(false));
+      const page = await open(ACME);
+      const sheet = page.openDish('Bœuf bourguignon');
+      Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
+
+      sheet.dragDownWithMouse(300);
+
+      expect(sheet.dialog().open).toBe(false);
+    });
+
+    it('keeps the item sheet in place when it is dragged in a wide window', async () => {
+      vi.stubGlobal('matchMedia', windowWide(true));
+      const page = await open(ACME);
+      const sheet = page.openDish('Bœuf bourguignon');
+      Object.defineProperty(sheet.dialog(), 'offsetHeight', { value: 400, configurable: true });
+
+      sheet.dragDown(300);
+
+      expect(sheet.dialog().open).toBe(true);
+    });
+  });
+
   it('settles the sheet back when the browser takes the touch away mid-drag', async () => {
     const page = await open(ACME);
     const sheet = page.openDish('Bœuf bourguignon');

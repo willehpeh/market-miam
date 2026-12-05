@@ -2,9 +2,9 @@ import { fireEvent, RenderResult, screen, within } from '@testing-library/angula
 import { PageObject } from '../../core/page-object';
 import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 
-function pointer(type: string, clientY: number): Event {
+function pointer(type: string, clientY: number, pointerType = 'touch'): Event {
   const event = new Event(type, { bubbles: true });
-  Object.assign(event, { clientY, pointerType: 'touch', pointerId: 1 });
+  Object.assign(event, { clientY, pointerType, pointerId: 1 });
   return event;
 }
 
@@ -132,6 +132,13 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   loseTheTouch(): this {
     fireEvent(this.scroller(), pointer('pointercancel', this.finger));
+    return this;
+  }
+
+  dragDownWithMouse(distance: number): this {
+    fireEvent(this.scroller(), pointer('pointerdown', 0, 'mouse'));
+    fireEvent(this.scroller(), pointer('pointermove', distance, 'mouse'));
+    fireEvent(this.scroller(), pointer('pointerup', distance, 'mouse'));
     return this;
   }
 
