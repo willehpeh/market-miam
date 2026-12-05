@@ -138,6 +138,15 @@ describe('BasketPage', () => {
     expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('9');
   });
 
+  it("warns, before a line's + is pressed, that raising it would take the basket over its cap", async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.increaseButtonOf('Bœuf bourguignon')).toHaveAccessibleDescription();
+  });
+
   it('removes a line with the bin that takes the place of − at 1', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
