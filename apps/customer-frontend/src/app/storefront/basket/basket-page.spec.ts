@@ -52,6 +52,14 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   ],
 };
 
+const BOURGUIGNON_SOLD_OUT: StorefrontViewModel = {
+  ...CHEZ_MARIE,
+  upcomingMarkets: CHEZ_MARIE.upcomingMarkets.map((market) => ({
+    ...market,
+    items: market.items.map((item) => ({ ...item, soldOut: item.itemId === 'bourguignon' })),
+  })),
+};
+
 describe('BasketPage', () => {
   function open(
     view: StorefrontViewModel | null,
@@ -121,6 +129,36 @@ describe('BasketPage', () => {
     expect(page.line('Bœuf bourguignon')).toBeInTheDocument();
   });
 
+  it('marks a dish sold out since it was added Épuisé, and takes it out with Retirer', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket);
+
+    expect(page.line('Bœuf bourguignon')).toHaveTextContent('Épuisé');
+    page.withdraw('Bœuf bourguignon');
+    expect(page.queryLine('Bœuf bourguignon')).not.toBeInTheDocument();
+  });
+
+  it('says a dish in the basket has sold out, and asks for it to be taken out before ordering', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(BOURGUIGNON_SOLD_OUT, basket);
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.");
+  });
+
+  it('says a dish no longer on the menu has been taken out of the basket', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    basket.menuChangesTo(CHEZ_MARIE.upcomingMarkets[0].items.filter((item) => item.itemId !== 'bourguignon'));
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier n'est plus proposé : il a été retiré.");
+  });
+
   it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
@@ -144,6 +182,38 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(1);
   });
 
+  it('says the order could not be sent when the connection is lost', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).loseTheConnection();
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(screen.getByRole('alert')).toHaveTextContent("La commande n'a pas pu être envoyée.");
+  });
+
+  it('says there is no right of withdrawal before the order', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.termsBox()).toHaveAccessibleDescription(/pas de droit de rétractation/);
+  });
+
+  it('checks nothing out while a dish in the basket is sold out', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(0);
+  });
+
   it('shows the total TTC of every line', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
@@ -152,6 +222,16 @@ describe('BasketPage', () => {
     const page = await open(CHEZ_MARIE, basket);
 
     expect(page.total()).toHaveTextContent('32,50 €');
+  });
+
+  it('leaves a dish that has sold out out of the total', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket);
+
+    expect(page.total()).toHaveTextContent('6,50 €');
   });
 
   it('says VAT does not apply under the franchise en base', async () => {

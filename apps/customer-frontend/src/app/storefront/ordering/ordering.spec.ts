@@ -97,6 +97,13 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(answer);
   };
 
+  const readyToCheckOut = (): void => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+  };
+
   it('asks Ordering whether the vendor can take payments once their market is in progress', () => {
     visit();
 
@@ -174,10 +181,7 @@ describe('Ordering', () => {
   });
 
   it("checks out the basket's lines at the featured market", async () => {
-    visit();
-    storefrontAnswers(chezMarieAt(belleville()));
-    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
-    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    readyToCheckOut();
 
     ordering.checkOut();
 
@@ -188,10 +192,7 @@ describe('Ordering', () => {
   });
 
   it('sends the browser to the payment page Ordering answers with', async () => {
-    visit();
-    storefrontAnswers(chezMarieAt(belleville()));
-    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
-    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    readyToCheckOut();
     ordering.checkOut();
 
     (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
@@ -199,11 +200,47 @@ describe('Ordering', () => {
     expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
   });
 
+  it('says the order was not sent when the connection is lost', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).error(new ProgressEvent('error'));
+
+    expect(ordering.unsent()).toBe(true);
+  });
+
+  it('no longer says the order was not sent once Commander is pressed again', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+    (await checkoutRequest()).error(new ProgressEvent('error'));
+
+    ordering.checkOut();
+
+    expect(ordering.unsent()).toBe(false);
+    (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+  });
+
+  it('says why Ordering refused the order', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
+
+    expect(ordering.refused()).toBe('sold-out');
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville()));
+  });
+
+  it('fetches the storefront again when Ordering refuses the order', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
+
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ soldOutItemIds: ['item-1'] })));
+  });
+
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
-    visit();
-    storefrontAnswers(chezMarieAt(belleville()));
-    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
-    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    readyToCheckOut();
 
     ordering.checkOut();
 

@@ -1,8 +1,13 @@
 import { Signal, signal } from '@angular/core';
+import { RefusalReason } from './ordering';
 import { OrderingFacade } from './ordering.facade';
 
 export class FakeOrderingFacade implements OrderingFacade {
   readonly takingOrders: Signal<boolean>;
+  private readonly failedToSend = signal(false);
+  readonly unsent = this.failedToSend.asReadonly();
+  readonly refused = signal<RefusalReason | null>(null).asReadonly();
+  private connected = true;
   private sent = 0;
 
   constructor(takingOrders = false) {
@@ -11,6 +16,12 @@ export class FakeOrderingFacade implements OrderingFacade {
 
   checkOut(): void {
     this.sent += 1;
+    this.failedToSend.set(!this.connected);
+  }
+
+  loseTheConnection(): this {
+    this.connected = false;
+    return this;
   }
 
   checkOuts(): number {

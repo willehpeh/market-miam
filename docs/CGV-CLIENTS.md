@@ -174,7 +174,7 @@ commande ou celle du lieu du retrait.
 - **The sale is concluded on the vendor's acceptance**, not on payment: the customer's payment is an offer the
   vendor may refuse, which fits authorise-then-capture (art. 1113 C. civ.).
 - **Withdrawal is excluded under L221-28 4°**, and the customer is told before ordering (L221-5): the CGV say it,
-  and the basket page should say it too, beside the box (to build).
+  and the basket page says it too, above the box.
 - **The vendor bears the proof of hand-over** (art. 1353 C. civ.; L216-1): a hand-over without the code is the
   vendor's risk, which answers A2 in the customer's favour. No entry at the stall never proves a no-show alone: a
   customer who came and wasn't served is refunded on saying so within 48 hours.

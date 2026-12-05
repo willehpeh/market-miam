@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once *Commander* sent the customers' CGV with each order and every vendor had to name a médiateur. Replace it at the next handover.
+Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, or found a dish sold out or off the menu. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -36,10 +36,19 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 - **Dish sheet**: sold out; a line in the basket (the chosen format's), edited in place, *Dans votre panier · total*;
   or a draft with *Ajouter*. Formats are radios (`FormatChoice`, none chosen at each opening), each saying *N dans
   votre panier* (`FormatSummary`). *Ajouter* and the bin send once the sheet has slid away (`BottomSheet.closed`).
-- ***Commander*** (basket page, lazily loaded): the CGV box a signal form; `OrderingFacade.checkOut()`, whose effect
-  posts the lines, the featured market's `marketId` and the SHA-256 of the CGV (Web Crypto), then sends the browser
-  to Stripe's `url` through `BrowserLocation`. The storefront takes orders only from a vendor it can write terms
-  for: a legal identity with a médiateur.
+- ***Commander*** (basket page, lazily loaded): the CGV box a signal form, described by the line saying there is no
+  right of withdrawal; `OrderingFacade.checkOut()`, whose effect posts the lines, the featured market's `marketId`
+  and the SHA-256 of the CGV (Web Crypto), then `CheckoutOpened` sends the browser to Stripe's `url` through
+  `BrowserLocation`. The storefront takes orders only from a vendor it can write terms for: a legal identity with a
+  médiateur.
+- **When *Commander* fails** (`ordering.actions.ts`, `CheckoutFailed`): a lost connection says *La commande n'a pas pu
+  être envoyée* (`OrderingFacade.unsent`); a 409 holds its reason (`refused`, read by no page yet) and fetches the
+  storefront again. A new *Commander* clears both.
+- **The basket follows the menu** (`basket.ts`, `basket.state.ts`): each line its own row (`BasketLineRow`), price
+  above, controls below. A sold-out dish's line shows *Épuisé* and *Retirer*, its price struck and out of the
+  total; the page says so and checks nothing out. A line the refreshed menu no longer offers is taken out, and the
+  page says so (`BasketFacade.withdrawn`) until the basket changes or *Commander* is pressed. The storefront already
+  refreshes every minute while the market is live (`refreshWhileLive$`).
 - **The customers' CGV** (`docs/CGV-CLIENTS.md`, approved 4 December, unread by a lawyer, the guarantees' box of
   art. D211-2 pasted from Légifrance): `cgv/terms-of-sale.ts` writes them for a vendor, as blocks the page at
   `/conditions-generales-de-vente` draws and as the text *Commander* hashes. `cgv/chez-marie-cgv.ts` is the text
@@ -49,10 +58,10 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. **The withdrawal line** beside the CGV box: no right of withdrawal for food that perishes quickly (L221-28 4°),
-   said before the order (L221-5). Its wording is the first question.
+1. **The other refusals in words**: closed, not yet open, ended, over the cap, not taking orders. The wireframes have
+   no wording for them yet: that is the first question. `OrderingFacade.refused` already holds the reason.
 2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
-3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): refusals in words, the cap, the poll, the day's end.
+3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): the cap kept in the basket, the day's end said on the storefront.
 4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
@@ -60,10 +69,10 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 - The lawyer: A1 now points at `docs/CGV-CLIENTS.md`; its *Left to the lawyer* list (the L221-14 button, the
   guarantees for food, Market Miam's liability, the privacy section) is theirs.
 - K7 (VAT rates) is in the accountant's brief; meanwhile one rate per vendor, changeable per dish (item 4).
-- A line `Basket` can't price (dish off the menu, format withdrawn, no price): `dishCount()` counts it, `lines()`
-  leaves it out. *Épuisé* decides.
-- The checkout effect has no `catchError` yet: a refused or failed *Check out* ends it until reload. Refusals in
-  words (item 1) cover it.
+- The wireframes still draw a basket line on one row, and the sold-out line in the total (frame 8).
+- `FakeBasketFacade.ordersStop()` leaves `withdrawn` as it was, where the store's `EmptyBasket` clears it; no test
+  covers it.
+- A 500 from *Check out* reads as a lost connection.
 - *Boutique introuvable* answers HTTP 200.
 - Still from 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area;
   the stepper's IDs from a module counter; links keeping the address's query.

@@ -10,6 +10,7 @@ export class StoreLegalIdentityFacade implements LegalIdentityFacade {
 
   readonly identity = this.store.selectSignal(legalIdentityFeature.selectIdentity);
   readonly loading = this.store.selectSignal(legalIdentityFeature.selectLoading);
+  readonly failed = this.store.selectSignal(legalIdentityFeature.selectFailed);
   readonly company = this.store.selectSignal(legalIdentityFeature.selectCompany);
   readonly saved = this.store.selectSignal(legalIdentityFeature.selectSaved);
   readonly saveFailed = this.store.selectSignal(legalIdentityFeature.selectSaveFailed);

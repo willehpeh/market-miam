@@ -1,23 +1,21 @@
-import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
+import { createFeature, createReducer, createSelector, on } from '@ngrx/store';
 import { live } from '../live-status';
 import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
 import { TermsOfSale } from '../cgv/terms-of-sale';
-import { Checkout } from './ordering';
-
-export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ subdomain: string }>());
-export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Success', props<{ canTakePayments: boolean }>());
-export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failure');
-export const CheckOut = createAction('[Ordering] Check Out');
+import { Checkout, RefusalReason } from './ordering';
+import { CheckOut, CheckoutFailed, LoadOrdering, LoadOrderingSuccess } from './ordering.actions';
 
 export interface OrderingState {
   asked: boolean;
   canTakePayments: boolean;
+  failure: { refused: RefusalReason | null } | null;
 }
 
 export const initialState: OrderingState = {
   asked: false,
   canTakePayments: false,
+  failure: null,
 };
 
 export const orderingFeature = createFeature({
@@ -26,10 +24,10 @@ export const orderingFeature = createFeature({
     initialState,
     on(LoadOrdering, (state): OrderingState => ({ ...state, asked: true })),
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
+    on(CheckOut, (state): OrderingState => ({ ...state, failure: null })),
+    on(CheckoutFailed, (state, { refused }): OrderingState => ({ ...state, failure: { refused } })),
   ),
 });
-
-
 
 export const selectCheckout = createSelector(
   basketFeature.selectLines,
@@ -51,3 +49,7 @@ export const selectTakingOrders = createSelector(
   selectTermsOfSale,
   (view, canTakePayments, terms) => live(view) && canTakePayments && terms !== null,
 );
+
+export const selectUnsent = createSelector(orderingFeature.selectFailure, (failure) => failure !== null && failure.refused === null);
+
+export const selectRefused = createSelector(orderingFeature.selectFailure, (failure) => failure?.refused ?? null);

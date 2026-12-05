@@ -6,7 +6,8 @@ import { StorefrontHost } from '../../core/storefront-host';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { provideOrdering } from '../ordering/ordering.providers';
 import { provideStorefront } from '../storefront.providers';
-import { basketContract, BasketUnderTest } from './basket.contract';
+import { OrderingFacade } from '../ordering/ordering.facade';
+import { basketContract, BasketUnderTest, CHEZ_MARIE_LIVE_AT_BELLEVILLE, withoutBourguignon } from './basket.contract';
 import { BasketFacade } from './basket.facade';
 import { provideBasket } from './basket.providers';
 
@@ -36,7 +37,24 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
         .expectOne(({ url }) => isStorefrontFetch(url))
         .flush({ ...storefront, upcomingMarkets: storefront.upcomingMarkets.map((market) => ({ ...market, inProgress: false })) });
     },
+    menuChangesTo: (changed) => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      api.expectOne(({ url }) => isStorefrontFetch(url)).flush(changed);
+    },
   };
 }
 
 basketContract('the store', storeBasketFor);
+
+describe('The store basket', () => {
+  it('no longer says a line was taken out once Commander is pressed', () => {
+    const { basket, menuChangesTo } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+    TestBed.inject(OrderingFacade).checkOut();
+
+    expect(basket.withdrawn()).toBe(false);
+  });
+});

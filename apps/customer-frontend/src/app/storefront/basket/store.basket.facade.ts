@@ -10,6 +10,7 @@ export class StoreBasketFacade implements BasketFacade {
   readonly dishCount = this.store.selectSignal(basketFeature.selectDishCount);
   readonly total = this.store.selectSignal(selectBasketTotal);
   readonly lines = this.store.selectSignal(selectBasketLines);
+  readonly withdrawn = this.store.selectSignal(basketFeature.selectWithdrawn);
 
   add(line: BasketLine): void {
     this.store.dispatch(AddToBasket(line));

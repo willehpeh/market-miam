@@ -13,15 +13,25 @@ export class Basket {
     return this.added.reduce((count, line) => count + line.quantity, 0);
   }
 
+  offered(): BasketLine[] {
+    return this.lines().map((line) => line.basketLine());
+  }
+
+  offersEveryLine(): boolean {
+    return this.offered().length === this.added.length;
+  }
+
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);
-      const priced = dish && dish.price.priced(dish.name, line);
+      const priced = dish && dish.price.priced(dish, line);
       return priced ? [priced] : [];
     });
   }
 
   total(): Euros {
-    return this.lines().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+    return this.lines()
+      .filter((line) => !line.soldOut)
+      .reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
   }
 }

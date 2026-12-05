@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { BasketFacade } from './basket.facade';
 
-const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
+export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   status: 'published',
   editeur: {
     legalName: 'Marie Dupont',
@@ -57,7 +57,16 @@ const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
 export interface BasketUnderTest {
   basket: BasketFacade;
   ordersStop(): void;
+  menuChangesTo(storefront: PublishedCustomerStorefront): void;
 }
+
+export const withoutBourguignon = (storefront: PublishedCustomerStorefront): PublishedCustomerStorefront => ({
+  ...storefront,
+  upcomingMarkets: storefront.upcomingMarkets.map((market) => ({
+    ...market,
+    items: market.items.filter((item) => item.itemId !== 'bourguignon'),
+  })),
+});
 
 export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketUnderTest): void {
   describe(`Basket facade contract: ${name}`, () => {
@@ -163,6 +172,43 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       basket.change({ itemId: 'tatin', quantity: 0 });
 
       expect(basket.lines().map((line) => line.name)).toEqual(['Bœuf bourguignon']);
+    });
+
+    it('takes out a line the menu no longer offers, and says so', () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      expect(basket.dishCount()).toBe(1);
+      expect(basket.withdrawn()).toBe(true);
+    });
+
+    it.each<[string, (basket: BasketFacade) => void]>([
+      ['a dish is added', (basket) => basket.add({ itemId: 'tatin', quantity: 1 })],
+      ['a line changes', (basket) => basket.change({ itemId: 'tatin', quantity: 3 })],
+    ])('no longer says a line was taken out once %s', (_, changeTheBasket) => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      changeTheBasket(basket);
+
+      expect(basket.withdrawn()).toBe(false);
+    });
+
+    it('marks a line sold out once its dish sells out', () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+      menuChangesTo({
+        ...CHEZ_MARIE_LIVE_AT_BELLEVILLE,
+        upcomingMarkets: CHEZ_MARIE_LIVE_AT_BELLEVILLE.upcomingMarkets.map((market) => ({ ...market, soldOutItemIds: ['bourguignon'] })),
+      });
+
+      expect(basket.lines().map((line) => [line.name, line.soldOut])).toEqual([['Bœuf bourguignon', true]]);
     });
 
     it('empties once orders stop', () => {
