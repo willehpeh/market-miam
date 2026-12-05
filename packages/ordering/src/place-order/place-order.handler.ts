@@ -1,8 +1,8 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Instant } from '@market-miam/common';
-import { VendorId } from '@market-miam/shared-kernel';
+import { Instant, LocalDate } from '@market-miam/common';
+import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { Merchants } from '../merchant';
-import { OrderId, Orders } from '../order';
+import { OrderBookId, OrderBooks } from '../order';
 import { Payments } from '../payments';
 import { TradingDays } from '../trading-days';
 import { PlaceOrder } from './place-order';
@@ -11,7 +11,7 @@ import { PlaceOrder } from './place-order';
 export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
   constructor(
     private readonly payments: Payments,
-    private readonly orders: Orders,
+    private readonly orderBooks: OrderBooks,
     private readonly tradingDays: TradingDays,
     private readonly merchants: Merchants,
   ) {}
@@ -20,15 +20,15 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     const checkout = await this.payments.completedCheckout(request.checkoutId, request.accountId);
     const vendorId = new VendorId(checkout.vendorId);
     const held = checkout.order;
-    const [order, day, merchant] = await Promise.all([
-      this.orders.forId(new OrderId(held.orderId)),
+    const [book, day, merchant] = await Promise.all([
+      this.orderBooks.forDay(new OrderBookId(vendorId, new MarketId(held.marketId), new LocalDate(held.date))),
       this.tradingDays.forVendorAtMarketOn(vendorId, held.marketId, held.date),
       this.merchants.forVendor(vendorId),
     ]);
     if (!merchant.isPaidThrough(request.accountId)) {
       return;
     }
-    order.place(vendorId, held, day, new Instant(request.receivedAt));
-    await this.orders.save(order, vendorId);
+    book.place(vendorId, held, day, new Instant(request.receivedAt));
+    await this.orderBooks.save(book, vendorId);
   }
 }

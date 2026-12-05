@@ -5,12 +5,12 @@ import { OrderEvent, OrderPlaced, OrderRefused } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
-import { OrderId } from './order-id';
+import { OrderBookId } from './order-book-id';
 
-export class Order extends Aggregate {
+export class OrderBook extends Aggregate {
   private _holdRecorded = false;
 
-  constructor(private readonly _id: OrderId) {
+  constructor(private readonly _id: OrderBookId) {
     super();
   }
 
@@ -42,7 +42,7 @@ export class Order extends Aggregate {
       type: 'OrderPlaced',
       payload: {
         vendorId: vendorId.value(),
-        orderId: this._id.value(),
+        orderId: held.orderId,
         marketId: held.marketId,
         date: held.date,
         lines: held.lines,
@@ -58,7 +58,7 @@ export class Order extends Aggregate {
       type: 'OrderRefused',
       payload: {
         vendorId: vendorId.value(),
-        orderId: this._id.value(),
+        orderId: held.orderId,
         marketId: held.marketId,
         date: held.date,
         lines: held.lines,
