@@ -8,14 +8,14 @@ import { HeldOrder } from './held-order';
 import { OrderBookId } from './order-book-id';
 
 export class OrderBook extends Aggregate {
-  private _holdRecorded = false;
+  private readonly _holdsRecorded = new Set<string>();
 
   constructor(private readonly _id: OrderBookId) {
     super();
   }
 
   place(vendorId: VendorId, held: HeldOrder, day: TradingDay, receivedAt: Instant) {
-    if (this._holdRecorded) {
+    if (this._holdsRecorded.has(held.orderId)) {
       return;
     }
     const availability = day.availabilityOf(held.lines);
@@ -32,7 +32,7 @@ export class OrderBook extends Aggregate {
     switch (event.type) {
       case 'OrderPlaced':
       case 'OrderRefused':
-        this._holdRecorded = true;
+        this._holdsRecorded.add(event.payload.orderId);
         break;
     }
   }
