@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { map, Observable } from 'rxjs';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Checkout, Ordering } from './ordering';
+import { Checkout, CheckoutFailure, Ordering } from './ordering';
 
 @Injectable()
 export class HttpOrdering implements Ordering {
@@ -17,6 +17,9 @@ export class HttpOrdering implements Ordering {
   checkOut(subdomain: string, checkout: Checkout): Observable<string> {
     return this.http
       .post<{ url: string }>(`${environment.apiBaseUrl}/api/public/storefront/${subdomain}/checkout`, checkout)
-      .pipe(map((answer) => answer.url));
+      .pipe(
+        map((answer) => answer.url),
+        catchError((response: HttpErrorResponse) => throwError(() => new CheckoutFailure(response.error?.refused ?? null))),
+      );
   }
 }
