@@ -59,6 +59,20 @@ TEST_POSTGRES_URL=postgres://postgres@localhost:5433/lifecycle_test npx nx scena
 passes CI goes to production. A plan that gates deploys (e.g. `MENTIONS-LEGALES-PLAN.md`
 slice 8) gates *pushes*.
 
+Land a branch with a linear history. In a worktree on `origin/main`, cherry-pick the branch's commits since its last
+merge of `main`; merge `origin/main` into the branch and check the two trees match. Run `npx nx affected -t lint
+typecheck test build --base=origin/main --head=HEAD`, with `test:container` and `nx scenario api` when they are
+affected, and `node tools/storefront-checks/ssr-check.mjs --build --browser` when the storefront is. Push to `main`
+only if it has not moved, then merge `main` back into the branch. Other sessions push to `main` too, so fetch first.
+A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own items: keep each side's.
+
+## Nx 24 hides a task's output
+
+`npx nx test <project>` prints only a summary unless given `--output-style=static`. One spec:
+`npx nx test <app> --include=<path>.spec.ts --skip-nx-cache --output-style=static`; in `test`:
+`npx nx test test --output-style=static -- <path>`. Playwright, the storefront checks included, needs
+`CHROMIUM_PATH=/opt/pw-browsers/chromium` in a cloud session.
+
 ## Node in Claude Code web and mobile sessions
 
 Those containers ship Node 22 and npm 10, where `package.json` asks for Node 24.15+ (`engines`).
@@ -100,14 +114,19 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 
 - **Be brief.** Replies: what changed, what failed, the one question. Commit bodies: a few lines. Don't restate
   what the owner has already seen.
-- **Red, green, refactor, one cycle at a time.** Show each red, its failing output included, and wait for the
-  owner before going green unless they asked for several cycles at once.
+- **Red, green, refactor, one cycle at a time.** Show each red, its test's code and its failing output, and wait for
+  the owner before going green unless they asked for several cycles at once. Expect "is this worth it?" of every
+  test, and the owner to question every test's description.
 - **A red fails only its new test, on its assertion.** When the test needs scaffolding first, a preparation
   commit under a green bar touches only fakes and spec setup; production code arrives only in a green. A pin on
   code that already exists is shown red by breaking that code, then restoring it. A refusal is asserted with its
   error class, as elsewhere, even before the class exists: a row that passes early is acceptable when we know why,
   and the red says so.
-- **Specs assert behaviour**, such as recorded events, never which commands were sent.
+- **Specs assert behaviour**, such as recorded events, never which commands were sent. A frontend spec finds a
+  message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
+  break; the words are checked by hand.
+- **Markup changes are seen.** Screenshot before and after (`tools/storefront-checks/shots.mjs`, `shotdiff.py`); a
+  mock-up can be the real build with the change inserted into the page.
 - **Start every behaviour with a use-case test in the `test` project, outside in, wherever possible.** The api
   spec comes last, as the one check that the wiring holds, through its api objects (ADR 0064); it is not the
   outer loop, and behaviour it would imply, such as a controller calling a port, belongs in a use case first.
