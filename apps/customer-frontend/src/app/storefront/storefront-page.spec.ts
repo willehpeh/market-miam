@@ -393,6 +393,17 @@ describe('StorefrontPage', () => {
     expect(sheet.increaseButton()).toHaveAccessibleDescription();
   });
 
+  it('keeps the quantity to add and alerts when + would take the basket over its cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 8 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    const sheet = page.openDish('Tarte tatin').increaseQuantity().increaseQuantity();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(sheet.quantity()).toHaveTextContent('2');
+  });
+
   it('says the market has ended and the basket was emptied, once orders stop', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 1 });
