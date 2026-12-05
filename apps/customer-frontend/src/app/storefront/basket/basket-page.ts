@@ -24,6 +24,9 @@ import { BasketLineRow } from './basket-line-row';
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
           </p>
         }
+        @if (basket.withdrawn()) {
+          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier n'est plus proposé : il a été retiré.</p>
+        }
         @if (aDishSoldOut()) {
           <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
         }

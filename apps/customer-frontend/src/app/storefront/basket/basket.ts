@@ -13,6 +13,13 @@ export class Basket {
     return this.added.reduce((count, line) => count + line.quantity, 0);
   }
 
+  offered(): BasketLine[] {
+    return this.added.filter((line) => {
+      const dish = this.menu.find((item) => item.itemId === line.itemId);
+      return dish && dish.price.priced(dish, line);
+    });
+  }
+
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);

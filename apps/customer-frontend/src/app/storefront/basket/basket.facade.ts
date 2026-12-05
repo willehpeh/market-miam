@@ -7,6 +7,7 @@ export abstract class BasketFacade {
   abstract readonly dishCount: Signal<number>;
   abstract readonly total: Signal<Euros>;
   abstract readonly lines: Signal<PricedLine[]>;
+  abstract readonly withdrawn: Signal<boolean>;
   abstract add(line: BasketLine): void;
   abstract change(line: BasketLine): void;
 }
