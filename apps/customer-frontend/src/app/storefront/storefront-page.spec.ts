@@ -361,7 +361,7 @@ describe('StorefrontPage', () => {
     expect(basket.dishCount()).toBe(9);
   });
 
-  it('describes Ajouter by the cap before it is pressed, once it would take the basket over', async () => {
+  it('warns, before Ajouter is pressed, that adding would take the basket over its cap', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 9 });
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
