@@ -229,6 +229,15 @@ describe('Ordering', () => {
     expect(ordering.refused()).toBe('sold-out');
   });
 
+  it('fetches the storefront again when Ordering refuses the order', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
+
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ soldOutItemIds: ['item-1'] })));
+  });
+
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
     readyToCheckOut();
 
