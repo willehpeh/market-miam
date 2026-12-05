@@ -86,6 +86,15 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.dishCount()).toBe(3);
     });
 
+    it('counts only the dishes it can price', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'not-on-the-menu', quantity: 1 });
+
+      expect(basket.dishCount()).toBe(2);
+    });
+
     it("prices the dishes added from the featured market's menu", () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
