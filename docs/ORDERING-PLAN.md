@@ -371,7 +371,7 @@ Phone-first, as today: many vendors have no tablet, and the phone lives in a poc
 - Pushes (see Live updates, and *Vendor pushes* under *Flow*). Email backup for new orders.
 - Pause ordering during a rush: for a set time, with a default, or until resumed.
 
-Draft wireframes, lo-fi, second draft 2026-12-05, not yet agreed: [`design/vendor-app-wireframes.html`](design/vendor-app-wireframes.html) (font inlined), rendered as `design/vendor-app-wireframes-01-attente.png` to `-19-pret.png`, grouped by the backlog's ordering items. The page lists what they take as decided, the choices they make that nothing decides, and what is not drawn. Questions they raise: whether *Refuser* waits as *Accepter* does; what becomes of orders awaiting an answer when the vendor closes by hand.
+Draft wireframes, lo-fi, second draft 2026-12-05, not yet agreed: [`design/vendor-app-wireframes.html`](design/vendor-app-wireframes.html) (font inlined), rendered as `design/vendor-app-wireframes-01-attente.png` to `-19-pret.png`, grouped by the backlog's ordering items. The page lists what they take as decided, the choices they make that nothing decides, and what is not drawn. Question they raise: what becomes of orders awaiting an answer when the vendor closes by hand.
 
 ### Storefront (`customer-frontend`)
 
