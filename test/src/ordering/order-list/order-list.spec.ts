@@ -21,7 +21,7 @@ describe('OrderList', () => {
 
     await subscription.poll();
 
-    expect(await views.forDay('vendor-id', 'market-id', '2026-11-21')).toEqual([
+    expect(await views.forMarketDay('vendor-id', 'market-id', '2026-11-21')).toEqual([
       {
         number: 1,
         lines: [
