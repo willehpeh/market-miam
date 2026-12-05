@@ -62,6 +62,12 @@ describe('Request shape', () => {
     expect(response.body.message).toContain(field);
   });
 
+  it('rejects today’s orders without their market as a 400 naming the field', async () => {
+    const response = await request(app.getHttpServer()).get('/orders/today').set('Authorization', 'Bearer any-token').expect(400);
+
+    expect(response.body.message).toContain('market');
+  });
+
   it('tolerates unknown extra fields rather than rejecting them', async () => {
     await send('put', '/market-days/market-1/2026-06-30/menu', { itemIds: [], sentByAnOlderClient: true }).expect(200);
   });
