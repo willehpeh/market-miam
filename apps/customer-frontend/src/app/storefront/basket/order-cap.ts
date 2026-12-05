@@ -3,8 +3,8 @@ import { Euros } from '../../core/euros';
 export class OrderCap {
   constructor(private readonly most: Euros) {}
 
-  refuses(total: Euros): boolean {
-    return total.isMoreThan(this.most);
+  refusesAdding(price: Euros, total: Euros): boolean {
+    return total.plus(price).isMoreThan(this.most);
   }
 
   label(): string {

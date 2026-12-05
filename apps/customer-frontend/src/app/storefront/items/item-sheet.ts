@@ -123,11 +123,11 @@ export class ItemSheet {
   protected readonly capWarning = CAP_WARNING;
   protected readonly overCap = computed(() => {
     const draft = this.draft();
-    return !!draft && this.cap.refuses(this.total().plus(draft.price()));
+    return !!draft && this.cap.refusesAdding(draft.price(), this.total());
   });
   protected readonly lineOverCap = computed(() => {
     const line = this.inBasket();
-    return !!line && this.cap.refuses(this.total().plus(line.unitPrice));
+    return !!line && this.cap.refusesAdding(line.unitPrice, this.total());
   });
   protected readonly pressedOverCap = signal(false);
   private readonly sheet = viewChild.required(BottomSheet);
