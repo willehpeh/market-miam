@@ -64,8 +64,8 @@ describe('Start Checkout', () => {
       marketId: 'market-id',
       date: TODAY,
       lines: [
-        { dishId: 'dish-id', quantity: 2, unitPrice: 1250 },
-        { dishId: 'another-dish-id', quantity: 1, unitPrice: 900 },
+        { dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250 },
+        { dishId: 'another-dish-id', name: 'Another dish', quantity: 1, unitPrice: 900 },
       ],
       expiresAt: `${TODAY}T10:42:00.000Z`,
       acceptedTermsOfSale: TERMS_OF_SALE,
