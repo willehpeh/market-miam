@@ -22,7 +22,14 @@ import {
   VendorStorefrontViews,
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
-import { InMemoryMerchantViews, MerchantViews, MerchantViewStore } from '@market-miam/ordering';
+import {
+  InMemoryMerchantViews,
+  InMemoryOrderListViews,
+  MerchantViews,
+  MerchantViewStore,
+  OrderListViews,
+  OrderListViewStore,
+} from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 
@@ -69,6 +76,9 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     InMemoryMerchantViews,
     { provide: MerchantViews, useExisting: InMemoryMerchantViews },
     { provide: MerchantViewStore, useExisting: InMemoryMerchantViews },
+    InMemoryOrderListViews,
+    { provide: OrderListViews, useExisting: InMemoryOrderListViews },
+    { provide: OrderListViewStore, useExisting: InMemoryOrderListViews },
   ],
   exports: [
     PERSISTED_EVENTS,
@@ -90,6 +100,8 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     SubdomainRegistry,
     MerchantViews,
     MerchantViewStore,
+    OrderListViews,
+    OrderListViewStore,
   ],
 })
 export class InMemoryPersistenceModule {}

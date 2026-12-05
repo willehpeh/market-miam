@@ -59,6 +59,7 @@ export const STORY = [
     slices: [
       'set-market-day-menu',
       'place-order',
+      'order-list',
       'mark-item-as-sold-out',
       'mark-item-as-available',
       'close-market-day',

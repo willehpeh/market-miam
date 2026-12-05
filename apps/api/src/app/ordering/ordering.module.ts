@@ -8,6 +8,7 @@ import {
   CreatesPaymentAccounts,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
+  FindTodaysOrdersHandler,
   FailPaymentAccountRegistrationHandler,
   InMemoryPaymentAccounts,
   InMemoryPayments,
@@ -15,6 +16,8 @@ import {
   MerchantViewProjection,
   MerchantViewStore,
   OrderBooks,
+  OrderListProjection,
+  OrderListViewStore,
   PaymentAccountNotices,
   PaymentAccounts,
   Payments,
@@ -30,6 +33,7 @@ import { MarketDaysPublishedStorefronts } from './market-days-published-storefro
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutController } from './checkout.controller';
+import { OrdersController } from './orders.controller';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { SigningSecret } from './stripe/signing-secret';
 import { StripeEventDestination } from './stripe/stripe-event-destination';
@@ -38,7 +42,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
 
 @Module({
   imports: [ClockModule],
-  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, StorefrontOrderingController],
+  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, StorefrontOrderingController, OrdersController],
   providers: [
     { provide: Merchants, useFactory: (events: VendorScopedEvents) => new Merchants(events), inject: [VendorScopedEvents] },
     {
@@ -76,9 +80,15 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
       useFactory: (store: MerchantViewStore) => new MerchantViewProjection(store),
       inject: [MerchantViewStore],
     },
+    {
+      provide: OrderListProjection,
+      useFactory: (store: OrderListViewStore) => new OrderListProjection(store),
+      inject: [OrderListViewStore],
+    },
     PlaceOrderHandler,
     StartCheckoutHandler,
     CanTakePaymentsHandler,
+    FindTodaysOrdersHandler,
   ],
 })
 export class OrderingModule {}
