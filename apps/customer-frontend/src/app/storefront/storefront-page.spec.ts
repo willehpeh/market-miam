@@ -404,6 +404,18 @@ describe('StorefrontPage', () => {
     expect(sheet.quantity()).toHaveTextContent('2');
   });
 
+  it('warns again without alerting once a line comes back to the cap', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 9 });
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+    const sheet = page.openDish('Bœuf bourguignon').increaseQuantity().decreaseQuantity();
+
+    sheet.increaseQuantity();
+
+    expect(sheet.increaseButton()).toHaveAccessibleDescription();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('says the market has ended and the basket was emptied, once orders stop', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 1 });
