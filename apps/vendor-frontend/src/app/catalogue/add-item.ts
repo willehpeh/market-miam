@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { applyEach, applyWhen, FieldState, form, FormField, required, validate } from '@angular/forms/signals';
+import { applyEach, applyWhen, form, FormField, required, validate } from '@angular/forms/signals';
 import { ITEM_PHOTO_PREVIEW_TRANSFORMATION } from '@market-miam/common';
 import { Card } from '../core/card';
 import { MoveButtons } from '../core/move-buttons';
 import { PhotoButton } from '../core/photo-button';
 import { Arrangement } from '../core/arrangement';
 import { Spinner } from '../core/spinner';
+import { Attempt } from '../core/attempt';
 import { CloudinaryUrlPipe } from '../core/cloudinary-url.pipe';
 import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { CatalogueFacade } from './catalogue.facade';
@@ -455,19 +456,20 @@ export class AddItem {
   });
   protected readonly declaresNone = computed(() => this.allergens()?.length === 0);
 
-  private readonly tried = signal<ItemModel | null>(null);
+  private readonly attempt = new Attempt<{ dish: ItemModel; allergens: string[] | null; uploading: boolean }>();
 
-  protected readonly nameFlagged = computed(() => this.stillAsTried(this.fields.name(), this.tried()?.name));
-  protected readonly priceFlagged = computed(() => this.stillAsTried(this.fields.price(), this.tried()?.price));
+  protected readonly nameFlagged = computed(() => this.attempt.flags(this.fields.name(), (tried) => tried.dish.name));
+  protected readonly priceFlagged = computed(() => this.attempt.flags(this.fields.price(), (tried) => tried.dish.price));
 
-  protected readonly allergensFlagged = computed(() => this.allergens() === null && this.tried() !== null);
-
-  protected readonly duplicatesFlagged = computed(
-    () => this.tried() !== null && this.fields.variants().errors().some((error) => error.kind === 'duplicateFormat'),
+  protected readonly allergensFlagged = computed(
+    () => this.allergens() === null && this.attempt.holds(this.allergens(), (tried) => tried.allergens),
   );
 
-  private readonly triedWhileUploading = signal(false);
-  protected readonly waitFlagged = computed(() => this.triedWhileUploading() && this.uploading());
+  protected readonly duplicatesFlagged = computed(
+    () => this.attempt.made() && this.fields.variants().errors().some((error) => error.kind === 'duplicateFormat'),
+  );
+
+  protected readonly waitFlagged = computed(() => this.uploading() && this.attempt.holds(true, (tried) => tried.uploading));
 
   constructor() {
     this.catalogue.beginItem();
@@ -476,11 +478,11 @@ export class AddItem {
   }
 
   protected formatNameFlagged(index: number): boolean {
-    return this.stillAsTried(this.fields.variants[index].name(), this.tried()?.variants[index]?.name);
+    return this.attempt.flags(this.fields.variants[index].name(), (tried) => tried.dish.variants[index]?.name);
   }
 
   protected formatPriceFlagged(index: number): boolean {
-    return this.stillAsTried(this.fields.variants[index].price(), this.tried()?.variants[index]?.price);
+    return this.attempt.flags(this.fields.variants[index].price(), (tried) => tried.dish.variants[index]?.price);
   }
 
   protected addFormat(): void {
@@ -525,8 +527,7 @@ export class AddItem {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    this.tried.set(this.fields().value());
-    this.triedWhileUploading.set(this.uploading());
+    this.attempt.record({ dish: this.fields().value(), allergens: this.allergens(), uploading: this.uploading() });
     if (this.uploading() || this.fields().invalid()) {
       return;
     }
@@ -542,10 +543,6 @@ export class AddItem {
     } else {
       this.catalogue.addItem({ ...details, imageReference: this.photoReference() || undefined });
     }
-  }
-
-  private stillAsTried(field: FieldState<string>, tried: string | undefined): boolean {
-    return field.invalid() && field.value() === tried;
   }
 
   // What the half of the form on show prices the dish at, or null while a price there does
