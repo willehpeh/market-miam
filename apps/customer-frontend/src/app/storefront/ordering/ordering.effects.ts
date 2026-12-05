@@ -6,7 +6,7 @@ import { catchError, EMPTY, exhaustMap, filter, from, map, of, switchMap, tap, w
 import { BrowserLocation } from '../../core/browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
-import { LoadStorefrontSuccess } from '../storefront.state';
+import { LoadStorefront, LoadStorefrontSuccess } from '../storefront.state';
 import { CheckoutFailure, Ordering } from './ordering';
 import { CheckOut, CheckoutFailed, CheckoutOpened, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
 
@@ -56,6 +56,16 @@ export class OrderingEffects {
             )
           : EMPTY;
       }),
+    ),
+  );
+
+  reloadStorefrontOnceRefused$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CheckoutFailed),
+      filter(({ refused }) => refused !== null),
+      map(() => this.subdomain),
+      filter((subdomain) => subdomain !== null),
+      map((subdomain) => LoadStorefront({ subdomain })),
     ),
   );
 

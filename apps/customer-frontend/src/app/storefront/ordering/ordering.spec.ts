@@ -227,6 +227,7 @@ describe('Ordering', () => {
     (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
 
     expect(ordering.refused()).toBe('sold-out');
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville()));
   });
 
   it('fetches the storefront again when Ordering refuses the order', async () => {
