@@ -24,6 +24,9 @@ import { BasketFacade } from './basket.facade';
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
           </p>
         }
+        @if (ordering.refused() === 'sold-out') {
+          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé.</p>
+        }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
