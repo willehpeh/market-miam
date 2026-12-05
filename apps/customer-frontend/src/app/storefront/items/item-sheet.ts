@@ -79,8 +79,14 @@ const nothing = (): void => undefined;
             }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
-            <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            @if (overCap()) {
+            <app-quantity-stepper
+              class="mt-6"
+              [(quantity)]="quantity"
+              [canIncrease]="!draftRaisingOverCap()"
+              [increaseDescribedBy]="draftRaisingOverCap() ? capWarning : null"
+              (increaseRefused)="pressedOverCap.set(true)"
+            />
+            @if (draftRaisingOverCap()) {
               <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
             }
             <button
@@ -121,6 +127,10 @@ export class ItemSheet {
   });
   private readonly cap = ORDER_CAP;
   protected readonly capWarning = CAP_WARNING;
+  protected readonly draftRaisingOverCap = computed(() => {
+    const draft = this.draft();
+    return !!draft && this.cap.refusesAdding(draft.price().plus(draft.unitPrice), this.total());
+  });
   protected readonly overCap = computed(() => {
     const draft = this.draft();
     return !!draft && this.cap.refusesAdding(draft.price(), this.total());
