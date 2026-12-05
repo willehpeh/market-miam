@@ -8,7 +8,7 @@ import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
 import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
-import { CapWarning } from './cap-warning';
+import { CAP_WARNING, CapWarning } from './cap-warning';
 import { ORDER_CAP } from './order-cap';
 import { PricedLine } from './priced-line';
 
@@ -43,6 +43,7 @@ import { PricedLine } from './priced-line';
               <app-basket-line-row
                 [line]="line"
                 [canIncrease]="!raisingOverCap(line)"
+                [increaseDescribedBy]="raisingOverCap(line) ? capWarning : null"
                 (changed)="basket.change($event)"
                 (increaseRefused)="pressedOverCap.set(true)"
               />
@@ -53,8 +54,8 @@ import { PricedLine } from './priced-line';
           <span>Total TTC</span>
           <span>{{ basket.total().label() }}</span>
         </p>
-        @if (pressedOverCap() && aLineAtTheCap()) {
-          <app-cap-warning class="mt-2" [alerted]="true" />
+        @if (aLineAtTheCap()) {
+          <app-cap-warning class="mt-2" [alerted]="pressedOverCap()" />
         }
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
@@ -101,6 +102,7 @@ export class BasketPage {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
+  protected readonly capWarning = CAP_WARNING;
   protected readonly pressedOverCap = signal(false);
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
