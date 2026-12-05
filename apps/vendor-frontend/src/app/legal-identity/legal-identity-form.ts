@@ -5,122 +5,194 @@ import { isSiret } from './siret';
 import { LegalIdentityView } from './legal-identity';
 import { StorefrontFacade } from '../storefront/storefront.facade';
 import { Card } from '../core/card';
-import { SubmitButton } from '../core/submit-button';
+import { Feeds } from '../core/feeds';
+import { Attempt } from '../core/attempt';
+import { Spinner } from '../core/spinner';
 
 @Component({
   selector: 'mm-legal-identity-form',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, FormField, SubmitButton],
+  imports: [Card, FormField, Spinner],
   template: `
     <mm-card back="/dashboard">
-      <form (submit)="submit($event)">
-        <h1 class="text-xl leading-tight">Vos mentions légales</h1>
-        <p class="mt-2 text-sm text-ink-soft">
-          Elles apparaissent sur votre vitrine, comme la loi le demande. Notre
-          <a href="https://marketmiam.fr/confidentialite-traiteurs" target="_blank" rel="noopener" class="underline">politique de confidentialité</a>
-          dit comment nous les conservons.
-        </p>
-
-        <div class="mt-5 space-y-4">
-          <div>
-            <label for="siret" class="field-label">SIRET</label>
-            <input
-              id="siret"
-              type="text"
-              inputmode="numeric"
-              class="mt-1"
-              [formField]="fields.siret"
-              (input)="lookUp($event)"
-              [attr.aria-invalid]="siretRejected()"
-              [attr.aria-describedby]="siretRejected() ? 'siret-error' : null"
-            />
-            @if (notFound()) {
-              <p role="status" class="mt-1 text-xs text-muted">Entreprise introuvable dans le répertoire Sirene : saisissez vos informations.</p>
-            }
-            @if (siretRejected()) {
-              <p id="siret-error" role="alert" class="mt-1 text-xs text-danger">Ce SIRET n'est pas valide : vérifiez les 14 chiffres.</p>
-            }
-          </div>
-          <div>
-            <label for="legalName" class="field-label">Dénomination légale</label>
-            <input id="legalName" type="text" class="mt-1" [formField]="fields.legalName" />
-          </div>
-          <div>
-            <label for="address" class="field-label">Adresse professionnelle</label>
-            <input id="address" type="text" class="mt-1" [formField]="fields.address" />
-          </div>
-          <div>
-            <label for="contactEmail" class="field-label">Email de contact</label>
-            <input id="contactEmail" type="email" class="mt-1" [formField]="fields.contactEmail" />
-          </div>
-          <div>
-            <label for="phone" class="field-label">Téléphone</label>
-            <input id="phone" type="tel" class="mt-1" [formField]="fields.phone" aria-describedby="phone-hint" />
-            <p id="phone-hint" class="mt-1 text-xs text-muted">Publié sur votre vitrine, dans vos mentions légales.</p>
-          </div>
-          <fieldset>
-            <legend class="field-label">Statut</legend>
-            <div class="mt-1 space-y-2">
-              <label class="choice"><input type="radio" value="individual" [formField]="fields.structure" /> Entrepreneur individuel</label>
-              <label class="choice"><input type="radio" value="company" [formField]="fields.structure" /> Société (SARL, SAS…)</label>
-            </div>
-          </fieldset>
-          @if (fields.structure().value() === 'company') {
-            <div>
-              <label for="legalForm" class="field-label">Forme juridique</label>
-              <input id="legalForm" type="text" class="mt-1" [formField]="fields.legalForm" placeholder="ex. SARL" />
-            </div>
-            <div>
-              <label for="shareCapital" class="field-label">Capital social</label>
-              <input id="shareCapital" type="text" class="mt-1" [formField]="fields.shareCapital" placeholder="ex. 5 000 €" />
-            </div>
-            <div>
-              <label for="registryCity" class="field-label">Ville du greffe (RCS)</label>
-              <input id="registryCity" type="text" class="mt-1" [formField]="fields.registryCity" placeholder="ex. Lyon" />
-            </div>
-            <div>
-              <label for="legalRepresentative" class="field-label">Représentant légal</label>
-              <input id="legalRepresentative" type="text" class="mt-1" [formField]="fields.legalRepresentative" />
-            </div>
-          }
-          <fieldset>
-            <legend class="field-label">Régime de TVA</legend>
-            <div class="mt-1 space-y-2">
-              <label class="choice"><input type="radio" value="assujetti" [formField]="fields.vatRegime" /> Assujetti à la TVA</label>
-              <label class="choice"><input type="radio" value="franchise" [formField]="fields.vatRegime" /> Franchise en base</label>
-            </div>
-          </fieldset>
-          <div>
-            <label for="mediatorName" class="field-label">Nom du médiateur</label>
-            <input id="mediatorName" type="text" class="mt-1" [formField]="fields.mediatorName" />
-          </div>
-          <div>
-            <label for="mediatorUrl" class="field-label">Site du médiateur</label>
-            <input id="mediatorUrl" type="url" class="mt-1" [formField]="fields.mediatorUrl" />
-          </div>
-          @if (!mediatorNamed()) {
-            <div class="rounded-card border border-line-strong bg-surface-sunk p-4 text-sm">
-              <p>
-                La loi (art. L616-1 du Code de la consommation) vous oblige à proposer un médiateur de la
-                consommation à vos clients. Si vous n'en avez pas encore, abonnez-vous à l'un d'eux, pour
-                environ 50 à 100 € par an, par exemple :
-              </p>
-              <ul class="mt-2 list-disc pl-5">
-                @for (mediator of mediators; track mediator.name) {
-                  <li><a [href]="mediator.url" target="_blank" rel="noopener" class="underline">{{ mediator.name }}</a></li>
-                }
-              </ul>
-            </div>
-          }
+      @if (feeds.loading()) {
+        <div class="mx-auto grid h-32 place-items-center">
+          <mm-spinner label="Chargement de vos mentions légales…" />
         </div>
+      } @else if (feeds.failed()) {
+        <p class="text-sm text-ink-soft">Vos mentions légales n'ont pas pu être chargées.</p>
+        <button type="button" class="mt-4" (click)="load()">Réessayer</button>
+      } @else {
+        <form novalidate (submit)="submit($event)">
+          <h1 class="text-xl leading-tight">Vos mentions légales</h1>
+          <p class="mt-2 text-sm text-ink-soft">
+            Elles apparaissent sur votre vitrine, comme la loi le demande. Notre
+            <a href="https://marketmiam.fr/confidentialite-traiteurs" target="_blank" rel="noopener" class="underline">politique de confidentialité</a>
+            dit comment nous les conservons.
+          </p>
 
-        <mm-submit-button [disabled]="fields().invalid()" [reasons]="blockers()">
-          Enregistrer
-        </mm-submit-button>
-        @if (saveFailed()) {
-          <p role="alert" class="mt-2 text-center text-xs text-danger">L'enregistrement a échoué. Vérifiez vos informations et réessayez.</p>
-        }
-      </form>
+          <div class="mt-5 space-y-4">
+            <div>
+              <label for="siret" class="field-label">SIRET</label>
+              <input
+                id="siret"
+                type="text"
+                inputmode="numeric"
+                class="mt-1"
+                [formField]="fields.siret"
+                (input)="lookUp($event)"
+                [attr.aria-invalid]="flagged('siret')"
+                [attr.aria-describedby]="flagged('siret') ? 'siret-error' : null"
+              />
+              @if (notFound()) {
+                <p role="status" class="mt-1 text-xs text-muted">Entreprise introuvable dans le répertoire Sirene : saisissez vos informations.</p>
+              }
+              @if (flagged('siret')) {
+                <p id="siret-error" role="alert" class="mt-1 text-xs text-danger">Ce SIRET n'est pas valide : vérifiez les 14 chiffres.</p>
+              }
+            </div>
+            <div>
+              <label for="legalName" class="field-label">Dénomination légale</label>
+              <input id="legalName" type="text" class="mt-1" [formField]="fields.legalName"
+                [attr.aria-invalid]="flagged('legalName')"
+                [attr.aria-describedby]="flagged('legalName') ? 'legalName-error' : null"
+              />
+              @if (flagged('legalName')) {
+                <p id="legalName-error" role="alert" class="mt-1 text-xs text-danger">La dénomination légale est requise.</p>
+              }
+            </div>
+            <div>
+              <label for="address" class="field-label">Adresse professionnelle</label>
+              <input id="address" type="text" class="mt-1" [formField]="fields.address"
+                [attr.aria-invalid]="flagged('address')"
+                [attr.aria-describedby]="flagged('address') ? 'address-error' : null"
+              />
+              @if (flagged('address')) {
+                <p id="address-error" role="alert" class="mt-1 text-xs text-danger">L'adresse professionnelle est requise.</p>
+              }
+            </div>
+            <div>
+              <label for="contactEmail" class="field-label">Email de contact</label>
+              <input id="contactEmail" type="email" class="mt-1" [formField]="fields.contactEmail"
+                [attr.aria-invalid]="flagged('contactEmail')"
+                [attr.aria-describedby]="flagged('contactEmail') ? 'contactEmail-error' : null"
+              />
+              @if (flagged('contactEmail')) {
+                <p id="contactEmail-error" role="alert" class="mt-1 text-xs text-danger">L'email de contact est requis.</p>
+              }
+            </div>
+            <div>
+              <label for="phone" class="field-label">Téléphone</label>
+              <input id="phone" type="tel" class="mt-1" [formField]="fields.phone"
+                [attr.aria-invalid]="flagged('phone')"
+                [attr.aria-describedby]="flagged('phone') ? 'phone-error' : 'phone-hint'"
+              />
+              @if (flagged('phone')) {
+                <p id="phone-error" role="alert" class="mt-1 text-xs text-danger">Le téléphone est requis.</p>
+              }
+              <p id="phone-hint" class="mt-1 text-xs text-muted">Publié sur votre vitrine, dans vos mentions légales.</p>
+            </div>
+            <fieldset>
+              <legend class="field-label">Statut</legend>
+              <div class="mt-1 space-y-2">
+                <label class="choice"><input type="radio" value="individual" [formField]="fields.structure" /> Entrepreneur individuel</label>
+                <label class="choice"><input type="radio" value="company" [formField]="fields.structure" /> Société (SARL, SAS…)</label>
+              </div>
+            </fieldset>
+            @if (fields.structure().value() === 'company') {
+              <div>
+                <label for="legalForm" class="field-label">Forme juridique</label>
+                <input id="legalForm" type="text" class="mt-1" [formField]="fields.legalForm" placeholder="ex. SARL"
+                  [attr.aria-invalid]="flagged('legalForm')"
+                  [attr.aria-describedby]="flagged('legalForm') ? 'legalForm-error' : null"
+                />
+                @if (flagged('legalForm')) {
+                  <p id="legalForm-error" role="alert" class="mt-1 text-xs text-danger">La forme juridique est requise.</p>
+                }
+              </div>
+              <div>
+                <label for="shareCapital" class="field-label">Capital social</label>
+                <input id="shareCapital" type="text" class="mt-1" [formField]="fields.shareCapital" placeholder="ex. 5 000 €"
+                  [attr.aria-invalid]="flagged('shareCapital')"
+                  [attr.aria-describedby]="flagged('shareCapital') ? 'shareCapital-error' : null"
+                />
+                @if (flagged('shareCapital')) {
+                  <p id="shareCapital-error" role="alert" class="mt-1 text-xs text-danger">Le capital social est requis.</p>
+                }
+              </div>
+              <div>
+                <label for="registryCity" class="field-label">Ville du greffe (RCS)</label>
+                <input id="registryCity" type="text" class="mt-1" [formField]="fields.registryCity" placeholder="ex. Lyon"
+                  [attr.aria-invalid]="flagged('registryCity')"
+                  [attr.aria-describedby]="flagged('registryCity') ? 'registryCity-error' : null"
+                />
+                @if (flagged('registryCity')) {
+                  <p id="registryCity-error" role="alert" class="mt-1 text-xs text-danger">La ville du greffe est requise.</p>
+                }
+              </div>
+              <div>
+                <label for="legalRepresentative" class="field-label">Représentant légal</label>
+                <input id="legalRepresentative" type="text" class="mt-1" [formField]="fields.legalRepresentative"
+                  [attr.aria-invalid]="flagged('legalRepresentative')"
+                  [attr.aria-describedby]="flagged('legalRepresentative') ? 'legalRepresentative-error' : null"
+                />
+                @if (flagged('legalRepresentative')) {
+                  <p id="legalRepresentative-error" role="alert" class="mt-1 text-xs text-danger">Le représentant légal est requis.</p>
+                }
+              </div>
+            }
+            <fieldset [attr.aria-describedby]="flagged('vatRegime') ? 'vatRegime-error' : null">
+              <legend class="field-label">Régime de TVA</legend>
+              <div class="mt-1 space-y-2">
+                <label class="choice"><input type="radio" value="assujetti" [formField]="fields.vatRegime" /> Assujetti à la TVA</label>
+                <label class="choice"><input type="radio" value="franchise" [formField]="fields.vatRegime" /> Franchise en base</label>
+              </div>
+              @if (flagged('vatRegime')) {
+                <p id="vatRegime-error" role="alert" class="mt-1 text-xs text-danger">Choisissez votre régime de TVA.</p>
+              }
+            </fieldset>
+            <div>
+              <label for="mediatorName" class="field-label">Nom du médiateur</label>
+              <input id="mediatorName" type="text" class="mt-1" [formField]="fields.mediatorName"
+                [attr.aria-invalid]="flagged('mediatorName')"
+                [attr.aria-describedby]="flagged('mediatorName') ? 'mediatorName-error' : null"
+              />
+              @if (flagged('mediatorName')) {
+                <p id="mediatorName-error" role="alert" class="mt-1 text-xs text-danger">Le nom du médiateur est requis.</p>
+              }
+            </div>
+            <div>
+              <label for="mediatorUrl" class="field-label">Site du médiateur</label>
+              <input id="mediatorUrl" type="url" class="mt-1" [formField]="fields.mediatorUrl"
+                [attr.aria-invalid]="flagged('mediatorUrl')"
+                [attr.aria-describedby]="flagged('mediatorUrl') ? 'mediatorUrl-error' : null"
+              />
+              @if (flagged('mediatorUrl')) {
+                <p id="mediatorUrl-error" role="alert" class="mt-1 text-xs text-danger">Le site du médiateur est requis.</p>
+              }
+            </div>
+            @if (!mediatorNamed()) {
+              <div class="rounded-card border border-line-strong bg-surface-sunk p-4 text-sm">
+                <p>
+                  La loi (art. L616-1 du Code de la consommation) vous oblige à proposer un médiateur de la
+                  consommation à vos clients. Si vous n'en avez pas encore, abonnez-vous à l'un d'eux, pour
+                  environ 50 à 100 € par an, par exemple :
+                </p>
+                <ul class="mt-2 list-disc pl-5">
+                  @for (mediator of mediators; track mediator.name) {
+                    <li><a [href]="mediator.url" target="_blank" rel="noopener" class="underline">{{ mediator.name }}</a></li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+
+          <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">Enregistrer</button>
+          @if (saveFailed()) {
+            <p role="alert" class="mt-2 text-center text-xs text-danger">L'enregistrement a échoué. Vérifiez vos informations et réessayez.</p>
+          }
+        </form>
+      }
     </mm-card>
 
     @if (saved()) {
@@ -170,7 +242,7 @@ export class LegalIdentityForm {
 
   protected readonly fields = form(this.model, (path) => {
     // Trimmed, not `required`: the value objects reject a value of spaces.
-    for (const field of [path.legalName, path.address, path.contactEmail, path.phone, path.vatRegime]) {
+    for (const field of [path.legalName, path.address, path.contactEmail, path.phone, path.vatRegime, path.mediatorName, path.mediatorUrl]) {
       validate(field, ({ value }) => (value().trim() === '' ? { kind: 'required' } : undefined));
     }
     // An EI has no capital and is its own directeur de la publication (ADR 0054).
@@ -184,45 +256,26 @@ export class LegalIdentityForm {
       },
     );
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
-    // A médiateur is named, with its site (the Mediator value object's rule).
-    validate(path.mediatorName, ({ value }) => (value().trim() === '' ? { kind: 'required' } : undefined));
-    validate(path.mediatorUrl, ({ value, valueOf }) =>
-      !!valueOf(path.mediatorName).trim() !== !!value().trim() ? { kind: 'mediatorPair' } : undefined,
-    );
   });
 
-  protected readonly siretRejected = computed(() => {
-    const siret = this.fields.siret();
-    return siret.touched() && siret.value().trim() !== '' && siret.invalid();
-  });
+  private readonly attempt = new Attempt<IdentityModel>();
 
-  // Said under the button because a field's own message waits for a touch.
-  protected readonly blockers = computed(() => {
-    const fields = this.fields;
-    return [
-      { field: fields.siret, label: 'un SIRET valide' },
-      { field: fields.legalName, label: 'la dénomination légale' },
-      { field: fields.address, label: "l'adresse professionnelle" },
-      { field: fields.contactEmail, label: "l'email de contact" },
-      { field: fields.phone, label: 'le téléphone' },
-      { field: fields.vatRegime, label: 'le régime de TVA' },
-      { field: fields.legalForm, label: 'la forme juridique' },
-      { field: fields.shareCapital, label: 'le capital social' },
-      { field: fields.registryCity, label: 'la ville du greffe' },
-      { field: fields.legalRepresentative, label: 'le représentant légal' },
-      { field: fields.mediatorName, label: 'le nom du médiateur' },
-      { field: fields.mediatorUrl, label: 'le site du médiateur' },
-    ]
-      .filter(({ field }) => field().invalid())
-      .map(({ label }) => `Indiquez ${label}.`);
-  });
+  protected flagged(name: keyof IdentityModel): boolean {
+    return this.attempt.flags(this.fields[name](), (tried) => tried[name]);
+  }
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
 
   protected readonly mediatorNamed = computed(() => !!this.fields.mediatorName().value().trim());
 
+  protected readonly feeds = Feeds.of(this.legalIdentity);
+
   constructor() {
-    this.legalIdentity.load();
+    this.load();
+  }
+
+  protected load(): void {
+    this.feeds.load();
     this.storefront.load();
   }
 
@@ -235,6 +288,10 @@ export class LegalIdentityForm {
 
   protected submit(event: Event): void {
     event.preventDefault();
+    this.attempt.record(this.fields().value());
+    if (this.fields().invalid()) {
+      return;
+    }
     const value = this.fields().value();
     const company = value.structure === 'company';
     this.legalIdentity.save({

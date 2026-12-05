@@ -29,6 +29,7 @@ export const LookUpCompanyDone = createAction(
 export interface LegalIdentityState {
   identity: LegalIdentityView | null | undefined;
   loading: boolean;
+  failed: boolean;
   company: RegisteredCompany | null | undefined;
   saved: boolean;
   saveFailed: boolean;
@@ -37,6 +38,7 @@ export interface LegalIdentityState {
 export const initialState: LegalIdentityState = {
   identity: undefined,
   loading: false,
+  failed: false,
   company: undefined,
   saved: false,
   saveFailed: false,
@@ -46,10 +48,10 @@ export const legalIdentityFeature = createFeature({
   name: 'legalIdentity',
   reducer: createReducer<LegalIdentityState>(
     initialState,
-    on(LoadLegalIdentity, (state): LegalIdentityState => ({ ...state, loading: true })),
+    on(LoadLegalIdentity, (state): LegalIdentityState => ({ ...state, loading: true, failed: false })),
     on(LoadLegalIdentitySuccess, (state, { identity }): LegalIdentityState => ({ ...state, loading: false, identity })),
     // Left unknown, so the next screen visit asks again.
-    on(LoadLegalIdentityFailure, (state): LegalIdentityState => ({ ...state, loading: false })),
+    on(LoadLegalIdentityFailure, (state): LegalIdentityState => ({ ...state, loading: false, failed: true })),
     on(ProvideLegalIdentity, (state): LegalIdentityState => ({ ...state, saveFailed: false })),
     on(ProvideLegalIdentitySuccess, (state, { identity }): LegalIdentityState => ({
       ...state,

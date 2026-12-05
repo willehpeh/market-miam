@@ -51,14 +51,17 @@ describe('LegalIdentityForm', () => {
 
   // ADR 0054, amended 2026-12-04: L612-1 binds every sale to a consumer, so a médiateur is required.
   it('will not save without a médiateur, suggesting schemes to join', async () => {
-    const page = await LegalIdentityFormPageObject.render();
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
 
     page.fillIn(individual).chooseFranchise();
 
     expect(page.mediatorLink(/cm2c/i)).toHaveAttribute('href', 'https://www.cm2c.net');
     expect(page.mediatorLink(/medicys/i)).toHaveAttribute('href', 'https://www.medicys.fr');
     expect(page.mediatorLink(/ame/i)).toHaveAttribute('href', 'https://www.mediationconso-ame.com');
-    expect(page.saveButton()).toBeDisabled();
+    page.save();
+
+    expect(legalIdentity.savedIdentity).toBeUndefined();
   });
 
   it('asks for the recorded identity when opened', async () => {
@@ -66,6 +69,38 @@ describe('LegalIdentityForm', () => {
     await LegalIdentityFormPageObject.render({ legalIdentity });
 
     expect(legalIdentity.loadCalled).toBe(true);
+  });
+
+  it('says the mentions légales could not be loaded when they failed to arrive, offering no form', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    legalIdentity.failed.set(true);
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    expect(screen.getByText("Vos mentions légales n'ont pas pu être chargées.")).toBeInTheDocument();
+    expect(page.querySiretField()).toBeNull();
+  });
+
+  it('waits while the mentions légales are still arriving, rather than open a blank form', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    legalIdentity.loading.set(true);
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    expect(page.loadingStatus()).toBeInTheDocument();
+    expect(page.querySiretField()).toBeNull();
+  });
+
+  it('asks for the mentions légales and the storefront again when the vendor retries', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const storefront = new FakeStorefrontFacade();
+    legalIdentity.failed.set(true);
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity, storefront });
+    legalIdentity.loadCalled = false;
+    storefront.loaded = false;
+
+    page.retry();
+
+    expect(legalIdentity.loadCalled).toBe(true);
+    expect(storefront.loaded).toBe(true);
   });
 
   it('prefills the form from the recorded identity', async () => {
@@ -201,34 +236,6 @@ describe('LegalIdentityForm', () => {
     expect(screen.getByRole('link', { name: /retour/i })).toHaveAttribute('href', '/dashboard');
   });
 
-  it('says why it cannot be saved yet, and describes the button with it', async () => {
-    const page = await LegalIdentityFormPageObject.render();
-    page.enterSiret(SIRET).enterLegalName('Margaux Dupont').enterMediatorName('CM2C');
-
-    const button = page.saveButton();
-    expect(button).toHaveAccessibleDescription(expect.stringContaining('adresse'));
-    expect(button).toHaveAccessibleDescription(expect.stringContaining('email de contact'));
-    expect(button).toHaveAccessibleDescription(expect.stringContaining('téléphone'));
-    expect(button).toHaveAccessibleDescription(expect.stringContaining('régime de TVA'));
-    expect(button).toHaveAccessibleDescription(expect.stringContaining('site du médiateur'));
-    expect(button).not.toHaveAccessibleDescription(expect.stringContaining('SIRET'));
-    expect(button).not.toHaveAccessibleDescription(expect.stringContaining('dénomination'));
-  });
-
-  it('asks for the médiateur when none is named', async () => {
-    const page = await LegalIdentityFormPageObject.render();
-    page.fillIn(individual).chooseFranchise();
-
-    expect(page.saveButton()).toHaveAccessibleDescription(expect.stringContaining('nom du médiateur'));
-  });
-
-  it('stops saying so once everything is given', async () => {
-    const page = await LegalIdentityFormPageObject.render();
-    page.fillIn(individual).chooseFranchise().nameMediator();
-
-    expect(page.saveButton()).not.toHaveAttribute('aria-describedby');
-  });
-
   it('confirms once the identity is saved', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
@@ -266,8 +273,8 @@ describe('LegalIdentityForm', () => {
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
     page.fillIn(individual).chooseFranchise().nameMediator();
 
-    page.chooseCompany();
-    expect(page.saveButton()).toBeDisabled();
+    page.chooseCompany().save();
+    expect(legalIdentity.savedIdentity).toBeUndefined();
     page
       .enterLegalForm('SARL')
       .enterShareCapital('5 000 €')
@@ -307,51 +314,115 @@ describe('LegalIdentityForm', () => {
   it.each([/siret/i, /dénomination/i, /adresse/i, /email de contact/i, /téléphone/i])(
     'will not save without %s',
     async (label) => {
-      const page = await LegalIdentityFormPageObject.render();
+      const legalIdentity = new FakeLegalIdentityFacade();
+      const page = await LegalIdentityFormPageObject.render({ legalIdentity });
       page.fillIn(individual).chooseFranchise().nameMediator();
 
-      page.enterIn(label, '  ');
+      page.enterIn(label, '  ').save();
 
-      expect(page.saveButton()).toBeDisabled();
+      expect(legalIdentity.savedIdentity).toBeUndefined();
     },
   );
 
   it('will not save without a TVA regime', async () => {
-    const page = await LegalIdentityFormPageObject.render();
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
     page.fillIn(individual).nameMediator();
 
-    expect(page.saveButton()).toBeDisabled();
+    page.save();
+
+    expect(legalIdentity.savedIdentity).toBeUndefined();
   });
 
-  it('says a SIRET with a wrong check digit is not valid, before any save', async () => {
+  it('lets the vendor press Enregistrer before the mentions légales are complete, saying nothing under it', async () => {
     const page = await LegalIdentityFormPageObject.render();
 
-    page.enterSiret('73282932000075').leaveSiret();
-
-    expect(screen.getByText(/ce siret n'est pas valide/i)).toBeVisible();
+    expect(page.saveButton()).toBeEnabled();
+    expect(page.saveButton()).not.toHaveAttribute('aria-describedby');
   });
 
-  it('marks a SIRET it cannot take, and says why', async () => {
+  it.each([
+    ['left blank', ''],
+    ['with a wrong check digit', '73282932000075'],
+    ['of thirteen digits, even when its check digit fits', '7328293200000'],
+  ])('flags a SIRET %s when the vendor tries to save', async (_case, siret) => {
     const page = await LegalIdentityFormPageObject.render();
 
-    page.enterSiret('73282932000075').leaveSiret();
+    page.fillIn({ ...individual, siret }).save();
 
     expect(page.siretField()).toHaveAttribute('aria-invalid', 'true');
-    expect(page.siretField()).toHaveAccessibleDescription(/n'est pas valide/i);
+    expect(page.siretField()).toHaveAccessibleDescription("Ce SIRET n'est pas valide : vérifiez les 14 chiffres.");
   });
 
-  it('says a SIRET of thirteen digits is not valid, even when its check digit fits', async () => {
+  it('stops flagging the SIRET once the vendor changes it, until they try again', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+    page.fillIn({ ...individual, siret: '73282932000075' }).save();
+
+    page.enterSiret('7328293200007');
+
+    expect(page.siretField()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/ce siret n'est pas valide/i)).toBeNull();
+  });
+
+  it.each([
+    [/dénomination/i, 'La dénomination légale est requise.'],
+    [/adresse/i, "L'adresse professionnelle est requise."],
+    [/email de contact/i, "L'email de contact est requis."],
+    [/téléphone/i, 'Le téléphone est requis.'],
+    [/forme juridique/i, 'La forme juridique est requise.'],
+    [/capital social/i, 'Le capital social est requis.'],
+    [/ville du greffe/i, 'La ville du greffe est requise.'],
+    [/représentant légal/i, 'Le représentant légal est requis.'],
+    [/nom du médiateur/i, 'Le nom du médiateur est requis.'],
+  ])('flags %s left blank when the vendor tries to save', async (label, message) => {
+    const page = await LegalIdentityFormPageObject.render();
+    page
+      .fillIn(individual)
+      .chooseFranchise()
+      .nameMediator()
+      .chooseCompany()
+      .enterLegalForm('SARL')
+      .enterShareCapital('5 000 €')
+      .enterRegistryCity('Lyon')
+      .enterLegalRepresentative('Margaux Dupont');
+
+    page.enterIn(label, '  ').save();
+
+    expect(page.field(label)).toHaveAttribute('aria-invalid', 'true');
+    expect(page.field(label)).toHaveAccessibleDescription(message);
+  });
+
+  it('flags the médiateur\'s site left blank when the vendor tries to save', async () => {
     const page = await LegalIdentityFormPageObject.render();
 
-    page.enterSiret('7328293200000').leaveSiret();
+    page.fillIn(individual).chooseFranchise().enterMediatorName('CM2C').save();
 
-    expect(screen.getByText(/ce siret n'est pas valide/i)).toBeVisible();
+    expect(page.mediatorUrlField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.mediatorUrlField()).toHaveAccessibleDescription('Le site du médiateur est requis.');
+  });
+
+  it('flags the TVA regime when the vendor tries to save without choosing one', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.fillIn(individual).nameMediator().save();
+
+    expect(page.vatRegimeGroup()).toHaveAccessibleDescription('Choisissez votre régime de TVA.');
+  });
+
+  it('leaves a SIRET it cannot take unflagged until the vendor tries to save', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.enterSiret('73282932000075').leaveSiret();
+
+    expect(page.siretField()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/ce siret n'est pas valide/i)).toBeNull();
   });
 
   it.each([/forme juridique/i, /capital social/i, /ville du greffe/i, /représentant légal/i])(
     'will not save a société without %s',
     async (label) => {
-      const page = await LegalIdentityFormPageObject.render();
+      const legalIdentity = new FakeLegalIdentityFacade();
+      const page = await LegalIdentityFormPageObject.render({ legalIdentity });
       page
         .fillIn(individual)
         .chooseFranchise()
@@ -362,18 +433,21 @@ describe('LegalIdentityForm', () => {
         .enterRegistryCity('Lyon')
         .enterLegalRepresentative('Margaux Dupont');
 
-      page.enterIn(label, '  ');
+      page.enterIn(label, '  ').save();
 
-      expect(page.saveButton()).toBeDisabled();
+      expect(legalIdentity.savedIdentity).toBeUndefined();
     },
   );
 
   it('will not save a médiateur\'s site without its name', async () => {
-    const page = await LegalIdentityFormPageObject.render();
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
 
     page.fillIn(individual).chooseFranchise().enterMediatorUrl('https://www.cm2c.net');
 
-    expect(page.saveButton()).toBeDisabled();
+    page.save();
+
+    expect(legalIdentity.savedIdentity).toBeUndefined();
   });
 
   it('accepts a SIRET typed with spaces', async () => {
@@ -387,10 +461,13 @@ describe('LegalIdentityForm', () => {
   });
 
   it('will not save a médiateur named without its site', async () => {
-    const page = await LegalIdentityFormPageObject.render();
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
 
     page.fillIn(individual).chooseFranchise().enterMediatorName('CM2C');
 
-    expect(page.saveButton()).toBeDisabled();
+    page.save();
+
+    expect(legalIdentity.savedIdentity).toBeUndefined();
   });
 });

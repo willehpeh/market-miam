@@ -84,6 +84,24 @@ describe('Legal identity', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  it('says its load failed when the request fails otherwise than with a 404', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/legal-identity').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/legal-identity').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/legal-identity').flush(null, notFound);
+  });
+
   it('does not ask again once the identity is known', () => {
     facade.load();
     httpCtrl.expectOne('/api/legal-identity').flush(null, notFound);
