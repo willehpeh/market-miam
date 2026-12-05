@@ -105,6 +105,10 @@ export class BasketPage {
 
   protected order(event: Event): void {
     event.preventDefault();
-    void submit(this.terms, async () => this.ordering.checkOut());
+    void submit(this.terms, async () => {
+      if (!this.soldOut()) {
+        this.ordering.checkOut();
+      }
+    });
   }
 }
