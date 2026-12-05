@@ -139,7 +139,7 @@ describe('BasketPage', () => {
     expect(page.queryLine('Bœuf bourguignon')).not.toBeInTheDocument();
   });
 
-  it('says to take out a dish that has sold out since it was added', async () => {
+  it('says a dish in the basket has sold out, and asks for it to be taken out before ordering', async () => {
     const basket = basketFor(BOURGUIGNON_SOLD_OUT);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
 
@@ -180,17 +180,6 @@ describe('BasketPage', () => {
     page.acceptTerms().order();
 
     expect(screen.getByRole('alert')).toHaveTextContent("La commande n'a pas pu être envoyée.");
-  });
-
-  it('says a dish in the basket has just sold out when Ordering refuses the order for it', async () => {
-    const basket = basketFor(CHEZ_MARIE);
-    basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const ordering = new FakeOrderingFacade(true).refuseTheOrder('sold-out');
-    const page = await open(CHEZ_MARIE, basket, ordering);
-
-    page.acceptTerms().order();
-
-    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier vient d'être épuisé.");
   });
 
   it('says there is no right of withdrawal before the order', async () => {

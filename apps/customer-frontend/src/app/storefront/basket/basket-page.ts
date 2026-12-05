@@ -24,8 +24,8 @@ import { BasketFacade } from './basket.facade';
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
           </p>
         }
-        @if (ordering.refused() === 'sold-out') {
-          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé.</p>
+        @if (soldOut()) {
+          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
         }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
@@ -100,6 +100,7 @@ export class BasketPage {
   protected readonly terms = form(signal({ accepted: false }), (path) => {
     required(path.accepted);
   });
+  protected readonly soldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
   protected readonly refused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
 
   protected order(event: Event): void {
