@@ -50,6 +50,14 @@ function storeBasketFor(storefront: PublishedCustomerStorefront, kept = new Fake
 basketContract('the store', storeBasketFor);
 
 describe('The store basket', () => {
+  it('brings back the lines kept in the tab', () => {
+    const kept = new FakeKeptBasket([{ itemId: 'bourguignon', quantity: 2 }]);
+
+    const { basket } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE, kept);
+
+    expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Bœuf bourguignon', 2]]);
+  });
+
   it('keeps its lines in the tab as they change', () => {
     const kept = new FakeKeptBasket();
     const { basket } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE, kept);
