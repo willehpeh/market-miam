@@ -57,7 +57,16 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
 export interface BasketUnderTest {
   basket: BasketFacade;
   ordersStop(): void;
+  menuChangesTo(storefront: PublishedCustomerStorefront): void;
 }
+
+const withoutBourguignon = (storefront: PublishedCustomerStorefront): PublishedCustomerStorefront => ({
+  ...storefront,
+  upcomingMarkets: storefront.upcomingMarkets.map((market) => ({
+    ...market,
+    items: market.items.filter((item) => item.itemId !== 'bourguignon'),
+  })),
+});
 
 export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketUnderTest): void {
   describe(`Basket facade contract: ${name}`, () => {
@@ -163,6 +172,17 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       basket.change({ itemId: 'tatin', quantity: 0 });
 
       expect(basket.lines().map((line) => line.name)).toEqual(['Bœuf bourguignon']);
+    });
+
+    it('takes out a line the menu no longer offers, and says so', () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      expect(basket.dishCount()).toBe(1);
+      expect(basket.withdrawn()).toBe(true);
     });
 
     it('empties once orders stop', () => {

@@ -36,6 +36,10 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
         .expectOne(({ url }) => isStorefrontFetch(url))
         .flush({ ...storefront, upcomingMarkets: storefront.upcomingMarkets.map((market) => ({ ...market, inProgress: false })) });
     },
+    menuChangesTo: (changed) => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      api.expectOne(({ url }) => isStorefrontFetch(url)).flush(changed);
+    },
   };
 }
 
