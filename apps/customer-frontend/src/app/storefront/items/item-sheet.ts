@@ -69,8 +69,13 @@ const nothing = (): void => undefined;
               class="mt-6"
               [quantity]="inBasket.quantity"
               [fewest]="0"
+              [canIncrease]="!lineOverCap()"
               (quantityChange)="change(inBasket, $event)"
+              (increaseRefused)="pressedOverCap.set(true)"
             />
+            @if (lineOverCap() && pressedOverCap()) {
+              <app-alert class="mt-4 text-center">Une commande ne peut pas dépasser {{ cap.label() }}.</app-alert>
+            }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
@@ -122,6 +127,10 @@ export class ItemSheet {
   protected readonly overCap = computed(() => {
     const draft = this.draft();
     return !!draft && this.cap.refuses(this.total().plus(draft.price()));
+  });
+  protected readonly lineOverCap = computed(() => {
+    const line = this.inBasket();
+    return !!line && this.cap.refuses(this.total().plus(line.unitPrice));
   });
   protected readonly pressedOverCap = signal(false);
   private readonly sheet = viewChild.required(BottomSheet);
