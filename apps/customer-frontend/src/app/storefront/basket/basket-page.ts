@@ -1,5 +1,5 @@
 import { Alert } from '../../core/alert';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
@@ -101,8 +101,8 @@ export class BasketPage {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
-  protected readonly pressedOverCap = signal(false);
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
+  protected readonly pressedOverCap = linkedSignal({ source: this.aLineAtTheCap, computation: () => false });
   protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
 
   protected raisingOverCap(line: PricedLine): boolean {
