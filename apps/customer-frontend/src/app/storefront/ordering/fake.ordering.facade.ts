@@ -6,6 +6,7 @@ export class FakeOrderingFacade implements OrderingFacade {
   private readonly failedToSend = signal(false);
   readonly unsent = this.failedToSend.asReadonly();
   private connected = true;
+  private refusal: 'sold-out' | null = null;
   private sent = 0;
 
   constructor(takingOrders = false) {
@@ -19,6 +20,11 @@ export class FakeOrderingFacade implements OrderingFacade {
 
   loseTheConnection(): this {
     this.connected = false;
+    return this;
+  }
+
+  refuseTheOrder(reason: 'sold-out'): this {
+    this.refusal = reason;
     return this;
   }
 
