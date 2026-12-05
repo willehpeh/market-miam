@@ -715,6 +715,24 @@ describe('MarketDays', () => {
     expect(facade.days()).toEqual([]);
   });
 
+  it('says its load failed when the request fails', () => {
+    facade.load();
+
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(facade.failed()).toBe(true);
+  });
+
+  it('stops saying its load failed once asked again', () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(null, { status: 500, statusText: 'Server Error' });
+
+    facade.load();
+
+    expect(facade.failed()).toBe(false);
+    httpCtrl.expectOne('/api/market-days/upcoming').flush({ marketDays: [] });
+  });
+
   // A failed load must not read as fresh, or the dashboard stays empty for the whole
   // session; the next screen visit retries instead.
   it('asks again after a failed load', () => {
