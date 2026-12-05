@@ -17,6 +17,10 @@ export class Basket {
     return this.lines().map((line) => line.basketLine());
   }
 
+  offersEveryLine(): boolean {
+    return this.offered().length === this.added.length;
+  }
+
   lines(): PricedLine[] {
     return this.added.flatMap((line) => {
       const dish = this.menu.find((item) => item.itemId === line.itemId);

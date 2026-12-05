@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { BasketFacade } from './basket.facade';
 
-export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
+const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   status: 'published',
   editeur: {
     legalName: 'Marie Dupont',
@@ -183,6 +183,18 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.dishCount()).toBe(1);
       expect(basket.withdrawn()).toBe(true);
+    });
+
+    it('marks a line sold out once its dish sells out', () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+      menuChangesTo({
+        ...CHEZ_MARIE_LIVE_AT_BELLEVILLE,
+        upcomingMarkets: CHEZ_MARIE_LIVE_AT_BELLEVILLE.upcomingMarkets.map((market) => ({ ...market, soldOutItemIds: ['bourguignon'] })),
+      });
+
+      expect(basket.lines().map((line) => [line.name, line.soldOut])).toEqual([['Bœuf bourguignon', true]]);
     });
 
     it('empties once orders stop', () => {

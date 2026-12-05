@@ -39,8 +39,8 @@ export const basketFeature = createFeature({
     })),
     on(EmptyBasket, (): BasketState => initialState),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
-      const offered = new Basket(state.lines, featuredMarket(view)?.items ?? []).offered();
-      return offered.length < state.lines.length ? { lines: offered, withdrawn: true } : state;
+      const basket = new Basket(state.lines, featuredMarket(view)?.items ?? []);
+      return basket.offersEveryLine() ? state : { lines: basket.offered(), withdrawn: true };
     }),
   ),
   extraSelectors: ({ selectLines }) => {
