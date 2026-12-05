@@ -10,6 +10,35 @@ describe('StorefrontForm', () => {
 
     expect(storefront.loaded).toBe(true);
   });
+  it('says the vitrine could not be loaded when it failed to arrive, offering no form', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.failed.set(true);
+    const page = await StorefrontFormPageObject.render({ storefront });
+
+    expect(screen.getByText("Votre vitrine n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(page.queryNameField()).toBeNull();
+  });
+
+  it('waits while the vitrine is still arriving, rather than open a blank form', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.loading.set(true);
+    const page = await StorefrontFormPageObject.render({ storefront });
+
+    expect(page.loadingStatus()).toBeInTheDocument();
+    expect(page.queryNameField()).toBeNull();
+  });
+
+  it('asks for the vitrine again when the vendor retries', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.failed.set(true);
+    const page = await StorefrontFormPageObject.render({ storefront });
+    storefront.loaded = false;
+
+    page.retry();
+
+    expect(storefront.loaded).toBe(true);
+  });
+
   it('prefills the form from the current storefront', async () => {
     const storefront = new FakeStorefrontFacade();
     const page = await StorefrontFormPageObject.render({ storefront });

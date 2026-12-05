@@ -10,6 +10,7 @@ export class FakeStorefrontFacade implements StorefrontFacade {
   readonly published = computed(() => this.view()?.published === true);
   readonly address = computed(() => StorefrontAddress.of(this.view()?.subdomain, environment.storefrontBaseDomain));
   readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly saved = signal(false);
   readonly coverPhotoUploading = signal(false);
   readonly coverPhotoError = signal(false);

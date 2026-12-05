@@ -23,6 +23,7 @@ import {
 
 export interface MarketDayState {
   loading: boolean;
+  failed: boolean;
   fresh: boolean;
   days: MarketDayView[];
   day: MarketDaySlot<MarketDayView>;
@@ -36,6 +37,7 @@ export interface MarketDayState {
 
 export const initialState: MarketDayState = {
   loading: false,
+  failed: false,
   fresh: false,
   days: [],
   day: { status: 'loading' },
@@ -77,10 +79,10 @@ export const marketDayFeature = createFeature({
   name: 'marketDays',
   reducer: createReducer<MarketDayState>(
     initialState,
-    on(LoadMarketDays, (state): MarketDayState => ({ ...state, loading: true })),
+    on(LoadMarketDays, (state): MarketDayState => ({ ...state, loading: true, failed: false })),
     on(LoadMarketDaysSuccess, (state, { days }): MarketDayState => ({ ...state, loading: false, fresh: true, days })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
-    on(LoadMarketDaysFailure, (state): MarketDayState => ({ ...state, loading: false })),
+    on(LoadMarketDaysFailure, (state): MarketDayState => ({ ...state, loading: false, failed: true })),
     on(RegisterMarketScheduleSuccess, AmendMarketScheduleSuccess, wentStale),
     // A re-ask over a day already on screen must not flip to loading: the phase timer and
     // the tab coming back both fire on a screen the vendor is using, and a spinner over it
@@ -90,7 +92,12 @@ export const marketDayFeature = createFeature({
         ? state
         : { ...state, day: { status: 'loading' } })),
     on(LoadMarketDaySuccess, (state, { day }): MarketDayState => ({ ...state, day: { status: 'found', day } })),
-    on(LoadMarketDayFailure, (state): MarketDayState => ({ ...state, day: { status: 'missing' } })),
+    on(LoadMarketDayFailure, (state, { status }): MarketDayState => {
+      if (status === 404) {
+        return { ...state, day: { status: 'missing' } };
+      }
+      return state.day.status === 'found' ? state : { ...state, day: { status: 'failed' } };
+    }),
     // Optimistic: the response is void and the projection lags it by 4–275ms, so the day
     // takes the ids that were just sent rather than waiting for a re-read that never comes.
     on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds }): MarketDayState =>

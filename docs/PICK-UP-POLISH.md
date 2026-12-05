@@ -55,8 +55,9 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Next, in order
 
-1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the other forms to
-   the price editor's error design; a failed feed reads as emptiness outside the price editor; the Stryker spike.
+1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the legal identity
+   form to the other forms' error design (`core/attempt.ts`), once the basket session's médiateur work on it has
+   settled; a failed feed reads as emptiness outside the price editor; the Stryker spike.
 2. **Measure another app the same way**, if the owner wants it: the admin app, or the customer storefront. The method:
    - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
      list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once

@@ -54,7 +54,25 @@ export class CatalogueListPageObject extends PageObject<CatalogueList> {
     return this.view.container.querySelector('.fa-camera') as HTMLElement;
   }
 
+  // Waiting and trying again
+
+  loadingStatus(): HTMLElement {
+    return screen.getByRole('status', { name: /chargement/i });
+  }
+
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   // Adding and reordering
+
+  queryAddDishLink(): HTMLElement | null {
+    return screen.queryByRole('link', { name: /ajouter/i });
+  }
 
   addDishLink(): HTMLElement {
     return screen.getByRole('link', { name: /ajouter/i });

@@ -65,7 +65,8 @@ export interface UnratedMarketDayView {
 export type MarketDaySlot<Day> =
   | { status: 'loading' }
   | { status: 'found'; day: Day }
-  | { status: 'missing' };
+  | { status: 'missing' }
+  | { status: 'failed' };
 
 export abstract class MarketDays {
   abstract upcoming(): Observable<MarketDayView[]>;

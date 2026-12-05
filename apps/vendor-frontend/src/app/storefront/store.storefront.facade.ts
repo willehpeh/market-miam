@@ -20,6 +20,7 @@ export class StoreStorefrontFacade implements StorefrontFacade {
   readonly published = this.store.selectSignal(selectPublished);
   readonly address = this.store.selectSignal(selectAddress);
   readonly loading = this.store.selectSignal(storefrontFeature.selectLoading);
+  readonly failed = this.store.selectSignal(storefrontFeature.selectFailed);
   readonly saved = this.store.selectSignal(storefrontFeature.selectSaved);
   readonly coverPhotoUploading = this.store.selectSignal(storefrontFeature.selectCoverPhotoUploading);
   readonly coverPhotoError = this.store.selectSignal(storefrontFeature.selectCoverPhotoError);

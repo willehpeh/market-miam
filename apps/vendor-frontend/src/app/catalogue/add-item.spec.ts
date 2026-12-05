@@ -213,7 +213,8 @@ describe('AddItem', () => {
   });
 
   it('will not submit a formats item while a format row is incomplete', async () => {
-    const page = await AddItemPageObject.render();
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
 
     page
       .enterName('Pizza')
@@ -221,7 +222,9 @@ describe('AddItem', () => {
       .enterFormat(1, 'Petite', '9,50')
       .enterFormat(2, 'Grande'); // second format's price left empty
 
-    expect(page.addButton()).toBeDisabled();
+    page.add();
+
+    expect(catalogue.addedItem).toBeUndefined();
   });
 
   it('reorders formats with the up and down controls', async () => {
@@ -329,7 +332,8 @@ describe('AddItem', () => {
   });
 
   it('will not take a format named only with spaces', async () => {
-    const page = await AddItemPageObject.render();
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
 
     page
       .enterName('Pizza')
@@ -338,8 +342,86 @@ describe('AddItem', () => {
       .enterFormat(2, 'Grande', '16,00')
       .declareNoAllergens();
 
-    expect(page.addButton()).toBeDisabled();
-    expect(screen.getByText('Complétez chaque format.')).toBeVisible();
+    page.add();
+
+    expect(catalogue.addedItem).toBeUndefined();
+  });
+
+  it('flags a format left without a name when the vendor tries to add', async () => {
+    const page = await AddItemPageObject.render();
+
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, '   ', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens()
+      .add();
+
+    expect(page.formatNames()[0]).toHaveAttribute('aria-invalid', 'true');
+    expect(page.formatNames()[0]).toHaveAccessibleDescription('Le nom du format est requis.');
+    expect(page.formatNames()[1]).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('flags a format whose price does not read as euros when the vendor tries to add', async () => {
+    const page = await AddItemPageObject.render();
+
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', 'neuf')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens()
+      .add();
+
+    expect(page.formatPrices()[0]).toHaveAttribute('aria-invalid', 'true');
+    expect(page.formatPrices()[0]).toHaveAccessibleDescription('Indiquez un prix, par exemple 9,50.');
+    expect(page.formatPrices()[1]).not.toHaveAttribute('aria-invalid', 'true');
+  });
+
+  it('stops flagging a format once the vendor changes it, until they try again', async () => {
+    const page = await AddItemPageObject.render();
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', 'neuf')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens()
+      .add();
+
+    page.enterFormat(1, 'Petite', 'neuf !');
+
+    expect(page.formatPrices()[0]).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/par exemple 9,50/i)).not.toBeInTheDocument();
+  });
+
+  it('says the formats share a name when the vendor tries to add', async () => {
+    const page = await AddItemPageObject.render();
+
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Grande', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens()
+      .add();
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Donnez un nom différent à chaque format.');
+  });
+
+  it('stops saying the formats share a name once the vendor renames one', async () => {
+    const page = await AddItemPageObject.render();
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Grande', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens()
+      .add();
+
+    page.enterFormat(1, 'Petite');
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('will not take a format whose price does not read as euros', async () => {
@@ -354,13 +436,12 @@ describe('AddItem', () => {
 
     page.add();
 
-    expect(page.addButton()).toBeDisabled();
-    expect(screen.getByText('Complétez chaque format.')).toBeVisible();
     expect(catalogue.addedItem).toBeUndefined();
   });
 
   it('counts format names that differ only by spaces as the same', async () => {
-    const page = await AddItemPageObject.render();
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
 
     page
       .enterName('Pizza')
@@ -369,29 +450,34 @@ describe('AddItem', () => {
       .enterFormat(2, 'Grande ', '16,00')
       .declareNoAllergens();
 
-    expect(page.addButton()).toBeDisabled();
+    page.add();
+
+    expect(catalogue.addedItem).toBeUndefined();
   });
 
   it('will not submit a formats item with duplicate format names', async () => {
-    const page = await AddItemPageObject.render();
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
 
     page
       .enterName('Pizza')
       .chooseSeveralFormats()
       .enterFormat(1, 'Grande', '9,50')
-      .enterFormat(2, 'Grande', '16,00');
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
 
-    expect(page.addButton()).toBeDisabled();
+    page.add();
+
+    expect(catalogue.addedItem).toBeUndefined();
   });
 
-  it('will not submit without a name and a price, but does not require a photo', async () => {
-    const page = await AddItemPageObject.render();
+  it('will not add a dish without a name', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
 
-    expect(page.addButton()).toBeDisabled();
+    page.enterPrice('12,00').declareNoAllergens().add();
 
-    page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
-
-    expect(page.addButton()).toBeEnabled();
+    expect(catalogue.addedItem).toBeUndefined();
   });
 
   it('adds an item with no photo, sending no image reference', async () => {
@@ -418,9 +504,54 @@ describe('AddItem', () => {
 
     page.enterName('Parmentier de canard').enterPrice('gratuit').declareNoAllergens();
 
-    expect(page.addButton()).toBeDisabled();
-    page.leavePrice();
-    expect(screen.getByText(/par exemple 12,00/i)).toBeVisible();
+    page.add();
+
+    expect(catalogue.addedItem).toBeUndefined();
+  });
+
+  it('lets the vendor press Ajouter before the dish is complete, saying nothing under it', async () => {
+    const page = await AddItemPageObject.render();
+
+    expect(page.addButton()).toBeEnabled();
+    expect(page.addButton()).not.toHaveAttribute('aria-describedby');
+  });
+
+  it('flags the name when the vendor tries to add without one', async () => {
+    const page = await AddItemPageObject.render();
+
+    page.add();
+
+    expect(page.nameField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.nameField()).toHaveAccessibleDescription('Le nom du plat est requis.');
+  });
+
+  it('flags a price that does not read as euros when the vendor tries to add', async () => {
+    const page = await AddItemPageObject.render();
+
+    page.enterName('Parmentier de canard').enterPrice('gratuit').declareNoAllergens().add();
+
+    expect(page.priceField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.priceField()).toHaveAccessibleDescription('Indiquez un prix, par exemple 12,00.');
+  });
+
+  it('stops flagging the price once the vendor changes it, until they try again', async () => {
+    const page = await AddItemPageObject.render();
+    page.enterName('Parmentier de canard').enterPrice('gratuit').declareNoAllergens().add();
+
+    page.enterPrice('gratuit !');
+
+    expect(page.priceField()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByText(/par exemple 12,00/i)).not.toBeInTheDocument();
+  });
+
+  it('leaves a blank name and an unreadable price unflagged until the vendor tries to add', async () => {
+    const page = await AddItemPageObject.render();
+
+    page.leaveName().enterPrice('gratuit').leavePrice();
+
+    expect(page.nameField()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(page.priceField()).not.toHaveAttribute('aria-invalid', 'true');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('adds the item with its price in cents and the uploaded photo, reusing the upload item id', async () => {
@@ -600,13 +731,33 @@ describe('AddItem', () => {
       expect(catalogue.addedItem?.allergens).toEqual([]);
     });
 
-    it('will not add a dish whose allergens are not declared, and says so', async () => {
-      const page = await AddItemPageObject.render();
+    it('will not add a dish whose allergens are not declared', async () => {
+      const catalogue = new FakeCatalogueFacade();
+      const page = await AddItemPageObject.render({ catalogue });
 
       page.enterName('Parmentier de canard').enterPrice('12,00');
 
-      expect(page.addButton()).toBeDisabled();
-      expect(screen.getByText('Indiquez les allergènes du plat.')).toBeVisible();
+      page.add();
+
+      expect(catalogue.addedItem).toBeUndefined();
+    });
+
+    it('flags the allergens when the vendor tries to add without declaring them', async () => {
+      const page = await AddItemPageObject.render();
+
+      page.enterName('Parmentier de canard').enterPrice('12,00').add();
+
+      expect(page.allergensGroup()).toHaveAccessibleDescription('Cochez les allergènes du plat, ou « Aucun ».');
+    });
+
+    it('stops flagging the allergens once the vendor declares them', async () => {
+      const page = await AddItemPageObject.render();
+      page.enterName('Parmentier de canard').enterPrice('12,00').add();
+
+      page.tickAllergen(/^lait$/i);
+
+      expect(page.allergensGroup()).not.toHaveAccessibleDescription();
+      expect(screen.queryByText('Cochez les allergènes du plat, ou « Aucun ».')).not.toBeInTheDocument();
     });
 
     it('clears the ticked allergens when the vendor ticks none', async () => {
@@ -630,24 +781,30 @@ describe('AddItem', () => {
     });
 
     it('leaves the dish undeclared once the vendor unticks none', async () => {
-      const page = await AddItemPageObject.render();
+      const catalogue = new FakeCatalogueFacade();
+      const page = await AddItemPageObject.render({ catalogue });
       page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
 
       page.declareNoAllergens();
 
       expect(page.noAllergensCheckbox()).not.toBeChecked();
-      expect(page.addButton()).toBeDisabled();
+      page.add();
+
+      expect(catalogue.addedItem).toBeUndefined();
     });
 
     // Unticking the last box is not a claim that the dish is safe.
     it('leaves the dish undeclared, not allergen-free, once its last allergen is unticked', async () => {
-      const page = await AddItemPageObject.render();
+      const catalogue = new FakeCatalogueFacade();
+      const page = await AddItemPageObject.render({ catalogue });
       page.enterName('Parmentier de canard').enterPrice('12,00').tickAllergen(/^soja$/i);
 
       page.untickAllergen(/^soja$/i);
 
       expect(page.noAllergensCheckbox()).not.toBeChecked();
-      expect(page.addButton()).toBeDisabled();
+      page.add();
+
+      expect(catalogue.addedItem).toBeUndefined();
     });
 
     describe('on a dish already on the carte', () => {
@@ -671,10 +828,13 @@ describe('AddItem', () => {
 
       // Added before allergens existed: the vendor has to say, the form will not assume.
       it('asks for the allergens of a dish that has never declared them', async () => {
-        const page = await AddItemPageObject.render({ catalogue: catalogueOf({ ...dish, allergens: null }), itemId: 'item-1' });
+        const catalogue = catalogueOf({ ...dish, allergens: null });
+        const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
 
-        expect(page.saveButton()).toBeDisabled();
-        expect(screen.getByText('Indiquez les allergènes du plat.')).toBeVisible();
+        page.save();
+
+        expect(catalogue.revisedItem).toBeUndefined();
+        expect(page.allergensGroup()).toHaveAccessibleDescription('Cochez les allergènes du plat, ou « Aucun ».');
       });
 
       it('revises the dish with the allergens as changed', async () => {
@@ -688,91 +848,42 @@ describe('AddItem', () => {
     });
   });
 
-  // The submit button stays disabled until the dish can be saved, which on its own tells
-  // the vendor nothing about why. These say why, and are tied to the button so a screen
-  // reader reads them as its description.
-  describe('saying why the dish cannot be added yet', () => {
-    it('names what a blank form is still missing', async () => {
-      await AddItemPageObject.render();
+  it('will not add the dish while a photo is still uploading', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
 
-      expect(screen.getByText('Indiquez le nom du plat.')).toBeVisible();
-      expect(screen.getByText('Indiquez le prix.')).toBeVisible();
-    });
+    catalogue.photoUploading.set(true);
+    page.detectChanges();
 
-    it('describes the disabled button with those reasons', async () => {
-      const page = await AddItemPageObject.render();
+    page.add();
 
-      expect(page.addButton()).toHaveAccessibleDescription(expect.stringContaining('Indiquez le nom du plat.'));
-    });
+    expect(catalogue.addedItem).toBeUndefined();
+  });
 
-    it('drops a reason as soon as it is met', async () => {
-      const page = await AddItemPageObject.render();
+  it('asks the vendor to wait when they try to add while a photo is still uploading', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
+    catalogue.photoUploading.set(true);
+    page.detectChanges();
 
-      page.enterName('Parmentier');
+    page.add();
 
-      expect(screen.queryByText('Indiquez le nom du plat.')).not.toBeInTheDocument();
-      expect(screen.getByText('Indiquez le prix.')).toBeVisible();
-    });
+    expect(screen.getByRole('alert')).toHaveTextContent("Attendez la fin de l'envoi de la photo.");
+  });
 
-    it('says nothing once the dish can be added', async () => {
-      const page = await AddItemPageObject.render();
+  it('stops asking the vendor to wait once the photo is sent', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
+    catalogue.photoUploading.set(true);
+    page.detectChanges().add();
 
-      page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
+    catalogue.photoUploading.set(false);
+    page.detectChanges();
 
-      expect(page.addButton()).toBeEnabled();
-      expect(screen.queryByText('Indiquez le prix.')).not.toBeInTheDocument();
-      expect(page.addButton()).not.toHaveAttribute('aria-describedby');
-    });
-
-    it('names an incomplete format row', async () => {
-      const page = await AddItemPageObject.render();
-
-      page.chooseSeveralFormats().addFormat();
-
-      expect(screen.getByText('Complétez chaque format.')).toBeVisible();
-    });
-
-    it('names formats that share a name', async () => {
-      const page = await AddItemPageObject.render();
-
-      page
-        .enterName('Pizza')
-        .chooseSeveralFormats()
-        .enterFormat(1, 'Grande', '9,50')
-        .enterFormat(2, 'Grande', '16,00');
-
-      expect(screen.getByText('Donnez un nom différent à chaque format.')).toBeVisible();
-    });
-
-    it('asks for no price while the dish is sold by format', async () => {
-      const page = await AddItemPageObject.render();
-
-      page.chooseSeveralFormats();
-
-      expect(screen.queryByText('Indiquez le prix.')).not.toBeInTheDocument();
-    });
-
-    it('will not add the dish while a photo is still uploading', async () => {
-      const catalogue = new FakeCatalogueFacade();
-      const page = await AddItemPageObject.render({ catalogue });
-      page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
-
-      catalogue.photoUploading.set(true);
-      page.detectChanges();
-
-      expect(page.addButton()).toBeDisabled();
-    });
-
-    it('asks the vendor to wait while a photo is still uploading', async () => {
-      const catalogue = new FakeCatalogueFacade();
-      const page = await AddItemPageObject.render({ catalogue });
-      page.enterName('Parmentier de canard').enterPrice('12,00').declareNoAllergens();
-
-      catalogue.photoUploading.set(true);
-      page.detectChanges();
-
-      expect(screen.getByText("Attendez la fin de l'envoi de la photo.")).toBeVisible();
-    });
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
   it('offers to retake the photo once there is one', async () => {

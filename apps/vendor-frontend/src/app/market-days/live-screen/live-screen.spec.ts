@@ -81,6 +81,38 @@ describe('LiveScreen', () => {
 
   // Decision 58: one day by id, never the 56-day window. The list drops a day at endTime,
   // which is mid-afternoon on the very screen the vendor ran the market on.
+  it('says the market could not be loaded when the day failed to arrive', async () => {
+    const marketDays = new FakeMarketDayFacade();
+    marketDays.day.set({ status: 'failed' });
+    await LiveScreenPageObject.render({ marketDays });
+
+    expect(screen.getByText("Le marché n'a pas pu être chargé.")).toBeInTheDocument();
+    expect(screen.queryByText(/pas lieu aujourd'hui/i)).toBeNull();
+  });
+
+  it('says the market could not be loaded when the catalogue failed to arrive', async () => {
+    const marketDays = showing(day({ phase: 'trading', itemIds: ['item-1'] }));
+    const catalogue = catalogueOf();
+    catalogue.failed.set(true);
+    await LiveScreenPageObject.render({ marketDays, catalogue });
+
+    expect(screen.getByText("Le marché n'a pas pu être chargé.")).toBeInTheDocument();
+  });
+
+  it('asks for the day and the catalogue again when the vendor retries', async () => {
+    const marketDays = new FakeMarketDayFacade();
+    marketDays.day.set({ status: 'failed' });
+    const catalogue = catalogueOf();
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue });
+    marketDays.loadedDays = [];
+    catalogue.loaded = false;
+
+    page.retry();
+
+    expect(marketDays.loadedDays).toHaveLength(1);
+    expect(catalogue.loaded).toBe(true);
+  });
+
   it('asks for the one day it stands on, not the list', async () => {
     const marketDays = new FakeMarketDayFacade();
     await LiveScreenPageObject.render({ marketDays });

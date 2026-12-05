@@ -8,6 +8,7 @@ import { UnratedMarketDay } from './unrated-market-day';
 export class FakeMarketDayFacade implements MarketDayFacade {
   readonly days = signal<MarketDay[]>([]);
   readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly day = signal<MarketDaySlot<MarketDay>>({ status: 'loading' });
   readonly unrated = signal<UnratedMarketDay[]>([]);
   readonly unratedLoading = signal(false);

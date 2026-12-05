@@ -3,11 +3,11 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyEach, applyWhen, form, FormField, required, validate } from '@angular/forms/signals';
 import { ITEM_PHOTO_PREVIEW_TRANSFORMATION } from '@market-miam/common';
 import { Card } from '../core/card';
-import { SubmitButton } from '../core/submit-button';
 import { MoveButtons } from '../core/move-buttons';
 import { PhotoButton } from '../core/photo-button';
 import { Arrangement } from '../core/arrangement';
 import { Spinner } from '../core/spinner';
+import { Attempt } from '../core/attempt';
 import { CloudinaryUrlPipe } from '../core/cloudinary-url.pipe';
 import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { CatalogueFacade } from './catalogue.facade';
@@ -24,7 +24,7 @@ type ItemModel = { name: string; price: string; description: string; variants: F
 @Component({
   selector: 'mm-add-item',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card, FormField, CloudinaryUrlPipe, DismissOnOutsidePress, MoveButtons, PhotoButton, Spinner, SubmitButton],
+  imports: [RouterLink, Card, FormField, CloudinaryUrlPipe, DismissOnOutsidePress, MoveButtons, PhotoButton, Spinner],
   styles: `
     .segment {
       flex: 1;
@@ -113,7 +113,7 @@ type ItemModel = { name: string; price: string; description: string; variants: F
           Retour au catalogue
         </a>
       } @else {
-      <form (submit)="submit($event)">
+      <form novalidate (submit)="submit($event)">
         <div class="flex items-center justify-between">
           <h1 class="text-xl leading-tight">{{ isEditing ? 'Modifier le plat' : 'Nouveau plat' }}</h1>
           <a routerLink="/dashboard/catalogue" class="text-sm font-bold text-brand no-underline">Annuler</a>
@@ -149,6 +149,9 @@ type ItemModel = { name: string; price: string; description: string; variants: F
           @if (uploadError()) {
             <p role="alert" class="px-3 pb-3 text-xs text-danger">L'envoi de la photo a échoué. Réessayez.</p>
           }
+          @if (waitFlagged()) {
+            <p role="alert" class="px-3 pb-3 text-xs text-danger">Attendez la fin de l'envoi de la photo.</p>
+          }
         </div>
 
         <div class="mt-5 space-y-4">
@@ -159,11 +162,11 @@ type ItemModel = { name: string; price: string; description: string; variants: F
               type="text"
               class="mt-1"
               [formField]="fields.name"
-              [attr.aria-invalid]="fields.name().touched() && fields.name().invalid()"
-              [attr.aria-describedby]="fields.name().touched() && fields.name().invalid() ? 'name-error' : null"
+              [attr.aria-invalid]="nameFlagged()"
+              [attr.aria-describedby]="nameFlagged() ? 'name-error' : null"
               placeholder="ex. Parmentier de canard"
             />
-            @if (fields.name().touched() && fields.name().invalid()) {
+            @if (nameFlagged()) {
               <p id="name-error" role="alert" class="mt-1 text-xs text-danger">Le nom du plat est requis.</p>
             }
           </div>
@@ -196,13 +199,13 @@ type ItemModel = { name: string; price: string; description: string; variants: F
                   inputmode="decimal"
                   class="flex-1"
                   [formField]="fields.price"
-                  [attr.aria-invalid]="fields.price().touched() && fields.price().invalid()"
-                  [attr.aria-describedby]="fields.price().touched() && fields.price().invalid() ? 'price-error' : null"
+                  [attr.aria-invalid]="priceFlagged()"
+                  [attr.aria-describedby]="priceFlagged() ? 'price-error' : null"
                   placeholder="ex. 12,00"
                 />
                 <span class="text-sm text-muted">EUR</span>
               </div>
-              @if (fields.price().touched() && fields.price().invalid()) {
+              @if (priceFlagged()) {
                 <p id="price-error" role="alert" class="mt-1 text-xs text-danger">Indiquez un prix, par exemple 12,00.</p>
               }
             </div>
@@ -252,13 +255,35 @@ type ItemModel = { name: string; price: string; description: string; variants: F
                     </div>
                     <div class="grid grid-cols-[auto_1fr] items-baseline gap-x-4 gap-y-3">
                       <label [attr.for]="'format-name-' + $index" class="field-label">Format</label>
-                      <input [id]="'format-name-' + $index" type="text" [formField]="format.name" placeholder="ex. Petite" />
+                      <input
+                        [id]="'format-name-' + $index"
+                        type="text"
+                        [formField]="format.name"
+                        [attr.aria-invalid]="formatNameFlagged($index)"
+                        [attr.aria-describedby]="formatNameFlagged($index) ? 'format-name-error-' + $index : null"
+                        placeholder="ex. Petite"
+                      />
+                      @if (formatNameFlagged($index)) {
+                        <p [id]="'format-name-error-' + $index" role="alert" class="col-start-2 -mt-2 text-xs text-danger">Le nom du format est requis.</p>
+                      }
 
                       <label [attr.for]="'format-price-' + $index" class="field-label">Prix</label>
                       <div class="flex items-center gap-2">
-                        <input [id]="'format-price-' + $index" type="text" inputmode="decimal" class="flex-1" [formField]="format.price" placeholder="ex. 9,50" />
+                        <input
+                          [id]="'format-price-' + $index"
+                          type="text"
+                          inputmode="decimal"
+                          class="flex-1"
+                          [formField]="format.price"
+                          [attr.aria-invalid]="formatPriceFlagged($index)"
+                          [attr.aria-describedby]="formatPriceFlagged($index) ? 'format-price-error-' + $index : null"
+                          placeholder="ex. 9,50"
+                        />
                         <span class="text-sm text-muted">EUR</span>
                       </div>
+                      @if (formatPriceFlagged($index)) {
+                        <p [id]="'format-price-error-' + $index" role="alert" class="col-start-2 -mt-2 text-xs text-danger">Indiquez un prix, par exemple 9,50.</p>
+                      }
 
                       <label [attr.for]="'format-detail-' + $index" class="field-label pt-2">Détail<span class="block font-sans font-normal normal-case tracking-normal text-muted">optionnel</span></label>
                       <textarea [id]="'format-detail-' + $index" rows="2" [formField]="format.description" placeholder="ex. 250 g · pour une personne"></textarea>
@@ -266,6 +291,9 @@ type ItemModel = { name: string; price: string; description: string; variants: F
                   </div>
                 }
               </div>
+              @if (duplicatesFlagged()) {
+                <p role="alert" class="mt-2 text-xs text-danger">Donnez un nom différent à chaque format.</p>
+              }
               <button type="button" class="add-format mt-4" (click)="addFormat()">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un format
               </button>
@@ -275,7 +303,7 @@ type ItemModel = { name: string; price: string; description: string; variants: F
 
         <!-- One set for the whole dish, every format included (ALLERGENS-PLAN.md decision 1).
              "Aucun" is a box of its own: an untouched list declares nothing. -->
-        <fieldset class="mt-6">
+        <fieldset class="mt-6" [attr.aria-describedby]="allergensFlagged() ? 'allergens-error' : null">
           <legend class="field-label">Allergènes</legend>
           <p class="mt-1 text-xs text-muted">Cochez ceux que contient ce plat, tous formats confondus.</p>
           <div class="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -295,11 +323,14 @@ type ItemModel = { name: string; price: string; description: string; variants: F
             <input type="checkbox" class="mt-0.5" [checked]="declaresNone()" (change)="toggleNone()" />
             <span>Aucun de ces 14 allergènes</span>
           </label>
+          @if (allergensFlagged()) {
+            <p id="allergens-error" role="alert" class="mt-1 text-xs text-danger">Cochez les allergènes du plat, ou « Aucun ».</p>
+          }
         </fieldset>
 
-        <mm-submit-button [disabled]="cannotSubmit()" [reasons]="blockers()">
+        <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">
           {{ isEditing ? 'Enregistrer' : 'Ajouter à ma carte ✓' }}
-        </mm-submit-button>
+        </button>
 
         <!-- Every button here is type="button": a stray Enter in the name field submits the
              form's default button, and none of these should be the one that answers it. -->
@@ -425,39 +456,33 @@ export class AddItem {
   });
   protected readonly declaresNone = computed(() => this.allergens()?.length === 0);
 
-  protected readonly cannotSubmit = computed(() => this.uploading() || this.fields().invalid() || this.allergens() === null);
+  private readonly attempt = new Attempt<{ dish: ItemModel; allergens: string[] | null; uploading: boolean }>();
 
-  // These read the form's own state rather than re-deriving the rules — the schema owns those.
-  protected readonly blockers = computed(() => {
-    const reasons: string[] = [];
-    if (this.uploading()) {
-      reasons.push("Attendez la fin de l'envoi de la photo.");
-    }
-    if (this.fields.name().invalid()) {
-      reasons.push('Indiquez le nom du plat.');
-    }
-    if (this.allergens() === null) {
-      reasons.push('Indiquez les allergènes du plat.');
-    }
-    if (this.fields.price().invalid()) {
-      reasons.push('Indiquez le prix.');
-    }
-    // Row count off the value, so adding or removing a format re-runs this; the verdict
-    // per row still comes from the field.
-    const rows = this.fields.variants().value();
-    if (rows.some((_, index) => this.fields.variants[index]().invalid())) {
-      reasons.push('Complétez chaque format.');
-    }
-    if (this.fields.variants().errors().some(error => error.kind === 'duplicateFormat')) {
-      reasons.push('Donnez un nom différent à chaque format.');
-    }
-    return reasons;
-  });
+  protected readonly nameFlagged = computed(() => this.attempt.flags(this.fields.name(), (tried) => tried.dish.name));
+  protected readonly priceFlagged = computed(() => this.attempt.flags(this.fields.price(), (tried) => tried.dish.price));
+
+  protected readonly allergensFlagged = computed(
+    () => this.allergens() === null && this.attempt.holds(this.allergens(), (tried) => tried.allergens),
+  );
+
+  protected readonly duplicatesFlagged = computed(
+    () => this.attempt.made() && this.fields.variants().errors().some((error) => error.kind === 'duplicateFormat'),
+  );
+
+  protected readonly waitFlagged = computed(() => this.uploading() && this.attempt.holds(true, (tried) => tried.uploading));
 
   constructor() {
     this.catalogue.beginItem();
     // Warm-only in the facade. No guard does this for the screen any more.
     this.catalogue.load();
+  }
+
+  protected formatNameFlagged(index: number): boolean {
+    return this.attempt.flags(this.fields.variants[index].name(), (tried) => tried.dish.variants[index]?.name);
+  }
+
+  protected formatPriceFlagged(index: number): boolean {
+    return this.attempt.flags(this.fields.variants[index].price(), (tried) => tried.dish.variants[index]?.price);
   }
 
   protected addFormat(): void {
@@ -502,6 +527,10 @@ export class AddItem {
 
   protected submit(event: Event): void {
     event.preventDefault();
+    this.attempt.record({ dish: this.fields().value(), allergens: this.allergens(), uploading: this.uploading() });
+    if (this.uploading() || this.fields().invalid()) {
+      return;
+    }
     const allergens = this.allergens();
     const pricing = this.typedPricing();
     if (allergens === null || pricing === null) {

@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { form, FormField, required, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
-import { SubmitButton } from '../core/submit-button';
 import { Spinner } from '../core/spinner';
+import { Attempt } from '../core/attempt';
 import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { MarketScheduleView } from './market-schedules';
@@ -16,7 +16,7 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
 @Component({
   selector: 'mm-add-schedule',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card, FormField, Spinner, SubmitButton],
+  imports: [RouterLink, Card, FormField, Spinner],
   template: `
     <mm-card>
       @if (loading()) {
@@ -31,7 +31,7 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
           Retour à vos marchés
         </a>
       } @else {
-      <form (submit)="submit($event)">
+      <form novalidate (submit)="submit($event)">
         <div class="flex items-center justify-between">
           <h1 class="text-xl leading-tight">{{ isEditing ? 'Modifier le marché' : 'Nouveau marché' }}</h1>
           <a routerLink="/dashboard/markets" class="text-sm font-bold text-brand no-underline">Annuler</a>
@@ -68,10 +68,11 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
               class="mt-1"
               [formField]="fields.name"
               placeholder="ex. Marché de Monplaisir"
-              [attr.aria-invalid]="fields.name().touched() && fields.name().invalid()"
+              [attr.aria-invalid]="nameFlagged()"
+              [attr.aria-describedby]="nameFlagged() ? 'name-error' : null"
             />
-            @if (fields.name().touched() && fields.name().invalid()) {
-              <p role="alert" class="mt-1 text-xs text-danger">Le nom du marché est requis.</p>
+            @if (nameFlagged()) {
+              <p id="name-error" role="alert" class="mt-1 text-xs text-danger">Le nom du marché est requis.</p>
             }
           </div>
 
@@ -92,7 +93,8 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                   class="mt-1"
                   [formField]="fields.codePostal"
                   placeholder="ex. 69008"
-                  [attr.aria-invalid]="fields.codePostal().touched() && fields.codePostal().invalid()"
+                  [attr.aria-invalid]="codePostalFlagged()"
+                  [attr.aria-describedby]="codePostalFlagged() ? 'codePostal-error' : null"
                 />
               </div>
               <div class="flex-1">
@@ -103,12 +105,16 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                   class="mt-1"
                   [formField]="fields.town"
                   placeholder="ex. Lyon"
-                  [attr.aria-invalid]="fields.town().touched() && fields.town().invalid()"
+                  [attr.aria-invalid]="townFlagged()"
+                  [attr.aria-describedby]="townFlagged() ? 'town-error' : null"
                 />
               </div>
             </div>
-            @if (fields.codePostal().touched() && fields.codePostal().invalid()) {
-              <p role="alert" class="mt-1 text-xs text-danger">Code postal à 5 chiffres.</p>
+            @if (codePostalFlagged()) {
+              <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Code postal à 5 chiffres.</p>
+            }
+            @if (townFlagged()) {
+              <p id="town-error" role="alert" class="mt-1 text-xs text-danger">La ville est requise.</p>
             }
           </div>
         </div>
@@ -134,6 +140,9 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
               </button>
             }
           </div>
+          @if (noDayFlagged()) {
+            <p role="alert" class="mt-1 text-xs text-danger">Choisissez au moins un jour.</p>
+          }
         </div>
 
         @if (rows().length) {
@@ -141,12 +150,18 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
             <p class="field-label">Horaires par jour</p>
             <div class="mt-1 space-y-2">
               @for (row of rows(); track row.day) {
-                <div class="flex items-center gap-2 rounded-card border border-line p-3">
+                <div
+                  class="flex items-center gap-2 rounded-card border p-3"
+                  [class.border-line]="!hoursFlagged(row)"
+                  [class.border-danger]="hoursFlagged(row)"
+                >
                   <span class="w-10 shrink-0 font-bold text-ink">{{ row.weekday.abbreviation() }}</span>
                   <input
                     type="time"
                     class="flex-1"
                     [attr.aria-label]="'Début ' + row.weekday.label()"
+                    [attr.aria-invalid]="emptyTimeFlagged(row.startTime)"
+                    [attr.aria-describedby]="emptyTimeFlagged(row.startTime) ? 'hours-incomplete' : null"
                     [value]="row.startTime"
                     (input)="setTime(row.day, 'startTime', asValue($event))"
                   />
@@ -155,12 +170,20 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                     type="time"
                     class="flex-1"
                     [attr.aria-label]="'Fin ' + row.weekday.label()"
+                    [attr.aria-invalid]="emptyTimeFlagged(row.endTime) || reversedFlagged(row)"
+                    [attr.aria-describedby]="emptyTimeFlagged(row.endTime) ? 'hours-incomplete' : reversedFlagged(row) ? 'hours-reversed' : null"
                     [value]="row.endTime"
                     (input)="setTime(row.day, 'endTime', asValue($event))"
                   />
                 </div>
               }
             </div>
+            @if (emptyTimesFlagged()) {
+              <p id="hours-incomplete" role="alert" class="mt-1 text-xs text-danger">Complétez les horaires de chaque jour.</p>
+            }
+            @if (reversedTimesFlagged()) {
+              <p id="hours-reversed" role="alert" class="mt-1 text-xs text-danger">Une fermeture ne peut pas précéder son ouverture.</p>
+            }
           </div>
         }
 
@@ -170,9 +193,9 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                  placeholder="ex. Allée centrale, stand 24" />
         </div>
 
-        <mm-submit-button [disabled]="cannotSubmit()" [reasons]="blockers()">
+        <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">
           {{ isEditing ? 'Enregistrer' : 'Ajouter le marché ✓' }}
-        </mm-submit-button>
+        </button>
       </form>
       }
     </mm-card>
@@ -244,40 +267,39 @@ export class AddSchedule {
   );
 
   // The one rule the form cannot own: `days` is not a form field but a set of custom
-  // toggles and time inputs, so its validity is still judged here — and, because there is
-  // no field to hang an error on, it is stated in words rather than only felt as a
-  // disabled button.
-  private readonly dayProblems = computed(() => {
+  // toggles and time inputs, so its validity is judged here.
+  private readonly daysInvalid = computed(() => {
     const days = this.days();
-    if (days.length === 0) {
-      return ['Choisissez au moins un jour.'];
-    }
-    const problems: string[] = [];
-    if (days.some(day => !day.startTime || !day.endTime)) {
-      problems.push('Complétez les horaires de chaque jour.');
-    }
-    if (days.some(day => day.startTime && day.endTime && day.endTime <= day.startTime)) {
-      problems.push('Une fermeture ne peut pas précéder son ouverture.');
-    }
-    return problems;
+    return days.length === 0 || days.some(hasEmptyTime) || days.some(closesBeforeOpening);
   });
 
-  protected readonly cannotSubmit = computed(() => this.fields().invalid() || this.dayProblems().length > 0);
+  private readonly attempt = new Attempt<{ market: MarketModel; days: DayEntry[] }>();
 
-  // The field reasons read the form's own state; the schema still owns the rules.
-  protected readonly blockers = computed(() => {
-    const reasons: string[] = [];
-    if (this.fields.name().invalid()) {
-      reasons.push('Indiquez le nom du marché.');
-    }
-    if (this.fields.town().invalid()) {
-      reasons.push('Indiquez la ville.');
-    }
-    if (this.fields.codePostal().invalid()) {
-      reasons.push('Complétez le code postal.');
-    }
-    return [...reasons, ...this.dayProblems()];
-  });
+  protected readonly nameFlagged = computed(() => this.attempt.flags(this.fields.name(), (tried) => tried.market.name));
+  protected readonly townFlagged = computed(() => this.attempt.flags(this.fields.town(), (tried) => tried.market.town));
+  protected readonly codePostalFlagged = computed(() =>
+    this.attempt.flags(this.fields.codePostal(), (tried) => tried.market.codePostal),
+  );
+
+  private readonly daysAsTried = computed(() => this.attempt.holds(this.days(), (tried) => tried.days));
+
+  protected readonly noDayFlagged = computed(() => this.daysAsTried() && this.days().length === 0);
+
+  protected readonly emptyTimesFlagged = computed(() => this.daysAsTried() && this.days().some(hasEmptyTime));
+
+  protected readonly reversedTimesFlagged = computed(() => this.days().some((day) => this.reversedFlagged(day)));
+
+  protected emptyTimeFlagged(time: string): boolean {
+    return this.daysAsTried() && time === '';
+  }
+
+  protected reversedFlagged(day: DayEntry): boolean {
+    return this.daysAsTried() && closesBeforeOpening(day);
+  }
+
+  protected hoursFlagged(day: DayEntry): boolean {
+    return this.emptyTimeFlagged(day.startTime) || this.emptyTimeFlagged(day.endTime) || this.reversedFlagged(day);
+  }
 
   protected selected(weekday: Weekday): boolean {
     return this.days().some((day) => weekday.is(day.day));
@@ -302,7 +324,8 @@ export class AddSchedule {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    if (this.cannotSubmit()) {
+    this.attempt.record({ market: this.fields().value(), days: this.days() });
+    if (this.fields().invalid() || this.daysInvalid()) {
       return;
     }
     const { name, streetAddress, codePostal, town, pitch } = this.fields().value();
@@ -334,4 +357,12 @@ export class AddSchedule {
     this.markets.load();
   }
 
+}
+
+function hasEmptyTime(day: DayEntry): boolean {
+  return !day.startTime || !day.endTime;
+}
+
+function closesBeforeOpening(day: DayEntry): boolean {
+  return !hasEmptyTime(day) && day.endTime <= day.startTime;
 }
