@@ -12,7 +12,7 @@ import { CloudinaryUrlPipe } from '../core/cloudinary-url.pipe';
 import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { CatalogueFacade } from './catalogue.facade';
 import { Dish } from './dish';
-import { Pricing, Variant } from './pricing';
+import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
 
@@ -397,9 +397,7 @@ export class AddItem {
     computation: (dish, previous) =>
       previous && previous.source?.itemId() === dish?.itemId()
         ? previous.value
-        : dish?.pricing().isSoldByVariant()
-          ? 'variants'
-          : 'single',
+        : modeOf(dish),
   });
   // Annuler puts this back rather than leaving the screen, so backing out of a deletion
   // costs nothing the vendor typed.
@@ -532,10 +530,10 @@ export class AddItem {
       return;
     }
     const allergens = this.allergens();
-    const pricing = this.typedPricing();
-    if (allergens === null || pricing === null) {
+    if (allergens === null) {
       return;
     }
+    const pricing = this.typedPricing();
     const { name, description } = this.fields().value();
     const details = { itemId: this.itemId(), name, description, allergens, ...pricing.value() };
     if (this.isEditing) {
@@ -545,19 +543,12 @@ export class AddItem {
     }
   }
 
-  // What the half of the form on show prices the dish at, or null while a price there does
-  // not read as an amount.
-  private typedPricing(): Pricing | null {
+  // What the half of the form on show prices the dish at, once its schema holds it valid.
+  private typedPricing(): Pricing {
     const { price, variants } = this.fields().value();
-    if (this.mode() === 'single') {
-      const euros = Euros.parse(price);
-      return euros ? Pricing.flat(euros) : null;
-    }
-    const typed = variants.map((row) => {
-      const euros = Euros.parse(row.price);
-      return euros ? new Variant(row.name, row.description, euros) : null;
-    });
-    return typed.every((variant): variant is Variant => variant !== null) ? Pricing.byVariant(typed) : null;
+    return this.mode() === 'single'
+      ? Pricing.flat(Euros.fromTyped(price))
+      : Pricing.byVariant(variants.map((row) => new NamedFormat(row.name, row.description, Euros.fromTyped(row.price))));
   }
 }
 
@@ -565,18 +556,22 @@ function emptyFormat(): FormatModel {
   return { name: '', price: '', description: '' };
 }
 
+function typedFormatsOf(dish: Dish | undefined): TypedFormat[] {
+  return dish?.pricing().formats().map((format) => format.asTyped()) ?? [];
+}
+
+function modeOf(dish: Dish | undefined): 'single' | 'variants' {
+  return typedFormatsOf(dish).length > 1 ? 'variants' : 'single';
+}
+
 function modelOf(dish: Dish | undefined): ItemModel {
-  const pricing = dish?.pricing();
+  const formats = typedFormatsOf(dish);
+  const [own] = formats;
+  const named = formats.length > 1;
   return {
     name: dish?.name() ?? '',
-    price: pricing?.isFlat() ? pricing.price().asTyped() : '',
+    price: named ? '' : (own?.price ?? ''),
     description: dish?.description() ?? '',
-    variants: pricing?.isSoldByVariant()
-      ? pricing.variants().map((variant) => ({
-          name: variant.name(),
-          price: variant.price().asTyped(),
-          description: variant.description(),
-        }))
-      : [emptyFormat(), emptyFormat()],
+    variants: named ? formats : [emptyFormat(), emptyFormat()],
   };
 }

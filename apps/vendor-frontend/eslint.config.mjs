@@ -1,5 +1,10 @@
 import nx from '@nx/eslint-plugin';
-import baseConfig from '../../eslint.config.mjs';
+import baseConfig, { behaviourNeverChosenByType, spansOnlyThroughTraced } from '../../eslint.config.mjs';
+
+const kindsAreReadHere = [
+  'src/app/market-prices/dish-market-price.ts',
+  'src/app/qr-code/canvas.qr-code-export.ts',
+];
 
 export default [
   ...nx.configs['flat/angular'],
@@ -24,6 +29,18 @@ export default [
           style: 'kebab-case',
         },
       ],
+    },
+  },
+  {
+    files: ['**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', spansOnlyThroughTraced, ...behaviourNeverChosenByType],
+    },
+  },
+  {
+    files: kindsAreReadHere,
+    rules: {
+      'no-restricted-syntax': ['error', spansOnlyThroughTraced],
     },
   },
   {

@@ -5,6 +5,7 @@ import { Spinner } from '../core/spinner';
 import { Feeds } from '../core/feeds';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketPricesFacade } from '../market-prices/market-prices.facade';
+import { DishMarketPrices } from '../market-prices/dish-market-price';
 import { SellingRecordFacade } from '../selling-record/selling-record.facade';
 import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
@@ -62,7 +63,7 @@ const TONES: Record<PileName, string> = {
                       Tarif marché
                     </span>
                   }
-                  <span class="shrink-0 text-sm text-muted">{{ item.priceLabel }}</span>
+                  <span class="shrink-0 text-sm text-muted">{{ item.severalFormats ? 'dès ' : '' }}{{ item.priceLabel }}</span>
                 </label>
                 @if (item.pile) {
                   <p class="-mt-1 pb-3 pl-11 pr-3 text-xs {{ item.pileTone }}">{{ item.pile }}</p>
@@ -115,12 +116,14 @@ export class MenuEditor {
     const bilans = this.bilans();
     return this.catalogue.items().map((dish) => {
       const pileName = pile(bilans[dish.itemId()] ?? []);
-      const quote = dish.pricing().quoteAt(this.marketPrices()[dish.itemId()]);
+      const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
+      const cheapest = dish.pricing().cheapestAt(market);
       return {
         itemId: dish.itemId(),
         name: dish.name(),
-        priceLabel: quote.label,
-        atMarketPrice: quote.setByMarket,
+        priceLabel: cheapest.priceForMarket(market).label(),
+        severalFormats: dish.pricing().formats().length > 1,
+        atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen: this.selected().has(dish.itemId()),

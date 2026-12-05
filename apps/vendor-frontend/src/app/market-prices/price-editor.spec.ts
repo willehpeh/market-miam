@@ -184,6 +184,52 @@ describe('PriceEditor', () => {
     expect(prices.saved).toEqual({ marketId: 'market-1', prices: {} });
   });
 
+  it('sends every variant the vendor priced', async () => {
+    const prices = new FakeMarketPricesFacade();
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(
+        catalogueItem({
+          itemId: 'pizza',
+          name: 'Pizza',
+          price: undefined,
+          variants: [
+            { name: 'Margherita', description: '', price: 900 },
+            { name: 'Pepperoni', description: '', price: 1200 },
+          ],
+        }),
+      ),
+      prices,
+      schedules: schedulesOf(belleville),
+    });
+
+    page.enterPrice('Margherita', '10,00').enterPrice('Pepperoni', '14,00').save();
+
+    expect(prices.saved).toEqual({ marketId: 'market-1', prices: { pizza: { Margherita: 1000, Pepperoni: 1400 } } });
+  });
+
+  it('sends nothing for a dish sold by variant whose fields are all blank', async () => {
+    const prices = pricesOf({ 'market-1': { pizza: { Pepperoni: 1400 } } });
+    const page = await PriceEditorPageObject.render({
+      catalogue: catalogueOf(
+        catalogueItem({
+          itemId: 'pizza',
+          name: 'Pizza',
+          price: undefined,
+          variants: [
+            { name: 'Margherita', description: '', price: 900 },
+            { name: 'Pepperoni', description: '', price: 1200 },
+          ],
+        }),
+      ),
+      prices,
+      schedules: schedulesOf(belleville),
+    });
+
+    page.clearPrice('Pepperoni').save();
+
+    expect(prices.saved).toEqual({ marketId: 'market-1', prices: {} });
+  });
+
   it('says nothing of an unreadable price before the vendor saves', async () => {
     const page = await PriceEditorPageObject.render({
       catalogue: catalogueOf(catalogueItem({ itemId: 'item-1', price: 1300 })),

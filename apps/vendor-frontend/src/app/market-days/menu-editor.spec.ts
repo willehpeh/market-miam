@@ -248,6 +248,15 @@ describe('MenuEditor', () => {
     expect(screen.queryByText(/tarif marché/i)).toBeNull();
   });
 
+  it('quotes a flat dish at its one price alone', async () => {
+    await MenuEditorPageObject.render({
+      marketDays: marketDaysOf(day()),
+      catalogue: catalogueOf(item('item-1', 'Bœuf bourguignon')),
+    });
+
+    expect(screen.getByText(/13,00/)).toHaveTextContent(/^13,00 €$/);
+  });
+
   const pizza = () =>
     catalogueItem({
       itemId: 'pizza',

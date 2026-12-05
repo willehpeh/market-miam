@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CatalogueFacade } from './catalogue.facade';
 import { DishThumbnail } from './dish-thumbnail';
 import { StorefrontFacade } from '../storefront/storefront.facade';
 import { Feeds } from '../core/feeds';
 import { Spinner } from '../core/spinner';
+import { DishMarketPrices } from '../market-prices/dish-market-price';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -71,8 +72,8 @@ import { Spinner } from '../core/spinner';
       </div>
 
       <ul class="mt-6 space-y-3">
-        @for (dish of dishes(); track dish.itemId()) {
-          @let pricing = dish.pricing();
+        @for (listing of listed(); track listing.dish.itemId()) {
+          @let dish = listing.dish;
           <li>
             <a
               [routerLink]="['/dashboard/catalogue', dish.itemId(), 'edit']"
@@ -82,8 +83,8 @@ import { Spinner } from '../core/spinner';
                 <mm-dish-thumbnail [dish]="dish" />
                 <div class="min-w-0 flex-1">
                   <p class="break-words text-sm font-bold text-ink">{{ dish.name() }}</p>
-                  @if (pricing.isSoldByVariant()) {
-                    <p class="font-mono text-xs uppercase tracking-label text-muted">{{ pricing.variants().length }} formats</p>
+                  @if (listing.formats.length > 1) {
+                    <p class="font-mono text-xs uppercase tracking-label text-muted">{{ listing.formats.length }} formats</p>
                   }
                   @if (!dish.allergensDeclared()) {
                     <p class="mt-1 flex items-center gap-1.5 text-xs font-bold text-danger">
@@ -92,14 +93,14 @@ import { Spinner } from '../core/spinner';
                     </p>
                   }
                 </div>
-                <p class="shrink-0 whitespace-pre text-right font-mono text-sm font-bold text-ink">{{ pricing.label() }}</p>
+                <p class="shrink-0 whitespace-pre text-right font-mono text-sm font-bold text-ink">{{ listing.formats.length > 1 ? 'dès\n' : '' }}{{ listing.cheapest }}</p>
               </div>
-              @if (pricing.isSoldByVariant()) {
+              @if (listing.formats.length > 1) {
                 <ul class="mt-3 space-y-1 border-t border-line pt-3">
-                  @for (variant of pricing.variants(); track variant.name()) {
+                  @for (format of listing.formats; track format.name) {
                     <li class="flex justify-between gap-3 text-sm">
-                      <span class="min-w-0 break-words text-ink-soft">{{ variant.name() }}</span>
-                      <span class="shrink-0 font-mono text-ink-soft">{{ variant.price().label() }}</span>
+                      <span class="min-w-0 break-words text-ink-soft">{{ format.name }}</span>
+                      <span class="shrink-0 font-mono text-ink-soft">{{ format.price }}</span>
                     </li>
                   }
                 </ul>
@@ -124,6 +125,21 @@ export class CatalogueList {
   }
 
   readonly dishes = this.catalogue.items;
+
+  protected readonly listed = computed(() => {
+    const carte = DishMarketPrices.atCarte();
+    return this.dishes().map((dish) => {
+      const cheapest = dish.pricing().cheapestAt(carte);
+      return {
+        dish,
+        cheapest: cheapest.priceForMarket(carte).label(),
+        formats: dish
+          .pricing()
+          .formats()
+          .map((format) => ({ name: format.name(dish.name()), price: format.priceForMarket(carte).label() })),
+      };
+    });
+  });
 
   protected readonly feeds = Feeds.of(this.catalogue);
 

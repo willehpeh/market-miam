@@ -11,10 +11,12 @@ import { Feeds } from '../core/feeds';
 import { Attempt } from '../core/attempt';
 import { MarketPricesFacade } from './market-prices.facade';
 import { MarketPrice, PriceList } from './market-prices';
+import { DishMarketPrices } from './dish-market-price';
+import { Format } from '../catalogue/pricing';
 
 // `stored` is what this market charges as last saved; `price` is what the field holds.
 // Their difference is the whole of the two row states (decision 7).
-type RowModel = { label: string; carte: string; stored: string; price: string };
+type RowModel = { format: Format; label: string; carte: string; stored: string; price: string };
 type DishModel = { itemId: string; name: string; rows: RowModel[] };
 
 @Component({
@@ -181,8 +183,12 @@ export class PriceEditor {
   private priceListOf(typed: DishModel[]): PriceList {
     const list: PriceList = {};
     for (const { itemId, rows } of typed) {
-      const dish = this.catalogue.items().find((candidate) => candidate.hasId(itemId));
-      const price = dish?.pricing().marketPriceFrom(rows.map((row) => Euros.parse(row.price)));
+      const price = DishMarketPrices.write(
+        rows.flatMap(({ format, price }) => {
+          const entered = Euros.parse(price);
+          return entered ? [format.marketEntryFor(entered)] : [];
+        }),
+      );
       if (price !== undefined) {
         list[itemId] = price;
       }
@@ -190,10 +196,18 @@ export class PriceEditor {
     return list;
   }
 
-  private modelOf(dish: Dish, market: MarketPrice | undefined): DishModel {
-    const rows = dish.pricing().marketRows(market).map((row) => {
-      const stored = row.market()?.asTyped() ?? '';
-      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored };
+  private modelOf(dish: Dish, stored: MarketPrice | undefined): DishModel {
+    const market = DishMarketPrices.read(stored);
+    const carte = DishMarketPrices.atCarte();
+    const rows = dish.pricing().formats().map((format) => {
+      const set = format.setByMarket(market) ? format.priceForMarket(market).asTyped() : '';
+      return {
+        format,
+        label: format.name(dish.name()),
+        carte: `carte ${format.priceForMarket(carte).label()}`,
+        stored: set,
+        price: set,
+      };
     });
     return { itemId: dish.itemId(), name: dish.name(), rows };
   }
