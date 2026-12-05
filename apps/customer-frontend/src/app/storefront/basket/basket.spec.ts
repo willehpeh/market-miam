@@ -10,11 +10,13 @@ import { OrderingFacade } from '../ordering/ordering.facade';
 import { basketContract, BasketUnderTest, CHEZ_MARIE_LIVE_AT_BELLEVILLE, withoutBourguignon } from './basket.contract';
 import { BasketFacade } from './basket.facade';
 import { provideBasket } from './basket.providers';
+import { FakeKeptBasket } from './fake.kept-basket';
+import { KeptBasket } from './kept-basket';
 
 const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
 const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acme/ordering');
 
-function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTest {
+function storeBasketFor(storefront: PublishedCustomerStorefront, kept = new FakeKeptBasket()): BasketUnderTest {
   TestBed.configureTestingModule({
     providers: [
       provideNgrx(),
@@ -24,6 +26,7 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
+      { provide: KeptBasket, useValue: kept },
     ],
   });
   const api = TestBed.inject(HttpTestingController);
@@ -47,6 +50,15 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
 basketContract('the store', storeBasketFor);
 
 describe('The store basket', () => {
+  it('keeps its lines in the tab as they change', () => {
+    const kept = new FakeKeptBasket();
+    const { basket } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE, kept);
+
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+    expect(kept.lines()).toEqual([{ itemId: 'bourguignon', quantity: 2 }]);
+  });
+
   it('no longer says a line was taken out once Commander is pressed', () => {
     const { basket, menuChangesTo } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
