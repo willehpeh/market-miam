@@ -155,6 +155,17 @@ describe('BasketPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("La commande n'a pas pu être envoyée.");
   });
 
+  it('says a dish in the basket has just sold out when Ordering refuses the order for it', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).refuseTheOrder('sold-out');
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier vient d'être épuisé.");
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
