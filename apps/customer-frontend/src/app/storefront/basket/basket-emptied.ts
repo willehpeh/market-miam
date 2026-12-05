@@ -1,12 +1,14 @@
+import { Alert } from '../../core/alert';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BasketFacade } from './basket.facade';
 
 @Component({
   selector: 'app-basket-emptied',
+  imports: [Alert],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (emptied()) {
-      <p role="alert" class="font-semibold text-brand">Le marché est terminé : votre panier a été vidé.</p>
+      <app-alert>Le marché est terminé : votre panier a été vidé.</app-alert>
     }
   `,
 })
