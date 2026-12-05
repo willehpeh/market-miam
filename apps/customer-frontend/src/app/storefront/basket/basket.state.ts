@@ -25,14 +25,14 @@ export const basketFeature = createFeature({
       const added = { itemId, quantity, variant };
       const held = state.lines.find((line) => sameLine(line, added));
       return {
-        ...state,
+        withdrawn: false,
         lines: held
           ? state.lines.map((line) => (line === held ? { ...held, quantity: held.quantity + quantity } : line))
           : [...state.lines, added],
       };
     }),
     on(ChangeInBasket, (state, changed): BasketState => ({
-      ...state,
+      withdrawn: false,
       lines: state.lines
         .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
