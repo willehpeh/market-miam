@@ -111,7 +111,7 @@ export class ItemSheet {
   protected readonly cap = ORDER_CAP;
   protected readonly overCap = computed(() => {
     const draft = this.draft();
-    return !!draft && this.total().plus(draft.price()).isMoreThan(ORDER_CAP);
+    return !!draft && this.cap.refuses(this.total().plus(draft.price()));
   });
   protected readonly pressedOverCap = signal(false);
   private readonly sheet = viewChild.required(BottomSheet);

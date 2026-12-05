@@ -1,3 +1,15 @@
 import { Euros } from '../../core/euros';
 
-export const ORDER_CAP = Euros.ofCents(11999);
+export class OrderCap {
+  constructor(private readonly most: Euros) {}
+
+  refuses(total: Euros): boolean {
+    return total.isMoreThan(this.most);
+  }
+
+  label(): string {
+    return this.most.label();
+  }
+}
+
+export const ORDER_CAP = new OrderCap(Euros.ofCents(11999));
