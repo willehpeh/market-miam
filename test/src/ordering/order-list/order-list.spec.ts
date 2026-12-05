@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
 
 describe('OrderList', () => {
   let store: InMemoryEventStore;
@@ -32,5 +32,13 @@ describe('OrderList', () => {
         status: 'awaiting-answer',
       },
     ]);
+  });
+
+  it('leaves a refused order off the list', async () => {
+    given(orderRefused());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay('vendor-id', 'market-id', '2026-11-21')).toEqual([]);
   });
 });
