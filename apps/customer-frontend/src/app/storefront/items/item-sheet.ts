@@ -21,6 +21,7 @@ const nothing = (): void => undefined;
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
+          @let overCapWarning = 'Une commande ne peut pas dépasser ' + cap.label() + '.';
           @if (item.photo; as photo) {
             <!-- Same srcset as the card, so this is usually a cache hit on the photo the
                  card already loaded. sizes: the sheet's max-w-xl minus its p-5. -->
@@ -74,13 +75,12 @@ const nothing = (): void => undefined;
               (increaseRefused)="pressedOverCap.set(true)"
             />
             @if (lineOverCap() && pressedOverCap()) {
-              <app-alert class="mt-4 text-center">Une commande ne peut pas dépasser {{ cap.label() }}.</app-alert>
+              <app-alert class="mt-4 text-center">{{ overCapWarning }}</app-alert>
             }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             @if (overCap()) {
-              @let overCapWarning = 'Une commande ne peut pas dépasser ' + cap.label() + '.';
               @if (pressedOverCap()) {
                 <app-alert id="over-cap" class="mt-4 text-center">{{ overCapWarning }}</app-alert>
               } @else {
