@@ -2,6 +2,7 @@ import { createAction, createFeature, createReducer, createSelector, on, props }
 import { live } from '../live-status';
 import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
+import { TermsOfSale } from '../cgv/terms-of-sale';
 import { Checkout } from './ordering';
 
 export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ subdomain: string }>());
@@ -28,20 +29,25 @@ export const orderingFeature = createFeature({
   ),
 });
 
-export const selectTakingOrders = createSelector(
-  storefrontFeature.selectView,
-  orderingFeature.selectCanTakePayments,
-  (view, canTakePayments) => live(view) && canTakePayments,
-);
+
 
 export const selectCheckout = createSelector(
   basketFeature.selectLines,
   storefrontFeature.selectFeaturedMarket,
-  (lines, market): Checkout | null =>
+  (lines, market): Omit<Checkout, 'acceptedTermsOfSale'> | null =>
     market
       ? {
           marketId: market.marketId,
           basket: lines.map(({ itemId, variant, quantity }) => ({ dishId: itemId, variant, quantity })),
         }
       : null,
+);
+
+export const selectTermsOfSale = createSelector(storefrontFeature.selectPublished, (published) => published && TermsOfSale.of(published));
+
+export const selectTakingOrders = createSelector(
+  storefrontFeature.selectView,
+  orderingFeature.selectCanTakePayments,
+  selectTermsOfSale,
+  (view, canTakePayments, terms) => live(view) && canTakePayments && terms !== null,
 );

@@ -49,11 +49,9 @@ describe('LegalIdentityForm', () => {
     });
   });
 
-  // ADR 0054: warned, not required. The tick is what makes a null médiateur in the log
-  // evidence that the warning was shown: the form cannot send one without it.
-  it('saves without a médiateur only once the vendor acknowledges the warning', async () => {
-    const legalIdentity = new FakeLegalIdentityFacade();
-    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+  // ADR 0054, amended 2026-12-04: L612-1 binds every sale to a consumer, so a médiateur is required.
+  it('will not save without a médiateur, suggesting schemes to join', async () => {
+    const page = await LegalIdentityFormPageObject.render();
 
     page.fillIn(individual).chooseFranchise();
 
@@ -61,18 +59,6 @@ describe('LegalIdentityForm', () => {
     expect(page.mediatorLink(/medicys/i)).toHaveAttribute('href', 'https://www.medicys.fr');
     expect(page.mediatorLink(/ame/i)).toHaveAttribute('href', 'https://www.mediationconso-ame.com');
     expect(page.saveButton()).toBeDisabled();
-
-    page.acknowledgeMediatorWarning().save();
-
-    expect(legalIdentity.savedIdentity).toMatchObject({ mediatorName: null, mediatorUrl: null });
-  });
-
-  it('does not ask for the acknowledgement once a médiateur is named', async () => {
-    const page = await LegalIdentityFormPageObject.render();
-
-    page.enterMediatorName('CM2C');
-
-    expect(page.queryMediatorWarningCheckbox()).not.toBeInTheDocument();
   });
 
   it('asks for the recorded identity when opened', async () => {
@@ -157,25 +143,6 @@ describe('LegalIdentityForm', () => {
     expect(page.phoneField()).toHaveValue('06 12 34 56 78');
   });
 
-  it('starts the médiateur warning unticked, even with an identity on record', async () => {
-    const legalIdentity = new FakeLegalIdentityFacade();
-    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
-
-    legalIdentity.identity.set({
-      ...individual,
-      vatRegime: 'franchise',
-      mediatorName: null,
-      mediatorUrl: null,
-      legalForm: null,
-      shareCapital: null,
-      registryCity: null,
-      legalRepresentative: null,
-    });
-    page.detectChanges();
-
-    expect(page.queryMediatorWarningCheckbox()).not.toBeChecked();
-  });
-
   it('looks the company up once the vendor has typed a valid SIRET', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
@@ -248,16 +215,16 @@ describe('LegalIdentityForm', () => {
     expect(button).not.toHaveAccessibleDescription(expect.stringContaining('dénomination'));
   });
 
-  it('asks for the acknowledgement when no médiateur is named', async () => {
+  it('asks for the médiateur when none is named', async () => {
     const page = await LegalIdentityFormPageObject.render();
     page.fillIn(individual).chooseFranchise();
 
-    expect(screen.getByText(/cochez l'avertissement sur le médiateur/i)).toBeVisible();
+    expect(page.saveButton()).toHaveAccessibleDescription(expect.stringContaining('nom du médiateur'));
   });
 
   it('stops saying so once everything is given', async () => {
     const page = await LegalIdentityFormPageObject.render();
-    page.fillIn(individual).chooseFranchise().acknowledgeMediatorWarning();
+    page.fillIn(individual).chooseFranchise().nameMediator();
 
     expect(page.saveButton()).not.toHaveAttribute('aria-describedby');
   });
@@ -297,7 +264,7 @@ describe('LegalIdentityForm', () => {
   it('saves what a société owes on top', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
-    page.fillIn(individual).chooseFranchise().acknowledgeMediatorWarning();
+    page.fillIn(individual).chooseFranchise().nameMediator();
 
     page.chooseCompany();
     expect(page.saveButton()).toBeDisabled();
@@ -322,7 +289,7 @@ describe('LegalIdentityForm', () => {
     page
       .fillIn(individual)
       .chooseFranchise()
-      .acknowledgeMediatorWarning()
+      .nameMediator()
       .chooseCompany()
       .enterLegalForm('SARL')
       .chooseIndividual();
@@ -341,7 +308,7 @@ describe('LegalIdentityForm', () => {
     'will not save without %s',
     async (label) => {
       const page = await LegalIdentityFormPageObject.render();
-      page.fillIn(individual).chooseFranchise().acknowledgeMediatorWarning();
+      page.fillIn(individual).chooseFranchise().nameMediator();
 
       page.enterIn(label, '  ');
 
@@ -351,7 +318,7 @@ describe('LegalIdentityForm', () => {
 
   it('will not save without a TVA regime', async () => {
     const page = await LegalIdentityFormPageObject.render();
-    page.fillIn(individual).acknowledgeMediatorWarning();
+    page.fillIn(individual).nameMediator();
 
     expect(page.saveButton()).toBeDisabled();
   });
@@ -388,7 +355,7 @@ describe('LegalIdentityForm', () => {
       page
         .fillIn(individual)
         .chooseFranchise()
-        .acknowledgeMediatorWarning()
+        .nameMediator()
         .chooseCompany()
         .enterLegalForm('SARL')
         .enterShareCapital('5 000 €')
@@ -404,7 +371,7 @@ describe('LegalIdentityForm', () => {
   it('will not save a médiateur\'s site without its name', async () => {
     const page = await LegalIdentityFormPageObject.render();
 
-    page.fillIn(individual).chooseFranchise().acknowledgeMediatorWarning().enterMediatorUrl('https://www.cm2c.net');
+    page.fillIn(individual).chooseFranchise().enterMediatorUrl('https://www.cm2c.net');
 
     expect(page.saveButton()).toBeDisabled();
   });
@@ -412,7 +379,7 @@ describe('LegalIdentityForm', () => {
   it('accepts a SIRET typed with spaces', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
-    page.fillIn(individual).chooseFranchise().enterSiret('732 829 320 00074').acknowledgeMediatorWarning();
+    page.fillIn(individual).chooseFranchise().enterSiret('732 829 320 00074').nameMediator();
 
     page.save();
 

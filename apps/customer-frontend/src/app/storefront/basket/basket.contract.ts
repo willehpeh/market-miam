@@ -4,7 +4,18 @@ import { BasketFacade } from './basket.facade';
 
 const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   status: 'published',
-  editeur: null,
+  editeur: {
+    legalName: 'Marie Dupont',
+    address: '12 rue des Lilas, 75011 Paris',
+    siret: '73282932000074',
+    contactEmail: 'contact@chezmarie.fr',
+    phone: '01 23 45 67 89',
+    publicationDirector: 'Marie Dupont',
+    vatRegime: 'franchise',
+    vatNumber: null,
+    company: null,
+    mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
+  },
   name: 'Chez Marie',
   description: '',
   phone: '',

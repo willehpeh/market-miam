@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -7,7 +7,8 @@ import { BrowserLocation } from '../../core/browser-location';
 import { FakeBrowserLocation } from '../../core/fake.browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
-import { PublishedCustomerStorefront } from '../customer-storefront';
+import { CHEZ_MARIE_CGV } from '../cgv/chez-marie-cgv';
+import { Editeur, PublishedCustomerStorefront } from '../customer-storefront';
 import { UpcomingMarket } from '../markets/upcoming-market';
 import { provideStorefront } from '../storefront.providers';
 import { OrderingFacade } from './ordering.facade';
@@ -31,9 +32,22 @@ const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => 
   ...overrides,
 });
 
-const chezMarieAt = (market: UpcomingMarket): PublishedCustomerStorefront => ({
+const MARIE_DUPONT: Editeur = {
+  legalName: 'Marie Dupont',
+  address: '12 rue des Lilas, 75011 Paris',
+  siret: '73282932000074',
+  contactEmail: 'contact@chezmarie.fr',
+  phone: '01 23 45 67 89',
+  publicationDirector: 'Marie Dupont',
+  vatRegime: 'franchise',
+  vatNumber: null,
+  company: null,
+  mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
+};
+
+const chezMarieAt = (market: UpcomingMarket, editeur: Editeur = MARIE_DUPONT): PublishedCustomerStorefront => ({
   status: 'published',
-  editeur: null,
+  editeur,
   name: 'Chez Marie',
   description: '',
   phone: '',
@@ -46,6 +60,11 @@ const chezMarieAt = (market: UpcomingMarket): PublishedCustomerStorefront => ({
 const isStorefrontFetch = (url: string) => url.endsWith('/api/public/storefront/acme');
 const isOrderingRead = (url: string) => url.endsWith('/api/public/storefront/acme/ordering');
 const isCheckout = (url: string) => url.endsWith('/api/public/storefront/acme/checkout');
+
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
 
 describe('Ordering', () => {
   let ordering: OrderingFacade;
@@ -72,6 +91,8 @@ describe('Ordering', () => {
     onTestFinished(() => httpCtrl.verify());
   }
 
+  const checkoutRequest = () => vi.waitFor(() => httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url)));
+
   const storefrontAnswers = (answer: PublishedCustomerStorefront): void => {
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(answer);
   };
@@ -91,6 +112,15 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
     expect(ordering.takingOrders()).toBe(true);
+  });
+
+  it('takes no orders from a vendor who names no médiateur, whatever Ordering said', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville(), { ...MARIE_DUPONT, mediator: null }));
+
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    expect(ordering.takingOrders()).toBe(false);
   });
 
   it('takes no orders once the market is no longer in progress, whatever Ordering said', () => {
@@ -143,7 +173,7 @@ describe('Ordering', () => {
     expect(ordering.takingOrders()).toBe(false);
   });
 
-  it("checks out the basket's lines at the featured market", () => {
+  it("checks out the basket's lines at the featured market", async () => {
     visit();
     storefrontAnswers(chezMarieAt(belleville()));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
@@ -151,21 +181,33 @@ describe('Ordering', () => {
 
     ordering.checkOut();
 
-    const checkout = httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url));
+    const checkout = await checkoutRequest();
     expect(checkout.request.body).toEqual(
       expect.objectContaining({ marketId: 'belleville', basket: [{ dishId: 'item-1', quantity: 2 }] }),
     );
   });
 
-  it('sends the browser to the payment page Ordering answers with', () => {
+  it('sends the browser to the payment page Ordering answers with', async () => {
     visit();
     storefrontAnswers(chezMarieAt(belleville()));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
     TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
     ordering.checkOut();
 
-    httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCheckout(url)).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+    (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
 
     expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
+  });
+
+  it('accepts the CGV by the SHA-256 of their text as written', async () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    ordering.checkOut();
+
+    const checkout = await checkoutRequest();
+    expect(checkout.request.body.acceptedTermsOfSale).toBe(await sha256(CHEZ_MARIE_CGV));
   });
 });

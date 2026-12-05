@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/market-days';
+import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretError, MissingMediatorError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/market-days';
 import { EmptyValueError, InvalidEmailError, InvalidUrlError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited } from '../vendor-events';
@@ -33,8 +33,8 @@ describe('Provide Vendor Legal Identity', () => {
           contactEmail: 'contact@chez-marie.fr',
           phone: '06 12 34 56 78',
           vatRegime: 'assujetti',
-          mediatorName: null,
-          mediatorUrl: null,
+          mediatorName: 'CM2C',
+          mediatorUrl: 'https://www.cm2c.net',
           legalForm: null,
           shareCapital: null,
           registryCity: null,
@@ -66,8 +66,9 @@ describe('Provide Vendor Legal Identity', () => {
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
     { scenario: 'a malformed contact email', overrides: { contactEmail: 'contact@' }, error: InvalidEmailError },
     { scenario: 'a TVA regime that is neither assujetti nor franchise', overrides: { vatRegime: 'exonéré' }, error: InvalidVatRegimeError },
-    { scenario: 'a médiateur named without a site', overrides: { mediatorName: 'CM2C' }, error: IncompleteMediatorError },
-    { scenario: 'a médiateur site without a name', overrides: { mediatorUrl: 'https://www.cm2c.net' }, error: IncompleteMediatorError },
+    { scenario: 'no médiateur', overrides: { mediatorName: null, mediatorUrl: null }, error: MissingMediatorError },
+    { scenario: 'a médiateur named without a site', overrides: { mediatorName: 'CM2C', mediatorUrl: null }, error: IncompleteMediatorError },
+    { scenario: 'a médiateur site without a name', overrides: { mediatorName: null, mediatorUrl: 'https://www.cm2c.net' }, error: IncompleteMediatorError },
     { scenario: 'a médiateur site that is not a URL', overrides: { mediatorName: 'CM2C', mediatorUrl: 'cm2c' }, error: InvalidUrlError },
     { scenario: 'société details with only a legal form', overrides: { legalForm: 'SARL' }, error: IncompleteCompanyDetailsError },
     {

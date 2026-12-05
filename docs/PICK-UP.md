@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 4 December 2026 once *Commander* reached Stripe's page and the customers' CGV were drafted. Replace it at the next handover.
+Handover note, written 4 December 2026 once *Commander* sent the customers' CGV with each order and every vendor had to name a médiateur. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -18,64 +18,57 @@ telling me in a few lines where things stand and putting the next step's first q
 1. `CLAUDE.md`, all of *Working with the owner*. Be brief.
 2. `NEXT_BEHAVIOURS.md`: *Where we stand*, and item 1 of *Ordering*, which holds every product decision.
 3. `docs/ORDERING-PLAN.md`: Rules, Flow, *Calls with no login*.
-4. ADRs 0061, 0062, 0071 (0071 amended 3–4 December), and `CONTRIBUTING.md`'s frontend bullets: NgRx behind
+4. ADRs 0054 (amended 4 December), 0061, 0062, 0071 (amended 3–4 December), and `CONTRIBUTING.md`'s frontend bullets: NgRx behind
    facades, and side effects through the store, never a signal `effect()`.
-5. `docs/design/storefront-basket-wireframes.html` and its PNGs.
+5. `docs/design/storefront-basket-wireframes.html` and its PNGs; `docs/CGV-CLIENTS.md`.
 6. `tools/storefront-checks/README.md`.
 
 ## Where things stand
 
-Everything is on `main`. All of it is in `apps/customer-frontend`, hidden in production: Ordering answers 404
-until it joins `AppModule` (backlog item 6), which the storefront reads as taking no orders.
+Everything is on `main`. The storefront's part is hidden in production: Ordering answers 404 until it joins
+`AppModule` (backlog item 6), which the storefront reads as taking no orders.
 
-- **Layout** (`storefront/layout/storefront-layout.ts`), the parent route: *Bientôt en ligne*, *Boutique
-  introuvable*, or the page in the storefront's `<main>`, with the basket link on every page but `/panier`
-  (`isActive`). The app asks for the storefront once, as it starts (an initializer in `provideStorefront()`).
-  Pages read `StorefrontFacade.published`.
-- **Head**: `StorefrontHeadEffects`, one NgRx effect over the store and `NavigationEnd`, sets title, card,
-  canonical and `robots`. `/panier` (route data `indexed: false`) and a storefront coming soon are `noindex`.
-- **Basket**: `Basket(added, menu)` gives `dishCount()`, `lines()`, `total()`. The facade has `add(line)` and
-  `change(line)`, 0 removing it; the same dish added twice makes one line. Store and fake share
-  `basket.contract.ts`; the fake copies the reducer (decided 4 December).
-- **Basket's page** at `/panier`: lines with name, *l'unité*, a stepper and the line's total; *Total TTC*;
-  *TVA non applicable, art. 293 B du CGI.* under the franchise only; empty state with *Voir les plats*;
-  `BackToStorefrontHeader` back. The routes spec's round trip keeps the basket both ways.
-- **Dish sheet** (`items/item-sheet.ts`), given the basket's `lines`: sold out; a line in the basket (the chosen
-  format's, or the plain dish's), its stepper sending `changed`, *Dans votre panier · total* where *Ajouter* stood,
-  the bin at 1 removing it; or a draft with *Ajouter*. *Ajouter* and the bin send once the sheet has slid away
-  (`BottomSheet`'s `closed`). Frames *2 bis* and *3 bis*.
-- **Formats**: radios (`FormatChoice`, `chosen` a `model()`) while orders are taken and the dish isn't sold out,
-  none chosen at each opening; each says *N dans votre panier* (`FormatSummary`, also the carte's plain list). A
-  basket line carries `variant`, Ordering's word, matched by dish and format (`sameLine`); a dish's `price`
-  (`items/dish-price.ts`: `FlatPrice`, `PricePerVariant` or `HiddenPrice`, chosen once in the view model) gives
-  its `label()` and `priced(name, line)`, naming a format's line *Pizza · Pepperoni*, for `Basket` and the sheet's
-  draft alike.
-- **Stepper** (`core/quantity-stepper.ts`): `fewest` (1, or 0 on lines), a bin named *Retirer du panier* at 1
-  when it can reach 0, `labelShown`, icons for −, + and the bin. Its queries are `QuantityStepperPageObject`.
-- ***Commander*** (basket page, lazily loaded): the CGV box a signal form, *Acceptez les CGV pour commander* until
-  ticked; then `OrderingFacade.checkOut()`, whose effect posts the lines and the featured market's `marketId` and
-  sends the browser to Stripe's `url` through `BrowserLocation`. The box links to `/conditions-generales-de-vente`,
-  a page with only its heading so far. The stub API answers *Check out* with a stand-in payment page.
+- **Layout, head, basket, basket page, stepper**: as the code and its specs hold them (`storefront/layout`,
+  `storefront-head.effects.ts`, `storefront/basket`, `core/quantity-stepper.ts`). The store and its fake share
+  `basket.contract.ts`; a line is its dish and format (`sameLine`), priced by the dish's `price`.
+- **A dish's price** (`items/dish-price.ts`): `FlatPrice`, `PricePerVariant` or `HiddenPrice`, chosen once in the
+  view model, answering `label()` and `priced(name, line)`.
+- **Dish sheet**: sold out; a line in the basket (the chosen format's), edited in place, *Dans votre panier · total*;
+  or a draft with *Ajouter*. Formats are radios (`FormatChoice`, none chosen at each opening), each saying *N dans
+  votre panier* (`FormatSummary`). *Ajouter* and the bin send once the sheet has slid away (`BottomSheet.closed`).
+- ***Commander*** (basket page, lazily loaded): the CGV box a signal form; `OrderingFacade.checkOut()`, whose effect
+  posts the lines, the featured market's `marketId` and the SHA-256 of the CGV (Web Crypto), then sends the browser
+  to Stripe's `url` through `BrowserLocation`. The storefront takes orders only from a vendor it can write terms
+  for: a legal identity with a médiateur.
+- **The customers' CGV** (`docs/CGV-CLIENTS.md`, approved 4 December, unread by a lawyer, the guarantees' box of
+  art. D211-2 pasted from Légifrance): `cgv/terms-of-sale.ts` writes them for a vendor, as blocks the page at
+  `/conditions-generales-de-vente` draws and as the text *Commander* hashes. `cgv/chez-marie-cgv.ts` is the text
+  filled in for the specs' Chez Marie: any wording change breaks two specs, on purpose.
+- **A médiateur is required** of every vendor's legal identity (ADR 0054, amended 4 December): `MissingMediatorError`
+  in the domain, the field required in the vendor app's form, its L616-1 tick gone.
 
 ## Next, in order
 
-1. **The CGV's text**: `docs/CGV-CLIENTS.md`, approved, in one object the page renders and *Commander* hashes
-   (SHA-256, Web Crypto) into `acceptedTermsOfSale`; the guarantees' box drawn as a box. Then the withdrawal line
-   beside the box, and no orders without a médiateur.
-2. The rest of slice 1 (NEXT_BEHAVIOURS item 1): refusals in words, the cap, the poll, the day's end.
-3. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
+1. **The withdrawal line** beside the CGV box: no right of withdrawal for food that perishes quickly (L221-28 4°),
+   said before the order (L221-5). Its wording is the first question.
+2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
+3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): refusals in words, the cap, the poll, the day's end.
+4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
 
+- The lawyer: A1 now points at `docs/CGV-CLIENTS.md`; its *Left to the lawyer* list (the L221-14 button, the
+  guarantees for food, Market Miam's liability, the privacy section) is theirs.
 - K7 (VAT rates) is in the accountant's brief; meanwhile one rate per vendor, changeable per dish (item 4).
 - A line `Basket` can't price (dish off the menu, format withdrawn, no price): `dishCount()` counts it, `lines()`
   leaves it out. *Épuisé* decides.
+- The checkout effect has no `catchError` yet: a refused or failed *Check out* ends it until reload. Refusals in
+  words (item 1) cover it.
 - *Boutique introuvable* answers HTTP 200.
 - Still from 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area;
-  the stepper's IDs from a module counter; a dish without a price labelled *0,00 €*; links keeping the address's
-  query.
+  the stepper's IDs from a module counter; links keeping the address's query.
 - From before: a hold recorded after midnight (board vs item 4); the Ordering read and rate limits; 6- vs 4-digit
-  codes; CORS for `*.localhost:4200`; who writes the upgrade's lockfile; the Render probe service to delete.
+  codes; CORS for `*.localhost:4200`; the Render probe service to delete.
 
 ## Practice
 
@@ -84,8 +77,9 @@ until it joins `AppModule` (backlog item 6), which the storefront reads as takin
 - Show a spec bites with `tools/storefront-checks/mutate.py`; pin existing code red by breaking it.
 - Markup changes: screenshots before and after (`shots.mjs`, `shotdiff.py`), measured where alignment matters.
   Before landing: `node tools/storefront-checks/ssr-check.mjs --build --browser`.
-- One spec: `npx nx test customer-frontend --include=apps/customer-frontend/src/app/<path>.spec.ts --skip-nx-cache`.
-  A red naming a missing class needs a preparation commit with an empty skeleton.
+- One spec: `npx nx test customer-frontend --include=apps/customer-frontend/src/app/<path>.spec.ts --skip-nx-cache
+  --output-style=static` (Nx 24 shows a task's output only so); in `test`: `npx nx test test --output-style=static
+  -- <path>`. A red needs no preparation when it names nothing missing; a refusal is asserted with its error class.
 
 ## Landing
 

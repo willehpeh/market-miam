@@ -160,7 +160,7 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return this.press(this.franchiseRadio());
   }
 
-  // The médiateur, and the warning shown while none is named
+  // The médiateur, and the schemes suggested while none is named
 
   mediatorNameField(): HTMLInputElement {
     return screen.getByLabelText(/nom du médiateur/i) as HTMLInputElement;
@@ -175,14 +175,6 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return screen.getByRole('link', { name });
   }
 
-  private mediatorWarningCheckbox(): HTMLElement {
-    return screen.getByLabelText(/je sais que je dois désigner un médiateur/i);
-  }
-
-  queryMediatorWarningCheckbox(): HTMLElement | null {
-    return screen.queryByLabelText(/je sais que je dois désigner un médiateur/i);
-  }
-
   enterMediatorName(name: string): this {
     return this.type(this.mediatorNameField(), name);
   }
@@ -191,8 +183,8 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return this.type(this.mediatorUrlField(), url);
   }
 
-  acknowledgeMediatorWarning(): this {
-    return this.press(this.mediatorWarningCheckbox());
+  nameMediator(): this {
+    return this.enterMediatorName('CM2C').enterMediatorUrl('https://www.cm2c.net');
   }
 
   // Saving
