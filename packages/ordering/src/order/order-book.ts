@@ -8,6 +8,7 @@ import { OrderBookId } from './order-book-id';
 
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
+  private _ordersPlaced = 0;
 
   constructor(private readonly _id: OrderBookId) {
     super();
@@ -30,6 +31,9 @@ export class OrderBook extends Aggregate {
   apply(event: OrderEvent): void {
     switch (event.type) {
       case 'OrderPlaced':
+        this._holdsRecorded.add(event.payload.orderId);
+        this._ordersPlaced++;
+        break;
       case 'OrderRefused':
         this._holdsRecorded.add(event.payload.orderId);
         break;
@@ -43,7 +47,7 @@ export class OrderBook extends Aggregate {
         ...this._id.value(),
         orderId: held.orderId,
         lines: held.lines,
-        number: this._holdsRecorded.size + 1,
+        number: this._ordersPlaced + 1,
         paymentId: held.paymentId,
         placedAt: placedAt.value(),
       },
