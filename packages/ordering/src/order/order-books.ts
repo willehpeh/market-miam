@@ -1,12 +1,13 @@
 import { VendorId, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { OrderBook } from './order-book';
-import { OrderBookId } from './order-book-id';
+import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBooks {
   constructor(private readonly vendorEvents: VendorScopedEvents) {}
 
-  async forDay(id: OrderBookId): Promise<OrderBook> {
-    return new OrderBook(id).rehydrate(await this.vendorEvents.load(id.streamId()));
+  async forDay(day: VendorMarketDay): Promise<OrderBook> {
+    const book = new OrderBook(day);
+    return book.rehydrate(await this.vendorEvents.load(book.streamId()));
   }
 
   save(book: OrderBook, vendorId: VendorId): Promise<void> {
