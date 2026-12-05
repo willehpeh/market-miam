@@ -24,7 +24,7 @@ describe('Place Order', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  it('places the order Stripe holds a card for', async () => {
+  it('places the day’s first order, once Stripe holds its card', async () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
@@ -52,7 +52,7 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('places another order on a day that already has one', async () => {
+  it('places an order after the day’s first', async () => {
     given(orderPlaced({ orderId: 'earlier-order-id', paymentId: 'pi_test_earlier' }));
 
     await handler.execute(TestPlaceOrder.valid());
