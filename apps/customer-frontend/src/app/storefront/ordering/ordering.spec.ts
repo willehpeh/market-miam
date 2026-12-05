@@ -211,6 +211,20 @@ describe('Ordering', () => {
     expect(ordering.unsent()).toBe(true);
   });
 
+  it('no longer says the order was not sent once Commander is pressed again', async () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    ordering.checkOut();
+    (await checkoutRequest()).error(new ProgressEvent('error'));
+
+    ordering.checkOut();
+
+    expect(ordering.unsent()).toBe(false);
+    (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
+  });
+
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
     visit();
     storefrontAnswers(chezMarieAt(belleville()));
