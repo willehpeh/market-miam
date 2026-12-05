@@ -19,6 +19,11 @@ import { BasketFacade } from './basket.facade';
     <div class="px-5 py-6 lg:px-8 lg:py-10">
       <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
       @if (basket.lines().length) {
+        @if (ordering.unsent()) {
+          <p role="alert" class="mt-4 font-semibold text-brand">
+            La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
+          </p>
+        }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
@@ -81,7 +86,7 @@ import { BasketFacade } from './basket.facade';
 export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
-  private readonly ordering = inject(OrderingFacade);
+  protected readonly ordering = inject(OrderingFacade);
   protected readonly terms = form(signal({ accepted: false }), (path) => {
     required(path.accepted);
   });
