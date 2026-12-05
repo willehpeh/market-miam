@@ -193,6 +193,17 @@ describe('BasketPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("La commande n'a pas pu être envoyée.");
   });
 
+  it('says the vendor cannot take the order for now when Ordering refuses it', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).refuseTheOrder('not-taking-orders');
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Chez Marie ne peut pas prendre votre commande pour le moment.');
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
