@@ -26,7 +26,9 @@ import { PricedLine } from './priced-line';
             [quantity]="line.quantity"
             [labelShown]="false"
             [fewest]="0"
+            [canIncrease]="canIncrease()"
             (quantityChange)="changed.emit(line.changedTo($event))"
+            (increaseRefused)="increaseRefused.emit()"
           />
         }
       </div>
@@ -35,5 +37,7 @@ import { PricedLine } from './priced-line';
 })
 export class BasketLineRow {
   readonly line = input.required<PricedLine>();
+  readonly canIncrease = input(true);
   readonly changed = output<BasketLine>();
+  readonly increaseRefused = output();
 }

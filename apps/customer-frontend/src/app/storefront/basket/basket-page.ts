@@ -8,11 +8,14 @@ import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
 import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
+import { CapWarning } from './cap-warning';
+import { ORDER_CAP } from './order-cap';
+import { PricedLine } from './priced-line';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BackToStorefrontHeader, BasketEmptied, BasketLineRow, FormField, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -37,7 +40,12 @@ import { BasketLineRow } from './basket-line-row';
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
             <li class="border-b-2 border-dashed border-line py-4">
-              <app-basket-line-row [line]="line" (changed)="basket.change($event)" />
+              <app-basket-line-row
+                [line]="line"
+                [canIncrease]="!raisingOverCap(line)"
+                (changed)="basket.change($event)"
+                (increaseRefused)="pressedOverCap.set(true)"
+              />
             </li>
           }
         </ul>
@@ -45,6 +53,9 @@ import { BasketLineRow } from './basket-line-row';
           <span>Total TTC</span>
           <span>{{ basket.total().label() }}</span>
         </p>
+        @if (pressedOverCap() && aLineAtTheCap()) {
+          <app-cap-warning class="mt-2" [alerted]="true" />
+        }
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
@@ -90,7 +101,13 @@ export class BasketPage {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
+  protected readonly pressedOverCap = signal(false);
+  protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
+
+  protected raisingOverCap(line: PricedLine): boolean {
+    return ORDER_CAP.refuses(this.basket.total().plus(line.unitPrice));
+  }
 
   protected order(event: Event): void {
     event.preventDefault();
