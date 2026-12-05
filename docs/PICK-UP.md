@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, or found a dish sold out or off the menu. Replace it at the next handover.
+Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, and the storefront page the day's end. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -42,8 +42,11 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
   `BrowserLocation`. The storefront takes orders only from a vendor it can write terms for: a legal identity with a
   médiateur.
 - **When *Commander* fails** (`ordering.actions.ts`, `CheckoutFailed`): a lost connection says *La commande n'a pas pu
-  être envoyée* (`OrderingFacade.unsent`); a 409 holds its reason (`refused`, read by no page yet) and fetches the
-  storefront again. A new *Commander* clears both.
+  être envoyée* (`OrderingFacade.unsent`); a 409 holds its reason (`refused`) and fetches the storefront again, and
+  the page says the vendor can't take the order for now, unless a dish sold out, which the basket says. A new
+  *Commander* clears both.
+- **The day's end**: the storefront page says *Le marché est terminé : votre panier a été vidé.* from
+  `BasketFacade.emptied`; only the fake sets it so far, the store answering `false`.
 - **The basket follows the menu** (`basket.ts`, `basket.state.ts`): each line its own row (`BasketLineRow`), price
   above, controls below. A sold-out dish's line shows *Épuisé* and *Retirer*, its price struck and out of the
   total; the page says so and checks nothing out. A line the refreshed menu no longer offers is taken out, and the
@@ -58,10 +61,10 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. **The other refusals in words**: closed, not yet open, ended, over the cap, not taking orders. The wireframes have
-   no wording for them yet: that is the first question. `OrderingFacade.refused` already holds the reason.
+1. **The day's end, in the store**: through the basket contract, `EmptyBasket` sets `emptied` only for a basket that
+   held lines, since `emptyOnceOrdersStop$` also fires at start-up. Then the basket page shows the same alert.
 2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
-3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): the cap kept in the basket, the day's end said on the storefront.
+3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): the cap kept in the basket.
 4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
@@ -81,6 +84,8 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Practice
 
+- Specs assert a message by its role (`getByRole('alert')`), never its wording: i18n would break them; copy is
+  checked by hand.
 - Show each red with its output and wait, unless asked for several cycles. One question at a time, with a
   recommendation. Expect "is this worth it?" of every test.
 - Show a spec bites with `tools/storefront-checks/mutate.py`; pin existing code red by breaking it.
