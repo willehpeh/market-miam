@@ -1,106 +1,111 @@
 import { Euros } from '../core/euros';
 import { MarketPrice } from '../market-prices/market-prices';
-import { DishMarketPrices } from '../market-prices/dish-market-price';
+import { DishMarketPrice } from '../market-prices/dish-market-price';
 import { VariantView } from './catalogue';
 
 export type PricingValue = { price: number } | { variants: VariantView[] };
 
-export class Variant {
+export interface TypedFormat {
+  name: string;
+  description: string;
+  price: string;
+}
+
+export interface Format {
+  name(dish: string): string;
+  headline(market: DishMarketPrice): string;
+  priceForMarket(market: DishMarketPrice): Euros;
+  setByMarket(market: DishMarketPrice): boolean;
+  asTyped(): TypedFormat;
+  marketEntryFor(typed: Euros): MarketPrice;
+}
+
+class OwnFormat implements Format {
+  constructor(private readonly price: Euros) {}
+
+  name(dish: string): string {
+    return dish;
+  }
+
+  headline(market: DishMarketPrice): string {
+    return this.priceForMarket(market).label();
+  }
+
+  priceForMarket(market: DishMarketPrice): Euros {
+    return market.forFlat() ?? this.price;
+  }
+
+  setByMarket(market: DishMarketPrice): boolean {
+    return market.forFlat() !== undefined;
+  }
+
+  asTyped(): TypedFormat {
+    return { name: '', description: '', price: this.price.asTyped() };
+  }
+
+  marketEntryFor(typed: Euros): MarketPrice {
+    return typed.inCents();
+  }
+}
+
+export class NamedFormat implements Format {
   constructor(
     private readonly _name: string,
     private readonly _description: string,
     private readonly _price: Euros,
   ) {}
 
-  static of(view: VariantView): Variant {
-    return new Variant(view.name, view.description, Euros.ofCents(view.price));
+  static of(view: VariantView): NamedFormat {
+    return new NamedFormat(view.name, view.description, Euros.ofCents(view.price));
   }
 
   name(): string {
     return this._name;
   }
 
-  description(): string {
-    return this._description;
-  }
-
-  price(): Euros {
-    return this._price;
-  }
-
   value(): VariantView {
     return { name: this._name, description: this._description, price: this._price.inCents() };
   }
-}
 
-// One price a dish carries, as one market charges it: the carte's, unless the market names
-// its own.
-export class MarketRow {
-  constructor(
-    private readonly _variant: string | null,
-    private readonly _carte: Euros,
-    private readonly _market: Euros | undefined,
-  ) {}
-
-  // The variant it prices, or null for a flat dish's one price.
-  variant(): string | null {
-    return this._variant;
+  // The newline is load-bearing: the carte keeps it (whitespace-pre), so "dès" sits on its
+  // own line and the price column stays as narrow as its widest price. A row that does not
+  // keep whitespace reads it as a space.
+  headline(market: DishMarketPrice): string {
+    return `dès\n${this.priceForMarket(market).label()}`;
   }
 
-  carte(): Euros {
-    return this._carte;
+  priceForMarket(market: DishMarketPrice): Euros {
+    return market.forVariant(this._name) ?? this._price;
   }
 
-  market(): Euros | undefined {
-    return this._market;
+  setByMarket(market: DishMarketPrice): boolean {
+    return market.forVariant(this._name) !== undefined;
   }
 
-  charged(): Euros {
-    return this._market ?? this._carte;
+  asTyped(): TypedFormat {
+    return { name: this._name, description: this._description, price: this._price.asTyped() };
   }
 
-  quote(labelled: (charged: Euros) => string): Quote {
-    return { label: labelled(this.charged()), setByMarket: this._market !== undefined };
+  marketEntryFor(typed: Euros): MarketPrice {
+    return { [this._name]: typed.inCents() };
   }
-}
-
-export interface Quote {
-  label: string;
-  setByMarket: boolean;
 }
 
 // A dish is flat-priced or sold by variant, never both (ADR 0033), so the two kinds answer
 // for themselves, as the domain's Pricing does.
 export interface Pricing {
-  isFlat(): this is FlatPricing;
+  formats(): readonly Format[];
 
-  isSoldByVariant(): this is VariantPricing;
-
-  // None for a flat dish.
-  variants(): readonly Variant[];
-
-  // One row per price the dish carries. A market price whose shape disagrees with the dish
-  // is ignored rather than shown, the answer the read side already gives it: the vendor
-  // sees the carte price and can retype.
-  marketRows(market: MarketPrice | undefined): MarketRow[];
-
-  // What the vendor typed, one per row of marketRows and in its order. A blank row sells at
-  // the carte price, and a flat dish left blank has no market price at all.
-  marketPriceFrom(typed: readonly (Euros | null)[]): MarketPrice | undefined;
+  cheapestAt(market: DishMarketPrice): Format;
 
   value(): PricingValue;
-
-  label(): string;
-
-  // The cheapest row is what the dish is quoted at, and whether the market set it.
-  quoteAt(market: MarketPrice | undefined): Quote;
 }
 
 export const Pricing = {
   // The API answers with one of the two; a dish with neither breaks the domain's own rule.
   of(item: { price?: number; variants?: VariantView[] }): Pricing {
     if (item.variants) {
-      return new VariantPricing(item.variants.map((variant) => Variant.of(variant)));
+      return new VariantPricing(item.variants.map((variant) => NamedFormat.of(variant)));
     }
     if (item.price === undefined) {
       throw new Error('A dish is priced flat or by variant');
@@ -112,95 +117,45 @@ export const Pricing = {
     return new FlatPricing(price);
   },
 
-  byVariant(variants: Variant[]): Pricing {
+  byVariant(variants: NamedFormat[]): Pricing {
     return new VariantPricing(variants);
   },
 };
 
 class FlatPricing implements Pricing {
-  constructor(private readonly _price: Euros) {}
+  private readonly own: OwnFormat;
 
-  price(): Euros {
-    return this._price;
+  constructor(private readonly _price: Euros) {
+    this.own = new OwnFormat(_price);
   }
 
-  isFlat(): this is FlatPricing {
-    return true;
+  formats(): readonly Format[] {
+    return [this.own];
   }
 
-  isSoldByVariant(): this is VariantPricing {
-    return false;
-  }
-
-  variants(): readonly Variant[] {
-    return [];
-  }
-
-  marketRows(market: MarketPrice | undefined): MarketRow[] {
-    return [new MarketRow(null, this._price, DishMarketPrices.read(market).forFlat())];
-  }
-
-  marketPriceFrom([typed]: readonly (Euros | null)[]): MarketPrice | undefined {
-    return typed?.inCents();
+  cheapestAt(): Format {
+    return this.own;
   }
 
   value(): PricingValue {
     return { price: this._price.inCents() };
   }
-
-  label(): string {
-    return this._price.label();
-  }
-
-  quoteAt(market: MarketPrice | undefined): Quote {
-    const [row] = this.marketRows(market);
-    return row.quote((charged) => charged.label());
-  }
 }
 
 class VariantPricing implements Pricing {
-  constructor(private readonly _variants: readonly Variant[]) {}
+  constructor(private readonly _variants: readonly NamedFormat[]) {}
 
-  isFlat(): this is FlatPricing {
-    return false;
-  }
-
-  isSoldByVariant(): this is VariantPricing {
-    return true;
-  }
-
-  variants(): readonly Variant[] {
+  formats(): readonly Format[] {
     return this._variants;
   }
 
-  marketRows(market: MarketPrice | undefined): MarketRow[] {
-    const read = DishMarketPrices.read(market);
-    return this._variants.map((variant) => new MarketRow(variant.name(), variant.price(), read.forVariant(variant.name())));
-  }
-
-  marketPriceFrom(typed: readonly (Euros | null)[]): MarketPrice | undefined {
-    const priced = this._variants.flatMap((variant, row): [string, number][] => {
-      const price = typed[row];
-      return price ? [[variant.name(), price.inCents()]] : [];
-    });
-    return Object.fromEntries(priced);
+  cheapestAt(market: DishMarketPrice): Format {
+    return this._variants.reduce((lowest, variant) =>
+      variant.priceForMarket(market).isBelow(lowest.priceForMarket(market)) ? variant : lowest,
+    );
   }
 
   value(): PricingValue {
     return { variants: this._variants.map((variant) => variant.value()) };
-  }
-
-  label(): string {
-    return this.quoteAt(undefined).label;
-  }
-
-  // The newline is load-bearing: the carte keeps it (whitespace-pre), so "dès" sits on its
-  // own line and the price column stays as narrow as its widest price. A row that does not
-  // keep whitespace reads it as a space.
-  quoteAt(market: MarketPrice | undefined): Quote {
-    const cheapest = this.marketRows(market).reduce((lowest, row) =>
-      row.charged().isBelow(lowest.charged()) ? row : lowest,
-    );
-    return cheapest.quote((charged) => `dès\n${charged.label()}`);
   }
 }
