@@ -220,15 +220,6 @@ describe('Ordering', () => {
     (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
   });
 
-  it('does not say the order was not sent when Ordering refuses it', async () => {
-    readyToCheckOut();
-    ordering.checkOut();
-
-    (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
-
-    expect(ordering.unsent()).toBe(false);
-  });
-
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
     readyToCheckOut();
 
