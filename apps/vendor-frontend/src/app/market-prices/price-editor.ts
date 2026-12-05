@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { applyEach, FieldTree, form, FormField, validate } from '@angular/forms/signals';
+import { applyEach, form, FormField, validate } from '@angular/forms/signals';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
@@ -8,12 +8,13 @@ import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 import { Dish } from '../catalogue/dish';
 import { Euros } from '../core/euros';
 import { Feeds } from '../core/feeds';
+import { Attempt } from '../core/attempt';
 import { MarketPricesFacade } from './market-prices.facade';
 import { MarketPrice, PriceList } from './market-prices';
 
 // `stored` is what this market charges as last saved; `price` is what the field holds.
 // Their difference is the whole of the two row states (decision 7).
-type RowModel = { label: string; carte: string; stored: string; price: string; tried: string | null };
+type RowModel = { label: string; carte: string; stored: string; price: string };
 type DishModel = { itemId: string; name: string; rows: RowModel[] };
 
 @Component({
@@ -73,12 +74,12 @@ type DishModel = { itemId: string; name: string; rows: RowModel[] };
                       inputmode="decimal"
                       class="min-w-0 flex-1"
                       [formField]="row.price"
-                      [attr.aria-invalid]="flagged(row)"
-                      [attr.aria-describedby]="flagged(row) ? 'price-error-' + d + '-' + r : null"
+                      [attr.aria-invalid]="flagged(d, r)"
+                      [attr.aria-describedby]="flagged(d, r) ? 'price-error-' + d + '-' + r : null"
                     />
                     <span class="shrink-0 text-sm text-muted">{{ row.carte().value() }}</span>
                   </div>
-                  @if (flagged(row)) {
+                  @if (flagged(d, r)) {
                     <p role="alert" [id]="'price-error-' + d + '-' + r" class="mt-1 text-xs text-danger">
                       Indiquez un prix, par exemple 12,00, ou laissez vide pour le prix de la carte.
                     </p>
@@ -161,18 +162,16 @@ export class PriceEditor {
         .filter((row) => row.price !== row.stored).length,
   );
 
-  protected flagged(row: FieldTree<RowModel, number>): boolean {
-    return row.price().invalid() && row.price().value() === row.tried().value();
+  private readonly attempt = new Attempt<{ dishes: DishModel[] }>();
+
+  protected flagged(dish: number, row: number): boolean {
+    return this.attempt.flags(this.fields.dishes[dish].rows[row].price(), (tried) => tried.dishes[dish]?.rows[row]?.price);
   }
 
   // The whole list, every time: a row left blank is not an omission to merge over the
   // stored one, it is the dish going back to its carte price.
   save(): void {
-    for (const dish of this.fields.dishes) {
-      for (const row of dish.rows) {
-        row.tried().value.set(row.price().value());
-      }
-    }
+    this.attempt.record(this.fields().value());
     if (this.fields().invalid()) {
       return;
     }
@@ -194,7 +193,7 @@ export class PriceEditor {
   private modelOf(dish: Dish, market: MarketPrice | undefined): DishModel {
     const rows = dish.pricing().marketRows(market).map((row) => {
       const stored = row.market()?.asTyped() ?? '';
-      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored, tried: null };
+      return { label: row.variant() ?? dish.name(), carte: `carte ${row.carte().label()}`, stored, price: stored };
     });
     return { itemId: dish.itemId(), name: dish.name(), rows };
   }

@@ -6,6 +6,7 @@ import { CloudinaryUrlPipe } from '../core/cloudinary-url.pipe';
 import { Card } from '../core/card';
 import { PhotoButton } from '../core/photo-button';
 import { Spinner } from '../core/spinner';
+import { Attempt } from '../core/attempt';
 
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 
@@ -122,9 +123,9 @@ export class StorefrontForm {
     required(path.name);
   });
 
-  private readonly tried = signal(false);
+  private readonly attempt = new Attempt<{ name: string }>();
 
-  protected readonly nameFlagged = computed(() => this.tried() && this.fields.name().invalid());
+  protected readonly nameFlagged = computed(() => this.attempt.flags(this.fields.name(), (tried) => tried.name));
 
   protected uploadPhoto(photo: File): void {
     if (photo.size > MAX_PHOTO_BYTES) {
@@ -137,7 +138,7 @@ export class StorefrontForm {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    this.tried.set(true);
+    this.attempt.record(this.fields().value());
     if (this.fields().invalid()) {
       return;
     }
