@@ -33,11 +33,9 @@ comes next; each line points at the doc that holds the detail. Update it when a 
 **Next**
 
 * held from the dependency upgrade: TypeScript 7 until Angular, `typescript-eslint` and Nx accept it (they cap it below 6.1, at 6.x for Nx); `webpack-dev-server` 6 until `@nx/webpack` accepts it
-* left from the storefront's slice 1, small: a 500 from *Check out* reads as a lost connection; *Boutique introuvable* answers HTTP 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; the quantity stepper's IDs from a module counter; links keeping the address's query; the storefront wireframes still drawing a basket line on one row and the sold-out line in the total (frame 8); CORS for `*.localhost:4200`; the Render probe service to delete; collection codes of 6 digits, as the plan has them, or 4; the Ordering read (`GET …/ordering`) left out of item 5's rate limit
-* left from the dependency upgrade: the explicit `ChangeDetectionStrategy.OnPush` swept from the three apps (51 today), since Angular 22 makes it the default
+* left from the storefront's slice 1, small: a 500 from *Check out* reads as a lost connection; *Boutique introuvable* answers HTTP 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the address's query; the storefront wireframes still drawing a basket line on one row and the sold-out line in the total (frame 8); CORS for `*.localhost:4200`; the Render probe service to delete; collection codes of 6 digits, as the plan has them, or 4; the Ordering read (`GET …/ordering`) left out of item 5's rate limit
 * the code-quality review of 2026-12-04, after slice 1: its fixes ranked in *Code quality, by priority* below; the first three are behaviours, built test-first, the rest refactors under a green bar
 * design: the vendor app's screens mocked up and agreed 2026-12-05 on the design system ([canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo)), the VAT step's rates still to be confirmed by the accountant's K7 (`docs/ORDERING-PLAN.md`, *Vendor app*)
-* waiting for their moment in ordering: each order in the book becomes an object once 3a gives it a lifecycle, its state as state objects, writing its own ID, lines and payment into every event about it, which ends the repetition between `OrderBook`'s event builders (decided 2026-12-05); card payments become two kinds, each starting a checkout or refusing it and naming the event it is recorded as, read from Stripe's observation once, when item 11 gives the inactive one behaviour of its own (three comparisons of `'active'` choose behaviour today), and in the same refactor the merchant tells its account what Stripe observed and records the facts it answers, rather than asking it `is`, `cardPaymentsChangeWith` and `issueChangesWith`, so `NoAccount` keeps no method nothing reaches; one repository shape for vendor-scoped streams, every vendor-scoped aggregate knowing its vendor so `save` and its stream need no vendor beside it, Market Days' `MarketDayId` taking the vendor inside as Ordering's market day key does (agreed 2026-12-05)
 
 ## Ordering, by importance and urgency
 
@@ -70,25 +68,16 @@ Held for a trigger, unranked: a refused capture marking the order *payment refus
 
 ## Code quality, by priority
 
-From the review of 2026-12-04: drift and correctness first, then boundaries, then naming, most costly to put off first.
+From the review of 2026-12-04: drift and correctness first, then boundaries, most costly to put off first. Renames and small sweeps are made when the code is next touched, not listed.
 
 1. the live day folds its events apart from the aggregate: `Stand` (`packages/market-days/src/live-market-day/stand.ts`) repeats `MarketDay.apply`, and `market-day-clock.ts` repeats the called-off rule; one source for both
 2. a missing view answered by a domain refusal and a `@Catch` filter, as `no-storefront.filter.ts` does for Ordering, not by a `NotFoundException` in four Market Days controllers (`market-day`, `legal-identity`, `public-storefront`, `storefront`; ADR 0045)
 3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by injecting `FindUpcomingMarketDaysHandler`
 4. the package barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters (`/postgres`, `/testing`), so a consumer can't reach an adapter by accident
-5. Ordering's ports and records in value objects, not strings: `TradingDays.forVendorAtMarketOn`, `MerchantViews.findByVendor`, `HeldOrder`, `Checkout` (`VendorId`, `MarketId`, `LocalDate`)
-6. `DishPrices.read` choosing a price by `typeof` (`catalogue/item/dish-prices.ts`): a stored discriminant or one factory per stored shape
-7. Ordering's account vocabulary: `Merchant`, `MerchantAccount`, `CurrentAccount`, `ObservedAccount` and `MerchantView` for one idea; `MerchantViewStore` beside `MerchantViews`; `NoAccount` to `NoPaymentAccount`. Names to agree with the owner
-8. one style for Ordering's ports, agent nouns recommended: today `Merchants`, `CreatesPaymentAccounts` and `PaymentAccounts` take three
-9. names that mislead: `vendorIdFrom` returns a string, not a `VendorId`; `DataKeys.getOrCreateKeyFor`, `keyFor` proposed; the commands `RecordVendorAccountOpened`/`Closed` read as events; *bilan* and *unrated* (`FindUnratedMarketDays`) name one thing
-10. file names: `in-memory.event-store.ts` beside `in-memory-vendor-accounts.ts`, one separator; files named for their class, as `TracingPostgresNotifications`, `TracingCommandGateway` and `TracingQueryGateway` are not (`apps/api/src/app/event-sourcing/tracing/`)
-11. frontend ports named apart from what they serve: vendor `Vendor` only registers (`VendorRegistration`); `Catalogue`, `MarketDays` and `Storefronts` collide with components and view models
-12. frontend suffixes and layout: `-form` and `-page` throughout (`AddItem`, `AddSchedule`, `landing`, `welcome`, `bilan`); one state folder (`catalogue/state/` against `market-days/store/`, flat elsewhere) and actions in one place; one selector prefix per app (`mm-`, `app-`, `admin-`)
-13. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): diff each pair, then share what has not drifted
-14. `add-item.ts` (556 lines) split into presentational parts, a single price and variants
-15. the test project's `test-data.ts` files and `Test*` classes named for their command, as builders (`RegisterVendorBuilder`)
-16. `StubClient` (`test/src/event-sourcing/postgres-notifications.spec.ts`) is a spy: named `SpyPgClient`, or a fake with conditions and the spec asserting its lifecycle
-17. fakes' file names in one form: `fake.token-verifier.ts` beside `fake-event-handler.ts`
+5. Ordering's payment account choosing behaviour by three comparisons of `'active'`, which CLAUDE.md rules out: a kind chosen once, where the account is built
+6. Ordering's `MerchantViews.findByVendor` taking a `VendorId`, not a string
+7. `DishPrices.read` choosing a price by `typeof` (`catalogue/item/dish-prices.ts`): a stored discriminant or one factory per stored shape
+8. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): diff each pair, then share what has not drifted
 
 ## Product
 
@@ -105,7 +94,6 @@ From the review of 2026-12-04: drift and correctness first, then boundaries, the
 ## Polish
 
 * variant follow-ups: per-variant photos · incremental variant commands · drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
-* one small OO refactor, #11, left until something calls for it: a phone number checks nothing, and a format would need the same rule in the vendor app's two forms, ideally one phone type in place of PhoneNumber and ContactPhone (`docs/archive/OO-SMELL-AUDIT.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
 * mutation testing for the frontends: `stryker.conf.mjs` mutates `packages/**` only, so the apps are measured by hand with `tools/storefront-checks/mutate.py`. Spike Stryker on `vendor-frontend`: whether its vitest runner can drive Angular's unit-test builder; it would cover the TypeScript, not the templates' bindings, which stay with hand-written breaks
 * the vendor app's facade fakes' name, open with the owner: they record the commands they receive, which CLAUDE.md names a `Spy…`; keep `Fake…` as ADR 0061 has them, rename them, or split each into a stub and a spy (`docs/PICK-UP-POLISH.md`)
