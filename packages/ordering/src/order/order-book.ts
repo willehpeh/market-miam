@@ -46,6 +46,7 @@ export class OrderBook extends Aggregate {
         marketId: held.marketId,
         date: held.date,
         lines: held.lines,
+        number: this._holdsRecorded.size + 1,
         paymentId: held.paymentId,
         placedAt: placedAt.value(),
       },

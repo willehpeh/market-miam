@@ -43,6 +43,7 @@ describe('Placing an order over HTTP', () => {
           marketId: 'market-1',
           date: TUESDAY,
           lines,
+          number: 1,
           paymentId: 'pi_test_1',
           placedAt: FIXED_NOW,
         },
