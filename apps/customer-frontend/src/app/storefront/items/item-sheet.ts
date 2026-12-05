@@ -140,7 +140,7 @@ export class ItemSheet {
     return !!line && this.cap.refusesAdding(line.unitPrice, this.total());
   });
   protected readonly pressedOverCap = linkedSignal({
-    source: () => [this.opened(), this.draftRaisingOverCap(), this.lineRaisingOverCap()],
+    source: () => [this.draftRaisingOverCap(), this.lineRaisingOverCap()],
     computation: () => false,
   });
   private readonly sheet = viewChild.required(BottomSheet);
@@ -150,6 +150,7 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.chosen.set(null);
+    this.pressedOverCap.set(false);
     this.sheet().open();
   }
 
