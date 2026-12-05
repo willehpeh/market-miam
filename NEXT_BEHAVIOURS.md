@@ -47,7 +47,7 @@ Every ordering behaviour still to build, back end and front end, most important 
 7. the vendor app's *Connect Stripe*: the registration started from the vendor's browser with an account token, *Réessayer* resending the same registration, with no automatic resend and no offline queue (plan, R3, R4)
 8. the vendor accepts an order within 10 minutes, capped at the day's end; the hold is captured, the payment recorded from Stripe's webhook, and the customer's code made (step 3a, Q5)
 9. the vendor app's accept and refuse, each held a few seconds so a mistaken tap can be undone (refusal decided 2026-12-05); the storefront's status page, showing the code once the payment is taken (plan, *3a, 3b*)
-10. an order refused by the vendor, cancelled by the customer from the status page until the acceptance reaches us, or left unanswered for 10 minutes: its hold released, recorded from Stripe's webhook; the scheduler built with it (step 3b)
+10. an order refused by the vendor, cancelled by the customer from the status page until the acceptance reaches us, or left unanswered for 10 minutes: its hold released, recorded from Stripe's webhook; the scheduler built with it; on the vendor's screen the order stays in place, greyed, its reason said, until they tap *Compris* (decided 2026-12-05) (step 3b)
 11. a payment account disabled: its held orders refused, and its storefront taking no orders until it can take payments again (step 3b, R4, Q11)
 12. an order handed over with its code, matched against the day's open orders; the vendor app's code input (step 4)
 13. a paid order handed over without its code, as its own event, the customer emailed at once; the vendor app's *remis sans code* (step 4, Q7)
