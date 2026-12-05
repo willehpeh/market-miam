@@ -98,6 +98,18 @@ are modifying was written, and changes read best when they match it:
   its event handler, or in `afterNextRender` where the DOM must exist first.
   A signal `effect()` only where none of these fits, with the reason in its
   commit.
+- **A vendor form flags a mistake when the vendor tries to save.** Its submit
+  button is never disabled and says nothing under it; the form has
+  `novalidate`, so the browser's own bubble never comes first. A press saves
+  nothing incomplete and flags each field that cannot be taken, with
+  `aria-invalid` and a message that describes it, until that field changes:
+  `core/attempt.ts` records what the vendor pressed with.
+- **A vendor screen says when a load failed.** It holds the feeds it cannot
+  stand without as one `Feeds` (`core/feeds.ts`), shows a spinner while any is
+  loading, and *… n'a pas pu être chargé* with *Réessayer* in place of itself
+  when any failed, never an empty list or a blank form. A feed that only adds
+  a hint (the selling record, the unrated days, the dashboard's legal
+  identity, the catalogue's prices switch) degrades quietly.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
   following the existing format. Small fixes don't need this ceremony.
