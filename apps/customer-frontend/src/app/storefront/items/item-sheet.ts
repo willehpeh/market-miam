@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
+import { Alert } from '../../core/alert';
 import { BottomSheet } from '../../core/bottom-sheet';
+import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { FormatChoice } from './format-choice';
 import { FormatSummary } from './format-summary';
 import { BasketLine } from '../basket/basket-line';
+import { ORDER_CAP } from '../basket/order-cap';
 import { PricedLine } from '../basket/priced-line';
 import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 
@@ -13,7 +16,7 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, FormatChoice, FormatSummary, QuantityStepper],
+  imports: [Alert, BottomSheet, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
@@ -71,6 +74,9 @@ const nothing = (): void => undefined;
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
+            @if (overCap() && pressedOverCap()) {
+              <app-alert class="mt-4 text-center">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</app-alert>
+            }
             <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(draft)">
               Ajouter au panier · {{ draft.price().label() }}
             </button>
@@ -84,6 +90,7 @@ export class ItemSheet {
   readonly items = input.required<ItemViewModel[]>();
   readonly takingOrders = input(false);
   readonly lines = input<PricedLine[]>([]);
+  readonly total = input(Euros.ofCents(0));
   readonly added = output<BasketLine>();
   readonly changed = output<BasketLine>();
   private readonly opened = signal<ItemViewModel | null>(null);
@@ -101,6 +108,12 @@ export class ItemSheet {
     const item = this.item();
     return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
   });
+  protected readonly cap = ORDER_CAP;
+  protected readonly overCap = computed(() => {
+    const draft = this.draft();
+    return !!draft && this.total().plus(draft.price()).isMoreThan(ORDER_CAP);
+  });
+  protected readonly pressedOverCap = signal(false);
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
 
@@ -108,6 +121,7 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.chosen.set(null);
+    this.pressedOverCap.set(false);
     this.sheet().open();
   }
 
@@ -121,7 +135,11 @@ export class ItemSheet {
   }
 
   protected add(draft: PricedLine): void {
-    this.closeThen(() => this.added.emit(draft.basketLine()));
+    if (this.overCap()) {
+      this.pressedOverCap.set(true);
+    } else {
+      this.closeThen(() => this.added.emit(draft.basketLine()));
+    }
   }
 
   protected closed(): void {
