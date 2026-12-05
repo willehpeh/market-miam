@@ -63,7 +63,7 @@ describe('StorefrontLayout', () => {
     expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
   });
 
-  it('shows the basket link while the basket holds only dishes that have sold out', async () => {
+  it('keeps a plain Panier link while every dish in the basket has sold out', async () => {
     const [market] = CHEZ_MARIE.upcomingMarkets;
     const soldOut: StorefrontViewModel = {
       ...CHEZ_MARIE,
