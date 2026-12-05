@@ -8,7 +8,12 @@ export class PricedLine {
     readonly unitPrice: Euros,
     readonly quantity: number,
     readonly variant?: string,
+    readonly soldOut = false,
   ) {}
+
+  soldOutAs(soldOut: boolean): PricedLine {
+    return new PricedLine(this.itemId, this.name, this.unitPrice, this.quantity, this.variant, soldOut);
+  }
 
   key(): string {
     return `${this.itemId}/${this.variant ?? ''}`;
