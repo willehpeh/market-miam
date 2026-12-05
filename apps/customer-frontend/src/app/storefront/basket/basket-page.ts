@@ -24,7 +24,7 @@ import { BasketFacade } from './basket.facade';
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
           </p>
         }
-        @if (soldOut()) {
+        @if (aDishSoldOut()) {
           <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
         }
         <ul class="mt-6">
@@ -69,8 +69,8 @@ import { BasketFacade } from './basket.facade';
               type="checkbox"
               class="mt-1 size-5 shrink-0 accent-brand"
               [formField]="terms.accepted"
-              [attr.aria-invalid]="refused()"
-              [attr.aria-describedby]="refused() ? 'withdrawal terms-refused' : 'withdrawal'"
+              [attr.aria-invalid]="termsRefused()"
+              [attr.aria-describedby]="termsRefused() ? 'withdrawal terms-refused' : 'withdrawal'"
             />
             <span>
               J'accepte les
@@ -78,7 +78,7 @@ import { BasketFacade } from './basket.facade';
               de {{ storefront()?.name }}.
             </span>
           </label>
-          @if (refused()) {
+          @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
           <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
@@ -100,13 +100,13 @@ export class BasketPage {
   protected readonly terms = form(signal({ accepted: false }), (path) => {
     required(path.accepted);
   });
-  protected readonly soldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
-  protected readonly refused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
+  protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
+  protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
 
   protected order(event: Event): void {
     event.preventDefault();
     void submit(this.terms, async () => {
-      if (!this.soldOut()) {
+      if (!this.aDishSoldOut()) {
         this.ordering.checkOut();
       }
     });
