@@ -71,11 +71,16 @@ const nothing = (): void => undefined;
               [quantity]="inBasket.quantity"
               [fewest]="0"
               [canIncrease]="!lineOverCap()"
+              [increaseDescribedBy]="lineOverCap() ? 'over-cap' : null"
               (quantityChange)="change(inBasket, $event)"
               (increaseRefused)="pressedOverCap.set(true)"
             />
-            @if (lineOverCap() && pressedOverCap()) {
-              <app-alert class="mt-4 text-center">{{ overCapWarning }}</app-alert>
+            @if (lineOverCap()) {
+              @if (pressedOverCap()) {
+                <app-alert id="over-cap" class="mt-4 text-center">{{ overCapWarning }}</app-alert>
+              } @else {
+                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">{{ overCapWarning }}</p>
+              }
             }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {

@@ -25,6 +25,7 @@ let steppers = 0;
       <button
         type="button"
         aria-label="Augmenter la quantité"
+        [attr.aria-describedby]="increaseDescribedBy()"
         class="icon-btn size-10 text-2xl font-normal"
         (click)="increase()"
       >
@@ -39,6 +40,7 @@ export class QuantityStepper {
   readonly labelShown = input(true);
   readonly fewest = input(1);
   readonly canIncrease = input(true);
+  readonly increaseDescribedBy = input<string | null>(null);
   readonly increaseRefused = output();
   protected readonly id = `quantity-${++steppers}`;
   protected readonly atFewest = computed(() => this.quantity() === this.fewest());
