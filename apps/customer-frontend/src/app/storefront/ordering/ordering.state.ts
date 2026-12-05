@@ -30,6 +30,7 @@ export const orderingFeature = createFeature({
     initialState,
     on(LoadOrdering, (state): OrderingState => ({ ...state, asked: true })),
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
+    on(CheckOut, (state): OrderingState => ({ ...state, unsent: false })),
     on(CheckoutUnsent, (state): OrderingState => ({ ...state, unsent: true })),
   ),
 });
