@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
@@ -139,7 +139,10 @@ export class ItemSheet {
     const line = this.inBasket();
     return !!line && this.cap.refusesAdding(line.unitPrice, this.total());
   });
-  protected readonly pressedOverCap = signal(false);
+  protected readonly pressedOverCap = linkedSignal({
+    source: () => [this.opened(), this.draftRaisingOverCap(), this.lineRaisingOverCap()],
+    computation: () => false,
+  });
   private readonly sheet = viewChild.required(BottomSheet);
   private onceClosed = nothing;
 
@@ -147,7 +150,6 @@ export class ItemSheet {
     this.opened.set(item);
     this.quantity.set(1);
     this.chosen.set(null);
-    this.pressedOverCap.set(false);
     this.sheet().open();
   }
 
