@@ -15,7 +15,7 @@ export interface BasketState {
   emptied: boolean;
 }
 
-const initialState: BasketState = { lines: [], withdrawn: false, emptied: false };
+export const initialState: BasketState = { lines: [], withdrawn: false, emptied: false };
 
 const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
 
