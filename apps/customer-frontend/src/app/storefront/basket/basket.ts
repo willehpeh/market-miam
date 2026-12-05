@@ -10,7 +10,7 @@ export class Basket {
   ) {}
 
   dishCount(): number {
-    return this.added.reduce((count, line) => count + line.quantity, 0);
+    return this.lines().reduce((count, line) => count + line.quantity, 0);
   }
 
   offered(): BasketLine[] {
