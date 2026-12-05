@@ -70,6 +70,9 @@ import { BasketLineRow } from './basket-line-row';
           <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
         </form>
       } @else {
+        @if (basket.emptied()) {
+          <p role="alert" class="mt-4 font-semibold text-brand">Le marché est terminé : votre panier a été vidé.</p>
+        }
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
           <p class="text-lg text-ink">Votre panier est vide.</p>
