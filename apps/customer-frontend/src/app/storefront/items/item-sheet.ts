@@ -74,10 +74,19 @@ const nothing = (): void => undefined;
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
-            @if (overCap() && pressedOverCap()) {
-              <app-alert class="mt-4 text-center">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</app-alert>
+            @if (overCap()) {
+              @if (pressedOverCap()) {
+                <app-alert id="over-cap" class="mt-4 text-center">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</app-alert>
+              } @else {
+                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</p>
+              }
             }
-            <button type="button" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white" (click)="add(draft)">
+            <button
+              type="button"
+              class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
+              [attr.aria-describedby]="overCap() ? 'over-cap' : null"
+              (click)="add(draft)"
+            >
               Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
