@@ -86,6 +86,15 @@ describe('CatalogueList', () => {
     expect(screen.getByText('2 formats')).toBeInTheDocument();
   });
 
+  it('shows a flat dish with its one price and no formats', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await CatalogueListPageObject.render({ catalogue });
+    catalogue.holding(item());
+    page.detectChanges();
+
+    expect(page.dishLink(/Bœuf bourguignon/)).toHaveTextContent(/^Bœuf bourguignon13,00 €$/);
+  });
+
   // The live client's dishes predate allergens; this is how they find the ones left to declare.
   it('flags a dish whose allergens are not declared yet', async () => {
     const catalogue = new FakeCatalogueFacade();

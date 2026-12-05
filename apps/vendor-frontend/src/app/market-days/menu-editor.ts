@@ -5,6 +5,7 @@ import { Spinner } from '../core/spinner';
 import { Feeds } from '../core/feeds';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketPricesFacade } from '../market-prices/market-prices.facade';
+import { DishMarketPrices } from '../market-prices/dish-market-price';
 import { SellingRecordFacade } from '../selling-record/selling-record.facade';
 import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
@@ -115,12 +116,13 @@ export class MenuEditor {
     const bilans = this.bilans();
     return this.catalogue.items().map((dish) => {
       const pileName = pile(bilans[dish.itemId()] ?? []);
-      const quote = dish.pricing().quoteAt(this.marketPrices()[dish.itemId()]);
+      const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
+      const cheapest = dish.pricing().cheapestAt(market);
       return {
         itemId: dish.itemId(),
         name: dish.name(),
-        priceLabel: quote.label,
-        atMarketPrice: quote.setByMarket,
+        priceLabel: cheapest.headline(market),
+        atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen: this.selected().has(dish.itemId()),

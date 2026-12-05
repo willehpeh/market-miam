@@ -20,6 +20,14 @@ export class Euros {
     return new Euros(Math.round(parseFloat(normalized) * 100));
   }
 
+  static fromTyped(typed: string): Euros {
+    const euros = Euros.parse(typed);
+    if (euros === null) {
+      throw new Error(`Not an amount: ${typed}`);
+    }
+    return euros;
+  }
+
   inCents(): number {
     return this.cents;
   }
