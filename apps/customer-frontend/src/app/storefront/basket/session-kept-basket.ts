@@ -6,11 +6,11 @@ const KEY = 'market-miam.basket';
 
 @Injectable()
 export class SessionKeptBasket implements KeptBasket {
-  private readonly storage = inject(DOCUMENT).defaultView?.sessionStorage;
+  private readonly window = inject(DOCUMENT).defaultView;
 
   lines(): BasketLine[] {
     try {
-      return JSON.parse(this.storage?.getItem(KEY) ?? '[]');
+      return JSON.parse(this.window?.sessionStorage.getItem(KEY) ?? '[]');
     } catch {
       return [];
     }
@@ -18,7 +18,7 @@ export class SessionKeptBasket implements KeptBasket {
 
   keep(lines: BasketLine[]): void {
     try {
-      this.storage?.setItem(KEY, JSON.stringify(lines));
+      this.window?.sessionStorage.setItem(KEY, JSON.stringify(lines));
     } catch {
       return;
     }
