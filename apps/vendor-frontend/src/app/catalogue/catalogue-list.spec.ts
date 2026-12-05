@@ -176,6 +176,38 @@ describe('CatalogueList', () => {
     expect(page.queryReorderLink()).toBeNull();
   });
 
+  it('says the catalogue could not be loaded when it failed to arrive', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    catalogue.failed.set(true);
+    const page = await CatalogueListPageObject.render({ catalogue });
+
+    expect(screen.getByText("Le catalogue n'a pas pu être chargé.")).toBeInTheDocument();
+    expect(screen.queryByText(/carte est vide/i)).toBeNull();
+    expect(page.queryAddDishLink()).toBeNull();
+  });
+
+  it('waits while the catalogue is still arriving, rather than call the carte empty', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    catalogue.loading.set(true);
+    const page = await CatalogueListPageObject.render({ catalogue });
+
+    expect(page.loadingStatus()).toBeInTheDocument();
+    expect(screen.queryByText(/carte est vide/i)).toBeNull();
+  });
+
+  it('asks for the catalogue and the storefront again when the vendor retries', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const storefront = new FakeStorefrontFacade();
+    catalogue.failed.set(true);
+    const page = await CatalogueListPageObject.render({ catalogue, storefront });
+    catalogue.loaded = storefront.loaded = false;
+
+    page.retry();
+
+    expect(catalogue.loaded).toBe(true);
+    expect(storefront.loaded).toBe(true);
+  });
+
   it('says the carte is empty when there are no items', async () => {
     await CatalogueListPageObject.render();
 
