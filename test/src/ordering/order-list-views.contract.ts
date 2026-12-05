@@ -1,14 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ListedOrder, OrderListViews, OrderListViewStore } from '@market-miam/ordering';
+import { OrderListViews, OrderListViewStore } from '@market-miam/ordering';
+import { listedOrder } from './order-list/test-data';
 
 type Store = OrderListViews & OrderListViewStore;
-
-const listedOrder = (number: number): ListedOrder => ({
-  number,
-  lines: [{ dishId: 'dish-id', name: 'Dish', quantity: 1, unitPrice: 1250 }],
-  receivedAt: '2026-11-21T09:00:00.000Z',
-  status: 'awaiting-answer',
-});
 
 export function orderListViewsContract(name: string, create: () => Store): void {
   describe(`OrderListViews contract: ${name}`, () => {
