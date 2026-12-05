@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { vendorMarketDay } from './test-data';
 
 describe('OrderList', () => {
   let store: InMemoryEventStore;
@@ -21,7 +22,7 @@ describe('OrderList', () => {
 
     await subscription.poll();
 
-    expect(await views.forMarketDay('vendor-id', 'market-id', '2026-11-21')).toEqual([
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
       {
         number: 1,
         lines: [
@@ -39,6 +40,6 @@ describe('OrderList', () => {
 
     await subscription.poll();
 
-    expect(await views.forMarketDay('vendor-id', 'market-id', '2026-11-21')).toEqual([]);
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([]);
   });
 });

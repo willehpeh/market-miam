@@ -1,12 +1,14 @@
+import { LocalDate } from '@market-miam/common';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
-import { OrderPlaced } from '../order';
+import { MarketId, VendorId } from '@market-miam/shared-kernel';
+import { OrderPlaced, VendorMarketDay } from '../order';
 import { OrderListViewStore } from './order-list-view.store';
 
 @CheckpointedProjection('order-list')
 export class OrderListProjection implements Projection {
   private readonly handlers = new EventHandlers<OrderPlaced>({
     OrderPlaced: ({ payload }) =>
-      this.store.add(payload.vendorId, payload.marketId, payload.date, {
+      this.store.add(new VendorMarketDay(new VendorId(payload.vendorId), new MarketId(payload.marketId), new LocalDate(payload.date)), {
         number: payload.number,
         lines: payload.lines,
         receivedAt: payload.placedAt,
