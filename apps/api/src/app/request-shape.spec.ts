@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { bootApiTestApp, fixedClock } from './testing/api-test-app';
 
-// The transport gate: a body that isn't the shape the handler reads earns a 400 naming
+// The transport gate: a body or query that isn't the shape the handler reads earns a 400 naming
 // the field, never a 500 from deep inside a value object. Shape only — a well-shaped
 // body carrying a value the domain refuses is the DomainErrorFilter's 400, not this one.
 describe('Request shape', () => {
@@ -17,10 +17,12 @@ describe('Request shape', () => {
     await app.close();
   });
 
-  const send = (method: 'post' | 'put', url: string, body: unknown) =>
-    request(app.getHttpServer())[method](url).set('Authorization', 'Bearer any-token').send(body as object);
+  const send = (method: 'get' | 'post' | 'put', url: string, body: unknown) => {
+    const call = request(app.getHttpServer())[method](url).set('Authorization', 'Bearer any-token');
+    return method === 'get' ? call.query(body as object) : call.send(body as object);
+  };
 
-  const cases: [description: string, method: 'post' | 'put', url: string, body: unknown, field: string][] = [
+  const cases: [description: string, method: 'get' | 'post' | 'put', url: string, body: unknown, field: string][] = [
     ['a menu without itemIds', 'put', '/market-days/market-1/2026-06-30/menu', {}, 'itemIds'],
     ['a menu whose itemIds is not an array', 'put', '/market-days/market-1/2026-06-30/menu', { itemIds: 'item-1' }, 'itemIds'],
     ['an availability change without soldOut', 'put', '/market-days/market-1/2026-06-30/items/item-1/availability', {}, 'soldOut'],
@@ -53,6 +55,7 @@ describe('Request shape', () => {
     ['a basket line without its dish', 'post', '/public/storefront/acme/checkout', { marketId: 'market-1', basket: [{ quantity: 1 }] }, 'basket.0.dishId'],
     ['a basket line whose quantity is not a number', 'post', '/public/storefront/acme/checkout', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 'two' }] }, 'basket.0.quantity'],
     ['a basket line whose quantity is not a whole number', 'post', '/public/storefront/acme/checkout', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1.5 }] }, 'basket.0.quantity'],
+    ['today’s orders without their market', 'get', '/orders/today', {}, 'market'],
   ];
 
   it.each(cases)('rejects %s as a 400 naming the field', async (_description, method, url, body, field) => {
@@ -60,12 +63,6 @@ describe('Request shape', () => {
 
     expect(response.body.statusCode).toBe(400);
     expect(response.body.message).toContain(field);
-  });
-
-  it('rejects today’s orders without their market as a 400 naming the field', async () => {
-    const response = await request(app.getHttpServer()).get('/orders/today').set('Authorization', 'Bearer any-token').expect(400);
-
-    expect(response.body.message).toContain('market');
   });
 
   it('tolerates unknown extra fields rather than rejecting them', async () => {
