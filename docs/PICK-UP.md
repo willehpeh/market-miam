@@ -67,7 +67,8 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. Whether a sold-out line counts in the basket button's number, as it does today, while the total leaves it out.
+1. A basket holding only sold-out lines counts 0, so its button hides and the basket page is reached only by adding
+   another dish: decide whether the button should show for it.
 2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
 3. Then NEXT_BEHAVIOURS item 2 onwards: slice 1's storefront side is otherwise built.
 4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
