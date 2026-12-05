@@ -9,15 +9,19 @@ export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ sub
 export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Success', props<{ canTakePayments: boolean }>());
 export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failure');
 export const CheckOut = createAction('[Ordering] Check Out');
+export const CheckoutOpened = createAction('[Ordering] Checkout Opened', props<{ url: string }>());
+export const CheckoutUnsent = createAction('[Ordering] Checkout Unsent');
 
 export interface OrderingState {
   asked: boolean;
   canTakePayments: boolean;
+  unsent: boolean;
 }
 
 export const initialState: OrderingState = {
   asked: false,
   canTakePayments: false,
+  unsent: false,
 };
 
 export const orderingFeature = createFeature({
@@ -26,10 +30,9 @@ export const orderingFeature = createFeature({
     initialState,
     on(LoadOrdering, (state): OrderingState => ({ ...state, asked: true })),
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
+    on(CheckoutUnsent, (state): OrderingState => ({ ...state, unsent: true })),
   ),
 });
-
-
 
 export const selectCheckout = createSelector(
   basketFeature.selectLines,

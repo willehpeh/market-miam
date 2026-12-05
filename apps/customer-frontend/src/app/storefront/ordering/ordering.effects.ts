@@ -8,7 +8,7 @@ import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
 import { LoadStorefrontSuccess } from '../storefront.state';
 import { Ordering } from './ordering';
-import { CheckOut, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
+import { CheckOut, CheckoutOpened, CheckoutUnsent, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
 
 @Injectable()
 export class OrderingEffects {
@@ -42,20 +42,28 @@ export class OrderingEffects {
     ),
   );
 
-  checkOut$ = createEffect(
+  checkOut$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CheckOut),
+      withLatestFrom(this.store.select(selectCheckout), this.store.select(selectTermsOfSale)),
+      exhaustMap(([, checkout, terms]) => {
+        const subdomain = this.subdomain;
+        return checkout && terms && subdomain
+          ? from(terms.fingerprint()).pipe(
+              switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale })),
+              map((url) => CheckoutOpened({ url })),
+              catchError(() => of(CheckoutUnsent())),
+            )
+          : EMPTY;
+      }),
+    ),
+  );
+
+  goToCheckout$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(CheckOut),
-        withLatestFrom(this.store.select(selectCheckout), this.store.select(selectTermsOfSale)),
-        exhaustMap(([, checkout, terms]) => {
-          const subdomain = this.subdomain;
-          return checkout && terms && subdomain
-            ? from(terms.fingerprint()).pipe(
-                switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale })),
-              )
-            : EMPTY;
-        }),
-        tap((url) => this.browserLocation.assign(url)),
+        ofType(CheckoutOpened),
+        tap(({ url }) => this.browserLocation.assign(url)),
       ),
     { dispatch: false },
   );
