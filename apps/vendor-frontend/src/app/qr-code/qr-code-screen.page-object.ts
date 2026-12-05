@@ -28,6 +28,14 @@ export class QrCodeScreenPageObject extends PageObject<QrCodeScreen> {
     return new QrCodeScreenPageObject(view);
   }
 
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   loadingStatus(): HTMLElement {
     return screen.getByRole('status', { name: /chargement/i });
   }
