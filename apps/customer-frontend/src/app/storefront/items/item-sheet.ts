@@ -69,12 +69,12 @@ const nothing = (): void => undefined;
               class="mt-6"
               [quantity]="inBasket.quantity"
               [fewest]="0"
-              [canIncrease]="!lineOverCap()"
-              [increaseDescribedBy]="lineOverCap() ? capWarning : null"
+              [canIncrease]="!lineRaisingOverCap()"
+              [increaseDescribedBy]="lineRaisingOverCap() ? capWarning : null"
               (quantityChange)="change(inBasket, $event)"
               (increaseRefused)="pressedOverCap.set(true)"
             />
-            @if (lineOverCap()) {
+            @if (lineRaisingOverCap()) {
               <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
             }
             <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
@@ -92,7 +92,7 @@ const nothing = (): void => undefined;
             <button
               type="button"
               class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
-              [attr.aria-describedby]="overCap() ? capWarning : null"
+              [attr.aria-describedby]="draftOverCap() ? capWarning : null"
               (click)="add(draft)"
             >
               Ajouter au panier · {{ draft.price().label() }}
@@ -131,11 +131,11 @@ export class ItemSheet {
     const draft = this.draft();
     return !!draft && this.cap.refusesAdding(draft.price().plus(draft.unitPrice), this.total());
   });
-  protected readonly overCap = computed(() => {
+  protected readonly draftOverCap = computed(() => {
     const draft = this.draft();
     return !!draft && this.cap.refusesAdding(draft.price(), this.total());
   });
-  protected readonly lineOverCap = computed(() => {
+  protected readonly lineRaisingOverCap = computed(() => {
     const line = this.inBasket();
     return !!line && this.cap.refusesAdding(line.unitPrice, this.total());
   });
@@ -161,7 +161,7 @@ export class ItemSheet {
   }
 
   protected add(draft: PricedLine): void {
-    if (this.overCap()) {
+    if (this.draftOverCap()) {
       this.pressedOverCap.set(true);
     } else {
       this.closeThen(() => this.added.emit(draft.basketLine()));
