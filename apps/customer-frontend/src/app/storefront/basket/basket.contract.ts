@@ -185,6 +185,20 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.withdrawn()).toBe(true);
     });
 
+    it.each<[string, (basket: BasketFacade) => void]>([
+      ['a dish is added', (basket) => basket.add({ itemId: 'tatin', quantity: 1 })],
+      ['a line changes', (basket) => basket.change({ itemId: 'tatin', quantity: 3 })],
+    ])('no longer says a line was taken out once %s', (_, changeTheBasket) => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      changeTheBasket(basket);
+
+      expect(basket.withdrawn()).toBe(false);
+    });
+
     it('marks a line sold out once its dish sells out', () => {
       const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
       basket.add({ itemId: 'bourguignon', quantity: 1 });
