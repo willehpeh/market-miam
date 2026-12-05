@@ -553,11 +553,11 @@ export class AddItem {
       const euros = Euros.parse(price);
       return euros ? Pricing.flat(euros) : null;
     }
-    const typed = variants.map((row) => {
+    const typed = variants.flatMap((row) => {
       const euros = Euros.parse(row.price);
-      return euros ? new Variant(row.name, row.description, euros) : null;
+      return euros ? [new Variant(row.name, row.description, euros)] : [];
     });
-    return typed.every((variant): variant is Variant => variant !== null) ? Pricing.byVariant(typed) : null;
+    return typed.length === variants.length ? Pricing.byVariant(typed) : null;
   }
 }
 
