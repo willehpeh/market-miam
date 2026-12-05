@@ -93,7 +93,7 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
                     </p>
                   }
                 </div>
-                <p class="shrink-0 whitespace-pre text-right font-mono text-sm font-bold text-ink">{{ listing.headline }}</p>
+                <p class="shrink-0 whitespace-pre text-right font-mono text-sm font-bold text-ink">{{ listing.formats.length > 1 ? 'dès\n' : '' }}{{ listing.cheapest }}</p>
               </div>
               @if (listing.formats.length > 1) {
                 <ul class="mt-3 space-y-1 border-t border-line pt-3">
@@ -132,7 +132,7 @@ export class CatalogueList {
       const cheapest = dish.pricing().cheapestAt(carte);
       return {
         dish,
-        headline: cheapest.headline(carte),
+        cheapest: cheapest.priceForMarket(carte).label(),
         formats: dish
           .pricing()
           .formats()
