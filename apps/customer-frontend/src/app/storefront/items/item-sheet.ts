@@ -75,10 +75,11 @@ const nothing = (): void => undefined;
           } @else if (orderable() && draft(); as draft) {
             <app-quantity-stepper class="mt-6" [(quantity)]="quantity" />
             @if (overCap()) {
+              @let overCapWarning = 'Votre panier dépasserait ' + cap.label() + ', le plus par commande.';
               @if (pressedOverCap()) {
-                <app-alert id="over-cap" class="mt-4 text-center">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</app-alert>
+                <app-alert id="over-cap" class="mt-4 text-center">{{ overCapWarning }}</app-alert>
               } @else {
-                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">Votre panier dépasserait {{ cap.label() }}, le plus par commande.</p>
+                <p id="over-cap" class="mt-4 text-center text-sm text-ink-soft">{{ overCapWarning }}</p>
               }
             }
             <button
