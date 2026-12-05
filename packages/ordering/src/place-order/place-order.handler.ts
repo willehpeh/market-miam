@@ -28,7 +28,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     if (!merchant.isPaidThrough(request.accountId)) {
       return;
     }
-    book.place(vendorId, held, day, new Instant(request.receivedAt));
+    book.place(held, day, new Instant(request.receivedAt));
     await this.orderBooks.save(book, vendorId);
   }
 }

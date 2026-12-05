@@ -1,6 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { VendorId } from '@market-miam/shared-kernel';
 import { OrderEvent, OrderPlaced, OrderRefused } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
@@ -14,14 +13,14 @@ export class OrderBook extends Aggregate {
     super();
   }
 
-  place(vendorId: VendorId, held: HeldOrder, day: TradingDay, receivedAt: Instant) {
+  place(held: HeldOrder, day: TradingDay, receivedAt: Instant) {
     if (this._holdsRecorded.has(held.orderId)) {
       return;
     }
     const availability = day.availabilityOf(held.lines);
     this.raise(availability === 'available'
-      ? this.orderPlaced(vendorId, held, receivedAt)
-      : this.orderRefused(vendorId, held, availability, receivedAt));
+      ? this.orderPlaced(held, receivedAt)
+      : this.orderRefused(held, availability, receivedAt));
   }
 
   streamId(): string {
@@ -37,14 +36,12 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private orderPlaced(vendorId: VendorId, held: HeldOrder, placedAt: Instant): OrderPlaced {
+  private orderPlaced(held: HeldOrder, placedAt: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
       payload: {
-        vendorId: vendorId.value(),
+        ...this._id.value(),
         orderId: held.orderId,
-        marketId: held.marketId,
-        date: held.date,
         lines: held.lines,
         number: this._holdsRecorded.size + 1,
         paymentId: held.paymentId,
@@ -54,14 +51,12 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderRefused(vendorId: VendorId, held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
+  private orderRefused(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
     return {
       type: 'OrderRefused',
       payload: {
-        vendorId: vendorId.value(),
+        ...this._id.value(),
         orderId: held.orderId,
-        marketId: held.marketId,
-        date: held.date,
         lines: held.lines,
         paymentId: held.paymentId,
         reason,
