@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, the day's end, and the basket kept in the tab. Replace it at the next handover.
+Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, the day's end, the basket kept in the tab, and the cap. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -50,6 +50,9 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 - **The basket kept in the tab** (`KeptBasket`, `SessionKeptBasket`): saved on every change, and the store's initial
   state on load, so a reload or a return from Stripe keeps it. The server keeps nothing. Specs use `FakeKeptBasket`.
 - Alerts are `<app-alert>` (`core/alert.ts`); specs find them by role.
+- **The cap** (`basket/order-cap.ts`, `basket/cap-warning.ts`): once *Ajouter* or a *+* would pass 119,99 €, a muted
+  warning describes the control; pressed anyway, it changes nothing and the warning becomes an alert, until the
+  basket crosses the cap again. The stepper learns `canIncrease`, `increaseRefused` and `increaseDescribedBy`.
 - **The basket follows the menu** (`basket.ts`, `basket.state.ts`): each line its own row (`BasketLineRow`), price
   above, controls below. A sold-out dish's line shows *Épuisé* and *Retirer*, its price struck and out of the
   total; the page says so and checks nothing out. A line the refreshed menu no longer offers is taken out, and the
@@ -64,9 +67,9 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. **The cap kept in the basket** (NEXT_BEHAVIOURS item 1): an add that would pass 119,99 € refused in the sheet.
+1. Whether a sold-out line counts in the basket button's number, as it does today, while the total leaves it out.
 2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
-3. Whether a sold-out line counts in the basket button's number, as it does today, while the total leaves it out.
+3. Then NEXT_BEHAVIOURS item 2 onwards: slice 1's storefront side is otherwise built.
 4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
