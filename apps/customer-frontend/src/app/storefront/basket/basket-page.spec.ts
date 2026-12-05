@@ -148,11 +148,9 @@ describe('BasketPage', () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
 
-    await open(CHEZ_MARIE, basket);
+    const page = await open(CHEZ_MARIE, basket);
 
-    expect(
-      screen.getByText('Plats périssables : pas de droit de rétractation (article L221-28 du code de la consommation).'),
-    ).toBeInTheDocument();
+    expect(page.termsBox()).toHaveAccessibleDescription(/pas de droit de rétractation/);
   });
 
   it('shows the total TTC of every line', async () => {

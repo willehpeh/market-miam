@@ -32,7 +32,11 @@ export class BasketPageObject extends PageObject<BasketPage> {
   }
 
   acceptTerms(): this {
-    return this.press(screen.getByRole('checkbox', { name: /^J'accepte les conditions générales de vente/ }));
+    return this.press(this.termsBox());
+  }
+
+  termsBox(): HTMLElement {
+    return screen.getByRole('checkbox', { name: /^J'accepte les conditions générales de vente/ });
   }
 
   order(): this {
