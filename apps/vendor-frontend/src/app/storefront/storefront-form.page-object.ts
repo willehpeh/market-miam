@@ -24,6 +24,24 @@ export class StorefrontFormPageObject extends PageObject<StorefrontForm> {
     return this;
   }
 
+  // Waiting and trying again
+
+  loadingStatus(): HTMLElement {
+    return screen.getByRole('status', { name: /chargement/i });
+  }
+
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
+  queryNameField(): HTMLElement | null {
+    return screen.queryByLabelText(/nom du stand/i);
+  }
+
   // The photo
 
   addPhotoButton(): HTMLElement {
