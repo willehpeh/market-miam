@@ -2,25 +2,31 @@ import { Euros } from '../../core/euros';
 import { BasketLine } from './basket-line';
 
 export class PricedLine {
+  readonly itemId: string;
+  readonly quantity: number;
+  readonly variant?: string;
+
   constructor(
-    readonly itemId: string,
+    private readonly line: BasketLine,
     readonly name: string,
     readonly unitPrice: Euros,
-    readonly quantity: number,
     readonly soldOut: boolean,
-    readonly variant?: string,
-  ) {}
+  ) {
+    this.itemId = line.itemId;
+    this.quantity = line.quantity;
+    this.variant = line.variant;
+  }
 
   key(): string {
     return `${this.itemId}/${this.variant ?? ''}`;
   }
 
   basketLine(): BasketLine {
-    return this.changedTo(this.quantity);
+    return this.line;
   }
 
   changedTo(quantity: number): BasketLine {
-    return { itemId: this.itemId, quantity, variant: this.variant };
+    return { ...this.line, quantity };
   }
 
   price(): Euros {
