@@ -148,6 +148,17 @@ describe('BasketPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.");
   });
 
+  it('says a dish no longer on the menu has been taken out of the basket', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    basket.menuChangesTo(CHEZ_MARIE.upcomingMarkets[0].items.filter((item) => item.itemId !== 'bourguignon'));
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier n'est plus proposé : il a été retiré.");
+  });
+
   it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
