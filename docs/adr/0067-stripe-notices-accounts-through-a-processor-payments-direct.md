@@ -77,3 +77,22 @@ Honeycomb, split it by account.
 | A table of received Stripe event IDs | A table and a migration for what a stream's first position already does |
 | Notices in an inbox table outside the log | The better model, since notices aren't facts, but a second way of reading and per-account order to re-solve, for a dozen notices per onboarding |
 | A message broker | ADR 0066 |
+
+## Amendment (2026-12-05): a day's orders share one book
+
+- **Payment events go to the vendor's order book for the market day**, one stream per vendor,
+  market and date (`ordering-order-book/<vendor>/<market>/<date>`), named from the held order Stripe
+  sends back, not one stream per order. The book records each order's hold once, by its order ID:
+  a replay records nothing, as the stream's first position did before.
+- **Why:** the vendor reads an order by its number in the day (*n° 14*), quoted later to the
+  customer, so it is recorded on `OrderPlaced`, counting the day's placed orders; a refused order
+  takes none. Counting needs one stream that sees the day, whose concurrency check stops two
+  orders taking one number. Step 4's code unique among the day's open orders, closing by hand,
+  the day's end, the pause and the day's key are rules over the same day.
+- **Cost:** every order event of the day, the vendor's taps and Stripe's webhooks alike, appends
+  to one stream; a conflict is retried, by Stripe for a webhook. The book is folded whole for each
+  command, a few hundred events at most.
+- **Rejected:** the number counted by a projection, which a change to the rule would renumber on
+  rebuild, after customers were told it, and which a processor sending it could read before it was
+  counted; a numbering stream beside one stream per order, two appends per order for the count
+  alone.
