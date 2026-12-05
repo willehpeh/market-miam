@@ -92,7 +92,12 @@ export const marketDayFeature = createFeature({
         ? state
         : { ...state, day: { status: 'loading' } })),
     on(LoadMarketDaySuccess, (state, { day }): MarketDayState => ({ ...state, day: { status: 'found', day } })),
-    on(LoadMarketDayFailure, (state): MarketDayState => ({ ...state, day: { status: 'missing' } })),
+    on(LoadMarketDayFailure, (state, { status }): MarketDayState => {
+      if (status === 404) {
+        return { ...state, day: { status: 'missing' } };
+      }
+      return state.day.status === 'found' ? state : { ...state, day: { status: 'failed' } };
+    }),
     // Optimistic: the response is void and the projection lags it by 4–275ms, so the day
     // takes the ids that were just sent rather than waiting for a re-read that never comes.
     on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds }): MarketDayState =>

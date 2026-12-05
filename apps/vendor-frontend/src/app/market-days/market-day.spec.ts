@@ -185,6 +185,34 @@ describe('MarketDays', () => {
       expect(facade.day()).toEqual({ status: 'missing' });
     });
 
+    it('reads a server error as a failed load, not a day that does not exist', () => {
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.day()).toEqual({ status: 'failed' });
+    });
+
+    it('keeps the day on screen when a re-ask for it fails', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.day()).toMatchObject({ status: 'found' });
+    });
+
+    it('lets the day go when a re-ask says it no longer exists', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, items: [] });
+      facade.loadDay('market-1', '2026-08-15');
+
+      httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
+
+      expect(facade.day()).toEqual({ status: 'missing' });
+    });
+
     it('waits again when asked after a day it found missing', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush(null, { status: 404, statusText: 'Not Found' });
