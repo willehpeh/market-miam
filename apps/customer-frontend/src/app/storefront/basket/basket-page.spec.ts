@@ -127,6 +127,17 @@ describe('BasketPage', () => {
     expect(page.line('Pizza · Margherita')).toHaveTextContent('18,00 €');
   });
 
+  it('leaves a line unchanged and alerts when + would take the basket over its cap', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 9 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.increaseQuantityOf('Bœuf bourguignon');
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(page.quantityOf('Bœuf bourguignon')).toHaveTextContent('9');
+  });
+
   it('removes a line with the bin that takes the place of − at 1', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
