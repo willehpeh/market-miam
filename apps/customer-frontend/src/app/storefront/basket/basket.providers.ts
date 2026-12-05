@@ -4,6 +4,8 @@ import { provideState } from '@ngrx/store';
 import { BasketEffects } from './basket.effects';
 import { BasketFacade } from './basket.facade';
 import { basketFeature } from './basket.state';
+import { KeptBasket } from './kept-basket';
+import { SessionKeptBasket } from './session-kept-basket';
 import { StoreBasketFacade } from './store.basket.facade';
 
 export function provideBasket(): EnvironmentProviders {
@@ -11,5 +13,6 @@ export function provideBasket(): EnvironmentProviders {
     provideState(basketFeature),
     provideEffects(BasketEffects),
     { provide: BasketFacade, useClass: StoreBasketFacade },
+    { provide: KeptBasket, useClass: SessionKeptBasket },
   ]);
 }
