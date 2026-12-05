@@ -8,24 +8,19 @@ import { Euros } from '../../core/euros';
   host: { class: 'block', '[class.h-24]': 'holdsLines()' },
   imports: [RouterLink],
   template: `
-    @if (dishCount()) {
+    @if (holdsLines()) {
       <a
         routerLink="/panier"
         queryParamsHandling="preserve"
-        [aria-label]="label()"
+        [attr.aria-label]="dishCount() ? label() : null"
         class="fixed inset-x-3 bottom-4 z-10 mx-auto flex min-h-14 max-w-xl items-center justify-center gap-3 rounded-card bg-brand text-xl font-bold text-white no-underline shadow-soft"
       >
         <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
-        <span>{{ dishCount() }} · {{ total().label() }}</span>
-      </a>
-    } @else if (holdsLines()) {
-      <a
-        routerLink="/panier"
-        queryParamsHandling="preserve"
-        class="fixed inset-x-3 bottom-4 z-10 mx-auto flex min-h-14 max-w-xl items-center justify-center gap-3 rounded-card bg-brand text-xl font-bold text-white no-underline shadow-soft"
-      >
-        <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
-        <span>Panier</span>
+        @if (dishCount()) {
+          <span>{{ dishCount() }} · {{ total().label() }}</span>
+        } @else {
+          <span>Panier</span>
+        }
       </a>
     }
   `,
