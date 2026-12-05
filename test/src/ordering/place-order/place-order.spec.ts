@@ -52,6 +52,14 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it('places another order on a day that already has one', async () => {
+    given(orderPlaced({ orderId: 'earlier-order-id', paymentId: 'pi_test_earlier' }));
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
+  });
+
   it('refuses the whole order when one of its dishes sold out while the customer paid', async () => {
     tradingDays.markSoldOut('another-dish-id');
 
