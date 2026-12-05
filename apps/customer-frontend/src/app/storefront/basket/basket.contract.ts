@@ -230,6 +230,17 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.total().label()).toBe('0,00 €');
     });
 
+    it('no longer says a line was taken out once orders stop', () => {
+      const { basket, menuChangesTo, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      ordersStop();
+
+      expect(basket.withdrawn()).toBe(false);
+    });
+
     it('says it was emptied once orders stop', () => {
       const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
       basket.add({ itemId: 'bourguignon', quantity: 2 });
