@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { BasketFacade } from './basket.facade';
 
-const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
+export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   status: 'published',
   editeur: {
     legalName: 'Marie Dupont',
