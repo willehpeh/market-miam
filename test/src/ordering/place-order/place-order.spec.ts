@@ -13,8 +13,8 @@ describe('Place Order', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     tradingDays = new InMemoryTradingDays();
-    tradingDays.offer('dish-id', 1250);
-    tradingDays.offer('another-dish-id', 900);
+    tradingDays.offer('dish-id', 'Dish', 1250);
+    tradingDays.offer('another-dish-id', 'Another dish', 900);
     store.seedWith(merchantStream(), [registrationStarted(), registrationConfirmed()], { vendorId: 'vendor-id' });
     const payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
@@ -31,7 +31,7 @@ describe('Place Order', () => {
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
-    tradingDays.offerVariants('another-dish-id', { Large: 1400 });
+    tradingDays.offerVariants('another-dish-id', 'Another dish', { Large: 1400 });
 
     await handler.execute(TestPlaceOrder.valid());
 
