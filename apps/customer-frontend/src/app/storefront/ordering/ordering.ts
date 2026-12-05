@@ -8,6 +8,10 @@ export type Checkout = {
 
 export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders';
 
+export class CheckoutFailure {
+  constructor(readonly refused: RefusalReason | null) {}
+}
+
 export abstract class Ordering {
   abstract canTakePayments(subdomain: string): Observable<boolean>;
   abstract checkOut(subdomain: string, checkout: Checkout): Observable<string>;

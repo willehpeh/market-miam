@@ -7,8 +7,8 @@ import { BrowserLocation } from '../../core/browser-location';
 import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
 import { LoadStorefrontSuccess } from '../storefront.state';
-import { Ordering } from './ordering';
-import { CheckOut, CheckoutOpened, CheckoutUnsent, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
+import { CheckoutFailure, Ordering } from './ordering';
+import { CheckOut, CheckoutOpened, CheckoutRefused, CheckoutUnsent, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
 
 @Injectable()
 export class OrderingEffects {
@@ -52,7 +52,7 @@ export class OrderingEffects {
           ? from(terms.fingerprint()).pipe(
               switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale })),
               map((url) => CheckoutOpened({ url })),
-              catchError(() => of(CheckoutUnsent())),
+              catchError(({ refused }: CheckoutFailure) => of(refused ? CheckoutRefused({ reason: refused }) : CheckoutUnsent())),
             )
           : EMPTY;
       }),

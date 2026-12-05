@@ -3,7 +3,7 @@ import { live } from '../live-status';
 import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
 import { TermsOfSale } from '../cgv/terms-of-sale';
-import { Checkout } from './ordering';
+import { Checkout, RefusalReason } from './ordering';
 
 export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ subdomain: string }>());
 export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Success', props<{ canTakePayments: boolean }>());
@@ -11,17 +11,20 @@ export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failur
 export const CheckOut = createAction('[Ordering] Check Out');
 export const CheckoutOpened = createAction('[Ordering] Checkout Opened', props<{ url: string }>());
 export const CheckoutUnsent = createAction('[Ordering] Checkout Unsent');
+export const CheckoutRefused = createAction('[Ordering] Checkout Refused', props<{ reason: RefusalReason }>());
 
 export interface OrderingState {
   asked: boolean;
   canTakePayments: boolean;
   unsent: boolean;
+  refused: RefusalReason | null;
 }
 
 export const initialState: OrderingState = {
   asked: false,
   canTakePayments: false,
   unsent: false,
+  refused: null,
 };
 
 export const orderingFeature = createFeature({
@@ -32,6 +35,7 @@ export const orderingFeature = createFeature({
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
     on(CheckOut, (state): OrderingState => ({ ...state, unsent: false })),
     on(CheckoutUnsent, (state): OrderingState => ({ ...state, unsent: true })),
+    on(CheckoutRefused, (state, { reason }): OrderingState => ({ ...state, refused: reason })),
   ),
 });
 

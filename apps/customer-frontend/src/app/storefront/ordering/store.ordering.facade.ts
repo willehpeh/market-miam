@@ -1,5 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { RefusalReason } from './ordering';
+import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrderingFacade } from './ordering.facade';
 import { CheckOut, orderingFeature, selectTakingOrders } from './ordering.state';
@@ -10,7 +9,7 @@ export class StoreOrderingFacade implements OrderingFacade {
 
   readonly takingOrders = this.store.selectSignal(selectTakingOrders);
   readonly unsent = this.store.selectSignal(orderingFeature.selectUnsent);
-  readonly refused = signal<RefusalReason | null>(null).asReadonly();
+  readonly refused = this.store.selectSignal(orderingFeature.selectRefused);
 
   checkOut(): void {
     this.store.dispatch(CheckOut());
