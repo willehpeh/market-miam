@@ -1,3 +1,5 @@
+import { FakeKeptBasket } from './storefront/basket/fake.kept-basket';
+import { KeptBasket } from './storefront/basket/kept-basket';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -76,6 +78,7 @@ describe('storefront routes', () => {
         provideStorefront(),
         provideOrdering(),
         provideBasket(),
+        { provide: KeptBasket, useValue: new FakeKeptBasket() },
         provideHttpClient(),
         { provide: HttpBackend, useValue: api },
         // The vendor is named by the address the browser was pointed at, which a router
