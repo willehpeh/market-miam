@@ -64,6 +64,10 @@ export class VendorApi {
     return this.call('post', '/payment-account/registrations').send(registration);
   }
 
+  todaysOrders(marketId: string): Test {
+    return this.call('get', '/orders/today').query({ market: marketId });
+  }
+
   private call(verb: Verb, path: string): Test {
     return request(this.app.getHttpServer())[verb](path).set('Authorization', `Bearer ${this.token}`);
   }
