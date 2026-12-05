@@ -10,7 +10,7 @@ export const orderBookStream = (): string =>
 
 export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): OrderPlaced => ({
   type: 'OrderPlaced',
-  payload: { ...order, placedAt: receivedAt, ...overrides },
+  payload: { ...order, number: 1, placedAt: receivedAt, ...overrides },
   version: 1,
 });
 
