@@ -144,6 +144,17 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(1);
   });
 
+  it('says there is no right of withdrawal before the order', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(
+      screen.getByText('Plats périssables : pas de droit de rétractation (article L221-28 du code de la consommation).'),
+    ).toBeInTheDocument();
+  });
+
   it('shows the total TTC of every line', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
