@@ -54,10 +54,6 @@ describe('App', () => {
     _router = router;
   })
 
-  it('smoke', async () => {
-    expect(_view.fixture.componentInstance).toBeTruthy();
-  });
-
   it('should offer the vendor the chance to log in again once they have logged out', async () => {
     await givenVendorIsLoggedIn();
 

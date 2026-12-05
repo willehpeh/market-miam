@@ -103,7 +103,11 @@
       "options": {
         "buildTarget": "customer-frontend:build:testing",
         "setupFiles": ["apps/customer-frontend/src/test-setup.ts"],
-        "watch": false
+        "watch": false,
+        "coverage": true,
+        "coverageInclude": ["apps/customer-frontend/src/**/*.ts"],
+        "coverageExclude": ["apps/customer-frontend/src/**/*.spec.ts", "apps/customer-frontend/src/main.ts", "apps/customer-frontend/src/main.server.ts", "apps/customer-frontend/src/server.ts", "apps/customer-frontend/src/**/*.config.ts", "apps/customer-frontend/src/**/*.config.server.ts"],
+        "coverageReporters": ["text-summary", "html", "lcov"]
       }
     },
     "serve-static": {

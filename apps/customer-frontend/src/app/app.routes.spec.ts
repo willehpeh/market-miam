@@ -115,6 +115,13 @@ describe('storefront routes', () => {
   const canonical = (): string | null =>
     document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute('href') ?? null;
 
+  it('shows the vendor\'s next market at the storefront\'s own address', async () => {
+    await start();
+    await navigateTo('/');
+
+    expect(screen.getByText('Marché Saint-Antoine')).toBeInTheDocument();
+  });
+
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
     await start({ ...ACME, editeur: ACME_EDITEUR });
     const page = await navigateTo(url);
