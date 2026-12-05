@@ -17,6 +17,10 @@ export class Euros {
     return new Euros(this.cents * quantity);
   }
 
+  isMoreThan(other: Euros): boolean {
+    return this.cents > other.cents;
+  }
+
   label(): string {
     return `${(this.cents / 100).toFixed(2).replace('.', ',')} €`;
   }
