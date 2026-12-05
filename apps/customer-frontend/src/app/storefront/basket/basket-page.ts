@@ -46,13 +46,16 @@ import { BasketFacade } from './basket.facade';
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
         <form class="mt-6" novalidate (submit)="order($event)">
+          <p id="withdrawal" class="mb-3 text-sm text-ink-soft">
+            Plats périssables : pas de droit de rétractation (article L221-28 du code de la consommation).
+          </p>
           <label class="flex items-start gap-3 text-base text-ink">
             <input
               type="checkbox"
               class="mt-1 size-5 shrink-0 accent-brand"
               [formField]="terms.accepted"
               [attr.aria-invalid]="refused()"
-              [attr.aria-describedby]="refused() ? 'terms-refused' : null"
+              [attr.aria-describedby]="refused() ? 'withdrawal terms-refused' : 'withdrawal'"
             />
             <span>
               J'accepte les
