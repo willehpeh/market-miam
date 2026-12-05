@@ -8,7 +8,7 @@ import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
 import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
-import { CAP_WARNING, CapWarning } from './cap-warning';
+import { CapWarning } from './cap-warning';
 import { ORDER_CAP } from './order-cap';
 import { PricedLine } from './priced-line';
 
@@ -42,8 +42,7 @@ import { PricedLine } from './priced-line';
             <li class="border-b-2 border-dashed border-line py-4">
               <app-basket-line-row
                 [line]="line"
-                [canIncrease]="!raisingOverCap(line)"
-                [increaseDescribedBy]="raisingOverCap(line) ? capWarning : null"
+                [atTheCap]="raisingOverCap(line)"
                 (changed)="basket.change($event)"
                 (increaseRefused)="pressedOverCap.set(true)"
               />
@@ -102,13 +101,12 @@ export class BasketPage {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
-  protected readonly capWarning = CAP_WARNING;
   protected readonly pressedOverCap = signal(false);
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
 
   protected raisingOverCap(line: PricedLine): boolean {
-    return ORDER_CAP.refuses(this.basket.total().plus(line.unitPrice));
+    return ORDER_CAP.refusesAdding(line.unitPrice, this.basket.total());
   }
 
   protected order(event: Event): void {
