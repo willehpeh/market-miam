@@ -213,6 +213,16 @@ describe('BasketPage', () => {
     expect(page.total()).toHaveTextContent('32,50 €');
   });
 
+  it('leaves a dish that has sold out out of the total', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket);
+
+    expect(page.total()).toHaveTextContent('6,50 €');
+  });
+
   it('says VAT does not apply under the franchise en base', async () => {
     const underTheFranchise: StorefrontViewModel = { ...CHEZ_MARIE, vatExempt: true };
     const basket = basketFor(underTheFranchise);
