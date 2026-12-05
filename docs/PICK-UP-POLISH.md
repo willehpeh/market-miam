@@ -1,6 +1,6 @@
-# Pick up: Polish, the admin and vendor apps' tests and refactors
+# Pick up: Polish, the vendor app's Pricing
 
-A handover note between agent sessions, written on 4 December 2026. Replace it at the next handover rather than
+A handover note between agent sessions, written on 5 December 2026. Replace it at the next handover rather than
 appending to it. `docs/PICK-UP.md` is the other workstream's note (ordering and the storefront's basket): leave it to
 that session.
 
@@ -10,83 +10,81 @@ Give a new session this, and nothing else:
 
 ```
 Read docs/PICK-UP-POLISH.md in full, then everything it tells you to read, and continue Market Miam's Polish work
-with me test-first, one red-green-refactor cycle at a time, from where the note leaves off. Start by telling me in a
-few lines where things stand and putting the next step's first question to me.
+with me test-first, one red-green-refactor cycle at a time, from where the note leaves off: the vendor app's Pricing.
+Start by telling me in a few lines where things stand and putting the next step's first question to me.
 ```
 
 ## Where the code is
 
-- Everything is on `origin/main`, up to `bfaf6d87` and whatever the basket session has pushed since.
+- Everything is on `origin/main`, up to `838b2c03` and whatever the basket session has pushed since.
 - **Commits**: in a cloud container, on the session's own `claude/…` branch, rebased onto `origin/main` before every
-  push; pushed to `main` only when the owner says, with `git -c push.negotiate=false push origin HEAD:main`.
+  push; pushed to `main` only when the owner says, with `git -c push.negotiate=false push origin HEAD:main`. If the
+  push is rejected, `main` moved: fetch, rebase, check what came in, push again.
 - The session branch on GitHub cannot be force-pushed. After a rebase, merge the local branch into it from a scratch
   worktree, keeping the local files, so its stop hook sees nothing unpushed and `main` keeps a straight history.
 - Never pipe a `git rebase` into `tail`: the pipe hides a stopped rebase and the chain carries on. Check its exit code.
 
 ## Read first, in this order
 
-1. `CLAUDE.md`, all of *Working with the owner in agent sessions*. **Be brief** is its first rule (added 4 December):
-   replies say what changed, what failed, the one question.
-2. `CONTRIBUTING.md`'s frontend conventions: no signal `effect()` (none is left in the frontends).
-3. `NEXT_BEHAVIOURS.md`: *Polish* and *Deferred*.
-4. ADRs 0006, 0061 (the two test levels) and 0062 (page objects).
-5. `tools/storefront-checks/mutate.py` and its README.
+1. `CLAUDE.md`, all of *Working with the owner in agent sessions*: be brief; one cycle at a time; no `instanceof`,
+   `typeof` or type predicates to choose behaviour; an interface its kinds implement, not an abstract class.
+2. `CONTRIBUTING.md`'s *How this codebase works*, the frontend conventions last.
+3. `NEXT_BEHAVIOURS.md`'s *Polish*: the `Pricing` line says what is wrong with it.
+4. ADR 0052, its *Amendment (2026-11-28)*: how Market Days reads a stored price once into its kind.
+5. The model to follow: `packages/market-days/src/catalogue/item/` (`dish-price.ts`, `dish-prices.ts`, `pricing.ts`).
+6. The code to change: `apps/vendor-frontend/src/app/catalogue/pricing.ts` (202 lines) and its callers, `dish.ts`,
+   `add-item.ts`, `catalogue-list.ts`, `market-days/menu-editor.ts`, `market-prices/price-editor.ts`, and
+   `catalogue/catalogue.spec.ts`.
+7. ADRs 0006, 0061 (the two test levels) and 0062 (page objects).
 
 ## Where things stand
 
-- **Measuring the vendor features** (break the code, see which specs notice, sort the survivors with the owner):
-  every feature is done: onboarding, selling record, market prices, market schedule, legal identity, storefront,
-  market day, catalogue and notifications. The admin app and the customer storefront were not measured this way.
-- **Done on 3–4 December**, all on `main`:
-  - A failed save raises the layout's banner with a wording naming what was lost (*Le menu n'a pas été enregistré.
-    Veuillez réessayer.*), from each feature's effect beside its failure action: eleven of them, the catalogue's five,
-    market prices, the storefront's details, a day's menu, a bilan, a market's registration and amendment. The two
-    market wordings were chosen by the agent, not yet confirmed by the owner.
-  - The dashboard shows a card for each of today's markets, then the next market: the cards are the only door into a
-    day.
-  - The price editor holds its feeds as one `Feeds` (`core/feeds.ts`), which loads them and says when any is loading
-    or failed; after a failed load it shows *Les tarifs n'ont pas pu être chargés.* and *Réessayer* in place of its
-    form.
-  - The price editor flags an unreadable price only when the vendor tries to save, until the field changes;
-    *Enregistrer* is never disabled. A field with `aria-invalid="true"` has a danger border in every app
-    (`packages/design-system/theme.css`).
-  - The frontends hold no signal `effect()`: the admin accounts load on `LoginSuccess`, the live screen's re-ask is an
-    NgRx effect on the market day's answer, its focus moves in the tap's handler with `afterNextRender`.
+- **Done on 4–5 December**, all on `main`:
+  - Every vendor form follows the price editor's error design: the submit button is never disabled, a press saves
+    nothing incomplete and flags each field it cannot take until that field changes (`core/attempt.ts`).
+    `SubmitButton` is gone.
+  - Every vendor screen says *… n'a pas pu être chargé* with *Réessayer* when a feed it needs failed, and waits with
+    a spinner while it loads (`core/feeds.ts`; the live screen and the bilan through the day's slot, whose `failed`
+    is any failure but a 404). The selling record, the unrated days, the dashboard's legal identity and the
+    catalogue's prices switch degrade quietly, by decision.
+  - The live screen keeps the day it holds through a failed re-ask, and waits for the day it is asked for.
+  - CONTRIBUTING's frontend conventions state both designs.
+- **Measuring the vendor features** by hand with `tools/storefront-checks/mutate.py` is finished. The admin app and
+  the customer storefront were not measured this way.
 
-## Next, in order
+## Next: the vendor app's Pricing
 
-1. **The rest of Polish**, from the backlog, the owner choosing. The items the measuring raised: the legal identity
-   form to the other forms' error design (`core/attempt.ts`), once the basket session's médiateur work on it has
-   settled; a failed feed reads as emptiness outside the price editor; the Stryker spike.
-2. **Measure another app the same way**, if the owner wants it: the admin app, or the customer storefront. The method:
-   - Write the breaks: each reducer rule, effect, facade command, HTTP call, validator and template binding. A Python
-     list of `(name, path from the repo root, old text, new text)` in the scratchpad, each old text found once
-     (check that before running: a bad break aborts the run).
-   - Run warm, in the background: `python3 tools/storefront-checks/mutate.py '<app>/src/**/*.spec.ts' <file> <project>
-     --warm`. A few seconds a break, minutes for a break in a file every spec loads.
-   - List the tests no break failed and add breaks for them.
-   - Sort the survivors for the owner, briefly: real rules to pin, rules no spec can motivate to delete, things to
-     leave, removal candidates (a spec whose rule another states). The owner has so far approved each list whole:
-     pin, show each pin failing under its break, delete, then commit and push to `main`.
-   - Survivors that belong to a form's error design (a disabled submit, a message waiting for a touch, the reasons
-     under the button) are left unpinned: the backlog line moving the forms to the price editor's design covers them.
+1. **Size it first**, as the backlog line says: turn on `behaviourNeverChosenByType` from the root
+   `eslint.config.mjs` for `vendor-frontend` (`apps/api/eslint.config.mjs` shows how), run `npx nx lint
+   vendor-frontend`, and count what it finds and where. Show the owner the count and a proposed order before any
+   refactor; whether the rule stays on, and for which folders, is theirs to decide.
+2. **Then refactor test-first**, as Market Days was: one kind of price read once, in one place, into an object of
+   its own; the callers send it a message rather than ask which kind it is. The specs that hold the behaviour today
+   are the page specs of the dish form, the catalogue list, the menu editor and the price editor, and
+   `catalogue.spec.ts`; a refactor keeps them green, and a behaviour that changes is a red first.
+3. Other Polish items, the owner choosing: the Stryker spike, the frontend test-audit findings, the dish sheet's
+   details, the variant follow-ups.
 
-## What the measuring has taught
+## What the work has taught
 
-- `no run` from `mutate.py` means the break did not compile: rewrite it. A `no run` on the baseline means the script
-  cannot read the test output: since Nx 24 it asks for `--output-style=stream-without-prefixes`. Stop a run with
-  Ctrl-C (SIGINT), never by killing it or with `timeout`: only then does it put the broken file back.
-- `fireEvent.click` reaches a disabled button in jsdom, so a test that clicks pins the guard behind the button, not
-  the button.
-- A field with Angular's `required` is natively invalid, so `toBeInvalid()` passes without `aria-invalid`: assert the
-  attribute.
-- An effect under `switchMap` cancels a request still in flight: answer each before sending the next.
-- A pin's test is written so its break fails it, not only so it passes: check the break before committing.
+- A pin on code that exists is shown red by breaking that code, then restored; check the break before committing.
+- `fireEvent.click` on a disabled submit button submits nothing in jsdom, and a field with `required` blocks the
+  submit natively: a form under the error design needs `novalidate`.
+- Cutting a span of a file by its first and last lines also cuts whatever was added inside it since: twice members
+  added between two others went with them. Cut by the member, or check the class after.
+- `mutate.py`: `no run` means the break did not compile; stop a run with Ctrl-C (SIGINT), never by killing it.
+- **Checking visuals**: a throwaway spec in the screen's folder renders the page object, copies each input's value
+  into its attribute, and writes `document.head`'s styles and the body to a file through
+  `process.getBuiltinModule('fs')`; Playwright renders that file with `dist/apps/vendor-frontend/browser/styles-*.css`
+  (rebuild with `npx nx build vendor-frontend` when new classes appear) at 390 px. Delete the spec after.
 
 ## Open with the owner
 
 - **The vendor facade fakes' name.** They record the commands they receive, and CLAUDE.md names a recording double
   `Spy…`. Keep `Fake…` as ADR 0061's facade fakes, rename them, or split each into a stub and a spy.
+- **Two banner wordings the agent chose**, unconfirmed: *Le marché n'a pas été ajouté. Veuillez réessayer.* and *Le
+  marché n'a pas été modifié. Veuillez réessayer.* (`markets/market-schedule.effects.ts`).
+- **Two specs without page objects** (ADR 0062): `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts`.
 - **Remote branches** a cloud container cannot delete: fully on `main`: `admin-account-list`, `admin-walking-skeleton`,
   `brevo-in-vendor-privacy-policy`, `claude/adapters-implement-ports`, `claude/adoring-heisenberg-0b89ev`,
   `claude/adoring-keller-5o7hhq`, `claude/codebase-roadmap-review-0kso2w`, `claude/guarded-current-vendor`,
@@ -104,14 +102,14 @@ few lines where things stand and putting the next step's first question to me.
 
 ## Working practice
 
-- Show each red with its failing output and wait, unless the owner asks for several cycles. A pin on existing code is
-  shown red by breaking that code, then restored.
-- Grill decisions in chat, one question at a time, with a recommendation; never the question dialog.
+- Show each red with its test's code and its failing output, and wait, unless the owner asks for several cycles.
+- Grill decisions in chat, one question at a time, with a recommendation; never the question dialog. The owner has
+  often approved a table of proposals whole: one question, the table, a recommendation.
 - Commit only on the owner's yes, staging files by name. No comments in new code.
 - Running suites: `npx nx test vendor-frontend --skip-nx-cache --coverage=false --output-style=static`, filtered with
   `--include='apps/vendor-frontend/src/app/<dir>/**/*.spec.ts'`; `npx nx run-many -t lint typecheck test -p
-  vendor-frontend --skip-nx-cache` before committing. Nx 24 prints a task's output only with `--output-style=static`
-  (or `stream`).
+  vendor-frontend --skip-nx-cache --output-style=static` before committing (Nx 24 prints a task's output only with
+  `--output-style=static` or `stream`).
 
 ## Landing
 

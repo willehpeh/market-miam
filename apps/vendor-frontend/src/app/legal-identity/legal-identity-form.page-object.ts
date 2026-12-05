@@ -35,7 +35,25 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return screen.getByRole('link', { name: /politique de confidentialité/i });
   }
 
+  // Waiting and trying again
+
+  loadingStatus(): HTMLElement {
+    return screen.getByRole('status', { name: /chargement/i });
+  }
+
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   // Who the vendor is
+
+  querySiretField(): HTMLElement | null {
+    return screen.queryByLabelText(/siret/i);
+  }
 
   siretField(): HTMLInputElement {
     return screen.getByLabelText(/siret/i) as HTMLInputElement;
@@ -92,6 +110,11 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
   }
 
   // Whichever field the label names, for a spec that goes through several in turn.
+
+  field(label: RegExp): HTMLElement {
+    return screen.getByLabelText(label);
+  }
+
   enterIn(label: RegExp, value: string): this {
     return this.type(screen.getByLabelText(label), value);
   }
@@ -147,6 +170,10 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
   }
 
   // The TVA regime
+
+  vatRegimeGroup(): HTMLElement {
+    return screen.getByRole('group', { name: /régime de tva/i });
+  }
 
   assujettiRadio(): HTMLElement {
     return screen.getByLabelText(/assujetti/i);

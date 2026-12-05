@@ -7,6 +7,7 @@ import { RegisteredCompany } from './company-registry';
 export class FakeLegalIdentityFacade implements LegalIdentityFacade {
   readonly identity = signal<LegalIdentityView | null | undefined>(undefined);
   readonly loading = signal(false);
+  readonly failed = signal(false);
   readonly company = signal<RegisteredCompany | null | undefined>(undefined);
   readonly saved = signal(false);
   readonly saveFailed = signal(false);
