@@ -144,6 +144,17 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(1);
   });
 
+  it('says the order could not be sent when the connection is lost', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).loseTheConnection();
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(screen.getByRole('alert')).toHaveTextContent("La commande n'a pas pu être envoyée.");
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });

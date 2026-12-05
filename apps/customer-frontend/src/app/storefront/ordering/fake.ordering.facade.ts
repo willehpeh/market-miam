@@ -4,6 +4,7 @@ import { OrderingFacade } from './ordering.facade';
 export class FakeOrderingFacade implements OrderingFacade {
   readonly takingOrders: Signal<boolean>;
   private sent = 0;
+  private connected = true;
 
   constructor(takingOrders = false) {
     this.takingOrders = signal(takingOrders).asReadonly();
@@ -11,6 +12,11 @@ export class FakeOrderingFacade implements OrderingFacade {
 
   checkOut(): void {
     this.sent += 1;
+  }
+
+  loseTheConnection(): this {
+    this.connected = false;
+    return this;
   }
 
   checkOuts(): number {
