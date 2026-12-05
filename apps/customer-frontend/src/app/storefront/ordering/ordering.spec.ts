@@ -199,6 +199,18 @@ describe('Ordering', () => {
     expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
   });
 
+  it('says the order was not sent when the connection is lost', async () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville()));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    ordering.checkOut();
+
+    (await checkoutRequest()).error(new ProgressEvent('error'));
+
+    expect(ordering.unsent()).toBe(true);
+  });
+
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
     visit();
     storefrontAnswers(chezMarieAt(belleville()));
