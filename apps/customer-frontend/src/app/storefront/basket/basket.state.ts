@@ -12,9 +12,10 @@ export const EmptyBasket = createAction('[Basket] Empty Basket');
 export interface BasketState {
   lines: BasketLine[];
   withdrawn: boolean;
+  emptied: boolean;
 }
 
-const initialState: BasketState = { lines: [], withdrawn: false };
+export const initialState: BasketState = { lines: [], withdrawn: false, emptied: false };
 
 const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
 
@@ -26,6 +27,7 @@ export const basketFeature = createFeature({
       const added = { itemId, quantity, variant };
       const held = state.lines.find((line) => sameLine(line, added));
       return {
+        ...state,
         withdrawn: false,
         lines: held
           ? state.lines.map((line) => (line === held ? { ...held, quantity: held.quantity + quantity } : line))
@@ -33,16 +35,17 @@ export const basketFeature = createFeature({
       };
     }),
     on(ChangeInBasket, (state, changed): BasketState => ({
+      ...state,
       withdrawn: false,
       lines: state.lines
         .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
     })),
-    on(EmptyBasket, (): BasketState => initialState),
+    on(EmptyBasket, (state): BasketState => ({ ...initialState, emptied: state.lines.length > 0 })),
     on(CheckOut, (state): BasketState => ({ ...state, withdrawn: false })),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
       const basket = new Basket(state.lines, featuredMarket(view)?.items ?? []);
-      return basket.offersEveryLine() ? state : { lines: basket.offered(), withdrawn: true };
+      return basket.offersEveryLine() ? state : { ...state, lines: basket.offered(), withdrawn: true };
     }),
   ),
   extraSelectors: ({ selectLines }) => {

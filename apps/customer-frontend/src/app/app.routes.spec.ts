@@ -1,3 +1,5 @@
+import { FakeKeptBasket } from './storefront/basket/fake.kept-basket';
+import { KeptBasket } from './storefront/basket/kept-basket';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -76,6 +78,7 @@ describe('storefront routes', () => {
         provideStorefront(),
         provideOrdering(),
         provideBasket(),
+        { provide: KeptBasket, useValue: new FakeKeptBasket() },
         provideHttpClient(),
         { provide: HttpBackend, useValue: api },
         // The vendor is named by the address the browser was pointed at, which a router
@@ -111,6 +114,13 @@ describe('storefront routes', () => {
     TestBed.inject(Meta).getTag(selector)?.content ?? null;
   const canonical = (): string | null =>
     document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.getAttribute('href') ?? null;
+
+  it('shows the vendor\'s next market at the storefront\'s own address', async () => {
+    await start();
+    await navigateTo('/');
+
+    expect(screen.getByText('Marché Saint-Antoine')).toBeInTheDocument();
+  });
 
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
     await start({ ...ACME, editeur: ACME_EDITEUR });

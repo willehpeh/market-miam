@@ -86,6 +86,15 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.dishCount()).toBe(3);
     });
 
+    it('counts only the dishes it can price', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'not-on-the-menu', quantity: 1 });
+
+      expect(basket.dishCount()).toBe(2);
+    });
+
     it("prices the dishes added from the featured market's menu", () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
@@ -219,6 +228,34 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.dishCount()).toBe(0);
       expect(basket.total().label()).toBe('0,00 €');
+    });
+
+    it('no longer says a line was taken out once orders stop', () => {
+      const { basket, menuChangesTo, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      ordersStop();
+
+      expect(basket.withdrawn()).toBe(false);
+    });
+
+    it('says it was emptied once orders stop', () => {
+      const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+      ordersStop();
+
+      expect(basket.emptied()).toBe(true);
+    });
+
+    it('says nothing of being emptied when it held nothing', () => {
+      const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+
+      ordersStop();
+
+      expect(basket.emptied()).toBe(false);
     });
   });
 }

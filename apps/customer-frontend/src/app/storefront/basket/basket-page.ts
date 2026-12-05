@@ -1,3 +1,4 @@
+import { Alert } from '../../core/alert';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
@@ -5,12 +6,13 @@ import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
+import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, BasketLineRow, FormField, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, BasketEmptied, BasketLineRow, FormField, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -20,17 +22,17 @@ import { BasketLineRow } from './basket-line-row';
       <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
       @if (basket.lines().length) {
         @if (ordering.unsent()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">
+          <app-alert class="mt-4">
             La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
-          </p>
+          </app-alert>
         }
         @if (basket.withdrawn()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier n'est plus proposé : il a été retiré.</p>
+          <app-alert class="mt-4">Un plat de votre panier n'est plus proposé : il a été retiré.</app-alert>
         }
         @if (aDishSoldOut()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
+          <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
         } @else if (ordering.refused()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</p>
+          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {
@@ -70,6 +72,7 @@ import { BasketLineRow } from './basket-line-row';
           <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
         </form>
       } @else {
+        <app-basket-emptied class="mt-4 block" />
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
           <p class="text-lg text-ink">Votre panier est vide.</p>

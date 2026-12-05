@@ -46,6 +46,7 @@ export class FakeBasketFacade implements BasketFacade {
   }
 
   ordersStop(): void {
+    this.droppedALine.set(false);
     this.tookAwayTheBasket.set(this.added().length > 0);
     this.added.set([]);
   }
