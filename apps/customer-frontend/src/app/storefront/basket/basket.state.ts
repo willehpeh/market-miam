@@ -1,5 +1,6 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { storefrontFeature } from '../storefront.state';
+import { LoadStorefrontSuccess, storefrontFeature } from '../storefront.state';
+import { featuredMarket } from '../storefront-view-model';
 import { Basket } from './basket';
 import { BasketLine, sameLine } from './basket-line';
 
@@ -9,9 +10,10 @@ export const EmptyBasket = createAction('[Basket] Empty Basket');
 
 export interface BasketState {
   lines: BasketLine[];
+  withdrawn: boolean;
 }
 
-const initialState: BasketState = { lines: [] };
+const initialState: BasketState = { lines: [], withdrawn: false };
 
 const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
 
@@ -23,17 +25,23 @@ export const basketFeature = createFeature({
       const added = { itemId, quantity, variant };
       const held = state.lines.find((line) => sameLine(line, added));
       return {
+        ...state,
         lines: held
           ? state.lines.map((line) => (line === held ? { ...held, quantity: held.quantity + quantity } : line))
           : [...state.lines, added],
       };
     }),
     on(ChangeInBasket, (state, changed): BasketState => ({
+      ...state,
       lines: state.lines
         .map((line) => (sameLine(line, changed) ? { ...line, quantity: changed.quantity } : line))
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (): BasketState => initialState),
+    on(LoadStorefrontSuccess, (state, { view }): BasketState => {
+      const offered = new Basket(state.lines, featuredMarket(view)?.items ?? []).offered();
+      return offered.length < state.lines.length ? { lines: offered, withdrawn: true } : state;
+    }),
   ),
   extraSelectors: ({ selectLines }) => {
     const selectBasket = createSelector(selectLines, selectFeaturedMenu, (lines, menu) => new Basket(lines, menu));
