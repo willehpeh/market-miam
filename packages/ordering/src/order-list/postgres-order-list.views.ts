@@ -18,7 +18,8 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
     const { vendorId, marketId, date } = day.value();
     const { rows } = await this.db.query<ListedOrderRow>(
       `SELECT number, lines, received_at, status FROM order_list_views
-       WHERE vendor_id = $1 AND market_id = $2 AND day = $3`,
+       WHERE vendor_id = $1 AND market_id = $2 AND day = $3
+       ORDER BY number`,
       [vendorId, marketId, date],
     );
     return rows.map(row => ({
