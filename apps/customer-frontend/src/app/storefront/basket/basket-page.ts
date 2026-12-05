@@ -5,12 +5,13 @@ import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
+import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
 
 @Component({
   selector: 'app-basket-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, BasketLineRow, FormField, RouterLink],
+  imports: [BackToStorefrontHeader, BasketEmptied, BasketLineRow, FormField, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -70,9 +71,7 @@ import { BasketLineRow } from './basket-line-row';
           <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
         </form>
       } @else {
-        @if (basket.emptied()) {
-          <p role="alert" class="mt-4 font-semibold text-brand">Le marché est terminé : votre panier a été vidé.</p>
-        }
+        <app-basket-emptied class="mt-4 block" />
         <div class="mt-24 flex flex-col items-center gap-4 text-center">
           <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
           <p class="text-lg text-ink">Votre panier est vide.</p>
