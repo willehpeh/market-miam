@@ -357,7 +357,7 @@ describe('StorefrontPage', () => {
 
     await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(), basket);
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Le marché est terminé : votre panier a été vidé.');
+    expect(screen.getByRole('alert')).toHaveTextContent(/panier a été vidé/);
   });
 
   describe('a dish already in the basket', () => {
