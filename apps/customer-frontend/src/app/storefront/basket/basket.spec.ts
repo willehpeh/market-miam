@@ -6,7 +6,7 @@ import { StorefrontHost } from '../../core/storefront-host';
 import { PublishedCustomerStorefront } from '../customer-storefront';
 import { provideOrdering } from '../ordering/ordering.providers';
 import { provideStorefront } from '../storefront.providers';
-import { basketContract, BasketUnderTest } from './basket.contract';
+import { basketContract, BasketUnderTest, CHEZ_MARIE_LIVE_AT_BELLEVILLE } from './basket.contract';
 import { BasketFacade } from './basket.facade';
 import { provideBasket } from './basket.providers';
 
@@ -40,3 +40,20 @@ function storeBasketFor(storefront: PublishedCustomerStorefront): BasketUnderTes
 }
 
 basketContract('the store', storeBasketFor);
+
+describe('The store basket', () => {
+  it('marks a line sold out once the storefront, refreshed, says its dish sold out', () => {
+    const { basket } = storeBasketFor(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    TestBed.inject(HttpTestingController)
+      .expectOne(({ url }) => isStorefrontFetch(url))
+      .flush({
+        ...CHEZ_MARIE_LIVE_AT_BELLEVILLE,
+        upcomingMarkets: CHEZ_MARIE_LIVE_AT_BELLEVILLE.upcomingMarkets.map((market) => ({ ...market, soldOutItemIds: ['bourguignon'] })),
+      });
+
+    expect(basket.lines().map((line) => [line.name, line.soldOut])).toEqual([['Bœuf bourguignon', true]]);
+  });
+});
