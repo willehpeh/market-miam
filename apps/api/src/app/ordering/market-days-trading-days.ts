@@ -12,8 +12,8 @@ import {
   TradingDay,
   TradingDays,
   VariantPricing,
+  VendorMarketDay,
 } from '@market-miam/ordering';
-import { VendorId } from '@market-miam/shared-kernel';
 
 const NOT_YET_OPEN_PHASES = ['due', 'future'];
 const ENDED_PHASES = ['over', 'past'];
@@ -22,8 +22,9 @@ const ENDED_PHASES = ['over', 'past'];
 export class MarketDaysTradingDays implements TradingDays {
   constructor(private readonly queries: QueryGateway) {}
 
-  async forVendorAtMarketOn(vendorId: VendorId, marketId: string, date: string): Promise<TradingDay> {
-    const liveDay = await this.queries.execute(new FindLiveMarketDay(vendorId.value(), marketId, date));
+  async on(day: VendorMarketDay): Promise<TradingDay> {
+    const { vendorId, marketId, date } = day.value();
+    const liveDay = await this.queries.execute(new FindLiveMarketDay(vendorId, marketId, date));
     if (!liveDay) {
       return new NoTradingDay();
     }

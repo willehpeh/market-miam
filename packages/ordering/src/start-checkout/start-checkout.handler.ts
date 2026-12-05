@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
-import { AcceptedTermsOfSale, Basket } from '../order';
+import { MarketId } from '@market-miam/shared-kernel';
+import { AcceptedTermsOfSale, Basket, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
 import { PublishedStorefronts } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
@@ -24,18 +25,16 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     const basket = new Basket(lines);
     const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
     const vendor = await this.storefronts.vendorPublishingAt(subdomain);
-    const date = this.clock.now().inParis().date().value();
+    const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.now().inParis().date());
     const [day, merchant] = await Promise.all([
-      this.tradingDays.forVendorAtMarketOn(vendor, marketId, date),
+      this.tradingDays.on(marketDay),
       this.merchants.forVendor(vendor),
     ]);
     const quote = day.quote(basket);
     return merchant.startCheckout(
       {
         orderId: randomUUID(),
-        vendorId: vendor.value(),
-        marketId,
-        date,
+        ...marketDay.value(),
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES).value(),
         acceptedTermsOfSale: termsOfSale.value(),

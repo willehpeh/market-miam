@@ -37,7 +37,7 @@ export class InMemoryTradingDays implements TradingDays {
     this.scheduled = false;
   }
 
-  async forVendorAtMarketOn(): Promise<TradingDay> {
+  async on(): Promise<TradingDay> {
     if (!this.scheduled) {
       return new NoTradingDay();
     }
