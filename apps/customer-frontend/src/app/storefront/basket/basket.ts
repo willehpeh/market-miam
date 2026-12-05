@@ -22,6 +22,8 @@ export class Basket {
   }
 
   total(): Euros {
-    return this.lines().reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
+    return this.lines()
+      .filter((line) => !line.soldOut)
+      .reduce((total, line) => total.plus(line.price()), Euros.ofCents(0));
   }
 }
