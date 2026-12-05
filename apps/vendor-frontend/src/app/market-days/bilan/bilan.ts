@@ -26,6 +26,9 @@ const CHOICES: { outcome: ItemOutcome; label: string }[] = [
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement du marché…" />
         </div>
+      } @else if (failed()) {
+        <p class="text-sm text-ink-soft">Le marché n'a pas pu être chargé.</p>
+        <button type="button" class="mt-4" (click)="load()">Réessayer</button>
       } @else if (day(); as marketDay) {
         <h1 class="text-xl leading-tight">{{ marketDay.label() }}</h1>
         <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
@@ -125,6 +128,8 @@ export class Bilan {
 
   readonly loading = computed(() => this.marketDays.day().status === 'loading' || this.catalogue.loading());
 
+  readonly failed = computed(() => this.marketDays.day().status === 'failed' || this.catalogue.failed());
+
   readonly day = computed(() => {
     const slot = this.marketDays.day();
     return slot.status === 'found' ? slot.day : undefined;
@@ -145,6 +150,10 @@ export class Bilan {
   });
 
   constructor() {
+    this.load();
+  }
+
+  protected load(): void {
     this.marketDays.loadDay(this.marketId, this.date);
     this.catalogue.load();
   }
