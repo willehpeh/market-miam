@@ -16,6 +16,7 @@ export class StoreMarketDayFacade implements MarketDayFacade {
 
   readonly days = this.store.selectSignal(selectMarketDays);
   readonly loading = this.store.selectSignal(marketDayFeature.selectLoading);
+  readonly failed = this.store.selectSignal(marketDayFeature.selectFailed);
   readonly day = this.store.selectSignal(selectMarketDaySlot);
   readonly unrated = this.store.selectSignal(selectUnratedMarketDays);
   readonly unratedLoading = this.store.selectSignal(marketDayFeature.selectUnratedLoading);

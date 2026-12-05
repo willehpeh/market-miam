@@ -29,6 +29,13 @@ function recordOf(bilans: Record<string, Record<string, Bilan[]>>): FakeSellingR
   return record;
 }
 
+type Feeds = {
+  marketDays: FakeMarketDayFacade;
+  catalogue: FakeCatalogueFacade;
+  prices: FakeMarketPricesFacade;
+  record: FakeSellingRecordFacade;
+};
+
 describe('MenuEditor', () => {
   it('waits while the days are still arriving', async () => {
     const marketDays = new FakeMarketDayFacade();
@@ -47,6 +54,43 @@ describe('MenuEditor', () => {
 
     expect(page.loadingStatus()).toBeTruthy();
     expect(screen.queryByText(/votre carte est vide/i)).toBeNull();
+  });
+
+  it.each([
+    ['the days', (feeds: Feeds) => feeds.marketDays.failed.set(true)],
+    ['the catalogue', (feeds: Feeds) => feeds.catalogue.failed.set(true)],
+    ['the market prices', (feeds: Feeds) => feeds.prices.failed.set(true)],
+  ])('says the menu could not be loaded when %s failed to arrive', async (_feed, fail) => {
+    const feeds = {
+      marketDays: marketDaysOf(day()),
+      catalogue: catalogueOf(item('item-1', 'Bœuf bourguignon')),
+      prices: new FakeMarketPricesFacade(),
+      record: new FakeSellingRecordFacade(),
+    };
+    fail(feeds);
+    const page = await MenuEditorPageObject.render(feeds);
+
+    expect(screen.getByText("Le menu n'a pas pu être chargé.")).toBeInTheDocument();
+    expect(page.querySaveButton()).toBeNull();
+  });
+
+  it('asks every feed again when the vendor retries', async () => {
+    const feeds = {
+      marketDays: new FakeMarketDayFacade(),
+      catalogue: new FakeCatalogueFacade(),
+      prices: new FakeMarketPricesFacade(),
+      record: new FakeSellingRecordFacade(),
+    };
+    feeds.prices.failed.set(true);
+    const page = await MenuEditorPageObject.render(feeds);
+    feeds.marketDays.loaded = feeds.catalogue.loaded = feeds.prices.loaded = feeds.record.loaded = false;
+
+    page.retry();
+
+    expect(feeds.marketDays.loaded).toBe(true);
+    expect(feeds.catalogue.loaded).toBe(true);
+    expect(feeds.prices.loaded).toBe(true);
+    expect(feeds.record.loaded).toBe(true);
   });
 
   it('says so when the carte is empty', async () => {
