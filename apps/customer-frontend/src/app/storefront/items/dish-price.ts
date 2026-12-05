@@ -1,12 +1,14 @@
 import { Euros } from '../../core/euros';
 import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
-import { FormatViewModel } from '../storefront-view-model';
+import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 import { CatalogueItem } from './catalogue-item';
+
+type PricedDish = Pick<ItemViewModel, 'name' | 'soldOut'>;
 
 export interface DishPrice {
   label(): string;
-  priced(dishName: string, line: BasketLine): PricedLine | null;
+  priced(dish: PricedDish, line: BasketLine): PricedLine | null;
 }
 
 export class FlatPrice implements DishPrice {
@@ -16,8 +18,8 @@ export class FlatPrice implements DishPrice {
     return this.price.label();
   }
 
-  priced(dishName: string, line: BasketLine): PricedLine {
-    return new PricedLine(line.itemId, dishName, this.price, line.quantity);
+  priced(dish: PricedDish, line: BasketLine): PricedLine {
+    return new PricedLine(line.itemId, dish.name, this.price, line.quantity, dish.soldOut ?? false);
   }
 }
 
@@ -30,9 +32,11 @@ export class PricePerVariant implements DishPrice {
     return `dès ${Euros.ofCents(Math.min(...this.formats.map((format) => format.price.inCents()))).label()}`;
   }
 
-  priced(dishName: string, line: BasketLine): PricedLine | null {
+  priced(dish: PricedDish, line: BasketLine): PricedLine | null {
     const format = this.formats.find((each) => each.name === line.variant);
-    return format ? new PricedLine(line.itemId, `${dishName} · ${format.name}`, format.price, line.quantity, format.name) : null;
+    return format
+      ? new PricedLine(line.itemId, `${dish.name} · ${format.name}`, format.price, line.quantity, dish.soldOut ?? false, format.name)
+      : null;
   }
 }
 
