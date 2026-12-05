@@ -103,6 +103,11 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.detectChanges();
   }
 
+  finishSliding(): this {
+    fireEvent(this.dialog(), Object.assign(new Event('transitionend'), { propertyName: 'transform' }));
+    return this.detectChanges();
+  }
+
   scroll(scrollTop: number): this {
     fireEvent.scroll(this.scroller(), { target: { scrollTop } });
     return this;
@@ -122,6 +127,11 @@ export class ItemSheetPageObject extends PageObject<unknown> {
 
   letGo(): this {
     fireEvent(this.scroller(), pointer('pointerup', this.finger));
+    return this;
+  }
+
+  loseTheTouch(): this {
+    fireEvent(this.scroller(), pointer('pointercancel', this.finger));
     return this;
   }
 
