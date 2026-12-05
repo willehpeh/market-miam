@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
-import { Availability, Basket, BasketLine } from '@market-miam/ordering';
-import { VendorId } from '@market-miam/shared-kernel';
+import { LocalDate } from '@market-miam/common';
+import { Availability, Basket, BasketLine, VendorMarketDay } from '@market-miam/ordering';
+import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
 const DATE = '2026-11-21';
@@ -29,7 +30,7 @@ const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ nam
 const trading: LiveMarketDay = { dishes: [dishOne, dishTwo], closed: false, phase: 'trading' };
 
 const tradingDayFor = (liveDay?: LiveMarketDay) =>
-  new MarketDaysTradingDays(new StubQueryGateway(liveDay)).forVendorAtMarketOn(new VendorId('vendor-1'), 'market-1', DATE);
+  new MarketDaysTradingDays(new StubQueryGateway(liveDay)).on(new VendorMarketDay(new VendorId('vendor-1'), new MarketId('market-1'), new LocalDate(DATE)));
 
 describe('Trading days, from Market Days’ live day', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
