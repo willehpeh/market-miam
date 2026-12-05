@@ -30,6 +30,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return new LiveScreenPageObject(view);
   }
 
+  retryButton(): HTMLElement {
+    return screen.getByRole('button', { name: /réessayer/i });
+  }
+
+  retry(): this {
+    return this.press(this.retryButton());
+  }
+
   loadingStatus(): HTMLElement {
     return screen.getByRole('status', { name: /chargement/i });
   }
