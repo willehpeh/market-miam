@@ -77,6 +77,16 @@ describe('BasketPage', () => {
     expect(page.dishesLink()).toHaveAttribute('href', '/');
   });
 
+  it('says the market has ended and the basket was emptied, once orders stop', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.ordersStop();
+
+    await open(CHEZ_MARIE, basket);
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('leads back to the storefront under the vendor name', async () => {
     const page = await open(CHEZ_MARIE);
 
