@@ -53,6 +53,7 @@ export const PublishStorefrontFailure = createAction('[Storefront] Publish Store
 
 export interface StorefrontState {
   loading: boolean;
+  failed: boolean;
   view: StorefrontView | undefined;
   saved: boolean;
   coverPhotoUploading: boolean;
@@ -63,6 +64,7 @@ export interface StorefrontState {
 
 export const initialState: StorefrontState = {
   loading: false,
+  failed: false,
   view: undefined,
   saved: false,
   coverPhotoUploading: false,
@@ -75,9 +77,9 @@ export const storefrontFeature = createFeature({
   name: 'storefront',
   reducer: createReducer<StorefrontState>(
     initialState,
-    on(LoadStorefront, (state): StorefrontState => ({ ...state, loading: true })),
+    on(LoadStorefront, (state): StorefrontState => ({ ...state, loading: true, failed: false })),
     on(LoadStorefrontSuccess, (state, { view }): StorefrontState => ({ ...state, loading: false, view })),
-    on(LoadStorefrontFailure, (state): StorefrontState => ({ ...state, loading: false })),
+    on(LoadStorefrontFailure, (state): StorefrontState => ({ ...state, loading: false, failed: true })),
     on(EditStorefrontSuccess, (state, { name, description, phone }): StorefrontState => ({
       ...state,
       saved: true,
