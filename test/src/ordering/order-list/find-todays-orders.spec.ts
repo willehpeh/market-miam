@@ -1,14 +1,8 @@
-import { FindTodaysOrders, FindTodaysOrdersHandler, InMemoryOrderListViews, ListedOrder } from '@market-miam/ordering';
+import { FindTodaysOrders, FindTodaysOrdersHandler, InMemoryOrderListViews } from '@market-miam/ordering';
 import { clockAt } from '../../clock-at';
+import { listedOrder } from './test-data';
 
 const TODAY = '2026-11-21';
-
-const listedOrder = (number: number): ListedOrder => ({
-  number,
-  lines: [{ dishId: 'dish-id', name: 'Dish', quantity: 1, unitPrice: 1250 }],
-  receivedAt: `${TODAY}T09:00:00.000Z`,
-  status: 'awaiting-answer',
-});
 
 describe('FindTodaysOrders', () => {
   let views: InMemoryOrderListViews;
