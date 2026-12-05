@@ -1,6 +1,6 @@
 # Pick up: the storefront's basket
 
-Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, and the storefront page the day's end. Replace it at the next handover.
+Handover note, written 5 December 2026 once the basket page said in words a *Commander* that failed, was refused, or found a dish sold out or off the menu, the day's end, and the basket kept in the tab. Replace it at the next handover.
 `docs/PICK-UP-POLISH.md` is the other workstream's: leave it alone.
 
 ## The prompt
@@ -45,8 +45,11 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
   être envoyée* (`OrderingFacade.unsent`); a 409 holds its reason (`refused`) and fetches the storefront again, and
   the page says the vendor can't take the order for now, unless a dish sold out, which the basket says. A new
   *Commander* clears both.
-- **The day's end**: the storefront page says *Le marché est terminé : votre panier a été vidé.* from
-  `BasketFacade.emptied`; only the fake sets it so far, the store answering `false`.
+- **The day's end**: once a loaded storefront shows no live market, the basket empties (`emptyOnceTheMarketIsOver$`)
+  and, if it held something, the storefront and the basket page say so (`BasketEmptied`, `BasketFacade.emptied`).
+- **The basket kept in the tab** (`KeptBasket`, `SessionKeptBasket`): saved on every change, and the store's initial
+  state on load, so a reload or a return from Stripe keeps it. The server keeps nothing. Specs use `FakeKeptBasket`.
+- Alerts are `<app-alert>` (`core/alert.ts`); specs find them by role.
 - **The basket follows the menu** (`basket.ts`, `basket.state.ts`): each line its own row (`BasketLineRow`), price
   above, controls below. A sold-out dish's line shows *Épuisé* and *Retirer*, its price struck and out of the
   total; the page says so and checks nothing out. A line the refreshed menu no longer offers is taken out, and the
@@ -61,10 +64,9 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
 
 ## Next, in order
 
-1. **The day's end, in the store**: through the basket contract, `EmptyBasket` sets `emptied` only for a basket that
-   held lines, since `emptyOnceOrdersStop$` also fires at start-up. Then the basket page shows the same alert.
+1. **The cap kept in the basket** (NEXT_BEHAVIOURS item 1): an add that would pass 119,99 € refused in the sheet.
 2. Before deploying the médiateur rule: check no vendor's legal identity was recorded without one.
-3. The rest of slice 1 (NEXT_BEHAVIOURS item 1): the cap kept in the basket.
+3. Whether a sold-out line counts in the basket button's number, as it does today, while the total leaves it out.
 4. The explicit `OnPush` swept from all three apps (NEXT_BEHAVIOURS, *Next*).
 
 ## Open
@@ -73,8 +75,6 @@ Everything is on `main`. The storefront's part is hidden in production: Ordering
   guarantees for food, Market Miam's liability, the privacy section) is theirs.
 - K7 (VAT rates) is in the accountant's brief; meanwhile one rate per vendor, changeable per dish (item 4).
 - The wireframes still draw a basket line on one row, and the sold-out line in the total (frame 8).
-- `FakeBasketFacade.ordersStop()` leaves `withdrawn` as it was, where the store's `EmptyBasket` clears it; no test
-  covers it.
 - A 500 from *Check out* reads as a lost connection.
 - *Boutique introuvable* answers HTTP 200.
 - Still from 1–2 December: `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area;
