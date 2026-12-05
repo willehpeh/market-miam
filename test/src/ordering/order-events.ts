@@ -5,7 +5,8 @@ const checkout = TestCompletedCheckout.valid();
 const { receivedAt } = TestPlaceOrder.valid();
 const order = { vendorId: checkout.vendorId, ...checkout.order };
 
-export const orderStream = (id = checkout.order.orderId): string => `ordering-order-${id}`;
+export const orderBookStream = (): string =>
+  ['ordering-order-book', checkout.vendorId, checkout.order.marketId, checkout.order.date].join('/');
 
 export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): OrderPlaced => ({
   type: 'OrderPlaced',

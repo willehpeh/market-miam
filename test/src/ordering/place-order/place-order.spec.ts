@@ -1,8 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, InMemoryTradingDays, Merchants, Orders, PlaceOrderHandler } from '@market-miam/ordering';
+import { InMemoryPayments, InMemoryTradingDays, Merchants, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
-import { orderPlaced, orderRefused, orderStream } from '../order-events';
+import { orderPlaced, orderRefused, orderBookStream } from '../order-events';
 import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 
 describe('Place Order', () => {
@@ -19,15 +19,15 @@ describe('Place Order', () => {
     const payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
     const events = new VendorScopedEvents(store);
-    handler = new PlaceOrderHandler(payments, new Orders(events), tradingDays, new Merchants(events));
+    handler = new PlaceOrderHandler(payments, new OrderBooks(events), tradingDays, new Merchants(events));
   });
 
-  const given = (...history: DomainEvent[]): void => store.seedWith(orderStream(), history, { vendorId: 'vendor-id' });
+  const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
   it('places the order Stripe holds a card for', async () => {
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderStream(), ...orderPlaced() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
@@ -35,7 +35,7 @@ describe('Place Order', () => {
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderStream(), ...orderPlaced() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
   });
 
   it('records nothing when Stripe holds the card on an account other than the vendor’s current one', async () => {
@@ -57,7 +57,7 @@ describe('Place Order', () => {
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderStream(), ...orderRefused() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderRefused() })]);
   });
 
   it('refuses the order as sold out when the vendor took one of its dishes off the menu while the customer paid', async () => {
@@ -65,7 +65,7 @@ describe('Place Order', () => {
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderStream(), ...orderRefused() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderRefused() })]);
   });
 
   it('refuses the order when the vendor closed the day while the customer paid', async () => {
@@ -74,7 +74,7 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
     ]);
   });
 
@@ -84,7 +84,7 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
     ]);
   });
 
@@ -95,7 +95,7 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
     ]);
   });
 
@@ -105,7 +105,7 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderStream(), ...orderRefused({ reason: 'ended' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'ended' }) }),
     ]);
   });
 
