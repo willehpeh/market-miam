@@ -10,21 +10,18 @@ export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Succes
 export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failure');
 export const CheckOut = createAction('[Ordering] Check Out');
 export const CheckoutOpened = createAction('[Ordering] Checkout Opened', props<{ url: string }>());
-export const CheckoutUnsent = createAction('[Ordering] Checkout Unsent');
-export const CheckoutRefused = createAction('[Ordering] Checkout Refused', props<{ reason: RefusalReason }>());
+export const CheckoutFailed = createAction('[Ordering] Checkout Failed', props<{ refused: RefusalReason | null }>());
 
 export interface OrderingState {
   asked: boolean;
   canTakePayments: boolean;
-  unsent: boolean;
-  refused: RefusalReason | null;
+  failure: { refused: RefusalReason | null } | null;
 }
 
 export const initialState: OrderingState = {
   asked: false,
   canTakePayments: false,
-  unsent: false,
-  refused: null,
+  failure: null,
 };
 
 export const orderingFeature = createFeature({
@@ -33,9 +30,8 @@ export const orderingFeature = createFeature({
     initialState,
     on(LoadOrdering, (state): OrderingState => ({ ...state, asked: true })),
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
-    on(CheckOut, (state): OrderingState => ({ ...state, unsent: false })),
-    on(CheckoutUnsent, (state): OrderingState => ({ ...state, unsent: true })),
-    on(CheckoutRefused, (state, { reason }): OrderingState => ({ ...state, refused: reason })),
+    on(CheckOut, (state): OrderingState => ({ ...state, failure: null })),
+    on(CheckoutFailed, (state, { refused }): OrderingState => ({ ...state, failure: { refused } })),
   ),
 });
 
@@ -59,3 +55,7 @@ export const selectTakingOrders = createSelector(
   selectTermsOfSale,
   (view, canTakePayments, terms) => live(view) && canTakePayments && terms !== null,
 );
+
+export const selectUnsent = createSelector(orderingFeature.selectFailure, (failure) => failure !== null && failure.refused === null);
+
+export const selectRefused = createSelector(orderingFeature.selectFailure, (failure) => failure?.refused ?? null);
