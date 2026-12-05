@@ -86,7 +86,11 @@ export class ItemSheetPageObject extends PageObject<unknown> {
   }
 
   addToBasket(): this {
-    return this.press(within(this.dialog()).getByRole('button', { name: /^Ajouter au panier/ }));
+    return this.press(this.addButton());
+  }
+
+  addButton(): HTMLElement {
+    return within(this.dialog()).getByRole('button', { name: /^Ajouter au panier/ });
   }
 
   pressContent(): this {
