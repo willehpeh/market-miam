@@ -1,4 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
+import { CheckOut } from '../ordering/ordering.actions';
 import { LoadStorefrontSuccess, storefrontFeature } from '../storefront.state';
 import { featuredMarket } from '../storefront-view-model';
 import { Basket } from './basket';
@@ -38,6 +39,7 @@ export const basketFeature = createFeature({
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (): BasketState => initialState),
+    on(CheckOut, (state): BasketState => ({ ...state, withdrawn: false })),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
       const basket = new Basket(state.lines, featuredMarket(view)?.items ?? []);
       return basket.offersEveryLine() ? state : { lines: basket.offered(), withdrawn: true };

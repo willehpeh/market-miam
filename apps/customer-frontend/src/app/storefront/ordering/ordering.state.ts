@@ -1,16 +1,10 @@
-import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
+import { createFeature, createReducer, createSelector, on } from '@ngrx/store';
 import { live } from '../live-status';
 import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
 import { TermsOfSale } from '../cgv/terms-of-sale';
 import { Checkout, RefusalReason } from './ordering';
-
-export const LoadOrdering = createAction('[Ordering] Load Ordering', props<{ subdomain: string }>());
-export const LoadOrderingSuccess = createAction('[Ordering] Load Ordering Success', props<{ canTakePayments: boolean }>());
-export const LoadOrderingFailure = createAction('[Ordering] Load Ordering Failure');
-export const CheckOut = createAction('[Ordering] Check Out');
-export const CheckoutOpened = createAction('[Ordering] Checkout Opened', props<{ url: string }>());
-export const CheckoutFailed = createAction('[Ordering] Checkout Failed', props<{ refused: RefusalReason | null }>());
+import { CheckOut, CheckoutFailed, LoadOrdering, LoadOrderingSuccess } from './ordering.actions';
 
 export interface OrderingState {
   asked: boolean;

@@ -8,7 +8,8 @@ import { StorefrontHost } from '../../core/storefront-host';
 import { live } from '../live-status';
 import { LoadStorefront, LoadStorefrontSuccess } from '../storefront.state';
 import { CheckoutFailure, Ordering } from './ordering';
-import { CheckOut, CheckoutFailed, CheckoutOpened, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess, orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
+import { CheckOut, CheckoutFailed, CheckoutOpened, LoadOrdering, LoadOrderingFailure, LoadOrderingSuccess } from './ordering.actions';
+import { orderingFeature, selectCheckout, selectTermsOfSale } from './ordering.state';
 
 @Injectable()
 export class OrderingEffects {

@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrderingFacade } from './ordering.facade';
-import { CheckOut, selectRefused, selectTakingOrders, selectUnsent } from './ordering.state';
+import { CheckOut } from './ordering.actions';
+import { selectRefused, selectTakingOrders, selectUnsent } from './ordering.state';
 
 @Injectable()
 export class StoreOrderingFacade implements OrderingFacade {
