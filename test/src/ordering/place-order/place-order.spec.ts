@@ -52,12 +52,14 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('places an order after the day’s first', async () => {
+  it('places an order after the day’s first, numbered next', async () => {
     given(orderPlaced({ orderId: 'earlier-order-id', paymentId: 'pi_test_earlier' }));
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced({ number: 2 }) }),
+    ]);
   });
 
   it('refuses the whole order when one of its dishes sold out while the customer paid', async () => {
