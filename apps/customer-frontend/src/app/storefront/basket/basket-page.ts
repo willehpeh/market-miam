@@ -35,12 +35,19 @@ import { BasketFacade } from './basket.facade';
                   <p class="text-lg text-ink">{{ line.name }}</p>
                   <p class="text-sm text-ink-soft">{{ line.unitPrice.label() }} l'unité</p>
                 </div>
-                <app-quantity-stepper
-                  [quantity]="line.quantity"
-                  [labelShown]="false"
-                  [fewest]="0"
-                  (quantityChange)="basket.change(line.changedTo($event))"
-                />
+                @if (line.soldOut) {
+                  <div class="flex items-center gap-4">
+                    <p class="font-semibold text-ink-soft">Épuisé</p>
+                    <button type="button" class="quiet" (click)="basket.change(line.changedTo(0))">Retirer</button>
+                  </div>
+                } @else {
+                  <app-quantity-stepper
+                    [quantity]="line.quantity"
+                    [labelShown]="false"
+                    [fewest]="0"
+                    (quantityChange)="basket.change(line.changedTo($event))"
+                  />
+                }
                 <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
               </div>
             </li>
