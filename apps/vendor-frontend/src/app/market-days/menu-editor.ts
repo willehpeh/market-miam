@@ -63,7 +63,7 @@ const TONES: Record<PileName, string> = {
                       Tarif marché
                     </span>
                   }
-                  <span class="shrink-0 text-sm text-muted">{{ item.priceLabel }}</span>
+                  <span class="shrink-0 text-sm text-muted">{{ item.severalFormats ? 'dès ' : '' }}{{ item.priceLabel }}</span>
                 </label>
                 @if (item.pile) {
                   <p class="-mt-1 pb-3 pl-11 pr-3 text-xs {{ item.pileTone }}">{{ item.pile }}</p>
@@ -121,7 +121,8 @@ export class MenuEditor {
       return {
         itemId: dish.itemId(),
         name: dish.name(),
-        priceLabel: cheapest.headline(market),
+        priceLabel: cheapest.priceForMarket(market).label(),
+        severalFormats: dish.pricing().formats().length > 1,
         atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',

@@ -13,7 +13,6 @@ export interface TypedFormat {
 
 export interface Format {
   name(dish: string): string;
-  headline(market: DishMarketPrice): string;
   priceForMarket(market: DishMarketPrice): Euros;
   setByMarket(market: DishMarketPrice): boolean;
   asTyped(): TypedFormat;
@@ -25,10 +24,6 @@ class OwnFormat implements Format {
 
   name(dish: string): string {
     return dish;
-  }
-
-  headline(market: DishMarketPrice): string {
-    return this.priceForMarket(market).label();
   }
 
   priceForMarket(market: DishMarketPrice): Euros {
@@ -65,13 +60,6 @@ export class NamedFormat implements Format {
 
   value(): VariantView {
     return { name: this._name, description: this._description, price: this._price.inCents() };
-  }
-
-  // The newline is load-bearing: the carte keeps it (whitespace-pre), so "dès" sits on its
-  // own line and the price column stays as narrow as its widest price. A row that does not
-  // keep whitespace reads it as a space.
-  headline(market: DishMarketPrice): string {
-    return `dès\n${this.priceForMarket(market).label()}`;
   }
 
   priceForMarket(market: DishMarketPrice): Euros {
