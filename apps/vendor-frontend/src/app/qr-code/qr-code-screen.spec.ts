@@ -30,6 +30,26 @@ describe('QrCodeScreen', () => {
     expect(page.queryCode()).not.toBeInTheDocument();
   });
 
+  it('says the vitrine could not be loaded when it failed to arrive', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.failed.set(true);
+    const page = await QrCodeScreenPageObject.render({ storefront });
+
+    expect(screen.getByText("Votre vitrine n'a pas pu être chargée.")).toBeInTheDocument();
+    expect(page.queryCode()).toBeNull();
+  });
+
+  it('asks for the vitrine again when the vendor retries', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.failed.set(true);
+    const page = await QrCodeScreenPageObject.render({ storefront });
+    storefront.loaded = false;
+
+    page.retry();
+
+    expect(storefront.loaded).toBe(true);
+  });
+
   it('shows the code for the storefront address, named after it', async () => {
     const storefront = new FakeStorefrontFacade();
     const page = await QrCodeScreenPageObject.render({ storefront });

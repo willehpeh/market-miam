@@ -13,7 +13,10 @@ import { QrCodeExport, QrCodeImage } from './qr-code-export';
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Le QR code de votre vitrine</h1>
 
-      @if (!view()) {
+      @if (failed()) {
+        <p class="mt-3 text-sm text-ink-soft">Votre vitrine n'a pas pu être chargée.</p>
+        <button type="button" class="mt-4" (click)="load()">Réessayer</button>
+      } @else if (!view()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement de votre stand…" />
         </div>
@@ -71,12 +74,17 @@ export class QrCodeScreen {
   private readonly storefront = inject(StorefrontFacade);
   private readonly exports = inject(QrCodeExport);
   readonly view = this.storefront.view;
+  readonly failed = this.storefront.failed;
   readonly published = this.storefront.published;
   readonly shareable = this.exports.canShare();
   readonly busy = signal<'save' | 'share' | null>(null);
   readonly exportError = signal(false);
 
   constructor() {
+    this.load();
+  }
+
+  protected load(): void {
     this.storefront.load();
   }
 
