@@ -23,6 +23,9 @@ import { StorefrontFooter } from './layout/storefront-footer';
 
       <div class="px-5 py-6 lg:grid lg:grid-cols-3 lg:items-start lg:gap-10 lg:px-8 lg:py-10">
         <div class="space-y-6 lg:col-span-2 lg:space-y-8">
+          @if (basket.emptied()) {
+            <p role="alert" class="font-semibold text-brand">Le marché est terminé : votre panier a été vidé.</p>
+          }
           @if (storefront.description) {
             <section>
               <!-- pre-line, not pre-wrap: honours the paragraph breaks a vendor typed
