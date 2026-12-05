@@ -14,10 +14,7 @@ export class Basket {
   }
 
   offered(): BasketLine[] {
-    return this.added.filter((line) => {
-      const dish = this.menu.find((item) => item.itemId === line.itemId);
-      return dish && dish.price.priced(dish, line);
-    });
+    return this.lines().map((line) => line.basketLine());
   }
 
   lines(): PricedLine[] {
