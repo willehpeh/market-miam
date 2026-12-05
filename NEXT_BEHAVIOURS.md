@@ -51,7 +51,7 @@ Every ordering behaviour still to build, back end and front end, most important 
 11. a payment account disabled: its held orders refused, and its storefront taking no orders until it can take payments again (step 3b, R4, Q11)
 12. an order handed over with its code, matched against the day's open orders; the vendor app's code input (step 4)
 13. a paid order handed over without its code, as its own event, the customer emailed at once; the vendor app's *remis sans code* (step 4, Q7)
-14. the market day ends: remaining holds released; paid orders not collected become no-shows, unless the vendor closed by hand and didn't reopen, which refunds them; closing by hand refuses the orders awaiting an answer, and with paid orders not collected asks the vendor to confirm (step 5, plan row 5)
+14. the market day ends: remaining holds released; paid orders not collected become no-shows, unless the vendor closed by hand and didn't reopen, which refunds them; closing by hand refuses the orders awaiting an answer, and asks the vendor to confirm when any await an answer or paid orders are not collected, counting both (decided 2026-12-05) (step 5, plan row 5)
 15. the day's customer details erased at midnight, Paris time, its key shredded (step 5)
 16. a refund recorded from Stripe's webhook, with its amount, partial ones included (step 6, Q8)
 17. a dispute opened, then won or lost, as events of its own (step 6, K6)
