@@ -62,6 +62,16 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('a refused order takes no number', async () => {
+    given(orderRefused({ orderId: 'refused-order-id', paymentId: 'pi_test_refused' }));
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced({ number: 1 }) }),
+    ]);
+  });
+
   it('refuses the whole order when one of its dishes sold out while the customer paid', async () => {
     tradingDays.markSoldOut('another-dish-id');
 
