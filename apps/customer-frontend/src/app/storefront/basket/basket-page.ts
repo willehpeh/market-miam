@@ -48,7 +48,7 @@ import { BasketFacade } from './basket.facade';
                     (quantityChange)="basket.change(line.changedTo($event))"
                   />
                 }
-                <p class="w-20 shrink-0 text-right text-lg font-bold text-ink">{{ line.price().label() }}</p>
+                <p class="w-20 shrink-0 text-right text-lg font-bold text-ink" [class.line-through]="line.soldOut">{{ line.price().label() }}</p>
               </div>
             </li>
           }
