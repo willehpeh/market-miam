@@ -13,6 +13,8 @@ export class FakeBasketFacade implements BasketFacade {
   readonly lines = computed(() => this.basket().lines());
   private readonly droppedALine = signal(false);
   readonly withdrawn = this.droppedALine.asReadonly();
+  private readonly tookAwayTheBasket = signal(false);
+  readonly emptied = this.tookAwayTheBasket.asReadonly();
 
   constructor(menu: ItemViewModel[] = []) {
     this.menu = signal(menu);
@@ -44,6 +46,7 @@ export class FakeBasketFacade implements BasketFacade {
   }
 
   ordersStop(): void {
+    this.tookAwayTheBasket.set(this.added().length > 0);
     this.added.set([]);
   }
 }

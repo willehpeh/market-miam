@@ -29,6 +29,8 @@ import { BasketLineRow } from './basket-line-row';
         }
         @if (aDishSoldOut()) {
           <p role="alert" class="mt-4 font-semibold text-brand">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</p>
+        } @else if (ordering.refused()) {
+          <p role="alert" class="mt-4 font-semibold text-brand">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</p>
         }
         <ul class="mt-6">
           @for (line of basket.lines(); track line.key()) {

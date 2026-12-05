@@ -350,6 +350,16 @@ describe('StorefrontPage', () => {
     expect(page.sheet().quantity()).toHaveTextContent('1');
   });
 
+  it('says the market has ended and the basket was emptied, once orders stop', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 1 });
+    basket.ordersStop();
+
+    await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(), basket);
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   describe('a dish already in the basket', () => {
     let basket: FakeBasketFacade;
 
