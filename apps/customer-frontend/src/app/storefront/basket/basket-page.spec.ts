@@ -191,6 +191,18 @@ describe('BasketPage', () => {
     expect(page.termsBox()).toHaveAccessibleDescription(/pas de droit de rétractation/);
   });
 
+  it('checks nothing out while a dish in the basket is sold out', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.add({ itemId: 'tatin', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true);
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(0);
+  });
+
   it('shows the total TTC of every line', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
