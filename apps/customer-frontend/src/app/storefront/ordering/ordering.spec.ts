@@ -1,3 +1,5 @@
+import { FakeKeptBasket } from '../basket/fake.kept-basket';
+import { KeptBasket } from '../basket/kept-basket';
 import { onTestFinished, vi } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -80,6 +82,7 @@ describe('Ordering', () => {
         provideStorefront(),
         provideOrdering(),
         provideBasket(),
+        { provide: KeptBasket, useValue: new FakeKeptBasket() },
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: StorefrontHost, useValue: { subdomain: 'acme', origin: 'https://acme.marketmiam.fr' } },
