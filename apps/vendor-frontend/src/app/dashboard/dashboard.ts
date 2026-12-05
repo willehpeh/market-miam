@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
+import { Feeds } from '../core/feeds';
 import { StorefrontFacade } from '../storefront/storefront.facade';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketScheduleFacade } from '../markets/market-schedule.facade';
@@ -17,7 +18,12 @@ import { SetupSteps } from './setup-steps';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, StorefrontHome, SetupSteps, MarketDayCards, BilanPrompt, Spinner, RouterLink],
   template: `
-    @if (!loaded()) {
+    @if (feeds.failed()) {
+      <mm-card>
+        <p class="text-sm text-ink-soft">Le tableau de bord n'a pas pu être chargé.</p>
+        <button type="button" class="mt-4" (click)="load()">Réessayer</button>
+      </mm-card>
+    } @else if (!loaded()) {
       <mm-card>
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement de votre stand…" />
@@ -65,6 +71,8 @@ export class Dashboard {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly legalIdentity = inject(LegalIdentityFacade);
 
+  protected readonly feeds = Feeds.of(this.storefront, this.catalogue, this.markets, this.marketDays);
+
   // The next-menu card's empty state is a warning, so the whole home waits for the days
   // rather than letting the card paint "aucun marché" and take it back a moment later.
   // The bilan prompt joins the gate for the same reason: a card appearing a moment late
@@ -93,12 +101,13 @@ export class Dashboard {
   protected readonly publishFailed = this.storefront.publishError;
 
   constructor() {
-    // Every read the home and its cards make, asked here once: nothing under this page asks
-    // for itself, so nothing it renders can reopen the gate above.
-    this.storefront.load();
-    this.catalogue.load();
-    this.markets.load();
-    this.marketDays.load();
+    this.load();
+  }
+
+  // Every read the home and its cards make, asked here once: nothing under this page asks
+  // for itself, so nothing it renders can reopen the gate above.
+  protected load(): void {
+    this.feeds.load();
     this.marketDays.loadUnrated();
     this.legalIdentity.load();
   }

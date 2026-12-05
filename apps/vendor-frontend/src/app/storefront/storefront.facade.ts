@@ -8,6 +8,7 @@ export abstract class StorefrontFacade {
   // None until the vitrine has a subdomain.
   abstract readonly address: Signal<StorefrontAddress | null>;
   abstract readonly loading: Signal<boolean>;
+  abstract readonly failed: Signal<boolean>;
   abstract readonly saved: Signal<boolean>;
   abstract readonly coverPhotoUploading: Signal<boolean>;
   abstract readonly coverPhotoError: Signal<boolean>;

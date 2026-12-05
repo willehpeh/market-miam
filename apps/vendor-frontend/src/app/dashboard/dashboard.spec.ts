@@ -73,6 +73,8 @@ function fakeStores() {
   };
 }
 
+type Feeds = ReturnType<typeof fakeStores> & { marketDays: FakeMarketDayFacade };
+
 // Every setup step done, as the stores answer once the dashboard has asked: a vitrine with
 // its name, photo and address, a dish, a market and the mentions légales.
 function deliverReady(
@@ -194,6 +196,42 @@ describe('Dashboard', () => {
     page.detectChanges();
 
     expect(page.legalIdentityLink()).toHaveAttribute('href', '/dashboard/legal-identity');
+  });
+
+  it.each([
+    ['the storefront', (feeds: Feeds) => {
+      feeds.storefront.view.set(undefined);
+      feeds.storefront.failed.set(true);
+    }],
+    ['the catalogue', (feeds: Feeds) => feeds.catalogue.failed.set(true)],
+    ['the schedules', (feeds: Feeds) => feeds.markets.failed.set(true)],
+    ['the market days', (feeds: Feeds) => feeds.marketDays.failed.set(true)],
+  ])('says the dashboard could not be loaded when %s failed to arrive', async (_feed, fail) => {
+    const feeds = { ...fakeStores(), marketDays: new FakeMarketDayFacade() };
+    deliverReady(feeds, { published: true });
+    fail(feeds);
+    const page = await DashboardPageObject.render(feeds);
+
+    expect(screen.getByText("Le tableau de bord n'a pas pu être chargé.")).toBeInTheDocument();
+    expect(page.queryAnyLink()).not.toBeInTheDocument();
+  });
+
+  it('asks every feed again when the vendor retries', async () => {
+    const feeds = { ...fakeStores(), marketDays: new FakeMarketDayFacade() };
+    feeds.catalogue.failed.set(true);
+    const page = await DashboardPageObject.render(feeds);
+    feeds.storefront.loaded = feeds.catalogue.loaded = feeds.markets.loaded = feeds.marketDays.loaded = false;
+    feeds.legalIdentity.loadCalled = false;
+    feeds.marketDays.loadedUnrated = 0;
+
+    page.retry();
+
+    expect(feeds.storefront.loaded).toBe(true);
+    expect(feeds.catalogue.loaded).toBe(true);
+    expect(feeds.markets.loaded).toBe(true);
+    expect(feeds.marketDays.loaded).toBe(true);
+    expect(feeds.marketDays.loadedUnrated).toBe(1);
+    expect(feeds.legalIdentity.loadCalled).toBe(true);
   });
 
   it('waits for the storefront to arrive before showing steps or the published home', async () => {
