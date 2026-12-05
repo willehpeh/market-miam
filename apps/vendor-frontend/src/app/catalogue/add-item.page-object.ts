@@ -89,6 +89,11 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return this.type(this.descriptionField(), description);
   }
 
+  leaveName(): this {
+    fireEvent.blur(this.nameField());
+    return this;
+  }
+
   leavePrice(): this {
     fireEvent.blur(this.priceField());
     return this;
@@ -183,8 +188,12 @@ export class AddItemPageObject extends PageObject<AddItem> {
 
   // The allergens
 
+  allergensGroup(): HTMLElement {
+    return screen.getByRole('group', { name: /allergènes/i });
+  }
+
   allergens(): HTMLElement[] {
-    return within(screen.getByRole('group', { name: /allergènes/i })).getAllByRole('checkbox');
+    return within(this.allergensGroup()).getAllByRole('checkbox');
   }
 
   allergen(name: RegExp): HTMLElement {
