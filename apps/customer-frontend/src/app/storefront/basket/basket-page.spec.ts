@@ -52,6 +52,14 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
   ],
 };
 
+const BOURGUIGNON_SOLD_OUT: StorefrontViewModel = {
+  ...CHEZ_MARIE,
+  upcomingMarkets: CHEZ_MARIE.upcomingMarkets.map((market) => ({
+    ...market,
+    items: market.items.map((item) => ({ ...item, soldOut: item.itemId === 'bourguignon' })),
+  })),
+};
+
 describe('BasketPage', () => {
   function open(
     view: StorefrontViewModel | null,
@@ -122,20 +130,22 @@ describe('BasketPage', () => {
   });
 
   it('marks a dish sold out since it was added Épuisé, and takes it out with Retirer', async () => {
-    const [market] = CHEZ_MARIE.upcomingMarkets;
-    const soldOut: StorefrontViewModel = {
-      ...CHEZ_MARIE,
-      upcomingMarkets: [
-        { ...market, items: market.items.map((item) => ({ ...item, soldOut: item.itemId === 'bourguignon' })) },
-      ],
-    };
-    const basket = basketFor(soldOut);
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const page = await open(soldOut, basket);
+    const page = await open(BOURGUIGNON_SOLD_OUT, basket);
 
     expect(page.line('Bœuf bourguignon')).toHaveTextContent('Épuisé');
     page.withdraw('Bœuf bourguignon');
     expect(page.queryLine('Bœuf bourguignon')).not.toBeInTheDocument();
+  });
+
+  it('says to take out a dish that has sold out since it was added', async () => {
+    const basket = basketFor(BOURGUIGNON_SOLD_OUT);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    await open(BOURGUIGNON_SOLD_OUT, basket);
+
+    expect(screen.getByRole('alert')).toHaveTextContent("Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.");
   });
 
   it('asks for the CGV to be accepted when Commander is pressed with the box unticked, and checks nothing out', async () => {
