@@ -342,7 +342,7 @@ Polling on both sides, web push for the vendor. No WebSockets: every client acti
 Vendor latency is dominated by the vendor glancing at the screen, not by the poll interval.
 
 - "Something changed" is an observable port in the frontend; the adapter is a timer now. SSE later = adapter swap, refetch code unchanged.
-- Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls.
+- Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls. Deferred until poll volume or database load shows in Honeycomb: a poll costs one indexed read until then (2026-12-05).
 
 **At 500 vendors** (Saturday-noon estimate: ~400 live vendors at 5 s ≈ 80 req/s; ~2.2 orders/s × 3 min pending ≈ 400 customers at 3 s ≈ 130 req/s; ~200 req/s total, cheap reads):
 
