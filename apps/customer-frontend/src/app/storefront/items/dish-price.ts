@@ -19,7 +19,7 @@ export class FlatPrice implements DishPrice {
   }
 
   priced(dish: PricedDish, line: BasketLine): PricedLine {
-    return new PricedLine(line.itemId, dish.name, this.price, line.quantity, dish.soldOut ?? false);
+    return new PricedLine(line, dish.name, this.price, dish.soldOut ?? false);
   }
 }
 
@@ -34,9 +34,7 @@ export class PricePerVariant implements DishPrice {
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
     const format = this.formats.find((each) => each.name === line.variant);
-    return format
-      ? new PricedLine(line.itemId, `${dish.name} · ${format.name}`, format.price, line.quantity, dish.soldOut ?? false, format.name)
-      : null;
+    return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, dish.soldOut ?? false) : null;
   }
 }
 
