@@ -1,0 +1,36 @@
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
+import { orderBookStream, orderPlaced } from '../order-events';
+
+describe('OrderList', () => {
+  let store: InMemoryEventStore;
+  let views: InMemoryOrderListViews;
+  let subscription: PollingSubscription;
+
+  const given = (...history: DomainEvent[]): void =>
+    store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  beforeEach(() => {
+    store = new InMemoryEventStore();
+    views = new InMemoryOrderListViews();
+    subscription = new PollingSubscription(store, new OrderListProjection(views), new InMemoryCheckpoint('order-list'));
+  });
+
+  it('lists a placed order in its day, awaiting the vendor’s answer', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    expect(await views.forDay('vendor-id', 'market-id', '2026-11-21')).toEqual([
+      {
+        number: 1,
+        lines: [
+          { dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250 },
+          { dishId: 'another-dish-id', name: 'Another dish', variant: 'Small', quantity: 1, unitPrice: 900 },
+        ],
+        receivedAt: '2026-11-21T11:42:00.000Z',
+        status: 'awaiting-answer',
+      },
+    ]);
+  });
+});
