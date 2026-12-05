@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { OrderListViews, OrderListViewStore } from '@market-miam/ordering';
-import { listedOrder } from './order-list/test-data';
+import { listedOrder, vendorMarketDay } from './order-list/test-data';
 
 type Store = OrderListViews & OrderListViewStore;
 
@@ -13,10 +13,10 @@ export function orderListViewsContract(name: string, create: () => Store): void 
     });
 
     it('lists an order at another market that day apart', async () => {
-      await store.add('v1', 'market-1', '2026-11-21', listedOrder(1));
-      await store.add('v1', 'market-2', '2026-11-21', listedOrder(1));
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(1));
+      await store.add(vendorMarketDay('v1', 'market-2', '2026-11-21'), listedOrder(1));
 
-      expect(await store.forMarketDay('v1', 'market-1', '2026-11-21')).toEqual([listedOrder(1)]);
+      expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([listedOrder(1)]);
     });
   });
 }

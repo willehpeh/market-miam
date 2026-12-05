@@ -1,6 +1,6 @@
 import { FindTodaysOrders, FindTodaysOrdersHandler, InMemoryOrderListViews } from '@market-miam/ordering';
 import { clockAt } from '../../clock-at';
-import { listedOrder } from './test-data';
+import { listedOrder, vendorMarketDay } from './test-data';
 
 const TODAY = '2026-11-21';
 
@@ -14,8 +14,8 @@ describe('FindTodaysOrders', () => {
   });
 
   it('answers the orders the vendor received today at the market', async () => {
-    await views.add('vendor-id', 'market-id', '2026-11-20', listedOrder(1));
-    await views.add('vendor-id', 'market-id', TODAY, listedOrder(2));
+    await views.add(vendorMarketDay('vendor-id', 'market-id', '2026-11-20'), listedOrder(1));
+    await views.add(vendorMarketDay('vendor-id', 'market-id', TODAY), listedOrder(2));
 
     expect(await handler.execute(new FindTodaysOrders('vendor-id', 'market-id'))).toEqual([listedOrder(2)]);
   });
