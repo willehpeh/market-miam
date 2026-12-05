@@ -16,6 +16,7 @@ import {
   StorefrontNotPublishedError,
   TermsOfSaleNotAcceptedError,
 } from '@market-miam/ordering';
+import { EmptyValueError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
@@ -76,6 +77,12 @@ describe('Start Checkout', () => {
     await expect(
       handler.execute(new StartCheckout('nobody-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
     ).rejects.toThrow(StorefrontNotPublishedError);
+  });
+
+  it('refuses a checkout naming no market', async () => {
+    await expect(
+      handler.execute(new StartCheckout('acme-bakery', '', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
+    ).rejects.toThrow(EmptyValueError);
   });
 
   it.each<[string, DomainEvent[]]>([
