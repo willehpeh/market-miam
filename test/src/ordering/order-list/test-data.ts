@@ -7,7 +7,7 @@ export const vendorMarketDay = (vendorId: string, marketId: string, date: string
 
 export const listedOrder = (number: number): ListedOrder => ({
   number,
-  lines: [{ dishId: 'dish-id', name: 'Dish', quantity: 1, unitPrice: 1250 }],
+  lines: [{ name: 'Dish', quantity: 1, unitPrice: 1250 }],
   receivedAt: '10:00',
   status: 'awaiting-answer',
 });

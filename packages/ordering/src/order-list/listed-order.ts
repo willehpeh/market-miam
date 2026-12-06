@@ -1,8 +1,12 @@
-import { OrderLine } from '../order';
+export type ListedOrderLine = {
+  name: string;
+  quantity: number;
+  unitPrice: number;
+};
 
 export type ListedOrder = {
   number: number;
-  lines: OrderLine[];
+  lines: ListedOrderLine[];
   receivedAt: string;
   status: 'awaiting-answer';
 };

@@ -5,7 +5,7 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { holdAnOrderToday, lines } from './an-order-held-today';
+import { holdAnOrderToday } from './an-order-held-today';
 
 describe('Today’s orders over HTTP', () => {
   let app: INestApplication;
@@ -31,6 +31,16 @@ describe('Today’s orders over HTTP', () => {
 
     await vendor
       .todaysOrders('market-1')
-      .expect(200, [{ number: 1, lines, receivedAt: '11:00', status: 'awaiting-answer' }]);
+      .expect(200, [
+        {
+          number: 1,
+          lines: [
+            { name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
+            { name: 'Pizza · Pepperoni', quantity: 1, unitPrice: 1200 },
+          ],
+          receivedAt: '11:00',
+          status: 'awaiting-answer',
+        },
+      ]);
   });
 });

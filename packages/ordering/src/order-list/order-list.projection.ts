@@ -10,7 +10,11 @@ export class OrderListProjection implements Projection {
     OrderPlaced: ({ payload }) =>
       this.store.add(new VendorMarketDay(new VendorId(payload.vendorId), new MarketId(payload.marketId), new LocalDate(payload.date)), {
         number: payload.number,
-        lines: payload.lines,
+        lines: payload.lines.map((line) => ({
+          name: `${line.name}${line.variant === undefined ? '' : ` · ${line.variant}`}`,
+          quantity: line.quantity,
+          unitPrice: line.unitPrice,
+        })),
         receivedAt: new Instant(payload.placedAt).inParis().time().value(),
         status: 'awaiting-answer',
       }),
