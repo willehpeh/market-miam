@@ -10,7 +10,7 @@ import { formatTime } from '../core/french-date';
         <h3>n° {{ order.number }}</h3>
         <p>reçue à {{ formatTime(order.receivedAt) }}</p>
         @for (line of order.lines; track $index) {
-          <p>{{ line.name }}</p>
+          <p>{{ line.quantity }} × {{ line.name }}</p>
         }
       </article>
     }
