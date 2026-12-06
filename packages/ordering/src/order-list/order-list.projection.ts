@@ -1,4 +1,4 @@
-import { Instant, LocalDate } from '@market-miam/common';
+import { LocalDate } from '@market-miam/common';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { OrderPlaced, VendorMarketDay } from '../order';
@@ -9,7 +9,7 @@ import { OrderListViewStore } from './order-list-view.store';
 export class OrderListProjection implements Projection {
   private readonly handlers = new EventHandlers<OrderPlaced>({
     OrderPlaced: ({ payload }) =>
-      this.store.add(new VendorMarketDay(new VendorId(payload.vendorId), new MarketId(payload.marketId), new LocalDate(payload.date)), this.listed(payload)),
+      this.store.add(new VendorMarketDay(new VendorId(payload.vendorId), new MarketId(payload.marketId), new LocalDate(payload.date)), new ListedOrder(payload)),
   });
 
   constructor(private readonly store: OrderListViewStore) {}
@@ -24,18 +24,5 @@ export class OrderListProjection implements Projection {
 
   reset(): Promise<void> {
     return this.store.clear();
-  }
-
-  private listed(placed: OrderPlaced['payload']): ListedOrder {
-    return {
-      number: placed.number,
-      lines: placed.lines.map((line) => ({
-        name: `${line.name}${line.variant === undefined ? '' : ` · ${line.variant}`}`,
-        quantity: line.quantity,
-      })),
-      total: placed.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0),
-      receivedAt: new Instant(placed.placedAt).inParis().time().value(),
-      status: 'awaiting-answer',
-    };
   }
 }
