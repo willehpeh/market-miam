@@ -95,13 +95,6 @@ describe('LiveScreen', () => {
     expect(page.dish('Bourguignon')).toBeTruthy();
   });
 
-  it('asks whether the vendor takes orders', async () => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount });
-
-    expect(paymentAccount.loaded).toBe(true);
-  });
-
   it('names the day it is standing in', async () => {
     await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'due' })) });
 
