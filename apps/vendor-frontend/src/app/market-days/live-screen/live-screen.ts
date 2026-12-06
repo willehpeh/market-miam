@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, fromEvent, Observable } from 'rxjs';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, filter, fromEvent, Observable, switchMap } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../../core/card';
 import { Spinner } from '../../core/spinner';
@@ -227,6 +227,7 @@ export class LiveScreen {
   readonly day = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
 
   readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
+  private readonly takesOrdersNow = computed(() => this.hasTabs() && !!this.day()?.isTrading());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = computed(() => this.orders.today().length);
@@ -249,9 +250,11 @@ export class LiveScreen {
     this.catalogue.load();
     this.paymentAccount.load();
     this.readTodaysOrders();
-    this.orderChanges
-      .changes()
-      .pipe(takeUntilDestroyed())
+    toObservable(this.takesOrdersNow)
+      .pipe(
+        switchMap((takesOrders) => (takesOrders ? this.orderChanges.changes() : EMPTY)),
+        takeUntilDestroyed(),
+      )
       .subscribe(() => this.readTodaysOrders());
     this.phoneComingBackToTheScreen()
       .pipe(takeUntilDestroyed())
