@@ -26,9 +26,10 @@ describe('OrderList', () => {
       {
         number: 1,
         lines: [
-          { name: 'Dish', quantity: 2, unitPrice: 1250 },
-          { name: 'Another dish · Small', quantity: 1, unitPrice: 900 },
+          { name: 'Dish', quantity: 2 },
+          { name: 'Another dish · Small', quantity: 1 },
         ],
+        total: 3400,
         receivedAt: '12:42',
         status: 'awaiting-answer',
       },
