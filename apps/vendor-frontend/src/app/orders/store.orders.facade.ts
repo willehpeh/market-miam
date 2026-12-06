@@ -8,6 +8,7 @@ export class StoreOrdersFacade implements OrdersFacade {
   private readonly store = inject(Store);
 
   readonly today = this.store.selectSignal(ordersFeature.selectToday);
+  readonly failed = this.store.selectSignal(ordersFeature.selectFailed);
 
   load(marketId: string): void {
     this.store.dispatch(LoadTodaysOrders({ marketId }));

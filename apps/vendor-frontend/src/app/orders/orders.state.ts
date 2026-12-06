@@ -9,16 +9,18 @@ export const LoadTodaysOrdersSuccess = createAction(
 
 export interface OrdersState {
   today: ListedOrderView[];
+  failed: boolean;
 }
 
 export const initialState: OrdersState = {
   today: [],
+  failed: false,
 };
 
 export const ordersFeature = createFeature({
   name: 'orders',
   reducer: createReducer(
     initialState,
-    on(LoadTodaysOrdersSuccess, (_, { orders }) => ({ today: orders })),
+    on(LoadTodaysOrdersSuccess, (state, { orders }) => ({ ...state, today: orders })),
   ),
 });

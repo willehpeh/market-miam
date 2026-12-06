@@ -36,6 +36,9 @@ import { TodaysOrders } from '../../orders/todays-orders';
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
           @if (!dishesOpen()) {
+            @if (orders.failed()) {
+              <p role="alert" class="mt-4 text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
+            }
             <mm-todays-orders [orders]="orders.today()" />
           }
         }

@@ -5,9 +5,13 @@ import { ListedOrderView } from './listed-order';
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
   readonly today = signal<ListedOrderView[]>([]);
+  readonly failed = signal(false);
+  private unreachable = false;
   private readonly heldAt = new Map<string, ListedOrderView[]>();
 
-  goUnreachable(): void {}
+  goUnreachable(): void {
+    this.unreachable = true;
+  }
 
   holding(marketId: string, orders: ListedOrderView[]): void {
     this.heldAt.set(marketId, orders);
@@ -15,5 +19,6 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   load(marketId: string): void {
     this.today.set(this.heldAt.get(marketId) ?? []);
+    this.failed.set(this.unreachable);
   }
 }
