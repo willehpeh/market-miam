@@ -203,7 +203,7 @@ describe('Stuck-subscription health', () => {
 
   // The gap ADR 0050 left open, from the health route's side: a poll that hangs never
   // rejects, so retry() never engages and consecutiveFailures stays 0 forever while
-  // exhaustMap discards every later poke. Counting failures cannot tell "never failed"
+  // every later poke waits behind it. Counting failures cannot tell "never failed"
   // apart from "never ran" — only elapsed time can.
   it('goes unavailable once a processor has stopped completing polls at all', async () => {
     await boot();

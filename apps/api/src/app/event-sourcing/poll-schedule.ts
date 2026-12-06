@@ -14,9 +14,9 @@ export class PollSchedule {
   // week of handler spans showed 4-275ms from commit to handler, against the
   // ~2.5min mean the timer alone would give. A dropped LISTEN reconnects and
   // fires its own catch-up poke, and the leading zero polls immediately on
-  // startup, so what is left for the timer is the narrow race where a poke lands
-  // mid-poll and exhaustMap discards it. Five minutes bounds that without paying
-  // for 11.5k idle polls a day.
+  // startup, and a poke landing mid-poll queues one more poll after it, so what is
+  // left for the timer is a poke that never arrives. Five minutes bounds that
+  // without paying for 11.5k idle polls a day.
   static pokedWithBackstop(pokes: Observable<void>, backstopMs = 300_000): PollSchedule {
     return new PollSchedule(merge(timer(0, backstopMs), pokes).pipe(mapToUndefined()));
   }

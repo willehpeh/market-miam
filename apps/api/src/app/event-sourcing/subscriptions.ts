@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown, Optional } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { exhaustMap, from, mergeMap, retry, Subject, takeUntil, timer } from 'rxjs';
+import { concatMap, defer, from, mergeMap, retry, Subject, takeUntil, throttle, timer } from 'rxjs';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   Checkpoint,
@@ -61,7 +61,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   private readonly failures = new Map<string, number>();
   // When each consumer last finished a polling cycle. The failure count alone cannot tell
   // "never failed" from "never ran": a poll that hangs rather than rejects leaves retry()
-  // unengaged and the count at zero forever, while exhaustMap discards every later poke
+  // unengaged and the count at zero forever, while every later poke waits behind it
   // (ADR 0050). Elapsed time is the only signal that separates the two, so the health
   // route reads liveness from here and severity from the count above.
   private readonly lastPolled = new Map<string, number>();
@@ -193,13 +193,21 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private wakeSubscription() {
-    return (consumer: CheckpointedConsumer) => this.schedule.pokes().pipe(
-      exhaustMap(() =>
-        consumer.subscription.poll().then(() => {
-          this.polled(consumer.name);
-          this.failures.delete(consumer.name);
-        }),
-      ),
+    return (consumer: CheckpointedConsumer) => defer(() => {
+      const pollEnded = new Subject<void>();
+      return this.schedule.pokes().pipe(
+        throttle(() => pollEnded, { leading: true, trailing: true }),
+        concatMap(() =>
+          consumer.subscription
+            .poll()
+            .then(() => {
+              this.polled(consumer.name);
+              this.failures.delete(consumer.name);
+            })
+            .finally(() => pollEnded.next()),
+        ),
+      );
+    }).pipe(
       // ponytail: exponential backoff, capped, reset once a poll succeeds. Infinite
       // retries are deliberate — a transient store outage should recover, not kill
       // the consumer. A poison event (handler throws on the same event every time)
