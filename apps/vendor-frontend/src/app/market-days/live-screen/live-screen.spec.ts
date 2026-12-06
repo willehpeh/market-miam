@@ -156,6 +156,16 @@ describe('LiveScreen', () => {
     expect(page.orders()).toHaveLength(1);
   });
 
+  it('re-reads today’s orders as soon as the phone comes back to the screen', async () => {
+    const orders = todaysOrders();
+    const page = await openOnATradingDay(orders);
+    orders.holding('market-1', [listedOrder()]);
+
+    page.leaveTab().comeBackToTab();
+
+    expect(page.orders()).toHaveLength(1);
+  });
+
   it('says so when today’s orders cannot be read', async () => {
     const orders = new FakeOrdersFacade();
     orders.goUnreachable();
