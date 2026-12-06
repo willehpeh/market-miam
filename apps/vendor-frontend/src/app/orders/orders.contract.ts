@@ -8,7 +8,7 @@ export interface OrdersUnderTest {
   loadFailed(marketId: string): void;
 }
 
-const BOURGUIGNON: ListedOrderView = { number: 1, lines: [{ name: 'Bourguignon' }], receivedAt: '11:42' };
+const BOURGUIGNON: ListedOrderView = { number: 1, lines: [{ name: 'Bourguignon', quantity: 1 }], receivedAt: '11:42' };
 
 export function ordersContract(name: string, create: () => OrdersUnderTest): void {
   describe(`Orders facade contract: ${name}`, () => {

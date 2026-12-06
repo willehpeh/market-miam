@@ -30,7 +30,7 @@ function receiving(...placed: Partial<ListedOrderView>[]): FakeOrdersFacade {
   const orders = new FakeOrdersFacade();
   orders.holding(
     'market-1',
-    placed.map((order) => ({ number: 1, lines: [{ name: 'Bourguignon' }], receivedAt: '11:42', ...order })),
+    placed.map((order) => ({ number: 1, lines: [{ name: 'Bourguignon', quantity: 1 }], receivedAt: '11:42', ...order })),
   );
   return orders;
 }
@@ -84,7 +84,7 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
       paymentAccount: takingOrders(),
-      orders: receiving({ lines: [{ name: 'Bourguignon' }] }),
+      orders: receiving({ lines: [{ name: 'Bourguignon', quantity: 1 }] }),
     });
 
     expect(page.orders()).toHaveLength(1);
@@ -109,6 +109,16 @@ describe('LiveScreen', () => {
     });
 
     expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
+  });
+
+  it('says how many of each dish an order asks for', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: showing(day({ phase: 'trading' })),
+      paymentAccount: takingOrders(),
+      orders: receiving({ lines: [{ name: 'Curry de légumes', quantity: 2 }] }),
+    });
+
+    expect(within(page.orders()[0]).getByText(/2 × Curry de légumes/)).toBeTruthy();
   });
 
   it('says so when today’s orders cannot be read', async () => {
