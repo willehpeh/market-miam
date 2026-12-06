@@ -121,6 +121,17 @@ describe('LiveScreen', () => {
     expect(within(page.orders()[0]).getByText(/2 × Curry de légumes/)).toBeTruthy();
   });
 
+  it('gathers the orders awaiting an answer under a heading that counts them', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: showing(day({ phase: 'trading' })),
+      paymentAccount: takingOrders(),
+      orders: receiving({ number: 14 }, { number: 15 }),
+    });
+
+    expect(within(page.newOrders()).getAllByRole('article')).toHaveLength(2);
+    expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
+  });
+
   it('gives each order its total', async () => {
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
