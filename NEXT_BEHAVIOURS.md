@@ -28,7 +28,7 @@ comes next; each line points at the doc that holds the detail. Update it when a 
 * the lawyer — brief ready to send: 17 questions with dated copies of the texts and the draft vendor terms. No lawyer has reviewed any Market Miam text yet, so E1 asks for a full read of all of them (`docs/ordering-board/avocat.html`, `docs/CGU-CGV-PLAN.md`)
 * the accountant — brief ready to send: 7 questions on cash-register software, e-invoicing, refunds and disputes, and dishes' VAT rates (`docs/ordering-board/expert-comptable.html`)
 * Stripe — one message to support, ready to send (plan, *Open*): whether a valid hold can still be refused at capture, and what reports it (Q5); whether an object fetched just after a thin event shows that event's change (ADR 0067); what becomes of Express accounts if their preview ends, needed before the live client's first live account (Q14)
-* the owner, outside the repo — the Tally form's copy, a CTA and the demo link checked on the real domain (`docs/WEBSITE-PLAN.md` §1–2); the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark registration (`docs/MARKET_MIAM.md`)
+* the owner, outside the repo — the Tally form's copy, a CTA and the demo link checked on the real domain (`docs/WEBSITE-PLAN.md` §1–2); the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark registration (`docs/MARKET_MIAM.md`); in Render's dashboard, the api's `TZ` variable deleted if Render kept it (ADR 0072); in Cloudinary's Console, Settings › Security, *Fetched URL* ticked under the restricted image types; the remote branches already on `main` deleted, which a cloud session cannot do (`git branch -r --merged origin/main` lists them)
 
 **Next**
 
@@ -95,7 +95,9 @@ From the review of 2026-12-04: drift and correctness first, then boundaries, mos
 * variant follow-ups: per-variant photos · incremental variant commands · drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
 * the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
 * mutation testing for the frontends: `stryker.conf.mjs` mutates `packages/**` only, so the apps are measured by hand with `tools/storefront-checks/mutate.py`. Spike Stryker on `vendor-frontend`: whether its vitest runner can drive Angular's unit-test builder; it would cover the TypeScript, not the templates' bindings, which stay with hand-written breaks
-* the vendor app's facade fakes' name, open with the owner: they record the commands they receive, which CLAUDE.md names a `Spy…`; keep `Fake…` as ADR 0061 has them, rename them, or split each into a stub and a spy (`docs/PICK-UP-POLISH.md`)
+* the vendor app's facade fakes' name, open with the owner: they record the commands they receive, which CLAUDE.md names a `Spy…`; keep `Fake…` as ADR 0061 has them, rename them, or split each into a stub and a spy; a fake that works, held to its store by a contract, is a fake (ADR 0061's amendment)
+* two banner wordings an agent chose, to confirm: *Le marché n'a pas été ajouté. Veuillez réessayer.* and *Le marché n'a pas été modifié. Veuillez réessayer.* (`apps/vendor-frontend/src/app/markets/market-schedule.effects.ts`)
+* two vendor app specs without a page object (ADR 0062): `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts`
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)
 

@@ -128,7 +128,11 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
   break; the words are checked by hand.
 - **Markup changes are seen.** Screenshot before and after (`tools/storefront-checks/shots.mjs`, `shotdiff.py`); a
-  mock-up can be the real build with the change inserted into the page.
+  mock-up can be the real build with the change inserted into the page. In the vendor and admin apps, which
+  `shots.mjs` does not serve, a throwaway spec in the screen's folder renders its page object, copies each input's value
+  into its attribute, and writes `document.head`'s styles and the body to a file through
+  `process.getBuiltinModule('fs')`; Playwright renders that file with the app's built `styles-*.css` at 390 px. Delete
+  the spec after.
 - **Start every behaviour with a use-case test in the `test` project, outside in, wherever possible.** The api
   spec comes last, as the one check that the wiring holds, through its api objects (ADR 0064); it is not the
   outer loop, and behaviour it would imply, such as a controller calling a port, belongs in a use case first.
