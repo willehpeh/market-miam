@@ -4,16 +4,15 @@ import { PaymentAccountView } from './payment-account';
 
 @Injectable()
 export class FakePaymentAccountFacade implements PaymentAccountFacade {
-  readonly canTakePayments = signal(false);
+  private readonly taking = signal(false);
   private answer: PaymentAccountView = { canTakePayments: false };
-  loaded = false;
+  readonly canTakePayments = this.taking.asReadonly();
 
   answering(account: PaymentAccountView): void {
     this.answer = account;
   }
 
   load(): void {
-    this.loaded = true;
-    this.canTakePayments.set(this.answer.canTakePayments);
+    this.taking.set(this.answer.canTakePayments);
   }
 }
