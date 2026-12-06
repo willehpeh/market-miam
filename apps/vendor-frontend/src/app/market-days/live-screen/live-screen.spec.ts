@@ -129,6 +129,12 @@ describe('LiveScreen', () => {
     expect(page.ordersTab()).toHaveTextContent(/2/);
   });
 
+  it('counts nothing on the Commandes tab while no order is new', async () => {
+    const page = await tradingWith(receiving());
+
+    expect(page.ordersTab()).not.toHaveTextContent(/\d/);
+  });
+
   it('says so when today’s orders cannot be read', async () => {
     const orders = new FakeOrdersFacade();
     orders.goUnreachable();
