@@ -262,6 +262,10 @@
     background: var(--color-surface);
     box-shadow: var(--shadow-frame);
   }
+  .sheet h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
   .sheet > section::before {
     content: "";
     align-self: center;
@@ -283,6 +287,10 @@
     font-size: 0.875rem;
     font-weight: 700;
   }
+  .undo > button {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+  }
   .undo > .drain {
     grid-column: 1 / -1;
     height: 0.375rem;
@@ -296,7 +304,19 @@
     border-radius: var(--radius-pill);
     background: var(--color-brand);
     transform-origin: left;
-    transition: transform 1s linear;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .undo > .drain.running > span {
+      animation: drain 5s linear forwards;
+    }
+  }
+  @keyframes drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
   }
   /* the digits of a code being typed, one cell each; the next one to fill carries .next */
   .code-digits {
@@ -315,6 +335,7 @@
     font-family: var(--font-mono);
     font-size: 1.875rem;
     font-weight: 700;
+    color: var(--color-ink);
   }
   .code-digits > span.next {
     border: 2px solid var(--color-brand);
@@ -332,6 +353,7 @@
     background: var(--color-surface);
     box-shadow: none;
     font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
     color: var(--color-ink);
   }
   .keypad > button:active {
@@ -352,15 +374,18 @@
     padding: 0.75rem;
     border-radius: var(--radius-card);
     font-size: 0.875rem;
+    line-height: 1.25rem;
   }
   .banner > :not(:first-child) {
     grid-column: 2;
   }
   .banner > :first-child {
     margin-top: 0.125rem;
+    font-size: 1.125rem;
   }
   .banner > strong {
     font-size: 1rem;
+    line-height: 1.5rem;
   }
   .banner > button {
     justify-self: start;
@@ -408,11 +433,16 @@
     font-size: 1.5rem;
     color: var(--color-ink-soft);
   }
+  .stepper > button:hover {
+    background: var(--color-surface-sunk);
+  }
   .stepper > output {
     min-width: 5.5rem;
     text-align: center;
     font-size: 1.5rem;
+    line-height: 2rem;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
   }
 }
