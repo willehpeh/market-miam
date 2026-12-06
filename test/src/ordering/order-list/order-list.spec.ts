@@ -26,8 +26,8 @@ describe('OrderList', () => {
       {
         number: 1,
         lines: [
-          { dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250 },
-          { dishId: 'another-dish-id', name: 'Another dish', variant: 'Small', quantity: 1, unitPrice: 900 },
+          { name: 'Dish', quantity: 2, unitPrice: 1250 },
+          { name: 'Another dish · Small', quantity: 1, unitPrice: 900 },
         ],
         receivedAt: '12:42',
         status: 'awaiting-answer',
