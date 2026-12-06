@@ -1,4 +1,5 @@
-import { screen, waitFor } from '@testing-library/angular';
+import { Signal, signal } from '@angular/core';
+import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
 import { testMarketDayView as day } from '../test-market-day-view.builder';
@@ -9,6 +10,19 @@ import { catalogueItem } from '../../catalogue/catalogue-item.builder';
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
+
+interface ListedOrderView {
+  number: number;
+  lines: { name: string }[];
+}
+
+abstract class OrdersFacade {
+  abstract readonly today: Signal<ListedOrderView[]>;
+}
+
+class FakeOrdersFacade implements OrdersFacade {
+  readonly today = signal<ListedOrderView[]>([]);
+}
 
 // Market days whose one day has already arrived.
 function showing(view: MarketDayView): FakeMarketDayFacade {
@@ -64,6 +78,21 @@ describe('LiveScreen', () => {
     await LiveScreenPageObject.render({ marketDays: showing(ended), paymentAccount });
 
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('lists today’s orders under Commandes', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.canTakePayments.set(true);
+    const orders = new FakeOrdersFacade();
+    orders.today.set([{ number: 1, lines: [{ name: 'Bourguignon' }] }]);
+    const page = await LiveScreenPageObject.render({
+      marketDays: showing(day({ phase: 'trading' })),
+      paymentAccount,
+      providers: [{ provide: OrdersFacade, useValue: orders }],
+    });
+
+    expect(page.orders()).toHaveLength(1);
+    expect(within(page.orders()[0]).getByText(/Bourguignon/)).toBeTruthy();
   });
 
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
