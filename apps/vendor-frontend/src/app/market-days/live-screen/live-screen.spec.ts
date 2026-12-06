@@ -49,6 +49,12 @@ describe('LiveScreen', () => {
     expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
   });
 
+  it('shows no tabs to a vendor who takes no orders', async () => {
+    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })) });
+
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.canTakePayments.set(true);
