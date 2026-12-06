@@ -21,3 +21,20 @@ ordersContract('the store', () => {
     },
   };
 });
+
+describe('Today’s orders, read over HTTP', () => {
+  it('lets a slow read land though it is asked for again meanwhile', () => {
+    TestBed.configureTestingModule({ providers: [provideStore(), provideOrders(), provideHttpClientTesting()] });
+    const orders = TestBed.inject(OrdersFacade);
+    const api = TestBed.inject(HttpTestingController);
+    const bourguignon = { number: 1, lines: [{ name: 'Bourguignon', quantity: 1 }], total: 1300, receivedAt: '11:42' };
+    orders.load('market-1');
+    const slow = api.expectOne('/api/orders/today?market=market-1');
+
+    orders.load('market-1');
+
+    expect(slow.cancelled).toBe(false);
+    slow.flush([bourguignon]);
+    expect(orders.today()).toEqual([bourguignon]);
+  });
+});
