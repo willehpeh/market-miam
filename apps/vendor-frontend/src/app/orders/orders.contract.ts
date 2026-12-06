@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
+import { listedOrder } from './listed-order.builder';
 
 export interface OrdersUnderTest {
   orders: OrdersFacade;
@@ -8,7 +9,7 @@ export interface OrdersUnderTest {
   loadFailed(marketId: string): void;
 }
 
-const BOURGUIGNON: ListedOrderView = { number: 1, lines: [{ name: 'Bourguignon', quantity: 1 }], total: 1300, receivedAt: '11:42' };
+const BOURGUIGNON = listedOrder();
 
 export function ordersContract(name: string, create: () => OrdersUnderTest): void {
   describe(`Orders facade contract: ${name}`, () => {

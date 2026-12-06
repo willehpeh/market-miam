@@ -11,7 +11,7 @@ import { ListedOrder } from './listed-order';
         <h3 class="text-xl leading-7 text-ink">n° {{ order().number() }}</h3>
         <p class="text-sm text-muted">reçue à {{ order().receivedAt() }}</p>
       </div>
-      <p class="text-xl leading-7 font-bold text-ink">{{ order().total() }}</p>
+      <p class="text-xl leading-7 font-bold text-ink">{{ order().total().label() }}</p>
     </div>
     <ul>
       @for (line of order().lines(); track $index) {

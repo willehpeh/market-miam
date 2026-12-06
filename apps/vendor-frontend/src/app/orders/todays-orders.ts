@@ -7,10 +7,10 @@ import { OrderCard } from './order-card';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [OrderCard],
   template: `
-    @if (listed().length) {
+    @if (listedOrders().length) {
       <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-        <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ listed().length }}</h2>
-        @for (order of listed(); track order.number()) {
+        <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ listedOrders().length }}</h2>
+        @for (order of listedOrders(); track order.number()) {
           <mm-order-card [order]="order" />
         }
       </section>
@@ -29,5 +29,5 @@ import { OrderCard } from './order-card';
 export class TodaysOrders {
   readonly orders = input.required<ListedOrderView[]>();
 
-  protected readonly listed = computed(() => this.orders().map((order) => new ListedOrder(order)));
+  protected readonly listedOrders = computed(() => this.orders().map((order) => new ListedOrder(order)));
 }

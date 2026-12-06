@@ -10,6 +10,7 @@ import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-acc
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 import { FakeOrderChanges } from '../../orders/fake.order-changes';
 import { ListedOrderView } from '../../orders/listed-order';
+import { listedOrder } from '../../orders/listed-order.builder';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
@@ -26,24 +27,13 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
-// An order as the list shows it, with only what a spec is about given.
-const placed = (order: Partial<ListedOrderView> = {}): ListedOrderView => ({
-  number: 1,
-  lines: [{ name: 'Bourguignon', quantity: 1 }],
-  total: 1300,
-  receivedAt: '11:42',
-  ...order,
-});
-
-// Today's orders at the market the screen shows.
-function receiving(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
+function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
-  facade.holding('market-1', orders.map(placed));
+  facade.holding('market-1', orders.map(listedOrder));
   return facade;
 }
 
-// The live screen of a trading day, for a vendor who takes orders.
-function tradingWith(orders: FakeOrdersFacade): Promise<LiveScreenPageObject> {
+function openOnATradingDay(orders: FakeOrdersFacade): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders });
 }
 
@@ -93,64 +83,64 @@ describe('LiveScreen', () => {
   });
 
   it('lists today’s orders at its market under Commandes', async () => {
-    const page = await tradingWith(receiving({ lines: [{ name: 'Bourguignon', quantity: 1 }] }));
+    const page = await openOnATradingDay(todaysOrders({ lines: [{ name: 'Bourguignon', quantity: 1 }] }));
 
     expect(page.orders()).toHaveLength(1);
     expect(within(page.orders()[0]).getByText(/Bourguignon/)).toBeTruthy();
   });
 
   it('heads each order with its number', async () => {
-    const page = await tradingWith(receiving({ number: 14 }));
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
 
     expect(within(page.orders()[0]).getByRole('heading', { name: /14/ })).toBeTruthy();
   });
 
   it('says when each order was received', async () => {
-    const page = await tradingWith(receiving({ receivedAt: '11:42' }));
+    const page = await openOnATradingDay(todaysOrders({ receivedAt: '11:42' }));
 
     expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
   });
 
   it('says how many of each dish an order asks for', async () => {
-    const page = await tradingWith(receiving({ lines: [{ name: 'Curry de légumes', quantity: 2 }] }));
+    const page = await openOnATradingDay(todaysOrders({ lines: [{ name: 'Curry de légumes', quantity: 2 }] }));
 
     expect(within(page.orders()[0]).getByText(/2 × Curry de légumes/)).toBeTruthy();
   });
 
   it('gives each order its total', async () => {
-    const page = await tradingWith(receiving({ total: 2500 }));
+    const page = await openOnATradingDay(todaysOrders({ total: 2500 }));
 
     expect(within(page.orders()[0]).getByText(/25,00/)).toBeTruthy();
   });
 
   it('gathers the orders awaiting an answer under a heading that counts them', async () => {
-    const page = await tradingWith(receiving({ number: 14 }, { number: 15 }));
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 15 }));
 
     expect(within(page.newOrders()).getAllByRole('article')).toHaveLength(2);
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
   it('says no order has arrived yet, in place of the group of new orders', async () => {
-    const page = await tradingWith(receiving());
+    const page = await openOnATradingDay(todaysOrders());
 
     expect(page.queryNewOrders()).toBeNull();
     expect(within(page.ordersPanel()).getByRole('status')).toBeTruthy();
   });
 
   it('counts the new orders on the Commandes tab', async () => {
-    const page = await tradingWith(receiving({ number: 14 }, { number: 15 }));
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 15 }));
 
     expect(page.ordersTab()).toHaveTextContent(/2/);
   });
 
   it('counts nothing on the Commandes tab while no order is new', async () => {
-    const page = await tradingWith(receiving());
+    const page = await openOnATradingDay(todaysOrders());
 
     expect(page.ordersTab()).not.toHaveTextContent(/\d/);
   });
 
   it('re-reads today’s orders whenever they change', async () => {
-    const orders = receiving();
+    const orders = todaysOrders();
     const changes = new FakeOrderChanges();
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
@@ -158,7 +148,7 @@ describe('LiveScreen', () => {
       orders,
       orderChanges: changes,
     });
-    orders.holding('market-1', [placed()]);
+    orders.holding('market-1', [listedOrder()]);
 
     changes.change();
     page.detectChanges();
@@ -169,7 +159,7 @@ describe('LiveScreen', () => {
   it('says so when today’s orders cannot be read', async () => {
     const orders = new FakeOrdersFacade();
     orders.goUnreachable();
-    await tradingWith(orders);
+    await openOnATradingDay(orders);
 
     expect(screen.getByRole('alert')).toBeTruthy();
   });
