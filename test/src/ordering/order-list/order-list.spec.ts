@@ -17,7 +17,7 @@ describe('OrderList', () => {
     subscription = new PollingSubscription(store, new OrderListProjection(views), new InMemoryCheckpoint('order-list'));
   });
 
-  it('lists a placed order in its day, awaiting the vendor’s answer', async () => {
+  it('lists a placed order in its day, received at its time in Paris, awaiting the vendor’s answer', async () => {
     given(orderPlaced());
 
     await subscription.poll();
@@ -29,7 +29,7 @@ describe('OrderList', () => {
           { dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250 },
           { dishId: 'another-dish-id', name: 'Another dish', variant: 'Small', quantity: 1, unitPrice: 900 },
         ],
-        receivedAt: '2026-11-21T11:42:00.000Z',
+        receivedAt: '12:42',
         status: 'awaiting-answer',
       },
     ]);
