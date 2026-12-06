@@ -1,4 +1,4 @@
-import { LocalDate } from '@market-miam/common';
+import { Instant, LocalDate } from '@market-miam/common';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { OrderPlaced, VendorMarketDay } from '../order';
@@ -11,7 +11,7 @@ export class OrderListProjection implements Projection {
       this.store.add(new VendorMarketDay(new VendorId(payload.vendorId), new MarketId(payload.marketId), new LocalDate(payload.date)), {
         number: payload.number,
         lines: payload.lines,
-        receivedAt: payload.placedAt,
+        receivedAt: new Instant(payload.placedAt).inParis().time().value(),
         status: 'awaiting-answer',
       }),
   });
