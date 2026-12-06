@@ -26,14 +26,20 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
+// An order as the list shows it, with only what a spec is about given.
+const placed = (order: Partial<ListedOrderView> = {}): ListedOrderView => ({
+  number: 1,
+  lines: [{ name: 'Bourguignon', quantity: 1 }],
+  total: 1300,
+  receivedAt: '11:42',
+  ...order,
+});
+
 // Today's orders at the market the screen shows.
-function receiving(...placed: Partial<ListedOrderView>[]): FakeOrdersFacade {
-  const orders = new FakeOrdersFacade();
-  orders.holding(
-    'market-1',
-    placed.map((order) => ({ number: 1, lines: [{ name: 'Bourguignon', quantity: 1 }], total: 1300, receivedAt: '11:42', ...order })),
-  );
-  return orders;
+function receiving(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
+  const facade = new FakeOrdersFacade();
+  facade.holding('market-1', orders.map(placed));
+  return facade;
 }
 
 // The live screen of a trading day, for a vendor who takes orders.
@@ -152,7 +158,7 @@ describe('LiveScreen', () => {
       orders,
       orderChanges: changes,
     });
-    orders.holding('market-1', [{ number: 14, lines: [{ name: 'Bourguignon', quantity: 1 }], total: 1300, receivedAt: '11:42' }]);
+    orders.holding('market-1', [placed()]);
 
     changes.change();
     page.detectChanges();
