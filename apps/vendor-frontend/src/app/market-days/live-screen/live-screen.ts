@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, filter, fromEvent, Observable, switchMap } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../../core/card';
 import { Spinner } from '../../core/spinner';
@@ -12,13 +12,14 @@ import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
-import { OrderChanges } from '../../orders/order-changes';
+import { TodaysOrdersReader } from '../../orders/todays-orders.reader';
 import { DayPhaseLabel } from './day-phase-label';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, ClosedNotice, DayPhaseLabel, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  providers: [TodaysOrdersReader],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -201,7 +202,7 @@ export class LiveScreen {
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
-  private readonly orderChanges = inject(OrderChanges);
+  private readonly ordersReader = inject(TodaysOrdersReader);
   private readonly route = inject(ActivatedRoute);
 
   readonly dishesOpen = signal(false);
@@ -232,7 +233,7 @@ export class LiveScreen {
   private readonly takesOrdersNow = computed(() => this.paymentAccount.canTakePayments() && (this.day()?.isOpenForOrders() ?? false));
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
-  readonly newOrderCount = computed(() => this.todaysOrders().length);
+  readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 
   // The rows are the day's menu, not the catalogue: what the vendor brought.
   private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
@@ -252,12 +253,7 @@ export class LiveScreen {
     this.catalogue.load();
     this.paymentAccount.load();
     this.readTodaysOrders();
-    toObservable(this.takesOrdersNow)
-      .pipe(
-        switchMap((takesOrders) => (takesOrders ? this.orderChanges.changes() : EMPTY)),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => this.readTodaysOrders());
+    this.ordersReader.follow(computed(() => (this.takesOrdersNow() ? [this.marketId] : [])));
     this.phoneComingBackToTheScreen()
       .pipe(takeUntilDestroyed())
       .subscribe(() => {

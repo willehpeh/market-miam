@@ -13,6 +13,10 @@ export class FakeOrdersFacade implements OrdersFacade {
     return computed(() => this.listedAt()[marketId] ?? []);
   }
 
+  newOrderCount(marketId: string): Signal<number> {
+    return computed(() => (this.listedAt()[marketId] ?? []).length);
+  }
+
   failed(marketId: string): Signal<boolean> {
     return computed(() => this.failedAt()[marketId] ?? false);
   }
