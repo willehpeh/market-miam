@@ -45,7 +45,9 @@ import { DayPhaseLabel } from './day-phase-label';
         </header>
         @if (hasTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
-            <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">Commandes</button>
+            <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">
+              Commandes <span class="count-badge">{{ orders.today().length }}</span>
+            </button>
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
         }
