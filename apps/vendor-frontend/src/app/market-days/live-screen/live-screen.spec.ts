@@ -82,6 +82,14 @@ describe('LiveScreen', () => {
     expect(within(page.orders()[0]).getByText(/Bourguignon/)).toBeTruthy();
   });
 
+  it('says so when today’s orders cannot be read', async () => {
+    const orders = new FakeOrdersFacade();
+    orders.goUnreachable();
+    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders });
+
+    expect(screen.getByRole('alert')).toBeTruthy();
+  });
+
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading', itemIds: ['item-1'] })),
