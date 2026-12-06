@@ -7,6 +7,8 @@ import { Dish } from '../catalogue/dish';
  * day is answered here, off the server-said phase and the facts the vendor set: the device
  * clock decides nothing on the vendor's side (decisions 21, 27).
  */
+export type DayPhase = { kind: 'opensAt'; time: string } | { kind: 'live' } | { kind: 'ended' } | { kind: 'none' };
+
 export class MarketDay {
   constructor(private readonly view: MarketDayView) {}
 
@@ -45,6 +47,10 @@ export class MarketDay {
 
   isAbsent(): boolean {
     return this.view.absent;
+  }
+
+  phase(): DayPhase {
+    return { kind: 'none' };
   }
 
   isClosed(): boolean {
