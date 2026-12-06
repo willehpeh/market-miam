@@ -34,6 +34,15 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.failed()).toBe(true);
     });
 
+    it('keeps the orders it holds when a later read fails', () => {
+      const { orders, loadAnswered, loadFailed } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      loadFailed('market-1');
+
+      expect(orders.today()).toEqual([BOURGUIGNON]);
+    });
+
     it('no longer says it could not read today’s orders once a later read succeeds', () => {
       const { orders, loadAnswered, loadFailed } = create();
       loadFailed('market-1');
