@@ -245,11 +245,11 @@
     outline: 2px solid var(--color-brand);
     outline-offset: -2px;
   }
-  /* a count of what waits for the vendor, beside a tab; none at zero. Lifted 1.5px so it
+  /* a count of what waits for the vendor, beside a tab; none at zero. Lifted 1px so it
      centres on the label's capitals rather than its lowercase letters */
   .count-badge {
     display: inline-grid;
-    translate: 0 -1.5px;
+    translate: 0 -1px;
     min-width: 1.375rem;
     height: 1.375rem;
     place-items: center;
