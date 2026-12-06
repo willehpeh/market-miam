@@ -1,9 +1,14 @@
 import { formatTime } from '../core/french-date';
 import { Euros } from '../core/euros';
 
+export interface ListedOrderLineView {
+  name: string;
+  quantity: number;
+}
+
 export interface ListedOrderView {
   number: number;
-  lines: { name: string; quantity: number }[];
+  lines: ListedOrderLineView[];
   total: number;
   receivedAt: string;
 }
@@ -15,7 +20,7 @@ export class ListedOrder {
     return this.view.number;
   }
 
-  lines(): ListedOrderView['lines'] {
+  lines(): ListedOrderLineView[] {
     return this.view.lines;
   }
 
