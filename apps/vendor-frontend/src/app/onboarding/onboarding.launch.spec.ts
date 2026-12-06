@@ -50,6 +50,12 @@ import { OnboardingFacade } from './onboarding.facade';
 import { StoreOnboardingFacade } from './store.onboarding.facade';
 import { provideLegalIdentity } from '../legal-identity/legal-identity.providers';
 import { provideNotifications } from '../core/notifications/notifications.providers';
+import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
+import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
+import { OrdersFacade } from '../orders/orders.facade';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { OrderChanges } from '../orders/order-changes';
+import { FakeOrderChanges } from '../orders/fake.order-changes';
 import { Share } from '../core/share';
 import { FakeShare } from '../core/fake.share';
 
@@ -64,6 +70,9 @@ describe('Onboarding launch', () => {
     const view = await render(App, {
       providers: [
         provideRouter(appRoutes),
+        { provide: PaymentAccountFacade, useClass: FakePaymentAccountFacade },
+        { provide: OrdersFacade, useClass: FakeOrdersFacade },
+        { provide: OrderChanges, useValue: new FakeOrderChanges() },
         provideStore(),
         provideState(authFeature),
         provideState(storefrontFeature),

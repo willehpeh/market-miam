@@ -20,6 +20,12 @@ import { LegalIdentityFacade } from '../../legal-identity/legal-identity.facade'
 import { FakeLegalIdentityFacade } from '../../legal-identity/fake.legal-identity.facade';
 import { Share } from '../share';
 import { FakeShare } from '../fake.share';
+import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
+import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
+import { OrdersFacade } from '../../orders/orders.facade';
+import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
+import { OrderChanges } from '../../orders/order-changes';
+import { FakeOrderChanges } from '../../orders/fake.order-changes';
 
 describe('authenticated guard', () => {
   let fake: FakeAuthFacade;
@@ -37,6 +43,9 @@ describe('authenticated guard', () => {
         { provide: CatalogueFacade, useClass: FakeCatalogueFacade },
         { provide: MarketScheduleFacade, useClass: FakeMarketScheduleFacade },
         { provide: MarketDayFacade, useClass: FakeMarketDayFacade },
+        { provide: PaymentAccountFacade, useClass: FakePaymentAccountFacade },
+        { provide: OrdersFacade, useClass: FakeOrdersFacade },
+        { provide: OrderChanges, useValue: new FakeOrderChanges() },
         { provide: OnboardingFacade, useClass: FakeOnboardingFacade },
         { provide: LegalIdentityFacade, useClass: FakeLegalIdentityFacade },
         { provide: Share, useClass: FakeShare },
