@@ -33,5 +33,14 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       expect(orders.failed()).toBe(true);
     });
+
+    it('stops saying so once a read succeeds again', () => {
+      const { orders, loadAnswered, loadFailed } = create();
+      loadFailed('market-1');
+
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.failed()).toBe(false);
+    });
   });
 }
