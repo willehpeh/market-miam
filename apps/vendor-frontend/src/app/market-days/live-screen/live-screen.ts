@@ -47,8 +47,8 @@ import { DayPhaseLabel } from './day-phase-label';
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">
               Commandes
-              @if (orders.today().length) {
-                <span class="count-badge">{{ orders.today().length }}</span>
+              @if (newOrders()) {
+                <span class="count-badge">{{ newOrders() }}</span>
               }
             </button>
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
@@ -209,6 +209,8 @@ export class LiveScreen {
 
   readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
+
+  readonly newOrders = computed(() => this.orders.today().length);
 
   // The rows are the day's menu, not the catalogue: what the vendor brought.
   private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
