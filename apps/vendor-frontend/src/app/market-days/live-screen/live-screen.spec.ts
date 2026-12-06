@@ -71,7 +71,7 @@ describe('LiveScreen', () => {
 
   it('lists today’s orders at its market under Commandes', async () => {
     const orders = new FakeOrdersFacade();
-    orders.holding('market-1', [{ number: 1, lines: [{ name: 'Bourguignon' }] }]);
+    orders.holding('market-1', [{ number: 1, lines: [{ name: 'Bourguignon' }], receivedAt: '11:42' }]);
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
       paymentAccount: takingOrders(),
@@ -84,7 +84,7 @@ describe('LiveScreen', () => {
 
   it('heads each order with its number', async () => {
     const orders = new FakeOrdersFacade();
-    orders.holding('market-1', [{ number: 14, lines: [{ name: 'Bourguignon' }] }]);
+    orders.holding('market-1', [{ number: 14, lines: [{ name: 'Bourguignon' }], receivedAt: '11:42' }]);
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
       paymentAccount: takingOrders(),
@@ -92,6 +92,18 @@ describe('LiveScreen', () => {
     });
 
     expect(within(page.orders()[0]).getByRole('heading', { name: /14/ })).toBeTruthy();
+  });
+
+  it('says when each order was received', async () => {
+    const orders = new FakeOrdersFacade();
+    orders.holding('market-1', [{ number: 14, lines: [{ name: 'Bourguignon' }], receivedAt: '11:42' }]);
+    const page = await LiveScreenPageObject.render({
+      marketDays: showing(day({ phase: 'trading' })),
+      paymentAccount: takingOrders(),
+      orders,
+    });
+
+    expect(within(page.orders()[0]).getByText(/11:42/)).toBeTruthy();
   });
 
   it('says so when today’s orders cannot be read', async () => {
