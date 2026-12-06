@@ -22,7 +22,9 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   load(marketId: string): void {
-    this.today.set(this.heldAt.get(marketId) ?? []);
     this.failed.set(this.unreachable);
+    if (!this.unreachable) {
+      this.today.set(this.heldAt.get(marketId) ?? []);
+    }
   }
 }
