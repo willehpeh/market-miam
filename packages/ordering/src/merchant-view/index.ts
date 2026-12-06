@@ -6,3 +6,5 @@ export * from './merchant-view.projection';
 export * from './postgres-merchant.views';
 export * from './can-take-payments';
 export * from './can-take-payments.handler';
+export * from './find-payment-account';
+export * from './find-payment-account.handler';
