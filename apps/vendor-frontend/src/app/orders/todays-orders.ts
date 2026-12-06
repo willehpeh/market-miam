@@ -6,6 +6,7 @@ import { ListedOrderView } from './listed-order';
   template: `
     @for (order of orders(); track order.number) {
       <article>
+        <h3>n° {{ order.number }}</h3>
         @for (line of order.lines; track $index) {
           <p>{{ line.name }}</p>
         }
