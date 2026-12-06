@@ -1,0 +1,18 @@
+import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
+import { provideState } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { Orders } from './orders';
+import { HttpOrders } from './http.orders';
+import { ordersFeature } from './orders.state';
+import { OrdersEffects } from './orders.effects';
+import { OrdersFacade } from './orders.facade';
+import { StoreOrdersFacade } from './store.orders.facade';
+
+export function provideOrders(): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    { provide: Orders, useClass: HttpOrders },
+    provideState(ordersFeature),
+    provideEffects(OrdersEffects),
+    { provide: OrdersFacade, useClass: StoreOrdersFacade },
+  ]);
+}
