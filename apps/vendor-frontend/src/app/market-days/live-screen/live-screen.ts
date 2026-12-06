@@ -1,6 +1,6 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { fromEvent } from 'rxjs';
+import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../../core/card';
 import { Spinner } from '../../core/spinner';
@@ -248,20 +248,25 @@ export class LiveScreen {
     this.reask();
     this.catalogue.load();
     this.paymentAccount.load();
-    this.orders.load(this.marketId);
+    this.readTodaysOrders();
     this.orderChanges
       .changes()
       .pipe(takeUntilDestroyed())
-      .subscribe(() => this.orders.load(this.marketId));
-    // A backgrounded phone fires no timer, so the tab coming back asks for itself.
-    fromEvent(document, 'visibilitychange')
+      .subscribe(() => this.readTodaysOrders());
+    this.phoneComingBackToTheScreen()
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
-        if (document.visibilityState === 'visible') {
-          this.reask();
-          this.orders.load(this.marketId);
-        }
+        this.reask();
+        this.readTodaysOrders();
       });
+  }
+
+  private phoneComingBackToTheScreen(): Observable<Event> {
+    return fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible'));
+  }
+
+  private readTodaysOrders(): void {
+    this.orders.load(this.marketId);
   }
 
   private isSoldOut(item: Dish): boolean {
