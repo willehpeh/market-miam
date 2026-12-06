@@ -49,7 +49,21 @@ export class MarketDay {
     return this.view.absent;
   }
 
+  // What the live screen's header says of the day: a shut stand says so in its own box,
+  // and an empty menu claims nothing (decision 12).
   phase(): DayPhase {
+    if (this.isClosed()) {
+      return { kind: 'none' };
+    }
+    if (this.isAfterHours()) {
+      return { kind: 'ended' };
+    }
+    if (this.isBroadcasting()) {
+      return { kind: 'live' };
+    }
+    if (this.isAwaitingStart()) {
+      return { kind: 'opensAt', time: this.opensAt() };
+    }
     return { kind: 'none' };
   }
 
