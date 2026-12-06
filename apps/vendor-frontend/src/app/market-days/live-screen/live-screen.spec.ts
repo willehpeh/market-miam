@@ -6,6 +6,7 @@ import { MarketDayView } from '../market-days';
 import { catalogueOf } from '../../catalogue/fake.catalogue.facade';
 import { CatalogueItemView } from '../../catalogue/catalogue';
 import { catalogueItem } from '../../catalogue/catalogue-item.builder';
+import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
@@ -38,6 +39,14 @@ describe('LiveScreen', () => {
     await LiveScreenPageObject.render({ marketDays, catalogue });
 
     expect(catalogue.loaded).toBe(true);
+  });
+
+  it('opens on its orders for a vendor who takes orders', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.canTakePayments.set(true);
+    const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount });
+
+    expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
   });
 
   it('names the day it is standing in', async () => {

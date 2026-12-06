@@ -6,6 +6,8 @@ import { MarketDayFacade } from '../market-day.facade';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
 import { CatalogueFacade } from '../../catalogue/catalogue.facade';
 import { FakeCatalogueFacade } from '../../catalogue/fake.catalogue.facade';
+import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
+import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 
 // The live screen as the vendor runs it on the morning: the rows they tap, the épuisé group
 // the rows move into, and the doors at the foot (ADR 0062).
@@ -18,16 +20,22 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   static async render({
     marketDays = new FakeMarketDayFacade(),
     catalogue = new FakeCatalogueFacade(),
-  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade } = {}) {
+    paymentAccount = new FakePaymentAccountFacade(),
+  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade; paymentAccount?: PaymentAccountFacade } = {}) {
     const view = await render(LiveScreen, {
       providers: [
         provideRouter([]),
         { provide: MarketDayFacade, useValue: marketDays },
         { provide: CatalogueFacade, useValue: catalogue },
+        { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
       ],
     });
     return new LiveScreenPageObject(view);
+  }
+
+  ordersTab(): HTMLElement {
+    return screen.getByRole('tab', { name: /commandes/i });
   }
 
   retryButton(): HTMLElement {
