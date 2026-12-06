@@ -103,7 +103,7 @@ describe('LiveScreen', () => {
       orders,
     });
 
-    expect(within(page.orders()[0]).getByText(/11:42/)).toBeTruthy();
+    expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
   });
 
   it('says so when today’s orders cannot be read', async () => {
