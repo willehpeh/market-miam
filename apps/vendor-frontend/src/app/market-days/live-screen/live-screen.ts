@@ -45,23 +45,41 @@ import { DayPhaseLabel } from './day-phase-label';
         </header>
         @if (hasTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
-            <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">
+            <button
+              type="button"
+              role="tab"
+              id="orders-tab"
+              aria-controls="orders-panel"
+              [attr.aria-selected]="!dishesOpen()"
+              (click)="dishesOpen.set(false)"
+            >
               Commandes
               @if (newOrders()) {
                 <span class="count-badge">{{ newOrders() }}</span>
               }
             </button>
-            <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
+            <button
+              type="button"
+              role="tab"
+              id="dishes-tab"
+              aria-controls="dishes-panel"
+              [attr.aria-selected]="dishesOpen()"
+              (click)="dishesOpen.set(true)"
+            >
+              Plats
+            </button>
           </div>
         }
       </div>
 
       <div class="mx-auto max-w-4xl py-3">
         @if (hasTabs() && !dishesOpen()) {
-          @if (orders.failed()) {
-            <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
-          }
-          <mm-todays-orders [orders]="orders.today()" />
+          <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
+            @if (orders.failed()) {
+              <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
+            }
+            <mm-todays-orders [orders]="orders.today()" />
+          </div>
         }
 
         <!-- The day's phase reads in the header; a shut stand keeps its own loud box, since
@@ -78,46 +96,48 @@ import { DayPhaseLabel } from './day-phase-label';
              the same two groups — and decision 70 left them there when the bilan took its
              own route, so nothing but availability has ever landed on them. -->
         @if (showsDishes()) {
-          <ul class="mt-6 space-y-2">
-            @for (item of active(); track item.itemId()) {
-              <li>
-                <button
-                  #row
-                  type="button"
-                  class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
-                  [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
-                  [attr.data-item]="item.itemId()"
-                  [disabled]="marketDay.hasEnded()"
-                  (click)="markSoldOut(item)"
-                >
-                  {{ item.name() }}
-                </button>
-              </li>
-            }
-          </ul>
+          <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
+            <ul class="mt-6 space-y-2">
+              @for (item of active(); track item.itemId()) {
+                <li>
+                  <button
+                    #row
+                    type="button"
+                    class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
+                    [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
+                    [attr.data-item]="item.itemId()"
+                    [disabled]="marketDay.hasEnded()"
+                    (click)="markSoldOut(item)"
+                  >
+                    {{ item.name() }}
+                  </button>
+                </li>
+              }
+            </ul>
 
-          @if (epuises().length) {
-            <section class="mt-8" aria-labelledby="epuises-heading">
-              <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
-              <ul class="mt-3 space-y-2">
-                @for (item of epuises(); track item.itemId()) {
-                  <li>
-                    <button
-                      #row
-                      type="button"
-                      class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
-                      [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
-                      [attr.data-item]="item.itemId()"
-                      [disabled]="marketDay.hasEnded()"
-                      (click)="markAvailable(item)"
-                    >
-                      {{ item.name() }}
-                    </button>
-                  </li>
-                }
-              </ul>
-            </section>
-          }
+            @if (epuises().length) {
+              <section class="mt-8" aria-labelledby="epuises-heading">
+                <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
+                <ul class="mt-3 space-y-2">
+                  @for (item of epuises(); track item.itemId()) {
+                    <li>
+                      <button
+                        #row
+                        type="button"
+                        class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
+                        [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
+                        [attr.data-item]="item.itemId()"
+                        [disabled]="marketDay.hasEnded()"
+                        (click)="markAvailable(item)"
+                      >
+                        {{ item.name() }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </section>
+            }
+          </div>
         }
 
         <!-- Decision 38: no confirm dialog. The protection is the placement — the foot of
