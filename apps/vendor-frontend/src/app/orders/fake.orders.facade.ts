@@ -1,20 +1,20 @@
-import { Injectable, Signal, signal } from '@angular/core';
+import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
-  private readonly listed = signal<ListedOrderView[]>([]);
-  private readonly unread = signal(false);
+  private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
+  private readonly unreadAt = signal<Record<string, boolean>>({});
   private unreachable = false;
   private readonly heldAt = new Map<string, ListedOrderView[]>();
 
-  today(_marketId: string): Signal<ListedOrderView[]> {
-    return this.listed;
+  today(marketId: string): Signal<ListedOrderView[]> {
+    return computed(() => this.listedAt()[marketId] ?? []);
   }
 
-  failed(_marketId: string): Signal<boolean> {
-    return this.unread;
+  failed(marketId: string): Signal<boolean> {
+    return computed(() => this.unreadAt()[marketId] ?? false);
   }
 
   goUnreachable(): void {
@@ -30,9 +30,9 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   load(marketId: string): void {
-    this.unread.set(this.unreachable);
+    this.unreadAt.update((unreadAt) => ({ ...unreadAt, [marketId]: this.unreachable }));
     if (!this.unreachable) {
-      this.listed.set(this.heldAt.get(marketId) ?? []);
+      this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.heldAt.get(marketId) ?? [] }));
     }
   }
 }

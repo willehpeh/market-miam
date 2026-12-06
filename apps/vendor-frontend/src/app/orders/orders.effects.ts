@@ -14,8 +14,8 @@ export class OrdersEffects {
       ofType(LoadTodaysOrders),
       exhaustMap(({ marketId }) =>
         this.orders.today(marketId).pipe(
-          map((orders) => LoadTodaysOrdersSuccess({ orders })),
-          catchError(() => of(LoadTodaysOrdersFailure())),
+          map((orders) => LoadTodaysOrdersSuccess({ marketId, orders })),
+          catchError(() => of(LoadTodaysOrdersFailure({ marketId }))),
         ),
       ),
     ),
