@@ -7,6 +7,8 @@ export class FakeOrdersFacade implements OrdersFacade {
   readonly today = signal<ListedOrderView[]>([]);
   private readonly heldAt = new Map<string, ListedOrderView[]>();
 
+  goUnreachable(): void {}
+
   holding(marketId: string, orders: ListedOrderView[]): void {
     this.heldAt.set(marketId, orders);
   }
