@@ -123,10 +123,11 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
-  it('shows no group of new orders while none has arrived', async () => {
+  it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await tradingWith(receiving());
 
     expect(page.queryNewOrders()).toBeNull();
+    expect(within(page.ordersPanel()).getByRole('status')).toBeTruthy();
   });
 
   it('counts the new orders on the Commandes tab', async () => {

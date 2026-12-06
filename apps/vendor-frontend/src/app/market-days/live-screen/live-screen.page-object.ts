@@ -50,6 +50,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('region', { name: /nouvelles/i });
   }
 
+  ordersPanel(): HTMLElement {
+    return screen.getByRole('tabpanel', { name: /commandes/i });
+  }
+
   queryNewOrders(): HTMLElement | null {
     return screen.queryByRole('region', { name: /nouvelles/i });
   }
