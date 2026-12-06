@@ -1,8 +1,8 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { INestApplication, Logger } from '@nestjs/common';
+import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { INestApplication, Logger, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
-import { EMPTY, Subject } from 'rxjs';
+import { EMPTY, Observable, Subject } from 'rxjs';
 import {
   Checkpoint,
   CheckpointConflictError,
@@ -127,126 +127,174 @@ class StubCheckpoint implements Checkpoint {
   }
 }
 
-describe('Subscriptions', () => {
-  let app: INestApplication | undefined;
+type Consumer = Type<EventHandler>;
 
-  afterEach(async () => {
-    await app?.close();
-    app = undefined;
+class RunningSubscriptions {
+  private appended = 0;
+  private closed = false;
+
+  private constructor(
+    private readonly app: INestApplication,
+    readonly store: InMemoryEventStore,
+  ) {}
+
+  static async unpolled(options: Options = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.start(() => PollSchedule.never(), options);
+  }
+
+  static async pokedByTheStore(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithBackstop(store.notifications(), options.backstop), options);
+  }
+
+  static async pokedBy(pokes: Observable<void>): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), {});
+  }
+
+  static async onTheBackstopOnly(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(EMPTY, options.backstop), options);
+  }
+
+  private static async settled(schedule: Schedule, options: Options): Promise<RunningSubscriptions> {
+    vi.useFakeTimers();
+    const running = await RunningSubscriptions.start(schedule, options);
+    await running.settle();
+    return running;
+  }
+
+  private static async start(
+    schedule: Schedule,
+    { store = new InMemoryEventStore(), consumers = [FakeProjection], logger = new FakeLogger(), checkpoints }: Options,
+  ): Promise<RunningSubscriptions> {
+    const moduleRef = await Test.createTestingModule({
+      imports: [DiscoveryModule],
+      providers: [
+        Subscriptions,
+        Lineage,
+        ...consumers,
+        { provide: Events, useValue: store },
+        { provide: PollSchedule, useValue: schedule(store) },
+        { provide: Logger, useValue: logger },
+        ...(checkpoints ? [{ provide: CHECKPOINT_FACTORY, useValue: checkpoints }] : []),
+      ],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+    await app.init();
+    const running = new RunningSubscriptions(app, store);
+    onTestFinished(() => running.shutDown());
+    return running;
+  }
+
+  subscriptions(): Subscriptions {
+    return this.app.get(Subscriptions);
+  }
+
+  projection(): FakeProjection {
+    return this.app.get(FakeProjection);
+  }
+
+  consumer<T>(type: Type<T>): T {
+    return this.app.get(type);
+  }
+
+  async append(event: DomainEvent): Promise<void> {
+    await this.store.append('stream-1', [event], this.appended++);
+    await this.settle();
+  }
+
+  async settle(): Promise<void> {
+    await vi.advanceTimersByTimeAsync(0);
+  }
+
+  async waitFor(ms: number): Promise<void> {
+    await vi.advanceTimersByTimeAsync(ms);
+  }
+
+  async shutDown(): Promise<void> {
+    if (!this.closed) {
+      this.closed = true;
+      await this.app.close();
+    }
+  }
+}
+
+type Schedule = (store: InMemoryEventStore) => PollSchedule;
+
+interface Options {
+  store?: InMemoryEventStore;
+  consumers?: Consumer[];
+  logger?: FakeLogger;
+  checkpoints?: (name: string) => Checkpoint;
+}
+
+describe('Subscriptions', () => {
+  afterEach(() => {
     vi.useRealTimers();
   });
 
-  async function startProjection(store: InMemoryEventStore, schedule: PollSchedule, logger = new FakeLogger()): Promise<FakeProjection> {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: store },
-        { provide: PollSchedule, useValue: schedule },
-        { provide: Logger, useValue: logger },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-    return app.get(FakeProjection);
-  }
-
   it('fails fast when two projections share a checkpoint name', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        CollidingProjection,
-        { provide: Events, useValue: new InMemoryEventStore() },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-      ],
-    }).compile();
-
-    await expect(moduleRef.createNestApplication().init()).rejects.toThrow(DuplicateCheckpointError);
+    await expect(RunningSubscriptions.unpolled({ consumers: [StorefrontProjection, CollidingProjection] })).rejects.toThrow(
+      DuplicateCheckpointError,
+    );
   });
 
   it('delivers an event on the backstop when nothing pokes', async () => {
-    vi.useFakeTimers();
-    const store = new InMemoryEventStore();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY, 30_000));
-    await vi.advanceTimersByTimeAsync(0);
+    const running = await RunningSubscriptions.onTheBackstopOnly({ backstop: 30_000 });
 
-    await store.append('stream-1', [thing()], 0);
-    await vi.advanceTimersByTimeAsync(30_000);
+    await running.append(thing());
+    await running.waitFor(30_000);
 
-    expect(projection.handledPositions()).toEqual([1]);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('delivers an appended event at once when the store pokes', async () => {
-    vi.useFakeTimers();
-    const store = new InMemoryEventStore();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications()));
-    await vi.advanceTimersByTimeAsync(0);
+    const running = await RunningSubscriptions.pokedByTheStore();
 
-    await store.append('stream-1', [thing()], 0);
-    await vi.advanceTimersByTimeAsync(0);
+    await running.append(thing());
 
-    expect(projection.handledPositions()).toEqual([1]);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
-    vi.useFakeTimers();
-    const store = new InMemoryEventStore();
     const pokes = new Subject<void>();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(pokes));
-    await vi.advanceTimersByTimeAsync(0);
-    await store.append('stream-1', [thing()], 0);
+    const running = await RunningSubscriptions.pokedBy(pokes);
+    await running.append(thing());
 
     pokes.next();
     pokes.next();
-    await vi.advanceTimersByTimeAsync(0);
+    await running.settle();
 
-    expect(projection.handledPositions()).toEqual([1]);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('delivers an event appended mid-read at once, not on the backstop', async () => {
-    vi.useFakeTimers();
-    const store = new InMemoryEventStore();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
-    await vi.advanceTimersByTimeAsync(0);
-    projection.handleLater();
-    await store.append('stream-1', [thing()], 0);
-    await vi.advanceTimersByTimeAsync(0);
+    const running = await RunningSubscriptions.pokedByTheStore({ backstop: 30_000 });
+    running.projection().handleLater();
+    await running.append(thing());
 
-    await store.append('stream-1', [thing()], 1);
-    projection.finishHandling();
-    await vi.advanceTimersByTimeAsync(0);
+    await running.append(thing());
+    running.projection().finishHandling();
+    await running.settle();
 
-    expect(projection.handledPositions()).toEqual([1, 2]);
+    expect(running.projection().handledPositions()).toEqual([1, 2]);
   });
 
   it('delivers nothing once shut down', async () => {
-    vi.useFakeTimers();
-    const store = new InMemoryEventStore();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
-    await vi.advanceTimersByTimeAsync(0);
+    const running = await RunningSubscriptions.pokedByTheStore({ backstop: 30_000 });
+    const projection = running.projection();
 
-    await app?.close();
-    app = undefined;
-    await store.append('stream-1', [thing()], 0);
-    await vi.advanceTimersByTimeAsync(60_000);
+    await running.shutDown();
+    await running.append(thing());
+    await running.waitFor(60_000);
 
     expect(projection.handledPositions()).toEqual([]);
   });
 
   it('logs a failed read', async () => {
-    vi.useFakeTimers();
     const store = new InMemoryEventStore();
     const logger = new FakeLogger();
     store.goUnreachable();
-    await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY), logger);
 
-    await vi.advanceTimersByTimeAsync(0);
+    await RunningSubscriptions.onTheBackstopOnly({ store, logger });
 
     expect(logger.errors()).toContainEqual({
       message: 'Subscription poll failed',
@@ -255,204 +303,106 @@ describe('Subscriptions', () => {
   });
 
   it("reads again after the backoff's wait once a read has failed", async () => {
-    vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY));
-    await vi.advanceTimersByTimeAsync(0);
-    await store.append('stream-1', [thing()], 0);
+    const running = await RunningSubscriptions.onTheBackstopOnly({ store });
+    await running.append(thing());
     store.comeBack();
 
-    await vi.advanceTimersByTimeAsync(backoff.after(1) - 1);
-    expect(projection.handledPositions()).toEqual([]);
+    await running.waitFor(backoff.after(1) - 1);
+    expect(running.projection().handledPositions()).toEqual([]);
 
-    await vi.advanceTimersByTimeAsync(2);
-    expect(projection.handledPositions()).toEqual([1]);
+    await running.waitFor(2);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('waits longer after each consecutive failed read, as the backoff says', async () => {
-    vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY));
-    await vi.advanceTimersByTimeAsync(0);
-    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
-    await store.append('stream-1', [thing()], 0);
+    const running = await RunningSubscriptions.onTheBackstopOnly({ store });
+    await running.waitFor(backoff.after(1) + 1);
+    await running.append(thing());
     store.comeBack();
 
-    await vi.advanceTimersByTimeAsync(backoff.after(2) - 1);
-    expect(projection.handledPositions()).toEqual([]);
+    await running.waitFor(backoff.after(2) - 1);
+    expect(running.projection().handledPositions()).toEqual([]);
 
-    await vi.advanceTimersByTimeAsync(2);
-    expect(projection.handledPositions()).toEqual([1]);
+    await running.waitFor(2);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('waits only the first wait again once a read has succeeded', async () => {
-    vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications()));
-    await vi.advanceTimersByTimeAsync(0);
+    const running = await RunningSubscriptions.pokedByTheStore({ store });
     store.comeBack();
-    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
+    await running.waitFor(backoff.after(1) + 1);
 
     store.goUnreachable();
-    await store.append('stream-1', [thing()], 0);
-    await vi.advanceTimersByTimeAsync(0);
+    await running.append(thing());
     store.comeBack();
 
-    await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
-    expect(projection.handledPositions()).toEqual([1]);
+    await running.waitFor(backoff.after(1) + 1);
+    expect(running.projection().handledPositions()).toEqual([1]);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: storeHolding(250) },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-      ],
-    }).compile();
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(250) });
 
-    app = moduleRef.createNestApplication();
-    await app.init();
-    await app.get(Subscriptions).drain();
+    await running.subscriptions().drain();
 
-    expect(app.get(FakeProjection).handled()).toHaveLength(250);
+    expect(running.projection().handled()).toHaveLength(250);
   });
 
   it('yields to a concurrent writer rather than failing a drain', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: storeHolding(1) },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
-      ],
-    }).compile();
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpoints: (name) => new StubCheckpoint(name) });
 
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await expect(app.get(Subscriptions).drain()).resolves.toBeUndefined();
+    await expect(running.subscriptions().drain()).resolves.toBeUndefined();
   });
 
   it('yields to a concurrent writer rather than failing a rebuild', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: storeHolding(1) },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-        { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
-      ],
-    }).compile();
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpoints: (name) => new StubCheckpoint(name) });
 
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await expect(app.get(Subscriptions).rebuild('fake-projection')).resolves.toBeUndefined();
+    await expect(running.subscriptions().rebuild('fake-projection')).resolves.toBeUndefined();
   });
 
   it('rebuilds a projection: clears its read model and replays from zero', async () => {
     const store = storeHolding(3);
-
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: store },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-      ],
-    }).compile();
-
-    app = moduleRef.createNestApplication();
-    await app.init();
-    const subscriptions = app.get(Subscriptions);
-    await subscriptions.drain();
-
-    const projection = app.get(FakeProjection);
+    const running = await RunningSubscriptions.unpolled({ store });
+    await running.subscriptions().drain();
     const [stale] = await store.loadFrom(0, 1);
-    await projection.handle(stale);
-    expect(projection.handled()).toHaveLength(4);
+    await running.projection().handle(stale);
+    expect(running.projection().handled()).toHaveLength(4);
 
-    await subscriptions.rebuild('fake-projection');
+    await running.subscriptions().rebuild('fake-projection');
 
-    expect(projection.handledPositions()).toEqual([1, 2, 3]);
+    expect(running.projection().handledPositions()).toEqual([1, 2, 3]);
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        SideEffectProcessor,
-        { provide: Events, useValue: storeHolding(1) },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-      ],
-    }).compile();
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), consumers: [SideEffectProcessor] });
+    await running.subscriptions().drain();
 
-    app = moduleRef.createNestApplication();
-    await app.init();
-    const subscriptions = app.get(Subscriptions);
-    await subscriptions.drain();
-
-    await expect(subscriptions.rebuild('side-effect')).rejects.toThrow(ProcessorNotReplayableError);
-    expect(app.get(SideEffectProcessor).handled()).toHaveLength(1);
+    await expect(running.subscriptions().rebuild('side-effect')).rejects.toThrow(ProcessorNotReplayableError);
+    expect(running.consumer(SideEffectProcessor).handled()).toHaveLength(1);
   });
 
   it('rejects a rebuild of an unknown subscription', async () => {
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        FakeProjection,
-        { provide: Events, useValue: new InMemoryEventStore() },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-      ],
-    }).compile();
+    const running = await RunningSubscriptions.unpolled();
 
-    app = moduleRef.createNestApplication();
-    await app.init();
-
-    await expect(app.get(Subscriptions).rebuild('nope')).rejects.toThrow(UnknownSubscriptionError);
+    await expect(running.subscriptions().rebuild('nope')).rejects.toThrow(UnknownSubscriptionError);
   });
 
   it('builds every checkpoint through CHECKPOINT_FACTORY', async () => {
     const names: string[] = [];
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        StorefrontProjection,
-        FakeProjection,
-        { provide: Events, useValue: new InMemoryEventStore() },
-        { provide: PollSchedule, useValue: PollSchedule.never() },
-        {
-          provide: CHECKPOINT_FACTORY,
-          useValue: (name: string) => {
-            names.push(name);
-            return new InMemoryCheckpoint(name);
-          },
-        },
-      ],
-    }).compile();
 
-    app = moduleRef.createNestApplication();
-    await app.init();
+    await RunningSubscriptions.unpolled({
+      consumers: [StorefrontProjection, FakeProjection],
+      checkpoints: (name) => {
+        names.push(name);
+        return new InMemoryCheckpoint(name);
+      },
+    });
 
     expect([...names].sort()).toEqual(['fake-projection', 'storefront']);
   });
