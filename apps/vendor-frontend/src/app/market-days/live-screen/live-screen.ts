@@ -30,7 +30,8 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 
         @if (canTakePayments()) {
           <div role="tablist">
-            <button type="button" role="tab" aria-selected="true">Commandes</button>
+            <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">Commandes</button>
+            <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
         }
 
@@ -60,6 +61,7 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
              that is what goes, not the legibility. Decision 48 keeps them as rows, split into
              the same two groups — and decision 70 left them there when the bilan took its
              own route, so nothing but availability has ever landed on them. -->
+        @if (showsDishes()) {
         <ul class="mt-6 space-y-2">
           @for (item of active(); track item.itemId()) {
             <li>
@@ -99,6 +101,7 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
               }
             </ul>
           </section>
+        }
         }
 
         <!-- Decision 38: no confirm dialog. The protection is the placement — the foot of
@@ -164,6 +167,8 @@ export class LiveScreen {
   private readonly route = inject(ActivatedRoute);
 
   readonly canTakePayments = this.paymentAccount.canTakePayments;
+  readonly dishesOpen = signal(false);
+  readonly showsDishes = computed(() => !this.canTakePayments() || this.dishesOpen());
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
