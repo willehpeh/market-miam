@@ -14,4 +14,8 @@ describe('FindPaymentAccount', () => {
 
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true });
   });
+
+  it('says the vendor cannot take payments before they have an account', async () => {
+    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false });
+  });
 });
