@@ -55,6 +55,17 @@ describe('LiveScreen', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
+  it.each([
+    ['closed by hand', day({ phase: 'trading', closed: true })],
+    ['past its end time', day({ phase: 'over' })],
+  ])('shows no tabs once the day has ended, %s', async (_, ended) => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.canTakePayments.set(true);
+    await LiveScreenPageObject.render({ marketDays: showing(ended), paymentAccount });
+
+    expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.canTakePayments.set(true);
