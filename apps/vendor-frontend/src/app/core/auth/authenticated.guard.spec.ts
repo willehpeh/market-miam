@@ -24,8 +24,6 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
-import { OrderChanges } from '../../orders/order-changes';
-import { FakeOrderChanges } from '../../orders/fake.order-changes';
 
 describe('authenticated guard', () => {
   let fake: FakeAuthFacade;
@@ -45,7 +43,6 @@ describe('authenticated guard', () => {
         { provide: MarketDayFacade, useClass: FakeMarketDayFacade },
         { provide: PaymentAccountFacade, useClass: FakePaymentAccountFacade },
         { provide: OrdersFacade, useClass: FakeOrdersFacade },
-        { provide: OrderChanges, useValue: new FakeOrderChanges() },
         { provide: OnboardingFacade, useClass: FakeOnboardingFacade },
         { provide: LegalIdentityFacade, useClass: FakeLegalIdentityFacade },
         { provide: Share, useClass: FakeShare },

@@ -16,8 +16,6 @@ import { PaymentAccountFacade } from '../payment-account/payment-account.facade'
 import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
-import { OrderChanges } from '../orders/order-changes';
-import { FakeOrderChanges } from '../orders/fake.order-changes';
 import { COPIED_NOTICE_DELAY, Share } from '../core/share';
 import { FakeShare } from '../core/fake.share';
 
@@ -38,7 +36,6 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     legalIdentity = new FakeLegalIdentityFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
     orders = new FakeOrdersFacade(),
-    orderChanges = new FakeOrderChanges(),
     sharing = new FakeShare(),
     copiedNoticeDelay = 0,
   }: {
@@ -49,7 +46,6 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     legalIdentity?: LegalIdentityFacade;
     paymentAccount?: PaymentAccountFacade;
     orders?: OrdersFacade;
-    orderChanges?: OrderChanges;
     sharing?: Share;
     copiedNoticeDelay?: number;
   } = {}) {
@@ -64,7 +60,6 @@ export class DashboardPageObject extends PageObject<Dashboard> {
         { provide: LegalIdentityFacade, useValue: legalIdentity },
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: OrdersFacade, useValue: orders },
-        { provide: OrderChanges, useValue: orderChanges },
         { provide: COPIED_NOTICE_DELAY, useValue: copiedNoticeDelay },
       ],
     });

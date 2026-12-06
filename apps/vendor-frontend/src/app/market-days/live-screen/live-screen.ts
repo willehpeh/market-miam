@@ -12,14 +12,12 @@ import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
-import { TodaysOrdersReader } from '../../orders/todays-orders.reader';
 import { DayPhaseLabel } from './day-phase-label';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, ClosedNotice, DayPhaseLabel, ReopenStand, RouterLink, Spinner, TodaysOrders],
-  providers: [TodaysOrdersReader],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -202,7 +200,6 @@ export class LiveScreen {
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
-  private readonly ordersReader = inject(TodaysOrdersReader);
   private readonly route = inject(ActivatedRoute);
 
   readonly dishesOpen = signal(false);
@@ -230,7 +227,6 @@ export class LiveScreen {
   readonly day = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
 
   readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
-  private readonly takesOrdersNow = computed(() => this.paymentAccount.canTakePayments() && (this.day()?.isOpenForOrders() ?? false));
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
@@ -253,7 +249,6 @@ export class LiveScreen {
     this.catalogue.load();
     this.paymentAccount.load();
     this.readTodaysOrders();
-    this.ordersReader.follow(computed(() => (this.takesOrdersNow() ? [this.marketId] : [])));
     this.phoneComingBackToTheScreen()
       .pipe(takeUntilDestroyed())
       .subscribe(() => {

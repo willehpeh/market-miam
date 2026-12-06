@@ -15,12 +15,10 @@ import { StorefrontHome } from './storefront-home';
 import { SetupSteps } from './setup-steps';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
-import { TodaysOrdersReader } from '../orders/todays-orders.reader';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, StorefrontHome, SetupSteps, MarketDayCards, BilanPrompt, Spinner, RouterLink],
-  providers: [TodaysOrdersReader],
   template: `
     @if (feeds.failed()) {
       <mm-card>
@@ -76,7 +74,6 @@ export class Dashboard {
   private readonly legalIdentity = inject(LegalIdentityFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
-  private readonly ordersReader = inject(TodaysOrdersReader);
 
   protected readonly feeds = Feeds.of(this.storefront, this.catalogue, this.markets, this.marketDays);
 
@@ -116,7 +113,6 @@ export class Dashboard {
 
   constructor() {
     this.load();
-    this.ordersReader.follow(computed(() => this.openForOrders().map((day) => day.marketId())));
   }
 
   // Every read the home and its cards make, asked here once: nothing under this page asks
