@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { Orders } from './orders';
-import { LoadTodaysOrders, LoadTodaysOrdersSuccess } from './orders.state';
+import { LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -12,7 +12,12 @@ export class OrdersEffects {
   loadTodaysOrders$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadTodaysOrders),
-      switchMap(({ marketId }) => this.orders.today(marketId).pipe(map((orders) => LoadTodaysOrdersSuccess({ orders })))),
+      switchMap(({ marketId }) =>
+        this.orders.today(marketId).pipe(
+          map((orders) => LoadTodaysOrdersSuccess({ orders })),
+          catchError(() => of(LoadTodaysOrdersFailure())),
+        ),
+      ),
     ),
   );
 }

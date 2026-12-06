@@ -7,6 +7,8 @@ export const LoadTodaysOrdersSuccess = createAction(
   props<{ orders: ListedOrderView[] }>(),
 );
 
+export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure');
+
 export interface OrdersState {
   today: ListedOrderView[];
   failed: boolean;
@@ -22,5 +24,6 @@ export const ordersFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(LoadTodaysOrdersSuccess, (state, { orders }) => ({ ...state, today: orders })),
+    on(LoadTodaysOrdersFailure, (state) => ({ ...state, failed: true })),
   ),
 });
