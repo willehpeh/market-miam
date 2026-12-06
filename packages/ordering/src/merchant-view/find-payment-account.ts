@@ -1,7 +1,7 @@
 import { Query } from '@nestjs/cqrs';
 import { MerchantView } from './merchant-view';
 
-export class FindPaymentAccount extends Query<MerchantView | undefined> {
+export class FindPaymentAccount extends Query<MerchantView> {
   constructor(public readonly vendorId: string) {
     super();
   }
