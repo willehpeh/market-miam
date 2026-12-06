@@ -11,4 +11,8 @@ export class FakeOrderChanges implements OrderChanges {
   change(): void {
     this.changed.next();
   }
+
+  watched(): boolean {
+    return this.changed.observed;
+  }
 }

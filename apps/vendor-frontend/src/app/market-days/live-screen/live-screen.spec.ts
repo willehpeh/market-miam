@@ -156,6 +156,25 @@ describe('LiveScreen', () => {
     expect(page.orders()).toHaveLength(1);
   });
 
+  it.each([
+    ['while the day is trading', day({ phase: 'trading' }), true],
+    ['before the market opens', day({ phase: 'due', itemIds: ['item-1'] }), false],
+    ['once the stand is shut', day({ phase: 'trading', closed: true }), false],
+    ['past the end time', day({ phase: 'over' }), false],
+  ])('watches for new orders only while the day can take them: %s', async (_, view, watched) => {
+    const changes = new FakeOrderChanges();
+    await LiveScreenPageObject.render({ marketDays: showing(view), paymentAccount: takingOrders(), orderChanges: changes });
+
+    expect(changes.watched()).toBe(watched);
+  });
+
+  it('watches for no orders for a vendor who takes none', async () => {
+    const changes = new FakeOrderChanges();
+    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), orderChanges: changes });
+
+    expect(changes.watched()).toBe(false);
+  });
+
   it('re-reads today’s orders as soon as the phone comes back to the screen', async () => {
     const orders = todaysOrders();
     const page = await openOnATradingDay(orders);
