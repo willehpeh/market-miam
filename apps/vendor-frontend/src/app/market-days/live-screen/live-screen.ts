@@ -261,6 +261,7 @@ export class LiveScreen {
       .subscribe(() => {
         this.reask();
         this.readTodaysOrders();
+        this.dishesOpen.set(false);
       });
   }
 
