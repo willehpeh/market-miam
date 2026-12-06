@@ -8,7 +8,7 @@ const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';
 describe('PollSampler', () => {
   const sampler = new PollSampler('/api/orders/today', 20);
   const sample = (traceId: string, path: string) =>
-    sampler.shouldSample(ROOT_CONTEXT, traceId, 'GET', SpanKind.SERVER, { 'url.path': path }, []);
+    sampler.shouldSample(ROOT_CONTEXT, traceId, 'GET', SpanKind.SERVER, { 'url.path': path });
 
   it('keeps every trace of any other request', () => {
     expect(sample(AMONG_THE_NINETEEN, '/api/public/storefront/acme')).toEqual({ decision: SamplingDecision.RECORD_AND_SAMPLED });
