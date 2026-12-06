@@ -5,7 +5,7 @@ import { ListedOrderView } from './listed-order';
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
   private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
-  private readonly unreadAt = signal<Record<string, boolean>>({});
+  private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
   private readonly heldAt = new Map<string, ListedOrderView[]>();
 
@@ -14,7 +14,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   failed(marketId: string): Signal<boolean> {
-    return computed(() => this.unreadAt()[marketId] ?? false);
+    return computed(() => this.failedAt()[marketId] ?? false);
   }
 
   goUnreachable(): void {
@@ -30,7 +30,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   load(marketId: string): void {
-    this.unreadAt.update((unreadAt) => ({ ...unreadAt, [marketId]: this.unreachable }));
+    this.failedAt.update((failedAt) => ({ ...failedAt, [marketId]: this.unreachable }));
     if (!this.unreachable) {
       this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.heldAt.get(marketId) ?? [] }));
     }

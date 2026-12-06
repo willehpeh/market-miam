@@ -11,12 +11,12 @@ export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Ord
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
-  unreadAt: Record<string, boolean>;
+  failedAt: Record<string, boolean>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
-  unreadAt: {},
+  failedAt: {},
 };
 
 export const ordersFeature = createFeature({
@@ -25,12 +25,12 @@ export const ordersFeature = createFeature({
     initialState,
     on(LoadTodaysOrdersSuccess, (state, { marketId, orders }) => ({
       listedAt: { ...state.listedAt, [marketId]: orders },
-      unreadAt: { ...state.unreadAt, [marketId]: false },
+      failedAt: { ...state.failedAt, [marketId]: false },
     })),
-    on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, unreadAt: { ...state.unreadAt, [marketId]: true } })),
+    on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
   ),
-  extraSelectors: ({ selectListedAt, selectUnreadAt }) => ({
-    selectTodayAt: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
-    selectUnreadAt: (marketId: string) => createSelector(selectUnreadAt, (unreadAt) => unreadAt[marketId] ?? false),
+  extraSelectors: ({ selectListedAt, selectFailedAt }) => ({
+    selectTodayOf: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
+    selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
 });
