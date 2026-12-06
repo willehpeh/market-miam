@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryPayments } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -11,10 +11,12 @@ describe('Today’s orders over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
   let payments: InMemoryPayments;
+  let paymentAccounts: InMemoryPaymentAccounts;
 
   beforeEach(async () => {
     payments = new InMemoryPayments();
-    app = await bootApiTestApp({ clock: fixedClock, payments });
+    paymentAccounts = new InMemoryPaymentAccounts();
+    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
   });
 
@@ -23,7 +25,7 @@ describe('Today’s orders over HTTP', () => {
   });
 
   it('lists the orders the vendor received today at a market', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, payments);
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await app.get(Subscriptions).drain();
 
