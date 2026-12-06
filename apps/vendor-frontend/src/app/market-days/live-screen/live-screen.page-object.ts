@@ -1,3 +1,4 @@
+import { Provider } from '@angular/core';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../../core/page-object';
@@ -21,7 +22,8 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     marketDays = new FakeMarketDayFacade(),
     catalogue = new FakeCatalogueFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
-  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade; paymentAccount?: PaymentAccountFacade } = {}) {
+    providers = [],
+  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade; paymentAccount?: PaymentAccountFacade; providers?: Provider[] } = {}) {
     const view = await render(LiveScreen, {
       providers: [
         provideRouter([]),
@@ -29,9 +31,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: CatalogueFacade, useValue: catalogue },
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
+        ...providers,
       ],
     });
     return new LiveScreenPageObject(view);
+  }
+
+  orders(): HTMLElement[] {
+    return screen.queryAllByRole('article');
   }
 
   ordersTab(): HTMLElement {
