@@ -7,6 +7,8 @@ export const LoadPaymentAccountSuccess = createAction(
   props<{ account: PaymentAccountView }>(),
 );
 
+export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Payment Account Failure');
+
 export interface PaymentAccountState {
   canTakePayments: boolean;
 }
