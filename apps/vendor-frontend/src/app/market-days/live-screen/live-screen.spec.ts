@@ -67,6 +67,13 @@ describe('LiveScreen', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
+  it('asks for today’s orders at its market', async () => {
+    const orders = new FakeOrdersFacade();
+    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), orders });
+
+    expect(orders.loadedFor).toBe('market-1');
+  });
+
   it('lists today’s orders under Commandes', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.canTakePayments.set(true);
