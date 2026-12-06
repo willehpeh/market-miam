@@ -31,6 +31,8 @@ export const ordersFeature = createFeature({
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt }) => ({
     selectTodayOf: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
+    selectNewOrderCountOf: (marketId: string) =>
+      createSelector(selectListedAt, (listedAt) => (listedAt[marketId] ?? []).length),
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
 });

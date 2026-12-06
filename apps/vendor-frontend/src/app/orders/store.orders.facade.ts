@@ -12,6 +12,10 @@ export class StoreOrdersFacade implements OrdersFacade {
     return this.store.selectSignal(ordersFeature.selectTodayOf(marketId));
   }
 
+  newOrderCount(marketId: string): Signal<number> {
+    return this.store.selectSignal(ordersFeature.selectNewOrderCountOf(marketId));
+  }
+
   failed(marketId: string): Signal<boolean> {
     return this.store.selectSignal(ordersFeature.selectFailureOf(marketId));
   }

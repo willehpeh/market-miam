@@ -4,6 +4,7 @@ import { ListedOrderView } from './listed-order';
 export abstract class OrdersFacade {
   abstract today(marketId: string): Signal<ListedOrderView[]>;
   abstract failed(marketId: string): Signal<boolean>;
+  abstract newOrderCount(marketId: string): Signal<number>;
 
   abstract load(marketId: string): void;
 }

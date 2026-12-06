@@ -1,6 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { EMPTY, map, merge, of, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
@@ -17,11 +15,12 @@ import { StorefrontHome } from './storefront-home';
 import { SetupSteps } from './setup-steps';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
-import { OrderChanges } from '../orders/order-changes';
+import { TodaysOrdersReader } from '../orders/todays-orders.reader';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, StorefrontHome, SetupSteps, MarketDayCards, BilanPrompt, Spinner, RouterLink],
+  providers: [TodaysOrdersReader],
   template: `
     @if (feeds.failed()) {
       <mm-card>
@@ -77,7 +76,7 @@ export class Dashboard {
   private readonly legalIdentity = inject(LegalIdentityFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
-  private readonly orderChanges = inject(OrderChanges);
+  private readonly ordersReader = inject(TodaysOrdersReader);
 
   protected readonly feeds = Feeds.of(this.storefront, this.catalogue, this.markets, this.marketDays);
 
@@ -106,7 +105,7 @@ export class Dashboard {
     this.paymentAccount.canTakePayments() ? this.days().filter((day) => day.isToday() && day.isOpenForOrders()) : [],
   );
   protected readonly newOrderCounts = computed(
-    () => new Map(this.openForOrders().map((day) => [day.marketId(), this.orders.today(day.marketId())().length])),
+    () => new Map(this.openForOrders().map((day) => [day.marketId(), this.orders.newOrderCount(day.marketId())()])),
   );
 
   protected readonly dishCount = computed(() => this.catalogue.items().length);
@@ -117,12 +116,7 @@ export class Dashboard {
 
   constructor() {
     this.load();
-    toObservable(this.openForOrders)
-      .pipe(
-        switchMap((days) => (days.length ? merge(of(undefined), this.orderChanges.changes()).pipe(map(() => days)) : EMPTY)),
-        takeUntilDestroyed(),
-      )
-      .subscribe((days) => days.forEach((day) => this.orders.load(day.marketId())));
+    this.ordersReader.follow(computed(() => this.openForOrders().map((day) => day.marketId())));
   }
 
   // Every read the home and its cards make, asked here once: nothing under this page asks
