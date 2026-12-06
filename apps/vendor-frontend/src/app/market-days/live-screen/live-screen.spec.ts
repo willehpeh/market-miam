@@ -123,6 +123,12 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
+  it('shows no group of new orders while none has arrived', async () => {
+    const page = await tradingWith(receiving());
+
+    expect(page.queryNewOrders()).toBeNull();
+  });
+
   it('counts the new orders on the Commandes tab', async () => {
     const page = await tradingWith(receiving({ number: 14 }, { number: 15 }));
 
