@@ -13,6 +13,10 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.unreachable = true;
   }
 
+  goReachable(): void {
+    this.unreachable = false;
+  }
+
   holding(marketId: string, orders: ListedOrderView[]): void {
     this.heldAt.set(marketId, orders);
   }
