@@ -1,4 +1,3 @@
-import { Observable, Subject } from 'rxjs';
 import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
@@ -9,25 +8,8 @@ import { CatalogueItemView } from '../../catalogue/catalogue';
 import { catalogueItem } from '../../catalogue/catalogue-item.builder';
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
+import { FakeOrderChanges } from '../../orders/fake.order-changes';
 import { ListedOrderView } from '../../orders/listed-order';
-
-// The port the live screen re-reads today's orders on, and its fake: declared here until a
-// green moves them beside the orders.
-abstract class OrderChanges {
-  abstract changes(): Observable<void>;
-}
-
-class FakeOrderChanges implements OrderChanges {
-  private readonly changed = new Subject<void>();
-
-  changes(): Observable<void> {
-    return this.changed;
-  }
-
-  change(): void {
-    this.changed.next();
-  }
-}
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
@@ -168,7 +150,7 @@ describe('LiveScreen', () => {
       marketDays: showing(day({ phase: 'trading' })),
       paymentAccount: takingOrders(),
       orders,
-      providers: [{ provide: OrderChanges, useValue: changes }],
+      orderChanges: changes,
     });
     orders.holding('market-1', [{ number: 14, lines: [{ name: 'Bourguignon', quantity: 1 }], total: 1300, receivedAt: '11:42' }]);
 

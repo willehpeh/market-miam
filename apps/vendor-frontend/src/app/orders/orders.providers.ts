@@ -7,6 +7,8 @@ import { ordersFeature } from './orders.state';
 import { OrdersEffects } from './orders.effects';
 import { OrdersFacade } from './orders.facade';
 import { StoreOrdersFacade } from './store.orders.facade';
+import { OrderChanges } from './order-changes';
+import { TimerOrderChanges } from './timer.order-changes';
 
 export function provideOrders(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -14,5 +16,6 @@ export function provideOrders(): EnvironmentProviders {
     provideState(ordersFeature),
     provideEffects(OrdersEffects),
     { provide: OrdersFacade, useClass: StoreOrdersFacade },
+    { provide: OrderChanges, useClass: TimerOrderChanges },
   ]);
 }

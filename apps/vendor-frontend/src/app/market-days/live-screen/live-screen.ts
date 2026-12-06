@@ -12,6 +12,7 @@ import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
+import { OrderChanges } from '../../orders/order-changes';
 import { DayPhaseLabel } from './day-phase-label';
 
 @Component({
@@ -203,6 +204,7 @@ export class LiveScreen {
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   protected readonly orders = inject(OrdersFacade);
+  private readonly orderChanges = inject(OrderChanges);
   private readonly route = inject(ActivatedRoute);
 
   readonly dishesOpen = signal(false);
@@ -250,6 +252,10 @@ export class LiveScreen {
     this.catalogue.load();
     this.paymentAccount.load();
     this.orders.load(this.marketId);
+    this.orderChanges
+      .changes()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.orders.load(this.marketId));
     // A backgrounded phone fires no timer, so the tab coming back asks for itself.
     fromEvent(document, 'visibilitychange')
       .pipe(takeUntilDestroyed())
