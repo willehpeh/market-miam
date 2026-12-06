@@ -46,6 +46,6 @@ describe('Today’s orders, read over HTTP', () => {
 
     expect(slow.cancelled).toBe(false);
     slow.flush([listedOrder()]);
-    expect(http.orders.today()).toEqual([listedOrder()]);
+    expect(http.orders.today('market-1')()).toEqual([listedOrder()]);
   });
 });

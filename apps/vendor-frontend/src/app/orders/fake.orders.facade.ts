@@ -1,13 +1,21 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
-  readonly today = signal<ListedOrderView[]>([]);
-  readonly failed = signal(false);
+  private readonly listed = signal<ListedOrderView[]>([]);
+  private readonly unread = signal(false);
   private unreachable = false;
   private readonly heldAt = new Map<string, ListedOrderView[]>();
+
+  today(_marketId: string): Signal<ListedOrderView[]> {
+    return this.listed;
+  }
+
+  failed(_marketId: string): Signal<boolean> {
+    return this.unread;
+  }
 
   goUnreachable(): void {
     this.unreachable = true;
@@ -22,9 +30,9 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   load(marketId: string): void {
-    this.failed.set(this.unreachable);
+    this.unread.set(this.unreachable);
     if (!this.unreachable) {
-      this.today.set(this.heldAt.get(marketId) ?? []);
+      this.listed.set(this.heldAt.get(marketId) ?? []);
     }
   }
 }
