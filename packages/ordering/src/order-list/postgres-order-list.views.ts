@@ -7,6 +7,7 @@ import { OrderListViewStore } from './order-list-view.store';
 type ListedOrderRow = {
   number: number;
   lines: ListedOrderLine[];
+  total: number;
   received_at: string;
   status: ListedOrder['status'];
 };
@@ -17,7 +18,7 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
   async forMarketDay(day: VendorMarketDay): Promise<ListedOrder[]> {
     const { vendorId, marketId, date } = day.value();
     const { rows } = await this.db.query<ListedOrderRow>(
-      `SELECT number, lines, received_at, status FROM order_list_views
+      `SELECT number, lines, total, received_at, status FROM order_list_views
        WHERE vendor_id = $1 AND market_id = $2 AND day = $3
        ORDER BY number`,
       [vendorId, marketId, date],
@@ -25,6 +26,7 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
     return rows.map(row => ({
       number: row.number,
       lines: row.lines,
+      total: row.total,
       receivedAt: row.received_at,
       status: row.status,
     }));
@@ -33,9 +35,9 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
   async add(day: VendorMarketDay, order: ListedOrder): Promise<void> {
     const { vendorId, marketId, date } = day.value();
     await this.db.query(
-      `INSERT INTO order_list_views (vendor_id, market_id, day, number, lines, received_at, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [vendorId, marketId, date, order.number, JSON.stringify(order.lines), order.receivedAt, order.status],
+      `INSERT INTO order_list_views (vendor_id, market_id, day, number, lines, total, received_at, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+      [vendorId, marketId, date, order.number, JSON.stringify(order.lines), order.total, order.receivedAt, order.status],
     );
   }
 

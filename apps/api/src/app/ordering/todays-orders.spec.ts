@@ -35,9 +35,10 @@ describe('Today’s orders over HTTP', () => {
         {
           number: 1,
           lines: [
-            { name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
-            { name: 'Pizza · Pepperoni', quantity: 1, unitPrice: 1200 },
+            { name: 'Bœuf bourguignon', quantity: 2 },
+            { name: 'Pizza · Pepperoni', quantity: 1 },
           ],
+          total: 3800,
           receivedAt: '11:00',
           status: 'awaiting-answer',
         },

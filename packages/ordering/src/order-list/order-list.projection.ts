@@ -13,8 +13,8 @@ export class OrderListProjection implements Projection {
         lines: payload.lines.map((line) => ({
           name: `${line.name}${line.variant === undefined ? '' : ` · ${line.variant}`}`,
           quantity: line.quantity,
-          unitPrice: line.unitPrice,
         })),
+        total: payload.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0),
         receivedAt: new Instant(payload.placedAt).inParis().time().value(),
         status: 'awaiting-answer',
       }),
