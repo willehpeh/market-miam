@@ -52,7 +52,7 @@ import { DayPhaseLabel } from './day-phase-label';
               id="orders-tab"
               aria-controls="orders-panel"
               [attr.aria-selected]="!dishesOpen()"
-              (click)="dishesOpen.set(false)"
+              (click)="openOrders()"
             >
               Commandes
               @if (newOrderCount()) {
@@ -65,7 +65,7 @@ import { DayPhaseLabel } from './day-phase-label';
               id="dishes-tab"
               aria-controls="dishes-panel"
               [attr.aria-selected]="dishesOpen()"
-              (click)="dishesOpen.set(true)"
+              (click)="openDishes()"
             >
               Plats
             </button>
@@ -261,12 +261,20 @@ export class LiveScreen {
       .subscribe(() => {
         this.reask();
         this.readTodaysOrders();
-        this.dishesOpen.set(false);
+        this.openOrders();
       });
   }
 
   private phoneComingBackToTheScreen(): Observable<Event> {
     return fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible'));
+  }
+
+  protected openOrders(): void {
+    this.dishesOpen.set(false);
+  }
+
+  protected openDishes(): void {
+    this.dishesOpen.set(true);
   }
 
   private readTodaysOrders(): void {
