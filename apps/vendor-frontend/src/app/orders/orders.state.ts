@@ -1,5 +1,7 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { ListedOrderView } from './listed-order';
+import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
+import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
 export const LoadTodaysOrders = createAction('[Orders] Load Today’s Orders', props<{ marketId: string }>());
 export const LoadTodaysOrdersSuccess = createAction(
@@ -36,3 +38,14 @@ export const ordersFeature = createFeature({
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
 });
+
+export const selectMarketsOpenForOrders = createSelector(
+  selectMarketDays,
+  selectMarketDaySlot,
+  paymentAccountFeature.selectCanTakePayments,
+  (days, slot, canTakePayments) => {
+    const shown = slot.status === 'found' ? [...days, slot.day] : days;
+    const open = shown.filter((day) => day.isToday() && day.isOpenForOrders()).map((day) => day.marketId());
+    return canTakePayments ? [...new Set(open)] : [];
+  },
+);
