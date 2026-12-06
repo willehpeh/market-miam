@@ -1,0 +1,13 @@
+import { paymentAccountContract } from './payment-account.contract';
+import { FakePaymentAccountFacade } from './fake.payment-account.facade';
+
+paymentAccountContract('the fake', () => {
+  const paymentAccount = new FakePaymentAccountFacade();
+  return {
+    paymentAccount,
+    loadAnswered: (answer) => {
+      paymentAccount.answering(answer);
+      paymentAccount.load();
+    },
+  };
+});
