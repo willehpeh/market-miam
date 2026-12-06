@@ -43,6 +43,9 @@ import { ReopenStand } from './reopen-stand';
           <a [routerLink]="card.link" class="btn-link mt-4">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
             {{ card.action }}
+            @if (newOrders().get(card.day.marketId()); as count) {
+              · {{ count }} {{ count > 1 ? 'nouvelles' : 'nouvelle' }}
+            }
           </a>
 
           @if (card.day.isToday()) {
@@ -62,6 +65,7 @@ import { ReopenStand } from './reopen-stand';
 })
 export class MarketDayCards {
   readonly days = input.required<MarketDay[]>();
+  readonly newOrders = input<ReadonlyMap<string, number>>(new Map());
 
   readonly callOff = output<MarketDay>();
   readonly reopen = output<MarketDay>();

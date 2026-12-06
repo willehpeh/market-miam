@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { EMPTY, map, merge, of, switchMap } from 'rxjs';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
@@ -13,6 +15,9 @@ import { MarketDayCards } from '../market-days/market-day-cards';
 import { BilanPrompt } from '../market-days/bilan-prompt';
 import { StorefrontHome } from './storefront-home';
 import { SetupSteps } from './setup-steps';
+import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
+import { OrdersFacade } from '../orders/orders.facade';
+import { OrderChanges } from '../orders/order-changes';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,7 +51,7 @@ import { SetupSteps } from './setup-steps';
         </mm-card>
       }
       @if (published()) {
-        <mm-market-day-cards [days]="days()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
+        <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         <mm-bilan-prompt [unrated]="unrated()" />
         <mm-storefront-home [storefront]="storefront" [address]="address()" />
       } @else {
@@ -70,6 +75,9 @@ export class Dashboard {
   private readonly markets = inject(MarketScheduleFacade);
   private readonly marketDays = inject(MarketDayFacade);
   private readonly legalIdentity = inject(LegalIdentityFacade);
+  private readonly paymentAccount = inject(PaymentAccountFacade);
+  private readonly orders = inject(OrdersFacade);
+  private readonly orderChanges = inject(OrderChanges);
 
   protected readonly feeds = Feeds.of(this.storefront, this.catalogue, this.markets, this.marketDays);
 
@@ -94,6 +102,13 @@ export class Dashboard {
   protected readonly days = this.marketDays.days;
   protected readonly unrated = this.marketDays.unrated;
 
+  private readonly openForOrders = computed(() =>
+    this.paymentAccount.canTakePayments() ? this.days().filter((day) => day.isToday() && day.isOpenForOrders()) : [],
+  );
+  protected readonly newOrderCounts = computed(
+    () => new Map(this.openForOrders().map((day) => [day.marketId(), this.orders.today(day.marketId())().length])),
+  );
+
   protected readonly dishCount = computed(() => this.catalogue.items().length);
   protected readonly marketCount = computed(() => this.markets.schedules().length);
   protected readonly legalIdentityProvided = computed(() => !!this.legalIdentity.identity());
@@ -102,6 +117,12 @@ export class Dashboard {
 
   constructor() {
     this.load();
+    toObservable(this.openForOrders)
+      .pipe(
+        switchMap((days) => (days.length ? merge(of(undefined), this.orderChanges.changes()).pipe(map(() => days)) : EMPTY)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((days) => days.forEach((day) => this.orders.load(day.marketId())));
   }
 
   // Every read the home and its cards make, asked here once: nothing under this page asks
@@ -110,6 +131,7 @@ export class Dashboard {
     this.feeds.load();
     this.marketDays.loadUnrated();
     this.legalIdentity.load();
+    this.paymentAccount.load();
   }
 
   protected publish(): void {
