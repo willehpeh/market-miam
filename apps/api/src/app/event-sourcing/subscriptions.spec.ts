@@ -48,10 +48,35 @@ class StorefrontProjection extends StubEventHandler implements Projection {}
 @CheckpointedProjection('storefront')
 class CollidingProjection extends StubEventHandler implements Projection {}
 
-@CheckpointedProjection('recorder')
-class Recorder extends FakeEventHandler implements Projection {
-  constructor() {
-    super(['Thing']);
+@CheckpointedProjection('fake-projection')
+class FakeProjection implements Projection {
+  private readonly recorded = new FakeEventHandler(['Thing']);
+  private finished: Promise<void> = Promise.resolve();
+  private finish: () => void = () => undefined;
+
+  handleLater(): void {
+    this.finished = new Promise((resolve) => (this.finish = resolve));
+  }
+
+  finishHandling(): void {
+    this.finish();
+  }
+
+  eventTypes(): string[] {
+    return this.recorded.eventTypes();
+  }
+
+  async handle(event: StoredEvent): Promise<void> {
+    await this.finished;
+    return this.recorded.handle(event);
+  }
+
+  reset(): Promise<void> {
+    return this.recorded.reset();
+  }
+
+  handled(): StoredEvent[] {
+    return this.recorded.handled();
   }
 
   handledPositions(): number[] {
@@ -61,7 +86,7 @@ class Recorder extends FakeEventHandler implements Projection {
 
 const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
-@CheckpointedProjection('slow-recorder')
+@CheckpointedProjection('slow-projection')
 class SlowRecorder implements Projection {
   private readonly recorded = new FakeEventHandler(['Thing']);
   private held: Promise<void> = Promise.resolve();
@@ -143,13 +168,13 @@ describe('Subscriptions', () => {
     vi.useRealTimers();
   });
 
-  async function startRecorder(store: InMemoryEventStore, schedule: PollSchedule, logger = new FakeLogger()): Promise<Recorder> {
+  async function startProjection(store: InMemoryEventStore, schedule: PollSchedule, logger = new FakeLogger()): Promise<FakeProjection> {
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: schedule },
         { provide: Logger, useValue: logger },
@@ -158,7 +183,7 @@ describe('Subscriptions', () => {
 
     app = moduleRef.createNestApplication();
     await app.init();
-    return app.get(Recorder);
+    return app.get(FakeProjection);
   }
 
   it('fails fast when two projections share a checkpoint name', async () => {
@@ -180,32 +205,32 @@ describe('Subscriptions', () => {
   it('delivers an event on the backstop when nothing pokes', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY, 30_000));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY, 30_000));
     await vi.advanceTimersByTimeAsync(0);
 
     await store.append('stream-1', [thing()], 0);
     await vi.advanceTimersByTimeAsync(30_000);
 
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('delivers an appended event at once when the store pokes', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications()));
     await vi.advanceTimersByTimeAsync(0);
 
     await store.append('stream-1', [thing()], 0);
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
     const pokes = new Subject<void>();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(pokes));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(pokes));
     await vi.advanceTimersByTimeAsync(0);
     await store.append('stream-1', [thing()], 0);
 
@@ -213,7 +238,7 @@ describe('Subscriptions', () => {
     pokes.next();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('delivers an event appended mid-read at once, not on the backstop', async () => {
@@ -248,7 +273,7 @@ describe('Subscriptions', () => {
   it('delivers nothing once shut down', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
     await vi.advanceTimersByTimeAsync(0);
 
     await app?.close();
@@ -256,7 +281,7 @@ describe('Subscriptions', () => {
     await store.append('stream-1', [thing()], 0);
     await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(recorder.handledPositions()).toEqual([]);
+    expect(projection.handledPositions()).toEqual([]);
   });
 
   it('logs a failed read', async () => {
@@ -264,7 +289,7 @@ describe('Subscriptions', () => {
     const store = new InMemoryEventStore();
     const logger = new FakeLogger();
     store.goUnreachable();
-    await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY), logger);
+    await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY), logger);
 
     await vi.advanceTimersByTimeAsync(0);
 
@@ -278,40 +303,40 @@ describe('Subscriptions', () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY));
     await vi.advanceTimersByTimeAsync(0);
     await store.append('stream-1', [thing()], 0);
     store.comeBack();
 
     await vi.advanceTimersByTimeAsync(backoff.after(1) - 1);
-    expect(recorder.handledPositions()).toEqual([]);
+    expect(projection.handledPositions()).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(2);
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('waits longer after each consecutive failed read, as the backoff says', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(EMPTY));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(EMPTY));
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
     await store.append('stream-1', [thing()], 0);
     store.comeBack();
 
     await vi.advanceTimersByTimeAsync(backoff.after(2) - 1);
-    expect(recorder.handledPositions()).toEqual([]);
+    expect(projection.handledPositions()).toEqual([]);
 
     await vi.advanceTimersByTimeAsync(2);
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('waits only the first wait again once a read has succeeded', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
     store.goUnreachable();
-    const recorder = await startRecorder(store, PollSchedule.pokedWithBackstop(store.notifications()));
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications()));
     await vi.advanceTimersByTimeAsync(0);
     store.comeBack();
     await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
@@ -322,7 +347,7 @@ describe('Subscriptions', () => {
     store.comeBack();
 
     await vi.advanceTimersByTimeAsync(backoff.after(1) + 1);
-    expect(recorder.handledPositions()).toEqual([1]);
+    expect(projection.handledPositions()).toEqual([1]);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
@@ -331,7 +356,7 @@ describe('Subscriptions', () => {
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: storeHolding(250) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
@@ -341,7 +366,7 @@ describe('Subscriptions', () => {
     await app.init();
     await app.get(Subscriptions).drain();
 
-    expect(app.get(Recorder).handled()).toHaveLength(250);
+    expect(app.get(FakeProjection).handled()).toHaveLength(250);
   });
 
   it('yields to a concurrent writer rather than failing a drain', async () => {
@@ -350,7 +375,7 @@ describe('Subscriptions', () => {
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
@@ -369,7 +394,7 @@ describe('Subscriptions', () => {
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: storeHolding(1) },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         { provide: CHECKPOINT_FACTORY, useValue: (name: string) => new StubCheckpoint(name) },
@@ -379,7 +404,7 @@ describe('Subscriptions', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    await expect(app.get(Subscriptions).rebuild('recorder')).resolves.toBeUndefined();
+    await expect(app.get(Subscriptions).rebuild('fake-projection')).resolves.toBeUndefined();
   });
 
   it('rebuilds a projection: clears its read model and replays from zero', async () => {
@@ -390,7 +415,7 @@ describe('Subscriptions', () => {
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
@@ -401,14 +426,14 @@ describe('Subscriptions', () => {
     const subscriptions = app.get(Subscriptions);
     await subscriptions.drain();
 
-    const recorder = app.get(Recorder);
+    const projection = app.get(FakeProjection);
     const [stale] = await store.loadFrom(0, 1);
-    await recorder.handle(stale);
-    expect(recorder.handled()).toHaveLength(4);
+    await projection.handle(stale);
+    expect(projection.handled()).toHaveLength(4);
 
-    await subscriptions.rebuild('recorder');
+    await subscriptions.rebuild('fake-projection');
 
-    expect(recorder.handledPositions()).toEqual([1, 2, 3]);
+    expect(projection.handledPositions()).toEqual([1, 2, 3]);
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
@@ -438,7 +463,7 @@ describe('Subscriptions', () => {
       providers: [
         Subscriptions,
         Lineage,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
       ],
@@ -458,7 +483,7 @@ describe('Subscriptions', () => {
         Subscriptions,
         Lineage,
         StorefrontProjection,
-        Recorder,
+        FakeProjection,
         { provide: Events, useValue: new InMemoryEventStore() },
         { provide: PollSchedule, useValue: PollSchedule.never() },
         {
@@ -474,6 +499,6 @@ describe('Subscriptions', () => {
     app = moduleRef.createNestApplication();
     await app.init();
 
-    expect([...names].sort()).toEqual(['recorder', 'storefront']);
+    expect([...names].sort()).toEqual(['fake-projection', 'storefront']);
   });
 });
