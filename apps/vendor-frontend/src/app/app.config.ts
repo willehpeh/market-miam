@@ -6,6 +6,7 @@ import { provideAuth } from './core/auth/auth.providers';
 import { provideVendor } from './vendor/vendor.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideLegalIdentity } from './legal-identity/legal-identity.providers';
+import { providePaymentAccount } from './payment-account/payment-account.providers';
 import { provideCatalogue } from './catalogue/catalogue.providers';
 import { provideMarketSchedules } from './markets/market-schedule.providers';
 import { provideMarketDays } from './market-days/market-day.providers';
@@ -34,6 +35,7 @@ export const appConfig: ApplicationConfig = {
     provideCatalogue(),
     provideMarketSchedules(),
     provideMarketDays(),
+    providePaymentAccount(),
     provideMarketPrices(),
     provideSellingRecord(),
     provideOnboarding(),
