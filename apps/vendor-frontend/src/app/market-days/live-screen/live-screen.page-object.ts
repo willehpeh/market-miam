@@ -10,8 +10,6 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
-import { OrderChanges } from '../../orders/order-changes';
-import { FakeOrderChanges } from '../../orders/fake.order-changes';
 
 // The live screen as the vendor runs it on the morning: the rows they tap, the épuisé group
 // the rows move into, and the doors at the foot (ADR 0062).
@@ -26,13 +24,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     catalogue = new FakeCatalogueFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
     orders = new FakeOrdersFacade(),
-    orderChanges = new FakeOrderChanges(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
     paymentAccount?: PaymentAccountFacade;
     orders?: OrdersFacade;
-    orderChanges?: OrderChanges;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -42,7 +38,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
         { provide: OrdersFacade, useValue: orders },
-        { provide: OrderChanges, useValue: orderChanges },
       ],
     });
     return new LiveScreenPageObject(view);

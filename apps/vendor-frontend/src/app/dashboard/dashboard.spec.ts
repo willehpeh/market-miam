@@ -723,6 +723,7 @@ describe('Dashboard', () => {
       paymentAccount.answering({ canTakePayments: true });
       const orders = new FakeOrdersFacade();
       orders.holding('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
+      orders.load('market-1');
 
       const page = await publishedHome(marketDaysOf(day({ phase: 'trading', itemIds: ['item-1'] })), { paymentAccount, orders });
 
