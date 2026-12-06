@@ -6,6 +6,7 @@ ordersContract('the fake', () => {
   return {
     orders,
     loadAnswered: (marketId, answer) => {
+      orders.goReachable();
       orders.holding(marketId, answer);
       orders.load(marketId);
     },

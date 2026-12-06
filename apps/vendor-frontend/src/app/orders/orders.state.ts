@@ -23,7 +23,7 @@ export const ordersFeature = createFeature({
   name: 'orders',
   reducer: createReducer(
     initialState,
-    on(LoadTodaysOrdersSuccess, (state, { orders }) => ({ ...state, today: orders })),
+    on(LoadTodaysOrdersSuccess, (state, { orders }) => ({ ...state, today: orders, failed: false })),
     on(LoadTodaysOrdersFailure, (state) => ({ ...state, failed: true })),
   ),
 });
