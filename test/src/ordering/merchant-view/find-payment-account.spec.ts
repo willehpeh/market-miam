@@ -15,7 +15,12 @@ describe('FindPaymentAccount', () => {
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true });
   });
 
-  it('says the vendor cannot take payments before they have an account', async () => {
+  it.each<[string, () => Promise<void>]>([
+    ['before they have an account', async () => undefined],
+    ['once their account is disabled', () => views.enable('vendor-id').then(() => views.disable('vendor-id'))],
+  ])('says the vendor cannot take payments %s', async (_, arrange) => {
+    await arrange();
+
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false });
   });
 });
