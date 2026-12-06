@@ -86,38 +86,6 @@ class FakeProjection implements Projection {
 
 const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
-@CheckpointedProjection('slow-projection')
-class SlowRecorder implements Projection {
-  private readonly recorded = new FakeEventHandler(['Thing']);
-  private held: Promise<void> = Promise.resolve();
-  private release: () => void = () => undefined;
-
-  holdNextEvent(): void {
-    this.held = new Promise((resolve) => (this.release = resolve));
-  }
-
-  releaseHeldEvent(): void {
-    this.release();
-  }
-
-  eventTypes(): string[] {
-    return this.recorded.eventTypes();
-  }
-
-  async handle(event: StoredEvent): Promise<void> {
-    await this.held;
-    return this.recorded.handle(event);
-  }
-
-  reset(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  handledPositions(): number[] {
-    return this.recorded.handled().map(({ globalPosition }) => globalPosition);
-  }
-}
-
 const backoff = new RetryBackoff();
 
 @CheckpointedProcessor('side-effect')
@@ -244,30 +212,17 @@ describe('Subscriptions', () => {
   it('delivers an event appended mid-read at once, not on the backstop', async () => {
     vi.useFakeTimers();
     const store = new InMemoryEventStore();
-    const moduleRef = await Test.createTestingModule({
-      imports: [DiscoveryModule],
-      providers: [
-        Subscriptions,
-        Lineage,
-        SlowRecorder,
-        { provide: Events, useValue: store },
-        { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(store.notifications(), 30_000) },
-        { provide: Logger, useValue: new FakeLogger() },
-      ],
-    }).compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
-    const recorder = app.get(SlowRecorder);
+    const projection = await startProjection(store, PollSchedule.pokedWithBackstop(store.notifications(), 30_000));
     await vi.advanceTimersByTimeAsync(0);
-    recorder.holdNextEvent();
+    projection.handleLater();
     await store.append('stream-1', [thing()], 0);
     await vi.advanceTimersByTimeAsync(0);
 
     await store.append('stream-1', [thing()], 1);
-    recorder.releaseHeldEvent();
+    projection.finishHandling();
     await vi.advanceTimersByTimeAsync(0);
 
-    expect(recorder.handledPositions()).toEqual([1, 2]);
+    expect(projection.handledPositions()).toEqual([1, 2]);
   });
 
   it('delivers nothing once shut down', async () => {
