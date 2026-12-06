@@ -35,6 +35,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.failed('market-1')()).toBe(true);
     });
 
+    it('holds each market’s orders apart', () => {
+      const { orders, loadAnswered } = create();
+      const atAnotherMarket = listedOrder({ number: 2 });
+
+      loadAnswered('market-1', [BOURGUIGNON]);
+      loadAnswered('market-2', [atAnotherMarket]);
+
+      expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
+      expect(orders.today('market-2')()).toEqual([atAnotherMarket]);
+    });
+
     it('keeps the orders it holds when a later read fails', () => {
       const { orders, loadAnswered, loadFailed } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
