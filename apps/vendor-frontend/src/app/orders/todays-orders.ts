@@ -4,16 +4,19 @@ import { ListedOrder, ListedOrderView } from './listed-order';
 @Component({
   selector: 'mm-todays-orders',
   template: `
-    @for (order of listed(); track order.number()) {
-      <article>
-        <h3>n° {{ order.number() }}</h3>
-        <p>{{ order.total() }}</p>
-        <p>reçue à {{ order.receivedAt() }}</p>
-        @for (line of order.lines(); track $index) {
-          <p>{{ line.quantity }} × {{ line.name }}</p>
-        }
-      </article>
-    }
+    <section aria-labelledby="new-orders-heading">
+      <h2 id="new-orders-heading">Nouvelles · {{ listed().length }}</h2>
+      @for (order of listed(); track order.number()) {
+        <article>
+          <h3>n° {{ order.number() }}</h3>
+          <p>{{ order.total() }}</p>
+          <p>reçue à {{ order.receivedAt() }}</p>
+          @for (line of order.lines(); track $index) {
+            <p>{{ line.quantity }} × {{ line.name }}</p>
+          }
+        </article>
+      }
+    </section>
   `,
 })
 export class TodaysOrders {
