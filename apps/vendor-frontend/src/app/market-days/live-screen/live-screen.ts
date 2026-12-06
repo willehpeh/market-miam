@@ -83,9 +83,6 @@ import { DayPhaseLabel } from './day-phase-label';
           </div>
         }
 
-        <!-- The day's phase reads in the header; a shut stand keeps its own loud box, since
-             without a confirm it is the only sign a mistap took the vendor out of every
-             customer's list (decisions 38, 45; 2026-12-06). -->
         @if (marketDay.isClosed()) {
           <mm-closed-notice />
         }
