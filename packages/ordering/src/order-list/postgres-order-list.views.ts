@@ -1,12 +1,12 @@
 import { Queryable } from '@market-miam/event-sourcing';
-import { OrderLine, VendorMarketDay } from '../order';
-import { ListedOrder } from './listed-order';
+import { VendorMarketDay } from '../order';
+import { ListedOrder, ListedOrderLine } from './listed-order';
 import { OrderListViews } from './order-list-views';
 import { OrderListViewStore } from './order-list-view.store';
 
 type ListedOrderRow = {
   number: number;
-  lines: OrderLine[];
+  lines: ListedOrderLine[];
   received_at: string;
   status: ListedOrder['status'];
 };
