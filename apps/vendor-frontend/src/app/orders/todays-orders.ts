@@ -1,17 +1,15 @@
-import { Component, input } from '@angular/core';
-import { ListedOrderView } from './listed-order';
-import { formatTime } from '../core/french-date';
-import { Euros } from '../core/euros';
+import { Component, computed, input } from '@angular/core';
+import { ListedOrder, ListedOrderView } from './listed-order';
 
 @Component({
   selector: 'mm-todays-orders',
   template: `
-    @for (order of orders(); track order.number) {
+    @for (order of listed(); track order.number()) {
       <article>
-        <h3>n° {{ order.number }}</h3>
-        <p>{{ total(order) }}</p>
-        <p>reçue à {{ formatTime(order.receivedAt) }}</p>
-        @for (line of order.lines; track $index) {
+        <h3>n° {{ order.number() }}</h3>
+        <p>{{ order.total() }}</p>
+        <p>reçue à {{ order.receivedAt() }}</p>
+        @for (line of order.lines(); track $index) {
           <p>{{ line.quantity }} × {{ line.name }}</p>
         }
       </article>
@@ -21,9 +19,5 @@ import { Euros } from '../core/euros';
 export class TodaysOrders {
   readonly orders = input.required<ListedOrderView[]>();
 
-  protected readonly formatTime = formatTime;
-
-  protected total(order: ListedOrderView): string {
-    return Euros.ofCents(order.total).label();
-  }
+  protected readonly listed = computed(() => this.orders().map((order) => new ListedOrder(order)));
 }
