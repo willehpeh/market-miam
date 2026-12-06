@@ -12,11 +12,12 @@ import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
+import { DayPhaseLabel } from './day-phase-label';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, DayPhaseLabel, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -39,7 +40,7 @@ import { TodaysOrders } from '../../orders/todays-orders';
           </a>
           <h1 class="min-w-0 grow">
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
-            <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}</span>
+            <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
         </header>
         @if (hasTabs()) {
@@ -58,24 +59,11 @@ import { TodaysOrders } from '../../orders/todays-orders';
           <mm-todays-orders [orders]="orders.today()" />
         }
 
-        <!-- One slot, three server-said states (decisions 27, 37, 38): the stated boundary
-             while waiting, the broadcast receipt once live, and the closed state that
-             outranks both — a closed day leaves the customer's list entirely. Never a countdown. -->
+        <!-- The day's phase reads in the header; a shut stand keeps its own loud box, since
+             without a confirm it is the only sign a mistap took the vendor out of every
+             customer's list (decisions 38, 45; 2026-12-06). -->
         @if (marketDay.isClosed()) {
           <mm-closed-notice />
-        } @else if (marketDay.isAfterHours()) {
-          <div class="mt-4 rounded-card bg-surface-sunk p-3">
-            <p class="font-bold text-ink">Marché terminé</p>
-          </div>
-        } @else if (marketDay.isBroadcasting()) {
-          <div class="mt-4 rounded-card border border-brand bg-surface p-3">
-            <p class="font-bold text-brand">En direct</p>
-            <p class="text-sm text-ink-soft">Vos clients voient ce menu.</p>
-          </div>
-        } @else if (marketDay.isAwaitingStart()) {
-          <div class="mt-4 rounded-card bg-surface-sunk p-3">
-            <p class="text-sm text-ink-soft">Vos clients verront ce menu à partir de {{ marketDay.opensAt() }}.</p>
-          </div>
         }
 
         <!-- One fast tap on a full-width row; the row moving into the épuisé group is the

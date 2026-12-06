@@ -284,33 +284,16 @@ describe('LiveScreen', () => {
     expect(screen.getByText('Bourguignon disponible')).toBeTruthy();
   });
 
-  // Decision 27: a stated boundary, not a countdown — the screen re-asks the server
-  // rather than computing when it stops being true.
-  it('states when customers will see the menu, while waiting', async () => {
-    await LiveScreenPageObject.render(aLiveDay());
-
-    expect(screen.getByText(/vos clients verront ce menu à partir de 8h/i)).toBeTruthy();
-    expect(screen.queryByText('En direct')).toBeNull();
-  });
-
   // Decision 37: the broadcast receipt — the one change on this screen the vendor did not
-  // cause — now ends the header's line, where the day's phase is read (2026-12-06).
-  it('says in its header that the market is live once the server says so', async () => {
+  // cause — ends the header's line, where the day's phase is read; which phase, the market
+  // day says (2026-12-06).
+  it('says the day’s phase in its header', async () => {
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading', itemIds: ['item-1', 'item-2'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin')),
     });
 
     expect(page.header()).toHaveTextContent(/en direct/i);
-  });
-
-  // Neither claim is honest with an empty menu (decision 12): the customer page shows
-  // its normal face either way.
-  it('claims nothing while the menu is empty', async () => {
-    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })) });
-
-    expect(screen.queryByText('En direct')).toBeNull();
-    expect(screen.queryByText(/verront ce menu/i)).toBeNull();
   });
 
   // Decision 20: the tapped row's element is destroyed when it changes group, which
@@ -343,7 +326,6 @@ describe('LiveScreen', () => {
     expect(screen.getByText('Vos clients ne voient plus ce marché.')).toBeTruthy();
     expect(page.reopenStandButton()).toBeTruthy();
     expect(page.queryCloseStandButton()).toBeNull();
-    expect(screen.queryByText('En direct')).toBeNull();
   });
 
   // Close is more reversible than sold-out (decision 38), so the door back is one tap in
@@ -419,10 +401,9 @@ describe('LiveScreen', () => {
   // lookup an ended day could not reach this screen at all; now it stays open on it all
   // afternoon, and the foot would otherwise offer *je ne peux pas venir* at 13h05 to a
   // vendor who traded all morning.
-  it('says the market is over once the clock has ended it', async () => {
+  it('offers neither close nor call-off once the clock has ended the day', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
 
-    expect(screen.getByText('Marché terminé')).toBeTruthy();
     expect(page.queryCloseStandButton()).toBeNull();
     expect(page.queryCallOffButton()).toBeNull();
   });
@@ -507,6 +488,5 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'due' })) });
 
     expect(page.callOffButton()).toBeTruthy();
-    expect(screen.queryByText(/verront ce menu/i)).toBeNull();
   });
 });
