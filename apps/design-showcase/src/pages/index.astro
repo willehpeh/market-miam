@@ -78,6 +78,81 @@ const componentExamples = [
   { className: 'kicker', code: '<p class="kicker">Samedi 3 octobre · Marché des Lices</p>' },
   { className: 'field-label', code: '<span class="field-label">Prix au marché</span>' },
   { className: 'hatch', code: '<div class="hatch h-32 w-48 rounded-card"></div>' },
+  {
+    className: 'tabs',
+    code: `<nav class="tabs w-80">
+  <a href="#" aria-current="page">En attente <span class="count-badge">3</span></a>
+  <a href="#">Acceptées</a>
+</nav>`,
+  },
+  { className: 'count-badge', code: '<span class="count-badge">12</span>' },
+  {
+    className: 'sheet',
+    code: `<div class="relative h-80 w-80 overflow-hidden rounded-card bg-canvas">
+  <div class="sheet">
+    <section>
+      <h2 class="text-xl font-bold tracking-tight">Refuser la commande n° 12 ?</h2>
+      <p class="text-sm text-ink-soft">Le client est prévenu et n'est pas débité.</p>
+      <button>Refuser</button>
+      <button class="btn-soft">Garder</button>
+    </section>
+  </div>
+</div>`,
+  },
+  {
+    className: 'undo',
+    code: `<div class="undo w-80">
+  <p>Commande n° 12 acceptée</p>
+  <button class="btn-soft">Annuler</button>
+  <div class="drain running"><span></span></div>
+</div>`,
+  },
+  {
+    className: 'code-digits',
+    code: `<div class="code-digits">
+  <span>4</span><span>7</span><span class="next"></span><span></span>
+</div>`,
+  },
+  {
+    className: 'keypad',
+    code: `<div class="keypad w-72">
+  <button>1</button><button>2</button><button>3</button>
+  <button>4</button><button>5</button><button>6</button>
+  <button>7</button><button>8</button><button>9</button>
+  <span></span><button>0</button>
+  <button class="erase" aria-label="Effacer"><i class="fa-solid fa-delete-left"></i></button>
+</div>`,
+  },
+  {
+    className: 'banner',
+    code: `<div class="flex w-80 flex-col gap-3">
+  <div class="banner paused">
+    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+    <strong>Commandes en pause</strong>
+    <p>Vos clients ne peuvent plus commander.</p>
+    <button class="btn-soft">Reprendre</button>
+  </div>
+  <div class="banner stopped">
+    <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+    <strong>Paiements arrêtés</strong>
+    <p>Stripe demande une information.</p>
+    <button>Compléter</button>
+  </div>
+  <div class="banner info">
+    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+    <strong>Mentions légales à compléter</strong>
+    <p>Votre boutique les affiche avant d'ouvrir.</p>
+  </div>
+</div>`,
+  },
+  {
+    className: 'stepper',
+    code: `<div class="stepper">
+  <button aria-label="Moins"><i class="fa-solid fa-minus"></i></button>
+  <output>20 min</output>
+  <button aria-label="Plus"><i class="fa-solid fa-plus"></i></button>
+</div>`,
+  },
 ];
 
 const shown = new Set(componentExamples.map((example) => example.className));

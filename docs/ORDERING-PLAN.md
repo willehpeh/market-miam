@@ -373,7 +373,7 @@ Phone-first, as today: many vendors have no tablet, and the phone lives in a poc
 
 Wireframes, lo-fi, second draft agreed 2026-12-05: [`design/vendor-app-wireframes.html`](design/vendor-app-wireframes.html) (font inlined), rendered as `design/vendor-app-wireframes-01-attente.png` to `-19-pret.png`, with `-12b-sans-commandes.png`, grouped by the backlog's ordering items. The page lists what they decide, each choice recorded in the backlog item it shapes, and what is not drawn.
 
-Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's screen (its rates waiting on K7), drawn on the design system, in the Design canvas [Miam · Commandes](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo). The design system is the Design System artifact [Miam](https://claude.ai/artifact/KgsfLTnA1UgK7RtzNJYMNc), generated from `packages/design-system`, which stays the source; its seven proposed components join `theme.css` with the slices that use them.
+Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's screen (its rates waiting on K7), drawn on the design system, in the Design canvas [Miam · Commandes](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo). The design system is the Design System artifact [Miam](https://claude.ai/artifact/KgsfLTnA1UgK7RtzNJYMNc), generated from `packages/design-system`, which stays the source; the components the mock-ups proposed are in `theme.css`, shown on the design showcase.
 
 ### Storefront (`customer-frontend`)
 

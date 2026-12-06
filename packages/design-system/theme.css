@@ -201,4 +201,248 @@
       var(--color-surface-sunk) 8px 16px
     );
   }
+
+  /* two equal tabs under a screen's header; the open one carries aria-current="page" */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-surface);
+  }
+  .tabs > a {
+    display: flex;
+    min-height: 52px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    font-weight: 700;
+    color: var(--color-muted);
+    text-decoration: none;
+  }
+  .tabs > a[aria-current="page"] {
+    border-bottom-color: var(--color-brand);
+    color: var(--color-ink);
+  }
+  .tabs > a:focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: -2px;
+  }
+  /* a count of what waits for the vendor, beside a tab; none at zero */
+  .count-badge {
+    display: inline-grid;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    place-items: center;
+    padding: 0 0.375rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+  /* a confirmation rising from the bottom over a scrim: the element is the scrim, its <section> the sheet */
+  .sheet {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: rgb(42 36 30 / 0.45);
+  }
+  .sheet > section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.5rem 1.5rem 1.5rem;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-frame);
+  }
+  .sheet h2 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+  .sheet > section::before {
+    content: "";
+    align-self: center;
+    width: 2.5rem;
+    height: 0.25rem;
+    margin-bottom: 0.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-line-strong);
+  }
+  /* an answer held a few seconds: what goes, Annuler, and a .drain bar emptying as they pass */
+  .undo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-field);
+    background: var(--color-surface-sunk);
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .undo > button {
+    padding: 0.5rem 0.875rem;
+    font-size: 0.875rem;
+  }
+  .undo > .drain {
+    grid-column: 1 / -1;
+    height: 0.375rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--color-line);
+  }
+  .undo > .drain > span {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--color-brand);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .undo > .drain.running > span {
+      animation: drain 5s linear forwards;
+    }
+  }
+  @keyframes drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+  /* the digits of a code being typed, one cell each; the next one to fill carries .next */
+  .code-digits {
+    display: grid;
+    grid-template-columns: repeat(4, 3.25rem);
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .code-digits > span {
+    display: grid;
+    height: 4rem;
+    place-items: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-field);
+    background: var(--color-surface);
+    font-family: var(--font-mono);
+    font-size: 1.875rem;
+    font-weight: 700;
+    color: var(--color-ink);
+  }
+  .code-digits > span.next {
+    border: 2px solid var(--color-brand);
+  }
+  /* a numeric keypad, three keys a row; the erase key carries .erase */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .keypad > button {
+    height: 3.5rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: none;
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
+  .keypad > button:active {
+    background: var(--color-brand-soft);
+    color: var(--color-brand-deep);
+  }
+  .keypad > button.erase {
+    border-color: transparent;
+    background: var(--color-canvas);
+    color: var(--color-ink-soft);
+  }
+  /* a message across the top of a screen: an icon, a bold line, a sentence, an action; .paused, .stopped or .info */
+  .banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 0.25rem 0.625rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-card);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  .banner > :not(:first-child) {
+    grid-column: 2;
+  }
+  .banner > :first-child {
+    margin-top: 0.125rem;
+    font-size: 1.125rem;
+  }
+  .banner > strong {
+    font-size: 1rem;
+    line-height: 1.5rem;
+  }
+  .banner > button {
+    justify-self: start;
+    margin-top: 0.25rem;
+  }
+  .banner.paused {
+    border: 1px solid var(--color-warn);
+    background: var(--color-warn-soft);
+    color: var(--color-ink);
+  }
+  .banner.paused > :first-child {
+    color: var(--color-warn);
+  }
+  .banner.stopped {
+    background: var(--color-danger);
+    color: #fff;
+  }
+  .banner.stopped > button {
+    background: #fff;
+    color: var(--color-danger);
+    box-shadow: none;
+  }
+  .banner.info {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface-sunk);
+    color: var(--color-ink);
+  }
+  .banner.info > :first-child {
+    color: var(--color-brand);
+  }
+  /* a value changed in fixed steps: −, the value in an <output>, + */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .stepper > button {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-field);
+    background: var(--color-surface);
+    box-shadow: none;
+    font-size: 1.5rem;
+    color: var(--color-ink-soft);
+  }
+  .stepper > button:hover {
+    background: var(--color-surface-sunk);
+  }
+  .stepper > output {
+    min-width: 5.5rem;
+    text-align: center;
+    font-size: 1.5rem;
+    line-height: 2rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink);
+  }
 }

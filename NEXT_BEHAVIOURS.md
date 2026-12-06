@@ -35,7 +35,7 @@ comes next; each line points at the doc that holds the detail. Update it when a 
 * held from the dependency upgrade: TypeScript 7 until Angular, `typescript-eslint` and Nx accept it (they cap it below 6.1, at 6.x for Nx); `webpack-dev-server` 6 until `@nx/webpack` accepts it
 * left from the storefront's slice 1, small: a 500 from *Check out* reads as a lost connection; *Boutique introuvable* answers HTTP 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the address's query; the storefront wireframes still drawing a basket line on one row and the sold-out line in the total (frame 8); CORS for `*.localhost:4200`; the Render probe service to delete; collection codes of 6 digits, as the plan has them, or 4; the Ordering read (`GET …/ordering`) left out of item 4's rate limit
 * the code-quality review of 2026-12-04, after slice 1: its fixes ranked in *Code quality, by priority* below; the first three are behaviours, built test-first, the rest refactors under a green bar
-* design: the vendor app's screens mocked up and agreed 2026-12-05 on the design system ([canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo)), the VAT step's rates still to be confirmed by the accountant's K7 (`docs/ORDERING-PLAN.md`, *Vendor app*); each proposed component (tabs, count badge, bottom sheet, undo bar, keypad, banner, stepper) goes into `packages/design-system/theme.css` with the first slice that uses it
+* design: the vendor app's screens mocked up and agreed 2026-12-05 on the design system ([canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo)), the VAT step's rates still to be confirmed by the accountant's K7 (`docs/ORDERING-PLAN.md`, *Vendor app*)
 
 ## Ordering, by importance and urgency
 
