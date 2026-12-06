@@ -123,6 +123,12 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
+  it('counts the new orders on the Commandes tab', async () => {
+    const page = await tradingWith(receiving({ number: 14 }, { number: 15 }));
+
+    expect(page.ordersTab()).toHaveTextContent(/2/);
+  });
+
   it('says so when today’s orders cannot be read', async () => {
     const orders = new FakeOrdersFacade();
     orders.goUnreachable();
