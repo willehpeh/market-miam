@@ -19,17 +19,17 @@ paymentAccountContract('the store', () => {
   };
 });
 
-class SpyErrorHandler implements ErrorHandler {
-  readonly handled: unknown[] = [];
+class FakeErrorHandler implements ErrorHandler {
+  readonly reported: unknown[] = [];
 
   handleError(error: unknown): void {
-    this.handled.push(error);
+    this.reported.push(error);
   }
 }
 
 describe('The store payment account', () => {
   it('reports no error when the api cannot say', () => {
-    const errors = new SpyErrorHandler();
+    const errors = new FakeErrorHandler();
     TestBed.configureTestingModule({
       providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ErrorHandler, useValue: errors }],
     });
@@ -38,6 +38,6 @@ describe('The store payment account', () => {
     paymentAccount.load();
     TestBed.inject(HttpTestingController).expectOne('/api/payment-account').flush(null, { status: 404, statusText: 'Not Found' });
 
-    expect(errors.handled).toEqual([]);
+    expect(errors.reported).toEqual([]);
   });
 });
