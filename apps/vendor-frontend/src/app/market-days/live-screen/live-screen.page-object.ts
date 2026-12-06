@@ -38,6 +38,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('tab', { name: /commandes/i });
   }
 
+  openDishesTab(): this {
+    return this.press(screen.getByRole('tab', { name: /plats/i }));
+  }
+
   retryButton(): HTMLElement {
     return screen.getByRole('button', { name: /réessayer/i });
   }
