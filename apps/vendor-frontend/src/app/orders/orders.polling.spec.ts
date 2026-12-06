@@ -1,0 +1,90 @@
+import { TestBed } from '@angular/core/testing';
+import { provideState, provideStore, Store } from '@ngrx/store';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideOrders } from './orders.providers';
+import { OrderChanges } from './order-changes';
+import { FakeOrderChanges } from './fake.order-changes';
+import { marketDayFeature } from '../market-days/store/market-day.state';
+import { LoadMarketDaySuccess, LoadMarketDaysSuccess } from '../market-days/store/market-day.actions';
+import { paymentAccountFeature, LoadPaymentAccountSuccess } from '../payment-account/payment-account.state';
+import { testMarketDayView as day } from '../market-days/test-market-day-view.builder';
+import { MarketDayView } from '../market-days/market-days';
+
+class TodaysOrdersPolling {
+  readonly changes = new FakeOrderChanges();
+  private readonly store: Store;
+  private readonly api: HttpTestingController;
+
+  constructor() {
+    TestBed.configureTestingModule({
+      providers: [
+        provideStore(),
+        provideState(marketDayFeature),
+        provideState(paymentAccountFeature),
+        provideOrders(),
+        { provide: OrderChanges, useValue: this.changes },
+        provideHttpClientTesting(),
+      ],
+    });
+    this.store = TestBed.inject(Store);
+    this.api = TestBed.inject(HttpTestingController);
+  }
+
+  takingPayments(canTakePayments: boolean): this {
+    this.store.dispatch(LoadPaymentAccountSuccess({ account: { canTakePayments } }));
+    return this;
+  }
+
+  onTheLiveScreen(view: MarketDayView): this {
+    this.store.dispatch(LoadMarketDaySuccess({ day: view }));
+    return this;
+  }
+
+  onTheDashboard(...views: MarketDayView[]): this {
+    this.store.dispatch(LoadMarketDaysSuccess({ days: views }));
+    return this;
+  }
+
+  readsSinceLastAsked(marketId: string): number {
+    const reads = this.api.match(`/api/orders/today?market=${marketId}`);
+    reads.forEach((read) => read.flush([]));
+    return reads.length;
+  }
+}
+
+describe('Today’s orders, polled', () => {
+  const open = day({ phase: 'trading', itemIds: ['item-1'] });
+
+  it.each([
+    ['on the live screen', (polling: TodaysOrdersPolling) => polling.onTheLiveScreen(open)],
+    ['on the dashboard', (polling: TodaysOrdersPolling) => polling.onTheDashboard(open)],
+  ])('reads a market open for orders at once and on every change, %s', (_, showing) => {
+    const polling = showing(new TodaysOrdersPolling().takingPayments(true));
+    expect(polling.readsSinceLastAsked('market-1')).toBe(1);
+
+    polling.changes.change();
+
+    expect(polling.readsSinceLastAsked('market-1')).toBe(1);
+  });
+
+  it('reads each of today’s markets open for orders', () => {
+    const polling = new TodaysOrdersPolling()
+      .takingPayments(true)
+      .onTheDashboard(open, day({ marketId: 'market-2', phase: 'trading', itemIds: ['item-1'] }));
+
+    expect([polling.readsSinceLastAsked('market-1'), polling.readsSinceLastAsked('market-2')]).toEqual([1, 1]);
+  });
+
+  it.each([
+    ['before the market opens', day({ phase: 'due', itemIds: ['item-1'] }), true],
+    ['once the stand is shut', day({ phase: 'trading', closed: true, itemIds: ['item-1'] }), true],
+    ['past the end time', day({ phase: 'over', itemIds: ['item-1'] }), true],
+    ['for a vendor who takes no orders', open, false],
+  ])('reads nothing %s', (_, view, takesPayments) => {
+    const polling = new TodaysOrdersPolling().takingPayments(takesPayments).onTheLiveScreen(view);
+
+    polling.changes.change();
+
+    expect(polling.readsSinceLastAsked('market-1')).toBe(0);
+  });
+});
