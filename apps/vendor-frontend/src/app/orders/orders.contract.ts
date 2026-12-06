@@ -34,7 +34,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.failed()).toBe(true);
     });
 
-    it('stops saying so once a read succeeds again', () => {
+    it('no longer says it could not read today’s orders once a later read succeeds', () => {
       const { orders, loadAnswered, loadFailed } = create();
       loadFailed('market-1');
 
