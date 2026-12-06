@@ -259,6 +259,7 @@ export class LiveScreen {
       .subscribe(() => {
         if (document.visibilityState === 'visible') {
           this.reask();
+          this.orders.load(this.marketId);
         }
       });
   }
