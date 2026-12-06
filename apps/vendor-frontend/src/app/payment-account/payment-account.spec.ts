@@ -1,13 +1,9 @@
 import { onTestFinished } from 'vitest';
-import { EnvironmentProviders, makeEnvironmentProviders } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { PaymentAccountFacade } from './payment-account.facade';
-
-function providePaymentAccount(): EnvironmentProviders {
-  return makeEnvironmentProviders([]);
-}
+import { providePaymentAccount } from './payment-account.providers';
 
 describe('Payment account', () => {
   let facade: PaymentAccountFacade;
