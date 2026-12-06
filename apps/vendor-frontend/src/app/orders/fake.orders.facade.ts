@@ -5,9 +5,13 @@ import { ListedOrderView } from './listed-order';
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
   readonly today = signal<ListedOrderView[]>([]);
-  loadedFor: string | undefined;
+  private readonly heldAt = new Map<string, ListedOrderView[]>();
+
+  holding(marketId: string, orders: ListedOrderView[]): void {
+    this.heldAt.set(marketId, orders);
+  }
 
   load(marketId: string): void {
-    this.loadedFor = marketId;
+    this.today.set(this.heldAt.get(marketId) ?? []);
   }
 }
