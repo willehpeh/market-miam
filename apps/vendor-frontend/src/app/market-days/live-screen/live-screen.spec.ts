@@ -1,4 +1,3 @@
-import { Signal, signal } from '@angular/core';
 import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
@@ -8,21 +7,9 @@ import { catalogueOf } from '../../catalogue/fake.catalogue.facade';
 import { CatalogueItemView } from '../../catalogue/catalogue';
 import { catalogueItem } from '../../catalogue/catalogue-item.builder';
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
+import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
-
-interface ListedOrderView {
-  number: number;
-  lines: { name: string }[];
-}
-
-abstract class OrdersFacade {
-  abstract readonly today: Signal<ListedOrderView[]>;
-}
-
-class FakeOrdersFacade implements OrdersFacade {
-  readonly today = signal<ListedOrderView[]>([]);
-}
 
 // Market days whose one day has already arrived.
 function showing(view: MarketDayView): FakeMarketDayFacade {
@@ -88,7 +75,7 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
       paymentAccount,
-      providers: [{ provide: OrdersFacade, useValue: orders }],
+      orders,
     });
 
     expect(page.orders()).toHaveLength(1);
