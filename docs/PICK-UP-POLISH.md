@@ -81,7 +81,9 @@ Start by telling me in a few lines where things stand and putting the next step'
 ## Open with the owner
 
 - **The vendor facade fakes' name.** They record the commands they receive, and CLAUDE.md names a recording double
-  `Spy…`. Keep `Fake…` as ADR 0061's facade fakes, rename them, or split each into a stub and a spy.
+  `Spy…`. Keep `Fake…` as ADR 0061's facade fakes, rename them, or split each into a stub and a spy. A fake that works, changing what it holds
+  after a command as the store does and held to it by a contract, is a fake (CLAUDE.md, 2026-12-06): the question stands for
+  the fakes that only record.
 - **Two banner wordings the agent chose**, unconfirmed: *Le marché n'a pas été ajouté. Veuillez réessayer.* and *Le
   marché n'a pas été modifié. Veuillez réessayer.* (`markets/market-schedule.effects.ts`).
 - **Two specs without page objects** (ADR 0062): `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts`.

@@ -58,3 +58,14 @@ component should, mapping the api's refusals itself.
 | A home-rolled service holding signals | The least code, but unlike the vendor app inside, and it reinvents what effects give: cancellation, retries, ordering |
 | Components keep calling `HttpClient` | The state the form and the list share would be wired through the page, and the api's outcomes would stay in components |
 | Testing dumb components directly | Ties the tests to how the components are split; the smart component is the UI's public surface |
+
+## Amendment (2026-12-06): a facade's fake may work
+
+- **Where a facade's fake is small enough to hold to the store by a contract run against both**, it changes what it
+  holds after a command as the store's reducers do, and the smart component's spec asserts what the user sees rather
+  than which commands the facade received. The contract, run against the fake and against the store over
+  `HttpTestingController`, stands for most of the feature's spec (`orders.contract.ts`, `payment-account.contract.ts`
+  in the vendor app).
+- **Why:** a spec on the command sent passes whatever the command leads to; the contract keeps a working fake from
+  drifting from the store.
+
