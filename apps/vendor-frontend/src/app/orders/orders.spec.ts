@@ -15,5 +15,9 @@ ordersContract('the store', () => {
       orders.load(marketId);
       api.expectOne(`/api/orders/today?market=${marketId}`).flush(answer);
     },
+    loadFailed: (marketId) => {
+      orders.load(marketId);
+      api.expectOne(`/api/orders/today?market=${marketId}`).flush(null, { status: 500, statusText: 'Server Error' });
+    },
   };
 });

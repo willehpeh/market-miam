@@ -9,5 +9,9 @@ ordersContract('the fake', () => {
       orders.holding(marketId, answer);
       orders.load(marketId);
     },
+    loadFailed: (marketId) => {
+      orders.goUnreachable();
+      orders.load(marketId);
+    },
   };
 });
