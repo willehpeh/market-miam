@@ -110,4 +110,5 @@ From the review of 2026-12-04: drift and correctness first, then boundaries, mos
 * OTel collector + tail-based sampling — until volume warrants
 * a checkpoint conflict as an answer, not a throw — when a trigger is set on `subscription-poll-failed`: until then the conflict's failed poll span costs no alert, and `Subscriptions` asks its class (decided 2026-11-29, CLAUDE.md)
 * ops transport for `rebuild` — slice 6 of `docs/ADMIN-PLAN.md`
+* one api read per vendor app screen, composing the reads it makes in parallel today (6 on the dashboard), as ADR 0066 allows a controller to — when screen load time on mobile shows in Honeycomb; the api is served over HTTP/2 and HTTP/3 at Cloudflare, so parallel reads share one connection (checked 2026-12-06)
 * the vendor's poll answered `304` when nothing changed, from each vendor-day's latest position held in memory (plan, *Live updates*) — when poll volume or database load shows in Honeycomb (decided 2026-12-05)
