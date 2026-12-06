@@ -18,6 +18,12 @@ function showing(view: MarketDayView): FakeMarketDayFacade {
   return marketDays;
 }
 
+function takingOrders(): FakePaymentAccountFacade {
+  const paymentAccount = new FakePaymentAccountFacade();
+  paymentAccount.canTakePayments.set(true);
+  return paymentAccount;
+}
+
 describe('LiveScreen', () => {
   it('waits while the day is still arriving', async () => {
     const page = await LiveScreenPageObject.render();
@@ -43,9 +49,7 @@ describe('LiveScreen', () => {
   });
 
   it('opens on its orders for a vendor who takes orders', async () => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.canTakePayments.set(true);
-    const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount });
+    const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount: takingOrders() });
 
     expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
   });
@@ -60,21 +64,17 @@ describe('LiveScreen', () => {
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
   ])('shows no tabs once the day has ended, %s', async (_, ended) => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.canTakePayments.set(true);
-    await LiveScreenPageObject.render({ marketDays: showing(ended), paymentAccount });
+    await LiveScreenPageObject.render({ marketDays: showing(ended), paymentAccount: takingOrders() });
 
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
   it('lists today’s orders at its market under Commandes', async () => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.canTakePayments.set(true);
     const orders = new FakeOrdersFacade();
     orders.holding('market-1', [{ number: 1, lines: [{ name: 'Bourguignon' }] }]);
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading' })),
-      paymentAccount,
+      paymentAccount: takingOrders(),
       orders,
     });
 
@@ -83,12 +83,10 @@ describe('LiveScreen', () => {
   });
 
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.canTakePayments.set(true);
     const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading', itemIds: ['item-1'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
-      paymentAccount,
+      paymentAccount: takingOrders(),
     });
     expect(screen.queryByRole('button', { name: 'Bourguignon' })).toBeNull();
 

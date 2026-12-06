@@ -11,11 +11,12 @@ import { ReopenStand } from '../reopen-stand';
 import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
+import { TodaysOrders } from '../../orders/todays-orders';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, ReopenStand, RouterLink, Spinner],
+  imports: [Card, ClosedNotice, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     <mm-card back="/dashboard">
       @if (loading()) {
@@ -35,13 +36,7 @@ import { OrdersFacade } from '../../orders/orders.facade';
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
           @if (!dishesOpen()) {
-            @for (order of orders.today(); track order.number) {
-              <article>
-                @for (line of order.lines; track $index) {
-                  <p>{{ line.name }}</p>
-                }
-              </article>
-            }
+            <mm-todays-orders [orders]="orders.today()" />
           }
         }
 
