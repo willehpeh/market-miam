@@ -14,6 +14,9 @@ import { UnratedMarketDay } from '../market-days/unrated-market-day';
 import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 import { FakeShare } from '../core/fake.share';
+import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { listedOrder } from '../orders/listed-order.builder';
 
 const completeStorefront: StorefrontView = {
   name: 'Acme Bakery',
@@ -623,9 +626,12 @@ describe('Dashboard', () => {
   });
 
   // The published home over these market days, every setup step done.
-  async function publishedHome(marketDays: FakeMarketDayFacade = new FakeMarketDayFacade()) {
+  async function publishedHome(
+    marketDays: FakeMarketDayFacade = new FakeMarketDayFacade(),
+    { paymentAccount, orders }: { paymentAccount?: FakePaymentAccountFacade; orders?: FakeOrdersFacade } = {},
+  ) {
     const stores = fakeStores();
-    const page = await DashboardPageObject.render({ ...stores, marketDays });
+    const page = await DashboardPageObject.render({ ...stores, marketDays, paymentAccount, orders });
     deliverReady(stores, { published: true });
     page.detectChanges();
     return page;
@@ -710,6 +716,17 @@ describe('Dashboard', () => {
       const page = await publishedHome(marketDaysOf(day({ phase: 'due', itemIds: ['item-1'] })));
 
       expect(page.followMarketLink().getAttribute('href')).toBe('/dashboard/market/market-1/2026-08-15/live');
+    });
+
+    it('counts the new orders on today’s market while it can take them', async () => {
+      const paymentAccount = new FakePaymentAccountFacade();
+      paymentAccount.answering({ canTakePayments: true });
+      const orders = new FakeOrdersFacade();
+      orders.holding('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
+
+      const page = await publishedHome(marketDaysOf(day({ phase: 'trading', itemIds: ['item-1'] })), { paymentAccount, orders });
+
+      expect(page.followMarketLink()).toHaveTextContent(/2/);
     });
 
     // The flip is caused by planning, not by the clock — an unplanned today still opens
