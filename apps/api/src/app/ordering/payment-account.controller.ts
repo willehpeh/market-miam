@@ -1,10 +1,10 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
-import { CommandGateway } from '@market-miam/event-sourcing';
-import { StartPaymentAccountRegistration } from '@market-miam/ordering';
+import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
+import { FindPaymentAccount, MerchantView, StartPaymentAccountRegistration } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
 
 const RegistrationBody = z.object({ registrationId: z.string(), accountToken: z.string() });
@@ -13,8 +13,15 @@ const RegistrationBody = z.object({ registrationId: z.string(), accountToken: z.
 export class PaymentAccountController {
   constructor(
     private readonly commands: CommandGateway,
+    private readonly queries: QueryGateway,
     private readonly clock: Clock,
   ) {}
+
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  find(@CurrentVendor() vendor: VerifiedVendor): Promise<MerchantView> {
+    return this.queries.execute(new FindPaymentAccount(vendor.vendorId.value()));
+  }
 
   @Post('registrations')
   @HttpCode(HttpStatus.ACCEPTED)

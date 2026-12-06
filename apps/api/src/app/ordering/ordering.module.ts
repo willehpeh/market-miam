@@ -8,6 +8,7 @@ import {
   CreatesPaymentAccounts,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
+  FindPaymentAccountHandler,
   FindTodaysOrdersHandler,
   FailPaymentAccountRegistrationHandler,
   InMemoryPaymentAccounts,
@@ -89,6 +90,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     StartCheckoutHandler,
     CanTakePaymentsHandler,
     FindTodaysOrdersHandler,
+    FindPaymentAccountHandler,
   ],
 })
 export class OrderingModule {}
