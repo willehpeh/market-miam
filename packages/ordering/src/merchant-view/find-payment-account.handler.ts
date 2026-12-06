@@ -7,7 +7,7 @@ import { MerchantViews } from './merchant-views';
 export class FindPaymentAccountHandler implements IQueryHandler<FindPaymentAccount> {
   constructor(private readonly views: MerchantViews) {}
 
-  execute({ vendorId }: FindPaymentAccount): Promise<MerchantView | undefined> {
-    return this.views.findByVendor(vendorId);
+  async execute({ vendorId }: FindPaymentAccount): Promise<MerchantView> {
+    return (await this.views.findByVendor(vendorId)) ?? { canTakePayments: false };
   }
 }
