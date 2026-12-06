@@ -201,6 +201,7 @@ export class LiveScreen {
   constructor() {
     this.reask();
     this.catalogue.load();
+    this.paymentAccount.load();
     // A backgrounded phone fires no timer, so the tab coming back asks for itself.
     fromEvent(document, 'visibilitychange')
       .pipe(takeUntilDestroyed())
