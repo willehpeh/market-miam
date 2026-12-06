@@ -23,7 +23,7 @@ export async function holdAnOrderToday(app: INestApplication, vendor: VendorApi,
   return accountId;
 }
 
-async function connectPaymentAccount(app: INestApplication, vendor: VendorApi): Promise<string> {
+export async function connectPaymentAccount(app: INestApplication, vendor: VendorApi): Promise<string> {
   await publishStorefrontFor(app, 'acme-bakery');
   await app.get(Subscriptions).drain();
   await vendor.startPaymentAccountRegistration(registration).expect(202);
