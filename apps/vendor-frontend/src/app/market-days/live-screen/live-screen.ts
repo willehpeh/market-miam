@@ -62,46 +62,46 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
              the same two groups — and decision 70 left them there when the bilan took its
              own route, so nothing but availability has ever landed on them. -->
         @if (showsDishes()) {
-        <ul class="mt-6 space-y-2">
-          @for (item of active(); track item.itemId()) {
-            <li>
-              <button
-                #row
-                type="button"
-                class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
-                [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
-                [attr.data-item]="item.itemId()"
-                [disabled]="marketDay.hasEnded()"
-                (click)="markSoldOut(item)"
-              >
-                {{ item.name() }}
-              </button>
-            </li>
-          }
-        </ul>
+          <ul class="mt-6 space-y-2">
+            @for (item of active(); track item.itemId()) {
+              <li>
+                <button
+                  #row
+                  type="button"
+                  class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
+                  [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
+                  [attr.data-item]="item.itemId()"
+                  [disabled]="marketDay.hasEnded()"
+                  (click)="markSoldOut(item)"
+                >
+                  {{ item.name() }}
+                </button>
+              </li>
+            }
+          </ul>
 
-        @if (epuises().length) {
-          <section class="mt-8" aria-labelledby="epuises-heading">
-            <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
-            <ul class="mt-3 space-y-2">
-              @for (item of epuises(); track item.itemId()) {
-                <li>
-                  <button
-                    #row
-                    type="button"
-                    class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
-                    [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
-                    [attr.data-item]="item.itemId()"
-                    [disabled]="marketDay.hasEnded()"
-                    (click)="markAvailable(item)"
-                  >
-                    {{ item.name() }}
-                  </button>
-                </li>
-              }
-            </ul>
-          </section>
-        }
+          @if (epuises().length) {
+            <section class="mt-8" aria-labelledby="epuises-heading">
+              <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
+              <ul class="mt-3 space-y-2">
+                @for (item of epuises(); track item.itemId()) {
+                  <li>
+                    <button
+                      #row
+                      type="button"
+                      class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
+                      [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
+                      [attr.data-item]="item.itemId()"
+                      [disabled]="marketDay.hasEnded()"
+                      (click)="markAvailable(item)"
+                    >
+                      {{ item.name() }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
         }
 
         <!-- Decision 38: no confirm dialog. The protection is the placement — the foot of
