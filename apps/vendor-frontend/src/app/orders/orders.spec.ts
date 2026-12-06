@@ -1,17 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { provideStore } from '@ngrx/store';
+import { provideState, provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ordersContract } from './orders.contract';
 import { OrdersFacade } from './orders.facade';
 import { provideOrders } from './orders.providers';
 import { listedOrder } from './listed-order.builder';
+import { OrderChanges } from './order-changes';
+import { FakeOrderChanges } from './fake.order-changes';
+import { marketDayFeature } from '../market-days/store/market-day.state';
+import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
 class TodaysOrdersOverHttp {
   readonly orders: OrdersFacade;
   private readonly api: HttpTestingController;
 
   constructor() {
-    TestBed.configureTestingModule({ providers: [provideStore(), provideOrders(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideStore(),
+        provideState(marketDayFeature),
+        provideState(paymentAccountFeature),
+        provideOrders(),
+        { provide: OrderChanges, useValue: new FakeOrderChanges() },
+        provideHttpClientTesting(),
+      ],
+    });
     this.orders = TestBed.inject(OrdersFacade);
     this.api = TestBed.inject(HttpTestingController);
   }
