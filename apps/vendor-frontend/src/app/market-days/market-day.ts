@@ -82,6 +82,10 @@ export class MarketDay {
     return this.view.phase === 'trading';
   }
 
+  isOpenForOrders(): boolean {
+    return this.isTrading() && !this.isClosed();
+  }
+
   isAfterHours(): boolean {
     return this.view.phase === 'over';
   }

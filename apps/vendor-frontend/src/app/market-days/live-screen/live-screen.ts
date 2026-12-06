@@ -227,7 +227,7 @@ export class LiveScreen {
   readonly day = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
 
   readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
-  private readonly takesOrdersNow = computed(() => this.hasTabs() && !!this.day()?.isTrading());
+  private readonly takesOrdersNow = computed(() => this.paymentAccount.canTakePayments() && (this.day()?.isOpenForOrders() ?? false));
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = computed(() => this.orders.today().length);
