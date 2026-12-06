@@ -76,10 +76,10 @@ import { DayPhaseLabel } from './day-phase-label';
       <div class="mx-auto max-w-4xl py-3">
         @if (hasTabs() && !dishesOpen()) {
           <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
-            @if (orders.failed()) {
+            @if (ordersUnread()) {
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
             }
-            <mm-todays-orders [orders]="orders.today()" />
+            <mm-todays-orders [orders]="todaysOrders()" />
           </div>
         }
 
@@ -200,13 +200,15 @@ export class LiveScreen {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
-  protected readonly orders = inject(OrdersFacade);
+  private readonly orders = inject(OrdersFacade);
   private readonly orderChanges = inject(OrderChanges);
   private readonly route = inject(ActivatedRoute);
 
   readonly dishesOpen = signal(false);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
+  protected readonly todaysOrders = this.orders.today(this.marketId);
+  protected readonly ordersUnread = this.orders.failed(this.marketId);
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
 
   readonly editorLink = ['/dashboard/market', this.marketId, this.date, 'menu'];
@@ -230,7 +232,7 @@ export class LiveScreen {
   private readonly takesOrdersNow = computed(() => this.paymentAccount.canTakePayments() && (this.day()?.isOpenForOrders() ?? false));
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
-  readonly newOrderCount = computed(() => this.orders.today().length);
+  readonly newOrderCount = computed(() => this.todaysOrders().length);
 
   // The rows are the day's menu, not the catalogue: what the vendor brought.
   private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);

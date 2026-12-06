@@ -16,7 +16,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
     it('holds no orders before it loads', () => {
       const { orders } = create();
 
-      expect(orders.today()).toEqual([]);
+      expect(orders.today('market-1')()).toEqual([]);
     });
 
     it('holds the orders of the market it loaded', () => {
@@ -24,7 +24,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       loadAnswered('market-1', [BOURGUIGNON]);
 
-      expect(orders.today()).toEqual([BOURGUIGNON]);
+      expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
     });
 
     it('says it could not read today’s orders when the api fails', () => {
@@ -32,7 +32,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       loadFailed('market-1');
 
-      expect(orders.failed()).toBe(true);
+      expect(orders.failed('market-1')()).toBe(true);
     });
 
     it('keeps the orders it holds when a later read fails', () => {
@@ -41,7 +41,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       loadFailed('market-1');
 
-      expect(orders.today()).toEqual([BOURGUIGNON]);
+      expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
     });
 
     it('no longer says it could not read today’s orders once a later read succeeds', () => {
@@ -50,7 +50,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       loadAnswered('market-1', [BOURGUIGNON]);
 
-      expect(orders.failed()).toBe(false);
+      expect(orders.failed('market-1')()).toBe(false);
     });
   });
 }
