@@ -9,6 +9,7 @@ import { MarketDayFacade } from '../market-day.facade';
 import { ClosedNotice } from '../closed-notice';
 import { ReopenStand } from '../reopen-stand';
 import { Dish } from '../../catalogue/dish';
+import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 
 @Component({
   selector: 'mm-live-screen',
@@ -26,6 +27,12 @@ import { Dish } from '../../catalogue/dish';
       } @else if (day(); as marketDay) {
         <h1 class="text-xl leading-tight">{{ marketDay.label() }}</h1>
         <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
+
+        @if (canTakePayments()) {
+          <div role="tablist">
+            <button type="button" role="tab" aria-selected="true">Commandes</button>
+          </div>
+        }
 
         <!-- One slot, three server-said states (decisions 27, 37, 38): the stated boundary
              while waiting, the broadcast receipt once live, and the closed state that
@@ -153,7 +160,10 @@ import { Dish } from '../../catalogue/dish';
 export class LiveScreen {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly catalogue = inject(CatalogueFacade);
+  private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly route = inject(ActivatedRoute);
+
+  readonly canTakePayments = this.paymentAccount.canTakePayments;
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
