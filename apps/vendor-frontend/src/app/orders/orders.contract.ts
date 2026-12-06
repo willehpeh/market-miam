@@ -5,6 +5,7 @@ import { ListedOrderView } from './listed-order';
 export interface OrdersUnderTest {
   orders: OrdersFacade;
   loadAnswered(marketId: string, answer: ListedOrderView[]): void;
+  loadFailed(marketId: string): void;
 }
 
 const BOURGUIGNON: ListedOrderView = { number: 1, lines: [{ name: 'Bourguignon' }] };
@@ -23,6 +24,14 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       loadAnswered('market-1', [BOURGUIGNON]);
 
       expect(orders.today()).toEqual([BOURGUIGNON]);
+    });
+
+    it('says it could not read today’s orders when the api fails', () => {
+      const { orders, loadFailed } = create();
+
+      loadFailed('market-1');
+
+      expect(orders.failed()).toBe(true);
     });
   });
 }
