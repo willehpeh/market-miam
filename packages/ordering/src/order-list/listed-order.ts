@@ -18,10 +18,10 @@ export class ListedOrder {
   readonly receivedAt: string;
   readonly status = 'awaiting-answer' as const;
 
-  constructor(placed: OrderPlaced['payload']) {
-    this.number = placed.number;
-    this.lines = placed.lines.map((line) => new ListedOrderLine(line));
-    this.total = placed.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0);
-    this.receivedAt = new Instant(placed.placedAt).inParis().time().value();
+  constructor(placedOrder: OrderPlaced['payload']) {
+    this.number = placedOrder.number;
+    this.lines = placedOrder.lines.map((line) => new ListedOrderLine(line));
+    this.total = placedOrder.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0);
+    this.receivedAt = new Instant(placedOrder.placedAt).inParis().time().value();
   }
 }
