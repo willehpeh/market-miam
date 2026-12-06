@@ -1,0 +1,25 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ListedOrder } from './listed-order';
+
+@Component({
+  selector: 'mm-order-card',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: 'article', class: 'flex flex-col gap-2 rounded-card border border-line bg-surface px-4 py-3' },
+  template: `
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="text-xl leading-7 text-ink">n° {{ order().number() }}</h3>
+        <p class="text-sm text-muted">reçue à {{ order().receivedAt() }}</p>
+      </div>
+      <p class="text-xl leading-7 font-bold text-ink">{{ order().total() }}</p>
+    </div>
+    <ul>
+      @for (line of order().lines(); track $index) {
+        <li class="text-ink">{{ line.quantity }} × {{ line.name }}</li>
+      }
+    </ul>
+  `,
+})
+export class OrderCard {
+  readonly order = input.required<ListedOrder>();
+}
