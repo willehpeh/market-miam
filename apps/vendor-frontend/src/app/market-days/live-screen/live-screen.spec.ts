@@ -185,6 +185,15 @@ describe('LiveScreen', () => {
     expect(page.orders()).toHaveLength(1);
   });
 
+  it('opens Commandes again when the phone comes back to the screen', async () => {
+    const page = await openOnATradingDay(todaysOrders());
+    page.openDishesTab();
+
+    page.leaveTab().comeBackToTab();
+
+    expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
+  });
+
   it('says so when today’s orders cannot be read', async () => {
     const orders = new FakeOrdersFacade();
     orders.goUnreachable();
