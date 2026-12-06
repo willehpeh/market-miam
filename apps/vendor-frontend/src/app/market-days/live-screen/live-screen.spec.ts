@@ -20,7 +20,7 @@ function showing(view: MarketDayView): FakeMarketDayFacade {
 
 function takingOrders(): FakePaymentAccountFacade {
   const paymentAccount = new FakePaymentAccountFacade();
-  paymentAccount.canTakePayments.set(true);
+  paymentAccount.answering({ canTakePayments: true });
   return paymentAccount;
 }
 
