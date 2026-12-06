@@ -111,6 +111,22 @@ describe('MarketDays', () => {
   describe('the one day the live screen stands on', () => {
     const point = '/api/market-days/market-1/2026-08-15';
 
+    // What the live screen's header says of the day (2026-12-06): an empty menu claims
+    // nothing (decision 12), and a shut stand says so in its own box instead.
+    it.each([
+      ['opens at its start time while waiting', { phase: 'due', items: [{ itemId: 'item-1' }] }, { kind: 'opensAt', time: '8h' }],
+      ['is live while trading', { phase: 'trading', items: [{ itemId: 'item-1' }] }, { kind: 'live' }],
+      ['has ended past its end time', { phase: 'over', items: [{ itemId: 'item-1' }] }, { kind: 'ended' }],
+      ['claims nothing with an empty menu', { phase: 'trading', items: [] }, { kind: 'none' }],
+      ['claims nothing once the stand is shut', { phase: 'trading', closed: true, items: [{ itemId: 'item-1' }] }, { kind: 'none' }],
+    ])('%s', (_, sent, phase) => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, ...sent });
+
+      const slot = facade.day();
+      expect(slot.status === 'found' && slot.day.phase()).toEqual(phase);
+    });
+
     it('asks for it by market and date', () => {
       facade.loadDay('market-1', '2026-08-15');
 
