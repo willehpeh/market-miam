@@ -28,7 +28,7 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
         <h1 class="text-xl leading-tight">{{ marketDay.label() }}</h1>
         <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
 
-        @if (canTakePayments()) {
+        @if (hasTabs()) {
           <div role="tablist">
             <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">Commandes</button>
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
@@ -166,9 +166,7 @@ export class LiveScreen {
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly route = inject(ActivatedRoute);
 
-  readonly canTakePayments = this.paymentAccount.canTakePayments;
   readonly dishesOpen = signal(false);
-  readonly showsDishes = computed(() => !this.canTakePayments() || this.dishesOpen());
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
@@ -189,6 +187,9 @@ export class LiveScreen {
 
   // Only today: the commands this screen fires are refused for any other day.
   readonly day = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
+
+  readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
+  readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   // The rows are the day's menu, not the catalogue: what the vendor brought.
   private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
