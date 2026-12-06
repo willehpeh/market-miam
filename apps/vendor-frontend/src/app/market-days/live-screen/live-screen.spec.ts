@@ -49,6 +49,21 @@ describe('LiveScreen', () => {
     expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
   });
 
+  it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.canTakePayments.set(true);
+    const page = await LiveScreenPageObject.render({
+      marketDays: showing(day({ phase: 'trading', itemIds: ['item-1'] })),
+      catalogue: catalogueOf(item('item-1', 'Bourguignon')),
+      paymentAccount,
+    });
+    expect(screen.queryByRole('button', { name: 'Bourguignon' })).toBeNull();
+
+    page.openDishesTab();
+
+    expect(page.dish('Bourguignon')).toBeTruthy();
+  });
+
   it('asks whether the vendor takes orders', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount });
