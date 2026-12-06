@@ -293,16 +293,15 @@ describe('LiveScreen', () => {
     expect(screen.queryByText('En direct')).toBeNull();
   });
 
-  // Decision 37: the banner's slot flips to the broadcast receipt — the one change on
-  // this screen the vendor did not cause, which is why it must announce itself.
-  it('flips the slot to the En direct receipt once the server says live', async () => {
-    await LiveScreenPageObject.render({
+  // Decision 37: the broadcast receipt — the one change on this screen the vendor did not
+  // cause — now ends the header's line, where the day's phase is read (2026-12-06).
+  it('says in its header that the market is live once the server says so', async () => {
+    const page = await LiveScreenPageObject.render({
       marketDays: showing(day({ phase: 'trading', itemIds: ['item-1', 'item-2'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin')),
     });
 
-    expect(screen.getByText('En direct')).toBeTruthy();
-    expect(screen.queryByText(/verront ce menu/i)).toBeNull();
+    expect(page.header()).toHaveTextContent(/en direct/i);
   });
 
   // Neither claim is honest with an empty menu (decision 12): the customer page shows
