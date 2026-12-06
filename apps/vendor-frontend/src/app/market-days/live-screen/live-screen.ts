@@ -10,6 +10,7 @@ import { ClosedNotice } from '../closed-notice';
 import { ReopenStand } from '../reopen-stand';
 import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
+import { OrdersFacade } from '../../orders/orders.facade';
 
 @Component({
   selector: 'mm-live-screen',
@@ -33,6 +34,15 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
             <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">Commandes</button>
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
+          @if (!dishesOpen()) {
+            @for (order of orders.today(); track order.number) {
+              <article>
+                @for (line of order.lines; track $index) {
+                  <p>{{ line.name }}</p>
+                }
+              </article>
+            }
+          }
         }
 
         <!-- One slot, three server-said states (decisions 27, 37, 38): the stated boundary
@@ -164,6 +174,7 @@ export class LiveScreen {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
+  protected readonly orders = inject(OrdersFacade);
   private readonly route = inject(ActivatedRoute);
 
   readonly dishesOpen = signal(false);

@@ -1,4 +1,3 @@
-import { Provider } from '@angular/core';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../../core/page-object';
@@ -9,6 +8,8 @@ import { CatalogueFacade } from '../../catalogue/catalogue.facade';
 import { FakeCatalogueFacade } from '../../catalogue/fake.catalogue.facade';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
+import { OrdersFacade } from '../../orders/orders.facade';
+import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 
 // The live screen as the vendor runs it on the morning: the rows they tap, the épuisé group
 // the rows move into, and the doors at the foot (ADR 0062).
@@ -22,8 +23,8 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     marketDays = new FakeMarketDayFacade(),
     catalogue = new FakeCatalogueFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
-    providers = [],
-  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade; paymentAccount?: PaymentAccountFacade; providers?: Provider[] } = {}) {
+    orders = new FakeOrdersFacade(),
+  }: { marketDays?: MarketDayFacade; catalogue?: CatalogueFacade; paymentAccount?: PaymentAccountFacade; orders?: OrdersFacade } = {}) {
     const view = await render(LiveScreen, {
       providers: [
         provideRouter([]),
@@ -31,7 +32,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: CatalogueFacade, useValue: catalogue },
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
-        ...providers,
+        { provide: OrdersFacade, useValue: orders },
       ],
     });
     return new LiveScreenPageObject(view);
