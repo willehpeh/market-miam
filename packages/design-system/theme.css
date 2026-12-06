@@ -202,14 +202,16 @@
     );
   }
 
-  /* two equal tabs under a screen's header; the open one carries aria-current="page" */
+  /* two equal tabs under a screen's header: links whose open one carries aria-current="page",
+     or a tablist's buttons whose open one carries aria-selected="true" */
   .tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     border-bottom: 1px solid var(--color-line);
     background: var(--color-surface);
   }
-  .tabs > a {
+  .tabs > a,
+  .tabs > [role="tab"] {
     display: flex;
     min-height: 52px;
     align-items: center;
@@ -221,11 +223,25 @@
     color: var(--color-muted);
     text-decoration: none;
   }
-  .tabs > a[aria-current="page"] {
+  .tabs > [role="tab"] {
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    box-shadow: none;
+    font-size: 1rem;
+  }
+  .tabs > [role="tab"]:hover,
+  .tabs > [role="tab"]:active {
+    background: transparent;
+    transform: none;
+  }
+  .tabs > a[aria-current="page"],
+  .tabs > [role="tab"][aria-selected="true"] {
     border-bottom-color: var(--color-brand);
     color: var(--color-ink);
   }
-  .tabs > a:focus-visible {
+  .tabs > a:focus-visible,
+  .tabs > [role="tab"]:focus-visible {
     outline: 2px solid var(--color-brand);
     outline-offset: -2px;
   }

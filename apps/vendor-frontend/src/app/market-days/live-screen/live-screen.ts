@@ -18,29 +18,44 @@ import { TodaysOrders } from '../../orders/todays-orders';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Card, ClosedNotice, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
-    <mm-card back="/dashboard">
-      @if (loading()) {
+    @if (loading()) {
+      <mm-card back="/dashboard">
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement du marché…" />
         </div>
-      } @else if (failed()) {
+      </mm-card>
+    } @else if (failed()) {
+      <mm-card back="/dashboard">
         <p class="text-sm text-ink-soft">Le marché n'a pas pu être chargé.</p>
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
-      } @else if (day(); as marketDay) {
-        <h1 class="text-xl leading-tight">{{ marketDay.label() }}</h1>
-        <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
-
+      </mm-card>
+    } @else if (day(); as marketDay) {
+      <div class="-mx-6 -mt-3 bg-surface" [class]="hasTabs() ? '' : 'border-b border-line'">
+        <header class="mx-auto flex max-w-4xl items-center gap-2 py-3 pr-4 pl-2">
+          <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
+            <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
+              <path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z" />
+            </svg>
+          </a>
+          <h1 class="min-w-0 grow">
+            <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
+            <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}</span>
+          </h1>
+        </header>
         @if (hasTabs()) {
-          <div role="tablist">
+          <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button type="button" role="tab" [attr.aria-selected]="!dishesOpen()" (click)="dishesOpen.set(false)">Commandes</button>
             <button type="button" role="tab" [attr.aria-selected]="dishesOpen()" (click)="dishesOpen.set(true)">Plats</button>
           </div>
-          @if (!dishesOpen()) {
-            @if (orders.failed()) {
-              <p role="alert" class="mt-4 text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
-            }
-            <mm-todays-orders [orders]="orders.today()" />
+        }
+      </div>
+
+      <div class="mx-auto max-w-4xl py-3">
+        @if (hasTabs() && !dishesOpen()) {
+          @if (orders.failed()) {
+            <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
           }
+          <mm-todays-orders [orders]="orders.today()" />
         }
 
         <!-- One slot, three server-said states (decisions 27, 37, 38): the stated boundary
@@ -157,15 +172,17 @@ import { TodaysOrders } from '../../orders/todays-orders';
         }
 
         <p aria-live="polite" class="sr-only">{{ note() }}</p>
-      } @else {
+      </div>
+    } @else {
+      <mm-card back="/dashboard">
         <!-- Decision 41: the commands this screen fires are refused for any day but
              today, so the screen declines the same thing — no route guard. -->
         <p class="text-sm text-ink-soft">Ce marché n'a pas lieu aujourd'hui.</p>
         <a routerLink="/dashboard" class="mt-4 inline-block font-bold text-brand no-underline">
           Retour au tableau de bord
         </a>
-      }
-    </mm-card>
+      </mm-card>
+    }
   `,
 })
 export class LiveScreen {
