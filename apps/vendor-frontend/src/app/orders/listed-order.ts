@@ -24,8 +24,8 @@ export class ListedOrder {
     return this.view.lines;
   }
 
-  total(): string {
-    return Euros.ofCents(this.view.total).label();
+  total(): Euros {
+    return Euros.ofCents(this.view.total);
   }
 
   receivedAt(): string {

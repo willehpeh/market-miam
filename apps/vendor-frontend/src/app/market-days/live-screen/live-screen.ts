@@ -55,8 +55,8 @@ import { DayPhaseLabel } from './day-phase-label';
               (click)="dishesOpen.set(false)"
             >
               Commandes
-              @if (newOrders()) {
-                <span class="count-badge">{{ newOrders() }}</span>
+              @if (newOrderCount()) {
+                <span class="count-badge">{{ newOrderCount() }}</span>
               }
             </button>
             <button
@@ -229,7 +229,7 @@ export class LiveScreen {
   readonly hasTabs = computed(() => this.paymentAccount.canTakePayments() && !this.day()?.hasEnded());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
-  readonly newOrders = computed(() => this.orders.today().length);
+  readonly newOrderCount = computed(() => this.orders.today().length);
 
   // The rows are the day's menu, not the catalogue: what the vendor brought.
   private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
