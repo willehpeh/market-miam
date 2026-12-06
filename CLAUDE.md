@@ -121,7 +121,9 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   commit under a green bar touches only fakes and spec setup; production code arrives only in a green. A pin on
   code that already exists is shown red by breaking that code, then restoring it. A refusal is asserted with its
   error class, as elsewhere, even before the class exists: a row that passes early is acceptable when we know why,
-  and the red says so.
+  and the red says so. A red whose test needs a type that doesn't exist yet to compile, as an abstract facade in an Angular app,
+  whose test builder type-checks the whole app, declares it in the spec file itself, with only the members the test
+  touches; it moves into production code with the green. No speculative code: nothing a test has not asked for.
 - **Specs assert behaviour**, such as recorded events, never which commands were sent. A frontend spec finds a
   message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
   break; the words are checked by hand.
