@@ -9,11 +9,11 @@ export class StoreOrdersFacade implements OrdersFacade {
   private readonly store = inject(Store);
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return this.store.selectSignal(ordersFeature.selectTodayAt(marketId));
+    return this.store.selectSignal(ordersFeature.selectTodayOf(marketId));
   }
 
   failed(marketId: string): Signal<boolean> {
-    return this.store.selectSignal(ordersFeature.selectUnreadAt(marketId));
+    return this.store.selectSignal(ordersFeature.selectFailureOf(marketId));
   }
 
   load(marketId: string): void {
