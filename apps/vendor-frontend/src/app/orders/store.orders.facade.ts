@@ -8,15 +8,12 @@ import { ListedOrderView } from './listed-order';
 export class StoreOrdersFacade implements OrdersFacade {
   private readonly store = inject(Store);
 
-  private readonly listed = this.store.selectSignal(ordersFeature.selectToday);
-  private readonly unread = this.store.selectSignal(ordersFeature.selectFailed);
-
-  today(_marketId: string): Signal<ListedOrderView[]> {
-    return this.listed;
+  today(marketId: string): Signal<ListedOrderView[]> {
+    return this.store.selectSignal(ordersFeature.selectTodayAt(marketId));
   }
 
-  failed(_marketId: string): Signal<boolean> {
-    return this.unread;
+  failed(marketId: string): Signal<boolean> {
+    return this.store.selectSignal(ordersFeature.selectUnreadAt(marketId));
   }
 
   load(marketId: string): void {
