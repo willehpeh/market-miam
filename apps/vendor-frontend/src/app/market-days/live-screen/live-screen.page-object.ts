@@ -38,6 +38,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return new LiveScreenPageObject(view);
   }
 
+  header(): HTMLElement {
+    return screen.getByRole('heading', { level: 1 });
+  }
+
   orders(): HTMLElement[] {
     return screen.queryAllByRole('article');
   }
