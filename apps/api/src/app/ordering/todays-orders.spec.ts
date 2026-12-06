@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
@@ -31,6 +31,6 @@ describe('Today’s orders over HTTP', () => {
 
     await vendor
       .todaysOrders('market-1')
-      .expect(200, [{ number: 1, lines, receivedAt: FIXED_NOW, status: 'awaiting-answer' }]);
+      .expect(200, [{ number: 1, lines, receivedAt: '11:00', status: 'awaiting-answer' }]);
   });
 });
