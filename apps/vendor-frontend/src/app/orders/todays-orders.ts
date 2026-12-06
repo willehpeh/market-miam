@@ -22,7 +22,6 @@ import { OrderCard } from './order-card';
           </svg>
         </span>
         <p class="text-lg leading-7 font-bold text-ink">Pas encore de commande.</p>
-        <p class="max-w-65 text-sm text-ink-soft">Elles s’affichent ici dès qu’un client commande.</p>
       </div>
     }
   `,
