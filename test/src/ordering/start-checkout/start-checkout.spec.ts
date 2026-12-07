@@ -4,6 +4,7 @@ import {
   BasketLine,
   BasketOverCapError,
   BasketRefusedError,
+  CustomerNameTooLongError,
   InMemoryPayments,
   InMemoryPublishedStorefronts,
   InMemoryTradingDays,
@@ -23,8 +24,6 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
-class CustomerNameTooLongError extends Error {}
-
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
 describe('Start Checkout', () => {
