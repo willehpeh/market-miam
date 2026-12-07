@@ -143,7 +143,7 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 - **Test doubles say what they are.** A fake, which works, is `InMemory…` in a package or `Fake…` in an app, and
   may offer read-back methods for what it holds; a stub, which only answers, is `Stub…` named for the type it stands
   in for, as `StubEvents` is. A spy, which records how it was called, is the exception: only where the requirement
-  is the calls themselves, composed around a fake and named `Spy…`, as `SpyDataKeys` pins one key lookup per read.
+  is the calls themselves, composed around a fake and named `Spy…`, as `SpyDataEncryptionKeyStore` pins one key lookup per read.
   A double that should answer otherwise is a condition the fake learns, where the real service has one to name
   (`goUnreachable()`, `refuseTheSignIn()`, `answerLater()`), or else a `Stub…` that implements the port; no double
   extends a fake. A frontend facade's fake is filled by the page spec and records the commands the page sends,

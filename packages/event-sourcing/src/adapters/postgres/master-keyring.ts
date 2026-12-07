@@ -1,7 +1,7 @@
 // The versioned ring of master keys that wrap per-subject data keys. Wrapping
 // always uses the current version; unwrapping selects by the version stamped on
 // the row (data_keys.key_version), so rotation is: add a key, flip current,
-// deploy — old rows re-wrap lazily as they are read (see PostgresDataKeys), and
+// deploy — old rows re-wrap lazily as they are read (see PostgresDataEncryptionKeyStore), and
 // a version is retirable once no row references it. Validated once here so a
 // misconfigured ring dies at boot, not mid-decrypt.
 export class MasterKeyring {

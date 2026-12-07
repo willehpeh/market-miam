@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CommandGateway, DataKeys } from '@market-miam/event-sourcing';
+import { CommandGateway, DataEncryptionKeyStore } from '@market-miam/event-sourcing';
 import { Clock } from '@market-miam/common';
 import {
   AddItemToCatalogueHandler,
@@ -144,8 +144,8 @@ const processors = [
   },
   {
     provide: ErasesVendors,
-    useFactory: (keys: DataKeys, subdomains: SubdomainRegistry) => new ErasesVendors(keys, subdomains),
-    inject: [DataKeys, SubdomainRegistry],
+    useFactory: (keys: DataEncryptionKeyStore, subdomains: SubdomainRegistry) => new ErasesVendors(keys, subdomains),
+    inject: [DataEncryptionKeyStore, SubdomainRegistry],
   },
   {
     provide: OpensVendorAccounts,

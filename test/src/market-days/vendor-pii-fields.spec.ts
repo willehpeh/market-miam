@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DomainEvent,
-  InMemoryDataKeys,
+  InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   ShreddingEventStore,
 } from '@market-miam/event-sourcing';
@@ -12,7 +12,7 @@ import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
 // (plaintext in = plaintext out). So assert the ciphertext is actually there.
 function shreddingStore() {
   const inner = new InMemoryEventStore();
-  const keys = new InMemoryDataKeys();
+  const keys = new InMemoryDataEncryptionKeyStore();
   return { store: new ShreddingEventStore(inner, keys, vendorPiiFields, 'vendorId', vendorPiiKeyScopes), inner, keys };
 }
 

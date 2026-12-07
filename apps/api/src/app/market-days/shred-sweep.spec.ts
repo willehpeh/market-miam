@@ -1,21 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { DataKeys, InMemoryDataKeys } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore } from '@market-miam/event-sourcing';
 import { apiTestModule, fixedClock, startApp } from '../testing/api-test-app';
 import { SHRED_SWEEP_TICKS } from './shred-sweep';
 
 describe('The shred sweep', () => {
   let app: INestApplication;
-  let keys: InMemoryDataKeys;
+  let keys: InMemoryDataEncryptionKeyStore;
   let ticks: Subject<void>;
 
   beforeEach(async () => {
-    keys = new InMemoryDataKeys();
+    keys = new InMemoryDataEncryptionKeyStore();
     ticks = new Subject<void>();
     app = await startApp(
       apiTestModule({ clock: fixedClock })
-        .overrideProvider(DataKeys).useValue(keys)
+        .overrideProvider(DataEncryptionKeyStore).useValue(keys)
         .overrideProvider(SHRED_SWEEP_TICKS).useValue(ticks),
     );
   });

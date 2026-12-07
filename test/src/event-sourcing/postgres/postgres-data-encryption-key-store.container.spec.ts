@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
-import { MasterKeyring, PostgresDataKeys } from '@market-miam/event-sourcing';
-import { dataKeysContract } from '../data-keys.contract';
+import { MasterKeyring, PostgresDataEncryptionKeyStore } from '@market-miam/event-sourcing';
+import { dataKeysContract } from '../data-encryption-key-store.contract';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
 const MASTER_KEY = randomBytes(32);
@@ -21,11 +21,11 @@ beforeEach(async () => {
   await pg.reset();
 });
 
-dataKeysContract('PostgresDataKeys', () => new PostgresDataKeys(pg.pool, MasterKeyring.single(MASTER_KEY)));
+dataKeysContract('PostgresDataEncryptionKeyStore', () => new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY)));
 
-describe('PostgresDataKeys envelope encryption', () => {
+describe('PostgresDataEncryptionKeyStore envelope encryption', () => {
   it('stores the data key wrapped, never in the clear', async () => {
-    const dataKey = await new PostgresDataKeys(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor('vendor-1');
+    const dataKey = await new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor('vendor-1');
 
     const { rows } = await pg.pool.query<{ wrapped_key: Buffer; key_version: number }>(
       'SELECT wrapped_key, key_version FROM data_keys WHERE subject_id = $1',
@@ -37,15 +37,15 @@ describe('PostgresDataKeys envelope encryption', () => {
   });
 
   it('cannot unwrap a key with the wrong master key', async () => {
-    await new PostgresDataKeys(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor('vendor-1');
+    await new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor('vendor-1');
 
     await expect(
-      new PostgresDataKeys(pg.pool, MasterKeyring.single(randomBytes(32))).findKeyFor('vendor-1'),
+      new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(randomBytes(32))).findKeyFor('vendor-1'),
     ).rejects.toThrow();
   });
 
   it('serializes a concurrent first-mint into one stable key', async () => {
-    const keys = new PostgresDataKeys(pg.pool, MasterKeyring.single(MASTER_KEY));
+    const keys = new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY));
 
     const [a, b] = await Promise.all([
       keys.getOrCreateKeyFor('vendor-1'),
@@ -61,14 +61,14 @@ describe('PostgresDataKeys envelope encryption', () => {
   });
 });
 
-describe('PostgresDataKeys master key rotation', () => {
+describe('PostgresDataEncryptionKeyStore master key rotation', () => {
   const OLD = randomBytes(32);
   const NEW = randomBytes(32);
   // Mid-rotation ring: both keys present, new mints under version 2.
-  const rotated = () => new PostgresDataKeys(pg.pool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2));
+  const rotated = () => new PostgresDataEncryptionKeyStore(pg.pool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2));
   // Post-retirement ring: the old key is gone.
-  const retired = () => new PostgresDataKeys(pg.pool, new MasterKeyring(new Map([[2, NEW]]), 2));
-  const preRotation = () => new PostgresDataKeys(pg.pool, MasterKeyring.single(OLD));
+  const retired = () => new PostgresDataEncryptionKeyStore(pg.pool, new MasterKeyring(new Map([[2, NEW]]), 2));
+  const preRotation = () => new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(OLD));
 
   const storedVersion = async (subjectId: string): Promise<number> => {
     const { rows } = await pg.pool.query<{ key_version: number }>(
@@ -120,7 +120,7 @@ describe('PostgresDataKeys master key rotation', () => {
 
   it('does not resurrect a key shredded between the rewrap read and its write', async () => {
     await preRotation().getOrCreateKeyFor('vendor-1');
-    const shredding = new PostgresDataKeys(pg.pool, MasterKeyring.single(OLD));
+    const shredding = new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(OLD));
     // The pool boundary is where the race lives: the shred commits after findKeyFor has
     // unwrapped the old-version row, and before its rewrap writes the row back.
     const racingPool = {
@@ -132,7 +132,7 @@ describe('PostgresDataKeys master key rotation', () => {
       },
     } as unknown as Pool;
 
-    await new PostgresDataKeys(racingPool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2)).findKeyFor('vendor-1');
+    await new PostgresDataEncryptionKeyStore(racingPool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2)).findKeyFor('vendor-1');
 
     expect(await rotated().findKeyFor('vendor-1')).toBeNull();
   });

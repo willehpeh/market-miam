@@ -2,9 +2,9 @@ import { Global, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client, Pool } from 'pg';
 import {
-  DataKeys,
+  DataEncryptionKeyStore,
   PostgresCheckpoint,
-  PostgresDataKeys,
+  PostgresDataEncryptionKeyStore,
   PostgresEventStore,
   PostgresNotifications,
   PostgresUnitOfWork,
@@ -50,7 +50,7 @@ const pool = {
       // set DATABASE_POOL_MAX to retune per plan / instance count without a code deploy.
       // Nested acquisition: a processor's command appends on the transaction's own
       // client, but a data-key mint inside that transaction still takes a second
-      // (PostgresDataKeys is deliberately pool-bound) — keep max ≥ 2.
+      // (PostgresDataEncryptionKeyStore is deliberately pool-bound) — keep max ≥ 2.
       max: Number(config.get<string>('DATABASE_POOL_MAX')) || 10,
       // Keep one connection alive rather than raising idleTimeoutMillis above the poll
       // interval: the timeout fix would silently re-break the day the interval changes.
@@ -163,8 +163,8 @@ const views = [
       inject: [Pool, PostgresUnitOfWork],
     },
     {
-      provide: DataKeys,
-      useFactory: (p: Pool, config: ConfigService) => new PostgresDataKeys(p, masterKeyring(config)),
+      provide: DataEncryptionKeyStore,
+      useFactory: (p: Pool, config: ConfigService) => new PostgresDataEncryptionKeyStore(p, masterKeyring(config)),
       inject: [Pool, ConfigService],
     },
     { provide: PostgresUnitOfWork, useFactory: (p: Pool) => new PostgresUnitOfWork(p), inject: [Pool] },
@@ -180,7 +180,7 @@ const views = [
   ],
   exports: [
     PERSISTED_EVENTS,
-    DataKeys,
+    DataEncryptionKeyStore,
     UnitOfWork,
     PollSchedule,
     CHECKPOINT_FACTORY,

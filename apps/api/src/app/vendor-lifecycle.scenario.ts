@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
-import { DataKeys, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
@@ -109,7 +109,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     ]);
     expect(erased[0].payload['email']).toBe(SHREDDED);
     expect(erased[2].payload['subdomain']).toBe(SHREDDED);
-    expect(await app.get(DataKeys).findKeyFor(marie.id)).toBeNull();
+    expect(await app.get(DataEncryptionKeyStore).findKeyFor(marie.id)).toBeNull();
     expect(auth0.users).toEqual([]);
     const gone = await eventually(
       async () => (await visitor.storefront('chez-marie')).status,

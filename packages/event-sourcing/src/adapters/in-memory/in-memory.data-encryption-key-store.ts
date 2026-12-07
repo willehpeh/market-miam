@@ -1,9 +1,9 @@
 import { randomBytes } from 'node:crypto';
-import { DataKeys } from '../../ports/data-keys';
-import { DataKeysUnreachableError } from './data-keys-unreachable.error';
+import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
+import { DataEncryptionKeyStoreUnreachableError } from './data-encryption-key-store-unreachable.error';
 
 // A shredded subject keeps its entry as a null tombstone, so it can never be minted again.
-export class InMemoryDataKeys implements DataKeys {
+export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
   private readonly keys = new Map<string, Buffer | null>();
   private readonly shredAfter = new Map<string, Date>();
   private reachable = true;
@@ -12,7 +12,7 @@ export class InMemoryDataKeys implements DataKeys {
     return this.whenReachable(() => {
       let key = this.keys.get(subjectId);
       if (key === null) {
-        return Promise.reject(new Error(`InMemoryDataKeys: the key for "${subjectId}" was shredded`));
+        return Promise.reject(new Error(`InMemoryDataEncryptionKeyStore: the key for "${subjectId}" was shredded`));
       }
       if (!key) {
         key = randomBytes(32);
@@ -65,6 +65,6 @@ export class InMemoryDataKeys implements DataKeys {
   }
 
   private whenReachable<T>(call: () => Promise<T>): Promise<T> {
-    return this.reachable ? call() : Promise.reject(new DataKeysUnreachableError());
+    return this.reachable ? call() : Promise.reject(new DataEncryptionKeyStoreUnreachableError());
   }
 }

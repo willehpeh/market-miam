@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DataKeys } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore } from '@market-miam/event-sourcing';
 
-export function dataKeysContract(name: string, create: () => DataKeys): void {
-  describe(`DataKeys contract: ${name}`, () => {
-    let keys: DataKeys;
+export function dataKeysContract(name: string, create: () => DataEncryptionKeyStore): void {
+  describe(`DataEncryptionKeyStore contract: ${name}`, () => {
+    let keys: DataEncryptionKeyStore;
 
     beforeEach(() => {
       keys = create();

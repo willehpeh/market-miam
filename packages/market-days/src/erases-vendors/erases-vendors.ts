@@ -1,4 +1,4 @@
-import { CheckpointedProcessor, DataKeys, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, DataEncryptionKeyStore, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorErased } from '../vendor/events';
 import { vendorPiiKeyScopes } from '../vendor/vendor-pii-fields';
 import { SubdomainRegistry } from '../subdomain-registry';
@@ -14,7 +14,7 @@ const LEGAL_IDENTITY_RETENTION_YEARS = 5;
 @CheckpointedProcessor('erases-vendors')
 export class ErasesVendors implements Processor {
   constructor(
-    private readonly keys: DataKeys,
+    private readonly keys: DataEncryptionKeyStore,
     private readonly subdomains: SubdomainRegistry,
   ) {}
 
