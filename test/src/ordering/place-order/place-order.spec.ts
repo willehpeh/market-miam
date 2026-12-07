@@ -8,6 +8,7 @@ import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 describe('Place Order', () => {
   let store: InMemoryEventStore;
   let tradingDays: InMemoryTradingDays;
+  let payments: InMemoryPayments;
   let handler: PlaceOrderHandler;
 
   beforeEach(() => {
@@ -16,7 +17,7 @@ describe('Place Order', () => {
     tradingDays.offer('dish-id', 'Dish', 1250);
     tradingDays.offer('another-dish-id', 'Another dish', 900);
     store.seedWith(merchantStream(), [registrationStarted(), registrationConfirmed()], { vendorId: 'vendor-id' });
-    const payments = new InMemoryPayments();
+    payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
     const events = new VendorScopedEvents(store);
     handler = new PlaceOrderHandler(payments, new OrderBooks(events), tradingDays, new Merchants(events));
@@ -28,6 +29,19 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
+  });
+
+  it('keeps with the order the terms of sale the customer accepted', async () => {
+    const accepted = '5f0c6d1e3b2a4978e6c5d4b3a29180f7e6d5c4b3a2918f7e6d5c4b3a29180f7e';
+    const valid = TestCompletedCheckout.valid();
+    const acceptingTheirTerms = { ...valid, order: { ...valid.order, acceptedTermsOfSale: accepted } };
+    payments.complete('cs_test_1', acceptingTheirTerms);
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ acceptedTermsOfSale: accepted }) }),
+    ]);
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
