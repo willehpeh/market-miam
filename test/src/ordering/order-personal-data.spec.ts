@@ -32,4 +32,14 @@ describe('Order personal data', () => {
     expect(whileTheKeyLives).toBe('Marie');
     expect(onceShredded).toBe(SHREDDED);
   });
+
+  it('shreds the market day’s key at midnight, Paris time, at the end of its date', async () => {
+    await keys.shredDue(new Date('2026-11-21T22:59:59.999Z'));
+    const justBeforeMidnight = await customerName();
+    await keys.shredDue(new Date('2026-11-21T23:00:00.000Z'));
+    const atMidnight = await customerName();
+
+    expect(justBeforeMidnight).toBe('Marie');
+    expect(atMidnight).toBe(SHREDDED);
+  });
 });
