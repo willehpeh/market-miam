@@ -25,8 +25,7 @@ export class OrderBook extends Aggregate {
   }
 
   streamId(): string {
-    const { vendorId, marketId, date } = this._day.value();
-    return ['ordering-order-book', vendorId, marketId, date].join('/');
+    return `ordering-order-book/${this._day.id()}`;
   }
 
   apply(event: OrderEvent): void {

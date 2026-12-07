@@ -7,20 +7,15 @@ export class InMemoryOrderListViews implements OrderListViews, OrderListViewStor
   private readonly marketDays = new Map<string, ListedOrder[]>();
 
   async forMarketDay(day: VendorMarketDay): Promise<ListedOrder[]> {
-    return this.marketDays.get(this.keyOf(day)) ?? [];
+    return this.marketDays.get(day.id()) ?? [];
   }
 
   async add(day: VendorMarketDay, order: ListedOrder): Promise<void> {
-    const key = this.keyOf(day);
+    const key = day.id();
     this.marketDays.set(key, [...(this.marketDays.get(key) ?? []), order].sort((a, b) => a.number - b.number));
   }
 
   async clear(): Promise<void> {
     this.marketDays.clear();
-  }
-
-  private keyOf(day: VendorMarketDay): string {
-    const { vendorId, marketId, date } = day.value();
-    return [vendorId, marketId, date].join('/');
   }
 }
