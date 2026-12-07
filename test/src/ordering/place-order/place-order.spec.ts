@@ -42,6 +42,18 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('keeps the customer’s name with the order', async () => {
+    const page = TestCompletedCheckout.valid();
+    const naming = { ...page, order: { ...page.order, customerName: 'Marie' } };
+    payments.complete('cs_test_1', naming);
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ customerName: 'Marie' }) }),
+    ]);
+  });
+
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
     tradingDays.offerVariants('another-dish-id', 'Another dish', { Large: 1400 });
 
