@@ -255,17 +255,7 @@ describe('ShreddingEventStore', () => {
       return { store: new ShreddingEventStore(new InMemoryEventStore(), new PersonalDataEncryption({ Edited: ['name', 'phone'] }, new SubjectKeys(keys, 'vendorId'))), keys };
     }
 
-    it('looks up the data keys in one call per load, however many of its events carry PII', async () => {
-      const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
-      await store.append('vendor-v1', [edited('A'), edited('B'), edited('C')], 0, v1);
-
-      const loaded = await store.load('vendor-v1');
-
-      expect(keys.lookups()).toBe(1);
-      expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C']);
-    });
-
-    it('looks up every subject’s data key in one call per loadFrom, across streams', async () => {
+    it('looks up the data keys in one call per read, across streams', async () => {
       const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A'), edited('B')], 0, v1);
       await store.append('vendor-v2', [edited('C'), edited('D')], 0, { vendorId: 'v2' });
@@ -276,7 +266,7 @@ describe('ShreddingEventStore', () => {
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
     });
 
-    // The reuse is per read, never across reads: a key shredded after one read is
+    // Nothing is kept across reads: a key shredded after one read is
     // gone from the next, as erasure requires.
     it('forgets keys between loads, so a shred lands on the next read', async () => {
       const { store, keys } = storeOver(new InMemoryDataEncryptionKeyStore());
