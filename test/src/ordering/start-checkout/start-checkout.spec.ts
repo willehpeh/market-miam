@@ -89,6 +89,14 @@ describe('Start Checkout', () => {
     expect(payments.checkoutAt(address)?.customerName).toBeUndefined();
   });
 
+  it('trims the customer’s name', async () => {
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE, '  Marie '),
+    );
+
+    expect(payments.checkoutAt(address)?.customerName).toBe('Marie');
+  });
+
   it('refuses a checkout at a subdomain where no storefront is published', async () => {
     await expect(
       handler.execute(new StartCheckout('nobody-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
