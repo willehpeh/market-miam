@@ -25,7 +25,9 @@ import {
   PostgresDataEncryptionKeyStore,
   PostgresEventStore,
   PostgresUnitOfWork,
+  PersonalDataEncryption,
   ShreddingEventStore,
+  SubjectKeys,
 } from '../../packages/event-sourcing/src';
 
 const MIGRATIONS_DIR = join(__dirname, '../../database/migrations');
@@ -52,7 +54,7 @@ async function main(): Promise<void> {
   const unitOfWork = new PostgresUnitOfWork(pool);
   const plain = new PostgresEventStore(pool, unitOfWork);
   const keys = new PostgresDataEncryptionKeyStore(pool, MasterKeyring.single(randomBytes(32)));
-  const shredding = new ShreddingEventStore(plain, keys, PII, 'vendorId');
+  const shredding = new ShreddingEventStore(plain, new PersonalDataEncryption(PII, new SubjectKeys(keys, 'vendorId')));
 
   try {
     await header(pool);

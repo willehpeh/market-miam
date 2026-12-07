@@ -3,7 +3,9 @@ import {
   DomainEvent,
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
+  PersonalDataEncryption,
   ShreddingEventStore,
+  SubjectKeys,
 } from '@market-miam/event-sourcing';
 import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
 
@@ -13,7 +15,7 @@ import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
 function shreddingStore() {
   const inner = new InMemoryEventStore();
   const keys = new InMemoryDataEncryptionKeyStore();
-  return { store: new ShreddingEventStore(inner, keys, vendorPiiFields, 'vendorId', vendorPiiKeyScopes), inner, keys };
+  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPiiFields, new SubjectKeys(keys, 'vendorId', vendorPiiKeyScopes))), inner, keys };
 }
 
 describe('vendorPiiFields', () => {

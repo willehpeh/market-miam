@@ -1,5 +1,11 @@
 import { eventStoreContract } from './event-store.contract';
-import { InMemoryDataEncryptionKeyStore, InMemoryEventStore, ShreddingEventStore } from '@market-miam/event-sourcing';
+import {
+  InMemoryDataEncryptionKeyStore,
+  InMemoryEventStore,
+  PersonalDataEncryption,
+  ShreddingEventStore,
+  SubjectKeys,
+} from '@market-miam/event-sourcing';
 
 // Pins the decorator's transparency: the contract's events are outside the PII
 // registry, so this asserts ShreddingEventStore preserves ordering, positions,
@@ -8,8 +14,6 @@ import { InMemoryDataEncryptionKeyStore, InMemoryEventStore, ShreddingEventStore
 eventStoreContract('ShreddingEventStore over InMemoryEventStore', () => {
   return new ShreddingEventStore(
     new InMemoryEventStore(),
-    new InMemoryDataEncryptionKeyStore(),
-    { VendorRegistered: ['email'] },
-    'vendorId',
+    new PersonalDataEncryption({ VendorRegistered: ['email'] }, new SubjectKeys(new InMemoryDataEncryptionKeyStore(), 'vendorId')),
   );
 });
