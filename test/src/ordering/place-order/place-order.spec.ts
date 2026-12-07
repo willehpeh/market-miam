@@ -47,7 +47,7 @@ describe('Place Order', () => {
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ accountId }) })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced({ accountId }) })]);
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
