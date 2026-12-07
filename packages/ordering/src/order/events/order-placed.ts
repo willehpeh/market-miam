@@ -9,5 +9,6 @@ export type OrderPlaced = DomainEvent<'OrderPlaced', {
   lines: OrderLine[];
   number: number;
   paymentId: string;
+  acceptedTermsOfSale: string;
   placedAt: string;
 }>

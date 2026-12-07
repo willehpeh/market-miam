@@ -5,7 +5,7 @@ import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/ap
 import { EventLog } from '../testing/event-log';
 import { STRIPE_ACCOUNTS_SIGNING_SECRET, StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { holdAnOrderToday, lines } from './an-order-held-today';
+import { acceptedTermsOfSale, holdAnOrderToday, lines } from './an-order-held-today';
 import { TUESDAY } from './tuesday-at-belleville';
 
 describe('Placing an order over HTTP', () => {
@@ -40,6 +40,7 @@ describe('Placing an order over HTTP', () => {
           lines,
           number: 1,
           paymentId: 'pi_test_1',
+          acceptedTermsOfSale,
           placedAt: FIXED_NOW,
         },
       }),
