@@ -1,4 +1,4 @@
-import { CompletedCheckout, PlaceOrder, RequestedOrder } from '@market-miam/ordering';
+import { CompletedPage, PlaceOrder } from '@market-miam/ordering';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 
 const RECEIVED_AT = '2026-11-21T11:42:00.000Z';
@@ -19,7 +19,7 @@ export class TestPlaceOrder {
 }
 
 export class TestCompletedCheckout {
-  static valid(): CompletedCheckout {
+  static valid(): CompletedPage {
     return {
       vendorId: 'vendor-id',
       order: {
@@ -36,7 +36,7 @@ export class TestCompletedCheckout {
     };
   }
 
-  static with(overrides: Partial<RequestedOrder>): CompletedCheckout {
+  static with(overrides: Partial<CompletedPage['order']>): CompletedPage {
     const defaults = this.valid();
     return { ...defaults, order: { ...defaults.order, ...overrides } };
   }
