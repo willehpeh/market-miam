@@ -106,6 +106,16 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(CustomerNameTooLongError);
   });
 
+  it('accepts a name of exactly 50 characters once trimmed', async () => {
+    const fifty = 'M'.repeat(50);
+
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE, ` ${fifty} `),
+    );
+
+    expect(payments.checkoutAt(address)?.customerName).toBe(fifty);
+  });
+
   it('refuses a checkout at a subdomain where no storefront is published', async () => {
     await expect(
       handler.execute(new StartCheckout('nobody-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
