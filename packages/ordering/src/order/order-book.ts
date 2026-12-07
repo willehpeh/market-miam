@@ -50,6 +50,7 @@ export class OrderBook extends Aggregate {
         lines: requested.lines,
         number: this._ordersPlaced + 1,
         paymentId: requested.paymentId,
+        acceptedTermsOfSale: requested.acceptedTermsOfSale,
         placedAt: placedAt.value(),
       },
       version: 1,

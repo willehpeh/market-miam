@@ -9,6 +9,8 @@ export const lines = [
   { dishId: 'item-2', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
 ];
 
+export const acceptedTermsOfSale = '3e7a9c1f5b2d8e4a6c0f1b3d5e7a9c2f4b6d8e0a1c3f5b7d9e2a4c6f8b0d1e3a';
+
 export async function holdAnOrderToday(
   app: INestApplication,
   vendor: VendorApi,
@@ -18,7 +20,7 @@ export async function holdAnOrderToday(
   await planTuesday(app, vendor);
   payments.complete('cs_test_1', {
     vendorId: 'acme-bakery',
-    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1' },
+    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale },
   });
   return accountId;
 }

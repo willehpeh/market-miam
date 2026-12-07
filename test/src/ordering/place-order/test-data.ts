@@ -31,6 +31,7 @@ export class TestCompletedCheckout {
           { dishId: 'another-dish-id', name: 'Another dish', variant: 'Small', quantity: 1, unitPrice: 900 },
         ],
         paymentId: 'pi_test_1',
+        acceptedTermsOfSale: '9a1f3c5e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
       },
     };
   }
