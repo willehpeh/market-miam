@@ -5,9 +5,11 @@ import {
   DomainEvent,
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
+  PersonalDataEncryption,
   PiiFields,
   SHREDDED,
   ShreddingEventStore,
+  SubjectKeys,
 } from '@market-miam/event-sourcing';
 
 const vendorPii: PiiFields = { VendorRegistered: ['email'] };
@@ -15,7 +17,7 @@ const v1 = { vendorId: 'v1' };
 
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
-  return { store: new ShreddingEventStore(inner, keys, vendorPii, 'vendorId'), inner, keys };
+  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPii, new SubjectKeys(keys, 'vendorId'))), inner, keys };
 }
 
 const registered = (email: unknown): DomainEvent => ({
@@ -108,7 +110,11 @@ describe('ShreddingEventStore', () => {
       const inner = new InMemoryEventStore();
       const keys = new InMemoryDataEncryptionKeyStore();
       const store = new ShreddingEventStore(
-        inner, keys, { ...vendorPii, IdentityRecorded: ['siret'] }, 'vendorId', { IdentityRecorded: 'legal' },
+        inner,
+        new PersonalDataEncryption(
+          { ...vendorPii, IdentityRecorded: ['siret'] },
+          new SubjectKeys(keys, 'vendorId', { IdentityRecorded: 'legal' }),
+        ),
       );
       return { store, keys };
     }
@@ -246,7 +252,7 @@ describe('ShreddingEventStore', () => {
     const edited = (name: string): DomainEvent => ({ type: 'Edited', payload: { name, phone: 'P' }, version: 1 });
 
     function storeOver<K extends DataEncryptionKeyStore>(keys: K) {
-      return { store: new ShreddingEventStore(new InMemoryEventStore(), keys, { Edited: ['name', 'phone'] }, 'vendorId'), keys };
+      return { store: new ShreddingEventStore(new InMemoryEventStore(), new PersonalDataEncryption({ Edited: ['name', 'phone'] }, new SubjectKeys(keys, 'vendorId'))), keys };
     }
 
     it("resolves a subject's data key once per load, however many of its events carry PII", async () => {

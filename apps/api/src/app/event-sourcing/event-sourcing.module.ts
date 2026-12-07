@@ -9,9 +9,11 @@ import {
   EventStore,
   KeyScopes,
   Lineage,
+  PersonalDataEncryption,
   PiiFields,
   QueryGateway,
   ShreddingEventStore,
+  SubjectKeys,
 } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { LineageModule } from '../lineage/lineage.module';
@@ -44,7 +46,7 @@ export class EventSourcingModule {
           provide: EventStore,
           useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage) =>
             new ApplicationEventStore(
-              new ShreddingEventStore(inner, keys, piiFields, VENDOR_ID_METADATA_KEY, keyScopes),
+              new ShreddingEventStore(inner, new PersonalDataEncryption(piiFields, new SubjectKeys(keys, VENDOR_ID_METADATA_KEY, keyScopes))),
               lineage,
               spanMetadata,
             ),
