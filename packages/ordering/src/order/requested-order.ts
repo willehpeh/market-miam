@@ -6,5 +6,6 @@ export type RequestedOrder = {
   date: string;
   lines: OrderLine[];
   paymentId: string;
+  accountId: string;
   acceptedTermsOfSale: string;
 };

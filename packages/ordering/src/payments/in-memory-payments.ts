@@ -1,13 +1,16 @@
+import { RequestedOrder } from '../order';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = Checkout & { accountId: string };
 
+export type CompletedPage = { vendorId: string; order: Omit<RequestedOrder, 'accountId'> };
+
 export class InMemoryPayments implements Payments {
-  private readonly completedCheckouts = new Map<string, CompletedCheckout>();
+  private readonly completedPages = new Map<string, CompletedPage>();
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
 
-  complete(checkoutId: string, checkout: CompletedCheckout): void {
-    this.completedCheckouts.set(checkoutId, checkout);
+  complete(checkoutId: string, page: CompletedPage): void {
+    this.completedPages.set(checkoutId, page);
   }
 
   async startCheckout(accountId: string, checkout: Checkout): Promise<string> {
@@ -20,11 +23,11 @@ export class InMemoryPayments implements Payments {
     return this.startedCheckouts.get(address);
   }
 
-  async completedCheckout(checkoutId: string): Promise<CompletedCheckout> {
-    const checkout = this.completedCheckouts.get(checkoutId);
-    if (!checkout) {
+  async completedCheckout(checkoutId: string, accountId: string): Promise<CompletedCheckout> {
+    const page = this.completedPages.get(checkoutId);
+    if (!page) {
       throw new Error(`No completed checkout ${checkoutId}`);
     }
-    return checkout;
+    return { ...page, order: { ...page.order, accountId } };
   }
 }
