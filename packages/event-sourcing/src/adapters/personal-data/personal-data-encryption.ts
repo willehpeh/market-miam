@@ -5,7 +5,7 @@ import { DecryptionKey } from './decryption-key';
 
 export type PiiFields = Record<string, string[]>;
 
-// The envelope version names the AAD that sealed the value: v1 bound
+// The envelope version names the AAD that encrypted the value: v1 bound
 // stream/type/field, v2 adds the stream position. Encrypt always writes the
 // current version; decrypt dispatches on the prefix — the log is append-only,
 // so v1 values never rewrite and their AAD is kept verbatim forever.
@@ -33,9 +33,9 @@ export class PersonalDataEncryption {
   }
 
   async decrypted(events: StoredEvent[]): Promise<StoredEvent[]> {
-    const sealed = events.filter((event) => this.sealedFieldsOf(event).length > 0);
-    const keys = await this.keys.toDecrypt(sealed);
-    const keyOf = new Map(sealed.map((event, index) => [event, keys[index]]));
+    const encrypted = events.filter((event) => this.encryptedFieldsOf(event).length > 0);
+    const keys = await this.keys.toDecrypt(encrypted);
+    const keyOf = new Map(encrypted.map((event, index) => [event, keys[index]]));
     return events.map((event) => {
       const key = keyOf.get(event);
       return key ? this.decrypt(event, key) : event;
@@ -63,13 +63,13 @@ export class PersonalDataEncryption {
 
   private decrypt(event: StoredEvent, key: DecryptionKey): StoredEvent {
     const payload = { ...event.payload };
-    for (const field of this.sealedFieldsOf(event)) {
+    for (const field of this.encryptedFieldsOf(event)) {
       payload[field] = this.decryptField(payload[field] as string, key, event, field);
     }
     return { ...event, payload };
   }
 
-  private sealedFieldsOf(event: StoredEvent): string[] {
+  private encryptedFieldsOf(event: StoredEvent): string[] {
     return (this.pii[event.type] ?? []).filter((field) => {
       const value = event.payload[field];
       return typeof value === 'string' && isEnvelope(value);
@@ -77,7 +77,7 @@ export class PersonalDataEncryption {
   }
 
   // Still strict on purpose — an authentication failure is the tamper signal,
-  // not a degradable read (ADR 0039 covers missing keys, not bad seals). The
+  // not a degradable read (ADR 0039 covers missing keys, not bad ciphertexts). The
   // message names the second possible cause: the AAD binds the stream position
   // predicted at encrypt time, so a store that broke the append position
   // promise fails here identically to tampering.
@@ -107,7 +107,7 @@ function aadFor(envelope: string, event: StoredEvent, field: string): Buffer {
 
 // v1 bound whose field a ciphertext is (stream, type, field, NUL-separated) but
 // not which occurrence: two same-type events in one stream had interchangeable
-// ciphertexts. Kept verbatim to decrypt values sealed before v2.
+// ciphertexts. Kept verbatim to decrypt values encrypted before v2.
 function aadV1(streamId: string, eventType: string, field: string): Buffer {
   return Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8');
 }

@@ -37,7 +37,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     const key = await this.findKeyFor(subjectId);
     if (key === null) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
-      // is erased: fail loudly rather than seal PII under a key no one may hold.
+      // is erased: fail loudly rather than encrypt PII under a key no one may hold.
       throw new Error(`PostgresDataEncryptionKeyStore: the key for "${subjectId}" was shredded`);
     }
     return key;
