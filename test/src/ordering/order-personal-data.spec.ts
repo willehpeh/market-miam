@@ -1,16 +1,12 @@
-import { Clock } from '@market-miam/common';
 import { InMemoryEventStore, PersonalDataEncryption, SHREDDED, ShreddingEventStore } from '@market-miam/event-sourcing';
-import { InMemoryMarketDayKeyStore, MarketDayKeys, MarketDayKeyStore, orderPersonalDataFields } from '@market-miam/ordering';
+import {
+  EraseCustomerDetailsHandler,
+  InMemoryMarketDayKeyStore,
+  MarketDayKeys,
+  orderPersonalDataFields,
+} from '@market-miam/ordering';
 import { clockAt } from '../clock-at';
 import { orderBookStream, orderPlaced } from './order-events';
-
-class EraseCustomerDetailsHandler {
-  constructor(readonly store: MarketDayKeyStore, readonly clock: Clock) {}
-
-  async execute(): Promise<void> {
-    return;
-  }
-}
 
 describe('Order personal data', () => {
   let keys: InMemoryMarketDayKeyStore;

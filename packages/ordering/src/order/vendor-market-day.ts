@@ -22,6 +22,10 @@ export class VendorMarketDay {
     return [this._vendorId.value(), this._marketId.value(), this._date.value()].join('/');
   }
 
+  isBefore(date: LocalDate): boolean {
+    return this._date.isBefore(date);
+  }
+
   value(): VendorMarketDaySnapshot {
     return { vendorId: this._vendorId.value(), marketId: this._marketId.value(), date: this._date.value() };
   }
