@@ -15,9 +15,9 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
 - **Ports** — `EventStore` (write + load a stream), `Events` (global `loadFrom`
   for subscriptions), `Checkpoint`, `Subscription`, `EventHandler`
   (→ `Projection` / `Processor`), `CommandGateway`, `QueryGateway`, `UnitOfWork`,
-  `DataKeys`, `Lineage`.
+  `DataEncryptionKeyStore`, `Lineage`.
 - **In-memory adapters** — `InMemoryEventStore`, `InMemoryCheckpoint`,
-  `InMemoryDataKeys`. Used in tests and in local dev (`NODE_ENV=development`).
+  `InMemoryDataEncryptionKeyStore`. Used in tests and in local dev (`NODE_ENV=development`).
 - **`PollingSubscription`** — the one `Subscription`, in memory and on Postgres
   alike: it reads `Events` on from its checkpoint (ADR 0015), poked by
   `PostgresNotifications` where there is a database (ADR 0030).
@@ -26,7 +26,7 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
   position), `PostgresCheckpoint` (advanced by compare-and-set, ADR 0036),
   `PostgresNotifications` (long-lived `LISTEN events` connection exposed as a poke
   stream with reconnect/backoff), `PostgresUnitOfWork` (the ambient transaction
-  appends join, ADR 0035), `PostgresDataKeys` (AES-256-GCM keys envelope-encrypted
+  appends join, ADR 0035), `PostgresDataEncryptionKeyStore` (AES-256-GCM keys envelope-encrypted
   under a master key, for crypto-shredding) with `MasterKeyring` (rotating that key,
   ADR 0040), and `Queryable`, which the contexts' Postgres read models query
   through. The runtime default in every non-development environment (the app wires

@@ -4,7 +4,7 @@ import { DiscoveryModule } from '@nestjs/core';
 import {
   ApplicationEventStore,
   CommandGateway,
-  DataKeys,
+  DataEncryptionKeyStore,
   Events,
   EventStore,
   KeyScopes,
@@ -42,13 +42,13 @@ export class EventSourcingModule {
           // The vendor's id in append metadata names the PII subject — application
           // policy, decided here, not in the package.
           provide: EventStore,
-          useFactory: (inner: EventStore & Events, keys: DataKeys, lineage: Lineage) =>
+          useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage) =>
             new ApplicationEventStore(
               new ShreddingEventStore(inner, keys, piiFields, VENDOR_ID_METADATA_KEY, keyScopes),
               lineage,
               spanMetadata,
             ),
-          inject: [PERSISTED_EVENTS, DataKeys, Lineage],
+          inject: [PERSISTED_EVENTS, DataEncryptionKeyStore, Lineage],
         },
         { provide: Events, useExisting: EventStore },
         { provide: VendorScopedEvents, useFactory: (store: EventStore) => new VendorScopedEvents(store), inject: [EventStore] },

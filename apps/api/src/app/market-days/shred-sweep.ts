@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { catchError, EMPTY, exhaustMap, from, Observable, Subject, takeUntil, timer } from 'rxjs';
 import { Clock } from '@market-miam/common';
-import { DataKeys } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore } from '@market-miam/event-sourcing';
 
 // Each emission means "shred whatever keys are due now". Tests swap in their own ticks.
 export const SHRED_SWEEP_TICKS = 'SHRED_SWEEP_TICKS';
@@ -20,7 +20,7 @@ export class ShredSweep implements OnApplicationBootstrap, OnApplicationShutdown
   private readonly logger = new Logger(ShredSweep.name);
 
   constructor(
-    private readonly keys: DataKeys,
+    private readonly keys: DataEncryptionKeyStore,
     private readonly clock: Clock,
     @Inject(SHRED_SWEEP_TICKS) private readonly ticks: Observable<unknown>,
   ) {}

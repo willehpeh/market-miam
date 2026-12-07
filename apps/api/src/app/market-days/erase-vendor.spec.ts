@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { Subject } from 'rxjs';
 import { Clock, Instant } from '@market-miam/common';
-import { CommandGateway, DataKeys, EventStore, SHREDDED } from '@market-miam/event-sourcing';
+import { CommandGateway, DataEncryptionKeyStore, EventStore, SHREDDED } from '@market-miam/event-sourcing';
 import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorLegalIdentityProvided } from '@market-miam/market-days';
 import { apiTestModule, bootApiTestApp, FIXED_NOW, startApp } from '../testing/api-test-app';
 import { Subscriptions } from '../event-sourcing/subscriptions';
@@ -43,7 +43,7 @@ describe('Erasing a vendor', () => {
   it("shreds the vendor's key and drops their storefront view", async () => {
     await erase(app);
 
-    expect(await app.get(DataKeys).findKeyFor('acme-bakery')).toBeNull();
+    expect(await app.get(DataEncryptionKeyStore).findKeyFor('acme-bakery')).toBeNull();
     await authed(app, 'get', '/storefront').expect(404);
   });
 

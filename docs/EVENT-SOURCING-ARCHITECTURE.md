@@ -59,7 +59,7 @@ interface is erased at runtime and cannot be a Nest injection token.
 
 | Kind | Declared as | Examples |
 |---|---|---|
-| **Port** — injected under this token | `abstract class` | `EventStore`, `Events`, `Checkpoint`, `DataKeys`, `UnitOfWork`, `CommandGateway`, `QueryGateway`, `Subscription`, `*ViewStore`, `*Views` |
+| **Port** — injected under this token | `abstract class` | `EventStore`, `Events`, `Checkpoint`, `DataEncryptionKeyStore`, `UnitOfWork`, `CommandGateway`, `QueryGateway`, `Subscription`, `*ViewStore`, `*Views` |
 | **Contract** — a shape implementations satisfy, never injected | `interface` | `EventHandler`, `Projection`, `Processor`, `Queryable` |
 
 Composition comes in three named forms: **seams where composition varies** (the
@@ -320,7 +320,7 @@ is profile-agnostic — it wraps whatever `PERSISTED_EVENTS` answered.
 | Token | In-memory | Postgres |
 |---|---|---|
 | `PERSISTED_EVENTS` | `InMemoryEventStore` | `PostgresEventStore` |
-| `DataKeys` | `InMemoryDataKeys` | `PostgresDataKeys` + `MasterKeyring` |
+| `DataEncryptionKeyStore` | `InMemoryDataEncryptionKeyStore` | `PostgresDataEncryptionKeyStore` + `MasterKeyring` |
 | `UnitOfWork` | `UnitOfWork.none()` | `PostgresUnitOfWork` |
 | `PollSchedule` | pokes on append, 1s backstop | LISTEN/NOTIFY pokes, 5min backstop |
 | `CHECKPOINT_FACTORY` | (absent → `InMemoryCheckpoint`) | `PostgresCheckpoint` |
@@ -351,7 +351,7 @@ so a projection write and its checkpoint write share one physical transaction
 with no adapter knowing it. (`Pool` satisfies `Queryable` too, so tests can pass
 a raw pool.)
 
-`PostgresDataKeys` deliberately bypasses the UoW and takes the raw `Pool`: a
+`PostgresDataEncryptionKeyStore` deliberately bypasses the UoW and takes the raw `Pool`: a
 minted key must survive even if the surrounding append rolls back, and `shred()`
 is its own commit.
 
@@ -424,7 +424,7 @@ On Render they live in a Secret File read off disk, never `process.env`. The
 ring validates at boot.
 
 **Erasure is an event** (ADR 0058). The operator dispatches `EraseVendor`, which raises
-`VendorErased`; the `ErasesVendors` processor carries it out: `DataKeys.shred(vendorId)`,
+`VendorErased`; the `ErasesVendors` processor carries it out: `DataEncryptionKeyStore.shred(vendorId)`,
 a shred of the `{vendorId}:legal` key scheduled five years on (ADR 0056), and
 `SubdomainRegistry.removeFor(vendorId)` (not event-derived, deleted explicitly). Read
 models drop the vendor's row on `VendorErased` instead of a rebuild. Deleting the Auth0

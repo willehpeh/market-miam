@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
-import { DataKeys } from '../../ports/data-keys';
+import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
 
 // Data keys are AES-256-GCM data keys, stored envelope-encrypted under a master
@@ -16,7 +16,7 @@ import { MasterKeyring } from './master-keyring';
 // must be durable even if the surrounding append rolls back (it may already have
 // encrypted an event), and shred() is its own commit, not atomic with the checkpoint
 // of the ErasesVendors processor that calls it — so a retried poll shreds again, harmlessly.
-export class PostgresDataKeys implements DataKeys {
+export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   constructor(
     private readonly pool: Pool,
     private readonly keyring: MasterKeyring,
@@ -38,7 +38,7 @@ export class PostgresDataKeys implements DataKeys {
     if (key === null) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
       // is erased: fail loudly rather than seal PII under a key no one may hold.
-      throw new Error(`PostgresDataKeys: the key for "${subjectId}" was shredded`);
+      throw new Error(`PostgresDataEncryptionKeyStore: the key for "${subjectId}" was shredded`);
     }
     return key;
   }

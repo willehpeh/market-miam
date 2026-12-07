@@ -1,4 +1,4 @@
-import { InMemoryCheckpoint, InMemoryDataKeys, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryDataEncryptionKeyStore, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import {
   EraseVendor,
   EraseVendorHandler,
@@ -10,13 +10,13 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 
 describe('Erases Vendors', () => {
   let store: InMemoryEventStore;
-  let keys: InMemoryDataKeys;
+  let keys: InMemoryDataEncryptionKeyStore;
   let subdomains: InMemorySubdomainRegistry;
   let subscription: PollingSubscription;
 
   beforeEach(async () => {
     store = new InMemoryEventStore();
-    keys = new InMemoryDataKeys();
+    keys = new InMemoryDataEncryptionKeyStore();
     subdomains = new InMemorySubdomainRegistry();
     subscription = new PollingSubscription(
       store,

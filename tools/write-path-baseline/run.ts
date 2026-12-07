@@ -22,7 +22,7 @@ import {
   DomainEvent,
   EventStore,
   MasterKeyring,
-  PostgresDataKeys,
+  PostgresDataEncryptionKeyStore,
   PostgresEventStore,
   PostgresUnitOfWork,
   ShreddingEventStore,
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   const pool = new Pool({ connectionString: proxy?.url ?? databaseUrl, max: POOL_MAX });
   const unitOfWork = new PostgresUnitOfWork(pool);
   const plain = new PostgresEventStore(pool, unitOfWork);
-  const keys = new PostgresDataKeys(pool, MasterKeyring.single(randomBytes(32)));
+  const keys = new PostgresDataEncryptionKeyStore(pool, MasterKeyring.single(randomBytes(32)));
   const shredding = new ShreddingEventStore(plain, keys, PII, 'vendorId');
 
   try {

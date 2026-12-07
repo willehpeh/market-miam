@@ -1,9 +1,9 @@
 import { createCipheriv, randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
-  DataKeys,
+  DataEncryptionKeyStore,
   DomainEvent,
-  InMemoryDataKeys,
+  InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   PiiFields,
   SHREDDED,
@@ -14,7 +14,7 @@ const vendorPii: PiiFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
 
 function shreddingOver(inner = new InMemoryEventStore()) {
-  const keys = new InMemoryDataKeys();
+  const keys = new InMemoryDataEncryptionKeyStore();
   return { store: new ShreddingEventStore(inner, keys, vendorPii, 'vendorId'), inner, keys };
 }
 
@@ -106,7 +106,7 @@ describe('ShreddingEventStore', () => {
 
     function scopedStore() {
       const inner = new InMemoryEventStore();
-      const keys = new InMemoryDataKeys();
+      const keys = new InMemoryDataEncryptionKeyStore();
       const store = new ShreddingEventStore(
         inner, keys, { ...vendorPii, IdentityRecorded: ['siret'] }, 'vendorId', { IdentityRecorded: 'legal' },
       );
@@ -212,10 +212,10 @@ describe('ShreddingEventStore', () => {
   describe('resolving data keys', () => {
     // Each lookup is a data_keys query in production: a 10,000-event PII stream
     // paid 10,000 of them per load (M6, baseline 2026-10-29).
-    class SpyDataKeys implements DataKeys {
+    class SpyDataEncryptionKeyStore implements DataEncryptionKeyStore {
       private found = 0;
 
-      constructor(private readonly keys: DataKeys = new InMemoryDataKeys()) {}
+      constructor(private readonly keys: DataEncryptionKeyStore = new InMemoryDataEncryptionKeyStore()) {}
 
       getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
         return this.keys.getOrCreateKeyFor(subjectId);
@@ -245,12 +245,12 @@ describe('ShreddingEventStore', () => {
 
     const edited = (name: string): DomainEvent => ({ type: 'Edited', payload: { name, phone: 'P' }, version: 1 });
 
-    function storeOver<K extends DataKeys>(keys: K) {
+    function storeOver<K extends DataEncryptionKeyStore>(keys: K) {
       return { store: new ShreddingEventStore(new InMemoryEventStore(), keys, { Edited: ['name', 'phone'] }, 'vendorId'), keys };
     }
 
     it("resolves a subject's data key once per load, however many of its events carry PII", async () => {
-      const { store, keys } = storeOver(new SpyDataKeys());
+      const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A'), edited('B'), edited('C')], 0, v1);
 
       const loaded = await store.load('vendor-v1');
@@ -260,7 +260,7 @@ describe('ShreddingEventStore', () => {
     });
 
     it('resolves each subject once per loadFrom, across streams', async () => {
-      const { store, keys } = storeOver(new SpyDataKeys());
+      const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A'), edited('B')], 0, v1);
       await store.append('vendor-v2', [edited('C'), edited('D')], 0, { vendorId: 'v2' });
 
@@ -273,7 +273,7 @@ describe('ShreddingEventStore', () => {
     // The reuse is per read, never across reads: a key shredded after one read is
     // gone from the next, as erasure requires.
     it('forgets keys between loads, so a shred lands on the next read', async () => {
-      const { store, keys } = storeOver(new InMemoryDataKeys());
+      const { store, keys } = storeOver(new InMemoryDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.load('vendor-v1');
 
@@ -286,7 +286,7 @@ describe('ShreddingEventStore', () => {
     // A subscription calls loadFrom in a loop, the likeliest place to hoist one read
     // out of it for speed — and keep serving a shredded key to every later batch.
     it('forgets keys between loadFrom calls, so a shred lands on the next batch', async () => {
-      const { store, keys } = storeOver(new InMemoryDataKeys());
+      const { store, keys } = storeOver(new InMemoryDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.loadFrom(0, 10);
 

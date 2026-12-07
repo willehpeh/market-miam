@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { DataKeys } from '../ports/data-keys';
+import { DataEncryptionKeyStore } from '../ports/data-encryption-key-store';
 import { DomainEvent } from '../domain/domain-event';
 import { Events } from '../ports/events';
 import { EventStore } from '../ports/event-store';
@@ -25,7 +25,7 @@ const V2_PREFIX = 'enc:v2:';
 export class ShreddingEventStore implements EventStore, Events {
   constructor(
     private readonly inner: EventStore & Events,
-    private readonly keys: DataKeys,
+    private readonly keys: DataEncryptionKeyStore,
     private readonly pii: PiiFields,
     private readonly subjectKey: string,
     private readonly keyScopes: KeyScopes = {},
@@ -103,7 +103,7 @@ class DecryptingRead {
   private readonly keys = new Map<string, Promise<Buffer | null>>();
 
   constructor(
-    private readonly dataKeys: DataKeys,
+    private readonly dataKeys: DataEncryptionKeyStore,
     private readonly pii: PiiFields,
     private readonly subjectKey: string,
     private readonly keyScopes: KeyScopes,
