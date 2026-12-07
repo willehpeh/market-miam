@@ -40,6 +40,7 @@ describe('Placing an order over HTTP', () => {
           lines,
           number: 1,
           paymentId: 'pi_test_1',
+          accountId,
           acceptedTermsOfSale,
           placedAt: FIXED_NOW,
         },

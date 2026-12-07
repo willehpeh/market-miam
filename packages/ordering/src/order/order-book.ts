@@ -14,13 +14,13 @@ export class OrderBook extends Aggregate {
     super();
   }
 
-  place(requested: RequestedOrder, day: TradingDay, receivedAt: Instant) {
+  place(requested: RequestedOrder, accountId: string, day: TradingDay, receivedAt: Instant) {
     if (this._holdsRecorded.has(requested.orderId)) {
       return;
     }
     const availability = day.availabilityOf(requested.lines);
     this.raise(availability === 'available'
-      ? this.orderPlaced(requested, receivedAt)
+      ? this.orderPlaced(requested, accountId, receivedAt)
       : this.orderRefused(requested, availability, receivedAt));
   }
 
@@ -41,7 +41,7 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private orderPlaced(requested: RequestedOrder, placedAt: Instant): OrderPlaced {
+  private orderPlaced(requested: RequestedOrder, accountId: string, placedAt: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
       payload: {
@@ -50,6 +50,7 @@ export class OrderBook extends Aggregate {
         lines: requested.lines,
         number: this._ordersPlaced + 1,
         paymentId: requested.paymentId,
+        accountId,
         acceptedTermsOfSale: requested.acceptedTermsOfSale,
         placedAt: placedAt.value(),
       },
