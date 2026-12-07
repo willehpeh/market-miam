@@ -7,7 +7,7 @@ import {
   KeysForOneRead,
   StoredEvent,
 } from '@market-miam/event-sourcing';
-import { VendorMarketDaySnapshot } from '../order';
+import { VendorMarketDay, VendorMarketDaySnapshot } from '../order';
 
 export class MarketDayKeys implements DataEncryptionKeys {
   constructor(private readonly store: DataEncryptionKeyStore) {}
@@ -22,7 +22,6 @@ export class MarketDayKeys implements DataEncryptionKeys {
   }
 
   private nameOf({ payload }: DomainEvent): string {
-    const { vendorId, marketId, date } = payload as VendorMarketDaySnapshot;
-    return [vendorId, marketId, date].join('/');
+    return VendorMarketDay.from(payload as VendorMarketDaySnapshot).id();
   }
 }

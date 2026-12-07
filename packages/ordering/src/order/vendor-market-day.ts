@@ -14,6 +14,14 @@ export class VendorMarketDay {
     private readonly _date: LocalDate,
   ) {}
 
+  static from({ vendorId, marketId, date }: VendorMarketDaySnapshot): VendorMarketDay {
+    return new VendorMarketDay(new VendorId(vendorId), new MarketId(marketId), new LocalDate(date));
+  }
+
+  id(): string {
+    return [this._vendorId.value(), this._marketId.value(), this._date.value()].join('/');
+  }
+
   value(): VendorMarketDaySnapshot {
     return { vendorId: this._vendorId.value(), marketId: this._marketId.value(), date: this._date.value() };
   }
