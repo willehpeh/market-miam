@@ -11,6 +11,7 @@ export * from './basket-over-cap.error';
 export * from './malformed-basket.error';
 export * from './accepted-terms-of-sale';
 export * from './terms-of-sale-not-accepted.error';
+export * from './customer-name';
 export * from './customer-name-too-long.error';
 export * from './quote';
 export * from './trading-day';

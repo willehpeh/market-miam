@@ -3,7 +3,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
 import { MarketId } from '@market-miam/shared-kernel';
-import { AcceptedTermsOfSale, Basket, CustomerNameTooLongError, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Basket, CustomerName, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
 import { PublishedStorefronts } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
@@ -24,9 +24,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
   async execute({ subdomain, marketId, basket: lines, acceptedTermsOfSale, customerName }: StartCheckout): Promise<string> {
     const basket = new Basket(lines);
     const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
-    if ((customerName?.trim().length ?? 0) > 50) {
-      throw new CustomerNameTooLongError();
-    }
+    const name = new CustomerName(customerName);
     const vendor = await this.storefronts.vendorPublishingAt(subdomain);
     const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.now().inParis().date());
     const [day, merchant] = await Promise.all([
@@ -41,7 +39,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES).value(),
         acceptedTermsOfSale: termsOfSale.value(),
-        customerName: customerName?.trim() || undefined,
+        customerName: name.value(),
       },
       this.payments,
     );
