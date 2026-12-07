@@ -1,6 +1,16 @@
-import { InMemoryEventStore, PersonalDataEncryption, ShreddingEventStore } from '@market-miam/event-sourcing';
-import { InMemoryMarketDayKeyStore, MarketDayKeys, orderPersonalDataFields } from '@market-miam/ordering';
+import { Clock } from '@market-miam/common';
+import { InMemoryEventStore, PersonalDataEncryption, SHREDDED, ShreddingEventStore } from '@market-miam/event-sourcing';
+import { InMemoryMarketDayKeyStore, MarketDayKeys, MarketDayKeyStore, orderPersonalDataFields } from '@market-miam/ordering';
+import { clockAt } from '../clock-at';
 import { orderBookStream, orderPlaced } from './order-events';
+
+class EraseCustomerDetailsHandler {
+  constructor(readonly store: MarketDayKeyStore, readonly clock: Clock) {}
+
+  async execute(): Promise<void> {
+    return;
+  }
+}
 
 describe('Order personal data', () => {
   let keys: InMemoryMarketDayKeyStore;
@@ -21,5 +31,17 @@ describe('Order personal data', () => {
 
     expect(atRest.payload['customerName']).toMatch(/^enc:v2:/);
     expect(await customerName()).toBe('Marie');
+  });
+
+  it('erases a market day’s customer details on the first sweep after its date', async () => {
+    const sweepAt = (now: string) => new EraseCustomerDetailsHandler(keys, clockAt('2026-11-21', now)).execute();
+
+    await sweepAt('2026-11-21T22:59:59.999Z');
+    const justBeforeMidnight = await customerName();
+    await sweepAt('2026-11-21T23:00:00.000Z');
+    const atMidnight = await customerName();
+
+    expect(justBeforeMidnight).toBe('Marie');
+    expect(atMidnight).toBe(SHREDDED);
   });
 });
