@@ -114,6 +114,8 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 
 - **Be brief.** Replies: what changed, what failed, the one question. Commit bodies: a few lines. Don't restate
   what the owner has already seen.
+- **No first-person pronouns**, for compliance reasons: the agent never writes *I*, *me*, *my*, *we*, *us* or *our*
+  in its replies, commit messages or notes.
 - **Red, green, refactor, one cycle at a time.** Show each red, its test's code and its failing output, and wait for
   the owner before going green unless they asked for several cycles at once. Expect "is this worth it?" of every
   test, and the owner to question every test's description.
