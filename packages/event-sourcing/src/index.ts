@@ -33,9 +33,8 @@ export { PersonalDataEncryption, PersonalDataFields } from './adapters/personal-
 export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-keys';
 export { SubjectKeys, KeyScopes } from './adapters/personal-data/subject-keys';
 export { DataKey } from './adapters/personal-data/data-key';
-export { DecryptionKey } from './adapters/personal-data/decryption-key';
+export { DecryptionKey, decryptionKeyFrom } from './adapters/personal-data/decryption-key';
 export { SHREDDED } from './adapters/personal-data/shredded-key';
-export { KeysForOneRead } from './adapters/personal-data/keys-for-one-read';
 export { PostgresEventStore } from './adapters/postgres/postgres.event-store';
 export { PostgresCheckpoint } from './adapters/postgres/postgres.checkpoint';
 export { PostgresNotifications, ListenState, ListenStatus } from './adapters/postgres/postgres.notifications';

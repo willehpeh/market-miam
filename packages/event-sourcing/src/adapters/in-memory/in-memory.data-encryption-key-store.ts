@@ -22,8 +22,17 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
     });
   }
 
-  findKeyFor(subjectId: string): Promise<Buffer | null> {
-    return this.whenReachable(() => Promise.resolve(this.keys.get(subjectId) ?? null));
+  findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+    return this.whenReachable(() => {
+      const found = new Map<string, Buffer>();
+      for (const subjectId of subjectIds) {
+        const key = this.keys.get(subjectId);
+        if (key) {
+          found.set(subjectId, key);
+        }
+      }
+      return Promise.resolve(found);
+    });
   }
 
   shred(subjectId: string): Promise<void> {

@@ -8,7 +8,7 @@ describe('InMemoryDataEncryptionKeyStore outage', () => {
     keys.goUnreachable();
 
     await expect(keys.getOrCreateKeyFor('subject-1')).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
-    await expect(keys.findKeyFor('subject-1')).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
+    await expect(keys.findKeysFor(['subject-1'])).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
     await expect(keys.shred('subject-1')).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
     await expect(keys.scheduleShred('subject-1', new Date())).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
     await expect(keys.shredDue(new Date())).rejects.toThrow(DataEncryptionKeyStoreUnreachableError);
@@ -21,6 +21,6 @@ describe('InMemoryDataEncryptionKeyStore outage', () => {
     keys.goUnreachable();
     keys.comeBack();
 
-    expect(await keys.findKeyFor('subject-1')).toEqual(key);
+    expect((await keys.findKeysFor(['subject-1'])).get('subject-1')).toEqual(key);
   });
 });

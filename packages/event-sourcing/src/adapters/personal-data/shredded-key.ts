@@ -1,4 +1,4 @@
-import { DecryptionKey } from './decryption-key';
+import type { DecryptionKey } from './decryption-key';
 
 // A shredded field reads back as this sentinel string, not null — so read-model
 // columns stay NOT NULL and value objects never see null.

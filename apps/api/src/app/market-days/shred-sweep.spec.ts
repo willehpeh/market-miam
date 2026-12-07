@@ -34,6 +34,6 @@ describe('The shred sweep', () => {
     keys.comeBack();
     ticks.next();
 
-    expect(await keys.findKeyFor('acme-bakery:legal')).toBeNull();
+    expect((await keys.findKeysFor(['acme-bakery:legal'])).has('acme-bakery:legal')).toBe(false);
   });
 });

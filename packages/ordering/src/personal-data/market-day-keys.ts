@@ -3,8 +3,8 @@ import {
   DataEncryptionKeyStore,
   DataKey,
   DecryptionKey,
+  decryptionKeyFrom,
   DomainEvent,
-  KeysForOneRead,
   StoredEvent,
 } from '@market-miam/event-sourcing';
 import { VendorMarketDay, VendorMarketDaySnapshot } from '../order';
@@ -16,9 +16,10 @@ export class MarketDayKeys implements DataEncryptionKeys {
     return new DataKey(await this.store.getOrCreateKeyFor(this.nameOf(event)));
   }
 
-  toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
-    const keys = new KeysForOneRead(this.store);
-    return Promise.all(events.map((event) => keys.named(this.nameOf(event))));
+  async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
+    const names = events.map((event) => this.nameOf(event));
+    const found = await this.store.findKeysFor(names);
+    return names.map((name) => decryptionKeyFrom(found.get(name)));
   }
 
   private nameOf({ payload }: DomainEvent): string {

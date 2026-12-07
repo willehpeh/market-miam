@@ -3,9 +3,7 @@ import { DomainEvent } from '../../domain/domain-event';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
 import { DataKey } from './data-key';
-import { DecryptionKey } from './decryption-key';
-import { KeysForOneRead } from './keys-for-one-read';
-import { ShreddedKey } from './shredded-key';
+import { DecryptionKey, decryptionKeyFrom } from './decryption-key';
 
 // Event types whose PII is encrypted under a key of their own, `{subject}:{scope}`, so it can
 // outlive the shredding of the subject's main key (ADR 0056).
@@ -22,14 +20,15 @@ export class SubjectKeys implements DataEncryptionKeys {
     return new DataKey(await this.store.getOrCreateKeyFor(this.scoped(this.subjectOf(metadata), event.type)));
   }
 
-  toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
-    const keys = new KeysForOneRead(this.store);
-    return Promise.all(events.map((event) => this.keyFor(event, keys)));
+  async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
+    const names = events.map((event) => this.nameOf(event));
+    const found = await this.store.findKeysFor(names.filter((name) => name !== undefined));
+    return names.map((name) => decryptionKeyFrom(name === undefined ? undefined : found.get(name)));
   }
 
   private subjectOf(metadata?: Record<string, unknown>): string {
-    const subjectId = metadata?.[this.subjectKey];
-    if (typeof subjectId !== 'string' || subjectId.length === 0) {
+    const subjectId = this.subjectIn(metadata);
+    if (subjectId === undefined) {
       throw new Error(`ShreddingEventStore: no ${this.subjectKey} in metadata for a PII-bearing event`);
     }
     return subjectId;
@@ -39,13 +38,14 @@ export class SubjectKeys implements DataEncryptionKeys {
   // recoverable key, so its PII reads back as SHREDDED instead of throwing —
   // the log is append-only, so a throw here would brick the stream forever.
   // Write-path strictness is unchanged: toEncrypt still throws via subjectOf.
-  // Keyed by the scoped id, so a subject's `:legal` key stays apart from its main one.
-  private keyFor(event: StoredEvent, keys: KeysForOneRead): Promise<DecryptionKey> {
-    const subjectId = event.metadata?.[this.subjectKey];
-    if (typeof subjectId !== 'string' || subjectId.length === 0) {
-      return Promise.resolve(new ShreddedKey());
-    }
-    return keys.named(this.scoped(subjectId, event.type));
+  private subjectIn(metadata?: Record<string, unknown>): string | undefined {
+    const subjectId = metadata?.[this.subjectKey];
+    return typeof subjectId === 'string' && subjectId.length > 0 ? subjectId : undefined;
+  }
+
+  private nameOf(event: StoredEvent): string | undefined {
+    const subjectId = this.subjectIn(event.metadata);
+    return subjectId === undefined ? undefined : this.scoped(subjectId, event.type);
   }
 
   private scoped(subjectId: string, eventType: string): string {

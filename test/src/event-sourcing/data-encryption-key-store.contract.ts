@@ -25,19 +25,32 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
       expect(b.equals(a)).toBe(false);
     });
 
-    it('findKeyFor returns null for a subject that has no key', async () => {
-      expect(await keys.findKeyFor('unknown')).toBeNull();
+    it('finds no key for a subject that has none', async () => {
+      expect((await keys.findKeysFor(['unknown'])).has('unknown')).toBe(false);
     });
 
-    it('findKeyFor returns the minted key', async () => {
+    it('finds the minted key', async () => {
       const minted = await keys.getOrCreateKeyFor('vendor-1');
-      expect((await keys.findKeyFor('vendor-1'))?.equals(minted)).toBe(true);
+      expect((await keys.findKeysFor(['vendor-1'])).get('vendor-1')?.equals(minted)).toBe(true);
     });
 
-    it('findKeyFor returns null after the key is shredded', async () => {
+    it('finds no key once it is shredded', async () => {
       await keys.getOrCreateKeyFor('vendor-1');
       await keys.shred('vendor-1');
-      expect(await keys.findKeyFor('vendor-1')).toBeNull();
+      expect((await keys.findKeysFor(['vendor-1'])).has('vendor-1')).toBe(false);
+    });
+
+    it('finds the keys of several subjects at once, leaving out those it has none for or shredded', async () => {
+      const first = await keys.getOrCreateKeyFor('vendor-1');
+      const second = await keys.getOrCreateKeyFor('vendor-2');
+      await keys.getOrCreateKeyFor('vendor-3');
+      await keys.shred('vendor-3');
+
+      const found = await keys.findKeysFor(['vendor-1', 'vendor-2', 'vendor-3', 'unknown', 'vendor-1']);
+
+      expect([...found.keys()].sort()).toEqual(['vendor-1', 'vendor-2']);
+      expect(found.get('vendor-1')?.equals(first)).toBe(true);
+      expect(found.get('vendor-2')?.equals(second)).toBe(true);
     });
 
     it('refuses to mint a fresh key for a shredded subject', async () => {
@@ -45,7 +58,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
       await keys.shred('vendor-1');
 
       await expect(keys.getOrCreateKeyFor('vendor-1')).rejects.toThrow(/shredded/);
-      expect(await keys.findKeyFor('vendor-1')).toBeNull();
+      expect((await keys.findKeysFor(['vendor-1'])).has('vendor-1')).toBe(false);
     });
 
     it('keeps a key scheduled for shredding until its date', async () => {
@@ -54,7 +67,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
 
       await keys.shredDue(new Date('2031-06-23T08:59:59.999Z'));
 
-      expect((await keys.findKeyFor('vendor-1:legal'))?.equals(minted)).toBe(true);
+      expect((await keys.findKeysFor(['vendor-1:legal'])).get('vendor-1:legal')?.equals(minted)).toBe(true);
     });
 
     it('shreds a scheduled key once its date has come', async () => {
@@ -63,7 +76,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
 
       await keys.shredDue(new Date('2031-06-23T09:00:00.000Z'));
 
-      expect(await keys.findKeyFor('vendor-1:legal')).toBeNull();
+      expect((await keys.findKeysFor(['vendor-1:legal'])).has('vendor-1:legal')).toBe(false);
       await expect(keys.getOrCreateKeyFor('vendor-1:legal')).rejects.toThrow(/shredded/);
     });
 
@@ -72,7 +85,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
 
       await keys.shredDue(new Date('2099-01-01T00:00:00.000Z'));
 
-      expect((await keys.findKeyFor('vendor-1'))?.equals(minted)).toBe(true);
+      expect((await keys.findKeysFor(['vendor-1'])).get('vendor-1')?.equals(minted)).toBe(true);
     });
 
     it('shredding a subject with no key is a no-op', async () => {
