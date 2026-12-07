@@ -74,12 +74,9 @@ describe('Start Checkout', () => {
   });
 
   it('puts the customer’s name on Stripe’s page with the order', async () => {
-    const naming = Object.assign(
-      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
-      { customerName: 'Marie' },
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE, 'Marie'),
     );
-
-    const address = await handler.execute(naming);
 
     expect(payments.checkoutAt(address)).toMatchObject({ customerName: 'Marie' });
   });
