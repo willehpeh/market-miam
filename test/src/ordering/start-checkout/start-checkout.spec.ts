@@ -23,6 +23,8 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
+class CustomerNameTooLongError extends Error {}
+
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
 describe('Start Checkout', () => {
@@ -95,6 +97,14 @@ describe('Start Checkout', () => {
     );
 
     expect(payments.checkoutAt(address)?.customerName).toBe('Marie');
+  });
+
+  it('refuses a name longer than 50 characters', async () => {
+    const tooLong = 'M'.repeat(51);
+
+    await expect(
+      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE, tooLong)),
+    ).rejects.toThrow(CustomerNameTooLongError);
   });
 
   it('refuses a checkout at a subdomain where no storefront is published', async () => {
