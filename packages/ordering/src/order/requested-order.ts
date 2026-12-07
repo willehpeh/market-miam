@@ -8,4 +8,5 @@ export type RequestedOrder = {
   paymentId: string;
   accountId: string;
   acceptedTermsOfSale: string;
+  customerName?: string;
 };
