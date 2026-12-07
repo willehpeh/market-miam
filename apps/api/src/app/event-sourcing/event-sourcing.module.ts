@@ -10,7 +10,7 @@ import {
   KeyScopes,
   Lineage,
   PersonalDataEncryption,
-  PiiFields,
+  PersonalDataFields,
   QueryGateway,
   ShreddingEventStore,
   SubjectKeys,
@@ -33,7 +33,7 @@ export const PERSISTED_EVENTS = Symbol('PERSISTED_EVENTS');
 // app/persistence/{in-memory,postgres}-persistence.module.ts.
 @Module({})
 export class EventSourcingModule {
-  static forRoot(piiFields: PiiFields = {}, keyScopes: KeyScopes = {}): DynamicModule {
+  static forRoot(personalDataFields: PersonalDataFields = {}, keyScopes: KeyScopes = {}): DynamicModule {
     return {
       module: EventSourcingModule,
       global: true,
@@ -46,7 +46,7 @@ export class EventSourcingModule {
           provide: EventStore,
           useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage) =>
             new ApplicationEventStore(
-              new ShreddingEventStore(inner, new PersonalDataEncryption(piiFields, new SubjectKeys(keys, VENDOR_ID_METADATA_KEY, keyScopes))),
+              new ShreddingEventStore(inner, new PersonalDataEncryption(personalDataFields, new SubjectKeys(keys, VENDOR_ID_METADATA_KEY, keyScopes))),
               lineage,
               spanMetadata,
             ),

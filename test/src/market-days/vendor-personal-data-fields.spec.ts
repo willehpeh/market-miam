@@ -7,7 +7,7 @@ import {
   ShreddingEventStore,
   SubjectKeys,
 } from '@market-miam/event-sourcing';
-import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
+import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 
 // Guards the real registry against a silent typo: a mis-named field or event type
 // would leave PII plaintext at rest, and a plain round-trip test wouldn't notice
@@ -15,10 +15,10 @@ import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
 function shreddingStore() {
   const inner = new InMemoryEventStore();
   const keys = new InMemoryDataEncryptionKeyStore();
-  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPiiFields, new SubjectKeys(keys, 'vendorId', vendorPiiKeyScopes))), inner, keys };
+  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPersonalDataFields, new SubjectKeys(keys, 'vendorId', vendorKeyScopes))), inner, keys };
 }
 
-describe('vendorPiiFields', () => {
+describe('vendorPersonalDataFields', () => {
   // The address an operator invited, kept with the vendor's key and shredded with it (ADR 0060).
   it('encrypts the email of VendorInvited at rest', async () => {
     const { store, inner } = shreddingStore();

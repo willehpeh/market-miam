@@ -4,7 +4,7 @@ import { Test } from '@nestjs/testing';
 import { Clock } from '@market-miam/common';
 import { StaticTokenVerifier, type VerifiedVendor } from '@market-miam/auth';
 import { AuthModule } from '@market-miam/auth-nestjs';
-import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
+import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 import { MarketDaysModule } from '../market-days/market-days.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { PostgresPersistenceModule } from '../persistence/postgres-persistence.module';
@@ -49,7 +49,7 @@ export async function bootPostgresApp(
       PostgresPersistenceModule,
       // Auth0's accounts in memory: the invitation processor needs them since admin slice 4.
       DevelopmentAccountsModule,
-      EventSourcingModule.forRoot(vendorPiiFields, vendorPiiKeyScopes),
+      EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
       MarketDaysModule,
     ],
     providers: [...globalFilters],

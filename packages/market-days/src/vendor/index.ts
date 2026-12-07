@@ -1,6 +1,6 @@
 export * from './vendors';
 export * from './vendor';
-export * from './vendor-pii-fields';
+export * from './vendor-personal-data-fields';
 export * from './siret';
 export * from './legal-identity';
 export * from './company-details';

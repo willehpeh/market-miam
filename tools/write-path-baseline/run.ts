@@ -37,7 +37,7 @@ const POOL_MAX = Number(process.env['DATABASE_POOL_MAX'] ?? 10);
 const RTT_MS = Number(process.env['RTT_MS'] ?? 0);
 
 // The same registry entry the API seals StorefrontInformationEdited under
-// (vendorPiiFields), so a PII-bearing stream costs what a real one does.
+// (vendorPersonalDataFields), so a PII-bearing stream costs what a real one does.
 const PII = { StorefrontInformationEdited: ['name', 'description', 'phone'] };
 const METADATA = { vendorId: 'baseline-vendor' };
 

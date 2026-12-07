@@ -125,7 +125,7 @@ Settled with the owner; a lawyer may push back on any of them.
     - **Privacy.** `PRIVACY-PLAN.md` had dropped the address field, and a register lookup
       returns one. Settled 2026-10-24 by ADR 0054, which brought the address back inside
       the legal identity under its own key (ADR 0056); whatever is kept goes in
-      `packages/market-days/src/vendor/vendor-pii-fields.ts` and under ADR 0025 shredding.
+      `packages/market-days/src/vendor/vendor-personal-data-fields.ts` and under ADR 0025 shredding.
 
 ## 3. Facts to confirm outside the repo
 
@@ -156,7 +156,7 @@ work.
 |---|---|---|
 | **No acceptance is captured.** Registration goes Auth0 → `VendorRegistered`; no checkbox, version or timestamp | Acceptance recorded with the version accepted and when | Registration checkbox + `VendorRegistered` v2 or a `TermsAccepted` event (ADR 0014 for payload shape; not PII, so no encryption) |
 | **No version history** | Versioned, dated, archived pages | `apps/website` route per version, or a `/cgu/2026-09` scheme |
-| **Vendor mentions légales on the vitrine: done** (`MENTIONS-LEGALES-PLAN.md`, ADR 0054). LCEN art. 6-III wants the vendor identified (name, address, SIREN, contact) on each public commercial page | The vitrine carries the vendor's legal identity | Storefront fields + `StorefrontInformationEdited` v2, built with decision 14's SIREN collection; `vendor-pii-fields.ts` follows |
+| **Vendor mentions légales on the vitrine: done** (`MENTIONS-LEGALES-PLAN.md`, ADR 0054). LCEN art. 6-III wants the vendor identified (name, address, SIREN, contact) on each public commercial page | The vitrine carries the vendor's legal identity | Storefront fields + `StorefrontInformationEdited` v2, built with decision 14's SIREN collection; `vendor-personal-data-fields.ts` follows |
 | **No professional-status verification** (decision 14), partly built | Verification as a condition of publication | Register lookup at signup, a `VendorProfessionalStatusVerified` event, one more `StorefrontPublication` clause |
 | **No export.** RGPD portability and decision 5 assume one; no endpoint, and the ops transport for `erase`/`rebuild` is deferred (`NEXT_BEHAVIOURS.md`) | A stated route and a deadline (one month) | Manual for the pilot, stated as such |
 | **No takedown or notice mechanism.** DSA art. 16 wants a notice-and-action route; art. 17 a statement of reasons on removal | A contact point and a described procedure | An email route, named |

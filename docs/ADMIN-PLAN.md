@@ -55,7 +55,7 @@ whatever psql access the owner still wants.
 vendor waits on (ADR 0032).
 
 - **Domain.** `AssignSubdomain` raises `VendorSubdomainAssigned { vendorId, subdomain,
-  assignedAt }`, its `subdomain` added to `vendor-pii-fields.ts`. A `Subdomain` value object
+  assignedAt }`, its `subdomain` added to `vendor-personal-data-fields.ts`. A `Subdomain` value object
   lower-cases the name and refuses one that is not a DNS label of 3 to 63 characters, or is
   reserved: `admin`, `api`, `app`, `www`, `mail`, `staging`, `status`. The name is a fact beside
   the vendor's lifecycle, held as a `VendorSubdomain`: given once, and the same name again
@@ -90,7 +90,7 @@ it, and changes nothing else.
 Ends creating vendors by hand in the Auth0 Dashboard, and makes Market Miam invitation-only.
 
 - **Domain** (`packages/market-days`). `InviteVendor` raises `VendorInvited { vendorId, invitedAt,
-  email }`, first on the vendor's stream, its `email` added to `vendor-pii-fields.ts`. `Vendor`
+  email }`, first on the vendor's stream, its `email` added to `vendor-personal-data-fields.ts`. `Vendor`
   gains an *invited* state: inviting again is a no-op, `register` works from it as from a new
   stream, and `erase` accepts it. The vendor app's registration on first load stays: it is the
   vendor taking up the invitation.

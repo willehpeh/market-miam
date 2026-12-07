@@ -9,8 +9,8 @@ import {
   InMemoryVendorAccounts,
   StorefrontOpened,
   StorefrontPublished,
-  vendorPiiFields,
-  vendorPiiKeyScopes,
+  vendorPersonalDataFields,
+  vendorKeyScopes,
   VendorAccounts,
 } from '@market-miam/market-days';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
@@ -85,7 +85,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       OperatorAuthModule.forRootAsync({ useFactory: () => new FakeOperatorTokenVerifier() }),
       InMemoryPersistenceModule,
       DevelopmentAccountsModule,
-      EventSourcingModule.forRoot(vendorPiiFields, vendorPiiKeyScopes),
+      EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
       MarketDaysModule,
       OrderingModule,
       OpsModule,

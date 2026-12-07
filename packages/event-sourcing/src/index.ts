@@ -29,7 +29,7 @@ export { DataEncryptionKeyStoreUnreachableError } from './adapters/in-memory/dat
 export { PostgresDataEncryptionKeyStore } from './adapters/postgres/postgres.data-encryption-key-store';
 export { MasterKeyring } from './adapters/postgres/master-keyring';
 export { ShreddingEventStore } from './adapters/shredding.event-store';
-export { PersonalDataEncryption, PiiFields } from './adapters/personal-data/personal-data-encryption';
+export { PersonalDataEncryption, PersonalDataFields } from './adapters/personal-data/personal-data-encryption';
 export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-keys';
 export { SubjectKeys, KeyScopes } from './adapters/personal-data/subject-keys';
 export { DataKey } from './adapters/personal-data/data-key';

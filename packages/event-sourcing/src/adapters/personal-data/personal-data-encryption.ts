@@ -3,7 +3,7 @@ import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
 import { DecryptionKey } from './decryption-key';
 
-export type PiiFields = Record<string, string[]>;
+export type PersonalDataFields = Record<string, string[]>;
 
 // The envelope version names the AAD that encrypted the value: v1 bound
 // stream/type/field, v2 adds the stream position. Encrypt always writes the
@@ -14,7 +14,7 @@ const V2_PREFIX = 'enc:v2:';
 
 export class PersonalDataEncryption {
   constructor(
-    private readonly pii: PiiFields,
+    private readonly fields: PersonalDataFields,
     private readonly keys: DataEncryptionKeys,
   ) {}
 
@@ -45,7 +45,7 @@ export class PersonalDataEncryption {
   private async encrypt(event: DomainEvent, streamId: string, streamPosition: number, metadata?: Record<string, unknown>): Promise<DomainEvent> {
     // null and undefined mean "nothing to encrypt" and pass through untouched;
     // any other non-string PII value still fails loudly below.
-    const fields = (this.pii[event.type] ?? []).filter((field) => event.payload[field] != null);
+    const fields = (this.fields[event.type] ?? []).filter((field) => event.payload[field] != null);
     if (fields.length === 0) {
       return event;
     }
@@ -70,7 +70,7 @@ export class PersonalDataEncryption {
   }
 
   private encryptedFieldsOf(event: StoredEvent): string[] {
-    return (this.pii[event.type] ?? []).filter((field) => {
+    return (this.fields[event.type] ?? []).filter((field) => {
       const value = event.payload[field];
       return typeof value === 'string' && isEnvelope(value);
     });
