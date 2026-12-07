@@ -2,7 +2,7 @@ import { OrderPlaced, OrderRefused } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
-const { receivedAt } = TestPlaceOrder.valid();
+const { accountId, receivedAt } = TestPlaceOrder.valid();
 const { acceptedTermsOfSale, ...order } = { vendorId: checkout.vendorId, ...checkout.order };
 
 export const orderBookStream = (): string =>
@@ -10,7 +10,7 @@ export const orderBookStream = (): string =>
 
 export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): OrderPlaced => ({
   type: 'OrderPlaced',
-  payload: { ...order, acceptedTermsOfSale, number: 1, placedAt: receivedAt, ...overrides },
+  payload: { ...order, accountId, acceptedTermsOfSale, number: 1, placedAt: receivedAt, ...overrides },
   version: 1,
 });
 
