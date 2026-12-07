@@ -21,7 +21,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     private readonly clock: Clock,
   ) {}
 
-  async execute({ subdomain, marketId, basket: lines, acceptedTermsOfSale }: StartCheckout): Promise<string> {
+  async execute({ subdomain, marketId, basket: lines, acceptedTermsOfSale, customerName }: StartCheckout): Promise<string> {
     const basket = new Basket(lines);
     const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
     const vendor = await this.storefronts.vendorPublishingAt(subdomain);
@@ -38,6 +38,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES).value(),
         acceptedTermsOfSale: termsOfSale.value(),
+        customerName,
       },
       this.payments,
     );

@@ -7,5 +7,6 @@ export class StartCheckout extends Command<string> {
     readonly marketId: string,
     readonly basket: BasketLine[],
     readonly acceptedTermsOfSale: string,
+    readonly customerName?: string,
   ) { super(); }
 }
