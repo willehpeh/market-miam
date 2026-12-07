@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
-import { DecryptionKey } from './decryption-key';
+import type { DecryptionKey } from './decryption-key';
 
 export class DataKey implements DecryptionKey {
   constructor(private readonly material: Buffer) {}

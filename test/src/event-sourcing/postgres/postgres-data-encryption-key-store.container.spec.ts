@@ -40,7 +40,7 @@ describe('PostgresDataEncryptionKeyStore envelope encryption', () => {
     await new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor('vendor-1');
 
     await expect(
-      new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(randomBytes(32))).findKeyFor('vendor-1'),
+      new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(randomBytes(32))).findKeysFor(['vendor-1']),
     ).rejects.toThrow();
   });
 
@@ -81,7 +81,7 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
   it('unwraps a row wrapped under an old version', async () => {
     const minted = await preRotation().getOrCreateKeyFor('vendor-1');
 
-    const found = await rotated().findKeyFor('vendor-1');
+    const found = (await rotated().findKeysFor(['vendor-1'])).get('vendor-1');
 
     expect(found?.equals(minted)).toBe(true);
   });
@@ -89,12 +89,12 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
   it('re-wraps an old-version row under the current version on read', async () => {
     const minted = await preRotation().getOrCreateKeyFor('vendor-1');
 
-    await rotated().findKeyFor('vendor-1');
+    await rotated().findKeysFor(['vendor-1']);
 
     expect(await storedVersion('vendor-1')).toBe(2);
     // The re-wrapped row no longer needs the old master key — and still holds
     // the same data key, so existing event ciphertexts stay decryptable.
-    const afterRetirement = await retired().findKeyFor('vendor-1');
+    const afterRetirement = (await retired().findKeysFor(['vendor-1'])).get('vendor-1');
     expect(afterRetirement?.equals(minted)).toBe(true);
   });
 
@@ -110,7 +110,7 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
       'SELECT wrapped_key FROM data_keys WHERE subject_id = $1', ['vendor-1'],
     )).rows[0].wrapped_key;
 
-    await rotated().findKeyFor('vendor-1');
+    await rotated().findKeysFor(['vendor-1']);
 
     const after = (await pg.pool.query<{ wrapped_key: Buffer }>(
       'SELECT wrapped_key FROM data_keys WHERE subject_id = $1', ['vendor-1'],
@@ -121,7 +121,7 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
   it('does not resurrect a key shredded between the rewrap read and its write', async () => {
     await preRotation().getOrCreateKeyFor('vendor-1');
     const shredding = new PostgresDataEncryptionKeyStore(pg.pool, MasterKeyring.single(OLD));
-    // The pool boundary is where the race lives: the shred commits after findKeyFor has
+    // The pool boundary is where the race lives: the shred commits after findKeysFor has
     // unwrapped the old-version row, and before its rewrap writes the row back.
     const racingPool = {
       query: async (text: string, values?: unknown[]) => {
@@ -132,14 +132,14 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
       },
     } as unknown as Pool;
 
-    await new PostgresDataEncryptionKeyStore(racingPool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2)).findKeyFor('vendor-1');
+    await new PostgresDataEncryptionKeyStore(racingPool, new MasterKeyring(new Map([[1, OLD], [2, NEW]]), 2)).findKeysFor(['vendor-1']);
 
-    expect(await rotated().findKeyFor('vendor-1')).toBeNull();
+    expect((await rotated().findKeysFor(['vendor-1'])).has('vendor-1')).toBe(false);
   });
 
   it('fails loudly naming the version when a row was wrapped under a retired key', async () => {
     await preRotation().getOrCreateKeyFor('vendor-1');
 
-    await expect(retired().findKeyFor('vendor-1')).rejects.toThrow(/key_version 1/);
+    await expect(retired().findKeysFor(['vendor-1'])).rejects.toThrow(/key_version 1/);
   });
 });

@@ -43,7 +43,7 @@ describe('Erasing a vendor', () => {
   it("shreds the vendor's key and drops their storefront view", async () => {
     await erase(app);
 
-    expect(await app.get(DataEncryptionKeyStore).findKeyFor('acme-bakery')).toBeNull();
+    expect((await app.get(DataEncryptionKeyStore).findKeysFor(['acme-bakery'])).has('acme-bakery')).toBe(false);
     await authed(app, 'get', '/storefront').expect(404);
   });
 

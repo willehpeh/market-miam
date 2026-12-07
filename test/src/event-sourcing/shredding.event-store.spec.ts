@@ -227,9 +227,9 @@ describe('ShreddingEventStore', () => {
         return this.keys.getOrCreateKeyFor(subjectId);
       }
 
-      findKeyFor(subjectId: string): Promise<Buffer | null> {
+      findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
         this.found++;
-        return this.keys.findKeyFor(subjectId);
+        return this.keys.findKeysFor(subjectIds);
       }
 
       shred(subjectId: string): Promise<void> {
@@ -255,7 +255,7 @@ describe('ShreddingEventStore', () => {
       return { store: new ShreddingEventStore(new InMemoryEventStore(), new PersonalDataEncryption({ Edited: ['name', 'phone'] }, new SubjectKeys(keys, 'vendorId'))), keys };
     }
 
-    it("resolves a subject's data key once per load, however many of its events carry PII", async () => {
+    it('looks up the data keys in one call per load, however many of its events carry PII', async () => {
       const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A'), edited('B'), edited('C')], 0, v1);
 
@@ -265,14 +265,14 @@ describe('ShreddingEventStore', () => {
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C']);
     });
 
-    it('resolves each subject once per loadFrom, across streams', async () => {
+    it('looks up every subject’s data key in one call per loadFrom, across streams', async () => {
       const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A'), edited('B')], 0, v1);
       await store.append('vendor-v2', [edited('C'), edited('D')], 0, { vendorId: 'v2' });
 
       const loaded = await store.loadFrom(0, 10);
 
-      expect(keys.lookups()).toBe(2);
+      expect(keys.lookups()).toBe(1);
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
     });
 
