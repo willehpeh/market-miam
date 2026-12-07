@@ -1,6 +1,6 @@
 import { OrderLine } from './order-line';
 
-export type HeldOrder = {
+export type RequestedOrder = {
   orderId: string;
   marketId: string;
   date: string;

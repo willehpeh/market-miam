@@ -1,8 +1,8 @@
-import { HeldOrder, OrderLine } from '../order';
+import { RequestedOrder, OrderLine } from '../order';
 
 export type CompletedCheckout = {
   vendorId: string;
-  order: HeldOrder;
+  order: RequestedOrder;
 };
 
 export type Checkout = {
