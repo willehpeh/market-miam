@@ -100,6 +100,15 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderRefused() })]);
   });
 
+  it('keeps the payment account holding the card with the refused order', async () => {
+    const { accountId } = TestPlaceOrder.valid();
+    tradingDays.markSoldOut('another-dish-id');
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ accountId }) })]);
+  });
+
   it('refuses the order as sold out when the vendor took one of its dishes off the menu while the customer paid', async () => {
     tradingDays.takeOffMenu('another-dish-id');
 
