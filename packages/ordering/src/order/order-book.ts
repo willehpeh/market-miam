@@ -21,7 +21,7 @@ export class OrderBook extends Aggregate {
     const availability = day.availabilityOf(requested.lines);
     this.raise(availability === 'available'
       ? this.orderPlaced(requested, accountId, receivedAt)
-      : this.orderRefused(requested, availability, receivedAt));
+      : this.orderRefused(requested, accountId, availability, receivedAt));
   }
 
   streamId(): string {
@@ -58,7 +58,7 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderRefused(requested: RequestedOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
+  private orderRefused(requested: RequestedOrder, accountId: string, reason: RefusalReason, refusedAt: Instant): OrderRefused {
     return {
       type: 'OrderRefused',
       payload: {
@@ -66,6 +66,7 @@ export class OrderBook extends Aggregate {
         orderId: requested.orderId,
         lines: requested.lines,
         paymentId: requested.paymentId,
+        accountId,
         reason,
         refusedAt: refusedAt.value(),
       },
