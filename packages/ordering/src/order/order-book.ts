@@ -3,7 +3,7 @@ import { Instant } from '@market-miam/common';
 import { OrderEvent, OrderPlaced, OrderRefused } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
-import { HeldOrder } from './held-order';
+import { RequestedOrder } from './requested-order';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
@@ -14,14 +14,14 @@ export class OrderBook extends Aggregate {
     super();
   }
 
-  place(held: HeldOrder, day: TradingDay, receivedAt: Instant) {
-    if (this._holdsRecorded.has(held.orderId)) {
+  place(requested: RequestedOrder, day: TradingDay, receivedAt: Instant) {
+    if (this._holdsRecorded.has(requested.orderId)) {
       return;
     }
-    const availability = day.availabilityOf(held.lines);
+    const availability = day.availabilityOf(requested.lines);
     this.raise(availability === 'available'
-      ? this.orderPlaced(held, receivedAt)
-      : this.orderRefused(held, availability, receivedAt));
+      ? this.orderPlaced(requested, receivedAt)
+      : this.orderRefused(requested, availability, receivedAt));
   }
 
   streamId(): string {
@@ -41,29 +41,29 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private orderPlaced(held: HeldOrder, placedAt: Instant): OrderPlaced {
+  private orderPlaced(requested: RequestedOrder, placedAt: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
       payload: {
         ...this._day.value(),
-        orderId: held.orderId,
-        lines: held.lines,
+        orderId: requested.orderId,
+        lines: requested.lines,
         number: this._ordersPlaced + 1,
-        paymentId: held.paymentId,
+        paymentId: requested.paymentId,
         placedAt: placedAt.value(),
       },
       version: 1,
     };
   }
 
-  private orderRefused(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
+  private orderRefused(requested: RequestedOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
     return {
       type: 'OrderRefused',
       payload: {
         ...this._day.value(),
-        orderId: held.orderId,
-        lines: held.lines,
-        paymentId: held.paymentId,
+        orderId: requested.orderId,
+        lines: requested.lines,
+        paymentId: requested.paymentId,
         reason,
         refusedAt: refusedAt.value(),
       },
