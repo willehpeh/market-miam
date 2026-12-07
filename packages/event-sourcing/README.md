@@ -33,8 +33,9 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
   in-memory only for local dev); exported and contract-tested.
 - **Composed store** — `ApplicationEventStore`: the store an app wires in.
   Tracing spans, `traceparent` and lineage ids inline, over an injected
-  inner store (in production: `ShreddingEventStore` around a leaf adapter,
-  composed by the app — the PII subject key is application policy).
+  inner store (in production: `ShreddingEventStore` around a leaf adapter, its
+  `PersonalDataEncryption` composed by the app — which fields hold personal data,
+  and whose key encrypts them, are application policy).
 - **Decorators / wrappers** — `@CheckpointedProjection` / `@CheckpointedProcessor`
   (discovery + checkpoint name), `LineageDispatcher`.
 

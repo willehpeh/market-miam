@@ -314,7 +314,7 @@ processor's events reach downstream projections within one call.
 ## 8. Profiles
 
 `AppModule` picks one `@Global()` persistence module; everything downstream asks
-for the port and never learns which answered. `EventSourcingModule.forRoot(piiFields)`
+for the port and never learns which answered. `EventSourcingModule.forRoot(personalDataFields, keyScopes)`
 is profile-agnostic — it wraps whatever `PERSISTED_EVENTS` answered.
 
 | Token | In-memory | Postgres |
@@ -389,12 +389,27 @@ originating request's correlation id.
 
 ### 9.2 Crypto-shredding erasure
 
-PII payload fields are encrypted per-vendor (AES-256-GCM) by
-`ShreddingEventStore`; deleting the vendor's data key makes them unreadable
-(ADR 0025 — the log itself is never touched).
+PII payload fields are encrypted (AES-256-GCM) on their way into the log and
+decrypted on their way out; deleting a data key makes them unreadable (ADR 0025 —
+the log itself is never touched). `ShreddingEventStore` wraps the inner store and
+hands each append and each read to `PersonalDataEncryption`, which knows the
+registry of personal-data fields, the envelope and the AAD, and asks a
+`DataEncryptionKeys` for the keys:
+
+- `SubjectKeys` (Market Days): one key per vendor, named from the append's
+  `vendorId` metadata, `{vendorId}:legal` for the scoped types (ADR 0056), over
+  `DataEncryptionKeyStore`.
+- `MarketDayKeys` (Ordering): one key per vendor's market day, named
+  `vendor/market/date` from the payload, over `MarketDayKeyStore`, whose keys are
+  deleted by date after midnight, Paris time (`EraseCustomerDetails`).
+
+A key is a `DataKey`, which encrypts and decrypts, or a `ShreddedKey`, which
+decrypts anything as `SHREDDED`. A read looks its keys up in one `findKeysFor`
+call, so a 10,000-event stream costs one query, not one per event (M6), and
+nothing is kept between reads, so a shred lands on the next one.
 
 **Value envelope** — `enc:v2:iv:tag:ciphertext`. The version names the AAD that
-sealed the value (ADR 0041): v1 bound (streamId, type, field) NUL-separated —
+encrypted the value (ADR 0041): v1 bound (streamId, type, field) NUL-separated —
 two same-type events in one stream had interchangeable ciphertexts; v2 adds the
 **stream position** and length-prefixes each component, so a ciphertext moved to
 any other event fails authentication. Encrypt always writes v2; decrypt

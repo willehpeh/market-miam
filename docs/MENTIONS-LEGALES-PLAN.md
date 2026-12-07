@@ -48,7 +48,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
   no TVA number under franchise), `LegalName`, `BusinessAddress`, `ContactPhone` (required),
   `Mediator` (name and site as a pair), `CompanyDetails` (all four or none).
 - Every field except `vendorId` sits in `vendorPersonalDataFields`. `vendorKeyScopes` seals them under
-  `{vendorId}:legal`. It is passed to `ShreddingEventStore` and wired through
+  `{vendorId}:legal`. It is passed to `SubjectKeys` and wired through
   `EventSourcingModule.forRoot` in production and the API test apps.
 - `Vendor` holds the identity as `VendorLegalIdentity`: `NoLegalIdentity` until one is
   recorded, then `ProvidedLegalIdentity`. The latter wraps the event's snapshot raw, without
@@ -58,7 +58,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 ### 3. Erasure — shipped (`21a993e`, `5535db4`)
 
 - **Tombstones** (migration 0020): `shred` nulls `wrapped_key` and `key_version`, stamps
-  `shredded_at`. `getOrCreateKeyFor` throws on a tombstone; `findKeyFor` → `null` → `SHREDDED`.
+  `shredded_at`. `getOrCreateKeyFor` throws on a tombstone; `findKeysFor` leaves it out → `SHREDDED`.
   Null `key_version` defeats a racing lazy rewrap and keeps tombstones out of ADR 0040's
   retirement count. Both adapters, via the `DataKeys` contract.
 - **Scheduled shred** (migration 0021): erasure calls `scheduleShred('{vendorId}:legal',
