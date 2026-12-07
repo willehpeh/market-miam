@@ -323,10 +323,10 @@ already refuses a forged one; the health check costs nothing.
 | Key | Death date | Fix |
 |---|---|---|
 | Vendor (`${vendorId}`, `:legal`) | Arbitrary (erasure; legal key +5 years) | **Tombstone**: `shred` nulls the key material, keeps the row with `shredded_at`; `getOrCreateKeyFor` throws on it; `findKeyFor` → `null` → `SHREDDED` as now. Also a dated proof of erasure (RGPD art. 5(2)). **Shipped** with mentions légales slice 3, with `shred_after` + a daily `shredDue` sweep (ADR 0056 amendment) |
-| Market day (Ordering) | Known at mint: midnight, Paris time, on the market's date (*Flow*, *5, the day's key*) | **Expiry rule, no tombstone**: `shred_after` stored at mint; minting a key already past expiry throws; a sweep soon after midnight (today's runs daily from the api's start) `DELETE`s expired rows. `MarketDayEndedError` guard still blocks first; the mint rule turns a guard failure into a loud error, not silent retention |
+| Market day (Ordering) | Known at mint: midnight, Paris time, at the end of the market's date (*Flow*, *5, the day's key*) | **Deleted by date, no tombstone**: each key holds its market's date; minting a key for a day before today throws; a sweep soon after midnight deletes the keys of every day before today, so a late or missed run erases nothing early. `MarketDayEndedError` guard still blocks first; the mint rule turns a guard failure into a loud error, not silent retention. A market ending after midnight would keep its key until the midnight after it ends: held until Market Days accepts one (2026-12-07) |
 
 - Day keys live in **their own table** (e.g. `order_data_keys`): different lifecycle (bulk churn, ~78k rows/yr at 500 vendors) and different context (ADR 0048).
-- Wiring: **stack a second `ShreddingEventStore`** for Ordering's event types (disjoint from Market Days'), with its own PII registry, its own `DataKeys` over that table, and a resolver `event → { subject, expiresAt }`. Static `KeyScopes` (type → scope) stays for Market Days.
+- Wiring: **stack a second `ShreddingEventStore`** for Ordering's event types (disjoint from Market Days'), with its own registry of personal-data fields and its own key store over that table. Market Days keeps its vendor keys and their scopes.
 - `DELETE` ≠ instant erasure: old row versions persist until VACUUM; PITR backups hold keys until the window rolls off. Policy B: "deleted at end of market day, gone from backups within N days".
 
 ### Live updates
