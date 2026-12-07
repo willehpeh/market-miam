@@ -9,6 +9,7 @@ export type OrderRefused = DomainEvent<'OrderRefused', {
   date: string;
   lines: OrderLine[];
   paymentId: string;
+  accountId: string;
   reason: RefusalReason;
   refusedAt: string;
 }>
