@@ -11,8 +11,8 @@ import {
   PostgresSubdomainRegistry,
   PostgresVendorStorefrontViews,
   SubdomainRegistry,
-  vendorPiiFields,
-  vendorPiiKeyScopes,
+  vendorPersonalDataFields,
+  vendorKeyScopes,
   VendorStorefrontViews,
 } from '@market-miam/market-days';
 import { StaticTokenVerifier } from '@market-miam/auth';
@@ -56,7 +56,7 @@ describe('PostgresPersistenceModule', () => {
         AuthModule.forRootAsync({ useFactory: () => new StaticTokenVerifier(testVendor) }),
         PostgresPersistenceModule,
         Auth0AccountsModule,
-        EventSourcingModule.forRoot(vendorPiiFields, vendorPiiKeyScopes),
+        EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
         MarketDaysModule,
       ],
     }).compile();

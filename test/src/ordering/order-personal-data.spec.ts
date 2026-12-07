@@ -5,14 +5,14 @@ import {
   SHREDDED,
   ShreddingEventStore,
 } from '@market-miam/event-sourcing';
-import { MarketDayKeys, orderPiiFields } from '@market-miam/ordering';
+import { MarketDayKeys, orderPersonalDataFields } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from './order-events';
 
 describe('Order personal data', () => {
   it('encrypts the customer’s name under its market day’s key', async () => {
     const keys = new InMemoryDataEncryptionKeyStore();
     const inner = new InMemoryEventStore();
-    const store = new ShreddingEventStore(inner, new PersonalDataEncryption(orderPiiFields, new MarketDayKeys(keys)));
+    const store = new ShreddingEventStore(inner, new PersonalDataEncryption(orderPersonalDataFields, new MarketDayKeys(keys)));
     await store.append(orderBookStream(), [orderPlaced({ customerName: 'Marie' })], 0, { vendorId: 'vendor-id' });
 
     const [atRest] = await inner.load(orderBookStream());

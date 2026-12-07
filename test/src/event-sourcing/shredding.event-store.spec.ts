@@ -6,18 +6,18 @@ import {
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   PersonalDataEncryption,
-  PiiFields,
+  PersonalDataFields,
   SHREDDED,
   ShreddingEventStore,
   SubjectKeys,
 } from '@market-miam/event-sourcing';
 
-const vendorPii: PiiFields = { VendorRegistered: ['email'] };
+const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
 
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
-  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPii, new SubjectKeys(keys, 'vendorId'))), inner, keys };
+  return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPersonalData, new SubjectKeys(keys, 'vendorId'))), inner, keys };
 }
 
 const registered = (email: unknown): DomainEvent => ({
@@ -112,7 +112,7 @@ describe('ShreddingEventStore', () => {
       const store = new ShreddingEventStore(
         inner,
         new PersonalDataEncryption(
-          { ...vendorPii, IdentityRecorded: ['siret'] },
+          { ...vendorPersonalData, IdentityRecorded: ['siret'] },
           new SubjectKeys(keys, 'vendorId', { IdentityRecorded: 'legal' }),
         ),
       );

@@ -1,6 +1,6 @@
 import { CheckpointedProcessor, DataEncryptionKeyStore, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorErased } from '../vendor/events';
-import { vendorPiiKeyScopes } from '../vendor/vendor-pii-fields';
+import { vendorKeyScopes } from '../vendor/vendor-personal-data-fields';
 import { SubdomainRegistry } from '../subdomain-registry';
 
 // Décret 2021-1362: the host keeps the publisher's civil identity this long after the
@@ -21,7 +21,7 @@ export class ErasesVendors implements Processor {
   async handle(event: StoredEvent<VendorErased>): Promise<void> {
     const { vendorId, erasedAt } = event.payload;
     await this.keys.shred(vendorId);
-    await this.keys.scheduleShred(`${vendorId}:${vendorPiiKeyScopes['VendorLegalIdentityProvided']}`, endOfLegalRetention(erasedAt));
+    await this.keys.scheduleShred(`${vendorId}:${vendorKeyScopes['VendorLegalIdentityProvided']}`, endOfLegalRetention(erasedAt));
     await this.subdomains.removeFor(vendorId);
   }
 

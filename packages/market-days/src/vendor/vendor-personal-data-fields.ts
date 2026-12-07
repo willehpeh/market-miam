@@ -7,14 +7,14 @@ import { VendorEvent } from './events';
 
 type MarketDaysEvent = VendorEvent | StorefrontEvent | CatalogueEvent | CalendarEvent | MarketDayEvent;
 
-type PiiFieldsOf<E extends DomainEvent> = {
+type PersonalDataFieldsOf<E extends DomainEvent> = {
   [K in E['type']]: (keyof EventOfType<E, K>['payload'] & string)[];
 };
 
 /** The registry of which event payload fields hold PII, encrypted at rest and
  * crypto-shredded on erasure.
  */
-export const vendorPiiFields: PiiFieldsOf<MarketDaysEvent> = {
+export const vendorPersonalDataFields: PersonalDataFieldsOf<MarketDaysEvent> = {
   VendorInvited: ['email'],
   VendorRegistered: ['email'],
   VendorErased: [],
@@ -52,6 +52,6 @@ export const vendorPiiFields: PiiFieldsOf<MarketDaysEvent> = {
 /** Event types sealed under their own per-vendor key. The legal identity outlives the
  * vendor's erasure by five years, so erasure must not reach its key (ADR 0056).
  */
-export const vendorPiiKeyScopes: KeyScopes = {
+export const vendorKeyScopes: KeyScopes = {
   VendorLegalIdentityProvided: 'legal',
 };

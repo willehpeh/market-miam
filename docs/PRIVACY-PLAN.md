@@ -16,7 +16,7 @@ identity provider (ADR 0021).
 | Vendor legal identity (SIRET, dénomination, adresse, email, phone, TVA, médiateur, société) | `VendorLegalIdentityProvided` payload (encrypted under `{vendorId}:legal`); `vendor_legal_identity_views` (plaintext) | Row dropped on `VendorErased`; `:legal` key shredded 5 years after erasure (ADR 0056) |
 | Website form leads (nom, mail, marchés) | Tally only — never enters the event store | Delete the Tally response |
 
-Registry of encrypted fields: `packages/market-days/src/vendor/vendor-pii-fields.ts`.
+Registry of encrypted fields: `packages/market-days/src/vendor/vendor-personal-data-fields.ts`.
 No customer accounts exist — `customer-storefront/` is a read-side query, not a subject.
 
 ## Remaining

@@ -47,7 +47,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 - Value objects: `Siret` (Luhn; derives SIREN and TVA), `VatRegime` (`assujetti` | `franchise`;
   no TVA number under franchise), `LegalName`, `BusinessAddress`, `ContactPhone` (required),
   `Mediator` (name and site as a pair), `CompanyDetails` (all four or none).
-- Every field except `vendorId` sits in `vendorPiiFields`. `vendorPiiKeyScopes` seals them under
+- Every field except `vendorId` sits in `vendorPersonalDataFields`. `vendorKeyScopes` seals them under
   `{vendorId}:legal`. It is passed to `ShreddingEventStore` and wired through
   `EventSourcingModule.forRoot` in production and the API test apps.
 - `Vendor` holds the identity as `VendorLegalIdentity`: `NoLegalIdentity` until one is

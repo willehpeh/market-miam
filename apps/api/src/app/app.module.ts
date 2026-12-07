@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
-import { vendorPiiFields, vendorPiiKeyScopes } from '@market-miam/market-days';
+import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
 import { EventSourcingModule } from './event-sourcing/event-sourcing.module';
@@ -35,7 +35,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
       : PostgresPersistenceModule,
     // Likewise for the identity provider: Auth0 everywhere but `development`.
     process.env.NODE_ENV === 'development' ? DevelopmentAccountsModule : Auth0AccountsModule,
-    EventSourcingModule.forRoot(vendorPiiFields, vendorPiiKeyScopes),
+    EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
     MarketDaysModule,
     OpsModule,
   ],
