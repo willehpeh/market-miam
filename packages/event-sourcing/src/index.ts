@@ -28,7 +28,8 @@ export { InMemoryDataEncryptionKeyStore } from './adapters/in-memory/in-memory.d
 export { DataEncryptionKeyStoreUnreachableError } from './adapters/in-memory/data-encryption-key-store-unreachable.error';
 export { PostgresDataEncryptionKeyStore } from './adapters/postgres/postgres.data-encryption-key-store';
 export { MasterKeyring } from './adapters/postgres/master-keyring';
-export { ShreddingEventStore, PiiFields, KeyScopes, SHREDDED } from './adapters/shredding.event-store';
+export { ShreddingEventStore, PiiFields, KeyScopes } from './adapters/shredding.event-store';
+export { SHREDDED } from './adapters/personal-data/shredded-key';
 export { PostgresEventStore } from './adapters/postgres/postgres.event-store';
 export { PostgresCheckpoint } from './adapters/postgres/postgres.checkpoint';
 export { PostgresNotifications, ListenState, ListenStatus } from './adapters/postgres/postgres.notifications';

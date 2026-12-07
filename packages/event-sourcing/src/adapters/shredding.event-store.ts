@@ -1,19 +1,17 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { DataEncryptionKeyStore } from '../ports/data-encryption-key-store';
 import { DomainEvent } from '../domain/domain-event';
 import { Events } from '../ports/events';
 import { EventStore } from '../ports/event-store';
 import { StoredEvent } from '../domain/stored-event';
+import { DataKey } from './personal-data/data-key';
+import { DecryptionKey } from './personal-data/decryption-key';
+import { ShreddedKey } from './personal-data/shredded-key';
 
 export type PiiFields = Record<string, string[]>;
 
 // Event types whose PII seals under a key of their own, `{subject}:{scope}`, so it can
 // outlive the shredding of the subject's main key (ADR 0056).
 export type KeyScopes = Record<string, string>;
-
-// A shredded field reads back as this sentinel string, not null — so read-model
-// columns stay NOT NULL and value objects never see null.
-export const SHREDDED = '<shredded>';
 
 // The envelope version names the AAD that sealed the value: v1 bound
 // stream/type/field, v2 adds the stream position. Encrypt always writes the
@@ -67,14 +65,14 @@ export class ShreddingEventStore implements EventStore, Events {
     if (fields.length === 0) {
       return event;
     }
-    const key = await this.keys.getOrCreateKeyFor(scoped(this.keyScopes, this.subjectOf(metadata), event.type));
+    const key = new DataKey(await this.keys.getOrCreateKeyFor(scoped(this.keyScopes, this.subjectOf(metadata), event.type)));
     const payload = { ...event.payload };
     for (const field of fields) {
       const value = payload[field];
       if (typeof value !== 'string') {
         throw new Error(`ShreddingEventStore: PII field "${field}" of "${event.type}" must be a string to encrypt`);
       }
-      payload[field] = encryptValue(value, key, aadV2(streamId, event.type, field, streamPosition));
+      payload[field] = `${V2_PREFIX}${key.encrypt(value, aadV2(streamId, event.type, field, streamPosition))}`;
     }
     return { ...event, payload };
   }
@@ -100,7 +98,7 @@ export class ShreddingEventStore implements EventStore, Events {
 // two reads is gone from the next. It keeps the pending lookup, not the key, so the
 // concurrent decrypts of one Promise.all share it instead of each starting their own.
 class DecryptingRead {
-  private readonly keys = new Map<string, Promise<Buffer | null>>();
+  private readonly keys = new Map<string, Promise<DecryptionKey>>();
 
   constructor(
     private readonly dataKeys: DataEncryptionKeyStore,
@@ -119,7 +117,7 @@ class DecryptingRead {
         continue;
       }
       const key = await this.keyFor(event);
-      payload[field] = key === null ? SHREDDED : this.decryptField(value, key, event, field);
+      payload[field] = this.decryptField(value, key, event, field);
       changed = true;
     }
     return changed ? { ...event, payload } : event;
@@ -130,9 +128,9 @@ class DecryptingRead {
   // message names the second possible cause: the AAD binds the stream position
   // predicted at encrypt time, so a store that broke the append position
   // promise fails here identically to tampering.
-  private decryptField(envelope: string, key: Buffer, event: StoredEvent, field: string): string {
+  private decryptField(envelope: string, key: DecryptionKey, event: StoredEvent, field: string): string {
     try {
-      return decryptValue(envelope, key, aadFor(envelope, event, field));
+      return key.decrypt(envelope.slice(V2_PREFIX.length), aadFor(envelope, event, field));
     } catch (error) {
       throw new Error(
         `ShreddingEventStore: authentication failed for "${field}" of "${event.type}" at ` +
@@ -148,15 +146,15 @@ class DecryptingRead {
   // the log is append-only, so a throw here would brick the stream forever.
   // Write-path strictness is unchanged: encrypt still throws via subjectOf.
   // Keyed by the scoped id, so a subject's `:legal` key stays apart from its main one.
-  private keyFor(event: StoredEvent): Promise<Buffer | null> {
+  private keyFor(event: StoredEvent): Promise<DecryptionKey> {
     const subjectId = event.metadata?.[this.subjectKey];
     if (typeof subjectId !== 'string' || subjectId.length === 0) {
-      return Promise.resolve(null);
+      return Promise.resolve(new ShreddedKey());
     }
     const scopedId = scoped(this.keyScopes, subjectId, event.type);
     let key = this.keys.get(scopedId);
     if (!key) {
-      key = this.dataKeys.findKeyFor(scopedId);
+      key = this.dataKeys.findKeyFor(scopedId).then((material) => (material === null ? new ShreddedKey() : new DataKey(material)));
       this.keys.set(scopedId, key);
     }
     return key;
@@ -202,21 +200,4 @@ function lengthPrefixed(...components: string[]): Buffer {
       return [length, bytes];
     }),
   );
-}
-
-function encryptValue(value: string, key: Buffer, additional: Buffer): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(additional);
-  const ciphertext = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return `${V2_PREFIX}${iv.toString('base64')}:${tag.toString('base64')}:${ciphertext.toString('base64')}`;
-}
-
-function decryptValue(envelope: string, key: Buffer, additional: Buffer): string {
-  const [, , iv, tag, ciphertext] = envelope.split(':');
-  const decipher = createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64'));
-  decipher.setAAD(additional);
-  decipher.setAuthTag(Buffer.from(tag, 'base64'));
-  return Buffer.concat([decipher.update(Buffer.from(ciphertext, 'base64')), decipher.final()]).toString('utf8');
 }
