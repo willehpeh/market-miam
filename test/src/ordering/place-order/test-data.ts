@@ -1,4 +1,4 @@
-import { CompletedCheckout, PlaceOrder } from '@market-miam/ordering';
+import { CompletedCheckout, PlaceOrder, RequestedOrder } from '@market-miam/ordering';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 
 const RECEIVED_AT = '2026-11-21T11:42:00.000Z';
@@ -34,5 +34,10 @@ export class TestCompletedCheckout {
         acceptedTermsOfSale: '9a1f3c5e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
       },
     };
+  }
+
+  static with(overrides: Partial<RequestedOrder>): CompletedCheckout {
+    const defaults = this.valid();
+    return { ...defaults, order: { ...defaults.order, ...overrides } };
   }
 }
