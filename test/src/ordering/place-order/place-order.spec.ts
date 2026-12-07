@@ -42,6 +42,14 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('keeps the payment account holding the card with the order', async () => {
+    const { accountId } = TestPlaceOrder.valid();
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ payload: expect.objectContaining({ accountId }) })]);
+  });
+
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
     tradingDays.offerVariants('another-dish-id', 'Another dish', { Large: 1400 });
 
