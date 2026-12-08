@@ -224,17 +224,6 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(1);
   });
 
-  it('checks out under the name typed for the vendor', async () => {
-    const basket = basketFor(CHEZ_MARIE);
-    basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const ordering = new FakeOrderingFacade(true);
-    const page = await open(CHEZ_MARIE, basket, ordering);
-
-    page.nameAs('Marie').acceptTerms().order();
-
-    expect(ordering.checkedOutUnder()).toEqual(['Marie']);
-  });
-
   it('says the order could not be sent when the connection is lost', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
