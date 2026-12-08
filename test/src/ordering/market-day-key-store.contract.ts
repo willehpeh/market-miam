@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { LocalDate } from '@market-miam/common';
 import { MarketDayKeyStore, VendorMarketDay } from '@market-miam/ordering';
 
 const day = (date: string): VendorMarketDay => VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date });
@@ -24,6 +25,16 @@ export function marketDayKeyStoreContract(name: string, create: () => MarketDayK
       const minted = await keys.getOrCreateKeyFor(day('2026-11-21'));
 
       await expect(keys.getOrCreateKeyFor(day('2026-11-21'))).resolves.toEqual(minted);
+    });
+
+    it('deletes the keys of market days before a date, keeping that date’s', async () => {
+      await keys.getOrCreateKeyFor(day('2026-11-20'));
+      await keys.getOrCreateKeyFor(day('2026-11-21'));
+
+      await keys.deleteBefore(new LocalDate('2026-11-21'));
+
+      const found = await keys.findKeysFor([day('2026-11-20'), day('2026-11-21')]);
+      expect([...found.keys()]).toEqual([day('2026-11-21').id()]);
     });
   });
 }
