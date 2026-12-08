@@ -43,6 +43,10 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
     );
   }
 
+  async eraseCustomerNamesThrough(): Promise<void> {
+    return;
+  }
+
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM order_list_views');
   }
