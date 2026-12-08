@@ -19,5 +19,11 @@ export function marketDayKeyStoreContract(name: string, create: () => MarketDayK
       expect(minted).toHaveLength(32);
       expect(found.get(day('2026-11-21').id())?.equals(minted)).toBe(true);
     });
+
+    it('returns the same key when asked again for a market day', async () => {
+      const minted = await keys.getOrCreateKeyFor(day('2026-11-21'));
+
+      await expect(keys.getOrCreateKeyFor(day('2026-11-21'))).resolves.toEqual(minted);
+    });
   });
 }
