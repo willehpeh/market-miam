@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Catalogues, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
+import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
 import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
 
@@ -39,5 +39,12 @@ describe('Set VAT rates', () => {
     await handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints, dishVatBasisPoints: {} }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ type: 'VatRatesSet' })]);
+  });
+
+  it('refuses a rate for a dish not in the catalogue', async () => {
+    const command = new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: { lassi: 1000 } });
+
+    await expect(handler.execute(command)).rejects.toThrow(NoSuchItemError);
+    expect(store.newEvents()).toEqual([]);
   });
 });
