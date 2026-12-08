@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { QuantityStepperPageObject } from '../../core/quantity-stepper.page-object';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
@@ -33,11 +33,6 @@ export class BasketPageObject extends PageObject<BasketPage> {
 
   acceptTerms(): this {
     return this.press(this.termsBox());
-  }
-
-  nameAs(name: string): this {
-    fireEvent.input(screen.getByRole('textbox'), { target: { value: name } });
-    return this;
   }
 
   termsBox(): HTMLElement {

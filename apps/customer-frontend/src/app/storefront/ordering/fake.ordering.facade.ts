@@ -10,14 +10,14 @@ export class FakeOrderingFacade implements OrderingFacade {
   readonly refused = this.refusedFor.asReadonly();
   private connected = true;
   private refusal: RefusalReason | null = null;
-  private readonly names: (string | undefined)[] = [];
+  private sent = 0;
 
   constructor(takingOrders = false) {
     this.takingOrders = signal(takingOrders).asReadonly();
   }
 
-  checkOut(customerName?: string): void {
-    this.names.push(customerName);
+  checkOut(): void {
+    this.sent += 1;
     this.failedToSend.set(!this.connected);
     this.refusedFor.set(this.refusal);
   }
@@ -33,10 +33,6 @@ export class FakeOrderingFacade implements OrderingFacade {
   }
 
   checkOuts(): number {
-    return this.names.length;
-  }
-
-  checkedOutUnder(): (string | undefined)[] {
-    return this.names;
+    return this.sent;
   }
 }
