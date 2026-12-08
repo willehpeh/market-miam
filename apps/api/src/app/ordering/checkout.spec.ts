@@ -52,6 +52,17 @@ describe('Starting a checkout over HTTP', () => {
     });
   });
 
+  it('starts the checkout with the name its visitor gave', async () => {
+    await openForOrders(app, vendor, paymentAccounts);
+    await planTuesday(app, vendor);
+
+    const response = await new Visitor(app)
+      .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], customerName: 'Marie' })
+      .expect(200);
+
+    expect(payments.checkoutAt(response.body.url)).toMatchObject({ customerName: 'Marie' });
+  });
+
   it.each<[string, (vendor: VendorApi) => Promise<unknown>, object[]]>([
     ['closed', vendor => vendor.closeDay('market-1', TUESDAY).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
     ['sold-out', vendor => vendor.markSoldOut('market-1', TUESDAY, 'item-1').expect(200), [{ dishId: 'item-1', quantity: 1 }]],
