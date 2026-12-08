@@ -235,6 +235,14 @@ describe('BasketPage', () => {
     expect(ordering.checkedOutUnder()).toEqual(['Marie']);
   });
 
+  it('lets no more than 50 characters be typed for the name', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.nameField()).toHaveAttribute('maxlength', '50');
+  });
+
   it('says the order could not be sent when the connection is lost', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });

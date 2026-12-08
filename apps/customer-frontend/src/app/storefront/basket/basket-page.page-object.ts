@@ -36,8 +36,12 @@ export class BasketPageObject extends PageObject<BasketPage> {
   }
 
   nameAs(name: string): this {
-    fireEvent.input(screen.getByRole('textbox'), { target: { value: name } });
+    fireEvent.input(this.nameField(), { target: { value: name } });
     return this;
+  }
+
+  nameField(): HTMLElement {
+    return screen.getByRole('textbox');
   }
 
   termsBox(): HTMLElement {
