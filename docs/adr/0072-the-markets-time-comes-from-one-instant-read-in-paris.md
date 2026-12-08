@@ -1,6 +1,6 @@
 # 0072. The market's date and time come from one instant, read in Paris
 
-Date: 2026-11-30 · Status: Accepted
+Date: 2026-11-30 · Status: Accepted, amended 2026-12-08
 
 Amends ADRs 0013 and 0027.
 
@@ -36,3 +36,10 @@ sets its host's zone.
 - A market with a zone of its own changes `inParis()` into a reading in that zone, and
   each caller into one that knows its market's zone.
 - The apps keep their own reading of today, in the vendor's and customer's browsers.
+
+## Amendment, 2026-12-08
+
+`Clock` also offers `todayInParis()`, which is `now().inParis().date()` and nothing more: one
+instant still answers every reading, and a fake clock (`StubClock`) still sets only `now()`. It
+names Paris where the eight callers that read today used to spell the chain out, so a market with
+a zone of its own still finds each of them.
