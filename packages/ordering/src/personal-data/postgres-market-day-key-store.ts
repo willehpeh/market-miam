@@ -12,11 +12,13 @@ export class PostgresMarketDayKeyStore implements MarketDayKeyStore {
   ) {}
 
   async getOrCreateKeyFor(day: VendorMarketDay): Promise<Buffer> {
-    await this.db.query(
-      'INSERT INTO market_day_keys (market_day_id, day, wrapped_key, key_version) VALUES ($1, $2, $3, $4) ON CONFLICT (market_day_id) DO NOTHING',
+    const { rows } = await this.db.query<MarketDayKeyRow>(
+      `INSERT INTO market_day_keys (market_day_id, day, wrapped_key, key_version) VALUES ($1, $2, $3, $4)
+       ON CONFLICT (market_day_id) DO UPDATE SET market_day_id = EXCLUDED.market_day_id
+       RETURNING market_day_id, wrapped_key, key_version`,
       [day.id(), day.value().date, this.keyring.wrap(randomBytes(32), day.id()), this.keyring.current],
     );
-    return (await this.findKeysFor([day])).get(day.id()) as Buffer;
+    return this.unwrapped(rows[0]);
   }
 
   async findKeysFor(days: VendorMarketDay[]): Promise<Map<string, Buffer>> {
@@ -24,10 +26,14 @@ export class PostgresMarketDayKeyStore implements MarketDayKeyStore {
       'SELECT market_day_id, wrapped_key, key_version FROM market_day_keys WHERE market_day_id = ANY($1)',
       [days.map((day) => day.id())],
     );
-    return new Map(rows.map((row) => [row.market_day_id, this.keyring.unwrap(row.wrapped_key, row.key_version, row.market_day_id)]));
+    return new Map(rows.map((row) => [row.market_day_id, this.unwrapped(row)]));
   }
 
   async deleteBefore(): Promise<void> {
     return;
+  }
+
+  private unwrapped({ market_day_id, wrapped_key, key_version }: MarketDayKeyRow): Buffer {
+    return this.keyring.unwrap(wrapped_key, key_version, market_day_id);
   }
 }
