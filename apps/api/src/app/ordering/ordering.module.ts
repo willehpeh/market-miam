@@ -8,6 +8,7 @@ import {
   CreatesPaymentAccounts,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
+  EraseCustomerDetailsHandler,
   FindPaymentAccountHandler,
   FindTodaysOrdersHandler,
   FailPaymentAccountRegistrationHandler,
@@ -34,6 +35,7 @@ import { MarketDaysPublishedStorefronts } from './market-days-published-storefro
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutController } from './checkout.controller';
+import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { SigningSecret } from './stripe/signing-secret';
@@ -91,6 +93,9 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     CanTakePaymentsHandler,
     FindTodaysOrdersHandler,
     FindPaymentAccountHandler,
+    EraseCustomerDetailsHandler,
+    hourlyCustomerDetailsSweep,
+    CustomerDetailsSweep,
   ],
 })
 export class OrderingModule {}

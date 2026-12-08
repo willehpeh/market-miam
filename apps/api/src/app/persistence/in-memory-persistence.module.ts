@@ -23,8 +23,10 @@ import {
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
 import {
+  InMemoryMarketDayKeyStore,
   InMemoryMerchantViews,
   InMemoryOrderListViews,
+  MarketDayKeyStore,
   MerchantViews,
   MerchantViewStore,
   OrderListViews,
@@ -43,6 +45,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     InMemoryEventStore,
     { provide: PERSISTED_EVENTS, useExisting: InMemoryEventStore },
     { provide: DataEncryptionKeyStore, useClass: InMemoryDataEncryptionKeyStore },
+    { provide: MarketDayKeyStore, useClass: InMemoryMarketDayKeyStore },
     { provide: UnitOfWork, useValue: UnitOfWork.none() },
     // Poke the poller on every append (no LISTEN/NOTIFY here) so read-after-write is
     // instant in dev, with a tight 1s backstop. Tests override this with
@@ -83,6 +86,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
   exports: [
     PERSISTED_EVENTS,
     DataEncryptionKeyStore,
+    MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
     VendorStorefrontViews,

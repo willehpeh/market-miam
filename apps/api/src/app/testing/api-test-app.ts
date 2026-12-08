@@ -19,6 +19,7 @@ import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { MarketDaysModule } from '../market-days/market-days.module';
 import { OpsModule } from '../ops/ops.module';
 import { OrderingModule } from '../ordering/ordering.module';
+import { orderPersonalData } from '../ordering/order-personal-data';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
@@ -85,7 +86,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       OperatorAuthModule.forRootAsync({ useFactory: () => new FakeOperatorTokenVerifier() }),
       InMemoryPersistenceModule,
       DevelopmentAccountsModule,
-      EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
+      EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
       OrderingModule,
       OpsModule,

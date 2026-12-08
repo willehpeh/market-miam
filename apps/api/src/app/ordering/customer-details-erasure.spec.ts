@@ -9,8 +9,7 @@ import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { holdAnOrderToday } from './an-order-held-today';
-
-const CUSTOMER_DETAILS_SWEEP_TICKS = 'CUSTOMER_DETAILS_SWEEP_TICKS';
+import { CUSTOMER_DETAILS_SWEEP_TICKS } from './customer-details-sweep';
 
 describe('Erasing the day’s customer details', () => {
   let app: INestApplication;

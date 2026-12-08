@@ -1,4 +1,4 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { DynamicModule, FactoryProvider, Module, ModuleMetadata } from '@nestjs/common';
 import { CqrsModule } from '@nestjs/cqrs';
 import { DiscoveryModule } from '@nestjs/core';
 import {
@@ -27,30 +27,41 @@ import { HealthController } from './health.controller';
 // profile plugs in", so the wrapping stays written once instead of once per profile.
 export const PERSISTED_EVENTS = Symbol('PERSISTED_EVENTS');
 
+export interface PersonalDataLayer {
+  imports?: ModuleMetadata['imports'];
+  inject: FactoryProvider['inject'];
+  useFactory: (...dependencies: never[]) => PersonalDataEncryption;
+}
+
 // The profile-independent half of event sourcing: wrap whichever leaf store the
 // imported persistence module provides, and expose it as both the write port
 // (EventStore) and the read port (Events). The leaves live in
 // app/persistence/{in-memory,postgres}-persistence.module.ts.
 @Module({})
 export class EventSourcingModule {
-  static forRoot(personalDataFields: PersonalDataFields = {}, keyScopes: KeyScopes = {}): DynamicModule {
+  static forRoot(personalDataFields: PersonalDataFields = {}, keyScopes: KeyScopes = {}, layers: PersonalDataLayer[] = []): DynamicModule {
+    const layerTokens = layers.map((_, index) => Symbol(`PERSONAL_DATA_LAYER_${index}`));
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       controllers: [HealthController],
       providers: [
+        ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
         {
           // The vendor's id in append metadata names the PII subject — application
           // policy, decided here, not in the package.
           provide: EventStore,
-          useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage) =>
+          useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage, ...encryptions: PersonalDataEncryption[]) =>
             new ApplicationEventStore(
-              new ShreddingEventStore(inner, new PersonalDataEncryption(personalDataFields, new SubjectKeys(keys, VENDOR_ID_METADATA_KEY, keyScopes))),
+              encryptions.reduce(
+                (store, encryption) => new ShreddingEventStore(store, encryption),
+                new ShreddingEventStore(inner, new PersonalDataEncryption(personalDataFields, new SubjectKeys(keys, VENDOR_ID_METADATA_KEY, keyScopes))),
+              ),
               lineage,
               spanMetadata,
             ),
-          inject: [PERSISTED_EVENTS, DataEncryptionKeyStore, Lineage],
+          inject: [PERSISTED_EVENTS, DataEncryptionKeyStore, Lineage, ...layerTokens],
         },
         { provide: Events, useExisting: EventStore },
         { provide: VendorScopedEvents, useFactory: (store: EventStore) => new VendorScopedEvents(store), inject: [EventStore] },
