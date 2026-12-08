@@ -2,7 +2,7 @@ import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
 import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
-import { catalogueStream, vatRatesSet } from '../catalogue-events';
+import { catalogueStream, itemRetired, vatRatesSet } from '../catalogue-events';
 
 describe('Set VAT rates', () => {
   let store: InMemoryEventStore;
@@ -53,6 +53,14 @@ describe('Set VAT rates', () => {
     store.seedWith(catalogueStream('vendor-1'), [vatRatesSet(550, { chai: 1000 })], { vendorId: 'vendor-1' });
 
     await handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } }));
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('forgets the rate of a dish once it is retired', async () => {
+    store.seedWith(catalogueStream('vendor-1'), [vatRatesSet(550, { chai: 1000 }), itemRetired('chai')], { vendorId: 'vendor-1' });
+
+    await handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: {} }));
 
     expect(store.newEvents()).toEqual([]);
   });
