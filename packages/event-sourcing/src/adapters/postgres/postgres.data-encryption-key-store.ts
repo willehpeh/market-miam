@@ -50,9 +50,6 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   }
 
   async findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
-    if (subjectIds.length === 0) {
-      return new Map();
-    }
     const { rows } = await this.pool.query<LiveKey>(
       'SELECT subject_id, wrapped_key, key_version FROM data_keys WHERE subject_id = ANY($1) AND wrapped_key IS NOT NULL',
       [[...new Set(subjectIds)]],
