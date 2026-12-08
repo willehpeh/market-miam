@@ -1,3 +1,4 @@
+import { LocalDate } from '@market-miam/common';
 import { Queryable } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
 import { ListedOrder, ListedOrderLine } from './listed-order';
@@ -43,8 +44,8 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
     );
   }
 
-  async eraseCustomerNamesThrough(): Promise<void> {
-    return;
+  async eraseCustomerNamesThrough(date: LocalDate): Promise<void> {
+    await this.db.query('UPDATE order_list_views SET customer_name = NULL WHERE day <= $1', [date.value()]);
   }
 
   async clear(): Promise<void> {
