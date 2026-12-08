@@ -13,6 +13,10 @@ import { listedOrder } from '../../orders/listed-order.builder';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
+interface NamedOrderView extends ListedOrderView {
+  customerName?: string;
+}
+
 // Market days whose one day has already arrived.
 function showing(view: MarketDayView): FakeMarketDayFacade {
   const marketDays = new FakeMarketDayFacade();
@@ -26,7 +30,7 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
-function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
+function todaysOrders(...orders: Partial<NamedOrderView>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
   facade.holding('market-1', orders.map(listedOrder));
   return facade;
@@ -98,6 +102,12 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ receivedAt: '11:42' }));
 
     expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
+  });
+
+  it('names the customer who gave a name with their order', async () => {
+    const page = await openOnATradingDay(todaysOrders({ customerName: 'Marie' }));
+
+    expect(within(page.orders()[0]).queryByText(/Marie/)).toBeTruthy();
   });
 
   it('says how many of each dish an order asks for', async () => {
