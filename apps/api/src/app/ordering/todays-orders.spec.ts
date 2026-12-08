@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
@@ -43,5 +43,15 @@ describe('Today’s orders over HTTP', () => {
           status: 'awaiting-answer',
         },
       ]);
+  });
+
+  it('lists each order with the name its customer gave', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts, customerName: 'Marie' });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await app.get(Subscriptions).drain();
+
+    const response = await vendor.todaysOrders('market-1').expect(200);
+
+    expect(response.body).toEqual([expect.objectContaining({ number: 1, customerName: 'Marie' })]);
   });
 });

@@ -16,13 +16,13 @@ export const customerEmail = 'customer@example.test';
 export async function holdAnOrderToday(
   app: INestApplication,
   vendor: VendorApi,
-  { payments, paymentAccounts }: { payments: InMemoryPayments; paymentAccounts: InMemoryPaymentAccounts },
+  { payments, paymentAccounts, customerName }: { payments: InMemoryPayments; paymentAccounts: InMemoryPaymentAccounts; customerName?: string },
 ): Promise<string> {
   const accountId = await openForOrders(app, vendor, paymentAccounts);
   await planTuesday(app, vendor);
   payments.complete('cs_test_1', {
     vendorId: 'acme-bakery',
-    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale, customerEmail },
+    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale, customerEmail, customerName },
   });
   return accountId;
 }
