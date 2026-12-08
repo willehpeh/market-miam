@@ -16,6 +16,7 @@ export class ListedOrder {
   readonly lines: ListedOrderLine[];
   readonly total: number;
   readonly receivedAt: string;
+  readonly customerName?: string;
   readonly status = 'awaiting-answer' as const;
 
   constructor(placedOrder: OrderPlaced['payload']) {
@@ -23,5 +24,6 @@ export class ListedOrder {
     this.lines = placedOrder.lines.map((line) => new ListedOrderLine(line));
     this.total = placedOrder.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0);
     this.receivedAt = new Instant(placedOrder.placedAt).inParis().time().value();
+    this.customerName = placedOrder.customerName;
   }
 }
