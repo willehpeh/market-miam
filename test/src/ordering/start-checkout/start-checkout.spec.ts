@@ -16,6 +16,7 @@ import {
   StartCheckoutHandler,
   StorefrontNotPublishedError,
   TermsOfSaleNotAcceptedError,
+  VatRate,
 } from '@market-miam/ordering';
 import { EmptyValueError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -25,14 +26,6 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
-
-class VatRate {
-  private constructor(private readonly points: number) {}
-
-  static fromBasisPoints(points: number): VatRate {
-    return new VatRate(points);
-  }
-}
 
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;

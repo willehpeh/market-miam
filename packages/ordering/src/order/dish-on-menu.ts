@@ -2,6 +2,7 @@ import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
 import { DishPricing } from './dish-pricing';
 import { OrderLine } from './order-line';
+import { VatRate } from './vat-rate';
 
 export interface DishOnMenu {
   isOnSale(): boolean;
@@ -12,6 +13,7 @@ export class DishOnSale implements DishOnMenu {
   constructor(
     private readonly name: string,
     private readonly pricing: DishPricing,
+    private readonly vatRate?: VatRate,
   ) {}
 
   isOnSale(): boolean {
@@ -19,7 +21,7 @@ export class DishOnSale implements DishOnMenu {
   }
 
   lineFor(line: BasketLine): OrderLine {
-    return { ...line, name: this.name, unitPrice: this.pricing.unitPriceFor(line) };
+    return { ...line, name: this.name, unitPrice: this.pricing.unitPriceFor(line), vatBasisPoints: this.vatRate?.basisPoints() };
   }
 }
 

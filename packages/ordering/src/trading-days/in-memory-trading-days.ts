@@ -1,12 +1,12 @@
-import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing } from '../order';
+import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VatRate } from '../order';
 import { TradingDays } from './trading-days';
 
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Stand = { menu: new Map(), closed: false, opened: true, ended: false };
   private scheduled = true;
 
-  offer(dishId: string, name: string, unitPrice: number): void {
-    this.stand.menu.set(dishId, new DishOnSale(name, new FlatPricing(unitPrice)));
+  offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
+    this.stand.menu.set(dishId, new DishOnSale(name, new FlatPricing(unitPrice), vatRate));
   }
 
   offerVariants(dishId: string, name: string, unitPrices: Record<string, number>): void {
