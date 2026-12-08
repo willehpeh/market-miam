@@ -52,6 +52,15 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('keeps each line’s VAT rate with the order', async () => {
+    const lines = [{ dishId: 'dish-id', name: 'Dish', quantity: 2, unitPrice: 1250, vatBasisPoints: 550 }];
+    payments.complete('cs_test_1', TestCompletedCheckout.with({ lines }));
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced({ lines }) })]);
+  });
+
   it('keeps the customer’s email with the order', async () => {
     payments.complete('cs_test_1', TestCompletedCheckout.with({ customerEmail: 'marie@example.test' }));
 
