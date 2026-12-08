@@ -19,7 +19,7 @@ export const STORY = [
   { stage: 'Legal identity', slices: ['provide-vendor-legal-identity', 'vendor-legal-identity-view'] },
   {
     stage: 'Catalogue',
-    slices: ['add-item-to-catalogue', 'revise-item', 'change-item-photo', 'reorder-items', 'retire-item', 'catalogue-view'],
+    slices: ['add-item-to-catalogue', 'revise-item', 'change-item-photo', 'reorder-items', 'retire-item', 'set-vat-rates', 'catalogue-view'],
   },
   {
     stage: 'Storefront',
