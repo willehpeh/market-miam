@@ -27,6 +27,15 @@ export function marketDayKeyStoreContract(name: string, create: () => MarketDayK
       await expect(keys.getOrCreateKeyFor(day('2026-11-21'))).resolves.toEqual(minted);
     });
 
+    it('finds the keys of several market days at once, leaving out a day it has none for', async () => {
+      const first = await keys.getOrCreateKeyFor(day('2026-11-20'));
+      const second = await keys.getOrCreateKeyFor(day('2026-11-21'));
+
+      const found = await keys.findKeysFor([day('2026-11-20'), day('2026-11-21'), day('2026-11-22')]);
+
+      expect(found).toEqual(new Map([[day('2026-11-20').id(), first], [day('2026-11-21').id(), second]]));
+    });
+
     it('deletes the keys of market days before a date, keeping that date’s', async () => {
       await keys.getOrCreateKeyFor(day('2026-11-20'));
       await keys.getOrCreateKeyFor(day('2026-11-21'));
