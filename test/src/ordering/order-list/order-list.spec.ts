@@ -46,6 +46,21 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('clears the names of every market day through the one whose customer details were erased, keeping a later day’s', async () => {
+    store.seedWith('ordering-order-book/vendor-id/market-id/2026-11-21', [orderPlaced({ customerName: 'Marie' })], { vendorId: 'vendor-id' });
+    store.seedWith('ordering-order-book/vendor-id/market-id/2026-11-22', [orderPlaced({ date: '2026-11-22', customerName: 'Paul' })], { vendorId: 'vendor-id' });
+    store.seedWith('ordering-customer-details-erasure/2026-11-21', [{ type: 'CustomerDetailsErased', payload: { through: '2026-11-21' }, version: 1 }]);
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ number: 1, customerName: undefined }),
+    ]);
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-22'))).toEqual([
+      expect.objectContaining({ number: 1, customerName: 'Paul' }),
+    ]);
+  });
+
   it('leaves a refused order off the list', async () => {
     given(orderRefused());
 
