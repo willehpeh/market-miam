@@ -405,7 +405,14 @@ registry of personal-data fields, the envelope and the AAD, and asks a
   `DataEncryptionKeyStore`.
 - `MarketDayKeys` (Ordering): one key per vendor's market day, named
   `vendor/market/date` from the payload, over `MarketDayKeyStore`, whose keys are
-  deleted by date after midnight, Paris time (`EraseCustomerDetails`).
+  deleted by date after midnight, Paris time (`EraseCustomerDetails`, hourly), which
+  records `CustomerDetailsErased`, an event of no vendor, for projections to clear
+  their copies (ADR 0073).
+
+The api stacks one `ShreddingEventStore` per key source: `EventSourcingModule.forRoot`
+builds the vendor's and wraps it in each `PersonalDataLayer` it is given, so every read,
+the projections' included, decrypts through all of them. A read holding nothing
+encrypted asks no key source for keys.
 
 A key is a `DataKey`, which encrypts and decrypts, or a `ShreddedKey`, which
 decrypts anything as `SHREDDED`. A read looks its keys up in one `findKeysFor`
