@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { LocalDate } from '@market-miam/common';
 import { MasterKeyring, Queryable } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
 import { MarketDayKeyStore } from './market-day-key-store';
@@ -29,8 +30,8 @@ export class PostgresMarketDayKeyStore implements MarketDayKeyStore {
     return new Map(rows.map((row) => [row.market_day_id, this.unwrapped(row)]));
   }
 
-  async deleteBefore(): Promise<void> {
-    return;
+  async deleteBefore(date: LocalDate): Promise<void> {
+    await this.db.query('DELETE FROM market_day_keys WHERE day < $1', [date.value()]);
   }
 
   private unwrapped({ market_day_id, wrapped_key, key_version }: MarketDayKeyRow): Buffer {
