@@ -21,31 +21,28 @@ describe('Order personal data', () => {
     await store.append(orderBookStream(), [orderPlaced({ customerName: 'Marie' })], 0, { vendorId: 'vendor-id' });
   });
 
-  const customerName = async (): Promise<unknown> => (await store.load(orderBookStream()))[0].payload['customerName'];
+  const atRest = async (field: string): Promise<unknown> => (await inner.load(orderBookStream()))[0].payload[field];
+  const readBack = async (field: string): Promise<unknown> => (await store.load(orderBookStream()))[0].payload[field];
 
   it('encrypts the customer’s name at rest, and decrypts it on reading', async () => {
-    const [atRest] = await inner.load(orderBookStream());
-
-    expect(atRest.payload['customerName']).toMatch(/^enc:v2:/);
-    expect(await customerName()).toBe('Marie');
+    expect(await atRest('customerName')).toMatch(/^enc:v2:/);
+    expect(await readBack('customerName')).toBe('Marie');
   });
 
   it('encrypts the customer’s email at rest, and decrypts it on reading', async () => {
-    const [atRest] = await inner.load(orderBookStream());
-
-    expect(atRest.payload['customerEmail']).toMatch(/^enc:v2:/);
-    expect((await store.load(orderBookStream()))[0].payload['customerEmail']).toBe('customer@example.test');
+    expect(await atRest('customerEmail')).toMatch(/^enc:v2:/);
+    expect(await readBack('customerEmail')).toBe('customer@example.test');
   });
 
   it('erases a market day’s customer details on the first sweep after its date', async () => {
     const sweepAt = (now: string) => new EraseCustomerDetailsHandler(keys, clockAt('2026-11-21', now)).execute();
 
     await sweepAt('2026-11-21T22:59:59.999Z');
-    const justBeforeMidnight = await customerName();
+    const justBeforeMidnight = await readBack('customerEmail');
     await sweepAt('2026-11-21T23:00:00.000Z');
-    const atMidnight = await customerName();
+    const atMidnight = await readBack('customerEmail');
 
-    expect(justBeforeMidnight).toBe('Marie');
+    expect(justBeforeMidnight).toBe('customer@example.test');
     expect(atMidnight).toBe(SHREDDED);
   });
 
@@ -56,7 +53,7 @@ describe('Order personal data', () => {
     );
 
     await expect(
-      afterMidnight.append(orderBookStream(), [orderPlaced({ number: 2, customerName: 'Paul' })], 1, { vendorId: 'vendor-id' }),
+      afterMidnight.append(orderBookStream(), [orderPlaced({ number: 2 })], 1, { vendorId: 'vendor-id' }),
     ).rejects.toThrow(MarketDayOverError);
     expect(await inner.load(orderBookStream())).toHaveLength(1);
   });
