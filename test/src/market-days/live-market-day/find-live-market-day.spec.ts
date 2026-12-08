@@ -43,6 +43,18 @@ const pizza: CatalogueViewItem = {
   ],
 };
 
+type CatalogueViewItemWithRate = CatalogueViewItem & { vatBasisPoints?: number };
+
+const chai: CatalogueViewItemWithRate = {
+  itemId: 'item-3',
+  name: 'Chaï',
+  description: '',
+  price: 350,
+  imageReference: '',
+  allergens: null,
+  vatBasisPoints: 1000,
+};
+
 const MID_MARKET = `${TODAY}T09:00:00.000Z`;
 
 describe('Find Live Market Day', () => {
@@ -83,6 +95,15 @@ describe('Find Live Market Day', () => {
         ],
         soldOut: true,
       },
+    ]);
+  });
+
+  it('gives a dish sold at its own VAT rate that rate', async () => {
+    await catalogues.addItemToCatalogue(chai, 'vendor-1');
+    given(menuSet(TODAY, 'item-3'));
+
+    expect((await findLiveDay())?.dishes).toEqual([
+      { itemId: 'item-3', name: 'Chaï', price: 350, vatBasisPoints: 1000, soldOut: false },
     ]);
   });
 
