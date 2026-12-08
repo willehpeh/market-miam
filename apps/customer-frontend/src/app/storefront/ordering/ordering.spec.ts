@@ -194,6 +194,15 @@ describe('Ordering', () => {
     );
   });
 
+  it('checks out under the name the customer typed', async () => {
+    readyToCheckOut();
+
+    ordering.checkOut('Marie');
+
+    const checkout = await checkoutRequest();
+    expect(checkout.request.body).toEqual(expect.objectContaining({ customerName: 'Marie' }));
+  });
+
   it('sends the browser to the payment page Ordering answers with', async () => {
     readyToCheckOut();
     ordering.checkOut();
