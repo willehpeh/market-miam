@@ -11,3 +11,4 @@ export * from './catalogue';
 export * from './item';
 
 
+export * from './vat-rates';

@@ -1,15 +1,16 @@
 import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, CatalogueEvent, VatRatesSet } from './events';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { ImageReference } from '@market-miam/common';
-import { VatRate } from '@market-miam/shared-kernel';
 import { Allergens, DishPrice, Item, ItemDescription, ItemId, ItemName, Pricing } from './item';
 import { NoSuchItemError } from './errors/no-such-item.error';
 import { ItemAlreadyInCatalogueError } from './errors/item-already-in-catalogue.error';
 import { IncompleteReorderError } from './errors/incomplete-reorder.error';
+import { VatRates } from './vat-rates';
 
 export class Catalogue extends Aggregate {
 
   private _items: Item[] = [];
+  private _vatRates?: VatRates;
 
   addItem(item: { id: ItemId, name: ItemName, description: ItemDescription, pricing: Pricing, allergens: Allergens, imageReference?: ImageReference }) {
     if (this.hasItem(item.id)) {
@@ -63,6 +64,7 @@ export class Catalogue extends Aggregate {
         this._items = event.payload.itemIds.map(itemId => this.itemWithId(new ItemId(itemId)));
         break;
       case 'VatRatesSet':
+        this._vatRates = VatRates.fromBasisPoints(event.payload.usualVatBasisPoints, event.payload.dishVatBasisPoints);
         break;
     }
   }
@@ -127,14 +129,14 @@ export class Catalogue extends Aggregate {
     this.raise(event);
   }
 
-  setVatRates(usualRate: VatRate, dishRates: Map<string, VatRate>) {
-    [...dishRates.keys()].forEach(itemId => this.assertHasItem(new ItemId(itemId)));
+  setVatRates(rates: VatRates) {
+    rates.itemIds().forEach(itemId => this.assertHasItem(itemId));
+    if (this._vatRates?.equals(rates)) {
+      return;
+    }
     const event: VatRatesSet = {
       type: 'VatRatesSet',
-      payload: {
-        usualVatBasisPoints: usualRate.basisPoints(),
-        dishVatBasisPoints: Object.fromEntries([...dishRates].map(([itemId, rate]) => [itemId, rate.basisPoints()])),
-      },
+      payload: rates.value(),
       version: 1
     };
     this.raise(event);
