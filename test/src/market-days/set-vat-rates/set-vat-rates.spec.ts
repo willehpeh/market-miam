@@ -25,7 +25,7 @@ describe('Set VAT rates', () => {
     handler = new SetVatRatesHandler(new Catalogues(new VendorScopedEvents(store)));
   });
 
-  it('sets the usual rate and the rate of each dish sold at another', async () => {
+  it('records the usual rate, and the rate of each dish that differs from it', async () => {
     await handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } }));
 
     expect(store.newEvents()).toEqual([
