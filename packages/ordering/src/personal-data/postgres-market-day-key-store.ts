@@ -12,14 +12,11 @@ export class PostgresMarketDayKeyStore implements MarketDayKeyStore {
   ) {}
 
   async getOrCreateKeyFor(day: VendorMarketDay): Promise<Buffer> {
-    const key = randomBytes(32);
-    await this.db.query('INSERT INTO market_day_keys (market_day_id, day, wrapped_key, key_version) VALUES ($1, $2, $3, $4)', [
-      day.id(),
-      day.value().date,
-      this.keyring.wrap(key, day.id()),
-      this.keyring.current,
-    ]);
-    return key;
+    await this.db.query(
+      'INSERT INTO market_day_keys (market_day_id, day, wrapped_key, key_version) VALUES ($1, $2, $3, $4) ON CONFLICT (market_day_id) DO NOTHING',
+      [day.id(), day.value().date, this.keyring.wrap(randomBytes(32), day.id()), this.keyring.current],
+    );
+    return (await this.findKeysFor([day])).get(day.id()) as Buffer;
   }
 
   async findKeysFor(days: VendorMarketDay[]): Promise<Map<string, Buffer>> {
