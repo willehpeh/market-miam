@@ -1,0 +1,23 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { MarketDayKeyStore, VendorMarketDay } from '@market-miam/ordering';
+
+const day = (date: string): VendorMarketDay => VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date });
+
+export function marketDayKeyStoreContract(name: string, create: () => MarketDayKeyStore): void {
+  describe(`MarketDayKeyStore contract: ${name}`, () => {
+    let keys: MarketDayKeyStore;
+
+    beforeEach(() => {
+      keys = create();
+    });
+
+    it('finds the key it minted for a market day', async () => {
+      const minted = await keys.getOrCreateKeyFor(day('2026-11-21'));
+
+      const found = await keys.findKeysFor([day('2026-11-21')]);
+
+      expect(minted).toHaveLength(32);
+      expect(found.get(day('2026-11-21').id())?.equals(minted)).toBe(true);
+    });
+  });
+}
