@@ -11,10 +11,7 @@ const appendsOnlyThroughVendorScopedEvents = {
     'Appending outside VendorScopedEvents loses the vendorId metadata erasure keys off; save through a vendor-scoped repository.',
 };
 
-const eventsOfNoVendor = [
-  'src/payment-account-notices/payment-account-notices.ts',
-  'src/erase-customer-details/customer-details-erasures.ts',
-];
+const eventsOfNoVendor = ['src/once-per-stream/once-per-stream.ts'];
 
 export default [
   ...baseConfig,
