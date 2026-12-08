@@ -26,6 +26,14 @@ const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
+class VatRate {
+  private constructor(private readonly points: number) {}
+
+  static fromBasisPoints(points: number): VatRate {
+    return new VatRate(points);
+  }
+}
+
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -253,14 +261,14 @@ describe('Start Checkout', () => {
   });
 
   it('prices each line with its dish’s VAT rate, in basis points', async () => {
-    tradingDays.offer('dish-id', 'Dish', 1250, 550);
+    tradingDays.offer('dish-id', 'Dish', 1250, VatRate.fromBasisPoints(550));
 
     const address = await handler.execute(
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
     );
 
     expect(payments.checkoutAt(address)).toMatchObject({
-      lines: [{ dishId: 'dish-id', quantity: 1, unitPrice: 1250, vatRate: 550 }],
+      lines: [{ dishId: 'dish-id', quantity: 1, unitPrice: 1250, vatBasisPoints: 550 }],
     });
   });
 });
