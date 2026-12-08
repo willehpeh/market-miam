@@ -266,6 +266,15 @@ describe('ShreddingEventStore', () => {
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
     });
 
+    it('looks up no data keys for a read that holds nothing encrypted', async () => {
+      const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
+      await store.append('vendor-v1', [{ type: 'Opened', payload: {}, version: 1 }], 0, v1);
+
+      await store.load('vendor-v1');
+
+      expect(keys.lookups()).toBe(0);
+    });
+
     // Nothing is kept across reads: a key shredded after one read is
     // gone from the next, as erasure requires.
     it('forgets keys between loads, so a shred lands on the next read', async () => {
