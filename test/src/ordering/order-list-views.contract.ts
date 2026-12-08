@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { LocalDate } from '@market-miam/common';
 import { OrderListViews, OrderListViewStore } from '@market-miam/ordering';
 import { listedOrder, vendorMarketDay } from './order-list/test-data';
 
@@ -30,6 +31,16 @@ export function orderListViewsContract(name: string, create: () => Store): void 
       await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), { ...listedOrder(1), customerName: 'Marie' });
 
       expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([{ ...listedOrder(1), customerName: 'Marie' }]);
+    });
+
+    it('erases the customer names of every market day through a date, keeping a later day’s', async () => {
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), { ...listedOrder(1), customerName: 'Marie' });
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-22'), { ...listedOrder(1), customerName: 'Paul' });
+
+      await store.eraseCustomerNamesThrough(new LocalDate('2026-11-21'));
+
+      expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([listedOrder(1)]);
+      expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-22'))).toEqual([{ ...listedOrder(1), customerName: 'Paul' }]);
     });
   });
 }
