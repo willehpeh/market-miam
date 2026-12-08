@@ -1,4 +1,4 @@
-import { ItemAddedToCatalogue, ItemPhotoChanged, ItemRetired, ItemRevised, ItemsReordered } from '@market-miam/market-days';
+import { ItemAddedToCatalogue, ItemPhotoChanged, ItemRetired, ItemRevised, ItemsReordered, VatRatesSet } from '@market-miam/market-days';
 
 // The events a catalogue spec seeds as its Given, typed against the domain's event types
 // (see market-day-events.ts for the stance). Defaults match TestAddItemToCatalogue.simple():
@@ -35,3 +35,6 @@ export const itemRetired = (itemId = 'item-id'): ItemRetired =>
 
 export const itemsReordered = (...itemIds: string[]): ItemsReordered =>
   ({ type: 'ItemsReordered', payload: { itemIds }, version: 1 });
+
+export const vatRatesSet = (usualVatBasisPoints: number, dishVatBasisPoints: Record<string, number> = {}): VatRatesSet =>
+  ({ type: 'VatRatesSet', payload: { usualVatBasisPoints, dishVatBasisPoints }, version: 1 });
