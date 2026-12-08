@@ -1,6 +1,6 @@
 import { Alert } from '../../core/alert';
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
-import { form, FormField, required, submit } from '@angular/forms/signals';
+import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
@@ -112,6 +112,7 @@ export class BasketPage {
   protected readonly basket = inject(BasketFacade);
   protected readonly ordering = inject(OrderingFacade);
   protected readonly checkout = form(signal({ customerName: '', accepted: false }), (path) => {
+    maxLength(path.customerName, 50);
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
