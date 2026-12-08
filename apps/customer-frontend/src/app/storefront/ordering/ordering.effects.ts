@@ -47,11 +47,11 @@ export class OrderingEffects {
     this.actions$.pipe(
       ofType(CheckOut),
       withLatestFrom(this.store.select(selectCheckout), this.store.select(selectTermsOfSale)),
-      exhaustMap(([, checkout, terms]) => {
+      exhaustMap(([{ customerName }, checkout, terms]) => {
         const subdomain = this.subdomain;
         return checkout && terms && subdomain
           ? from(terms.fingerprint()).pipe(
-              switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale })),
+              switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale, customerName })),
               map((url) => CheckoutOpened({ url })),
               catchError(({ refused }: CheckoutFailure) => of(CheckoutFailed({ refused }))),
             )

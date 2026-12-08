@@ -4,6 +4,7 @@ export type Checkout = {
   marketId: string;
   basket: { dishId: string; variant?: string; quantity: number }[];
   acceptedTermsOfSale: string;
+  customerName?: string;
 };
 
 export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders';

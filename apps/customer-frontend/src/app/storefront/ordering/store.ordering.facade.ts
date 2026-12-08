@@ -12,7 +12,7 @@ export class StoreOrderingFacade implements OrderingFacade {
   readonly unsent = this.store.selectSignal(selectUnsent);
   readonly refused = this.store.selectSignal(selectRefused);
 
-  checkOut(): void {
-    this.store.dispatch(CheckOut());
+  checkOut(customerName?: string): void {
+    this.store.dispatch(CheckOut({ customerName }));
   }
 }
