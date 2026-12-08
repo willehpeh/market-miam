@@ -128,6 +128,7 @@ export class Catalogue extends Aggregate {
   }
 
   setVatRates(usualRate: VatRate, dishRates: Map<string, VatRate>) {
+    [...dishRates.keys()].forEach(itemId => this.assertHasItem(new ItemId(itemId)));
     const event: VatRatesSet = {
       type: 'VatRatesSet',
       payload: {
