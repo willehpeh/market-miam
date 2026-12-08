@@ -12,10 +12,14 @@ import { MasterKeyring } from './master-keyring';
 // is lazily re-wrapped under the current one — so rotating the master key is a
 // config change, not an outage.
 //
-// Bound to the Pool, not the ambient Queryable/UnitOfWork, on purpose: a minted key
-// must be durable even if the surrounding append rolls back (it may already have
-// encrypted an event), and shred() is its own commit, not atomic with the checkpoint
-// of the ErasesVendors processor that calls it — so a retried poll shreds again, harmlessly.
+// Bound to the Pool, not the ambient Queryable/UnitOfWork, on purpose. A vendor's key
+// serves every stream of theirs: minted inside a transaction, its row would stay locked
+// until that transaction commits, holding up the vendor's other work and risking a
+// deadlock with stream locks taken in the other order. And a shred() can't see a mint
+// another transaction has not committed: it would mark nothing, and the key would come
+// alive after the erasure. Committing the mint at once narrows that to one statement.
+// shred() is its own commit too, not atomic with the checkpoint of the ErasesVendors
+// processor that calls it — so a retried poll shreds again, harmlessly.
 type LiveKey = { subject_id: string; wrapped_key: Buffer; key_version: number };
 
 export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {

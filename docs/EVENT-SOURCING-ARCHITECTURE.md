@@ -351,9 +351,13 @@ so a projection write and its checkpoint write share one physical transaction
 with no adapter knowing it. (`Pool` satisfies `Queryable` too, so tests can pass
 a raw pool.)
 
-`PostgresDataEncryptionKeyStore` deliberately bypasses the UoW and takes the raw `Pool`: a
-minted key must survive even if the surrounding append rolls back, and `shred()`
-is its own commit.
+`PostgresDataEncryptionKeyStore` deliberately bypasses the UoW and takes the raw `Pool`. A
+vendor's key serves all their streams, so a mint inside a transaction would hold its row
+locked until that transaction commits, holding up the vendor's other work and risking a
+deadlock; and a `shred()` cannot see a mint not yet committed, so the key would come alive
+after the erasure. `shred()` is its own commit. `PostgresMarketDayKeyStore` takes the UoW:
+a day's key serves only that day's order book, whose appends already queue, and a day's key
+is deleted by date, never shredded, so it commits with the order that minted it.
 
 ### LISTEN/NOTIFY
 
