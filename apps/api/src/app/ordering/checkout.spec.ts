@@ -102,6 +102,15 @@ describe('Starting a checkout over HTTP', () => {
     await new Visitor(app).startCheckout('acme', { marketId: 'market-1', basket: [] }).expect(400);
   });
 
+  it('answers 400 for a name over 50 characters, which no working storefront sends', async () => {
+    await openForOrders(app, vendor, paymentAccounts);
+    await planTuesday(app, vendor);
+
+    await new Visitor(app)
+      .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], customerName: 'M'.repeat(51) })
+      .expect(400);
+  });
+
   it.each<[string, string | undefined]>([
     ['without the terms of sale its visitor accepted', undefined],
     ['naming the terms of sale its visitor accepted other than by their text’s hash', 'yes'],
