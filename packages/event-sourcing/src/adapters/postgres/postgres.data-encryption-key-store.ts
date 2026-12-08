@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
@@ -29,7 +29,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     if (existing) {
       return existing;
     }
-    const wrapped = wrap(randomBytes(32), this.keyring.currentKey(), subjectId);
+    const wrapped = this.keyring.wrap(randomBytes(32), subjectId);
     await this.pool.query(
       'INSERT INTO data_keys (subject_id, wrapped_key, key_version) VALUES ($1, $2, $3) ON CONFLICT (subject_id) DO NOTHING',
       [subjectId, wrapped, this.keyring.current],
@@ -78,7 +78,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   }
 
   private async unwrapped({ subject_id, wrapped_key, key_version }: LiveKey): Promise<Buffer> {
-    const dataKey = unwrap(wrapped_key, this.keyring.keyFor(key_version), subject_id);
+    const dataKey = this.keyring.unwrap(wrapped_key, key_version, subject_id);
     if (key_version !== this.keyring.current) {
       await this.rewrap(subject_id, dataKey, key_version);
     }
@@ -93,25 +93,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   private async rewrap(subjectId: string, dataKey: Buffer, fromVersion: number): Promise<void> {
     await this.pool.query(
       'UPDATE data_keys SET wrapped_key = $1, key_version = $2 WHERE subject_id = $3 AND key_version = $4',
-      [wrap(dataKey, this.keyring.currentKey(), subjectId), this.keyring.current, subjectId, fromVersion],
+      [this.keyring.wrap(dataKey, subjectId), this.keyring.current, subjectId, fromVersion],
     );
   }
-}
-
-function wrap(dataKey: Buffer, masterKey: Buffer, subjectId: string): Buffer {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', masterKey, iv);
-  cipher.setAAD(Buffer.from(subjectId, 'utf8'));
-  const ciphertext = Buffer.concat([cipher.update(dataKey), cipher.final()]);
-  return Buffer.concat([iv, cipher.getAuthTag(), ciphertext]);
-}
-
-function unwrap(wrapped: Buffer, masterKey: Buffer, subjectId: string): Buffer {
-  const iv = wrapped.subarray(0, 12);
-  const tag = wrapped.subarray(12, 28);
-  const ciphertext = wrapped.subarray(28);
-  const decipher = createDecipheriv('aes-256-gcm', masterKey, iv);
-  decipher.setAAD(Buffer.from(subjectId, 'utf8'));
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(ciphertext), decipher.final()]);
 }

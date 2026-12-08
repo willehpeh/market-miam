@@ -1,3 +1,5 @@
+import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+
 // The versioned ring of master keys that wrap per-subject data keys. Wrapping
 // always uses the current version; unwrapping selects by the version stamped on
 // the row (data_keys.key_version), so rotation is: add a key, flip current,
@@ -43,5 +45,20 @@ export class MasterKeyring {
       );
     }
     return key;
+  }
+
+  wrap(dataKey: Buffer, owner: string): Buffer {
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', this.currentKey(), iv);
+    cipher.setAAD(Buffer.from(owner, 'utf8'));
+    const ciphertext = Buffer.concat([cipher.update(dataKey), cipher.final()]);
+    return Buffer.concat([iv, cipher.getAuthTag(), ciphertext]);
+  }
+
+  unwrap(wrapped: Buffer, version: number, owner: string): Buffer {
+    const decipher = createDecipheriv('aes-256-gcm', this.keyFor(version), wrapped.subarray(0, 12));
+    decipher.setAAD(Buffer.from(owner, 'utf8'));
+    decipher.setAuthTag(wrapped.subarray(12, 28));
+    return Buffer.concat([decipher.update(wrapped.subarray(28)), decipher.final()]);
   }
 }
