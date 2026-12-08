@@ -80,7 +80,7 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
-          <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander</button>
+          <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander et payer</button>
         </form>
       } @else {
         <app-basket-emptied class="mt-4 block" />

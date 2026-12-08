@@ -40,7 +40,7 @@ export class BasketPageObject extends PageObject<BasketPage> {
   }
 
   order(): this {
-    return this.press(screen.getByRole('button', { name: 'Commander' }));
+    return this.press(screen.getByRole('button', { name: /^Commander/ }));
   }
 
   heading(): HTMLElement {

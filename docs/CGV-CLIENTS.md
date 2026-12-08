@@ -193,7 +193,8 @@ commande ou celle du lieu du retrait.
 ## Left to the lawyer
 
 - **The order button (L221-14).** The customer orders with an obligation to pay on Stripe's *Payer*, not on our
-  *Commander*, which only opens the page. Is *Payer* enough, or must our button read *Commander et payer*?
+  button, which only opens the page; ours reads *Commander et payer* in the meantime (decided 2026-12-08). Is
+  *Payer* enough, and does *payer* fit a card only held until the vendor accepts?
 - **The guarantees for food.** Whether the box's two-year terms, written for durable goods, need a word for
   dishes eaten the same day.
 - **Market Miam's liability for supplying the model** (A1), and whether customers need Market Miam's own terms
