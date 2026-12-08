@@ -57,6 +57,7 @@ export class Catalogue extends Aggregate {
         break;
       case 'ItemRetired':
         this._items = this._items.filter(item => !item.hasId(new ItemId(event.payload.itemId)));
+        this._vatRates = this._vatRates?.without(new ItemId(event.payload.itemId));
         break;
       // The order is the vendor's, and the write side keeps it for the same reason the view
       // does: a reorder that restates it is a re-statement, not a change (see reorderItems).

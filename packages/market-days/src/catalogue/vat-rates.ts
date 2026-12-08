@@ -16,6 +16,10 @@ export class VatRates {
     return [...this.dishes.keys()].map(itemId => new ItemId(itemId));
   }
 
+  without(itemId: ItemId): VatRates {
+    return new VatRates(this.usual, new Map([...this.dishes].filter(([dish]) => dish !== itemId.value())));
+  }
+
   equals(other: VatRates): boolean {
     return this.usual.basisPoints() === other.usual.basisPoints()
       && this.dishes.size === other.dishes.size
