@@ -34,6 +34,9 @@ export class PersonalDataEncryption {
 
   async decrypted(events: StoredEvent[]): Promise<StoredEvent[]> {
     const encrypted = events.filter((event) => this.encryptedFieldsOf(event).length > 0);
+    if (encrypted.length === 0) {
+      return events;
+    }
     const keys = await this.keys.toDecrypt(encrypted);
     const keyOf = new Map(encrypted.map((event, index) => [event, keys[index]]));
     return events.map((event) => {
