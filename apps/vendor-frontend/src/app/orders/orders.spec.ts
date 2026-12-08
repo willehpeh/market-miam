@@ -61,4 +61,13 @@ describe('Today’s orders, read over HTTP', () => {
     slow.flush([listedOrder()]);
     expect(http.orders.today('market-1')()).toEqual([listedOrder()]);
   });
+
+  it('holds each order with the name its customer gave, as the api answers it', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.load('market-1');
+
+    http.requestFor('market-1').flush([listedOrder({ customerName: 'Marie' })]);
+
+    expect(http.orders.today('market-1')()).toEqual([listedOrder({ customerName: 'Marie' })]);
+  });
 });
