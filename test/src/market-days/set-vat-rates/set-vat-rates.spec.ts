@@ -3,6 +3,8 @@ import { Catalogues, SetVatRates, SetVatRatesHandler } from '@market-miam/market
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
 
+class InvalidVatRateError extends Error {}
+
 describe('Set VAT rates', () => {
   let store: InMemoryEventStore;
   let handler: SetVatRatesHandler;
@@ -23,5 +25,21 @@ describe('Set VAT rates', () => {
         payload: { usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } },
       }),
     ]);
+  });
+
+  it.each([
+    { usualVatBasisPoints: -10, dishVatBasisPoints: {} },
+    { usualVatBasisPoints: 2010, dishVatBasisPoints: {} },
+    { usualVatBasisPoints: 555, dishVatBasisPoints: {} },
+    { usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 2010 } },
+  ])('refuses a rate below 0, above 20 % or with more than one decimal: %o', async rates => {
+    await expect(handler.execute(new SetVatRates({ vendorId: 'vendor-1', ...rates }))).rejects.toThrow(InvalidVatRateError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([0, 2000])('accepts a rate of %i basis points', async usualVatBasisPoints => {
+    await handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints, dishVatBasisPoints: {} }));
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ type: 'VatRatesSet' })]);
   });
 });
