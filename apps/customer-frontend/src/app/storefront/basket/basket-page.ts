@@ -60,6 +60,20 @@ import { PricedLine } from './priced-line';
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
         <form class="mt-6" novalidate (submit)="order($event)">
+          <div class="mb-6">
+            <label for="customer-name" class="block text-base font-semibold text-ink">
+              Votre prénom <span class="font-normal text-ink-soft">(facultatif)</span>
+            </label>
+            <p id="customer-name-hint" class="mt-1 text-sm text-ink-soft">Pour que {{ storefront()?.name }} vous reconnaisse au stand.</p>
+            <input
+              id="customer-name"
+              type="text"
+              autocomplete="given-name"
+              aria-describedby="customer-name-hint"
+              class="mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-base text-ink"
+              [formField]="checkout.customerName"
+            />
+          </div>
           <p id="withdrawal" class="mb-3 text-sm text-ink-soft">
             Plats périssables : pas de droit de rétractation (article L221-28 du code de la consommation).
           </p>
@@ -67,7 +81,7 @@ import { PricedLine } from './priced-line';
             <input
               type="checkbox"
               class="mt-1 size-5 shrink-0 accent-brand"
-              [formField]="terms.accepted"
+              [formField]="checkout.accepted"
               [attr.aria-invalid]="termsRefused()"
               [attr.aria-describedby]="termsRefused() ? 'withdrawal terms-refused' : 'withdrawal'"
             />
@@ -97,13 +111,13 @@ export class BasketPage {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
   protected readonly ordering = inject(OrderingFacade);
-  protected readonly terms = form(signal({ accepted: false }), (path) => {
+  protected readonly checkout = form(signal({ customerName: '', accepted: false }), (path) => {
     required(path.accepted);
   });
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly pressedOverCap = linkedSignal({ source: this.aLineAtTheCap, computation: () => false });
-  protected readonly termsRefused = computed(() => this.terms.accepted().touched() && this.terms.accepted().invalid());
+  protected readonly termsRefused = computed(() => this.checkout.accepted().touched() && this.checkout.accepted().invalid());
 
   protected raisingOverCap(line: PricedLine): boolean {
     return ORDER_CAP.refusesAdding(line.unitPrice, this.basket.total());
@@ -111,9 +125,9 @@ export class BasketPage {
 
   protected order(event: Event): void {
     event.preventDefault();
-    void submit(this.terms, async () => {
+    void submit(this.checkout, async () => {
       if (!this.aDishSoldOut()) {
-        this.ordering.checkOut();
+        this.ordering.checkOut(this.checkout.customerName().value());
       }
     });
   }
