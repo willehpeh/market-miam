@@ -36,6 +36,16 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('lists an order with the name its customer gave', async () => {
+    given(orderPlaced({ customerName: 'Marie' }));
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ number: 1, customerName: 'Marie' }),
+    ]);
+  });
+
   it('leaves a refused order off the list', async () => {
     given(orderRefused());
 
