@@ -1,5 +1,6 @@
 import { InMemoryEventStore, PersonalDataEncryption, SHREDDED, ShreddingEventStore } from '@market-miam/event-sourcing';
 import {
+  CustomerDetailsErasures,
   EraseCustomerDetailsHandler,
   InMemoryMarketDayKeyStore,
   MarketDayKeys,
@@ -35,7 +36,7 @@ describe('Order personal data', () => {
   });
 
   it('erases a market day’s customer details on the first sweep after its date', async () => {
-    const sweepAt = (now: string) => new EraseCustomerDetailsHandler(keys, clockAt('2026-11-21', now)).execute();
+    const sweepAt = (now: string) => new EraseCustomerDetailsHandler(keys, clockAt('2026-11-21', now), new CustomerDetailsErasures(inner)).execute();
 
     await sweepAt('2026-11-21T22:59:59.999Z');
     const justBeforeMidnight = await readBack('customerEmail');

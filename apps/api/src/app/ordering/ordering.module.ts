@@ -5,6 +5,7 @@ import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   CanTakePaymentsHandler,
   ChecksPaymentAccounts,
+  CustomerDetailsErasures,
   CreatesPaymentAccounts,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
@@ -93,6 +94,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     CanTakePaymentsHandler,
     FindTodaysOrdersHandler,
     FindPaymentAccountHandler,
+    { provide: CustomerDetailsErasures, useFactory: (store: EventStore) => new CustomerDetailsErasures(store), inject: [EventStore] },
     EraseCustomerDetailsHandler,
     hourlyCustomerDetailsSweep,
     CustomerDetailsSweep,

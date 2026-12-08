@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EraseCustomerDetailsHandler, InMemoryMarketDayKeyStore } from '@market-miam/ordering';
+import { CustomerDetailsErasures, EraseCustomerDetailsHandler, InMemoryMarketDayKeyStore } from '@market-miam/ordering';
 import { clockAt } from '../../clock-at';
 
 describe('Erase customer details', () => {
@@ -9,7 +9,7 @@ describe('Erase customer details', () => {
     store = new InMemoryEventStore();
   });
 
-  const sweepAt = (now: string) => new EraseCustomerDetailsHandler(new InMemoryMarketDayKeyStore(), clockAt('2026-06-24', now), store).execute();
+  const sweepAt = (now: string) => new EraseCustomerDetailsHandler(new InMemoryMarketDayKeyStore(), clockAt('2026-06-24', now), new CustomerDetailsErasures(store)).execute();
 
   it('records the erasure of the customer details of every market day through yesterday', async () => {
     await sweepAt('2026-06-23T22:00:00.000Z');
