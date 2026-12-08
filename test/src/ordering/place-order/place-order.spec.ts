@@ -52,6 +52,16 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('keeps the customer’s email with the order', async () => {
+    payments.complete('cs_test_1', TestCompletedCheckout.with({ customerEmail: 'marie@example.test' }));
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced({ customerEmail: 'marie@example.test' }) }),
+    ]);
+  });
+
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
     tradingDays.offerVariants('another-dish-id', 'Another dish', { Large: 1400 });
 
