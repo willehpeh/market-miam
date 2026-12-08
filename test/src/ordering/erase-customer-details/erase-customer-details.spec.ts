@@ -22,4 +22,11 @@ describe('Erase customer details', () => {
       }),
     ]);
   });
+
+  it('records a day’s erasure once, however many sweeps follow it that day', async () => {
+    await sweepAt('2026-06-23T22:00:00.000Z');
+
+    await expect(sweepAt('2026-06-23T23:00:00.000Z')).resolves.toBeUndefined();
+    expect(store.newEvents()).toHaveLength(1);
+  });
 });
