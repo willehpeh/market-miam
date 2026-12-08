@@ -9,8 +9,8 @@ export class InMemoryTradingDays implements TradingDays {
     this.stand.menu.set(dishId, new DishOnSale(name, new FlatPricing(unitPrice), vatRate));
   }
 
-  offerVariants(dishId: string, name: string, unitPrices: Record<string, number>): void {
-    this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(unitPrices)));
+  offerVariants(dishId: string, name: string, unitPrices: Record<string, number>, vatRate?: VatRate): void {
+    this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(unitPrices), vatRate));
   }
 
   takeOffMenu(dishId: string): void {
