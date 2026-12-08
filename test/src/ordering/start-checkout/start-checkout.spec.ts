@@ -16,10 +16,9 @@ import {
   StartCheckoutHandler,
   StorefrontNotPublishedError,
   TermsOfSaleNotAcceptedError,
-  VatRate,
 } from '@market-miam/ordering';
 import { EmptyValueError } from '@market-miam/common';
-import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { VatRate, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 

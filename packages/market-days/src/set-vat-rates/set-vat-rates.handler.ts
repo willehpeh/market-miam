@@ -1,5 +1,5 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { VendorId } from '@market-miam/shared-kernel';
+import { VatRate, VendorId } from '@market-miam/shared-kernel';
 import { SetVatRates } from './set-vat-rates';
 import { Catalogues } from '../catalogue';
 
@@ -10,8 +10,10 @@ export class SetVatRatesHandler implements ICommandHandler<SetVatRates> {
 
   async execute(command: SetVatRates): Promise<void> {
     const vendorId = new VendorId(command.vendorId);
+    const usualRate = VatRate.fromBasisPoints(command.usualVatBasisPoints);
+    const dishRates = new Map(Object.entries(command.dishVatBasisPoints).map(([itemId, points]) => [itemId, VatRate.fromBasisPoints(points)]));
     const catalogue = await this.catalogues.forVendor(vendorId);
-    catalogue.setVatRates(command.usualVatBasisPoints, command.dishVatBasisPoints);
+    catalogue.setVatRates(usualRate, dishRates);
     await this.catalogues.save(catalogue, vendorId);
   }
 }

@@ -2,7 +2,7 @@ import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
 import { DishPricing } from './dish-pricing';
 import { OrderLine } from './order-line';
-import { VatRate } from './vat-rate';
+import { VatRate } from '@market-miam/shared-kernel';
 
 export interface DishOnMenu {
   isOnSale(): boolean;

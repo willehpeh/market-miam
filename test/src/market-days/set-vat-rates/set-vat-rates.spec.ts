@@ -1,9 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { Catalogues, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
-import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
-
-class InvalidVatRateError extends Error {}
 
 describe('Set VAT rates', () => {
   let store: InMemoryEventStore;
@@ -27,7 +25,7 @@ describe('Set VAT rates', () => {
     ]);
   });
 
-  it.each([
+  it.each<{ usualVatBasisPoints: number; dishVatBasisPoints: Record<string, number> }>([
     { usualVatBasisPoints: -10, dishVatBasisPoints: {} },
     { usualVatBasisPoints: 2010, dishVatBasisPoints: {} },
     { usualVatBasisPoints: 555, dishVatBasisPoints: {} },

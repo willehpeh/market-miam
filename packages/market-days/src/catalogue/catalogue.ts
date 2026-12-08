@@ -1,6 +1,7 @@
 import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, CatalogueEvent, VatRatesSet } from './events';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { ImageReference } from '@market-miam/common';
+import { VatRate } from '@market-miam/shared-kernel';
 import { Allergens, DishPrice, Item, ItemDescription, ItemId, ItemName, Pricing } from './item';
 import { NoSuchItemError } from './errors/no-such-item.error';
 import { ItemAlreadyInCatalogueError } from './errors/item-already-in-catalogue.error';
@@ -126,10 +127,13 @@ export class Catalogue extends Aggregate {
     this.raise(event);
   }
 
-  setVatRates(usualVatBasisPoints: number, dishVatBasisPoints: Record<string, number>) {
+  setVatRates(usualRate: VatRate, dishRates: Map<string, VatRate>) {
     const event: VatRatesSet = {
       type: 'VatRatesSet',
-      payload: { usualVatBasisPoints, dishVatBasisPoints },
+      payload: {
+        usualVatBasisPoints: usualRate.basisPoints(),
+        dishVatBasisPoints: Object.fromEntries([...dishRates].map(([itemId, rate]) => [itemId, rate.basisPoints()])),
+      },
       version: 1
     };
     this.raise(event);

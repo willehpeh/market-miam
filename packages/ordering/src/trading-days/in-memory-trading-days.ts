@@ -1,4 +1,5 @@
-import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VatRate } from '../order';
+import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing } from '../order';
+import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
 export class InMemoryTradingDays implements TradingDays {
