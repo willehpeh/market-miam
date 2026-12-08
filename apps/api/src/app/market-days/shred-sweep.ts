@@ -1,7 +1,8 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { catchError, EMPTY, exhaustMap, from, Observable, Subject, takeUntil, timer } from 'rxjs';
+import { Inject, Injectable, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Observable, timer } from 'rxjs';
 import { Clock } from '@market-miam/common';
 import { DataEncryptionKeyStore } from '@market-miam/event-sourcing';
+import { Sweep } from '../sweep';
 
 // Each emission means "shred whatever keys are due now". Tests swap in their own ticks.
 export const SHRED_SWEEP_TICKS = 'SHRED_SWEEP_TICKS';
@@ -16,34 +17,17 @@ export const dailyShredSweep = { provide: SHRED_SWEEP_TICKS, useFactory: () => t
 // Ends the retention of keys that outlive their subject's erasure (ADR 0056).
 @Injectable()
 export class ShredSweep implements OnApplicationBootstrap, OnApplicationShutdown {
-  private readonly stopped = new Subject<void>();
-  private readonly logger = new Logger(ShredSweep.name);
+  private readonly sweep: Sweep;
 
-  constructor(
-    private readonly keys: DataEncryptionKeyStore,
-    private readonly clock: Clock,
-    @Inject(SHRED_SWEEP_TICKS) private readonly ticks: Observable<unknown>,
-  ) {}
+  constructor(keys: DataEncryptionKeyStore, clock: Clock, @Inject(SHRED_SWEEP_TICKS) ticks: Observable<unknown>) {
+    this.sweep = new Sweep(ShredSweep.name, ticks, () => keys.shredDue(new Date(clock.now().value())));
+  }
 
   onApplicationBootstrap(): void {
-    this.ticks
-      .pipe(
-        exhaustMap(() =>
-          from(this.keys.shredDue(new Date(this.clock.now().value()))).pipe(
-            // A failed sweep must not end the stream: the next tick tries again.
-            catchError((error: unknown) => {
-              this.logger.error('Shred sweep failed', error instanceof Error ? error.stack : String(error));
-              return EMPTY;
-            }),
-          ),
-        ),
-        takeUntil(this.stopped),
-      )
-      .subscribe();
+    this.sweep.start();
   }
 
   onApplicationShutdown(): void {
-    this.stopped.next();
-    this.stopped.complete();
+    this.sweep.stop();
   }
 }

@@ -1,7 +1,8 @@
-import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { catchError, EMPTY, exhaustMap, from, Observable, Subject, takeUntil, timer } from 'rxjs';
+import { Inject, Injectable, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Observable, timer } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { EraseCustomerDetails } from '@market-miam/ordering';
+import { Sweep } from '../sweep';
 
 export const CUSTOMER_DETAILS_SWEEP_TICKS = 'CUSTOMER_DETAILS_SWEEP_TICKS';
 
@@ -11,32 +12,17 @@ export const hourlyCustomerDetailsSweep = { provide: CUSTOMER_DETAILS_SWEEP_TICK
 
 @Injectable()
 export class CustomerDetailsSweep implements OnApplicationBootstrap, OnApplicationShutdown {
-  private readonly stopped = new Subject<void>();
-  private readonly logger = new Logger(CustomerDetailsSweep.name);
+  private readonly sweep: Sweep;
 
-  constructor(
-    private readonly commands: CommandGateway,
-    @Inject(CUSTOMER_DETAILS_SWEEP_TICKS) private readonly ticks: Observable<unknown>,
-  ) {}
+  constructor(commands: CommandGateway, @Inject(CUSTOMER_DETAILS_SWEEP_TICKS) ticks: Observable<unknown>) {
+    this.sweep = new Sweep(CustomerDetailsSweep.name, ticks, () => commands.execute(new EraseCustomerDetails()));
+  }
 
   onApplicationBootstrap(): void {
-    this.ticks
-      .pipe(
-        exhaustMap(() =>
-          from(this.commands.execute(new EraseCustomerDetails())).pipe(
-            catchError((error: unknown) => {
-              this.logger.error('Customer details sweep failed', error);
-              return EMPTY;
-            }),
-          ),
-        ),
-        takeUntil(this.stopped),
-      )
-      .subscribe();
+    this.sweep.start();
   }
 
   onApplicationShutdown(): void {
-    this.stopped.next();
-    this.stopped.complete();
+    this.sweep.stop();
   }
 }
