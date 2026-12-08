@@ -30,6 +30,13 @@ describe('Order personal data', () => {
     expect(await customerName()).toBe('Marie');
   });
 
+  it('encrypts the customer’s email at rest, and decrypts it on reading', async () => {
+    const [atRest] = await inner.load(orderBookStream());
+
+    expect(atRest.payload['customerEmail']).toMatch(/^enc:v2:/);
+    expect((await store.load(orderBookStream()))[0].payload['customerEmail']).toBe('customer@example.test');
+  });
+
   it('erases a market day’s customer details on the first sweep after its date', async () => {
     const sweepAt = (now: string) => new EraseCustomerDetailsHandler(keys, clockAt('2026-11-21', now)).execute();
 
