@@ -2,7 +2,7 @@ import { NEVER } from 'rxjs';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
-import { Clock, Email, Instant } from '@market-miam/common';
+import { Clock, Email, Instant, StubClock } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { EventStore } from '@market-miam/event-sourcing';
 import {
@@ -41,9 +41,7 @@ export const testVendor: VerifiedVendor = {
 
 export const FIXED_NOW = '2026-06-23T09:00:00.000Z';
 
-export const fixedClock: Clock = {
-  now: () => new Instant(FIXED_NOW),
-};
+export const fixedClock: Clock = new StubClock(() => new Instant(FIXED_NOW));
 
 export interface ApiTestOptions {
   vendor?: VerifiedVendor;

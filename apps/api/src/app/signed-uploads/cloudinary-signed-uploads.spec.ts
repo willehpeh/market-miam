@@ -5,13 +5,12 @@ import {
   Instant,
   ITEM_PHOTO_PREVIEW_TRANSFORMATION,
   ITEM_PHOTO_THUMBNAIL_TRANSFORMATION,
+  StubClock,
 } from '@market-miam/common';
 import { cloudinarySignature } from './cloudinary-signature';
 import { CloudinarySignedUploads } from './cloudinary-signed-uploads';
 
-const fixedClock: Clock = {
-  now: () => new Instant('2026-06-23T09:00:00.000Z'),
-};
+const fixedClock: Clock = new StubClock(() => new Instant('2026-06-23T09:00:00.000Z'));
 
 describe('CloudinarySignedUploads', () => {
   const signedUploads = new CloudinarySignedUploads('demo-cloud', 'a-key', 'a-secret', fixedClock);

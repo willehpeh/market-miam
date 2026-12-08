@@ -13,7 +13,7 @@ export class EraseCustomerDetailsHandler implements ICommandHandler<EraseCustome
   ) {}
 
   async execute(): Promise<void> {
-    const today = this.clock.now().inParis().date();
+    const today = this.clock.today();
     await this.keys.deleteBefore(today);
     await this.erasures.record(today.plusDays(-1));
   }

@@ -7,7 +7,7 @@ import { Instant } from './instant';
  * Reference implementation of the {@link Clock} port; swap for a fixed clock
  * in tests for deterministic time.
  */
-export class DateClock implements Clock {
+export class DateClock extends Clock {
   now(): Instant {
     return new Instant(new Date().toISOString());
   }

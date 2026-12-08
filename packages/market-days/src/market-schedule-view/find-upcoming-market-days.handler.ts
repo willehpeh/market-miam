@@ -55,7 +55,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
   }
 
   private queryPeriod() {
-    const today = this.clock.now().inParis().date();
+    const today = this.clock.today();
     const horizon = today.plusDays(FindUpcomingMarketDaysHandler.HORIZON_DAYS);
     return { today, horizon };
   }

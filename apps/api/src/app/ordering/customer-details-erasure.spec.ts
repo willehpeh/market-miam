@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { Clock, Instant } from '@market-miam/common';
+import { Clock, Instant, StubClock } from '@market-miam/common';
 import { SHREDDED } from '@market-miam/event-sourcing';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
@@ -15,7 +15,7 @@ describe('Erasing the day’s customer details', () => {
   let app: INestApplication;
   let now: string;
   let sweepTicks: Subject<void>;
-  const clock: Clock = { now: () => new Instant(now) };
+  const clock: Clock = new StubClock(() => new Instant(now));
 
   const sweepAt = (instant: string) => {
     now = instant;
