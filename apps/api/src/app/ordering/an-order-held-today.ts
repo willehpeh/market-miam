@@ -11,6 +11,8 @@ export const lines = [
 
 export const acceptedTermsOfSale = '3e7a9c1f5b2d8e4a6c0f1b3d5e7a9c2f4b6d8e0a1c3f5b7d9e2a4c6f8b0d1e3a';
 
+export const customerEmail = 'customer@example.test';
+
 export async function holdAnOrderToday(
   app: INestApplication,
   vendor: VendorApi,
@@ -20,7 +22,7 @@ export async function holdAnOrderToday(
   await planTuesday(app, vendor);
   payments.complete('cs_test_1', {
     vendorId: 'acme-bakery',
-    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale },
+    order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale, customerEmail },
   });
   return accountId;
 }

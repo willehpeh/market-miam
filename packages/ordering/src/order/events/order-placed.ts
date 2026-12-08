@@ -12,5 +12,6 @@ export type OrderPlaced = DomainEvent<'OrderPlaced', {
   accountId: string;
   acceptedTermsOfSale: string;
   customerName?: string;
+  customerEmail: string;
   placedAt: string;
 }>
