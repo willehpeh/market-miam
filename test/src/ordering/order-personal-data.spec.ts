@@ -8,6 +8,8 @@ import {
 import { clockAt } from '../clock-at';
 import { orderBookStream, orderPlaced } from './order-events';
 
+class MarketDayOverError extends Error {}
+
 describe('Order personal data', () => {
   let keys: InMemoryMarketDayKeyStore;
   let inner: InMemoryEventStore;
@@ -16,7 +18,7 @@ describe('Order personal data', () => {
   beforeEach(async () => {
     keys = new InMemoryMarketDayKeyStore();
     inner = new InMemoryEventStore();
-    store = new ShreddingEventStore(inner, new PersonalDataEncryption(orderPersonalDataFields, new MarketDayKeys(keys)));
+    store = new ShreddingEventStore(inner, new PersonalDataEncryption(orderPersonalDataFields, new MarketDayKeys(keys, clockAt('2026-11-21'))));
     await store.append(orderBookStream(), [orderPlaced({ customerName: 'Marie' })], 0, { vendorId: 'vendor-id' });
   });
 
@@ -39,5 +41,17 @@ describe('Order personal data', () => {
 
     expect(justBeforeMidnight).toBe('Marie');
     expect(atMidnight).toBe(SHREDDED);
+  });
+
+  it('refuses to encrypt a customer’s name for a market day before today', async () => {
+    const afterMidnight = new ShreddingEventStore(
+      inner,
+      new PersonalDataEncryption(orderPersonalDataFields, new MarketDayKeys(keys, clockAt('2026-11-21', '2026-11-21T23:00:00.000Z'))),
+    );
+
+    await expect(
+      afterMidnight.append(orderBookStream(), [orderPlaced({ number: 2, customerName: 'Paul' })], 1, { vendorId: 'vendor-id' }),
+    ).rejects.toThrow(MarketDayOverError);
+    expect(await inner.load(orderBookStream())).toHaveLength(1);
   });
 });
