@@ -26,7 +26,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
     const name = new CustomerName(customerName);
     const vendor = await this.storefronts.vendorPublishingAt(subdomain);
-    const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.today());
+    const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.todayInParis());
     const [day, merchant] = await Promise.all([
       this.tradingDays.on(marketDay),
       this.merchants.forVendor(vendor),

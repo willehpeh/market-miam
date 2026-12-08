@@ -26,7 +26,7 @@ export class FindSellingRecordHandler implements IQueryHandler<FindSellingRecord
   // outcomes only if the aggregate already accepted a bilan for it, so a called-off day, a
   // day inside an absence and a day still trading all contribute nothing on their own.
   async execute(query: FindSellingRecord): Promise<SellingRecordView> {
-    const today = this.clock.today();
+    const today = this.clock.todayInParis();
     const from = today.plusDays(-FindSellingRecordHandler.WINDOW_DAYS);
     const days = await this.menus.menusFor(query.vendorId, from.value(), today.value());
     return { markets: this.recordsFrom(days) };

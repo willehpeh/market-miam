@@ -15,7 +15,7 @@ export class FindTodaysOrdersHandler implements IQueryHandler<FindTodaysOrders> 
 
   execute({ vendorId, marketId }: FindTodaysOrders): Promise<ListedOrder[]> {
     return this.views.forMarketDay(
-      new VendorMarketDay(new VendorId(vendorId), new MarketId(marketId), this.clock.today()),
+      new VendorMarketDay(new VendorId(vendorId), new MarketId(marketId), this.clock.todayInParis()),
     );
   }
 }

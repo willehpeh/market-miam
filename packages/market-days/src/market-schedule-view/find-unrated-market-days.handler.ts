@@ -40,7 +40,7 @@ export class FindUnratedMarketDaysHandler implements IQueryHandler<FindUnratedMa
   ) {}
 
   async execute(query: FindUnratedMarketDays): Promise<UnratedMarketDaysView> {
-    const today = this.clock.today();
+    const today = this.clock.todayInParis();
     const from = today.plusDays(-FindUnratedMarketDaysHandler.WINDOW_DAYS);
     const [{ schedules }, menus, { items }] = await Promise.all([
       this.views.forVendor(query.vendorId),

@@ -20,7 +20,7 @@ export class MarketDays {
     ]);
     const { marketId, date } = id.value();
     const hours = calendar.hoursFor(new MarketId(marketId), new LocalDate(date));
-    return new MarketDay(id, this.clock.today(), hours).rehydrate(events);
+    return new MarketDay(id, this.clock.todayInParis(), hours).rehydrate(events);
   }
 
   save(marketDay: MarketDay, vendorId: VendorId): Promise<void> {

@@ -19,7 +19,7 @@ export class MarketDayKeys implements DataEncryptionKeys {
 
   async toEncrypt(event: DomainEvent): Promise<DataKey> {
     const day = this.dayOf(event);
-    if (day.isBefore(this.clock.today())) {
+    if (day.isBefore(this.clock.todayInParis())) {
       throw new MarketDayOverError(day);
     }
     return new DataKey(await this.store.getOrCreateKeyFor(day));
