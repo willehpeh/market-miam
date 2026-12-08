@@ -1,19 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Catalogues } from '@market-miam/market-days';
+import { Catalogues, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
-
-class SetVatRates {
-  constructor(readonly params: { vendorId: string; usualVatBasisPoints: number; dishVatBasisPoints: Record<string, number> }) {}
-}
-
-class SetVatRatesHandler {
-  constructor(readonly catalogues: Catalogues) {}
-
-  async execute(command: SetVatRates): Promise<void> {
-    void command;
-  }
-}
 
 describe('Set VAT rates', () => {
   let store: InMemoryEventStore;

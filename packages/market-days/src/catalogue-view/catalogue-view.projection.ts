@@ -1,12 +1,12 @@
 import { CatalogueViewStore } from './catalogue-view.store';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { CatalogueEvent, ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered } from '../catalogue/events';
+import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered } from '../catalogue/events';
 
 @CheckpointedProjection('catalogue-view')
 export class CatalogueViewProjection implements Projection {
 
-  private readonly handlers = new EventHandlers<CatalogueEvent>({
+  private readonly handlers = new EventHandlers<ItemAddedToCatalogue | ItemRetired | ItemRevised | ItemPhotoChanged | ItemsReordered>({
     ItemAddedToCatalogue: e => this.handleItemAdded(e),
     ItemRetired: e => this.handleItemRetired(e),
     ItemRevised: e => this.handleItemRevised(e),

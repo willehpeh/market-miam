@@ -36,6 +36,7 @@ export const vendorPersonalDataFields: PersonalDataFieldsOf<MarketDaysEvent> = {
   ItemRevised: [],
   ItemPhotoChanged: [],
   ItemsReordered: [],
+  VatRatesSet: [],
   MarketScheduleRegistered: [],
   MarketScheduleCancelled: [],
   MarketScheduleAmended: [],

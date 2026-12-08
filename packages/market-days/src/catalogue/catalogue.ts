@@ -1,4 +1,4 @@
-import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, CatalogueEvent } from './events';
+import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, CatalogueEvent, VatRatesSet } from './events';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { ImageReference } from '@market-miam/common';
 import { Allergens, DishPrice, Item, ItemDescription, ItemId, ItemName, Pricing } from './item';
@@ -61,6 +61,8 @@ export class Catalogue extends Aggregate {
       case 'ItemsReordered':
         this._items = event.payload.itemIds.map(itemId => this.itemWithId(new ItemId(itemId)));
         break;
+      case 'VatRatesSet':
+        break;
     }
   }
 
@@ -119,6 +121,15 @@ export class Catalogue extends Aggregate {
       payload: {
         itemIds: itemIds.map(itemId => itemId.value())
       },
+      version: 1
+    };
+    this.raise(event);
+  }
+
+  setVatRates(usualVatBasisPoints: number, dishVatBasisPoints: Record<string, number>) {
+    const event: VatRatesSet = {
+      type: 'VatRatesSet',
+      payload: { usualVatBasisPoints, dishVatBasisPoints },
       version: 1
     };
     this.raise(event);
