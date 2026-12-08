@@ -251,4 +251,16 @@ describe('Start Checkout', () => {
       lines: [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 }],
     });
   });
+
+  it('prices each line with its dish’s VAT rate, in basis points', async () => {
+    tradingDays.offer('dish-id', 'Dish', 1250, 550);
+
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    expect(payments.checkoutAt(address)).toMatchObject({
+      lines: [{ dishId: 'dish-id', quantity: 1, unitPrice: 1250, vatRate: 550 }],
+    });
+  });
 });
