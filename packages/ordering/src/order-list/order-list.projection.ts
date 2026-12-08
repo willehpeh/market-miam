@@ -1,6 +1,6 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { LocalDate } from '@market-miam/common';
-import { CustomerDetailsErased } from '../erase-customer-details/customer-details-erased';
+import { CustomerDetailsErased } from '../customer-details-erasures';
 import { OrderPlaced, VendorMarketDay } from '../order';
 import { ListedOrder } from './listed-order';
 import { OrderListViewStore } from './order-list-view.store';

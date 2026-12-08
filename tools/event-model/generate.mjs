@@ -39,7 +39,7 @@ const ROOT = resolve(HERE, '../..');
 // The bounded contexts (ADRs 0004, 0048, 0066), each with its story order.
 const CONTEXTS = [
   { id: 'market-days', name: 'Market Days', story: ['vendor', 'storefront', 'catalogue', 'calendar', 'market-day'] },
-  { id: 'ordering', name: 'Ordering', story: ['merchant', 'payment-account-notices', 'order'] },
+  { id: 'ordering', name: 'Ordering', story: ['merchant', 'payment-account-notices', 'order', 'customer-details-erasures'] },
 ].map(c => ({ ...c, slicesDir: resolve(ROOT, 'test/src', c.id), domainDir: resolve(ROOT, 'packages', c.id, 'src') }));
 const API_DIR = resolve(ROOT, 'apps/api/src/app');
 
@@ -305,12 +305,13 @@ function actorOfFile(f) {
   if (/\/ops\//.test(f)) return 'operator';
   if (/\/stripe\/|webhook/.test(f)) return 'stripe';
   if (basename(f).startsWith('public-')) return 'customer';
+  if (f.endsWith('-sweep.ts')) return 'automation';
   return 'vendor';
 }
 const actorsOf = {};      // command/query class -> Set of actors
 for (const f of walk(API_DIR)) {
   if (!f.endsWith('.ts') || /\.(spec|scenario|tenant)\.ts$/.test(f) || f.includes('/testing/')) continue;
-  if (!f.endsWith('.controller.ts') && !/\/ops\//.test(f)) continue;
+  if (!f.endsWith('.controller.ts') && !f.endsWith('-sweep.ts') && !/\/ops\//.test(f)) continue;
   for (const m of read(f).matchAll(/new ([A-Z]\w+)\(/g)) (actorsOf[m[1]] ??= new Set()).add(actorOfFile(f));
 }
 for (const p of Object.values(processors)) for (const c of p.dispatches) (actorsOf[c] ??= new Set()).add('automation');

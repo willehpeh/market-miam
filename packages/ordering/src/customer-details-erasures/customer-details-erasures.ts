@@ -1,7 +1,7 @@
 import { LocalDate } from '@market-miam/common';
 import { EventStore } from '@market-miam/event-sourcing';
 import { OncePerStream } from '../once-per-stream';
-import { CustomerDetailsErased } from './customer-details-erased';
+import { CustomerDetailsErased } from './events';
 
 export class CustomerDetailsErasures {
   private readonly streams: OncePerStream;

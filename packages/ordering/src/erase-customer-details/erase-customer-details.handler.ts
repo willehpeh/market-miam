@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { MarketDayKeyStore } from '../personal-data';
-import { CustomerDetailsErasures } from './customer-details-erasures';
+import { CustomerDetailsErasures } from '../customer-details-erasures';
 import { EraseCustomerDetails } from './erase-customer-details';
 
 @CommandHandler(EraseCustomerDetails)
