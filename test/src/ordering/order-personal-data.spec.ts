@@ -3,12 +3,11 @@ import {
   EraseCustomerDetailsHandler,
   InMemoryMarketDayKeyStore,
   MarketDayKeys,
+  MarketDayOverError,
   orderPersonalDataFields,
 } from '@market-miam/ordering';
 import { clockAt } from '../clock-at';
 import { orderBookStream, orderPlaced } from './order-events';
-
-class MarketDayOverError extends Error {}
 
 describe('Order personal data', () => {
   let keys: InMemoryMarketDayKeyStore;
@@ -43,7 +42,7 @@ describe('Order personal data', () => {
     expect(atMidnight).toBe(SHREDDED);
   });
 
-  it('refuses to encrypt a customer’s name for a market day before today', async () => {
+  it('refuses to encrypt an order’s personal data for a market day before today', async () => {
     const afterMidnight = new ShreddingEventStore(
       inner,
       new PersonalDataEncryption(orderPersonalDataFields, new MarketDayKeys(keys, clockAt('2026-11-21', '2026-11-21T23:00:00.000Z'))),

@@ -1,3 +1,4 @@
+import { Clock } from '@market-miam/common';
 import {
   DataEncryptionKeys,
   DataKey,
@@ -8,12 +9,20 @@ import {
 } from '@market-miam/event-sourcing';
 import { VendorMarketDay, VendorMarketDaySnapshot } from '../order';
 import { MarketDayKeyStore } from './market-day-key-store';
+import { MarketDayOverError } from './market-day-over.error';
 
 export class MarketDayKeys implements DataEncryptionKeys {
-  constructor(private readonly store: MarketDayKeyStore) {}
+  constructor(
+    private readonly store: MarketDayKeyStore,
+    private readonly clock: Clock,
+  ) {}
 
   async toEncrypt(event: DomainEvent): Promise<DataKey> {
-    return new DataKey(await this.store.getOrCreateKeyFor(this.dayOf(event)));
+    const day = this.dayOf(event);
+    if (day.isBefore(this.clock.now().inParis().date())) {
+      throw new MarketDayOverError(day);
+    }
+    return new DataKey(await this.store.getOrCreateKeyFor(day));
   }
 
   async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
