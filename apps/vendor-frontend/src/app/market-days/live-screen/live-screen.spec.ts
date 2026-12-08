@@ -13,10 +13,6 @@ import { listedOrder } from '../../orders/listed-order.builder';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
-interface NamedOrderView extends ListedOrderView {
-  customerName?: string;
-}
-
 // Market days whose one day has already arrived.
 function showing(view: MarketDayView): FakeMarketDayFacade {
   const marketDays = new FakeMarketDayFacade();
@@ -30,7 +26,7 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
-function todaysOrders(...orders: Partial<NamedOrderView>[]): FakeOrdersFacade {
+function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
   facade.holding('market-1', orders.map(listedOrder));
   return facade;

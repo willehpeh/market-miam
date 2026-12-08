@@ -11,6 +11,7 @@ export interface ListedOrderView {
   lines: ListedOrderLineView[];
   total: number;
   receivedAt: string;
+  customerName?: string;
 }
 
 export class ListedOrder {
@@ -30,5 +31,9 @@ export class ListedOrder {
 
   receivedAt(): string {
     return formatTime(this.view.receivedAt);
+  }
+
+  customerName(): string | undefined {
+    return this.view.customerName;
   }
 }

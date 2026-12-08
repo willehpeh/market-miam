@@ -8,7 +8,12 @@ import { ListedOrder } from './listed-order';
   template: `
     <div class="flex items-start justify-between gap-3">
       <div>
-        <h3 class="text-xl leading-7 text-ink">n° {{ order().number() }}</h3>
+        <h3 class="text-xl leading-7 text-ink">
+          @if (order().customerName(); as name) {
+            <span class="block">{{ name }}</span>
+          }
+          n° {{ order().number() }}
+        </h3>
         <p class="text-sm text-muted">reçue à {{ order().receivedAt() }}</p>
       </div>
       <p class="text-xl leading-7 font-bold text-ink">{{ order().total().label() }}</p>
