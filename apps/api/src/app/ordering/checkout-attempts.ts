@@ -1,4 +1,4 @@
-import { Clock } from '@market-miam/common';
+import { Clock, Instant } from '@market-miam/common';
 import { AttemptWindow } from './attempt-window';
 
 export class CheckoutAttempts {
@@ -7,11 +7,11 @@ export class CheckoutAttempts {
   constructor(private readonly clock: Clock) {}
 
   count(visitor: string): void {
-    this.windowOf(visitor).admit();
+    const now = this.clock.now();
+    this.windowOf(visitor, now).admitAt(now);
   }
 
-  private windowOf(visitor: string): AttemptWindow {
-    const now = this.clock.now();
+  private windowOf(visitor: string, now: Instant): AttemptWindow {
     const open = this.windows.get(visitor);
     if (open?.isOpenAt(now)) {
       return open;

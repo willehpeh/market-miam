@@ -15,10 +15,10 @@ export class AttemptWindow {
     return instant.isBefore(this.closes);
   }
 
-  admit(): void {
+  admitAt(instant: Instant): void {
     this.attempts += 1;
     if (this.attempts > this.budget) {
-      throw new TooManyCheckoutAttemptsError();
+      throw new TooManyCheckoutAttemptsError(instant.secondsUntil(this.closes));
     }
   }
 }
