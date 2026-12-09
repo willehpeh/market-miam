@@ -17,7 +17,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
   ) {}
 
   async execute(command: PlaceOrder): Promise<void> {
-    const checkout = await this.payments.completedCheckout(command.checkoutId, command.accountId);
+    const checkout = await this.payments.completedCheckout(command.accountId, command.checkoutId);
     const vendorId = new VendorId(checkout.vendorId);
     const requested = checkout.order;
     const marketDay = new VendorMarketDay(vendorId, new MarketId(requested.marketId), new LocalDate(requested.date));

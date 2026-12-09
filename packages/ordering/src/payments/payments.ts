@@ -18,5 +18,5 @@ export type Checkout = {
 
 export abstract class Payments {
   abstract startCheckout(accountId: string, checkout: Checkout): Promise<string>;
-  abstract completedCheckout(checkoutId: string, accountId: string): Promise<CompletedCheckout>;
+  abstract completedCheckout(accountId: string, checkoutId: string): Promise<CompletedCheckout>;
 }

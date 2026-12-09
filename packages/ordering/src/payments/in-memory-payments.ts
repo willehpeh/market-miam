@@ -23,7 +23,7 @@ export class InMemoryPayments implements Payments {
     return this.startedCheckouts.get(address);
   }
 
-  async completedCheckout(checkoutId: string, accountId: string): Promise<CompletedCheckout> {
+  async completedCheckout(accountId: string, checkoutId: string): Promise<CompletedCheckout> {
     const page = this.completedPages.get(checkoutId);
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId}`);
