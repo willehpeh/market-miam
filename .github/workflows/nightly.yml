@@ -10,6 +10,10 @@ name: Nightly
 # scenarios: the api's scenarios on a real Postgres, which testcontainers starts on
 # the runner — a vendor's whole life from invitation to erasure, and a burst of
 # catalogue commands across two instances. A red run is a real failure.
+#
+# stripe-sandbox: the Stripe adapter's contracts against Stripe's sandbox (ADR 0069), with the
+# restricted sandbox key kept as the STRIPE_SANDBOX_KEY secret. A red night says Stripe's
+# preview or its answers moved; it blocks no deploy. Skipped until the secret exists.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -51,3 +55,24 @@ jobs:
       - run: npm ci
 
       - run: npx nx scenario api --skip-nx-cache
+
+  stripe-sandbox:
+    runs-on: ubuntu-latest
+    env:
+      STRIPE_SANDBOX_KEY: ${{ secrets.STRIPE_SANDBOX_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+        if: env.STRIPE_SANDBOX_KEY != ''
+
+      - uses: actions/setup-node@v4
+        if: env.STRIPE_SANDBOX_KEY != ''
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+        if: env.STRIPE_SANDBOX_KEY != ''
+
+      - run: npx nx run api:test:sandbox --skip-nx-cache
+        if: env.STRIPE_SANDBOX_KEY != ''

@@ -101,6 +101,16 @@ sets `push.negotiate`; pushing with it off sent the objects and went through:
 git -c push.negotiate=false push -u origin <branch>
 ```
 
+## Stripe's sandbox from a cloud session
+
+The proxy adds the sandbox key to requests to `api.stripe.com`, but Node's `fetch` ignores `HTTPS_PROXY`, so its calls
+reach Stripe without the key and answer 401. Run the sandbox contracts with the proxy on and any test-shaped key:
+
+```sh
+NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt STRIPE_SANDBOX_KEY=sk_test_dummy \
+  npx nx run api:test:sandbox --skip-nx-cache
+```
+
 ## Stripe's hosted pages can't be paid from a cloud session
 
 The cloud environment's proxy adds the sandbox secret key to every request to `api.stripe.com`, the browser's
