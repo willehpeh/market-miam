@@ -69,4 +69,11 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await expect(impatient.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
+
+  it.each([401, 403])('never fails a registration over Stripe answering %i to our key, a fault of ours', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
+      .rejects.toThrow(`Stripe refused our key: ${status}`);
+  });
 });
