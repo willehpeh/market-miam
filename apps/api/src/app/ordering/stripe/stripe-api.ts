@@ -27,6 +27,8 @@ export class StripeApi {
     const response = await fetch(new URL(path, this.baseUrl), {
       ...request,
       headers: { ...request.headers, authorization: `Bearer ${this.secretKey}` },
+    }).catch(() => {
+      throw this.unreachable();
     });
     if (response.status === 429 || response.status >= 500) {
       throw this.unreachable();
