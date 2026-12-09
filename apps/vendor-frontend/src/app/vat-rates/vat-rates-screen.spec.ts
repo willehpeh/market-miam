@@ -122,6 +122,18 @@ describe('VatRatesScreen', () => {
     expect(page.groupDishes('10 %')).toEqual(['Chaï maison']);
   });
 
+  it('says which rate a dish of another group is at, and moves it to the group it is ticked in', async () => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000, biere: 2000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    page.manage('20 %');
+    expect(page.dishChoice('Chaï maison')).toHaveAccessibleName(/10 %/);
+    page.toggleDish('Chaï maison').confirm();
+
+    expect(page.groupDishes('20 %')).toEqual(['Chaï maison', 'Bière Kingfisher']);
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);

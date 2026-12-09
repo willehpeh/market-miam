@@ -59,6 +59,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return this.press(within(this.sheet()).getByRole('button', { name: /choisir les plats/i }));
   }
 
+  dishChoice(name: string): HTMLElement {
+    return within(this.sheet()).getByRole('checkbox', { name: new RegExp(name) });
+  }
+
   toggleDish(name: string): this {
     return this.press(within(this.sheet()).getByRole('checkbox', { name: new RegExp(name) }));
   }
