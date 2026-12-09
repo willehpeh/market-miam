@@ -5,6 +5,10 @@ export class VatRate {
     return new VatRate(points);
   }
 
+  static parse(percentage: string): VatRate {
+    return new VatRate(Math.round(Number(percentage.replace(',', '.')) * 100));
+  }
+
   basisPoints(): number {
     return this.points;
   }

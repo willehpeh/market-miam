@@ -97,11 +97,23 @@ import { VatRate } from './vat-rate';
           <div class="grid grid-cols-3 gap-2">
             @for (rate of offeredRates; track rate.basisPoints()) {
               <label class="choice">
-                <input type="radio" name="default-rate" [checked]="rate.basisPoints() === chosen().basisPoints()" (change)="chosen.set(rate)" />
+                <input type="radio" name="default-rate" [checked]="!otherChosen() && rate.basisPoints() === chosen().basisPoints()"
+                       (change)="chosen.set(rate); otherChosen.set(false)" />
                 {{ rate.label() }}
               </label>
             }
           </div>
+          <label class="choice">
+            <input type="radio" name="default-rate" [checked]="otherChosen()" (change)="otherChosen.set(true)" />
+            Autre taux
+          </label>
+          @if (otherChosen()) {
+            <div class="flex items-center gap-2 pl-8">
+              <input #other type="text" inputmode="decimal" aria-label="Autre taux, en pourcentage" class="w-28"
+                     [value]="otherText()" (input)="otherText.set(other.value)" />
+              <span>%</span>
+            </div>
+          }
           @if (plan().hasGroupAt(chosen())) {
             <p role="note" class="rounded-card bg-surface-sunk p-3 text-sm text-ink-soft">
               Vos plats à {{ chosen().label() }} rejoindront le taux par défaut.
@@ -129,6 +141,8 @@ export class VatRatesScreen {
   protected readonly dishes = this.catalogue.items;
   protected readonly ticked = signal<string[]>([]);
   protected readonly chosen = signal(VatRate.fromBasisPoints(550));
+  protected readonly otherChosen = signal(false);
+  protected readonly otherText = signal('');
 
   constructor() {
     this.feeds.load();
@@ -136,11 +150,14 @@ export class VatRatesScreen {
 
   protected openDefaultSheet(): void {
     this.chosen.set(this.defaultRate());
+    this.otherChosen.set(false);
+    this.otherText.set('');
     this.openSheet.set('default');
   }
 
   protected confirmDefault(): void {
-    this.plan.update(plan => plan.withDefault(this.chosen()));
+    const rate = this.otherChosen() ? VatRate.parse(this.otherText()) : this.chosen();
+    this.plan.update(plan => plan.withDefault(rate));
     this.openSheet.set(null);
   }
 
