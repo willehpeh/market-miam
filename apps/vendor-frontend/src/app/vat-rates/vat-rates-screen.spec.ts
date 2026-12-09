@@ -104,6 +104,14 @@ describe('VatRatesScreen', () => {
     expect(page.offeredRates()).not.toContain('10 %');
   });
 
+  it('adds a group at the new rate with the dishes the vendor ticks', async () => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    page.addRate().pickRate('20 %').chooseDishes().toggleDish('Bière Kingfisher').confirm();
+
+    expect(page.groupDishes('20 %')).toEqual(['Bière Kingfisher']);
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
