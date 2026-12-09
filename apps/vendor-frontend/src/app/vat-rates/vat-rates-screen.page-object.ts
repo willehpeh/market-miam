@@ -47,6 +47,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return this.press(within(this.sheet()).getByRole('button', { name: /valider/i }));
   }
 
+  queryFoldNotice(): HTMLElement | null {
+    return within(this.sheet()).queryByRole('note');
+  }
+
   cancel(): this {
     return this.press(within(this.sheet()).getByRole('button', { name: /annuler/i }));
   }
