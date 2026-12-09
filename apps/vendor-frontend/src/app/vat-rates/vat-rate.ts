@@ -5,8 +5,12 @@ export class VatRate {
     return new VatRate(points);
   }
 
-  static parse(percentage: string): VatRate {
-    return new VatRate(Math.round(Number(percentage.replace(',', '.')) * 100));
+  static parse(percentage: string): VatRate | undefined {
+    if (!/^\d{1,2}(,\d)?$/.test(percentage.trim())) {
+      return undefined;
+    }
+    const points = Math.round(Number(percentage.trim().replace(',', '.')) * 100);
+    return points <= 2000 ? new VatRate(points) : undefined;
   }
 
   basisPoints(): number {

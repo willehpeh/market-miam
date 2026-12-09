@@ -113,6 +113,9 @@ import { VatRate } from './vat-rate';
                      [value]="otherText()" (input)="otherText.set(other.value)" />
               <span>%</span>
             </div>
+            @if (otherRefused()) {
+              <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
+            }
           }
           @if (plan().hasGroupAt(chosen())) {
             <p role="note" class="rounded-card bg-surface-sunk p-3 text-sm text-ink-soft">
@@ -143,6 +146,7 @@ export class VatRatesScreen {
   protected readonly chosen = signal(VatRate.fromBasisPoints(550));
   protected readonly otherChosen = signal(false);
   protected readonly otherText = signal('');
+  protected readonly otherRefused = signal(false);
 
   constructor() {
     this.feeds.load();
@@ -152,11 +156,16 @@ export class VatRatesScreen {
     this.chosen.set(this.defaultRate());
     this.otherChosen.set(false);
     this.otherText.set('');
+    this.otherRefused.set(false);
     this.openSheet.set('default');
   }
 
   protected confirmDefault(): void {
     const rate = this.otherChosen() ? VatRate.parse(this.otherText()) : this.chosen();
+    if (!rate) {
+      this.otherRefused.set(true);
+      return;
+    }
     this.plan.update(plan => plan.withDefault(rate));
     this.openSheet.set(null);
   }
