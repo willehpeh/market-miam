@@ -71,6 +71,17 @@ describe('VatRatesScreen', () => {
     expect(page.defaultRate()).toHaveTextContent('5,5 %');
   });
 
+  it('folds a group into the default rate when the default moves to its rate', async () => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000, lassi: 1000, biere: 2000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    page.changeDefaultRate().pickRate('10 %').confirm();
+
+    expect(page.queryGroup('10 %')).not.toBeInTheDocument();
+    expect(page.groupDishes('20 %')).toEqual(['Bière Kingfisher']);
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);

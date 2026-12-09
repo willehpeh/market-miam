@@ -27,6 +27,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return screen.getByRole('region', { name: /taux par défaut/i });
   }
 
+  queryGroup(rate: string): HTMLElement | null {
+    return screen.queryByRole('region', { name: rate });
+  }
+
   groupDishes(rate: string): string[] {
     return within(screen.getByRole('region', { name: rate })).getAllByRole('listitem').map(item => item.textContent?.trim() ?? '');
   }
