@@ -622,6 +622,11 @@ for (const s of slices) {
   for (const e of evs) tally[eventAggregate[e]] = (tally[eventAggregate[e]] ?? 0) + 1;
   s.chapter = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'other';
 }
+for (const s of slices) if (s.kind === 'view' && s.derivedFrom?.length) {
+  const tally = {};
+  for (const v of s.derivedFrom) tally[byId.get(v).chapter] = (tally[byId.get(v).chapter] ?? 0) + 1;
+  s.chapter = Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0];
+}
 
 // Timeline order: a topological pass over chapters (a chapter waits for every
 // chapter its slices presuppose), then over the slices within each chapter.
