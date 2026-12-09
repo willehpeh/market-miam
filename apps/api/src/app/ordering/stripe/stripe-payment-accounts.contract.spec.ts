@@ -19,9 +19,6 @@ afterEach(async () => {
 
 paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => ({
   accounts: new StripePaymentAccounts(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentAccountsUnreachableError())),
-  newAccountToken: async () => {
-    const response = await fetch(new URL('v2/core/account_tokens', baseUrl), { method: 'POST' });
-    return ((await response.json()) as { id: string }).id;
-  },
+  newAccountToken: async () => stripe.newAccountToken(),
   accountsMadeFor: async (registrationId) => stripe.accountsMadeFor(registrationId),
 }));

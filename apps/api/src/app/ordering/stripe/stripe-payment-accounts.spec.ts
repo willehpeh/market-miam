@@ -19,20 +19,6 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await stripe.stop();
   });
 
-  it('creates the account on the preview version, the only one that makes an Express account Stripe covers', async () => {
-    stripe.refuseExpressOutsideThePreview();
-
-    expect(await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() })).toBe('created');
-  });
-
-  it('reads an account naming a version of Stripe, as every v2 call must', async () => {
-    await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() });
-    const [accountId] = stripe.accountsMadeFor('registration-1');
-    stripe.refuseCallsNamingNoVersion();
-
-    await expect(accounts.find(accountId)).resolves.toMatchObject({ accountId });
-  });
-
   it('reads card payments active once Stripe has made them so', async () => {
     await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() });
     const [accountId] = stripe.accountsMadeFor('registration-1');

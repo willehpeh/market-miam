@@ -25,11 +25,9 @@ export class FakeStripe {
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
-  private expressOnlyInThePreview = false;
   private everyCallAnswered?: number;
   private delayMs = 0;
   private tokensExpired = false;
-  private versionRequired = false;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -43,10 +41,6 @@ export class FakeStripe {
 
   newAccountToken(): string {
     return `accttok_test_${++this.lastToken}`;
-  }
-
-  refuseExpressOutsideThePreview(): void {
-    this.expressOnlyInThePreview = true;
   }
 
   completeOnboarding(accountId: string): void {
@@ -65,10 +59,6 @@ export class FakeStripe {
 
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
-  }
-
-  refuseCallsNamingNoVersion(): void {
-    this.versionRequired = true;
   }
 
   expireTokens(): void {
@@ -108,14 +98,11 @@ export class FakeStripe {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
     const url = new URL(req.url ?? '/', 'http://fake');
-    if (this.versionRequired && !req.headers['stripe-version']) {
+    if (!req.headers['stripe-version']) {
       return send(res, 400, { error: { message: 'You did not provide an API version. You need to provide an API version header.' } });
     }
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
-    }
-    if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
-      return send(res, 200, { id: this.newAccountToken(), object: 'v2.core.account_token', used: false });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
       const key = req.headers['idempotency-key'];
@@ -126,7 +113,7 @@ export class FakeStripe {
       if (replied) {
         return send(res, replied.status, replied.body);
       }
-      if (this.expressOnlyInThePreview && req.headers['stripe-version'] !== '2026-10-28.preview') {
+      if (req.headers['stripe-version'] !== '2026-10-28.preview') {
         return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
       }
       const { account_token, metadata } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string> };
