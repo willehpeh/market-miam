@@ -76,7 +76,6 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       startTime: day.startTime,
       endTime: day.endTime,
       street: day.market.streetAddress,
-      postalCode: day.market.codePostal,
       town: day.market.town,
       pitch: day.market.pitch,
       cancelled: day.absent,

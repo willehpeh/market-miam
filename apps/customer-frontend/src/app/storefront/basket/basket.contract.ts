@@ -30,7 +30,6 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
       marketName: 'Marché de Belleville',
       startTime: '07:00',
       endTime: '14:30',
-      postalCode: '75011',
       town: 'Paris',
       cancelled: false,
       inProgress: true,

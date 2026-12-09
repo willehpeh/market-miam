@@ -25,7 +25,6 @@ const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => 
   marketName: 'Marché de Belleville',
   startTime: '07:00',
   endTime: '14:30',
-  postalCode: '75011',
   town: 'Paris',
   cancelled: false,
   inProgress: true,

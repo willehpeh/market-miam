@@ -18,7 +18,6 @@ const day = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => ({
   marketName: 'Marché de la Croix-Rousse',
   startTime: '08:00',
   endTime: '13:00',
-  postalCode: '69004',
   town: 'Lyon',
   cancelled: false,
   inProgress: true,

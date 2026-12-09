@@ -19,11 +19,11 @@ const storefront = {
   cartePricesVisible: true,
   upcomingMarkets: [{
     marketId: 'market-1', date: today, weekday, marketName: 'Marché des Lices',
-    startTime: '08:00', endTime: '13:00', street: 'Place des Lices', postalCode: '35000', town: 'Rennes',
+    startTime: '08:00', endTime: '13:00', street: 'Place des Lices', town: 'Rennes',
     cancelled: false, inProgress: true, items, soldOutItemIds: [],
   }, ...(process.env.STUB_LATER_MARKET ? [{
     marketId: 'market-2', date: '2099-01-06', weekday: 'TUE', marketName: 'Marché Sainte-Thérèse',
-    startTime: '07:30', endTime: '12:30', street: 'Place Sainte-Thérèse', postalCode: '35000', town: 'Rennes',
+    startTime: '07:30', endTime: '12:30', street: 'Place Sainte-Thérèse', town: 'Rennes',
     cancelled: false, inProgress: false, items, soldOutItemIds: [],
   }] : [])],
   editeur: process.env.STUB_NO_EDITEUR ? null : {

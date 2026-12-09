@@ -8,7 +8,6 @@ export type UpcomingMarket = {
   startTime?: string;
   endTime?: string;
   street?: string;
-  postalCode: string;
   town: string;
   pitch?: string;
   cancelled: boolean;
