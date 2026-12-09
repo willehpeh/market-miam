@@ -57,6 +57,11 @@ import { VatRate } from './vat-rate';
               </label>
             }
           </div>
+          @if (plan().hasGroupAt(chosen())) {
+            <p role="note" class="rounded-card bg-surface-sunk p-3 text-sm text-ink-soft">
+              Vos plats à {{ chosen().label() }} rejoindront le taux par défaut.
+            </p>
+          }
           <div class="mt-2 grid grid-cols-2 gap-2">
             <button type="button" class="quiet" (click)="defaultSheetOpen.set(false)">Annuler</button>
             <button type="button" (click)="confirmDefault()">Valider</button>

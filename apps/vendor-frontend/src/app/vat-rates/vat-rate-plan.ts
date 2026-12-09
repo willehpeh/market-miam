@@ -23,6 +23,10 @@ export class VatRatePlan {
     return new VatRatePlan(rate.basisPoints(), Object.fromEntries(others));
   }
 
+  hasGroupAt(rate: VatRate): boolean {
+    return Object.values(this.dishPoints).includes(rate.basisPoints());
+  }
+
   groups(dishes: Dish[]): VatRateGroup[] {
     const points = [...new Set(Object.values(this.dishPoints))].sort((a, b) => a - b);
     return points.map(point => ({
