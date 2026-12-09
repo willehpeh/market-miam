@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Catalogue, CatalogueView, ItemRevision, NewItem } from './catalogue';
+import { Catalogue, CatalogueView, ItemRevision, NewItem, VatRates } from './catalogue';
 import { SignedUpload } from '../storefront/signed-upload';
 import { environment } from '../../environments/environment';
 
@@ -27,6 +27,10 @@ export class HttpCatalogue implements Catalogue {
 
   reorder(itemIds: string[]): Observable<void> {
     return this.http.put<void>(`${environment.apiBaseUrl}/api/catalogue/order`, { itemIds });
+  }
+
+  setVatRates(rates: VatRates): Observable<void> {
+    return this.http.put<void>(`${environment.apiBaseUrl}/api/catalogue/vat-rates`, rates);
   }
 
   retire(itemId: string): Observable<void> {

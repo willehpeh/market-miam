@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { CatalogueFacade } from './catalogue.facade';
-import { CatalogueItemView, ItemRevision, NewItem } from './catalogue';
+import { CatalogueItemView, ItemRevision, NewItem, VatRates } from './catalogue';
 import { Dish } from './dish';
 
 @Injectable()
@@ -20,6 +20,7 @@ export class FakeCatalogueFacade implements CatalogueFacade {
   revisedItem: ItemRevision | undefined;
   changedPhoto: { itemId: string; imageReference: string } | undefined;
   reorderedItems: string[] | undefined;
+  vatRates: VatRates | undefined;
   retiredItem: string | undefined;
 
   // The dishes the catalogue holds, as the API answers them.
@@ -53,6 +54,10 @@ export class FakeCatalogueFacade implements CatalogueFacade {
 
   reorderItems(itemIds: string[]): void {
     this.reorderedItems = itemIds;
+  }
+
+  setVatRates(rates: VatRates): void {
+    this.vatRates = rates;
   }
 
   retireItem(itemId: string): void {

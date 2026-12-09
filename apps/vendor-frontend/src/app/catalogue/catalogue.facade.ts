@@ -1,5 +1,5 @@
 import { Signal } from '@angular/core';
-import { ItemRevision, NewItem } from './catalogue';
+import { ItemRevision, NewItem, VatRates } from './catalogue';
 import { Dish } from './dish';
 import { Feed } from '../core/feeds';
 
@@ -19,5 +19,6 @@ export abstract class CatalogueFacade implements Feed {
   abstract reviseItem(revision: ItemRevision): void;
   abstract changeItemPhoto(itemId: string, imageReference: string): void;
   abstract reorderItems(itemIds: string[]): void;
+  abstract setVatRates(rates: VatRates): void;
   abstract retireItem(itemId: string): void;
 }

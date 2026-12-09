@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, filter, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { Catalogue } from '../catalogue';
 import { PhotoUploads } from '../../storefront/photo-uploads';
 import { MAX_SOURCE_BYTES, MAX_UPLOAD_BYTES, PhotoDownscale } from '../../storefront/photo-downscale';
@@ -20,7 +20,7 @@ import {
   ChangeItemPhoto,
   ChangeItemPhotoFailure,
   ChangeItemPhotoSuccess, LoadCatalogue, LoadCatalogueFailure,
-  LoadCatalogueSuccess, ReorderItems, ReorderItemsFailure, ReorderItemsSuccess, RetireItem,
+  LoadCatalogueSuccess, ReorderItems, ReorderItemsFailure, ReorderItemsSuccess, RetireItem, SetVatRates,
   RetireItemFailure, RetireItemSuccess, ReviseItem, ReviseItemFailure, ReviseItemSuccess, UploadItemPhoto,
   UploadItemPhotoFailure, UploadItemPhotoSuccess, UploadItemPhotoTooLarge
 } from './catalogue.actions';
@@ -127,6 +127,14 @@ export class CatalogueEffects {
         ),
       ),
     ),
+  );
+
+  setVatRates$ = createEffect(
+    () => this.actions$.pipe(
+      ofType(SetVatRates),
+      concatMap(({ rates }) => this.catalogue.setVatRates(rates)),
+    ),
+    { dispatch: false },
   );
 
   retireItem$ = createEffect(() =>

@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CatalogueFacade } from './catalogue.facade';
-import { ItemRevision, NewItem } from './catalogue';
+import { ItemRevision, NewItem, VatRates } from './catalogue';
 import { catalogueFeature, selectDishes } from './state/catalogue.state';
 import {
   AddItem, BeginItem,
@@ -9,6 +9,7 @@ import {
   ReorderItems,
   RetireItem,
   ReviseItem,
+  SetVatRates,
   UploadItemPhoto
 } from './state/catalogue.actions';
 
@@ -56,6 +57,10 @@ export class StoreCatalogueFacade implements CatalogueFacade {
 
   reorderItems(itemIds: string[]): void {
     this.store.dispatch(ReorderItems({ itemIds }));
+  }
+
+  setVatRates(rates: VatRates): void {
+    this.store.dispatch(SetVatRates({ rates }));
   }
 
   retireItem(itemId: string): void {

@@ -1,5 +1,5 @@
 import { createAction, props } from '@ngrx/store';
-import { CatalogueItemView, ItemRevision, NewItem } from '../catalogue';
+import { CatalogueItemView, ItemRevision, NewItem, VatRates } from '../catalogue';
 
 export const LoadCatalogue = createAction('[Catalogue] Load Catalogue');
 export const LoadCatalogueSuccess = createAction(
@@ -24,6 +24,7 @@ export const ReviseItemFailure = createAction('[Catalogue] Revise Item Failure')
 export const ReorderItems = createAction('[Catalogue] Reorder Items', props<{ itemIds: string[] }>());
 export const ReorderItemsSuccess = createAction('[Catalogue] Reorder Items Success', props<{ itemIds: string[] }>());
 export const ReorderItemsFailure = createAction('[Catalogue] Reorder Items Failure');
+export const SetVatRates = createAction('[Catalogue] Set VAT Rates', props<{ rates: VatRates }>());
 export const RetireItem = createAction('[Catalogue] Retire Item', props<{ itemId: string }>());
 export const RetireItemSuccess = createAction('[Catalogue] Retire Item Success', props<{ itemId: string }>());
 export const RetireItemFailure = createAction('[Catalogue] Retire Item Failure');

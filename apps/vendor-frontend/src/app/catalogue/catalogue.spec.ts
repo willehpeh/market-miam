@@ -49,9 +49,6 @@ const ofSize = (bytes: number, name = 'plat.jpg') => {
   return file;
 };
 
-type VatRates = { usualVatBasisPoints: number; dishVatBasisPoints: Record<string, number> };
-type SettingVatRates = CatalogueFacade & { setVatRates(rates: VatRates): void };
-
 describe('Catalogue', () => {
   let facade: CatalogueFacade;
   let httpCtrl: HttpTestingController;
@@ -466,7 +463,7 @@ describe('Catalogue', () => {
   });
 
   it('sets the VAT rates, putting them to the VAT rates route', () => {
-    (facade as SettingVatRates).setVatRates({ usualVatBasisPoints: 550, dishVatBasisPoints: { 'item-2': 1000 } });
+    facade.setVatRates({ usualVatBasisPoints: 550, dishVatBasisPoints: { 'item-2': 1000 } });
 
     const req = httpCtrl.expectOne('/api/catalogue/vat-rates');
     expect(req.request.method).toBe('PUT');
