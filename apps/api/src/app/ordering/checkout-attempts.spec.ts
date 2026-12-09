@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { Clock, Instant, StubClock } from '@market-miam/common';
-
-class TooManyCheckoutAttemptsError extends Error {}
-
-class CheckoutAttempts {
-  constructor(private readonly clock: Clock) {}
-
-  count(visitor: string): void {
-    void visitor;
-  }
-}
+import { Instant, StubClock } from '@market-miam/common';
+import { CheckoutAttempts } from './checkout-attempts';
+import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
 
 describe('Checkout attempts', () => {
   const clock = new StubClock(() => new Instant('2026-12-09T10:00:00.000Z'));
