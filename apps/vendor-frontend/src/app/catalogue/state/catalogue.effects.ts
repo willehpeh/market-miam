@@ -41,7 +41,7 @@ export class CatalogueEffects {
       ofType(LoadCatalogue),
       switchMap(() =>
         this.catalogue.list().pipe(
-          map(({ items }) => LoadCatalogueSuccess({ items })),
+          map(({ items, usualVatBasisPoints }) => LoadCatalogueSuccess({ items, usualVatBasisPoints })),
           catchError(() => of(LoadCatalogueFailure())),
         ),
       ),

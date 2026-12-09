@@ -4,7 +4,7 @@ import { CatalogueItemView, ItemRevision, NewItem, VatRates } from '../catalogue
 export const LoadCatalogue = createAction('[Catalogue] Load Catalogue');
 export const LoadCatalogueSuccess = createAction(
   '[Catalogue] Load Catalogue Success',
-  props<{ items: CatalogueItemView[] }>()
+  props<{ items: CatalogueItemView[]; usualVatBasisPoints?: number }>()
 );
 export const LoadCatalogueFailure = createAction('[Catalogue] Load Catalogue Failure');
 export const BeginItem = createAction('[Catalogue] Begin Item');

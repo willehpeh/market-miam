@@ -12,6 +12,7 @@ export class FakeCatalogueFacade implements CatalogueFacade {
   readonly photoError = signal(false);
   readonly photoTooLarge = signal(false);
   readonly newPhotoReference = signal('');
+  readonly vatRates = signal<VatRates | undefined>(undefined);
 
   loaded = false;
   began = false;
@@ -20,7 +21,7 @@ export class FakeCatalogueFacade implements CatalogueFacade {
   revisedItem: ItemRevision | undefined;
   changedPhoto: { itemId: string; imageReference: string } | undefined;
   reorderedItems: string[] | undefined;
-  vatRates: VatRates | undefined;
+  savedVatRates: VatRates | undefined;
   retiredItem: string | undefined;
 
   // The dishes the catalogue holds, as the API answers them.
@@ -57,7 +58,7 @@ export class FakeCatalogueFacade implements CatalogueFacade {
   }
 
   setVatRates(rates: VatRates): void {
-    this.vatRates = rates;
+    this.savedVatRates = rates;
   }
 
   retireItem(itemId: string): void {

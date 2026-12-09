@@ -16,10 +16,12 @@ export interface CatalogueItemView {
   variants?: VariantView[];
   // Codes of the 14. Null for a dish added before allergens existed: undeclared, not "none".
   allergens: string[] | null;
+  vatBasisPoints?: number;
 }
 
 export interface CatalogueView {
   items: CatalogueItemView[];
+  usualVatBasisPoints?: number;
 }
 
 export interface NewItem {

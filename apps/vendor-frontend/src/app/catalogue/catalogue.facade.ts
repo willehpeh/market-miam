@@ -11,6 +11,7 @@ export abstract class CatalogueFacade implements Feed {
   abstract readonly photoError: Signal<boolean>;
   abstract readonly photoTooLarge: Signal<boolean>;
   abstract readonly newPhotoReference: Signal<string>;
+  abstract readonly vatRates: Signal<VatRates | undefined>;
 
   abstract load(): void;
   abstract beginItem(): void;

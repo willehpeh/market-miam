@@ -1,5 +1,5 @@
 import { createFeature, createReducer, createSelector, on } from '@ngrx/store';
-import { CatalogueItemView } from '../catalogue';
+import { CatalogueItemView, VatRates } from '../catalogue';
 import { Dish } from '../dish';
 import {
   AddItemSuccess,
@@ -22,6 +22,7 @@ export interface CatalogueState {
   failed: boolean;
   fresh: boolean;
   items: CatalogueItemView[];
+  usualVatBasisPoints: number | null;
   photoUploading: boolean;
   photoError: boolean;
   photoTooLarge: boolean;
@@ -33,6 +34,7 @@ export const initialState: CatalogueState = {
   failed: false,
   fresh: false,
   items: [],
+  usualVatBasisPoints: null,
   photoUploading: false,
   photoError: false,
   photoTooLarge: false,
@@ -44,7 +46,7 @@ export const catalogueFeature = createFeature({
   reducer: createReducer<CatalogueState>(
     initialState,
     on(LoadCatalogue, (state): CatalogueState => ({ ...state, loading: true, failed: false })),
-    on(LoadCatalogueSuccess, (state, { items }): CatalogueState => ({ ...state, loading: false, fresh: true, items })),
+    on(LoadCatalogueSuccess, (state, { items, usualVatBasisPoints }): CatalogueState => ({ ...state, loading: false, fresh: true, items, usualVatBasisPoints: usualVatBasisPoints ?? null })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
     on(LoadCatalogueFailure, (state): CatalogueState => ({ ...state, loading: false, failed: true })),
     on(BeginItem, (state): CatalogueState => ({ ...state, photoUploading: false, photoError: false, photoTooLarge: false, newPhotoReference: '' })),
@@ -88,3 +90,12 @@ export const catalogueFeature = createFeature({
 
 // Plain views in the store, dishes out of it.
 export const selectDishes = createSelector(catalogueFeature.selectItems, (items) => items.map((item) => new Dish(item)));
+
+export const selectVatRates = createSelector(
+  catalogueFeature.selectUsualVatBasisPoints,
+  catalogueFeature.selectItems,
+  (usualVatBasisPoints, items): VatRates | undefined => usualVatBasisPoints === null ? undefined : {
+    usualVatBasisPoints,
+    dishVatBasisPoints: Object.fromEntries(items.flatMap(({ itemId, vatBasisPoints }) => vatBasisPoints === undefined ? [] : [[itemId, vatBasisPoints]])),
+  },
+);

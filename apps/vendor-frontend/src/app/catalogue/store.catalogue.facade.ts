@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CatalogueFacade } from './catalogue.facade';
 import { ItemRevision, NewItem, VatRates } from './catalogue';
-import { catalogueFeature, selectDishes } from './state/catalogue.state';
+import { catalogueFeature, selectDishes, selectVatRates } from './state/catalogue.state';
 import {
   AddItem, BeginItem,
   ChangeItemPhoto, LoadCatalogue,
@@ -25,6 +25,7 @@ export class StoreCatalogueFacade implements CatalogueFacade {
   readonly photoError = this.store.selectSignal(catalogueFeature.selectPhotoError);
   readonly photoTooLarge = this.store.selectSignal(catalogueFeature.selectPhotoTooLarge);
   readonly newPhotoReference = this.store.selectSignal(catalogueFeature.selectNewPhotoReference);
+  readonly vatRates = this.store.selectSignal(selectVatRates);
 
   // Only a stale cache refetches: a re-GET would put a projection that lags the response
   // back over an optimistic patch. Emptiness is a real answer — a brand-new vendor has no
