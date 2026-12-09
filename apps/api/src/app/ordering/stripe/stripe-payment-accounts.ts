@@ -5,7 +5,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
   constructor(private readonly stripe: StripeApi) {}
 
   async createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
-    await this.stripe.post('v2/core/accounts', {
+    const response = await this.stripe.post('v2/core/accounts', {
       account_token: accountToken,
       identity: { country: 'fr' },
       dashboard: 'express',
@@ -13,7 +13,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
       configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
       metadata: { vendorId, registrationId },
     });
-    return 'created';
+    return response.ok ? 'created' : 'refused';
   }
 
   async find(): Promise<PaymentAccount | undefined> {
