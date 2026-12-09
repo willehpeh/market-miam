@@ -190,6 +190,16 @@ describe('Dashboard', () => {
     expect(page.queryOrderingSetupHeading()).not.toBeInTheDocument();
   });
 
+  it('ticks the VAT step of preparing to take orders once the rates are set', async () => {
+    const stores = fakeStores();
+    const page = await DashboardPageObject.render(stores);
+    deliverReady(stores, { published: true });
+    stores.catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
+    page.detectChanges();
+
+    expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
+  });
+
   it('stops asking once the mentions légales are provided', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
