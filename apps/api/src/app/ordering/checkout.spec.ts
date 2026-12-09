@@ -147,5 +147,9 @@ describe('Starting a checkout over HTTP', () => {
     it('lets in another visitor, told apart by the address Cloudflare names', async () => {
       await Visitor.at(app, '198.51.100.4').startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(404);
     });
+
+    it('takes no forged X-Forwarded-For for another visitor', async () => {
+      await visitor.forgingForwardedFor('198.51.100.4').startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(429);
+    });
   });
 });

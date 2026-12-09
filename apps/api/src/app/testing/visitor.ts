@@ -12,6 +12,10 @@ export class Visitor {
     return new Visitor(app, { 'CF-Connecting-IP': address });
   }
 
+  forgingForwardedFor(address: string): Visitor {
+    return new Visitor(this.app, { ...this.headers, 'X-Forwarded-For': address });
+  }
+
   storefront(subdomain: string): Test {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}`);
   }
