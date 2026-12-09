@@ -5,11 +5,13 @@ import { Feeds } from '../core/feeds';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { VatRatePlan } from './vat-rate-plan';
 import { VatRate } from './vat-rate';
+import { RatePick } from './rate-pick';
+import { RatePicker } from './rate-picker';
 
 @Component({
   selector: 'mm-vat-rates-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, Spinner],
+  imports: [Card, Spinner, RatePicker],
   template: `
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Vos taux de TVA</h1>
@@ -55,29 +57,7 @@ import { VatRate } from './vat-rate';
       <div class="sheet">
         <section role="dialog" aria-modal="true" aria-labelledby="new-rate-sheet">
           <h2 id="new-rate-sheet">Un autre taux</h2>
-          <div class="flex flex-col gap-2">
-            @for (rate of unusedRates(); track rate.basisPoints()) {
-              <label class="choice">
-                <input type="radio" name="new-rate" [checked]="!otherChosen() && rate.basisPoints() === chosen().basisPoints()"
-                       (change)="chosen.set(rate); otherChosen.set(false)" />
-                {{ rate.label() }}
-              </label>
-            }
-          </div>
-          <label class="choice">
-            <input type="radio" name="new-rate" [checked]="otherChosen()" (change)="otherChosen.set(true)" />
-            Autre taux
-          </label>
-          @if (otherChosen()) {
-            <div class="flex items-center gap-2 pl-8">
-              <input #newOther type="text" inputmode="decimal" aria-label="Autre taux, en pourcentage" class="w-28"
-                     [value]="otherText()" (input)="otherText.set(newOther.value)" />
-              <span>%</span>
-            </div>
-            @if (otherRefused()) {
-              <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
-            }
-          }
+          <mm-rate-picker name="new-rate" [rates]="unusedRates()" [pick]="pick" />
           <button type="button" class="mt-2" (click)="chooseDishesForNewRate()">Choisir les plats</button>
         </section>
       </div>
@@ -86,14 +66,14 @@ import { VatRate } from './vat-rate';
     @if (openSheet() === 'dishes') {
       <div class="sheet">
         <section role="dialog" aria-modal="true" aria-labelledby="dishes-sheet">
-          <h2 id="dishes-sheet">Plats à {{ chosen().label() }}</h2>
+          <h2 id="dishes-sheet">Plats à {{ groupRate().label() }}</h2>
           <div class="flex flex-col gap-2">
             @for (dish of dishes(); track dish.itemId()) {
               <label class="choice">
                 <input type="checkbox" [checked]="ticked().includes(dish.itemId())" (change)="toggle(dish.itemId())" />
                 {{ dish.name() }}
                 @if (plan().ownRateOf(dish.itemId()); as rate) {
-                  @if (rate.basisPoints() !== chosen().basisPoints()) {
+                  @if (rate.basisPoints() !== groupRate().basisPoints()) {
                     <span class="ml-auto text-sm text-muted">à {{ rate.label() }}</span>
                   }
                 }
@@ -109,32 +89,10 @@ import { VatRate } from './vat-rate';
       <div class="sheet">
         <section role="dialog" aria-modal="true" aria-labelledby="default-sheet">
           <h2 id="default-sheet">Taux par défaut</h2>
-          <div class="grid grid-cols-3 gap-2">
-            @for (rate of offeredRates; track rate.basisPoints()) {
-              <label class="choice">
-                <input type="radio" name="default-rate" [checked]="!otherChosen() && rate.basisPoints() === chosen().basisPoints()"
-                       (change)="chosen.set(rate); otherChosen.set(false)" />
-                {{ rate.label() }}
-              </label>
-            }
-          </div>
-          <label class="choice">
-            <input type="radio" name="default-rate" [checked]="otherChosen()" (change)="otherChosen.set(true)" />
-            Autre taux
-          </label>
-          @if (otherChosen()) {
-            <div class="flex items-center gap-2 pl-8">
-              <input #other type="text" inputmode="decimal" aria-label="Autre taux, en pourcentage" class="w-28"
-                     [value]="otherText()" (input)="otherText.set(other.value)" />
-              <span>%</span>
-            </div>
-            @if (otherRefused()) {
-              <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
-            }
-          }
-          @if (plan().hasGroupAt(chosen())) {
+          <mm-rate-picker name="default-rate" [rates]="offeredRates" [pick]="pick" />
+          @if (!pick.other() && plan().hasGroupAt(pick.chosen())) {
             <p role="note" class="rounded-card bg-surface-sunk p-3 text-sm text-ink-soft">
-              Vos plats à {{ chosen().label() }} rejoindront le taux par défaut.
+              Vos plats à {{ pick.chosen().label() }} rejoindront le taux par défaut.
             </p>
           }
           <div class="mt-2 grid grid-cols-2 gap-2">
@@ -158,52 +116,40 @@ export class VatRatesScreen {
   protected readonly openSheet = signal<'default' | 'new-rate' | 'dishes' | null>(null);
   protected readonly dishes = this.catalogue.items;
   protected readonly ticked = signal<string[]>([]);
-  protected readonly chosen = signal(VatRate.fromBasisPoints(550));
-  protected readonly otherChosen = signal(false);
-  protected readonly otherText = signal('');
-  protected readonly otherRefused = signal(false);
+  protected readonly pick = new RatePick();
+  protected readonly groupRate = signal(VatRate.fromBasisPoints(550));
 
   constructor() {
     this.feeds.load();
   }
 
   protected openDefaultSheet(): void {
-    this.chosen.set(this.defaultRate());
-    this.otherChosen.set(false);
-    this.otherText.set('');
-    this.otherRefused.set(false);
+    this.pick.startAt(this.defaultRate());
     this.openSheet.set('default');
   }
 
   protected confirmDefault(): void {
-    const rate = this.otherChosen() ? VatRate.parse(this.otherText()) : this.chosen();
-    if (!rate) {
-      this.otherRefused.set(true);
-      return;
+    const rate = this.pick.rate();
+    if (rate) {
+      this.plan.update(plan => plan.withDefault(rate));
+      this.openSheet.set(null);
     }
-    this.plan.update(plan => plan.withDefault(rate));
-    this.openSheet.set(null);
   }
 
   protected openNewRateSheet(): void {
-    this.chosen.set(this.unusedRates()[0]);
-    this.otherChosen.set(false);
-    this.otherText.set('');
-    this.otherRefused.set(false);
+    this.pick.startAt(this.unusedRates()[0]);
     this.openSheet.set('new-rate');
   }
 
   protected chooseDishesForNewRate(): void {
-    const rate = this.otherChosen() ? VatRate.parse(this.otherText()) : this.chosen();
-    if (!rate) {
-      this.otherRefused.set(true);
-      return;
+    const rate = this.pick.rate();
+    if (rate) {
+      this.chooseDishesAt(rate);
     }
-    this.chooseDishesAt(rate);
   }
 
   protected chooseDishesAt(rate: VatRate): void {
-    this.chosen.set(rate);
+    this.groupRate.set(rate);
     this.ticked.set(this.plan().dishesAt(rate));
     this.openSheet.set('dishes');
   }
@@ -213,7 +159,7 @@ export class VatRatesScreen {
   }
 
   protected confirmDishes(): void {
-    this.plan.update(plan => plan.withDishesAt(this.chosen(), this.ticked()));
+    this.plan.update(plan => plan.withDishesAt(this.groupRate(), this.ticked()));
     this.openSheet.set(null);
   }
 }
