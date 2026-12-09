@@ -24,6 +24,7 @@ import { RatePicker } from './rate-picker';
         <p class="mt-3 text-sm text-ink-soft">Vos taux n'ont pas pu être chargés.</p>
         <button type="button" class="mt-4" (click)="feeds.load()">Réessayer</button>
       } @else {
+        <p class="mt-3 text-ink">Tous vos plats sont à votre taux par défaut, sauf ceux que vous placez à un autre taux ci-dessous.</p>
         <section aria-labelledby="default-rate" class="mt-6">
           <h2 id="default-rate" class="field-label">Taux par défaut</h2>
           <div class="mt-2 flex items-center justify-between gap-3">
