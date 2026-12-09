@@ -32,7 +32,7 @@ export class Stand {
     }
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[]): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints?: number): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
@@ -41,7 +41,7 @@ export class Stand {
           name: item.name,
           price: item.price,
           variants: item.variants?.map(({ name, price }) => ({ name, price })),
-          vatBasisPoints: item.vatBasisPoints,
+          vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
           soldOut: this._soldOut.includes(new ItemId(item.itemId)),
         })),
       closed: this._closed,
