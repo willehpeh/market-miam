@@ -33,7 +33,11 @@ import { VatRate } from './vat-rate';
           <h2 id="other-rates" class="field-label">Autres taux</h2>
           @for (group of groups(); track group.rate.basisPoints()) {
             <section [attr.aria-labelledby]="'rate-' + group.rate.basisPoints()" class="mt-4">
-              <h3 [id]="'rate-' + group.rate.basisPoints()" class="text-xl font-bold text-ink">{{ group.rate.label() }}</h3>
+              <div class="flex items-center justify-between gap-2 py-2">
+                <h3 [id]="'rate-' + group.rate.basisPoints()" class="text-xl font-bold text-ink">{{ group.rate.label() }}</h3>
+                <button type="button" class="min-h-11 bg-transparent px-1 font-bold text-brand shadow-none hover:bg-transparent active:bg-transparent"
+                        [attr.aria-label]="'Gérer les plats à ' + group.rate.label()" (click)="chooseDishesAt(group.rate)">Gérer</button>
+              </div>
               <ul class="mt-2 divide-y divide-line border-y border-line">
                 @for (dish of group.dishes; track dish.itemId()) {
                   <li class="py-3 font-bold text-ink">{{ dish.name() }}</li>
