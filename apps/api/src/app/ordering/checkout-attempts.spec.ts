@@ -27,4 +27,13 @@ describe('Checkout attempts', () => {
 
     expect(() => attempts.count(visitor)).not.toThrow();
   });
+
+  it('tells a refused visitor how many seconds until their window closes', () => {
+    const attempts = new CheckoutAttempts(clock);
+    Array.from({ length: 60 }).forEach(() => attempts.count(visitor));
+
+    now = now.plusMinutes(4);
+
+    expect(() => attempts.count(visitor)).toThrow(expect.objectContaining({ secondsToWait: 360 }));
+  });
 });
