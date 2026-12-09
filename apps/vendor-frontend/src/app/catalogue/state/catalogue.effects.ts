@@ -132,7 +132,12 @@ export class CatalogueEffects {
   setVatRates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SetVatRates),
-      concatMap(({ rates }) => this.catalogue.setVatRates(rates).pipe(map(() => SetVatRatesSuccess({ rates })))),
+      concatMap(({ rates }) =>
+        this.catalogue.setVatRates(rates).pipe(
+          map(() => SetVatRatesSuccess({ rates })),
+          catchError(() => of(ErrorRaised({ message: "Vos taux de TVA n'ont pas été enregistrés. Veuillez réessayer." }))),
+        ),
+      ),
     ),
   );
 
