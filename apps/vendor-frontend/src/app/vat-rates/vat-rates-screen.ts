@@ -20,10 +20,10 @@ import { VatRate } from './vat-rate';
       } @else if (feeds.failed()) {
         <p class="mt-3 text-sm text-ink-soft">Vos taux n'ont pas pu être chargés.</p>
         <button type="button" class="mt-4" (click)="feeds.load()">Réessayer</button>
-      } @else if (defaultRate(); as rate) {
+      } @else {
         <section aria-labelledby="default-rate" class="mt-6">
           <h2 id="default-rate" class="field-label">Taux par défaut</h2>
-          <p class="mt-2 text-3xl font-bold text-ink">{{ rate.label() }}</p>
+          <p class="mt-2 text-3xl font-bold text-ink">{{ defaultRate().label() }}</p>
         </section>
         <section aria-labelledby="other-rates" class="mt-6">
           <h2 id="other-rates" class="field-label">Autres taux</h2>
@@ -45,10 +45,7 @@ import { VatRate } from './vat-rate';
 export class VatRatesScreen {
   private readonly catalogue = inject(CatalogueFacade);
   protected readonly feeds = Feeds.of(this.catalogue);
-  protected readonly defaultRate = computed(() => {
-    const rates = this.catalogue.vatRates();
-    return rates && VatRate.fromBasisPoints(rates.usualVatBasisPoints);
-  });
+  protected readonly defaultRate = computed(() => VatRate.fromBasisPoints(this.catalogue.vatRates()?.usualVatBasisPoints ?? 550));
   protected readonly groups = computed(() => {
     const dishRates = this.catalogue.vatRates()?.dishVatBasisPoints ?? {};
     const points = [...new Set(Object.values(dishRates))].sort((a, b) => a - b);
