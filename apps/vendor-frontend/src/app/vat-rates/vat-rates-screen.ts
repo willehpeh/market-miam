@@ -60,7 +60,10 @@ import { RatePicker } from './rate-picker';
         <section role="dialog" aria-modal="true" aria-labelledby="new-rate-sheet">
           <h2 id="new-rate-sheet">Un autre taux</h2>
           <mm-rate-picker name="new-rate" [rates]="unusedRates()" [pick]="pick" />
-          <button type="button" class="mt-2" (click)="chooseDishesForNewRate()">Choisir les plats</button>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
+            <button type="button" (click)="chooseDishesForNewRate()">Choisir les plats</button>
+          </div>
         </section>
       </div>
     }
@@ -82,7 +85,10 @@ import { RatePicker } from './rate-picker';
               </label>
             }
           </div>
-          <button type="button" class="mt-2" (click)="confirmDishes()">Valider</button>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
+            <button type="button" (click)="confirmDishes()">Valider</button>
+          </div>
         </section>
       </div>
     }
