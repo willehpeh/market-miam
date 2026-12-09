@@ -11,6 +11,7 @@ import {
   ReorderItemsSuccess,
   RetireItemSuccess,
   ReviseItemSuccess,
+  SetVatRatesSuccess,
   UploadItemPhoto,
   UploadItemPhotoFailure,
   UploadItemPhotoSuccess,
@@ -80,6 +81,11 @@ export const catalogueFeature = createFeature({
     on(RetireItemSuccess, (state, { itemId }): CatalogueState => ({
       ...state,
       items: state.items.filter(item => item.itemId !== itemId),
+    })),
+    on(SetVatRatesSuccess, (state, { rates }): CatalogueState => ({
+      ...state,
+      usualVatBasisPoints: rates.usualVatBasisPoints,
+      items: state.items.map(item => ({ ...item, vatBasisPoints: rates.dishVatBasisPoints[item.itemId] })),
     })),
     on(ChangeItemPhotoSuccess, (state, { itemId, imageReference }): CatalogueState => ({
       ...state,

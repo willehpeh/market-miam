@@ -25,6 +25,7 @@ export const ReorderItems = createAction('[Catalogue] Reorder Items', props<{ it
 export const ReorderItemsSuccess = createAction('[Catalogue] Reorder Items Success', props<{ itemIds: string[] }>());
 export const ReorderItemsFailure = createAction('[Catalogue] Reorder Items Failure');
 export const SetVatRates = createAction('[Catalogue] Set VAT Rates', props<{ rates: VatRates }>());
+export const SetVatRatesSuccess = createAction('[Catalogue] Set VAT Rates Success', props<{ rates: VatRates }>());
 export const RetireItem = createAction('[Catalogue] Retire Item', props<{ itemId: string }>());
 export const RetireItemSuccess = createAction('[Catalogue] Retire Item Success', props<{ itemId: string }>());
 export const RetireItemFailure = createAction('[Catalogue] Retire Item Failure');

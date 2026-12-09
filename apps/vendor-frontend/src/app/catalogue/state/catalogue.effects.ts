@@ -20,7 +20,7 @@ import {
   ChangeItemPhoto,
   ChangeItemPhotoFailure,
   ChangeItemPhotoSuccess, LoadCatalogue, LoadCatalogueFailure,
-  LoadCatalogueSuccess, ReorderItems, ReorderItemsFailure, ReorderItemsSuccess, RetireItem, SetVatRates,
+  LoadCatalogueSuccess, ReorderItems, ReorderItemsFailure, ReorderItemsSuccess, RetireItem, SetVatRates, SetVatRatesSuccess,
   RetireItemFailure, RetireItemSuccess, ReviseItem, ReviseItemFailure, ReviseItemSuccess, UploadItemPhoto,
   UploadItemPhotoFailure, UploadItemPhotoSuccess, UploadItemPhotoTooLarge
 } from './catalogue.actions';
@@ -129,12 +129,11 @@ export class CatalogueEffects {
     ),
   );
 
-  setVatRates$ = createEffect(
-    () => this.actions$.pipe(
+  setVatRates$ = createEffect(() =>
+    this.actions$.pipe(
       ofType(SetVatRates),
-      concatMap(({ rates }) => this.catalogue.setVatRates(rates)),
+      concatMap(({ rates }) => this.catalogue.setVatRates(rates).pipe(map(() => SetVatRatesSuccess({ rates })))),
     ),
-    { dispatch: false },
   );
 
   retireItem$ = createEffect(() =>
