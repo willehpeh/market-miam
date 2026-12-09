@@ -6,6 +6,12 @@ export interface FakeStripeAccount {
   metadata: Record<string, string>;
 }
 
+async function bodyOf(req: IncomingMessage): Promise<string> {
+  let body = '';
+  for await (const chunk of req) body += chunk;
+  return body;
+}
+
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -34,6 +40,12 @@ export class FakeStripe {
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
       return send(res, 200, { id: `accttok_test_${++this.lastToken}`, object: 'v2.core.account_token', used: false });
+    }
+    if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
+      const { metadata } = JSON.parse(await bodyOf(req)) as { metadata: Record<string, string> };
+      const account = { id: `acct_fake_${this.accounts.length + 1}`, metadata };
+      this.accounts.push(account);
+      return send(res, 200, { ...account, object: 'v2.core.account' });
     }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
   }
