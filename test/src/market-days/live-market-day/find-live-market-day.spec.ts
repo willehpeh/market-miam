@@ -142,6 +142,12 @@ describe('Find Live Market Day', () => {
     expect(await findLiveDay()).toMatchObject({ takesOrders: false });
   });
 
+  it('takes no orders for a vendor who has provided no mentions légales, so no VAT regime', async () => {
+    given(menuSet(TODAY, 'item-1'));
+
+    expect(await findLiveDay()).toMatchObject({ takesOrders: false });
+  });
+
   it.each<[string, () => Promise<void>]>([
     ['a vendor under the franchise en base', () => legalIdentities.provide('vendor-1', identityView('franchise'))],
     ['a vendor who charges VAT once their rates are saved', async () => {
