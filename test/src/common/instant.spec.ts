@@ -55,4 +55,16 @@ describe('Instant', () => {
       expect([inParis.date().value(), inParis.time().value()]).toEqual([date, time]);
     });
   });
+
+  it.each([
+    ['an earlier instant', '2026-12-09T09:59:59.999Z', true],
+    ['the same instant', '2026-12-09T10:00:00.000Z', false],
+    ['a later instant', '2026-12-09T10:00:00.001Z', false],
+  ])('tells %s is before another', (_, instant, before) => {
+    expect(new Instant(instant).isBefore(new Instant('2026-12-09T10:00:00.000Z'))).toBe(before);
+  });
+
+  it('counts the seconds until a later instant, to the millisecond', () => {
+    expect(new Instant('2026-12-09T10:00:00.000Z').secondsUntil(new Instant('2026-12-09T10:06:00.500Z'))).toBe(360.5);
+  });
 });
