@@ -31,6 +31,22 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return within(screen.getByRole('region', { name: rate })).getAllByRole('listitem').map(item => item.textContent?.trim() ?? '');
   }
 
+  changeDefaultRate(): this {
+    return this.press(screen.getByRole('button', { name: /modifier le taux par défaut/i }));
+  }
+
+  pickRate(rate: string): this {
+    return this.press(within(this.sheet()).getByRole('radio', { name: rate }));
+  }
+
+  confirm(): this {
+    return this.press(within(this.sheet()).getByRole('button', { name: /valider/i }));
+  }
+
+  private sheet(): HTMLElement {
+    return screen.getByRole('dialog');
+  }
+
   loadingStatus(): HTMLElement {
     return screen.getByRole('status', { name: /chargement/i });
   }

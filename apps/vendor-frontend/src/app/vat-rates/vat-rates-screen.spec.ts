@@ -54,6 +54,14 @@ describe('VatRatesScreen', () => {
     expect(page.defaultRate()).toHaveTextContent('5,5 %');
   });
 
+  it('changes the default rate to the one the vendor picks', async () => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    page.changeDefaultRate().pickRate('10 %').confirm();
+
+    expect(page.defaultRate()).toHaveTextContent('10 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
