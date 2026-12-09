@@ -76,4 +76,14 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
       .rejects.toThrow(`Stripe refused our key: ${status}`);
   });
+
+  describe('once the registration\'s token has expired, its hour over', () => {
+    it('answers created for a registration resent after its account was made', async () => {
+      const registration = { vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() };
+      await accounts.createFor(registration);
+      stripe.expireTokens();
+
+      expect(await accounts.createFor(registration)).toBe('created');
+    });
+  });
 });

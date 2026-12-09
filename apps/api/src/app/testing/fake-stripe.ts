@@ -28,6 +28,7 @@ export class FakeStripe {
   private expressOnlyInThePreview = false;
   private everyCallAnswered?: number;
   private delayMs = 0;
+  private tokensExpired = false;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -63,6 +64,10 @@ export class FakeStripe {
 
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
+  }
+
+  expireTokens(): void {
+    this.tokensExpired = true;
   }
 
   answerAfter(ms: number): void {
@@ -106,6 +111,9 @@ export class FakeStripe {
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
       const key = req.headers['idempotency-key'];
+      if (this.tokensExpired) {
+        return send(res, 400, { error: { code: 'token_expired', message: 'The account token has expired.' } });
+      }
       const replied = typeof key === 'string' ? this.replies.get(key) : undefined;
       if (replied) {
         return send(res, replied.status, replied.body);
