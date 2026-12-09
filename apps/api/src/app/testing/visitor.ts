@@ -16,6 +16,12 @@ export class Visitor {
     return new Visitor(this.app, { ...this.headers, 'X-Forwarded-For': address });
   }
 
+  async sendMalformedCheckouts(count: number): Promise<void> {
+    for (let attempt = 1; attempt <= count; attempt++) {
+      await this.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
+    }
+  }
+
   storefront(subdomain: string): Test {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}`);
   }

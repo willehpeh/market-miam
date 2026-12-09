@@ -129,9 +129,7 @@ describe('Starting a checkout over HTTP', () => {
 
     beforeEach(async () => {
       visitor = Visitor.at(app, '203.0.113.7');
-      for (let attempt = 1; attempt <= 60; attempt++) {
-        await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
-      }
+      await visitor.sendMalformedCheckouts(60);
     });
 
     it('answers 429 to their next, whatever the answers to those 60, before asking for the storefront', async () => {
@@ -151,5 +149,11 @@ describe('Starting a checkout over HTTP', () => {
     it('takes no forged X-Forwarded-For for another visitor', async () => {
       await visitor.forgingForwardedFor('198.51.100.4').startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(429);
     });
+  });
+
+  it('counts every visitor Cloudflare names no address for as one', async () => {
+    await new Visitor(app).sendMalformedCheckouts(60);
+
+    await new Visitor(app).startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(429);
   });
 });
