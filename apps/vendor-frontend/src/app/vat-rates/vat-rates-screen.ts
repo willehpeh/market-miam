@@ -7,11 +7,12 @@ import { VatRatePlan } from './vat-rate-plan';
 import { VatRate } from './vat-rate';
 import { RatePick } from './rate-pick';
 import { RatePicker } from './rate-picker';
+import { Sheet } from './sheet';
 
 @Component({
   selector: 'mm-vat-rates-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, Spinner, RatePicker],
+  imports: [Card, Spinner, RatePicker, Sheet],
   template: `
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Vos taux de TVA</h1>
@@ -55,23 +56,14 @@ import { RatePicker } from './rate-picker';
       }
     </mm-card>
 
-    @if (openSheet() === 'new-rate') {
-      <div class="sheet">
-        <section role="dialog" aria-modal="true" aria-labelledby="new-rate-sheet">
-          <h2 id="new-rate-sheet">Un autre taux</h2>
+    @switch (openSheet()) {
+      @case ('new-rate') {
+        <mm-sheet heading="Un autre taux" confirmLabel="Choisir les plats" (cancelled)="openSheet.set(null)" (confirmed)="chooseDishesForNewRate()">
           <mm-rate-picker name="new-rate" [rates]="unusedRates()" [pick]="pick" />
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
-            <button type="button" (click)="chooseDishesForNewRate()">Choisir les plats</button>
-          </div>
-        </section>
-      </div>
-    }
-
-    @if (openSheet() === 'dishes') {
-      <div class="sheet">
-        <section role="dialog" aria-modal="true" aria-labelledby="dishes-sheet">
-          <h2 id="dishes-sheet">Plats à {{ groupRate().label() }}</h2>
+        </mm-sheet>
+      }
+      @case ('dishes') {
+        <mm-sheet [heading]="'Plats à ' + groupRate().label()" (cancelled)="openSheet.set(null)" (confirmed)="confirmDishes()">
           <div class="flex flex-col gap-2">
             @for (dish of dishes(); track dish.itemId()) {
               <label class="choice">
@@ -85,30 +77,18 @@ import { RatePicker } from './rate-picker';
               </label>
             }
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
-            <button type="button" (click)="confirmDishes()">Valider</button>
-          </div>
-        </section>
-      </div>
-    }
-
-    @if (openSheet() === 'default') {
-      <div class="sheet">
-        <section role="dialog" aria-modal="true" aria-labelledby="default-sheet">
-          <h2 id="default-sheet">Taux par défaut</h2>
+        </mm-sheet>
+      }
+      @case ('default') {
+        <mm-sheet heading="Taux par défaut" (cancelled)="openSheet.set(null)" (confirmed)="confirmDefault()">
           <mm-rate-picker name="default-rate" [rates]="offeredRates" [pick]="pick" />
           @if (!pick.other() && plan().hasGroupAt(pick.chosen())) {
             <p role="note" class="rounded-card bg-surface-sunk p-3 text-sm text-ink-soft">
               Vos plats à {{ pick.chosen().label() }} rejoindront le taux par défaut.
             </p>
           }
-          <div class="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
-            <button type="button" (click)="confirmDefault()">Valider</button>
-          </div>
-        </section>
-      </div>
+        </mm-sheet>
+      }
     }
   `
 })
