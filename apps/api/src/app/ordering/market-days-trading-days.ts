@@ -14,6 +14,7 @@ import {
   VariantPricing,
   VendorMarketDay,
 } from '@market-miam/ordering';
+import { VatRate } from '@market-miam/shared-kernel';
 
 const NOT_YET_OPEN_PHASES = ['due', 'future'];
 const ENDED_PHASES = ['over', 'past'];
@@ -37,7 +38,11 @@ export class MarketDaysTradingDays implements TradingDays {
   }
 
   private dishOnMenu(dish: LiveDish): DishOnMenu {
-    return dish.soldOut ? new SoldOutDish() : new DishOnSale(dish.name, this.pricingOf(dish));
+    return dish.soldOut ? new SoldOutDish() : new DishOnSale(dish.name, this.pricingOf(dish), this.vatRateOf(dish));
+  }
+
+  private vatRateOf({ vatBasisPoints }: LiveDish): VatRate | undefined {
+    return vatBasisPoints === undefined ? undefined : VatRate.fromBasisPoints(vatBasisPoints);
   }
 
   private pricingOf({ price, variants = [] }: LiveDish): DishPricing {
