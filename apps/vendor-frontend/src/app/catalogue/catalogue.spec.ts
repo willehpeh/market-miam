@@ -491,6 +491,14 @@ describe('Catalogue', () => {
     expect(facade.vatRates()).toEqual({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 550 } });
   });
 
+  it('says the VAT rates were not saved when the save fails', () => {
+    facade.setVatRates({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
+
+    httpCtrl.expectOne('/api/catalogue/vat-rates').flush(null, { status: 400, statusText: 'Bad Request' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBeDefined();
+  });
+
   it('reorders the items it holds on success', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: 'À l\'ancienne', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
     facade.load();
