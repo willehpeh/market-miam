@@ -123,4 +123,13 @@ describe('Starting a checkout over HTTP', () => {
       .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], acceptedTermsOfSale })
       .expect(400);
   });
+
+  it('answers 429 to a visitor past 60 attempts in ten minutes, whatever the answers to those attempts, before asking for the storefront', async () => {
+    const visitor = new Visitor(app);
+    for (let attempt = 1; attempt <= 60; attempt++) {
+      await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
+    }
+
+    await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(429);
+  });
 });
