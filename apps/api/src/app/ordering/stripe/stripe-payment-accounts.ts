@@ -1,4 +1,4 @@
-import { AccountCreation, PaymentAccount, PaymentAccounts, PaymentAccountsUnreachableError, Registration } from '@market-miam/ordering';
+import { AccountCreation, PaymentAccount, PaymentAccounts, Registration } from '@market-miam/ordering';
 import { StripeApi } from './stripe-api';
 
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
@@ -25,9 +25,6 @@ export class StripePaymentAccounts implements PaymentAccounts {
       idempotencyKey: registrationId,
       version: EXPRESS_COVERED_BY_STRIPE,
     });
-    if (response.status === 429 || response.status >= 500) {
-      throw new PaymentAccountsUnreachableError();
-    }
     return response.ok ? 'created' : 'refused';
   }
 

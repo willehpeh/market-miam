@@ -10,7 +10,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
   beforeEach(async () => {
     stripe = new FakeStripe();
-    accounts = new StripePaymentAccounts(new StripeApi(await stripe.start(), 'sk_test_fake'));
+    accounts = new StripePaymentAccounts(new StripeApi(await stripe.start(), 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
   });
 
   afterEach(async () => {

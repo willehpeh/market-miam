@@ -4,13 +4,13 @@ export class StripeApi {
   constructor(
     private readonly baseUrl: string,
     private readonly secretKey: string,
+    private readonly unreachable: () => Error,
   ) {}
 
   post(path: string, { body, idempotencyKey, version }: Post): Promise<Response> {
-    return fetch(new URL(path, this.baseUrl), {
+    return this.call(path, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${this.secretKey}`,
         'content-type': 'application/json',
         'idempotency-key': idempotencyKey,
         'stripe-version': version,
@@ -20,6 +20,17 @@ export class StripeApi {
   }
 
   get(path: string): Promise<Response> {
-    return fetch(new URL(path, this.baseUrl), { headers: { authorization: `Bearer ${this.secretKey}` } });
+    return this.call(path, {});
+  }
+
+  private async call(path: string, request: RequestInit): Promise<Response> {
+    const response = await fetch(new URL(path, this.baseUrl), {
+      ...request,
+      headers: { ...request.headers, authorization: `Bearer ${this.secretKey}` },
+    });
+    if (response.status === 429 || response.status >= 500) {
+      throw this.unreachable();
+    }
+    return response;
   }
 }
