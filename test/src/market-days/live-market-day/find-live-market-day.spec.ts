@@ -105,6 +105,15 @@ describe('Find Live Market Day', () => {
     ]);
   });
 
+  it('gives a dish with no rate of its own the usual VAT rate', async () => {
+    await catalogues.setVatRates(550, {}, 'vendor-1');
+    given(menuSet(TODAY, 'item-1'));
+
+    expect((await findLiveDay())?.dishes).toEqual([
+      { itemId: 'item-1', name: 'Bourguignon', price: 500, vatBasisPoints: 550, soldOut: false },
+    ]);
+  });
+
   it('leaves out a dish on its menu that the catalogue doesn’t hold yet, so no price is guessed', async () => {
     given(menuSet(TODAY, 'item-1', 'item-3'));
 
