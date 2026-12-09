@@ -7,9 +7,11 @@ export class RatePick {
   readonly otherText = signal('');
   readonly refused = signal(false);
 
-  startAt(rate: VatRate): void {
-    this.chosen.set(rate);
-    this.other.set(false);
+  startAt(rate: VatRate | undefined): void {
+    if (rate) {
+      this.chosen.set(rate);
+    }
+    this.other.set(!rate);
     this.otherText.set('');
     this.refused.set(false);
   }
