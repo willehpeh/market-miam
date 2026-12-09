@@ -127,7 +127,6 @@ describe("A vendor's life, from invitation to erasure", () => {
       async () => (await visitor.storefront('chez-marie')).body,
       (body) =>
         body.editeur?.publicationDirector === 'Marie Dupont' &&
-        body.items?.every((item: { vatBasisPoints?: number }) => item.vatBasisPoints === undefined) &&
         body.upcomingMarkets?.some((day: { date: string; cancelled: boolean }) => day.date === tuesdayOff.date && day.cancelled),
     );
     expect(storefront).toMatchObject({
@@ -151,7 +150,10 @@ describe("A vendor's life, from invitation to erasure", () => {
     );
 
     expect((await vendor.storefront()).body).toMatchObject({ name: 'Chez Marie', published: true, subdomain: 'chez-marie' });
-    const catalogue = (await vendor.catalogue()).body;
+    const catalogue = await eventually(
+      async () => (await vendor.catalogue()).body,
+      (body) => body.usualVatBasisPoints === 1000 && body.items?.[1]?.vatBasisPoints === undefined,
+    );
     expect(catalogue).toMatchObject({ usualVatBasisPoints: 1000, items: [{ itemId: 'item-1', price: 1400 }, { itemId: 'item-2' }] });
     expect(catalogue.items).toHaveLength(2);
     expect(catalogue.items[1].vatBasisPoints).toBeUndefined();

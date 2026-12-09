@@ -1,9 +1,9 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { FindCustomerStorefront } from './find-customer-storefront';
-import { CustomerStorefront, Editeur, UpcomingMarket } from './customer-storefront';
+import { CustomerStorefront, CustomerStorefrontItem, Editeur, UpcomingMarket } from './customer-storefront';
 import { SubdomainRegistry } from '../subdomain-registry';
 import { VendorStorefrontViews } from '../vendor-storefront-view';
-import { CatalogueViews } from '../catalogue-view';
+import { CatalogueViewItem, CatalogueViews } from '../catalogue-view';
 import { VendorLegalIdentityView, VendorLegalIdentityViews } from '../vendor-legal-identity-view';
 import { FindUpcomingMarketDays, FindUpcomingMarketDaysHandler, MarketDayOccurrence } from '../market-schedule-view';
 
@@ -35,7 +35,7 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       description: view.description,
       phone: view.phone,
       coverPhoto: view.imageReference || null,
-      items: catalogue.items,
+      items: catalogue.items.map(item => this.asCustomerItem(item)),
       cartePricesVisible: view.cartePricesVisible,
       upcomingMarkets: await this.upcomingMarketsFor(vendorId),
       editeur: editeurFrom(await this.legalIdentities.findByVendor(vendorId)),
@@ -55,6 +55,18 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       .map(day => this.asUpcomingMarket(day));
   }
 
+  private asCustomerItem(item: CatalogueViewItem): CustomerStorefrontItem {
+    return {
+      itemId: item.itemId,
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      imageReference: item.imageReference,
+      variants: item.variants,
+      allergens: item.allergens,
+    };
+  }
+
   private asUpcomingMarket(day: MarketDayOccurrence): UpcomingMarket {
     return {
       marketId: day.marketId,
@@ -71,7 +83,7 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       // Decision 56: the occurrence carries clock truth alone, so the absence guard this
       // field has always documented — never true for an absent day — lands here instead.
       inProgress: !day.absent && day.phase === 'trading',
-      items: day.items,
+      items: day.items.map(item => this.asCustomerItem(item)),
       soldOutItemIds: day.soldOutItemIds,
     };
   }

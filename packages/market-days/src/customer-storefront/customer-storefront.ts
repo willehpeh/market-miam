@@ -1,4 +1,12 @@
-import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
+export type CustomerStorefrontItem = {
+  itemId: string;
+  name: string;
+  description: string;
+  price?: number;
+  imageReference: string;
+  variants?: { name: string; description: string; price: number }[];
+  allergens: string[] | null;
+};
 
 export type UpcomingMarket = {
   marketId: string;
@@ -17,7 +25,7 @@ export type UpcomingMarket = {
   inProgress: boolean;
   // The day's menu, joined from the catalogue upstream; empty when nothing is planned
   // or the day is cancelled.
-  items: CatalogueViewItem[];
+  items: CustomerStorefrontItem[];
   // Which of those items sold out during service — the customer card greys them in place.
   soldOutItemIds: string[];
 };
@@ -47,7 +55,7 @@ export type CustomerStorefront =
       description: string;
       phone: string;
       coverPhoto: string | null;
-      items: CatalogueViewItem[];
+      items: CustomerStorefrontItem[];
       // Whether the carte draws the prices it is carrying. The vendor's choice, opted in
       // by default; every price stays in the payload either way, and the featured market
       // card is not governed by it — that figure is the market's, not the carte's.
