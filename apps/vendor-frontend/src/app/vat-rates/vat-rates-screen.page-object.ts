@@ -67,6 +67,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return this.press(within(this.sheet()).getByRole('checkbox', { name: new RegExp(name) }));
   }
 
+  typeOtherRate(percentage: string): this {
+    return this.type(within(this.sheet()).getByRole('textbox', { name: /autre taux/i }), percentage);
+  }
+
   confirm(): this {
     return this.press(within(this.sheet()).getByRole('button', { name: /valider/i }));
   }

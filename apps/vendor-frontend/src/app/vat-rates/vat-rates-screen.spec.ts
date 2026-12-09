@@ -134,6 +134,14 @@ describe('VatRatesScreen', () => {
     expect(page.groupDishes('20 %')).toEqual(['Chaï maison', 'Bière Kingfisher']);
   });
 
+  it('takes another rate, typed with a comma', async () => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    page.changeDefaultRate().pickRate('Autre taux').typeOtherRate('7,5').confirm();
+
+    expect(page.defaultRate()).toHaveTextContent('7,5 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
