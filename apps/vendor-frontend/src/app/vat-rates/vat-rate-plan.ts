@@ -14,6 +14,10 @@ export class VatRatePlan {
     return new VatRatePlan(rates?.usualVatBasisPoints ?? 550, rates?.dishVatBasisPoints ?? {});
   }
 
+  value(): VatRates {
+    return { usualVatBasisPoints: this.defaultPoints, dishVatBasisPoints: this.dishPoints };
+  }
+
   defaultRate(): VatRate {
     return VatRate.fromBasisPoints(this.defaultPoints);
   }

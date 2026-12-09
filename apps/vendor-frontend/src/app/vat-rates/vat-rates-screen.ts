@@ -50,6 +50,7 @@ import { RatePicker } from './rate-picker';
           <button type="button" class="mx-auto mt-4 flex min-h-11 bg-transparent px-4 font-bold text-brand shadow-none hover:bg-transparent active:bg-transparent"
                   (click)="openNewRateSheet()">Ajouter un autre taux</button>
         </section>
+        <button type="button" class="mt-8 w-full min-h-14 text-lg" (click)="save()">Enregistrer</button>
       }
     </mm-card>
 
@@ -121,6 +122,10 @@ export class VatRatesScreen {
 
   constructor() {
     this.feeds.load();
+  }
+
+  protected save(): void {
+    this.catalogue.setVatRates(this.plan().value());
   }
 
   protected openDefaultSheet(): void {
