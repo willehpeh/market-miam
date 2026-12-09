@@ -27,6 +27,7 @@ export class FakeStripe {
   private lastToken = 0;
   private expressOnlyInThePreview = false;
   private everyCallAnswered?: number;
+  private delayMs = 0;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -64,6 +65,10 @@ export class FakeStripe {
     this.everyCallAnswered = status;
   }
 
+  answerAfter(ms: number): void {
+    this.delayMs = ms;
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
@@ -91,6 +96,7 @@ export class FakeStripe {
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve, this.delayMs));
     const url = new URL(req.url ?? '/', 'http://fake');
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });

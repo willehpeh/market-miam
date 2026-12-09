@@ -6,11 +6,13 @@ import { StripePaymentAccounts } from './stripe-payment-accounts';
 
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;
+  let baseUrl: string;
   let accounts: StripePaymentAccounts;
 
   beforeEach(async () => {
     stripe = new FakeStripe();
-    accounts = new StripePaymentAccounts(new StripeApi(await stripe.start(), 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
+    baseUrl = await stripe.start();
+    accounts = new StripePaymentAccounts(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
   });
 
   afterEach(async () => {
@@ -57,6 +59,14 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const nowhere = new StripePaymentAccounts(new StripeApi('http://127.0.0.1:9/', 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
 
     await expect(nowhere.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
+      .rejects.toThrow(PaymentAccountsUnreachableError);
+  });
+
+  it('leaves a registration unanswered when Stripe answers too late', async () => {
+    const impatient = new StripePaymentAccounts(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentAccountsUnreachableError(), 50));
+    stripe.answerAfter(500);
+
+    await expect(impatient.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 });
