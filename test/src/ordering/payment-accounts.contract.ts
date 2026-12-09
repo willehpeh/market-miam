@@ -19,5 +19,15 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       expect(creation).toBe('created');
       expect(await accountsMadeFor(registrationId)).toHaveLength(1);
     });
+
+    it("refuses a token that already made another registration's account", async () => {
+      const { accounts, newAccountToken } = await create();
+      const accountToken = await newAccountToken();
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: `registration-${randomUUID()}`, accountToken });
+
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: `registration-${randomUUID()}`, accountToken });
+
+      expect(creation).toBe('refused');
+    });
   });
 }

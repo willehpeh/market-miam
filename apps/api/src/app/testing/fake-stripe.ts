@@ -20,6 +20,7 @@ function send(res: ServerResponse, status: number, body: unknown): void {
 export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private server!: Server;
+  private readonly usedTokens = new Set<string>();
   private lastToken = 0;
 
   async start(): Promise<string> {
@@ -42,7 +43,11 @@ export class FakeStripe {
       return send(res, 200, { id: `accttok_test_${++this.lastToken}`, object: 'v2.core.account_token', used: false });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
-      const { metadata } = JSON.parse(await bodyOf(req)) as { metadata: Record<string, string> };
+      const { account_token, metadata } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string> };
+      if (this.usedTokens.has(account_token)) {
+        return send(res, 400, { error: { code: 'token_already_used', message: `The token ${account_token} has already been used. Each account token can only be used once.` } });
+      }
+      this.usedTokens.add(account_token);
       const account = { id: `acct_fake_${this.accounts.length + 1}`, metadata };
       this.accounts.push(account);
       return send(res, 200, { ...account, object: 'v2.core.account' });
