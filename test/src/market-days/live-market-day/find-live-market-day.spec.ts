@@ -43,9 +43,7 @@ const pizza: CatalogueViewItem = {
   ],
 };
 
-type CatalogueViewItemWithRate = CatalogueViewItem & { vatBasisPoints?: number };
-
-const chai: CatalogueViewItemWithRate = {
+const chai: CatalogueViewItem = {
   itemId: 'item-3',
   name: 'Chaï',
   description: '',

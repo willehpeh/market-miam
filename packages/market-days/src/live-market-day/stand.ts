@@ -41,6 +41,7 @@ export class Stand {
           name: item.name,
           price: item.price,
           variants: item.variants?.map(({ name, price }) => ({ name, price })),
+          vatBasisPoints: item.vatBasisPoints,
           soldOut: this._soldOut.includes(new ItemId(item.itemId)),
         })),
       closed: this._closed,
