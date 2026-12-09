@@ -133,6 +133,10 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     return screen.getByRole('link', { name: /vos taux de tva/i });
   }
 
+  queryOrderingSetupHeading(): HTMLElement | null {
+    return screen.queryByRole('heading', { name: /préparer la prise de commande/i });
+  }
+
   publishButton(): HTMLElement {
     return screen.getByRole('button', { name: 'Publier' });
   }

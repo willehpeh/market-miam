@@ -180,6 +180,16 @@ describe('Dashboard', () => {
     expect(page.vatRatesStep()).toHaveAttribute('href', '/dashboard/vat-rates');
   });
 
+  it('shows no preparing to take orders to a vendor under the franchise en base, who has no VAT step', async () => {
+    const stores = fakeStores();
+    const page = await DashboardPageObject.render(stores);
+    deliverReady(stores, { published: true });
+    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
+    page.detectChanges();
+
+    expect(page.queryOrderingSetupHeading()).not.toBeInTheDocument();
+  });
+
   it('stops asking once the mentions légales are provided', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
