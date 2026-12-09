@@ -1,13 +1,20 @@
+type Post = { body: object; idempotencyKey: string; version: string };
+
 export class StripeApi {
   constructor(
     private readonly baseUrl: string,
     private readonly secretKey: string,
   ) {}
 
-  post(path: string, body: object, idempotencyKey: string): Promise<Response> {
+  post(path: string, { body, idempotencyKey, version }: Post): Promise<Response> {
     return fetch(new URL(path, this.baseUrl), {
       method: 'POST',
-      headers: { authorization: `Bearer ${this.secretKey}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey },
+      headers: {
+        authorization: `Bearer ${this.secretKey}`,
+        'content-type': 'application/json',
+        'idempotency-key': idempotencyKey,
+        'stripe-version': version,
+      },
       body: JSON.stringify(body),
     });
   }

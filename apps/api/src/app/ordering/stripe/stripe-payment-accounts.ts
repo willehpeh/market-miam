@@ -1,6 +1,8 @@
 import { AccountCreation, PaymentAccount, PaymentAccounts, Registration } from '@market-miam/ordering';
 import { StripeApi } from './stripe-api';
 
+const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
+
 type StripeAccount = {
   metadata: { vendorId: string; registrationId: string };
 };
@@ -10,13 +12,17 @@ export class StripePaymentAccounts implements PaymentAccounts {
 
   async createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
     const response = await this.stripe.post('v2/core/accounts', {
-      account_token: accountToken,
-      identity: { country: 'fr' },
-      dashboard: 'express',
-      defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
-      configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
-      metadata: { vendorId, registrationId },
-    }, registrationId);
+      body: {
+        account_token: accountToken,
+        identity: { country: 'fr' },
+        dashboard: 'express',
+        defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
+        configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+        metadata: { vendorId, registrationId },
+      },
+      idempotencyKey: registrationId,
+      version: EXPRESS_COVERED_BY_STRIPE,
+    });
     return response.ok ? 'created' : 'refused';
   }
 
