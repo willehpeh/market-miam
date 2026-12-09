@@ -18,7 +18,7 @@ export class AttemptWindow {
   admitAt(instant: Instant): void {
     this.attempts += 1;
     if (this.attempts > this.budget) {
-      throw new TooManyCheckoutAttemptsError(instant.secondsUntil(this.closes));
+      throw new TooManyCheckoutAttemptsError(Math.ceil(instant.secondsUntil(this.closes)));
     }
   }
 }
