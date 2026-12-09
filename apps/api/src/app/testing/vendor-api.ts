@@ -2,7 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import request, { Test } from 'supertest';
 import { FakeTokenVerifier } from './fake-token-verifier';
 
-type Verb = 'get' | 'post' | 'put';
+type Verb = 'get' | 'post' | 'put' | 'delete';
 
 // The vendor API as the vendor app calls it, signed in as one vendor (ADR 0064).
 export class VendorApi {
@@ -36,6 +36,14 @@ export class VendorApi {
     return this.call('post', '/catalogue').send(item);
   }
 
+  reviseItem(itemId: string, revision: object): Test {
+    return this.call('put', `/catalogue/${itemId}`).send(revision);
+  }
+
+  retireItem(itemId: string): Test {
+    return this.call('delete', `/catalogue/${itemId}`);
+  }
+
   catalogue(): Test {
     return this.call('get', '/catalogue');
   }
@@ -46,6 +54,18 @@ export class VendorApi {
 
   registerSchedule(schedule: object): Test {
     return this.call('post', '/market-schedules').send(schedule);
+  }
+
+  schedules(): Test {
+    return this.call('get', '/market-schedules');
+  }
+
+  declareAbsence(scheduleId: string, absence: { from: string; to: string }): Test {
+    return this.call('post', `/market-schedules/${scheduleId}/absences`).send(absence);
+  }
+
+  upcomingMarketDays(): Test {
+    return this.call('get', '/market-days/upcoming');
   }
 
   setMenu(marketId: string, date: string, itemIds: string[]): Test {
@@ -62,6 +82,10 @@ export class VendorApi {
 
   provideLegalIdentity(identity: object): Test {
     return this.call('put', '/legal-identity').send(identity);
+  }
+
+  legalIdentity(): Test {
+    return this.call('get', '/legal-identity');
   }
 
   publish(): Test {

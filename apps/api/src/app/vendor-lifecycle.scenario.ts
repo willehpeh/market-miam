@@ -23,22 +23,33 @@ const legalIdentity = {
   legalForm: 'SARL',
   shareCapital: '5000',
   registryCity: 'Nanterre',
-  legalRepresentative: 'Marie Dupont',
+  legalRepresentative: 'Marie Dupnt',
 };
 
-const schedule = {
-  scheduleId: 'schedule-1',
-  startDate: '2026-12-01',
-  market: { id: 'market-1', name: 'Marché de Sceaux', codePostal: '92330', town: 'Sceaux' },
-  days: [{ day: 'TUE', startTime: '07:00', endTime: '13:00' }],
-  frequency: { weeks: 1 },
+const boeufBourguignon = { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté', price: 1300, allergens: [] };
+const pizza = {
+  itemId: 'item-2',
+  name: 'Pizza',
+  description: 'Au feu de bois',
+  variants: [
+    { name: 'Margherita', description: 'Tomate, mozzarella', price: 1100 },
+    { name: 'Pepperoni', description: 'Piquante', price: 1200 },
+  ],
+  allergens: ['gluten', 'milk'],
 };
+const tarteDuJour = { itemId: 'item-3', name: 'Tarte du jour', description: 'Selon la saison', price: 450, allergens: ['gluten', 'eggs'] };
+
+const sceaux = { id: 'market-1', name: 'Marché de Sceaux', codePostal: '92330', town: 'Sceaux' };
+const bourgLaReine = { id: 'market-2', name: 'Marché de Bourg-la-Reine', codePostal: '92340', town: 'Bourg-la-Reine' };
+
+type MarketDay = { marketId: string; date: string };
 
 const typesOf = (events: StoredEvent[]): string[] => events.map((event) => event.type);
 
 // One vendor's whole life, on Postgres, through the api as production assembles it: invited,
-// given a subdomain, signed in, published, erased. Only the edges are faked: who signs in,
-// Auth0's Management API, Cloudinary. Run by hand or nightly (`npx nx scenario api`), never in CI.
+// given a subdomain, signed in, set up with the mistakes and changes of her first weeks,
+// published, erased. Only the edges are faked: who signs in, Auth0's Management API,
+// Cloudinary. Run by hand or nightly (`npx nx scenario api`), never in CI.
 describe("A vendor's life, from invitation to erasure", () => {
   let postgres: PostgresHarness;
   let auth0: FakeAuth0;
@@ -56,7 +67,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     await postgres?.stop();
   });
 
-  it('opens her account, lets her publish, and erases her, account and all', async () => {
+  it('opens her account, lets her set up and publish, and erases her, account and all', async () => {
     const ops = new OperatorApi(app);
     const visitor = new Visitor(app);
 
@@ -78,23 +89,80 @@ describe("A vendor's life, from invitation to erasure", () => {
       (status) => status === 200,
     );
 
-    // Everything a storefront needs before it can go public.
+    // Her first weeks before going public: a typo put right, a price changed, a dish retired,
+    // a second market, publishing refused until her mentions légales are in.
+    await vendor.editStorefront({ name: 'Chez Mari', description: 'Cuisine du marché' }).expect(200);
     await vendor.editStorefront({ name: 'Chez Marie', description: 'Cuisine du marché', phone: '0102030405' }).expect(200);
     await vendor.setCoverPhoto(1).expect(200);
+    await vendor.addItem(boeufBourguignon).expect(201);
+    await vendor.addItem(pizza).expect(201);
+    await vendor.addItem(tarteDuJour).expect(201);
     await vendor
-      .addItem({ itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté', price: 1300, allergens: [] })
+      .reviseItem('item-1', { name: 'Bœuf bourguignon', description: 'Mijoté sept heures', price: 1400, allergens: ['celery'] })
+      .expect(200);
+    await vendor.retireItem('item-3').expect(200);
+    await vendor
+      .registerSchedule({ scheduleId: 'schedule-1', startDate: '2026-12-01', market: sceaux, days: [{ day: 'TUE', startTime: '07:00', endTime: '13:00' }], frequency: { weeks: 1 } })
       .expect(201);
-    await vendor.registerSchedule(schedule).expect(201);
+    await vendor
+      .registerSchedule({ scheduleId: 'schedule-2', startDate: '2026-12-01', market: bourgLaReine, days: [{ day: 'SAT', startTime: '08:00', endTime: '13:30' }], frequency: { weeks: 1 } })
+      .expect(201);
+    await vendor.publish().expect(400);
     await vendor.provideLegalIdentity(legalIdentity).expect(200);
     await vendor.publish().expect(204);
 
-    const published = await eventually(
-      async () => (await visitor.storefront('chez-marie')).status,
-      (status) => status === 200,
+    // Published, then phase 2 and the weeks after: her VAT rates set and one put right, her
+    // mentions légales corrected, a Tuesday at Sceaux called off.
+    await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 2000 } }).expect(200);
+    await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: {} }).expect(200);
+    await vendor.provideLegalIdentity({ ...legalIdentity, legalRepresentative: 'Marie Dupont' }).expect(200);
+    const { marketDays } = await eventually(
+      async () => (await vendor.upcomingMarketDays()).body,
+      (body) => body.marketDays?.some((day: MarketDay) => day.marketId === 'market-2'),
     );
-    expect(published).toBe(200);
+    const [nextTuesday, tuesdayOff] = marketDays.filter((day: MarketDay) => day.marketId === 'market-1');
+    await vendor.declareAbsence('schedule-1', { from: tuesdayOff.date, to: tuesdayOff.date }).expect(201);
 
-    // Erased: her key goes, her storefront and subdomain go, and her account closes.
+    const storefront = await eventually(
+      async () => (await visitor.storefront('chez-marie')).body,
+      (body) =>
+        body.editeur?.publicationDirector === 'Marie Dupont' &&
+        body.items?.every((item: { vatBasisPoints?: number }) => item.vatBasisPoints === undefined) &&
+        body.upcomingMarkets?.some((day: { date: string; cancelled: boolean }) => day.date === tuesdayOff.date && day.cancelled),
+    );
+    expect(storefront).toMatchObject({
+      status: 'published',
+      name: 'Chez Marie',
+      description: 'Cuisine du marché',
+      phone: '0102030405',
+      items: [
+        { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté sept heures', price: 1400, allergens: ['celery'] },
+        { itemId: 'item-2', name: 'Pizza', variants: pizza.variants, allergens: ['gluten', 'milk'] },
+      ],
+      editeur: { legalName: 'Chez Marie SARL', publicationDirector: 'Marie Dupont', vatRegime: 'assujetti', vatNumber: 'FR44732829320' },
+    });
+    expect(storefront.items).toHaveLength(2);
+    expect(storefront.upcomingMarkets).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ marketId: 'market-1', date: nextTuesday.date, cancelled: false }),
+        expect.objectContaining({ marketId: 'market-1', date: tuesdayOff.date, cancelled: true }),
+        expect.objectContaining({ marketId: 'market-2', weekday: 'SAT', cancelled: false }),
+      ]),
+    );
+
+    expect((await vendor.storefront()).body).toMatchObject({ name: 'Chez Marie', published: true, subdomain: 'chez-marie' });
+    const catalogue = (await vendor.catalogue()).body;
+    expect(catalogue).toMatchObject({ usualVatBasisPoints: 1000, items: [{ itemId: 'item-1', price: 1400 }, { itemId: 'item-2' }] });
+    expect(catalogue.items).toHaveLength(2);
+    expect(catalogue.items[1].vatBasisPoints).toBeUndefined();
+    const { schedules } = (await vendor.schedules()).body;
+    expect(schedules).toEqual([
+      expect.objectContaining({ marketId: 'market-1', absences: [{ from: tuesdayOff.date, to: tuesdayOff.date }] }),
+      expect.objectContaining({ marketId: 'market-2', scheduleId: 'schedule-2' }),
+    ]);
+    expect((await vendor.legalIdentity()).body).toEqual({ ...legalIdentity, legalRepresentative: 'Marie Dupont' });
+
+    // Erased: her key goes, her storefront, mentions légales and subdomain go, and her account closes.
     await ops.erase(marie.id).expect(202);
     const erased = await eventually(() => marie.history(), (events) => typesOf(events).includes('VendorAccountClosed'));
 
@@ -103,6 +171,7 @@ describe("A vendor's life, from invitation to erasure", () => {
       'VendorAccountOpened',
       'VendorSubdomainAssigned',
       'VendorRegistered',
+      'VendorLegalIdentityProvided',
       'VendorLegalIdentityProvided',
       'VendorErased',
       'VendorAccountClosed',
@@ -116,6 +185,7 @@ describe("A vendor's life, from invitation to erasure", () => {
       (status) => status === 404,
     );
     expect(gone).toBe(404);
+    await vendor.legalIdentity().expect(404);
     await vendor.register().expect(400);
 
     // Her subdomain is free as soon as the erasure is carried out, for the next vendor to be
@@ -128,3 +198,4 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(reassigned).toBe(204);
   });
 });
+
