@@ -5,6 +5,7 @@ export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
   onboarded?: boolean;
+  informationDueBy?: string;
 }
 
 async function bodyOf(req: IncomingMessage): Promise<string> {
@@ -51,6 +52,13 @@ export class FakeStripe {
     }
   }
 
+  askForInformationBy(accountId: string, time: string): void {
+    const account = this.accounts.find((held) => held.id === accountId);
+    if (account) {
+      account.informationDueBy = time;
+    }
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
@@ -65,9 +73,16 @@ export class FakeStripe {
       object: 'v2.core.account',
       configuration: include.includes('configuration.merchant') ? { merchant: { capabilities: { card_payments: cardPayments } } } : null,
       requirements: include.includes('requirements')
-        ? { summary: { minimum_deadline: account.onboarded ? null : { status: 'past_due', time: null } } }
+        ? { summary: { minimum_deadline: this.deadlineOf(account) } }
         : null,
     };
+  }
+
+  private deadlineOf(account: FakeStripeAccount): object | null {
+    if (account.informationDueBy) {
+      return { status: 'currently_due', time: account.informationDueBy };
+    }
+    return account.onboarded ? null : { status: 'past_due', time: null };
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {

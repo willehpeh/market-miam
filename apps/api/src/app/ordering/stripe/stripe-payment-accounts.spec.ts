@@ -29,4 +29,13 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
     expect(await accounts.find(accountId)).toMatchObject({ cardPayments: 'active' });
   });
+
+  it('reads the date by which Stripe needs more information from the vendor', async () => {
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() });
+    const [accountId] = stripe.accountsMadeFor('registration-1');
+    stripe.completeOnboarding(accountId);
+    stripe.askForInformationBy(accountId, '2026-12-23T00:00:00.000Z');
+
+    expect(await accounts.find(accountId)).toMatchObject({ informationDueBy: '2026-12-23T00:00:00.000Z' });
+  });
 });
