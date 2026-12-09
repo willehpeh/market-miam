@@ -35,6 +35,7 @@ import { ClockModule } from '../clock.module';
 import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
+import { CheckoutAttempts } from './checkout-attempts';
 import { CheckoutController } from './checkout.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
@@ -57,6 +58,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
       },
       inject: [ConfigService, Clock],
     },
+    { provide: CheckoutAttempts, useFactory: (clock: Clock) => new CheckoutAttempts(clock), inject: [Clock] },
     { provide: OrderBooks, useFactory: (events: VendorScopedEvents) => new OrderBooks(events), inject: [VendorScopedEvents] },
     { provide: PaymentAccountNotices, useFactory: (store: EventStore) => new PaymentAccountNotices(store), inject: [EventStore] },
     { provide: PublishedStorefronts, useClass: MarketDaysPublishedStorefronts },

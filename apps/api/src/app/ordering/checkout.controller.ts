@@ -1,10 +1,12 @@
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseFilters } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Post, UseFilters, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { StartCheckout } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
+import { CheckoutAttemptsInterceptor } from './checkout-attempts.interceptor';
 import { CheckoutRefusalFilter } from './checkout-refusal.filter';
 import { NoStorefrontFilter } from './no-storefront.filter';
+import { TooManyCheckoutAttemptsFilter } from './too-many-checkout-attempts.filter';
 
 const CheckoutRequest = z.object({
   marketId: z.string(),
@@ -14,11 +16,12 @@ const CheckoutRequest = z.object({
 });
 
 @Controller('public/storefront')
-@UseFilters(CheckoutRefusalFilter, NoStorefrontFilter)
+@UseFilters(CheckoutRefusalFilter, NoStorefrontFilter, TooManyCheckoutAttemptsFilter)
 export class CheckoutController {
   constructor(private readonly commands: CommandGateway) {}
 
   @Post(':subdomain/checkout')
+  @UseInterceptors(CheckoutAttemptsInterceptor)
   @HttpCode(HttpStatus.OK)
   async start(
     @Param('subdomain') subdomain: string,
