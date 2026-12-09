@@ -480,6 +480,17 @@ describe('Catalogue', () => {
     req.flush(null);
   });
 
+  it('holds the VAT rates it saved once the api accepts them', () => {
+    const second: CatalogueItemView = { itemId: 'item-2', name: 'Chaï maison', description: '', price: 350, imageReference: '', allergens: null };
+    facade.load();
+    httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });
+
+    facade.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 550 } });
+    httpCtrl.expectOne('/api/catalogue/vat-rates').flush(null);
+
+    expect(facade.vatRates()).toEqual({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 550 } });
+  });
+
   it('reorders the items it holds on success', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: 'À l\'ancienne', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
     facade.load();
