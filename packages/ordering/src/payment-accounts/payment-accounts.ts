@@ -1,7 +1,10 @@
 import { ObservedAccount } from '../merchant/observed-account';
-import { PaymentAccountRegistrationStarted } from '../merchant/events';
 
-export type Registration = Pick<PaymentAccountRegistrationStarted['payload'], 'vendorId' | 'registrationId' | 'accountToken'>;
+export type Registration = {
+  vendorId: string;
+  registrationId: string;
+  accountToken: string;
+};
 
 export type AccountCreation = 'created' | 'refused';
 
