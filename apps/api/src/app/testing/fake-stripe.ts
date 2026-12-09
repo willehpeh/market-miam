@@ -26,6 +26,7 @@ export class FakeStripe {
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
   private expressOnlyInThePreview = false;
+  private everyCallAnswered?: number;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -59,6 +60,10 @@ export class FakeStripe {
     }
   }
 
+  answerEveryCallWith(status: number): void {
+    this.everyCallAnswered = status;
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
@@ -87,6 +92,9 @@ export class FakeStripe {
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://fake');
+    if (this.everyCallAnswered) {
+      return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
+    }
     if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
       return send(res, 200, { id: this.newAccountToken(), object: 'v2.core.account_token', used: false });
     }

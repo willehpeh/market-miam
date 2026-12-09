@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PaymentAccountsUnreachableError } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
@@ -37,5 +38,12 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.askForInformationBy(accountId, '2026-12-23T00:00:00.000Z');
 
     expect(await accounts.find(accountId)).toMatchObject({ informationDueBy: '2026-12-23T00:00:00.000Z' });
+  });
+
+  it.each([500, 503, 429])('leaves a registration unanswered when Stripe answers %i, for it to be tried again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
+      .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 });
