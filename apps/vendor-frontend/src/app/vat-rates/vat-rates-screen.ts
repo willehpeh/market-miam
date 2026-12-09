@@ -77,6 +77,11 @@ import { VatRate } from './vat-rate';
               <label class="choice">
                 <input type="checkbox" [checked]="ticked().includes(dish.itemId())" (change)="toggle(dish.itemId())" />
                 {{ dish.name() }}
+                @if (plan().ownRateOf(dish.itemId()); as rate) {
+                  @if (rate.basisPoints() !== chosen().basisPoints()) {
+                    <span class="ml-auto text-sm text-muted">à {{ rate.label() }}</span>
+                  }
+                }
               </label>
             }
           </div>

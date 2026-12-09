@@ -28,6 +28,11 @@ export class VatRatePlan {
     return new VatRatePlan(this.defaultPoints, Object.fromEntries([...others, ...itemIds.map(itemId => [itemId, rate.basisPoints()])]));
   }
 
+  ownRateOf(itemId: string): VatRate | undefined {
+    const points = this.dishPoints[itemId];
+    return points === undefined ? undefined : VatRate.fromBasisPoints(points);
+  }
+
   dishesAt(rate: VatRate): string[] {
     return Object.keys(this.dishPoints).filter(itemId => this.dishPoints[itemId] === rate.basisPoints());
   }
