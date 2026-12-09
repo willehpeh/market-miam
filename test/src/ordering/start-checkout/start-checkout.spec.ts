@@ -151,6 +151,7 @@ describe('Start Checkout', () => {
     ['closed', 'when no schedule puts the vendor at the market today', days => days.unschedule()],
     ['sold-out', 'once one of its dishes has sold out', days => days.markSoldOut('another-dish-id')],
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
+    ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 
