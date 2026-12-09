@@ -154,7 +154,7 @@ export class VatRatesScreen {
   }
 
   protected chooseDishesForNewRate(): void {
-    const rate = this.pick.rate();
+    const rate = this.pick.rateNotIn(rate => this.plan().uses(rate));
     if (rate) {
       this.chooseDishesAt(rate);
     }

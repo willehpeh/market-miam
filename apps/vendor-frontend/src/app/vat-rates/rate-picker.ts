@@ -25,8 +25,13 @@ import { RatePick } from './rate-pick';
                [value]="pick().otherText()" (input)="pick().otherText.set(field.value)" />
         <span>%</span>
       </div>
-      @if (pick().refused()) {
-        <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
+      @switch (pick().refusal()) {
+        @case ('invalid') {
+          <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
+        }
+        @case ('in-use') {
+          <p role="alert" class="pl-8 text-sm text-danger">Ce taux est déjà utilisé.</p>
+        }
       }
     }
   `

@@ -5,7 +5,7 @@ export class RatePick {
   readonly chosen = signal(VatRate.fromBasisPoints(550));
   readonly other = signal(false);
   readonly otherText = signal('');
-  readonly refused = signal(false);
+  readonly refusal = signal<'invalid' | 'in-use' | null>(null);
 
   startAt(rate: VatRate | undefined): void {
     if (rate) {
@@ -13,7 +13,7 @@ export class RatePick {
     }
     this.other.set(!rate);
     this.otherText.set('');
-    this.refused.set(false);
+    this.refusal.set(null);
   }
 
   choose(rate: VatRate): void {
@@ -31,7 +31,16 @@ export class RatePick {
 
   rate(): VatRate | undefined {
     const rate = this.other() ? VatRate.parse(this.otherText()) : this.chosen();
-    this.refused.set(!rate);
+    this.refusal.set(rate ? null : 'invalid');
+    return rate;
+  }
+
+  rateNotIn(inUse: (rate: VatRate) => boolean): VatRate | undefined {
+    const rate = this.rate();
+    if (rate && inUse(rate)) {
+      this.refusal.set('in-use');
+      return undefined;
+    }
     return rate;
   }
 }
