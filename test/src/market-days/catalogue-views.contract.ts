@@ -73,6 +73,24 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
       expect(items[0].name).toBe('Renamed');
     });
 
+    it('holds the usual VAT rate, and the rate of each dish that differs from it', async () => {
+      await store.addItemToCatalogue(item({ itemId: 'a' }), 'v1');
+      await store.addItemToCatalogue(item({ itemId: 'b' }), 'v1');
+
+      await store.setVatRates(550, { b: 1000 }, 'v1');
+
+      expect(await store.forVendor('v1')).toEqual({ usualVatBasisPoints: 550, items: [item({ itemId: 'a' }), item({ itemId: 'b', vatBasisPoints: 1000 })] });
+    });
+
+    it('drops the rate of a dish no longer set apart from the usual one', async () => {
+      await store.addItemToCatalogue(item({ itemId: 'a' }), 'v1');
+      await store.setVatRates(550, { a: 1000 }, 'v1');
+
+      await store.setVatRates(1000, {}, 'v1');
+
+      expect(await store.forVendor('v1')).toEqual({ usualVatBasisPoints: 1000, items: [item({ itemId: 'a' })] });
+    });
+
     it('keeps items in the order they were added', async () => {
       await store.addItemToCatalogue(item({ itemId: 'a', name: 'A' }), 'v1');
       await store.addItemToCatalogue(item({ itemId: 'b', name: 'B' }), 'v1');
