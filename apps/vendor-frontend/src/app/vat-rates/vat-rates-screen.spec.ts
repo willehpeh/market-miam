@@ -142,6 +142,15 @@ describe('VatRatesScreen', () => {
     expect(page.defaultRate()).toHaveTextContent('7,5 %');
   });
 
+  it.each(['21', '5,55', '-1', 'cinq'])('refuses %s as another rate, keeping the vendor on the sheet', async percentage => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    page.changeDefaultRate().pickRate('Autre taux').typeOtherRate(percentage).confirm();
+
+    expect(page.queryRefusal()).toBeInTheDocument();
+    expect(page.defaultRate()).toHaveTextContent('5,5 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
