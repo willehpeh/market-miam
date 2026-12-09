@@ -29,6 +29,7 @@ export class FakeStripe {
   private everyCallAnswered?: number;
   private delayMs = 0;
   private tokensExpired = false;
+  private versionRequired = false;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -64,6 +65,10 @@ export class FakeStripe {
 
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
+  }
+
+  refuseCallsNamingNoVersion(): void {
+    this.versionRequired = true;
   }
 
   expireTokens(): void {
@@ -103,6 +108,9 @@ export class FakeStripe {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     await new Promise((resolve) => setTimeout(resolve, this.delayMs));
     const url = new URL(req.url ?? '/', 'http://fake');
+    if (this.versionRequired && !req.headers['stripe-version']) {
+      return send(res, 400, { error: { message: 'You did not provide an API version. You need to provide an API version header.' } });
+    }
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
     }
