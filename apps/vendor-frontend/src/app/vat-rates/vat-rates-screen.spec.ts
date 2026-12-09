@@ -159,6 +159,16 @@ describe('VatRatesScreen', () => {
     expect(page.groupDishes('7 %')).toEqual(['Chaï maison']);
   });
 
+  it('saves the default rate and the rate of each grouped dish', async () => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    page.changeDefaultRate().pickRate('20 %').confirm().save();
+
+    expect(catalogue.savedVatRates).toEqual({ usualVatBasisPoints: 2000, dishVatBasisPoints: { chai: 1000 } });
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
