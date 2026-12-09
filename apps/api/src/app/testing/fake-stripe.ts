@@ -134,6 +134,14 @@ export class FakeStripe {
       }
       return send(res, reply.status, reply.body);
     }
+    if (req.method === 'GET' && url.pathname === '/v2/core/accounts') {
+      const limit = Number(url.searchParams.get('limit') ?? 10);
+      const page = Number(url.searchParams.get('page') ?? 0);
+      const newestFirst = [...this.accounts].reverse();
+      const data = newestFirst.slice(page * limit, (page + 1) * limit).map((account) => this.asReturned(account, []));
+      const more = (page + 1) * limit < newestFirst.length;
+      return send(res, 200, { data, next_page_url: more ? `/v2/core/accounts?limit=${limit}&page=${page + 1}` : null, previous_page_url: null });
+    }
     const accountId = /^\/v2\/core\/accounts\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && accountId) {
       const account = this.accounts.find((held) => held.id === accountId);

@@ -3,6 +3,12 @@ import { StripeApi } from './stripe-api';
 
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
 
+const TOKEN_ERRORS = ['token_expired', 'token_already_used'];
+
+type StripeError = { error: { code: string } };
+
+type StripeAccountPage = { data: { metadata: { registrationId?: string } }[]; next_page_url: string | null };
+
 type StripeAccount = {
   metadata: { vendorId: string; registrationId: string };
   configuration: { merchant: { capabilities: { card_payments: { status: string } } } };
@@ -25,7 +31,11 @@ export class StripePaymentAccounts implements PaymentAccounts {
       idempotencyKey: registrationId,
       version: EXPRESS_COVERED_BY_STRIPE,
     });
-    return response.ok ? 'created' : 'refused';
+    if (response.ok) {
+      return 'created';
+    }
+    const { error } = (await response.json()) as StripeError;
+    return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
   }
 
   async find(accountId: string): Promise<PaymentAccount | undefined> {
@@ -38,5 +48,17 @@ export class StripePaymentAccounts implements PaymentAccounts {
       cardPayments: configuration.merchant.capabilities.card_payments.status === 'active' ? 'active' : 'inactive',
       informationDueBy: requirements.summary.minimum_deadline?.time ?? undefined,
     };
+  }
+
+  private async anyAccountMadeFor(registrationId: string): Promise<boolean> {
+    let page: string | null = 'v2/core/accounts?limit=20';
+    while (page) {
+      const { data, next_page_url }: StripeAccountPage = await (await this.stripe.get(page)).json();
+      if (data.some(({ metadata }) => metadata.registrationId === registrationId)) {
+        return true;
+      }
+      page = next_page_url;
+    }
+    return false;
   }
 }
