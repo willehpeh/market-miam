@@ -52,4 +52,11 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
     await expect(accounts.find('acct_fake_1')).rejects.toThrow(PaymentAccountsUnreachableError);
   });
+
+  it('leaves a registration unanswered when Stripe cannot be reached at all', async () => {
+    const nowhere = new StripePaymentAccounts(new StripeApi('http://127.0.0.1:9/', 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
+
+    await expect(nowhere.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
+      .rejects.toThrow(PaymentAccountsUnreachableError);
+  });
 });
