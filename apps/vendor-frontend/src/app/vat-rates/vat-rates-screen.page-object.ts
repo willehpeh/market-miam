@@ -1,4 +1,4 @@
-import { render, RenderResult } from '@testing-library/angular';
+import { render, RenderResult, screen } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { VatRatesScreen } from './vat-rates-screen';
@@ -17,5 +17,9 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
       providers: [provideRouter([]), { provide: CatalogueFacade, useValue: catalogue }],
     });
     return new VatRatesScreenPageObject(view);
+  }
+
+  loadingStatus(): HTMLElement {
+    return screen.getByRole('status', { name: /chargement/i });
   }
 }

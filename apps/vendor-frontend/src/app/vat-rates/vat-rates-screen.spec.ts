@@ -9,4 +9,13 @@ describe('VatRatesScreen', () => {
 
     expect(catalogue.loaded).toBe(true);
   });
+
+  it('says it is loading while the catalogue loads', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    catalogue.loading.set(true);
+
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    expect(page.loadingStatus()).toBeInTheDocument();
+  });
 });
