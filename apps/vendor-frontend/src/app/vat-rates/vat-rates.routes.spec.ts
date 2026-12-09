@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Route, Router } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
 import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
+import { vatRatesRoutes } from './vat-rates.routes';
 
-const vatRatesRoutes: Route[] = [{ path: '', loadComponent: () => import('./vat-rates-screen').then(m => m.VatRatesScreen) }];
 
 const identity = (vatRegime: string): LegalIdentityView => ({
   siret: '73282932000074',

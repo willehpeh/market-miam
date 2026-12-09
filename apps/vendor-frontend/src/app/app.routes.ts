@@ -1,3 +1,4 @@
+import { vatRatesRoutes } from './vat-rates/vat-rates.routes';
 import { Route } from '@angular/router';
 import { authenticated } from './core/auth/authenticated.guard';
 import { catalogueRoutes } from './catalogue/catalogue.routes';
@@ -25,7 +26,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'vat-rates',
-        loadComponent: () => import('./vat-rates/vat-rates-screen').then(m => m.VatRatesScreen),
+        children: vatRatesRoutes,
       },
       {
         path: 'qr-code',
