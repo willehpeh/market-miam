@@ -132,4 +132,15 @@ describe('Starting a checkout over HTTP', () => {
 
     await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(429);
   });
+
+  it('tells a visitor past 60 attempts when to try again', async () => {
+    const visitor = new Visitor(app);
+    for (let attempt = 1; attempt <= 60; attempt++) {
+      await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
+    }
+
+    const response = await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(429);
+
+    expect(response.headers['retry-after']).toBe('600');
+  });
 });
