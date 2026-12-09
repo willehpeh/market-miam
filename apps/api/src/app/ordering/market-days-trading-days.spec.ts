@@ -69,6 +69,7 @@ describe('Trading days, from Market Days’ live day', () => {
     ['ended', 'the day past', { phase: 'past' }],
     ['closed', 'the day closed by hand', { closed: true }],
     ['sold-out', 'one of its dishes sold out', { dishes: [dishOne, { ...dishTwo, soldOut: true }] }],
+    ['not-taking-orders', 'the vendor takes no orders', { takesOrders: false }],
   ])('refuses the order as %s when Market Days reports %s', async (availability, _, report) => {
     expect((await tradingDayFor({ ...trading, ...report })).availabilityOf(lines)).toBe(availability);
   });
