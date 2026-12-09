@@ -24,6 +24,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./legal-identity/legal-identity-form').then(m => m.LegalIdentityForm),
       },
       {
+        path: 'vat-rates',
+        loadComponent: () => import('./vat-rates/vat-rates-screen').then(m => m.VatRatesScreen),
+      },
+      {
         path: 'qr-code',
         loadComponent: () => import('./qr-code/qr-code-screen').then(m => m.QrCodeScreen),
       },

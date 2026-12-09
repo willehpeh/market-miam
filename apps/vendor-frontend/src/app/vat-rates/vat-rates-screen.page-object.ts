@@ -1,0 +1,21 @@
+import { render, RenderResult } from '@testing-library/angular';
+import { provideRouter } from '@angular/router';
+import { PageObject } from '../core/page-object';
+import { VatRatesScreen } from './vat-rates-screen';
+import { CatalogueFacade } from '../catalogue/catalogue.facade';
+import { FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
+
+// The vendor's VAT rates as they set them: the default rate, a group for each other rate, the
+// sheets that change them, and Enregistrer (ADR 0062).
+export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
+  private constructor(view: RenderResult<VatRatesScreen>) {
+    super(view);
+  }
+
+  static async render({ catalogue = new FakeCatalogueFacade() }: { catalogue?: CatalogueFacade } = {}) {
+    const view = await render(VatRatesScreen, {
+      providers: [provideRouter([]), { provide: CatalogueFacade, useValue: catalogue }],
+    });
+    return new VatRatesScreenPageObject(view);
+  }
+}
