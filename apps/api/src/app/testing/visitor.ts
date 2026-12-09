@@ -6,7 +6,11 @@ export const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms o
 
 // Someone on a storefront's public site, signed in as no one (ADR 0064).
 export class Visitor {
-  constructor(private readonly app: INestApplication) {}
+  constructor(private readonly app: INestApplication, private readonly headers: Record<string, string> = {}) {}
+
+  static at(app: INestApplication, address: string): Visitor {
+    return new Visitor(app, { 'CF-Connecting-IP': address });
+  }
 
   storefront(subdomain: string): Test {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}`);
@@ -19,6 +23,7 @@ export class Visitor {
   startCheckout(subdomain: string, checkout: object): Test {
     return request(this.app.getHttpServer())
       .post(`/public/storefront/${subdomain}/checkout`)
+      .set(this.headers)
       .send({ acceptedTermsOfSale: TERMS_OF_SALE, ...checkout });
   }
 }

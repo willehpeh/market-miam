@@ -128,7 +128,7 @@ describe('Starting a checkout over HTTP', () => {
     let visitor: Visitor;
 
     beforeEach(async () => {
-      visitor = new Visitor(app);
+      visitor = Visitor.at(app, '203.0.113.7');
       for (let attempt = 1; attempt <= 60; attempt++) {
         await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
       }
@@ -142,6 +142,10 @@ describe('Starting a checkout over HTTP', () => {
       const response = await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(429);
 
       expect(response.headers['retry-after']).toBe('600');
+    });
+
+    it('lets in another visitor, told apart by the address Cloudflare names', async () => {
+      await Visitor.at(app, '198.51.100.4').startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(404);
     });
   });
 });
