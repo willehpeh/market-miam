@@ -18,6 +18,10 @@ export class VatRatePlan {
     return VatRate.fromBasisPoints(this.defaultPoints);
   }
 
+  withDefault(rate: VatRate): VatRatePlan {
+    return new VatRatePlan(rate.basisPoints(), this.dishPoints);
+  }
+
   groups(dishes: Dish[]): VatRateGroup[] {
     const points = [...new Set(Object.values(this.dishPoints))].sort((a, b) => a - b);
     return points.map(point => ({
