@@ -21,6 +21,7 @@ export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private server!: Server;
   private readonly usedTokens = new Set<string>();
+  private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
 
   async start(): Promise<string> {
@@ -43,6 +44,11 @@ export class FakeStripe {
       return send(res, 200, { id: `accttok_test_${++this.lastToken}`, object: 'v2.core.account_token', used: false });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
+      const key = req.headers['idempotency-key'];
+      const replied = typeof key === 'string' ? this.replies.get(key) : undefined;
+      if (replied) {
+        return send(res, replied.status, replied.body);
+      }
       const { account_token, metadata } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string> };
       if (this.usedTokens.has(account_token)) {
         return send(res, 400, { error: { code: 'token_already_used', message: `The token ${account_token} has already been used. Each account token can only be used once.` } });
@@ -50,7 +56,11 @@ export class FakeStripe {
       this.usedTokens.add(account_token);
       const account = { id: `acct_fake_${this.accounts.length + 1}`, metadata };
       this.accounts.push(account);
-      return send(res, 200, { ...account, object: 'v2.core.account' });
+      const reply = { status: 200, body: { ...account, object: 'v2.core.account' } };
+      if (typeof key === 'string') {
+        this.replies.set(key, reply);
+      }
+      return send(res, reply.status, reply.body);
     }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
   }
