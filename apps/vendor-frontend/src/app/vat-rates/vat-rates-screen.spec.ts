@@ -48,6 +48,12 @@ describe('VatRatesScreen', () => {
     expect(page.groupDishes('20 %')).toEqual(['Bière Kingfisher']);
   });
 
+  it('starts a vendor who has saved no rates at 5,5 % by default', async () => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    expect(page.defaultRate()).toHaveTextContent('5,5 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
