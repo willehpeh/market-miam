@@ -25,6 +25,19 @@ import { VatRate } from './vat-rate';
           <h2 id="default-rate" class="field-label">Taux par défaut</h2>
           <p class="mt-2 text-3xl font-bold text-ink">{{ rate.label() }}</p>
         </section>
+        <section aria-labelledby="other-rates" class="mt-6">
+          <h2 id="other-rates" class="field-label">Autres taux</h2>
+          @for (group of groups(); track group.rate.basisPoints()) {
+            <section [attr.aria-labelledby]="'rate-' + group.rate.basisPoints()" class="mt-4">
+              <h3 [id]="'rate-' + group.rate.basisPoints()" class="text-xl font-bold text-ink">{{ group.rate.label() }}</h3>
+              <ul class="mt-2 divide-y divide-line border-y border-line">
+                @for (dish of group.dishes; track dish.itemId()) {
+                  <li class="py-3 font-bold text-ink">{{ dish.name() }}</li>
+                }
+              </ul>
+            </section>
+          }
+        </section>
       }
     </mm-card>
   `
@@ -35,6 +48,14 @@ export class VatRatesScreen {
   protected readonly defaultRate = computed(() => {
     const rates = this.catalogue.vatRates();
     return rates && VatRate.fromBasisPoints(rates.usualVatBasisPoints);
+  });
+  protected readonly groups = computed(() => {
+    const dishRates = this.catalogue.vatRates()?.dishVatBasisPoints ?? {};
+    const points = [...new Set(Object.values(dishRates))].sort((a, b) => a - b);
+    return points.map(point => ({
+      rate: VatRate.fromBasisPoints(point),
+      dishes: this.catalogue.items().filter(dish => dishRates[dish.itemId()] === point),
+    }));
   });
 
   constructor() {
