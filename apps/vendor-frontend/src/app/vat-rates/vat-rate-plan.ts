@@ -19,7 +19,8 @@ export class VatRatePlan {
   }
 
   withDefault(rate: VatRate): VatRatePlan {
-    return new VatRatePlan(rate.basisPoints(), this.dishPoints);
+    const others = Object.entries(this.dishPoints).filter(([, points]) => points !== rate.basisPoints());
+    return new VatRatePlan(rate.basisPoints(), Object.fromEntries(others));
   }
 
   groups(dishes: Dish[]): VatRateGroup[] {
