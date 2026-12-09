@@ -36,4 +36,13 @@ describe('Checkout attempts', () => {
 
     expect(() => attempts.count(visitor)).toThrow(expect.objectContaining({ secondsToWait: 360 }));
   });
+
+  it('rounds the seconds to wait up to a whole second', () => {
+    const attempts = new CheckoutAttempts(clock);
+    Array.from({ length: 60 }).forEach(() => attempts.count(visitor));
+
+    now = new Instant('2026-12-09T10:04:00.500Z');
+
+    expect(() => attempts.count(visitor)).toThrow(expect.objectContaining({ secondsToWait: 360 }));
+  });
 });
