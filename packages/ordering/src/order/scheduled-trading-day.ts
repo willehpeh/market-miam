@@ -13,6 +13,7 @@ export type Stand = {
   closed: boolean;
   opened: boolean;
   ended: boolean;
+  takingOrders: boolean;
 };
 
 export class ScheduledTradingDay implements TradingDay {
@@ -27,6 +28,9 @@ export class ScheduledTradingDay implements TradingDay {
     }
     if (this.stand.ended) {
       return 'ended';
+    }
+    if (!this.stand.takingOrders) {
+      return 'not-taking-orders';
     }
     return lines.every(line => this.dishFor(line).isOnSale()) ? 'available' : 'sold-out';
   }

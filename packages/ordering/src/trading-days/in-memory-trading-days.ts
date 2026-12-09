@@ -3,7 +3,7 @@ import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Stand = { menu: new Map(), closed: false, opened: true, ended: false };
+  private readonly stand: Stand = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true };
   private scheduled = true;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
@@ -32,6 +32,10 @@ export class InMemoryTradingDays implements TradingDays {
 
   beforeOpening(): void {
     this.stand.opened = false;
+  }
+
+  stopTakingOrders(): void {
+    this.stand.takingOrders = false;
   }
 
   unschedule(): void {
