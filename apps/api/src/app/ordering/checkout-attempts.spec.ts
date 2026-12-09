@@ -1,15 +1,30 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Instant, StubClock } from '@market-miam/common';
 import { CheckoutAttempts } from './checkout-attempts';
 import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
 
 describe('Checkout attempts', () => {
-  const clock = new StubClock(() => new Instant('2026-12-09T10:00:00.000Z'));
+  const visitor = '203.0.113.7';
+  let now: Instant;
+  const clock = new StubClock(() => now);
+
+  beforeEach(() => {
+    now = new Instant('2026-12-09T10:00:00.000Z');
+  });
 
   it('refuses a visitor past 60 attempts in ten minutes', () => {
     const attempts = new CheckoutAttempts(clock);
-    Array.from({ length: 60 }).forEach(() => attempts.count('203.0.113.7'));
+    Array.from({ length: 60 }).forEach(() => attempts.count(visitor));
 
-    expect(() => attempts.count('203.0.113.7')).toThrow(TooManyCheckoutAttemptsError);
+    expect(() => attempts.count(visitor)).toThrow(TooManyCheckoutAttemptsError);
+  });
+
+  it('lets the visitor in again ten minutes after their first attempt', () => {
+    const attempts = new CheckoutAttempts(clock);
+    Array.from({ length: 60 }).forEach(() => attempts.count(visitor));
+
+    now = now.plusMinutes(10);
+
+    expect(() => attempts.count(visitor)).not.toThrow();
   });
 });
