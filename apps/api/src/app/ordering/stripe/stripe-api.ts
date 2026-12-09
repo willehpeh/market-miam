@@ -5,6 +5,7 @@ export class StripeApi {
     private readonly baseUrl: string,
     private readonly secretKey: string,
     private readonly unreachable: () => Error,
+    private readonly timeoutMs = 10_000,
   ) {}
 
   post(path: string, { body, idempotencyKey, version }: Post): Promise<Response> {
@@ -27,6 +28,7 @@ export class StripeApi {
     const response = await fetch(new URL(path, this.baseUrl), {
       ...request,
       headers: { ...request.headers, authorization: `Bearer ${this.secretKey}` },
+      signal: AbortSignal.timeout(this.timeoutMs),
     }).catch(() => {
       throw this.unreachable();
     });
