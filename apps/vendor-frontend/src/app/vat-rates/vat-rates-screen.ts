@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
 import { Feeds } from '../core/feeds';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
-import { VatRate } from './vat-rate';
+import { VatRatePlan } from './vat-rate-plan';
 
 @Component({
   selector: 'mm-vat-rates-screen',
@@ -45,15 +45,9 @@ import { VatRate } from './vat-rate';
 export class VatRatesScreen {
   private readonly catalogue = inject(CatalogueFacade);
   protected readonly feeds = Feeds.of(this.catalogue);
-  protected readonly defaultRate = computed(() => VatRate.fromBasisPoints(this.catalogue.vatRates()?.usualVatBasisPoints ?? 550));
-  protected readonly groups = computed(() => {
-    const dishRates = this.catalogue.vatRates()?.dishVatBasisPoints ?? {};
-    const points = [...new Set(Object.values(dishRates))].sort((a, b) => a - b);
-    return points.map(point => ({
-      rate: VatRate.fromBasisPoints(point),
-      dishes: this.catalogue.items().filter(dish => dishRates[dish.itemId()] === point),
-    }));
-  });
+  protected readonly plan = linkedSignal(() => VatRatePlan.of(this.catalogue.vatRates()));
+  protected readonly defaultRate = computed(() => this.plan().defaultRate());
+  protected readonly groups = computed(() => this.plan().groups(this.catalogue.items()));
 
   constructor() {
     this.feeds.load();

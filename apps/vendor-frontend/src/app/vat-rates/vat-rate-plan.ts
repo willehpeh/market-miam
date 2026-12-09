@@ -1,0 +1,28 @@
+import { VatRates } from '../catalogue/catalogue';
+import { Dish } from '../catalogue/dish';
+import { VatRate } from './vat-rate';
+
+export interface VatRateGroup {
+  rate: VatRate;
+  dishes: Dish[];
+}
+
+export class VatRatePlan {
+  private constructor(private readonly defaultPoints: number, private readonly dishPoints: Record<string, number>) {}
+
+  static of(rates: VatRates | undefined): VatRatePlan {
+    return new VatRatePlan(rates?.usualVatBasisPoints ?? 550, rates?.dishVatBasisPoints ?? {});
+  }
+
+  defaultRate(): VatRate {
+    return VatRate.fromBasisPoints(this.defaultPoints);
+  }
+
+  groups(dishes: Dish[]): VatRateGroup[] {
+    const points = [...new Set(Object.values(this.dishPoints))].sort((a, b) => a - b);
+    return points.map(point => ({
+      rate: VatRate.fromBasisPoints(point),
+      dishes: dishes.filter(dish => this.dishPoints[dish.itemId()] === point),
+    }));
+  }
+}
