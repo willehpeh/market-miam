@@ -175,4 +175,15 @@ export class CatalogueEffects {
       ),
     { dispatch: false },
   );
+
+  navigateOnVatRatesSet$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SetVatRatesSuccess),
+        tap(() => {
+          void this.router.navigate(['/dashboard']);
+        }),
+      ),
+    { dispatch: false },
+  );
 }
