@@ -23,6 +23,10 @@ export class VatRatePlan {
     return new VatRatePlan(rate.basisPoints(), Object.fromEntries(others));
   }
 
+  uses(rate: VatRate): boolean {
+    return rate.basisPoints() === this.defaultPoints || this.hasGroupAt(rate);
+  }
+
   hasGroupAt(rate: VatRate): boolean {
     return Object.values(this.dishPoints).includes(rate.basisPoints());
   }

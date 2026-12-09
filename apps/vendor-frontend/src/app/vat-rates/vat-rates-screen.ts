@@ -41,11 +41,29 @@ import { VatRate } from './vat-rate';
               </ul>
             </section>
           }
+          <button type="button" class="mx-auto mt-4 flex min-h-11 bg-transparent px-4 font-bold text-brand shadow-none hover:bg-transparent active:bg-transparent"
+                  (click)="openSheet.set('new-rate')">Ajouter un autre taux</button>
         </section>
       }
     </mm-card>
 
-    @if (defaultSheetOpen()) {
+    @if (openSheet() === 'new-rate') {
+      <div class="sheet">
+        <section role="dialog" aria-modal="true" aria-labelledby="new-rate-sheet">
+          <h2 id="new-rate-sheet">Un autre taux</h2>
+          <div class="flex flex-col gap-2">
+            @for (rate of unusedRates(); track rate.basisPoints()) {
+              <label class="choice">
+                <input type="radio" name="new-rate" />
+                {{ rate.label() }}
+              </label>
+            }
+          </div>
+        </section>
+      </div>
+    }
+
+    @if (openSheet() === 'default') {
       <div class="sheet">
         <section role="dialog" aria-modal="true" aria-labelledby="default-sheet">
           <h2 id="default-sheet">Taux par défaut</h2>
@@ -63,7 +81,7 @@ import { VatRate } from './vat-rate';
             </p>
           }
           <div class="mt-2 grid grid-cols-2 gap-2">
-            <button type="button" class="quiet" (click)="defaultSheetOpen.set(false)">Annuler</button>
+            <button type="button" class="quiet" (click)="openSheet.set(null)">Annuler</button>
             <button type="button" (click)="confirmDefault()">Valider</button>
           </div>
         </section>
@@ -77,9 +95,10 @@ export class VatRatesScreen {
   protected readonly plan = linkedSignal(() => VatRatePlan.of(this.catalogue.vatRates()));
   protected readonly defaultRate = computed(() => this.plan().defaultRate());
   protected readonly groups = computed(() => this.plan().groups(this.catalogue.items()));
+  protected readonly unusedRates = computed(() => this.offeredRates.filter(rate => !this.plan().uses(rate)));
 
   protected readonly offeredRates = [550, 1000, 2000].map(points => VatRate.fromBasisPoints(points));
-  protected readonly defaultSheetOpen = signal(false);
+  protected readonly openSheet = signal<'default' | 'new-rate' | null>(null);
   protected readonly chosen = signal(VatRate.fromBasisPoints(550));
 
   constructor() {
@@ -88,11 +107,11 @@ export class VatRatesScreen {
 
   protected openDefaultSheet(): void {
     this.chosen.set(this.defaultRate());
-    this.defaultSheetOpen.set(true);
+    this.openSheet.set('default');
   }
 
   protected confirmDefault(): void {
     this.plan.update(plan => plan.withDefault(this.chosen()));
-    this.defaultSheetOpen.set(false);
+    this.openSheet.set(null);
   }
 }
