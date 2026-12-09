@@ -1,8 +1,8 @@
-import { vatRatesRoutes } from './vat-rates/vat-rates.routes';
 import { Route } from '@angular/router';
 import { authenticated } from './core/auth/authenticated.guard';
 import { catalogueRoutes } from './catalogue/catalogue.routes';
 import { marketsRoutes } from './markets/markets.routes';
+import { vatRatesRoutes } from './vat-rates/vat-rates.routes';
 import { marketDaysRoutes } from './market-days/market-days.routes';
 
 export const appRoutes: Route[] = [
