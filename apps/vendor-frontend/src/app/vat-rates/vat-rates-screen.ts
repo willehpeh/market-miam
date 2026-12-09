@@ -16,6 +16,9 @@ import { CatalogueFacade } from '../catalogue/catalogue.facade';
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Chargement de vos taux…" />
         </div>
+      } @else if (feeds.failed()) {
+        <p class="mt-3 text-sm text-ink-soft">Vos taux n'ont pas pu être chargés.</p>
+        <button type="button" class="mt-4" (click)="feeds.load()">Réessayer</button>
       }
     </mm-card>
   `
