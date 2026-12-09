@@ -21,6 +21,15 @@ describe('VatRatesScreen', () => {
     expect(catalogue.loaded).toBe(true);
   });
 
+  it('shows the default rate', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
+
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    expect(page.defaultRate()).toHaveTextContent('5,5 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
