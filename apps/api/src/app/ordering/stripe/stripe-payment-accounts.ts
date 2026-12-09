@@ -6,6 +6,7 @@ const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
 type StripeAccount = {
   metadata: { vendorId: string; registrationId: string };
   configuration: { merchant: { capabilities: { card_payments: { status: string } } } };
+  requirements: { summary: { minimum_deadline: { time: string | null } | null } };
 };
 
 export class StripePaymentAccounts implements PaymentAccounts {
@@ -28,13 +29,14 @@ export class StripePaymentAccounts implements PaymentAccounts {
   }
 
   async find(accountId: string): Promise<PaymentAccount | undefined> {
-    const response = await this.stripe.get(`v2/core/accounts/${accountId}?include=configuration.merchant`);
-    const { metadata, configuration } = (await response.json()) as StripeAccount;
+    const response = await this.stripe.get(`v2/core/accounts/${accountId}?include=configuration.merchant&include=requirements`);
+    const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
     return {
       accountId,
       vendorId: metadata.vendorId,
       registrationId: metadata.registrationId,
       cardPayments: configuration.merchant.capabilities.card_payments.status === 'active' ? 'active' : 'inactive',
+      informationDueBy: requirements.summary.minimum_deadline?.time ?? undefined,
     };
   }
 }
