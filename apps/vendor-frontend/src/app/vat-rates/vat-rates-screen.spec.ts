@@ -193,6 +193,16 @@ describe('VatRatesScreen', () => {
     expect(page.rateChoice('Autre taux')).toBeChecked();
   });
 
+  it.each(['5,5', '10'])('refuses %s, a rate already in use, for a new group', async percentage => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    page.addRate().pickRate('Autre taux').typeOtherRate(percentage).chooseDishes();
+
+    expect(page.queryRefusal()).toBeInTheDocument();
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
