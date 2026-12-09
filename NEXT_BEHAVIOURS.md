@@ -97,6 +97,7 @@ From the review of 2026-12-04: drift and correctness first, then boundaries, mos
 * the vendor app's facade fakes' name, open with the owner: they record the commands they receive, which CLAUDE.md names a `Spy…`; keep `Fake…` as ADR 0061 has them, rename them, or split each into a stub and a spy; a fake that works, held to its store by a contract, is a fake (ADR 0061's amendment)
 * two banner wordings an agent chose, to confirm: *Le marché n'a pas été ajouté. Veuillez réessayer.* and *Le marché n'a pas été modifié. Veuillez réessayer.* (`apps/vendor-frontend/src/app/markets/market-schedule.effects.ts`)
 * the storefront's words for *Check out*'s 429, *Trop de tentatives, réessayez dans quelques minutes.* or near, in place of *La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.*, which it shows today; mock-up and screenshots first
+* the stall's place in its market (`pitch`, *B12*), typed by the vendor and carried to the public answer, shown on the storefront's market card so a customer can find her; mock-up first (decided 2026-12-09)
 * two vendor app specs without a page object (ADR 0062): `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts`
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)

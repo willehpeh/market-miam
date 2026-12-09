@@ -322,6 +322,25 @@ describe('Public storefront', () => {
     ]);
   });
 
+  it('carries no dish\'s VAT rate to the customer page, on the carte or a day\'s menu', async () => {
+    await seedStorefront([opened, infoEdited, coverSet, published]);
+    await seedSchedule([scheduleRegistered]);
+    await seedCatalogue([
+      { type: 'ItemAddedToCatalogue', payload: { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté 7 heures', price: 1300 }, version: 1 },
+      { type: 'VatRatesSet', payload: { usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-1': 550 } }, version: 1 },
+    ]);
+    await app.get(CommandGateway).execute(new SetMarketDayMenu({
+      vendorId: 'acme-bakery', itemIds: ['item-1'], marketId: 'market-1', date: '2026-06-30',
+    }));
+    await app.get(Subscriptions).drain();
+
+    const res = await request(app.getHttpServer()).get('/public/storefront/acme').expect(200);
+    expect([res.body.items[0], res.body.upcomingMarkets[1].items[0]]).toEqual([
+      { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté 7 heures', price: 1300, imageReference: '', allergens: null },
+      { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté 7 heures', price: 1300, imageReference: '', allergens: null },
+    ]);
+  });
+
   // The prices stay on the wire either way — the flag says whether the carte draws them,
   // so the day a vendor turns them back on the figures are already there. The featured
   // market card is not governed by it: that price is the market's, not the carte's.
