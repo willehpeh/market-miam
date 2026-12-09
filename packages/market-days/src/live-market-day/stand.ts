@@ -32,7 +32,7 @@ export class Stand {
     }
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints?: number): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
@@ -46,7 +46,7 @@ export class Stand {
         })),
       closed: this._closed,
       phase,
-      takesOrders: false,
+      takesOrders,
     };
   }
 }

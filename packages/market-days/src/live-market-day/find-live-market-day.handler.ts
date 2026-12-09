@@ -28,11 +28,12 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
   async execute({ vendorId, marketId, date }: FindLiveMarketDay): Promise<LiveMarketDay | undefined> {
     const day = new LocalDate(date);
     const id = new MarketDayId(new MarketId(marketId), day);
-    const [events, scheduled, { items, usualVatBasisPoints }, marketPrices] = await Promise.all([
+    const [events, scheduled, { items, usualVatBasisPoints }, marketPrices, identity] = await Promise.all([
       this.vendorEvents.load(id.streamIdFor(new VendorId(vendorId))) as Promise<StoredEvent<MarketDayEvent>[]>,
       this.scheduledDay(vendorId, marketId, day),
       this.catalogues.forVendor(vendorId),
       this.prices.forVendor(vendorId),
+      this.legalIdentities.findByVendor(vendorId),
     ]);
     if (!scheduled) {
       return undefined;
@@ -41,7 +42,8 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     const stand = new Stand();
     events.forEach(event => stand.apply(event));
     const pricesAtMarket = marketPrices.find(market => market.marketId === marketId)?.prices ?? {};
-    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints);
+    const awaitingVatRates = identity?.vatRegime === 'assujetti' && usualVatBasisPoints === undefined;
+    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, !awaitingVatRates);
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {
