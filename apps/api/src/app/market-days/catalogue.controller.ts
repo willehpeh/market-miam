@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { AddItemToCatalogue, CatalogueView, ChangeItemPhoto, FindVendorCatalogue, ReorderItems, RetireItem, ReviseItem } from '@market-miam/market-days';
+import { AddItemToCatalogue, CatalogueView, ChangeItemPhoto, FindVendorCatalogue, ReorderItems, RetireItem, ReviseItem, SetVatRates } from '@market-miam/market-days';
 import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
 
@@ -22,6 +22,7 @@ const ItemBody = z.object({
 });
 const RevisionBody = ItemBody.omit({ itemId: true, imageReference: true });
 const ReorderBody = z.object({ itemIds: z.array(z.string()) });
+const VatRatesBody = z.object({ usualVatBasisPoints: z.number(), dishVatBasisPoints: z.record(z.string(), z.number()) });
 const PhotoBody = z.object({ imageReference: z.string() });
 const PhotoSignatureBody = z.object({ itemId: z.string() });
 
@@ -78,6 +79,15 @@ export class CatalogueController {
     @Body(shapeOf(ReorderBody)) body: z.infer<typeof ReorderBody>,
   ): Promise<void> {
     await this.commands.execute(new ReorderItems({ vendorId: vendor.vendorId.value(), itemIds: body.itemIds }));
+  }
+
+  @Put('vat-rates')
+  @UseGuards(JwtAuthGuard)
+  async setVatRates(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Body(shapeOf(VatRatesBody)) body: z.infer<typeof VatRatesBody>,
+  ): Promise<void> {
+    await this.commands.execute(new SetVatRates({ vendorId: vendor.vendorId.value(), ...body }));
   }
 
   @Put(':itemId')
