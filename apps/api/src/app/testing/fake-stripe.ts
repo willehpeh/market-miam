@@ -1,0 +1,40 @@
+import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
+import { AddressInfo } from 'node:net';
+
+export interface FakeStripeAccount {
+  id: string;
+  metadata: Record<string, string>;
+}
+
+function send(res: ServerResponse, status: number, body: unknown): void {
+  res.writeHead(status, { 'content-type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
+export class FakeStripe {
+  readonly accounts: FakeStripeAccount[] = [];
+  private server!: Server;
+  private lastToken = 0;
+
+  async start(): Promise<string> {
+    this.server = createServer((req, res) => void this.handle(req, res));
+    await new Promise<void>((resolve) => this.server.listen(0, '127.0.0.1', resolve));
+    return `http://127.0.0.1:${(this.server.address() as AddressInfo).port}/`;
+  }
+
+  stop(): Promise<void> {
+    return new Promise((resolve) => this.server.close(() => resolve()));
+  }
+
+  accountsMadeFor(registrationId: string): string[] {
+    return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
+  }
+
+  private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    const url = new URL(req.url ?? '/', 'http://fake');
+    if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
+      return send(res, 200, { id: `accttok_test_${++this.lastToken}`, object: 'v2.core.account_token', used: false });
+    }
+    send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
+  }
+}
