@@ -1,0 +1,23 @@
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { PaymentAccounts } from '@market-miam/ordering';
+
+export type PaymentAccountsUnderTest = {
+  accounts: PaymentAccounts;
+  newAccountToken(): Promise<string>;
+  accountsMadeFor(registrationId: string): Promise<string[]>;
+};
+
+export function paymentAccountsContract(name: string, create: () => PaymentAccountsUnderTest | Promise<PaymentAccountsUnderTest>): void {
+  describe(`PaymentAccounts contract: ${name}`, () => {
+    it('creates one account for a new registration', async () => {
+      const { accounts, newAccountToken, accountsMadeFor } = await create();
+      const registrationId = `registration-${randomUUID()}`;
+
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId, accountToken: await newAccountToken() });
+
+      expect(creation).toBe('created');
+      expect(await accountsMadeFor(registrationId)).toHaveLength(1);
+    });
+  });
+}
