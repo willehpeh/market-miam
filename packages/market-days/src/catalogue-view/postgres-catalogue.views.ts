@@ -11,20 +11,28 @@ type Row = {
   image_reference: string;
   variants: { name: string; description: string; price: number }[] | null;
   allergens: string[] | null;
+  vat_basis_points: number | null;
 };
 
 export class PostgresCatalogueViews implements CatalogueViews, CatalogueViewStore {
   constructor(private readonly db: Queryable) {}
 
   async forVendor(vendorId: string): Promise<CatalogueView> {
-    const { rows } = await this.db.query<Row>(
-      'SELECT item_id, name, description, price, image_reference, variants, allergens FROM catalogue_view_items WHERE vendor_id = $1 ORDER BY seq',
-      [vendorId],
-    );
+    const [{ rows }, { rows: [rates] }] = await Promise.all([
+      this.db.query<Row>(
+        'SELECT item_id, name, description, price, image_reference, variants, allergens, vat_basis_points FROM catalogue_view_items WHERE vendor_id = $1 ORDER BY seq',
+        [vendorId],
+      ),
+      this.db.query<{ usual_vat_basis_points: number }>('SELECT usual_vat_basis_points FROM catalogue_view_vat_rates WHERE vendor_id = $1', [vendorId]),
+    ]);
     return {
-      items: rows.map(row => row.variants
-        ? { itemId: row.item_id, name: row.name, description: row.description, variants: row.variants, imageReference: row.image_reference, allergens: row.allergens }
-        : { itemId: row.item_id, name: row.name, description: row.description, price: row.price ?? undefined, imageReference: row.image_reference, allergens: row.allergens }),
+      items: rows.map(row => ({
+        ...(row.variants
+          ? { itemId: row.item_id, name: row.name, description: row.description, variants: row.variants, imageReference: row.image_reference, allergens: row.allergens }
+          : { itemId: row.item_id, name: row.name, description: row.description, price: row.price ?? undefined, imageReference: row.image_reference, allergens: row.allergens }),
+        vatBasisPoints: row.vat_basis_points ?? undefined,
+      })),
+      usualVatBasisPoints: rates?.usual_vat_basis_points,
     };
   }
 
@@ -80,12 +88,21 @@ export class PostgresCatalogueViews implements CatalogueViews, CatalogueViewStor
     );
   }
 
-  async setVatRates(): Promise<void> {
-    throw new Error('The Postgres catalogue view holds no VAT rates yet');
+  async setVatRates(usualVatBasisPoints: number, dishVatBasisPoints: Record<string, number>, vendorId: string): Promise<void> {
+    await this.db.query(
+      `INSERT INTO catalogue_view_vat_rates (vendor_id, usual_vat_basis_points) VALUES ($1, $2)
+       ON CONFLICT (vendor_id) DO UPDATE SET usual_vat_basis_points = EXCLUDED.usual_vat_basis_points`,
+      [vendorId, usualVatBasisPoints],
+    );
+    await this.db.query(
+      'UPDATE catalogue_view_items SET vat_basis_points = ($2::jsonb ->> item_id)::integer WHERE vendor_id = $1',
+      [vendorId, JSON.stringify(dishVatBasisPoints)],
+    );
   }
 
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM catalogue_view_items');
+    await this.db.query('DELETE FROM catalogue_view_vat_rates');
   }
 }
 
