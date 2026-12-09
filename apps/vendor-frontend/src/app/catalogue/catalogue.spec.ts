@@ -5,7 +5,7 @@ import { provideState, provideStore } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
 import { provideRouter, Router } from '@angular/router';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Catalogue, CatalogueItemView } from './catalogue';
+import { Catalogue, CatalogueItemView, VatRates } from './catalogue';
 import { HttpCatalogue } from './http.catalogue';
 import { catalogueFeature } from './state/catalogue.state';
 import { CatalogueEffects } from './state/catalogue.effects';
@@ -48,6 +48,8 @@ const ofSize = (bytes: number, name = 'plat.jpg') => {
   Object.defineProperty(file, 'size', { value: bytes });
   return file;
 };
+
+type HoldingVatRates = CatalogueFacade & { vatRates(): VatRates | undefined };
 
 describe('Catalogue', () => {
   let facade: CatalogueFacade;
@@ -460,6 +462,15 @@ describe('Catalogue', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual({ itemIds: ['item-2', 'item-1'] });
     req.flush(null);
+  });
+
+  it('holds the VAT rates it loads, the usual one and each dish’s own', () => {
+    const second: CatalogueItemView & { vatBasisPoints: number } = { itemId: 'item-2', name: 'Chaï maison', description: '', price: 350, imageReference: '', allergens: null, vatBasisPoints: 1000 };
+    facade.load();
+
+    httpCtrl.expectOne('/api/catalogue').flush({ usualVatBasisPoints: 550, items: [...items, second] });
+
+    expect((facade as HoldingVatRates).vatRates()).toEqual({ usualVatBasisPoints: 550, dishVatBasisPoints: { 'item-2': 1000 } });
   });
 
   it('sets the VAT rates, putting them to the VAT rates route', () => {
