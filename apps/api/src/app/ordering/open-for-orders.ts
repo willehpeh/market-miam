@@ -7,12 +7,29 @@ import { VendorApi } from '../testing/vendor-api';
 
 const registration = { registrationId: 'registration-1', accountToken: 'accttok_test_1' };
 
+export const legalIdentity = (vatRegime: 'franchise' | 'assujetti') => ({
+  siret: '73282932000074',
+  legalName: 'Chez Marie SARL',
+  address: '12 rue des Halles, 92330 Sceaux',
+  contactEmail: 'contact@chez-marie.fr',
+  phone: '06 12 34 56 78',
+  vatRegime,
+  mediatorName: 'CM2C',
+  mediatorUrl: 'https://www.cm2c.net',
+  legalForm: 'SARL',
+  shareCapital: '5000',
+  registryCity: 'Nanterre',
+  legalRepresentative: 'Marie Dupont',
+});
+
 export async function openForOrders(
   app: INestApplication,
   vendor: VendorApi,
   paymentAccounts: InMemoryPaymentAccounts,
   { cardPayments = 'active' } = {},
 ): Promise<string> {
+  await vendor.register().expect(201);
+  await vendor.provideLegalIdentity(legalIdentity('franchise')).expect(200);
   await publishStorefrontFor(app, 'acme-bakery');
   await assignSubdomainFor(app, 'acme-bakery', 'acme');
   await app.get(Subscriptions).drain();

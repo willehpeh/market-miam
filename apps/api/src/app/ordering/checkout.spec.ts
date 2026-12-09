@@ -5,23 +5,8 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { VendorApi } from '../testing/vendor-api';
 import { TERMS_OF_SALE, Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { openForOrders } from './open-for-orders';
+import { legalIdentity, openForOrders } from './open-for-orders';
 import { planTuesday, TUESDAY } from './tuesday-at-belleville';
-
-const chargingVat = {
-  siret: '73282932000074',
-  legalName: 'Chez Marie SARL',
-  address: '12 rue des Halles, 92330 Sceaux',
-  contactEmail: 'contact@chez-marie.fr',
-  phone: '06 12 34 56 78',
-  vatRegime: 'assujetti',
-  mediatorName: 'CM2C',
-  mediatorUrl: 'https://www.cm2c.net',
-  legalForm: 'SARL',
-  shareCapital: '5000',
-  registryCity: 'Nanterre',
-  legalRepresentative: 'Marie Dupont',
-};
 
 describe('Starting a checkout over HTTP', () => {
   let app: INestApplication;
@@ -82,10 +67,7 @@ describe('Starting a checkout over HTTP', () => {
     ['closed', vendor => vendor.closeDay('market-1', TUESDAY).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
     ['sold-out', vendor => vendor.markSoldOut('market-1', TUESDAY, 'item-1').expect(200), [{ dishId: 'item-1', quantity: 1 }]],
     ['over-cap', async () => undefined, [{ dishId: 'item-1', quantity: 10 }]],
-    ['not-taking-orders', async vendor => {
-      await vendor.register().expect(201);
-      await vendor.provideLegalIdentity(chargingVat).expect(200);
-    }, [{ dishId: 'item-1', quantity: 1 }]],
+    ['not-taking-orders', vendor => vendor.provideLegalIdentity(legalIdentity('assujetti')).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
   ])('answers 409 refused as %s', async (refused, arrange, basket) => {
     await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
