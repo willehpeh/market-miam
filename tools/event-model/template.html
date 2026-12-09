@@ -486,8 +486,8 @@ function buildEdges() {
       for (const el of board.querySelectorAll(`[data-col="${i}"][data-first]`)) edges.push({ a: spine, b: el, cls: 'flow', cols: [i] });
     }
     if (c.kind === 'view' && spine) {
-      if (c.derivedFrom?.length) {
-        for (const v of c.derivedFrom) {
+      if (c.viewsRead?.length) {
+        for (const v of c.viewsRead) {
           let j = -1; COLS.forEach((x, k) => { if (x.slice === v && k < i) j = k; });
           const src = j >= 0 && q(`[data-col="${j}"][data-spine]`);
           if (src) edges.push({ a: src, b: spine, cls: 'derive', cols: [i, j] });
@@ -659,8 +659,8 @@ function openPanel(i) {
     if (s.stream) html += `<h3 class="sect-h">Stream</h3><pre class="codeblock">${esc(s.stream)}</pre>`;
     if (s.errors.length) html += `<h3 class="sect-h">Rejects with</h3>${chips(s.errors, 'er')}`;
   } else if (c.kind === 'view') {
-    if (c.derivedFrom?.length) html += `<h3 class="sect-h">Computed at query time from</h3>${chips(c.derivedFrom.map(v => SLICE[v]?.title ?? v), 'vw')}`;
-    html += `<h3 class="sect-h">${c.derivedFrom?.length ? 'Events behind it' : 'Projected from'}</h3>${chips(c.consumes, 'ev')}`;
+    if (c.viewsRead?.length) html += `<h3 class="sect-h">Computed at query time from</h3>${chips(c.viewsRead.map(v => SLICE[v]?.title ?? v), 'vw')}`;
+    html += `<h3 class="sect-h">${c.viewsRead?.length ? 'Events behind it' : 'Projected from'}</h3>${chips(c.consumes, 'ev')}`;
     if (s.readBy?.length) html += `<h3 class="sect-h">Read by</h3>` + s.readBy.map(r => chips([r.query, ...r.actors.map(a => ACTOR[a] ?? a)], 'vw')).join('');
   }
   html += `<h3 class="sect-h">Specifications</h3><div class="gwt-list">${c.specs.map(gwt).join('')}</div>`;

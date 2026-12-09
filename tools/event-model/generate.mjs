@@ -504,10 +504,10 @@ for (const ctx of CONTEXTS) for (const dir of readdirSync(ctx.slicesDir).sort())
   if (own.length && specFiles.every(f => f.startsWith('find-'))) {
     // A read computed at query time from other views: no projection of its own, so
     // its Given is whatever feeds the views it reads.
-    const derivedFrom = [...new Set(own.flatMap(q => q.reads))].filter(v => projections[v]);
-    const consumes = [...new Set(derivedFrom.flatMap(v => projections[v].consumes))];
+    const viewsRead = [...new Set(own.flatMap(q => q.reads))].filter(v => projections[v]);
+    const consumes = [...new Set(viewsRead.flatMap(v => projections[v].consumes))];
     const title = dir.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
-    slices.push({ ...base, title, kind: 'view', derivedFrom, consumes,
+    slices.push({ ...base, title, kind: 'view', viewsRead, consumes,
       readBy: own.map(readers), sources: own.map(q => q.file) });
     continue;
   }
@@ -591,7 +591,7 @@ for (const s of slices) {
     for (const c of s.storyCommands) if (commandSlice[c]) deps.add(commandSlice[c]);
   } else {
     for (const e of s.consumes) if (producerOf[e]) deps.add(producerOf[e]);
-    for (const v of s.derivedFrom ?? []) deps.add(v);
+    for (const v of s.viewsRead ?? []) deps.add(v);
   }
   if (s.kind === 'automation') {
     // the automation precedes the commands it dispatches
@@ -622,9 +622,9 @@ for (const s of slices) {
   for (const e of evs) tally[eventAggregate[e]] = (tally[eventAggregate[e]] ?? 0) + 1;
   s.chapter = Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'other';
 }
-for (const s of slices) if (s.kind === 'view' && s.derivedFrom?.length) {
+for (const s of slices) if (s.kind === 'view' && s.viewsRead?.length) {
   const tally = {};
-  for (const v of s.derivedFrom) tally[byId.get(v).chapter] = (tally[byId.get(v).chapter] ?? 0) + 1;
+  for (const v of s.viewsRead) tally[byId.get(v).chapter] = (tally[byId.get(v).chapter] ?? 0) + 1;
   s.chapter = Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0];
 }
 
@@ -703,7 +703,7 @@ function column(s, stage, by) {
     }
   } else if (s.kind === 'view') {
     col.consumes = s.consumes;
-    col.derivedFrom = s.derivedFrom ?? [];
+    col.viewsRead = s.viewsRead ?? [];
     const byActor = {};
     for (const r of s.readBy ?? []) for (const a of r.actors) (byActor[a] ??= []).push(r.query);
     for (const [a, qs] of Object.entries(byActor)) {
