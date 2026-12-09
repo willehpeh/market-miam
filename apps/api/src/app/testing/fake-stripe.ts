@@ -38,6 +38,17 @@ export class FakeStripe {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
 
+  private asReturned(account: FakeStripeAccount, include: string[]): object {
+    return {
+      ...account,
+      object: 'v2.core.account',
+      configuration: include.includes('configuration.merchant')
+        ? { merchant: { capabilities: { card_payments: { status: 'restricted', status_details: [{ code: 'requirements_past_due', resolution: 'provide_info' }] } } } }
+        : null,
+      requirements: include.includes('requirements') ? { summary: { minimum_deadline: { status: 'past_due', time: null } } } : null,
+    };
+  }
+
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
@@ -61,6 +72,14 @@ export class FakeStripe {
         this.replies.set(key, reply);
       }
       return send(res, reply.status, reply.body);
+    }
+    const accountId = /^\/v2\/core\/accounts\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (req.method === 'GET' && accountId) {
+      const account = this.accounts.find((held) => held.id === accountId);
+      if (!account) {
+        return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
+      }
+      return send(res, 200, this.asReturned(account, url.searchParams.getAll('include')));
     }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
   }

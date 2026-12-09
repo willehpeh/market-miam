@@ -40,5 +40,16 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
       expect(creation).toBe('refused');
     });
+
+    it('finds a new account, for its vendor and registration, its card payments inactive', async () => {
+      const { accounts, newAccountToken, accountsMadeFor } = await create();
+      const registrationId = `registration-${randomUUID()}`;
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId, accountToken: await newAccountToken() });
+      const [accountId] = await accountsMadeFor(registrationId);
+
+      const account = await accounts.find(accountId);
+
+      expect(account).toEqual({ accountId, vendorId: 'vendor-1', registrationId, cardPayments: 'inactive' });
+    });
   });
 }
