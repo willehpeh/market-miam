@@ -92,6 +92,18 @@ describe('VatRatesScreen', () => {
     expect(page.queryFoldNotice()).toBeInTheDocument();
   });
 
+  it('offers a new group only the rates not yet in use', async () => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    page.addRate();
+
+    expect(page.offeredRates()).toContain('20 %');
+    expect(page.offeredRates()).not.toContain('5,5 %');
+    expect(page.offeredRates()).not.toContain('10 %');
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
