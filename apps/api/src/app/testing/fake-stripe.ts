@@ -23,6 +23,7 @@ export class FakeStripe {
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
+  private expressOnlyInThePreview = false;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -32,6 +33,14 @@ export class FakeStripe {
 
   stop(): Promise<void> {
     return new Promise((resolve) => this.server.close(() => resolve()));
+  }
+
+  newAccountToken(): string {
+    return `accttok_test_${++this.lastToken}`;
+  }
+
+  refuseExpressOutsideThePreview(): void {
+    this.expressOnlyInThePreview = true;
   }
 
   accountsMadeFor(registrationId: string): string[] {
@@ -52,13 +61,16 @@ export class FakeStripe {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/v2/core/account_tokens') {
-      return send(res, 200, { id: `accttok_test_${++this.lastToken}`, object: 'v2.core.account_token', used: false });
+      return send(res, 200, { id: this.newAccountToken(), object: 'v2.core.account_token', used: false });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
       const key = req.headers['idempotency-key'];
       const replied = typeof key === 'string' ? this.replies.get(key) : undefined;
       if (replied) {
         return send(res, replied.status, replied.body);
+      }
+      if (this.expressOnlyInThePreview && req.headers['stripe-version'] !== '2026-10-28.preview') {
+        return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
       }
       const { account_token, metadata } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string> };
       if (this.usedTokens.has(account_token)) {
