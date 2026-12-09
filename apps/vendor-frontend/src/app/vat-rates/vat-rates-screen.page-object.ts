@@ -51,6 +51,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return within(this.sheet()).getAllByRole('radio').map(radio => radio.closest('label')?.textContent?.trim() ?? '');
   }
 
+  rateChoice(rate: string): HTMLElement {
+    return within(this.sheet()).getByRole('radio', { name: rate });
+  }
+
   pickRate(rate: string): this {
     return this.press(within(this.sheet()).getByRole('radio', { name: rate }));
   }
