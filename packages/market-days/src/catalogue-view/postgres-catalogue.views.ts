@@ -80,6 +80,10 @@ export class PostgresCatalogueViews implements CatalogueViews, CatalogueViewStor
     );
   }
 
+  async setVatRates(): Promise<void> {
+    throw new Error('The Postgres catalogue view holds no VAT rates yet');
+  }
+
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM catalogue_view_items');
   }

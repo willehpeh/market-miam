@@ -4,6 +4,7 @@ import { CatalogueViewStore } from './catalogue-view.store';
 
 export class InMemoryCatalogueViews implements CatalogueViews, CatalogueViewStore {
   private readonly items = new Map<string, CatalogueViewItem[]>();
+  private readonly usualVatRates = new Map<string, number>();
 
   async addItemToCatalogue(item: CatalogueViewItem, vendorId: string): Promise<void> {
     const existing = (await this.forVendor(vendorId)).items;
@@ -45,11 +46,18 @@ export class InMemoryCatalogueViews implements CatalogueViews, CatalogueViewStor
     this.items.set(vendorId, current.filter(item => item.itemId !== itemId));
   }
 
+  async setVatRates(usualVatBasisPoints: number, dishVatBasisPoints: Record<string, number>, vendorId: string): Promise<void> {
+    const items = (await this.forVendor(vendorId)).items;
+    this.usualVatRates.set(vendorId, usualVatBasisPoints);
+    this.items.set(vendorId, items.map(item => ({ ...item, vatBasisPoints: dishVatBasisPoints[item.itemId] })));
+  }
+
   async clear(): Promise<void> {
     this.items.clear();
+    this.usualVatRates.clear();
   }
 
   async forVendor(vendorId: string): Promise<CatalogueView> {
-    return { items: this.items.get(vendorId) ?? [] };
+    return { items: this.items.get(vendorId) ?? [], usualVatBasisPoints: this.usualVatRates.get(vendorId) };
   }
 }

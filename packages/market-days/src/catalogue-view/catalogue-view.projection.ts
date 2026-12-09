@@ -1,17 +1,18 @@
 import { CatalogueViewStore } from './catalogue-view.store';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered } from '../catalogue/events';
+import { CatalogueEvent, ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, VatRatesSet } from '../catalogue/events';
 
 @CheckpointedProjection('catalogue-view')
 export class CatalogueViewProjection implements Projection {
 
-  private readonly handlers = new EventHandlers<ItemAddedToCatalogue | ItemRetired | ItemRevised | ItemPhotoChanged | ItemsReordered>({
+  private readonly handlers = new EventHandlers<CatalogueEvent>({
     ItemAddedToCatalogue: e => this.handleItemAdded(e),
     ItemRetired: e => this.handleItemRetired(e),
     ItemRevised: e => this.handleItemRevised(e),
     ItemPhotoChanged: e => this.handleItemPhotoChanged(e),
-    ItemsReordered: e => this.handleItemsReordered(e)
+    ItemsReordered: e => this.handleItemsReordered(e),
+    VatRatesSet: e => this.handleVatRatesSet(e),
   });
 
   constructor(private readonly store: CatalogueViewStore) {}
@@ -60,5 +61,10 @@ export class CatalogueViewProjection implements Projection {
   private handleItemPhotoChanged(event: StoredEvent<ItemPhotoChanged>): Promise<void> {
     const payload = event.payload;
     return this.store.updateItemPhoto(payload.itemId, payload.imageReference, vendorIdFrom(event));
+  }
+
+  private async handleVatRatesSet(event: StoredEvent<VatRatesSet>): Promise<void> {
+    const { usualVatBasisPoints, dishVatBasisPoints } = event.payload;
+    return this.store.setVatRates(usualVatBasisPoints, dishVatBasisPoints, vendorIdFrom(event));
   }
 }

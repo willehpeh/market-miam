@@ -12,4 +12,5 @@ export type CatalogueViewItem = {
 
 export type CatalogueView = {
   items: CatalogueViewItem[];
+  usualVatBasisPoints?: number;
 };
