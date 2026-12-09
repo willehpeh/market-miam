@@ -151,6 +151,14 @@ describe('VatRatesScreen', () => {
     expect(page.defaultRate()).toHaveTextContent('5,5 %');
   });
 
+  it('adds a group at another rate the vendor types', async () => {
+    const page = await VatRatesScreenPageObject.render({ catalogue: stall() });
+
+    page.addRate().pickRate('Autre taux').typeOtherRate('7').chooseDishes().toggleDish('Chaï maison').confirm();
+
+    expect(page.groupDishes('7 %')).toEqual(['Chaï maison']);
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
