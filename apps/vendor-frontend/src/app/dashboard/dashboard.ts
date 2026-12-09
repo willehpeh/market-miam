@@ -13,12 +13,13 @@ import { MarketDayCards } from '../market-days/market-day-cards';
 import { BilanPrompt } from '../market-days/bilan-prompt';
 import { StorefrontHome } from './storefront-home';
 import { SetupSteps } from './setup-steps';
+import { OrderingSetup } from './ordering-setup';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, StorefrontHome, SetupSteps, MarketDayCards, BilanPrompt, Spinner, RouterLink],
+  imports: [Card, StorefrontHome, SetupSteps, OrderingSetup, MarketDayCards, BilanPrompt, Spinner, RouterLink],
   template: `
     @if (feeds.failed()) {
       <mm-card>
@@ -48,6 +49,7 @@ import { OrdersFacade } from '../orders/orders.facade';
         </mm-card>
       }
       @if (published()) {
+        <mm-ordering-setup [address]="address()" />
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         <mm-bilan-prompt [unrated]="unrated()" />
         <mm-storefront-home [storefront]="storefront" [address]="address()" />
