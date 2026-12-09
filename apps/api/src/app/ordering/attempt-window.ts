@@ -5,11 +5,7 @@ export class AttemptWindow {
   private readonly budget = 60;
   private attempts = 0;
 
-  private constructor(private readonly closes: Instant) {}
-
-  static openedAt(instant: Instant): AttemptWindow {
-    return new AttemptWindow(instant.plusMinutes(10));
-  }
+  constructor(private readonly closes: Instant) {}
 
   isOpenAt(instant: Instant): boolean {
     return instant.isBefore(this.closes);
