@@ -11,4 +11,8 @@ export class StripeApi {
       body: JSON.stringify(body),
     });
   }
+
+  get(path: string): Promise<Response> {
+    return fetch(new URL(path, this.baseUrl), { headers: { authorization: `Bearer ${this.secretKey}` } });
+  }
 }
