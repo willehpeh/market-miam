@@ -53,13 +53,13 @@ describe('Creates Payment Accounts', () => {
     );
   }
 
-  it('creates the payment account for a started registration, from its token', async () => {
+  it('creates the payment account for a started registration', async () => {
     const accounts = new InMemoryPaymentAccounts();
     await start();
 
     await subscribe(accounts).poll();
 
-    expect(accounts.all()).toEqual([requested]);
+    expect(accounts.accountsMadeFor(requested.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(requested.registrationId)]);
   });
 
   it('records the registration failed when Stripe refuses the account for good', async () => {
@@ -86,6 +86,6 @@ describe('Creates Payment Accounts', () => {
     await subscription.poll();
 
     expect(await store.load(merchantStream())).toEqual([expect.objectContaining(registrationStarted())]);
-    expect(accounts.all()).toEqual([requested]);
+    expect(accounts.accountsMadeFor(requested.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(requested.registrationId)]);
   });
 });

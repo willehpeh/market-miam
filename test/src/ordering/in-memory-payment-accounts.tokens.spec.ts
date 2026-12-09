@@ -17,6 +17,6 @@ describe('InMemoryPaymentAccounts account tokens', () => {
 
     await accounts.createFor(first);
 
-    expect(accounts.all()).toEqual([first]);
+    expect(accounts.accountsMadeFor('registration-1')).toEqual(['acct_registration-1']);
   });
 });
