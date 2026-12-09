@@ -142,6 +142,19 @@ describe('Find Live Market Day', () => {
     expect(await findLiveDay()).toMatchObject({ takesOrders: false });
   });
 
+  it.each<[string, () => Promise<void>]>([
+    ['a vendor under the franchise en base', () => legalIdentities.provide('vendor-1', identityView('franchise'))],
+    ['a vendor who charges VAT once their rates are saved', async () => {
+      await legalIdentities.provide('vendor-1', identityView('assujetti'));
+      await catalogues.setVatRates(550, {}, 'vendor-1');
+    }],
+  ])('takes orders for %s', async (_vendor, arrange) => {
+    await arrange();
+    given(menuSet(TODAY, 'item-1'));
+
+    expect(await findLiveDay()).toMatchObject({ takesOrders: true });
+  });
+
   it('leaves out a dish on its menu that the catalogue doesn’t hold yet, so no price is guessed', async () => {
     given(menuSet(TODAY, 'item-1', 'item-3'));
 
