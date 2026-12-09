@@ -46,6 +46,7 @@ export class Stand {
         })),
       closed: this._closed,
       phase,
+      takesOrders: false,
     };
   }
 }

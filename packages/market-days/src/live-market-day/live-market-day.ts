@@ -13,4 +13,5 @@ export type LiveMarketDay = {
   dishes: LiveDish[];
   closed: boolean;
   phase: MarketDayPhase;
+  takesOrders: boolean;
 };

@@ -12,6 +12,7 @@ import { standingOf } from '../market-schedule-view/market-day-clock';
 import { FindLiveMarketDay } from './find-live-market-day';
 import { LiveMarketDay } from './live-market-day';
 import { Stand } from './stand';
+import { VendorLegalIdentityViews } from '../vendor-legal-identity-view/vendor-legal-identity-views';
 
 @QueryHandler(FindLiveMarketDay)
 export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay> {
@@ -21,6 +22,7 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     private readonly catalogues: CatalogueViews,
     private readonly prices: MarketPricesViews,
     private readonly clock: Clock,
+    private readonly legalIdentities: VendorLegalIdentityViews,
   ) {}
 
   async execute({ vendorId, marketId, date }: FindLiveMarketDay): Promise<LiveMarketDay | undefined> {

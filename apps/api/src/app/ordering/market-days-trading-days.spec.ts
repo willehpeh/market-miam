@@ -27,7 +27,7 @@ const lines: BasketLine[] = [
 const dishOne: LiveDish = { itemId: 'dish-1', name: 'Dish one', price: 1250, soldOut: false };
 const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ name: 'Small', price: 900 }], soldOut: false };
 
-const trading: LiveMarketDay = { dishes: [dishOne, dishTwo], closed: false, phase: 'trading' };
+const trading: LiveMarketDay = { dishes: [dishOne, dishTwo], closed: false, phase: 'trading', takesOrders: true };
 
 const tradingDayFor = (liveDay?: LiveMarketDay) =>
   new MarketDaysTradingDays(new StubQueryGateway(liveDay)).on(new VendorMarketDay(new VendorId('vendor-1'), new MarketId('market-1'), new LocalDate(DATE)));
