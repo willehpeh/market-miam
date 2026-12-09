@@ -85,5 +85,22 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
       expect(await accounts.createFor(registration)).toBe('created');
     });
+
+    it('answers created however many accounts were made since, page after page', async () => {
+      const registration = { vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() };
+      await accounts.createFor(registration);
+      for (let other = 2; other <= 25; other++) {
+        await accounts.createFor({ vendorId: `vendor-${other}`, registrationId: `registration-${other}`, accountToken: stripe.newAccountToken() });
+      }
+      stripe.expireTokens();
+
+      expect(await accounts.createFor(registration)).toBe('created');
+    });
+
+    it('refuses a registration that made no account', async () => {
+      stripe.expireTokens();
+
+      expect(await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() })).toBe('refused');
+    });
   });
 });
