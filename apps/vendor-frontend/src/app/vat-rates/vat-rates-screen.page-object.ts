@@ -1,4 +1,4 @@
-import { render, RenderResult, screen } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { VatRatesScreen } from './vat-rates-screen';
@@ -25,6 +25,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
 
   defaultRate(): HTMLElement {
     return screen.getByRole('region', { name: /taux par défaut/i });
+  }
+
+  groupDishes(rate: string): string[] {
+    return within(screen.getByRole('region', { name: rate })).getAllByRole('listitem').map(item => item.textContent?.trim() ?? '');
   }
 
   loadingStatus(): HTMLElement {

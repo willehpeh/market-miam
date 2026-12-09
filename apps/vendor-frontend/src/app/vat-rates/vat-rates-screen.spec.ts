@@ -1,5 +1,13 @@
 import { VatRatesScreenPageObject } from './vat-rates-screen.page-object';
-import { FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
+import { catalogueOf, FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
+import { catalogueItem } from '../catalogue/catalogue-item.builder';
+
+const stall = () => catalogueOf(
+  catalogueItem({ itemId: 'curry', name: 'Curry de légumes' }),
+  catalogueItem({ itemId: 'chai', name: 'Chaï maison' }),
+  catalogueItem({ itemId: 'lassi', name: 'Lassi mangue' }),
+  catalogueItem({ itemId: 'biere', name: 'Bière Kingfisher' }),
+);
 
 describe('VatRatesScreen', () => {
   it('loads the catalogue on arrival', async () => {
@@ -28,6 +36,16 @@ describe('VatRatesScreen', () => {
     const page = await VatRatesScreenPageObject.render({ catalogue });
 
     expect(page.defaultRate()).toHaveTextContent('5,5 %');
+  });
+
+  it('shows a group for each other rate, listing its dishes', async () => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000, lassi: 1000, biere: 2000 } });
+
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    expect(page.groupDishes('10 %')).toEqual(['Chaï maison', 'Lassi mangue']);
+    expect(page.groupDishes('20 %')).toEqual(['Bière Kingfisher']);
   });
 
   it('says it is loading while the catalogue loads', async () => {
