@@ -4,10 +4,10 @@ export class StripeApi {
     private readonly secretKey: string,
   ) {}
 
-  post(path: string, body: object): Promise<Response> {
+  post(path: string, body: object, idempotencyKey: string): Promise<Response> {
     return fetch(new URL(path, this.baseUrl), {
       method: 'POST',
-      headers: { authorization: `Bearer ${this.secretKey}`, 'content-type': 'application/json' },
+      headers: { authorization: `Bearer ${this.secretKey}`, 'content-type': 'application/json', 'idempotency-key': idempotencyKey },
       body: JSON.stringify(body),
     });
   }

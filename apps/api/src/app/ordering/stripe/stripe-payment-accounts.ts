@@ -12,7 +12,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
       defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
       configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
       metadata: { vendorId, registrationId },
-    });
+    }, registrationId);
     return response.ok ? 'created' : 'refused';
   }
 
