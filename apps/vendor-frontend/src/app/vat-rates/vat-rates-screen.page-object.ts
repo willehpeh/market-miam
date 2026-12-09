@@ -19,6 +19,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return new VatRatesScreenPageObject(view);
   }
 
+  retry(): this {
+    return this.press(screen.getByRole('button', { name: /réessayer/i }));
+  }
+
   loadingStatus(): HTMLElement {
     return screen.getByRole('status', { name: /chargement/i });
   }
