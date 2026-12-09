@@ -42,7 +42,7 @@ import { VatRate } from './vat-rate';
             </section>
           }
           <button type="button" class="mx-auto mt-4 flex min-h-11 bg-transparent px-4 font-bold text-brand shadow-none hover:bg-transparent active:bg-transparent"
-                  (click)="openSheet.set('new-rate')">Ajouter un autre taux</button>
+                  (click)="openNewRateSheet()">Ajouter un autre taux</button>
         </section>
       }
     </mm-card>
@@ -54,11 +54,29 @@ import { VatRate } from './vat-rate';
           <div class="flex flex-col gap-2">
             @for (rate of unusedRates(); track rate.basisPoints()) {
               <label class="choice">
-                <input type="radio" name="new-rate" />
+                <input type="radio" name="new-rate" [checked]="rate.basisPoints() === chosen().basisPoints()" (change)="chosen.set(rate)" />
                 {{ rate.label() }}
               </label>
             }
           </div>
+          <button type="button" class="mt-2" (click)="chooseDishesAt(chosen())">Choisir les plats</button>
+        </section>
+      </div>
+    }
+
+    @if (openSheet() === 'dishes') {
+      <div class="sheet">
+        <section role="dialog" aria-modal="true" aria-labelledby="dishes-sheet">
+          <h2 id="dishes-sheet">Plats à {{ chosen().label() }}</h2>
+          <div class="flex flex-col gap-2">
+            @for (dish of dishes(); track dish.itemId()) {
+              <label class="choice">
+                <input type="checkbox" [checked]="ticked().includes(dish.itemId())" (change)="toggle(dish.itemId())" />
+                {{ dish.name() }}
+              </label>
+            }
+          </div>
+          <button type="button" class="mt-2" (click)="confirmDishes()">Valider</button>
         </section>
       </div>
     }
@@ -98,7 +116,9 @@ export class VatRatesScreen {
   protected readonly unusedRates = computed(() => this.offeredRates.filter(rate => !this.plan().uses(rate)));
 
   protected readonly offeredRates = [550, 1000, 2000].map(points => VatRate.fromBasisPoints(points));
-  protected readonly openSheet = signal<'default' | 'new-rate' | null>(null);
+  protected readonly openSheet = signal<'default' | 'new-rate' | 'dishes' | null>(null);
+  protected readonly dishes = this.catalogue.items;
+  protected readonly ticked = signal<string[]>([]);
   protected readonly chosen = signal(VatRate.fromBasisPoints(550));
 
   constructor() {
@@ -112,6 +132,26 @@ export class VatRatesScreen {
 
   protected confirmDefault(): void {
     this.plan.update(plan => plan.withDefault(this.chosen()));
+    this.openSheet.set(null);
+  }
+
+  protected openNewRateSheet(): void {
+    this.chosen.set(this.unusedRates()[0]);
+    this.openSheet.set('new-rate');
+  }
+
+  protected chooseDishesAt(rate: VatRate): void {
+    this.chosen.set(rate);
+    this.ticked.set(this.plan().dishesAt(rate));
+    this.openSheet.set('dishes');
+  }
+
+  protected toggle(itemId: string): void {
+    this.ticked.update(ticked => ticked.includes(itemId) ? ticked.filter(id => id !== itemId) : [...ticked, itemId]);
+  }
+
+  protected confirmDishes(): void {
+    this.plan.update(plan => plan.withDishesAt(this.chosen(), this.ticked()));
     this.openSheet.set(null);
   }
 }

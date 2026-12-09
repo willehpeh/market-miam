@@ -23,6 +23,15 @@ export class VatRatePlan {
     return new VatRatePlan(rate.basisPoints(), Object.fromEntries(others));
   }
 
+  withDishesAt(rate: VatRate, itemIds: string[]): VatRatePlan {
+    const others = Object.entries(this.dishPoints).filter(([itemId, points]) => points !== rate.basisPoints() && !itemIds.includes(itemId));
+    return new VatRatePlan(this.defaultPoints, Object.fromEntries([...others, ...itemIds.map(itemId => [itemId, rate.basisPoints()])]));
+  }
+
+  dishesAt(rate: VatRate): string[] {
+    return Object.keys(this.dishPoints).filter(itemId => this.dishPoints[itemId] === rate.basisPoints());
+  }
+
   uses(rate: VatRate): boolean {
     return rate.basisPoints() === this.defaultPoints || this.hasGroupAt(rate);
   }
