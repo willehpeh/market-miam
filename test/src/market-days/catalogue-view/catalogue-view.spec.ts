@@ -6,7 +6,7 @@ import {
   PollingSubscription,
 } from '@market-miam/event-sourcing';
 import { TestAddItemToCatalogue } from '../add-item-to-catalogue/test-data';
-import { catalogueStream, itemAdded, itemPhotoChanged, itemRetired, itemRevised } from '../catalogue-events';
+import { catalogueStream, itemAdded, itemPhotoChanged, itemRetired, itemRevised, vatRatesSet } from '../catalogue-events';
 
 
 describe('CatalogueView', () => {
@@ -184,6 +184,21 @@ describe('CatalogueView', () => {
         { itemId: second.itemId, name: second.name, description: second.description, price: second.price, imageReference: second.imageReference, allergens: ['gluten', 'milk'] }
       ],
     })
+  });
+
+  it('holds the usual VAT rate, and the rate of each dish that differs from it', async () => {
+    const { first, second, vendorId } = givenTwoItems(given);
+    given(vatRatesSet(550, { [second.itemId]: 1000 }));
+
+    await subscription.poll();
+    const view = await views.forVendor(vendorId);
+    expect(view).toEqual({
+      usualVatBasisPoints: 550,
+      items: [
+        { itemId: first.itemId, name: first.name, description: first.description, price: first.price, imageReference: first.imageReference, allergens: ['gluten', 'milk'] },
+        { itemId: second.itemId, name: second.name, description: second.description, price: second.price, imageReference: second.imageReference, allergens: ['gluten', 'milk'], vatBasisPoints: 1000 },
+      ],
+    });
   });
 
   it('resets by clearing the read model so a replay rebuilds it from zero', async () => {
