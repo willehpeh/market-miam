@@ -169,6 +169,20 @@ describe('VatRatesScreen', () => {
     expect(catalogue.savedVatRates).toEqual({ usualVatBasisPoints: 2000, dishVatBasisPoints: { chai: 1000 } });
   });
 
+  it.each<[string, (page: VatRatesScreenPageObject) => VatRatesScreenPageObject]>([
+    ['a group’s dish sheet', page => page.manage('10 %').toggleDish('Chaï maison')],
+    ['the new rate sheet', page => page.addRate()],
+  ])('closes %s on Annuler, changing nothing', async (_sheet, open) => {
+    const catalogue = stall();
+    catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: { chai: 1000 } });
+    const page = await VatRatesScreenPageObject.render({ catalogue });
+
+    open(page).cancel();
+
+    expect(page.querySheet()).not.toBeInTheDocument();
+    expect(page.groupDishes('10 %')).toEqual(['Chaï maison']);
+  });
+
   it('says it is loading while the catalogue loads', async () => {
     const catalogue = new FakeCatalogueFacade();
     catalogue.loading.set(true);
