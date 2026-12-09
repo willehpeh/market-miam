@@ -29,6 +29,10 @@ export class Instant {
     return new Instant(new Date(Date.parse(this._value) + minutes * 60_000).toISOString());
   }
 
+  isBefore(other: Instant): boolean {
+    return Date.parse(this._value) < Date.parse(other._value);
+  }
+
   // ponytail: Europe/Paris is the single-region calendar constant; becomes a Market timezone
   // attribute when multi-region. h23 avoids the ICU 24:00 midnight quirk, which LocalTime
   // rejects outright.

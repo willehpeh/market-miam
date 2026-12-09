@@ -1,17 +1,23 @@
 import { Clock } from '@market-miam/common';
-import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
+import { AttemptWindow } from './attempt-window';
 
 export class CheckoutAttempts {
-  private readonly budget = 60;
-  private readonly made = new Map<string, number>();
+  private readonly windows = new Map<string, AttemptWindow>();
 
   constructor(private readonly clock: Clock) {}
 
   count(visitor: string): void {
-    const attempts = (this.made.get(visitor) ?? 0) + 1;
-    if (attempts > this.budget) {
-      throw new TooManyCheckoutAttemptsError();
+    this.windowOf(visitor).admit();
+  }
+
+  private windowOf(visitor: string): AttemptWindow {
+    const now = this.clock.now();
+    const open = this.windows.get(visitor);
+    if (open?.isOpenAt(now)) {
+      return open;
     }
-    this.made.set(visitor, attempts);
+    const opened = AttemptWindow.openedAt(now);
+    this.windows.set(visitor, opened);
+    return opened;
   }
 }
