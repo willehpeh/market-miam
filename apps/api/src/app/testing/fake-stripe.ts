@@ -4,6 +4,7 @@ import { AddressInfo } from 'node:net';
 export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
+  onboarded?: boolean;
 }
 
 async function bodyOf(req: IncomingMessage): Promise<string> {
@@ -43,18 +44,29 @@ export class FakeStripe {
     this.expressOnlyInThePreview = true;
   }
 
+  completeOnboarding(accountId: string): void {
+    const account = this.accounts.find((held) => held.id === accountId);
+    if (account) {
+      account.onboarded = true;
+    }
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
 
   private asReturned(account: FakeStripeAccount, include: string[]): object {
+    const cardPayments = account.onboarded
+      ? { status: 'active', status_details: [] }
+      : { status: 'restricted', status_details: [{ code: 'requirements_past_due', resolution: 'provide_info' }] };
     return {
-      ...account,
+      id: account.id,
+      metadata: account.metadata,
       object: 'v2.core.account',
-      configuration: include.includes('configuration.merchant')
-        ? { merchant: { capabilities: { card_payments: { status: 'restricted', status_details: [{ code: 'requirements_past_due', resolution: 'provide_info' }] } } } }
+      configuration: include.includes('configuration.merchant') ? { merchant: { capabilities: { card_payments: cardPayments } } } : null,
+      requirements: include.includes('requirements')
+        ? { summary: { minimum_deadline: account.onboarded ? null : { status: 'past_due', time: null } } }
         : null,
-      requirements: include.includes('requirements') ? { summary: { minimum_deadline: { status: 'past_due', time: null } } } : null,
     };
   }
 

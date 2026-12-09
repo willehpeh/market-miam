@@ -21,4 +21,12 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
     expect(await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() })).toBe('created');
   });
+
+  it('reads card payments active once Stripe has made them so', async () => {
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() });
+    const [accountId] = stripe.accountsMadeFor('registration-1');
+    stripe.completeOnboarding(accountId);
+
+    expect(await accounts.find(accountId)).toMatchObject({ cardPayments: 'active' });
+  });
 });
