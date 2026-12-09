@@ -67,7 +67,7 @@ describe('Catalogue', () => {
         provideState(catalogueFeature),
         provideEffects(CatalogueEffects),
         provideHttpClientTesting(),
-        provideRouter([{ path: 'dashboard/catalogue', children: [] }]),
+        provideRouter([{ path: 'dashboard/catalogue', children: [] }, { path: 'dashboard', children: [] }]),
         { provide: CatalogueFacade, useClass: StoreCatalogueFacade },
         provideNotifications(),
       ],
@@ -489,6 +489,13 @@ describe('Catalogue', () => {
     httpCtrl.expectOne('/api/catalogue/vat-rates').flush(null);
 
     expect(facade.vatRates()).toEqual({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 550 } });
+  });
+
+  it('returns to the dashboard once the VAT rates are saved', async () => {
+    facade.setVatRates({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
+    httpCtrl.expectOne('/api/catalogue/vat-rates').flush(null);
+
+    await waitFor(() => expect(TestBed.inject(Router).url).toBe('/dashboard'));
   });
 
   it('says the VAT rates were not saved when the save fails', () => {
