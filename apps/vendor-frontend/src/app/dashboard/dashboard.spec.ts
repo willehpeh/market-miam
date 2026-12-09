@@ -171,6 +171,15 @@ describe('Dashboard', () => {
     expect(page.publishButton()).toBeInTheDocument();
   });
 
+  it('shows the published home the VAT step of preparing to take orders, leading to the VAT rates', async () => {
+    const stores = fakeStores();
+    const page = await DashboardPageObject.render(stores);
+    deliverReady(stores, { published: true });
+    page.detectChanges();
+
+    expect(page.vatRatesStep()).toHaveAttribute('href', '/dashboard/vat-rates');
+  });
+
   it('stops asking once the mentions légales are provided', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
