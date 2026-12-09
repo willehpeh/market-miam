@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { StorefrontAddress } from '../storefront/storefront-address';
@@ -16,12 +16,32 @@ import { StorefrontAddress } from '../storefront/storefront-address';
           · <span class="font-bold text-ink">{{ url.label() }}</span>
         }
       </p>
-      <h2 class="mt-4 text-2xl font-bold tracking-tight text-ink">2 · Préparer la prise de commande</h2>
+      <div class="mt-4 flex items-start justify-between gap-4">
+        <h2 class="text-2xl font-bold tracking-tight text-ink">2 · Préparer la prise de commande</h2>
+        <p aria-hidden="true" class="shrink-0 text-3xl font-bold text-brand">
+          {{ doneCount() }}<span class="text-lg font-normal text-muted">/1</span>
+        </p>
+      </div>
+      <div
+        class="mt-4 h-1.5 overflow-hidden rounded-pill bg-surface-sunk"
+        role="progressbar"
+        aria-label="Étapes terminées"
+        aria-valuemin="0"
+        aria-valuemax="1"
+        [attr.aria-valuenow]="doneCount()"
+      >
+        <div class="h-full rounded-pill bg-brand transition-all" [style.width.%]="doneCount() * 100"></div>
+      </div>
       <ul class="mt-2 divide-y divide-line">
         <li>
           <a routerLink="/dashboard/vat-rates" class="flex items-center gap-4 py-5 no-underline">
-            <span aria-hidden="true"
-                  class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">1</span>
+            @if (vatRatesSet()) {
+              <span aria-hidden="true"
+                    class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-brand">✓</span>
+            } @else {
+              <span aria-hidden="true"
+                    class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">1</span>
+            }
             <p class="flex-1 text-lg font-bold text-ink">Vos taux de TVA</p>
             <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
           </a>
@@ -32,4 +52,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
 })
 export class OrderingSetup {
   readonly address = input.required<StorefrontAddress | null>();
+  readonly vatRatesSet = input.required<boolean>();
+
+  readonly doneCount = computed(() => this.vatRatesSet() ? 1 : 0);
 }

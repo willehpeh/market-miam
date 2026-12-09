@@ -461,7 +461,7 @@ describe('Dashboard', () => {
     deliverReady(stores, { published: true });
     page.detectChanges();
 
-    expect(page.queryProgressBar()).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /composez votre catalogue/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/terminez votre installation/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/votre vitrine est prête/i)).not.toBeInTheDocument();
     expect(page.queryPublishButton()).not.toBeInTheDocument();
