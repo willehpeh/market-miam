@@ -6,7 +6,9 @@ import {
   InMemoryCatalogueViews,
   InMemoryMarketPricesViews,
   InMemoryMarketScheduleViews,
+  InMemoryVendorLegalIdentityViews,
   MarketScheduleView,
+  VendorLegalIdentityView,
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
@@ -53,6 +55,23 @@ const chai: CatalogueViewItem = {
   vatBasisPoints: 1000,
 };
 
+const identityView = (vatRegime: string): VendorLegalIdentityView => ({
+  siret: '73282932000074',
+  siren: '732829320',
+  vatNumber: null,
+  legalName: 'Acme SARL',
+  address: '1 rue du Pain, 69004 Lyon',
+  contactEmail: 'contact@acme.fr',
+  phone: '04 78 00 00 00',
+  vatRegime,
+  mediatorName: null,
+  mediatorUrl: null,
+  legalForm: null,
+  shareCapital: null,
+  registryCity: null,
+  legalRepresentative: null,
+});
+
 const MID_MARKET = `${TODAY}T09:00:00.000Z`;
 
 describe('Find Live Market Day', () => {
@@ -60,12 +79,14 @@ describe('Find Live Market Day', () => {
   let schedules: InMemoryMarketScheduleViews;
   let catalogues: InMemoryCatalogueViews;
   let prices: InMemoryMarketPricesViews;
+  let legalIdentities: InMemoryVendorLegalIdentityViews;
 
   beforeEach(async () => {
     store = new InMemoryEventStore();
     schedules = new InMemoryMarketScheduleViews();
     catalogues = new InMemoryCatalogueViews();
     prices = new InMemoryMarketPricesViews();
+    legalIdentities = new InMemoryVendorLegalIdentityViews();
     await schedules.recordSchedule(fridaysAtBelleville, 'vendor-1');
     await catalogues.addItemToCatalogue(bourguignon, 'vendor-1');
     await catalogues.addItemToCatalogue(pizza, 'vendor-1');
@@ -75,7 +96,7 @@ describe('Find Live Market Day', () => {
     store.seedWith(`market-day/vendor-1/market-1/${TODAY}`, history, { vendorId: 'vendor-1' });
 
   const findLiveDay = (now = MID_MARKET) =>
-    new FindLiveMarketDayHandler(new VendorScopedEvents(store), schedules, catalogues, prices, clockAt(now.slice(0, 10), now))
+    new FindLiveMarketDayHandler(new VendorScopedEvents(store), schedules, catalogues, prices, clockAt(now.slice(0, 10), now), legalIdentities)
       .execute(new FindLiveMarketDay('vendor-1', 'market-1', TODAY));
 
   it('names and prices its dishes as the storefront does, each marked sold out or not', async () => {
@@ -112,6 +133,13 @@ describe('Find Live Market Day', () => {
     expect((await findLiveDay())?.dishes).toEqual([
       { itemId: 'item-1', name: 'Bourguignon', price: 500, vatBasisPoints: 550, soldOut: false },
     ]);
+  });
+
+  it('takes no orders for a vendor who charges VAT and has saved no rates', async () => {
+    await legalIdentities.provide('vendor-1', identityView('assujetti'));
+    given(menuSet(TODAY, 'item-1'));
+
+    expect(await findLiveDay()).toMatchObject({ takesOrders: false });
   });
 
   it('leaves out a dish on its menu that the catalogue doesn’t hold yet, so no price is guessed', async () => {
