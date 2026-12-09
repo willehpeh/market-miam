@@ -46,4 +46,10 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: stripe.newAccountToken() }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
+
+  it.each([500, 503, 429])('leaves an account unread when Stripe answers %i, for it to be read again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(accounts.find('acct_fake_1')).rejects.toThrow(PaymentAccountsUnreachableError);
+  });
 });
