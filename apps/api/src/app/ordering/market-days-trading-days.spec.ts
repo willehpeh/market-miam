@@ -51,6 +51,17 @@ describe('Trading days, from Market Days’ live day', () => {
     ]);
   });
 
+  it('prices each line at the VAT rate the live day gives its dish', async () => {
+    const dishes = [{ ...dishOne, vatBasisPoints: 550 }, { ...dishTwo, vatBasisPoints: 1000 }];
+
+    const quote = (await tradingDayFor({ ...trading, dishes })).quote(new Basket(lines));
+
+    expect(quote.lines()).toEqual([
+      { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250, vatBasisPoints: 550 },
+      { dishId: 'dish-2', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
+    ]);
+  });
+
   it.each<[Availability, string, Partial<LiveMarketDay>]>([
     ['not-yet-open', 'the day due to open', { phase: 'due' }],
     ['not-yet-open', 'the day still to come', { phase: 'future' }],
