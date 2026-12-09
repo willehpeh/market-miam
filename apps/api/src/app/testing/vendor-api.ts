@@ -36,6 +36,14 @@ export class VendorApi {
     return this.call('post', '/catalogue').send(item);
   }
 
+  catalogue(): Test {
+    return this.call('get', '/catalogue');
+  }
+
+  setVatRates(rates: { usualVatBasisPoints: number; dishVatBasisPoints: Record<string, number> }): Test {
+    return this.call('put', '/catalogue/vat-rates').send(rates);
+  }
+
   registerSchedule(schedule: object): Test {
     return this.call('post', '/market-schedules').send(schedule);
   }
