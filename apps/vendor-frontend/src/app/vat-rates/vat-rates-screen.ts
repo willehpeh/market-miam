@@ -57,7 +57,10 @@ import { VatRate } from './vat-rate';
               </label>
             }
           </div>
-          <button type="button" (click)="confirmDefault()">Valider</button>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <button type="button" class="quiet" (click)="defaultSheetOpen.set(false)">Annuler</button>
+            <button type="button" (click)="confirmDefault()">Valider</button>
+          </div>
         </section>
       </div>
     }
