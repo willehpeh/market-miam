@@ -35,6 +35,9 @@ export class StripeApi {
     if (response.status === 429 || response.status >= 500) {
       throw this.unreachable();
     }
+    if (response.status === 401 || response.status === 403) {
+      throw new Error(`Stripe refused our key: ${response.status}`);
+    }
     return response;
   }
 }
