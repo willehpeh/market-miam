@@ -58,12 +58,27 @@ import { VatRate } from './vat-rate';
           <div class="flex flex-col gap-2">
             @for (rate of unusedRates(); track rate.basisPoints()) {
               <label class="choice">
-                <input type="radio" name="new-rate" [checked]="rate.basisPoints() === chosen().basisPoints()" (change)="chosen.set(rate)" />
+                <input type="radio" name="new-rate" [checked]="!otherChosen() && rate.basisPoints() === chosen().basisPoints()"
+                       (change)="chosen.set(rate); otherChosen.set(false)" />
                 {{ rate.label() }}
               </label>
             }
           </div>
-          <button type="button" class="mt-2" (click)="chooseDishesAt(chosen())">Choisir les plats</button>
+          <label class="choice">
+            <input type="radio" name="new-rate" [checked]="otherChosen()" (change)="otherChosen.set(true)" />
+            Autre taux
+          </label>
+          @if (otherChosen()) {
+            <div class="flex items-center gap-2 pl-8">
+              <input #newOther type="text" inputmode="decimal" aria-label="Autre taux, en pourcentage" class="w-28"
+                     [value]="otherText()" (input)="otherText.set(newOther.value)" />
+              <span>%</span>
+            </div>
+            @if (otherRefused()) {
+              <p role="alert" class="pl-8 text-sm text-danger">Un taux de 0 à 20 %, avec une décimale au plus.</p>
+            }
+          }
+          <button type="button" class="mt-2" (click)="chooseDishesForNewRate()">Choisir les plats</button>
         </section>
       </div>
     }
@@ -172,7 +187,19 @@ export class VatRatesScreen {
 
   protected openNewRateSheet(): void {
     this.chosen.set(this.unusedRates()[0]);
+    this.otherChosen.set(false);
+    this.otherText.set('');
+    this.otherRefused.set(false);
     this.openSheet.set('new-rate');
+  }
+
+  protected chooseDishesForNewRate(): void {
+    const rate = this.otherChosen() ? VatRate.parse(this.otherText()) : this.chosen();
+    if (!rate) {
+      this.otherRefused.set(true);
+      return;
+    }
+    this.chooseDishesAt(rate);
   }
 
   protected chooseDishesAt(rate: VatRate): void {
