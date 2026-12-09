@@ -6,7 +6,7 @@ import { currentVendorGuardedRule } from './eslint-rules/current-vendor-guarded.
 import { operatorLineageGuardedRule } from './eslint-rules/operator-lineage-guarded.mjs';
 
 const LIBRARY_TYPES = ['type:util', 'type:platform', 'type:kernel', 'type:auth', 'type:context'];
-const TEST_FILES = ['**/*.spec.ts', '**/*.scenario.ts', '**/*.tenant.ts', '**/testing/**'];
+const TEST_FILES = ['**/*.spec.ts', '**/*.scenario.ts', '**/*.tenant.ts', '**/*.sandbox.ts', '**/testing/**'];
 
 const dependencyRules = ({ appsMayUseTheTestProject }) => [
   { sourceTag: 'scope:client', onlyDependOnLibsWithTags: ['scope:client', 'scope:shared'] },

@@ -25,6 +25,12 @@
         "cwd": "apps/api"
       }
     },
+    "test:sandbox": {
+      "command": "vitest run --config vitest.sandbox.config.mts",
+      "options": {
+        "cwd": "apps/api"
+      }
+    },
     "build": {
       "executor": "nx:run-commands",
       "options": {
