@@ -51,6 +51,10 @@ export class VatRatesScreenPageObject extends PageObject<VatRatesScreen> {
     return this.press(within(this.sheet()).getByRole('radio', { name: rate }));
   }
 
+  manage(rate: string): this {
+    return this.press(screen.getByRole('button', { name: `Gérer les plats à ${ rate }` }));
+  }
+
   chooseDishes(): this {
     return this.press(within(this.sheet()).getByRole('button', { name: /choisir les plats/i }));
   }
