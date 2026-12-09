@@ -85,3 +85,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0072](0072-the-markets-time-comes-from-one-instant-read-in-paris.md) | The market's date and time come from one instant, read in Paris | 2026-11-30 |
 | [0073](0073-a-market-days-customer-details-live-under-its-key-until-midnight.md) | A market day's customer details live under its own key until midnight, Paris time | 2026-12-08 |
 | [0074](0074-a-lines-vat-rate-is-held-in-basis-points.md) | A line's VAT rate is held in basis points | 2026-12-08 |
+| [0075](0075-a-vendors-vat-rates-live-on-their-catalogue.md) | A vendor's VAT rates live on their catalogue | 2026-12-09 |

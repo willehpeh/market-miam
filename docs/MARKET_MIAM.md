@@ -146,6 +146,7 @@ further Ordering context, not an extension of Billing (ADR 0048).
 |ItemPhotoChanged           |Catalogue |Setup          |
 |ItemsReordered             |Catalogue |Setup          |
 |ItemRetired                |Catalogue |Lifecycle      |
+|VatRatesSet                |Catalogue |Setup          |
 |MarketScheduleRegistered   |Calendar  |Setup          |
 |MarketScheduleAmended      |Calendar  |Setup          |
 |MarketScheduleCancelled    |Calendar  |Lifecycle      |
