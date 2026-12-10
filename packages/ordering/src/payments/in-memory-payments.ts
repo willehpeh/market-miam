@@ -1,5 +1,6 @@
 import { RequestedOrder } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { CheckoutId } from './checkout-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = Checkout & { accountId: string };
@@ -24,10 +25,10 @@ export class InMemoryPayments implements Payments {
     return this.startedCheckouts.get(address);
   }
 
-  async completedCheckout(accountId: PaymentAccountId, checkoutId: string): Promise<CompletedCheckout> {
-    const page = this.completedPages.get(checkoutId);
+  async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
+    const page = this.completedPages.get(checkoutId.value());
     if (!page) {
-      throw new Error(`No completed checkout ${checkoutId}`);
+      throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
     return { ...page, order: { ...page.order, accountId: accountId.value() } };
   }

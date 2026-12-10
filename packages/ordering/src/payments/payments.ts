@@ -1,5 +1,6 @@
 import { RequestedOrder, OrderLine } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { CheckoutId } from './checkout-id';
 
 export type CompletedCheckout = {
   vendorId: string;
@@ -19,5 +20,5 @@ export type Checkout = {
 
 export abstract class Payments {
   abstract startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<string>;
-  abstract completedCheckout(accountId: PaymentAccountId, checkoutId: string): Promise<CompletedCheckout>;
+  abstract completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout>;
 }
