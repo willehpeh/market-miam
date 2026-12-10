@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   InMemoryPublishedStorefronts,
@@ -34,6 +35,14 @@ describe('Start Payment Account Registration', () => {
 
   it('refuses a vendor whose storefront isn’t published, recording nothing', async () => {
     await expect(handler.execute(TestStartPaymentAccountRegistration.valid())).rejects.toThrow(StorefrontNotPublishedError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a registration with no ID, recording nothing', async () => {
+    storefronts.publish('vendor-id');
+
+    await expect(handler.execute(TestStartPaymentAccountRegistration.with({ registrationId: '' }))).rejects.toThrow(EmptyValueError);
 
     expect(store.newEvents()).toEqual([]);
   });
