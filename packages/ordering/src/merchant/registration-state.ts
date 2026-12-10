@@ -1,9 +1,10 @@
+import { RegistrationId } from '../payment-accounts/registration-id';
 import { PaymentAccountAlreadyExistsError } from './payment-account-already-exists.error';
 import { RegistrationAlreadyOpenError } from './registration-already-open.error';
 
 export interface RegistrationState {
   allowNewRegistration(): void;
-  isOpen(registrationId: string): boolean;
+  isOpen(registrationId: RegistrationId): boolean;
 }
 
 export class NoOpenRegistration implements RegistrationState {
@@ -15,14 +16,14 @@ export class NoOpenRegistration implements RegistrationState {
 }
 
 export class OpenRegistration implements RegistrationState {
-  constructor(private readonly registrationId: string) {}
+  constructor(private readonly registrationId: RegistrationId) {}
 
   allowNewRegistration(): void {
     throw new RegistrationAlreadyOpenError();
   }
 
-  isOpen(registrationId: string): boolean {
-    return registrationId === this.registrationId;
+  isOpen(registrationId: RegistrationId): boolean {
+    return registrationId.value() === this.registrationId.value();
   }
 }
 

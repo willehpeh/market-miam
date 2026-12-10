@@ -16,7 +16,8 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     this.held = new Map(existing.map((account) => [account.accountId, { account }]));
   }
 
-  createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
+  createFor({ vendorId, registrationId: id, accountToken }: Registration): Promise<AccountCreation> {
+    const registrationId = id.value();
     return this.whenReachable(() => {
       if (this.madeAnotherAccount(accountToken, registrationId)) {
         return Promise.resolve('refused');

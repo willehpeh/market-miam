@@ -18,7 +18,8 @@ type StripeAccount = {
 export class StripePaymentAccounts implements PaymentAccounts {
   constructor(private readonly stripe: StripeApi) {}
 
-  async createFor({ vendorId, registrationId, accountToken }: Registration): Promise<AccountCreation> {
+  async createFor({ vendorId, registrationId: id, accountToken }: Registration): Promise<AccountCreation> {
+    const registrationId = id.value();
     const response = await this.stripe.post('v2/core/accounts', {
       body: {
         account_token: accountToken,

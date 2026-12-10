@@ -9,6 +9,7 @@ import {
   PaymentAccounts,
   PaymentAccountsUnreachableError,
   Registration,
+  RegistrationId,
   StartPaymentAccountRegistrationHandler,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -23,7 +24,7 @@ describe('Creates Payment Accounts', () => {
   const registration = TestStartPaymentAccountRegistration.valid();
   const requested: Registration = {
     vendorId: registration.vendorId,
-    registrationId: registration.registrationId,
+    registrationId: new RegistrationId(registration.registrationId),
     accountToken: registration.accountToken,
   };
 
@@ -59,12 +60,12 @@ describe('Creates Payment Accounts', () => {
 
     await subscribe(accounts).poll();
 
-    expect(accounts.accountsMadeFor(requested.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(requested.registrationId)]);
+    expect(accounts.accountsMadeFor(registration.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(registration.registrationId)]);
   });
 
   it('records the registration failed when Stripe refuses the account for good', async () => {
     const accounts = new InMemoryPaymentAccounts();
-    await accounts.createFor({ ...requested, registrationId: 'another-registration' });
+    await accounts.createFor({ ...requested, registrationId: new RegistrationId('another-registration') });
     await start();
 
     await subscribe(accounts).poll();
@@ -86,6 +87,6 @@ describe('Creates Payment Accounts', () => {
     await subscription.poll();
 
     expect(await store.load(merchantStream())).toEqual([expect.objectContaining(registrationStarted())]);
-    expect(accounts.accountsMadeFor(requested.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(requested.registrationId)]);
+    expect(accounts.accountsMadeFor(registration.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(registration.registrationId)]);
   });
 });

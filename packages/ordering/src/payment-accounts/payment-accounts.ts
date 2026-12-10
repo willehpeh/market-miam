@@ -1,9 +1,10 @@
 import { ObservedAccount } from '../merchant/observed-account';
 import { PaymentAccountId } from './payment-account-id';
+import { RegistrationId } from './registration-id';
 
 export type Registration = {
   vendorId: string;
-  registrationId: string;
+  registrationId: RegistrationId;
   accountToken: string;
 };
 

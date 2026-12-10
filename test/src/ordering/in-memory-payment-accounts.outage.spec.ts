@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryPaymentAccounts, PaymentAccountId, PaymentAccountsUnreachableError, Registration } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, PaymentAccountId, PaymentAccountsUnreachableError, Registration, RegistrationId } from '@market-miam/ordering';
 
-const registration: Registration = { vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: 'ct_1' };
+const registration: Registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: 'ct_1' };
 
 describe('InMemoryPaymentAccounts outage', () => {
   it('refuses every call while unreachable', async () => {

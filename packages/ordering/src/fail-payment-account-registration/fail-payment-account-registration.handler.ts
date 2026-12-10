@@ -2,6 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Merchants } from '../merchant';
+import { RegistrationId } from '../payment-accounts';
 import { FailPaymentAccountRegistration } from './fail-payment-account-registration';
 
 @CommandHandler(FailPaymentAccountRegistration)
@@ -11,7 +12,7 @@ export class FailPaymentAccountRegistrationHandler implements ICommandHandler<Fa
   async execute(request: FailPaymentAccountRegistration): Promise<void> {
     const vendorId = new VendorId(request.vendorId);
     const merchant = await this.merchants.forVendor(vendorId);
-    merchant.failPaymentAccountRegistration(request.registrationId, new Instant(request.failedAt));
+    merchant.failPaymentAccountRegistration(new RegistrationId(request.registrationId), new Instant(request.failedAt));
     await this.merchants.save(merchant, vendorId);
   }
 }

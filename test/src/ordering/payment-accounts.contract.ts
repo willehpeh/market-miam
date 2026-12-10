@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { PaymentAccountId, PaymentAccounts } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentAccounts, RegistrationId } from '@market-miam/ordering';
 
 export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
@@ -14,7 +14,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
 
-      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId, accountToken: await newAccountToken() });
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: await newAccountToken() });
 
       expect(creation).toBe('created');
       expect(await accountsMadeFor(registrationId)).toHaveLength(1);
@@ -22,21 +22,21 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
     it('answers created for a registration sent again, and still makes one account', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
-      const registration = { vendorId: 'vendor-1', registrationId: `registration-${randomUUID()}`, accountToken: await newAccountToken() };
+      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken: await newAccountToken() };
       await accounts.createFor(registration);
 
       const creation = await accounts.createFor(registration);
 
       expect(creation).toBe('created');
-      expect(await accountsMadeFor(registration.registrationId)).toHaveLength(1);
+      expect(await accountsMadeFor(registration.registrationId.value())).toHaveLength(1);
     });
 
     it("refuses a token that already made another registration's account", async () => {
       const { accounts, newAccountToken } = await create();
       const accountToken = await newAccountToken();
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId: `registration-${randomUUID()}`, accountToken });
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken });
 
-      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: `registration-${randomUUID()}`, accountToken });
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken });
 
       expect(creation).toBe('refused');
     });
@@ -44,7 +44,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
     it('reads a new account, for its vendor and registration, its card payments inactive', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId, accountToken: await newAccountToken() });
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: await newAccountToken() });
       const [accountId] = await accountsMadeFor(registrationId);
 
       const account = await accounts.read(new PaymentAccountId(accountId));

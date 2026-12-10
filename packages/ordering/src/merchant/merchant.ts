@@ -2,6 +2,7 @@ import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { RegistrationId } from '../payment-accounts/registration-id';
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
@@ -28,8 +29,8 @@ export class Merchant extends Aggregate {
     super();
   }
 
-  startPaymentAccountRegistration(registrationId: string, accountToken: string, startedAt: Instant) {
-    if (this._registrationsMade.has(registrationId)) {
+  startPaymentAccountRegistration(registrationId: RegistrationId, accountToken: string, startedAt: Instant) {
+    if (this._registrationsMade.has(registrationId.value())) {
       return;
     }
     this._registration.allowNewRegistration();
@@ -44,7 +45,7 @@ export class Merchant extends Aggregate {
     return this._currentAccount.is(accountId);
   }
 
-  failPaymentAccountRegistration(registrationId: string, failedAt: Instant) {
+  failPaymentAccountRegistration(registrationId: RegistrationId, failedAt: Instant) {
     if (this._registration.isOpen(registrationId)) {
       this.raise(this.registrationFailed(registrationId, failedAt));
     }
@@ -62,7 +63,7 @@ export class Merchant extends Aggregate {
     switch (event.type) {
       case 'PaymentAccountRegistrationStarted':
         this._registrationsMade.add(event.payload.registrationId);
-        this._registration = new OpenRegistration(event.payload.registrationId);
+        this._registration = new OpenRegistration(new RegistrationId(event.payload.registrationId));
         break;
       case 'PaymentAccountRegistrationFailed':
         this._registration = new NoOpenRegistration();
@@ -87,7 +88,7 @@ export class Merchant extends Aggregate {
   }
 
   private confirmRegistration({ registrationId, accountId }: ObservedAccount, confirmedAt: Instant) {
-    if (this._registration.isOpen(registrationId)) {
+    if (this._registration.isOpen(new RegistrationId(registrationId))) {
       this.raise(this.registrationConfirmed(registrationId, accountId, confirmedAt));
     }
   }
@@ -104,18 +105,18 @@ export class Merchant extends Aggregate {
     }
   }
 
-  private registrationStarted(registrationId: string, accountToken: string, startedAt: Instant): PaymentAccountRegistrationStarted {
+  private registrationStarted(registrationId: RegistrationId, accountToken: string, startedAt: Instant): PaymentAccountRegistrationStarted {
     return {
       type: 'PaymentAccountRegistrationStarted',
-      payload: { vendorId: this._id.value(), registrationId, accountToken, startedAt: startedAt.value() },
+      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountToken, startedAt: startedAt.value() },
       version: 1,
     };
   }
 
-  private registrationFailed(registrationId: string, failedAt: Instant): PaymentAccountRegistrationFailed {
+  private registrationFailed(registrationId: RegistrationId, failedAt: Instant): PaymentAccountRegistrationFailed {
     return {
       type: 'PaymentAccountRegistrationFailed',
-      payload: { vendorId: this._id.value(), registrationId, failedAt: failedAt.value() },
+      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), failedAt: failedAt.value() },
       version: 1,
     };
   }
