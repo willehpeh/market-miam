@@ -10,7 +10,7 @@ describe('InMemoryPaymentAccounts outage', () => {
     accounts.goUnreachable();
 
     await expect(accounts.createFor(registration)).rejects.toThrow(PaymentAccountsUnreachableError);
-    await expect(accounts.find('acct_registration-1')).rejects.toThrow(PaymentAccountsUnreachableError);
+    await expect(accounts.read('acct_registration-1')).rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
   it('answers again once it has come back', async () => {

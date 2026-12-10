@@ -12,5 +12,5 @@ export type PaymentAccount = ObservedAccount & { vendorId: string };
 
 export abstract class PaymentAccounts {
   abstract createFor(registration: Registration): Promise<AccountCreation>;
-  abstract find(accountId: string): Promise<PaymentAccount | undefined>;
+  abstract read(accountId: string): Promise<PaymentAccount>;
 }

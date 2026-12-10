@@ -13,10 +13,7 @@ export class ChecksPaymentAccounts implements Processor {
   ) {}
 
   async handle(event: StoredEvent<PaymentAccountUpdateDetected>): Promise<void> {
-    const account = await this.accounts.find(event.payload.accountId);
-    if (account) {
-      await this.observe(account);
-    }
+    await this.observe(await this.accounts.read(event.payload.accountId));
   }
 
   eventTypes(): string[] {

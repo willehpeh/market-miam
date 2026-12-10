@@ -38,7 +38,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
   }
 
-  async find(accountId: string): Promise<PaymentAccount | undefined> {
+  async read(accountId: string): Promise<PaymentAccount> {
     const response = await this.stripe.get(`v2/core/accounts/${accountId}?include=configuration.merchant&include=requirements`);
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
     return {

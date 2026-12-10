@@ -35,8 +35,14 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     }
   }
 
-  find(accountId: string): Promise<PaymentAccount | undefined> {
-    return this.whenReachable(() => Promise.resolve(this.held.get(accountId)?.account));
+  read(accountId: string): Promise<PaymentAccount> {
+    return this.whenReachable(() => {
+      const held = this.held.get(accountId);
+      if (!held) {
+        throw new Error(`No payment account ${accountId}`);
+      }
+      return Promise.resolve(held.account);
+    });
   }
 
   accountsMadeFor(registrationId: string): string[] {
