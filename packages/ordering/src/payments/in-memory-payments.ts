@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { OrderLine, VendorMarketDay } from '../order';
+import { OrderId, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
@@ -61,9 +61,9 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { marketDay, expiresAt, ...checkout }: Checkout): Promise<Url> {
+  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, expiresAt, ...checkout }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, expiresAt: expiresAt.value() });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, orderId: orderId.value(), expiresAt: expiresAt.value() });
     return new Url(address);
   }
 
@@ -76,10 +76,10 @@ export class InMemoryPayments implements Payments {
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
-    const { marketId, date, ...order } = page.order;
+    const { orderId, marketId, date, ...order } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
-      order: { ...order, accountId },
+      order: { ...order, orderId: new OrderId(orderId), accountId },
     };
   }
 }

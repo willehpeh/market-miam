@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Instant, Url } from '@market-miam/common';
-import { Checkout, CheckoutId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { Checkout, CheckoutId, OrderId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -13,7 +13,7 @@ export type PaymentsUnderTest = {
 };
 
 const CHECKOUT: Checkout = {
-  orderId: 'order-1',
+  orderId: new OrderId('order-1'),
   marketDay: VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'market-1', date: '2026-12-12' }),
   lines: [
     { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 },
@@ -34,7 +34,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       expect(await payments.completedCheckout(accountId, checkoutId)).toStrictEqual({
         marketDay: CHECKOUT.marketDay,
         order: {
-          orderId: 'order-1',
+          orderId: CHECKOUT.orderId,
           lines: CHECKOUT.lines,
           paymentId: expect.stringMatching(/.+/),
           accountId,

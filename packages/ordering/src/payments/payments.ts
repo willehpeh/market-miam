@@ -1,5 +1,5 @@
 import { Instant, Url } from '@market-miam/common';
-import { RequestedOrder, OrderLine, VendorMarketDay } from '../order';
+import { RequestedOrder, OrderId, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
@@ -9,7 +9,7 @@ export type CompletedCheckout = {
 };
 
 export type Checkout = {
-  orderId: string;
+  orderId: OrderId;
   marketDay: VendorMarketDay;
   lines: OrderLine[];
   expiresAt: Instant;

@@ -3,7 +3,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
 import { MarketId } from '@market-miam/shared-kernel';
-import { AcceptedTermsOfSale, Basket, CustomerName, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Basket, CustomerName, OrderId, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
 import { PublishedStorefronts } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
@@ -34,7 +34,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     const quote = day.quote(basket);
     const address = await merchant.startCheckout(
       {
-        orderId: randomUUID(),
+        orderId: new OrderId(randomUUID()),
         marketDay,
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),

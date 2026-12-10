@@ -15,7 +15,7 @@ export class OrderBook extends Aggregate {
   }
 
   place(requested: RequestedOrder, day: TradingDay, receivedAt: Instant) {
-    if (this._holdsRecorded.has(requested.orderId)) {
+    if (this._holdsRecorded.has(requested.orderId.value())) {
       return;
     }
     const availability = day.availabilityOf(requested.lines);
@@ -45,7 +45,7 @@ export class OrderBook extends Aggregate {
       type: 'OrderPlaced',
       payload: {
         ...this._day.value(),
-        orderId: requested.orderId,
+        orderId: requested.orderId.value(),
         lines: requested.lines,
         number: this._ordersPlaced + 1,
         paymentId: requested.paymentId,
@@ -64,7 +64,7 @@ export class OrderBook extends Aggregate {
       type: 'OrderRefused',
       payload: {
         ...this._day.value(),
-        orderId: requested.orderId,
+        orderId: requested.orderId.value(),
         lines: requested.lines,
         paymentId: requested.paymentId,
         accountId: requested.accountId.value(),
