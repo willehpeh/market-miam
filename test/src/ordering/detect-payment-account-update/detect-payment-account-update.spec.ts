@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, EventStore, InMemoryEventStore, StoredEvent } from '@market-miam/event-sourcing';
 import { DetectPaymentAccountUpdateHandler, PaymentAccountNotices } from '@market-miam/ordering';
 import { noticeStream, updateDetected } from '../notice-events';
@@ -36,6 +37,10 @@ describe('Detect Payment Account Update', () => {
     await handler.execute(TestDetectPaymentAccountUpdate.valid());
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a notice naming no account', async () => {
+    await expect(handler.execute(TestDetectPaymentAccountUpdate.namingNoAccount())).rejects.toThrow(EmptyValueError);
   });
 
   it('lets a failure to record the notice through, so Stripe sends it again', async () => {
