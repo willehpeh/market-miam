@@ -37,7 +37,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
           orderId: 'order-1',
           lines: CHECKOUT.lines,
           paymentId: expect.stringMatching(/.+/),
-          accountId: accountId.value(),
+          accountId,
           acceptedTermsOfSale: CHECKOUT.acceptedTermsOfSale,
           customerEmail: 'marie@example.test',
         },

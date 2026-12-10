@@ -79,7 +79,7 @@ export class InMemoryPayments implements Payments {
     const { marketId, date, ...order } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
-      order: { ...order, accountId: accountId.value() },
+      order: { ...order, accountId },
     };
   }
 }
