@@ -1,17 +1,15 @@
-import { RequestedOrder, OrderLine } from '../order';
+import { RequestedOrder, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
 export type CompletedCheckout = {
-  vendorId: string;
+  marketDay: VendorMarketDay;
   order: RequestedOrder;
 };
 
 export type Checkout = {
   orderId: string;
-  vendorId: string;
-  marketId: string;
-  date: string;
+  marketDay: VendorMarketDay;
   lines: OrderLine[];
   expiresAt: string;
   acceptedTermsOfSale: string;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Checkout, CheckoutId, PaymentAccountId, Payments } from '@market-miam/ordering';
+import { Checkout, CheckoutId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: string): Promise<CheckoutId>;
@@ -13,9 +13,7 @@ export type PaymentsUnderTest = {
 
 const CHECKOUT: Checkout = {
   orderId: 'order-1',
-  vendorId: 'vendor-1',
-  marketId: 'market-1',
-  date: '2026-12-12',
+  marketDay: VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'market-1', date: '2026-12-12' }),
   lines: [
     { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 },
     { dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 },
@@ -33,11 +31,9 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       const checkoutId = await customer('marie@example.test').pays(address);
 
       expect(await payments.completedCheckout(accountId, checkoutId)).toStrictEqual({
-        vendorId: 'vendor-1',
+        marketDay: CHECKOUT.marketDay,
         order: {
           orderId: 'order-1',
-          marketId: 'market-1',
-          date: '2026-12-12',
           lines: CHECKOUT.lines,
           paymentId: expect.stringMatching(/.+/),
           accountId: accountId.value(),

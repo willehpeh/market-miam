@@ -1,11 +1,33 @@
-import { RequestedOrder } from '../order';
+import { OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
-type StartedCheckout = Checkout & { accountId: string };
+type StartedCheckout = {
+  accountId: string;
+  orderId: string;
+  vendorId: string;
+  marketId: string;
+  date: string;
+  lines: OrderLine[];
+  expiresAt: string;
+  acceptedTermsOfSale: string;
+  customerName?: string;
+};
 
-export type CompletedPage = { vendorId: string; order: Omit<RequestedOrder, 'accountId'> };
+export type CompletedPage = {
+  vendorId: string;
+  order: {
+    orderId: string;
+    marketId: string;
+    date: string;
+    lines: OrderLine[];
+    paymentId: string;
+    acceptedTermsOfSale: string;
+    customerName?: string;
+    customerEmail: string;
+  };
+};
 
 export class InMemoryPayments implements Payments {
   private readonly completedPages = new Map<string, CompletedPage>();
@@ -38,9 +60,9 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<string> {
+  async startCheckout(accountId: PaymentAccountId, { marketDay, ...checkout }: Checkout): Promise<string> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { ...checkout, accountId: accountId.value() });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout });
     return address;
   }
 
@@ -53,6 +75,10 @@ export class InMemoryPayments implements Payments {
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
-    return { ...page, order: { ...page.order, accountId: accountId.value() } };
+    const { marketId, date, ...order } = page.order;
+    return {
+      marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
+      order: { ...order, accountId: accountId.value() },
+    };
   }
 }

@@ -35,7 +35,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     return merchant.startCheckout(
       {
         orderId: randomUUID(),
-        ...marketDay.value(),
+        marketDay,
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES).value(),
         acceptedTermsOfSale: termsOfSale.value(),
