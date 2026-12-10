@@ -34,7 +34,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const [accountId] = stripe.accountsMadeFor('registration-1');
     stripe.completeOnboarding(accountId);
 
-    expect(await accounts.read(new PaymentAccountId(accountId))).toStrictEqual(
+    await expect(accounts.read(new PaymentAccountId(accountId))).resolves.toStrictEqual(
       new PaymentAccount(new VendorId('vendor-1'), new RegistrationId('registration-1'), new PaymentAccountId(accountId), new CardPaymentsEnabled(), new NothingDue()),
     );
   });

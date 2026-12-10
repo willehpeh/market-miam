@@ -82,17 +82,18 @@ export class FakeStripe {
       metadata: account.metadata,
       object: 'v2.core.account',
       configuration: include.includes('configuration.merchant') ? { merchant: { capabilities: { card_payments: cardPayments } } } : null,
-      requirements: include.includes('requirements')
-        ? { summary: { minimum_deadline: this.deadlineOf(account) } }
-        : null,
+      requirements: include.includes('requirements') ? this.requirementsOf(account) : null,
     };
   }
 
-  private deadlineOf(account: FakeStripeAccount): object | null {
+  private requirementsOf(account: FakeStripeAccount): object {
     if (account.informationDueBy) {
-      return { status: 'currently_due', time: account.informationDueBy };
+      return { entries: [], alternatives: [], summary: { minimum_deadline: { status: 'currently_due', time: account.informationDueBy } } };
     }
-    return account.onboarded ? null : { status: 'past_due', time: null };
+    if (account.onboarded) {
+      return { entries: [], alternatives: [], summary: null };
+    }
+    return { entries: [], alternatives: [], summary: { minimum_deadline: { status: 'past_due', time: null } } };
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
