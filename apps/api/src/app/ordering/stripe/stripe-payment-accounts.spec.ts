@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { PaymentAccountsUnreachableError } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentAccountsUnreachableError } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
@@ -24,7 +24,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const [accountId] = stripe.accountsMadeFor('registration-1');
     stripe.completeOnboarding(accountId);
 
-    expect(await accounts.read(accountId)).toMatchObject({ cardPayments: 'active' });
+    expect(await accounts.read(new PaymentAccountId(accountId))).toMatchObject({ cardPayments: 'active' });
   });
 
   it('reads the date by which Stripe needs more information from the vendor', async () => {
@@ -33,7 +33,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.completeOnboarding(accountId);
     stripe.askForInformationBy(accountId, '2026-12-23T00:00:00.000Z');
 
-    expect(await accounts.read(accountId)).toMatchObject({ informationDueBy: '2026-12-23T00:00:00.000Z' });
+    expect(await accounts.read(new PaymentAccountId(accountId))).toMatchObject({ informationDueBy: '2026-12-23T00:00:00.000Z' });
   });
 
   it.each([500, 503, 429])('leaves a registration unanswered when Stripe answers %i, for it to be tried again', async (status) => {
@@ -46,7 +46,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   it.each([500, 503, 429])('leaves an account unread when Stripe answers %i, for it to be read again', async (status) => {
     stripe.answerEveryCallWith(status);
 
-    await expect(accounts.read('acct_fake_1')).rejects.toThrow(PaymentAccountsUnreachableError);
+    await expect(accounts.read(new PaymentAccountId('acct_fake_1'))).rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
   it('leaves a registration unanswered when Stripe cannot be reached at all', async () => {

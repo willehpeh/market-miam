@@ -1,6 +1,7 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
+import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
@@ -39,7 +40,7 @@ export class Merchant extends Aggregate {
     return this._currentAccount.startCheckout(checkout, payments);
   }
 
-  isPaidThrough(accountId: string): boolean {
+  isPaidThrough(accountId: PaymentAccountId): boolean {
     return this._currentAccount.is(accountId);
   }
 
@@ -51,7 +52,7 @@ export class Merchant extends Aggregate {
 
   observePaymentAccount(account: ObservedAccount, observedAt: Instant) {
     this.confirmRegistration(account, observedAt);
-    if (this._currentAccount.is(account.accountId)) {
+    if (this._currentAccount.is(new PaymentAccountId(account.accountId))) {
       this.recordCardPayments(this._currentAccount, account.cardPayments, observedAt);
       this.recordInformationDue(this._currentAccount, account.informationDueBy, observedAt);
     }
@@ -68,7 +69,7 @@ export class Merchant extends Aggregate {
         break;
       case 'PaymentAccountRegistrationConfirmed':
         this._registration = new ConfirmedRegistration();
-        this._currentAccount = new CurrentAccount(event.payload.accountId);
+        this._currentAccount = new CurrentAccount(new PaymentAccountId(event.payload.accountId));
         break;
       case 'PaymentAccountEnabled':
         this._currentAccount.enable();

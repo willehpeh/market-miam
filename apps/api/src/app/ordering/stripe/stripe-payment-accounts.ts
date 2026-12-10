@@ -1,4 +1,4 @@
-import { AccountCreation, PaymentAccount, PaymentAccounts, Registration } from '@market-miam/ordering';
+import { AccountCreation, PaymentAccount, PaymentAccountId, PaymentAccounts, Registration } from '@market-miam/ordering';
 import { StripeApi } from './stripe-api';
 
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
@@ -38,11 +38,11 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
   }
 
-  async read(accountId: string): Promise<PaymentAccount> {
-    const response = await this.stripe.get(`v2/core/accounts/${accountId}?include=configuration.merchant&include=requirements`);
+  async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
+    const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
     return {
-      accountId,
+      accountId: accountId.value(),
       vendorId: metadata.vendorId,
       registrationId: metadata.registrationId,
       cardPayments: configuration.merchant.capabilities.card_payments.status === 'active' ? 'active' : 'inactive',

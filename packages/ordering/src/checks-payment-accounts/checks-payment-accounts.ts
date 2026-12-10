@@ -2,7 +2,7 @@ import { Clock } from '@market-miam/common';
 import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { ObservePaymentAccount } from '../observe-payment-account';
 import { PaymentAccountUpdateDetected } from '../payment-account-notices';
-import { PaymentAccount, PaymentAccounts } from '../payment-accounts';
+import { PaymentAccount, PaymentAccountId, PaymentAccounts } from '../payment-accounts';
 
 @CheckpointedProcessor('checks-payment-accounts')
 export class ChecksPaymentAccounts implements Processor {
@@ -13,7 +13,7 @@ export class ChecksPaymentAccounts implements Processor {
   ) {}
 
   async handle(event: StoredEvent<PaymentAccountUpdateDetected>): Promise<void> {
-    await this.observe(await this.accounts.read(event.payload.accountId));
+    await this.observe(await this.accounts.read(new PaymentAccountId(event.payload.accountId)));
   }
 
   eventTypes(): string[] {

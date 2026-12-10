@@ -3,6 +3,7 @@ import { Instant, LocalDate } from '@market-miam/common';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { Merchants } from '../merchant';
 import { OrderBooks, VendorMarketDay } from '../order';
+import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 import { TradingDays } from '../trading-days';
 import { PlaceOrder } from './place-order';
@@ -17,7 +18,8 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
   ) {}
 
   async execute(command: PlaceOrder): Promise<void> {
-    const checkout = await this.payments.completedCheckout(command.accountId, command.checkoutId);
+    const accountId = new PaymentAccountId(command.accountId);
+    const checkout = await this.payments.completedCheckout(accountId, command.checkoutId);
     const vendorId = new VendorId(checkout.vendorId);
     const requested = checkout.order;
     const marketDay = new VendorMarketDay(vendorId, new MarketId(requested.marketId), new LocalDate(requested.date));
@@ -26,7 +28,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
       this.tradingDays.on(marketDay),
       this.merchants.forVendor(vendorId),
     ]);
-    if (!merchant.isPaidThrough(command.accountId)) {
+    if (!merchant.isPaidThrough(accountId)) {
       return;
     }
     book.place(requested, day, new Instant(command.receivedAt));

@@ -1,5 +1,6 @@
 import { AccountCreation, PaymentAccount, PaymentAccounts, Registration } from './payment-accounts';
 import { PaymentAccountsUnreachableError } from './payment-accounts-unreachable.error';
+import { PaymentAccountId } from './payment-account-id';
 
 type HeldAccount = { account: PaymentAccount; accountToken?: string };
 
@@ -35,11 +36,11 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     }
   }
 
-  read(accountId: string): Promise<PaymentAccount> {
+  read(accountId: PaymentAccountId): Promise<PaymentAccount> {
     return this.whenReachable(() => {
-      const held = this.held.get(accountId);
+      const held = this.held.get(accountId.value());
       if (!held) {
-        throw new Error(`No payment account ${accountId}`);
+        throw new Error(`No payment account ${accountId.value()}`);
       }
       return Promise.resolve(held.account);
     });

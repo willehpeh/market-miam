@@ -1,4 +1,5 @@
 import { ObservedAccount } from '../merchant/observed-account';
+import { PaymentAccountId } from './payment-account-id';
 
 export type Registration = {
   vendorId: string;
@@ -12,5 +13,5 @@ export type PaymentAccount = ObservedAccount & { vendorId: string };
 
 export abstract class PaymentAccounts {
   abstract createFor(registration: Registration): Promise<AccountCreation>;
-  abstract read(accountId: string): Promise<PaymentAccount>;
+  abstract read(accountId: PaymentAccountId): Promise<PaymentAccount>;
 }

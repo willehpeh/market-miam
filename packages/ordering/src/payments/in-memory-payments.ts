@@ -1,4 +1,5 @@
 import { RequestedOrder } from '../order';
+import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = Checkout & { accountId: string };
@@ -13,9 +14,9 @@ export class InMemoryPayments implements Payments {
     this.completedPages.set(checkoutId, page);
   }
 
-  async startCheckout(accountId: string, checkout: Checkout): Promise<string> {
+  async startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<string> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { ...checkout, accountId });
+    this.startedCheckouts.set(address, { ...checkout, accountId: accountId.value() });
     return address;
   }
 
@@ -23,11 +24,11 @@ export class InMemoryPayments implements Payments {
     return this.startedCheckouts.get(address);
   }
 
-  async completedCheckout(accountId: string, checkoutId: string): Promise<CompletedCheckout> {
+  async completedCheckout(accountId: PaymentAccountId, checkoutId: string): Promise<CompletedCheckout> {
     const page = this.completedPages.get(checkoutId);
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId}`);
     }
-    return { ...page, order: { ...page.order, accountId } };
+    return { ...page, order: { ...page.order, accountId: accountId.value() } };
   }
 }

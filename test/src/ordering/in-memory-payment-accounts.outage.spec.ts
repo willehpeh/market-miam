@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemoryPaymentAccounts, PaymentAccountsUnreachableError, Registration } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, PaymentAccountId, PaymentAccountsUnreachableError, Registration } from '@market-miam/ordering';
 
 const registration: Registration = { vendorId: 'vendor-1', registrationId: 'registration-1', accountToken: 'ct_1' };
 
@@ -10,7 +10,7 @@ describe('InMemoryPaymentAccounts outage', () => {
     accounts.goUnreachable();
 
     await expect(accounts.createFor(registration)).rejects.toThrow(PaymentAccountsUnreachableError);
-    await expect(accounts.read('acct_registration-1')).rejects.toThrow(PaymentAccountsUnreachableError);
+    await expect(accounts.read(new PaymentAccountId('acct_registration-1'))).rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
   it('answers again once it has come back', async () => {

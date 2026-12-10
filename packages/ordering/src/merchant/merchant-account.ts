@@ -1,10 +1,11 @@
 import { Checkout, Payments } from '../payments/payments';
+import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CardPayments } from './card-payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
 
 export interface MerchantAccount {
   startCheckout(checkout: Checkout, payments: Payments): Promise<string>;
-  is(accountId: string): boolean;
+  is(accountId: PaymentAccountId): boolean;
   cardPaymentsChangeWith(cardPayments: CardPayments): boolean;
   issueChangesWith(informationDueBy: string | undefined): boolean;
   enable(): void;

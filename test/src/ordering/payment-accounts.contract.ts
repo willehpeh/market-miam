@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { PaymentAccounts } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentAccounts } from '@market-miam/ordering';
 
 export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
@@ -47,7 +47,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       await accounts.createFor({ vendorId: 'vendor-1', registrationId, accountToken: await newAccountToken() });
       const [accountId] = await accountsMadeFor(registrationId);
 
-      const account = await accounts.read(accountId);
+      const account = await accounts.read(new PaymentAccountId(accountId));
 
       expect(account).toEqual({ accountId, vendorId: 'vendor-1', registrationId, cardPayments: 'inactive' });
     });
