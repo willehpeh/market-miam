@@ -1,0 +1,22 @@
+import { CheckoutId, InMemoryPayments, PaymentAccountId } from '@market-miam/ordering';
+import { Customer, paymentsContract } from './payments.contract';
+
+class InMemoryCustomer implements Customer {
+  constructor(
+    private readonly payments: InMemoryPayments,
+    private readonly email: string,
+  ) {}
+
+  async pays(address: string): Promise<CheckoutId> {
+    return this.payments.payAt(address, this.email);
+  }
+}
+
+paymentsContract('InMemoryPayments', () => {
+  const payments = new InMemoryPayments();
+  return {
+    payments,
+    accountId: new PaymentAccountId('acct_1'),
+    customer: (email) => new InMemoryCustomer(payments, email),
+  };
+});

@@ -1,0 +1,50 @@
+import { describe, expect, it } from 'vitest';
+import { Checkout, CheckoutId, PaymentAccountId, Payments } from '@market-miam/ordering';
+
+export interface Customer {
+  pays(address: string): Promise<CheckoutId>;
+}
+
+export type PaymentsUnderTest = {
+  payments: Payments;
+  accountId: PaymentAccountId;
+  customer(email: string): Customer;
+};
+
+const CHECKOUT: Checkout = {
+  orderId: 'order-1',
+  vendorId: 'vendor-1',
+  marketId: 'market-1',
+  date: '2026-12-12',
+  lines: [
+    { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 },
+    { dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 },
+  ],
+  expiresAt: '2026-12-12T11:30:00.000Z',
+  acceptedTermsOfSale: '9a1f3c5e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
+};
+
+export function paymentsContract(name: string, create: () => PaymentsUnderTest | Promise<PaymentsUnderTest>): void {
+  describe(`Payments contract: ${name}`, () => {
+    it('reads back a paid checkout as the order it was started for', async () => {
+      const { payments, accountId, customer } = await create();
+      const address = await payments.startCheckout(accountId, CHECKOUT);
+
+      const checkoutId = await customer('marie@example.test').pays(address);
+
+      expect(await payments.completedCheckout(accountId, checkoutId)).toStrictEqual({
+        vendorId: 'vendor-1',
+        order: {
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: '2026-12-12',
+          lines: CHECKOUT.lines,
+          paymentId: expect.stringMatching(/.+/),
+          accountId: accountId.value(),
+          acceptedTermsOfSale: CHECKOUT.acceptedTermsOfSale,
+          customerEmail: 'marie@example.test',
+        },
+      });
+    });
+  });
+}
