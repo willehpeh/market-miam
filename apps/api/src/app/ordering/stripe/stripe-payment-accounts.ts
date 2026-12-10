@@ -24,7 +24,7 @@ type StripeAccountPage = { data: { metadata: { registrationId?: string } }[]; ne
 type StripeAccount = {
   metadata: { vendorId: string; registrationId: string };
   configuration: { merchant: { capabilities: { card_payments: { status: string } } } };
-  requirements: { summary: { minimum_deadline: { time: string | null } | null } };
+  requirements: { summary: { minimum_deadline: { time: string | null } | null } | null };
 };
 
 export class StripePaymentAccounts implements PaymentAccounts {
@@ -54,7 +54,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
     const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
-    const dueBy = requirements.summary.minimum_deadline?.time;
+    const dueBy = requirements.summary?.minimum_deadline?.time;
     return new PaymentAccount(
       new VendorId(metadata.vendorId),
       new RegistrationId(metadata.registrationId),
