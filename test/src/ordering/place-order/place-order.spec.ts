@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, InMemoryTradingDays, Merchants, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -77,6 +78,12 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
+  });
+
+  it('refuses a hold naming no checkout, recording nothing', async () => {
+    await expect(handler.execute(TestPlaceOrder.with({ checkoutId: '' }))).rejects.toThrow(EmptyValueError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('records nothing when Stripe holds the card on an account other than the vendor’s current one', async () => {
