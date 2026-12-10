@@ -60,9 +60,9 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { marketDay, ...checkout }: Checkout): Promise<string> {
+  async startCheckout(accountId: PaymentAccountId, { marketDay, expiresAt, ...checkout }: Checkout): Promise<string> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, expiresAt: expiresAt.value() });
     return address;
   }
 

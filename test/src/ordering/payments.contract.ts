@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { Instant } from '@market-miam/common';
 import { Checkout, CheckoutId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
@@ -18,7 +19,7 @@ const CHECKOUT: Checkout = {
     { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 },
     { dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 },
   ],
-  expiresAt: '2026-12-12T11:30:00.000Z',
+  expiresAt: new Instant('2026-12-12T11:30:00.000Z'),
   acceptedTermsOfSale: '9a1f3c5e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a',
 };
 
