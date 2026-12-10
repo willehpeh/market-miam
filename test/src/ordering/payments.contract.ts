@@ -55,5 +55,18 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
 
       expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { customerName: 'Marie' } });
     });
+
+    it("carries each line's VAT rate to the paid order", async () => {
+      const { payments, accountId, customer } = await create();
+      const lines = [
+        { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250, vatBasisPoints: 1000 },
+        { dishId: 'dish-2', name: 'Limonade', quantity: 1, unitPrice: 350, vatBasisPoints: 550 },
+      ];
+      const address = await payments.startCheckout(accountId, { ...CHECKOUT, lines });
+
+      const checkoutId = await customer('marie@example.test').pays(address);
+
+      expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { lines } });
+    });
   });
 }
