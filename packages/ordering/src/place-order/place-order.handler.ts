@@ -3,7 +3,7 @@ import { Instant } from '@market-miam/common';
 import { Merchants } from '../merchant';
 import { OrderBooks } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
-import { CheckoutId, PaymentId, Payments } from '../payments';
+import { CheckoutId, Payments } from '../payments';
 import { TradingDays } from '../trading-days';
 import { PlaceOrder } from './place-order';
 
@@ -20,7 +20,6 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     const accountId = new PaymentAccountId(command.accountId);
     const checkout = await this.payments.completedCheckout(accountId, new CheckoutId(command.checkoutId));
     const { marketDay, order: requested } = checkout;
-    new PaymentId(requested.paymentId);
     const vendorId = marketDay.vendorId();
     const [book, day, merchant] = await Promise.all([
       this.orderBooks.forDay(marketDay),

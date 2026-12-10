@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Instant, Url } from '@market-miam/common';
-import { Checkout, CheckoutId, OrderId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { Checkout, CheckoutId, OrderId, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -36,7 +36,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
         order: {
           orderId: CHECKOUT.orderId,
           lines: CHECKOUT.lines,
-          paymentId: expect.stringMatching(/.+/),
+          paymentId: expect.any(PaymentId),
           accountId,
           acceptedTermsOfSale: CHECKOUT.acceptedTermsOfSale,
           customerEmail: 'marie@example.test',

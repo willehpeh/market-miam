@@ -2,6 +2,7 @@ import { Url } from '@market-miam/common';
 import { OrderId, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
+import { PaymentId } from './payment-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = {
@@ -76,10 +77,10 @@ export class InMemoryPayments implements Payments {
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
-    const { orderId, marketId, date, ...order } = page.order;
+    const { orderId, marketId, date, paymentId, ...order } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
-      order: { ...order, orderId: new OrderId(orderId), accountId },
+      order: { ...order, orderId: new OrderId(orderId), paymentId: new PaymentId(paymentId), accountId },
     };
   }
 }
