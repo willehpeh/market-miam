@@ -2,6 +2,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Merchants } from '../merchant';
+import { RegistrationId } from '../payment-accounts';
 import { PublishedStorefronts } from '../published-storefronts';
 import { StartPaymentAccountRegistration } from './start-payment-account-registration';
 
@@ -16,7 +17,7 @@ export class StartPaymentAccountRegistrationHandler implements ICommandHandler<S
     const vendorId = new VendorId(request.vendorId);
     await this.storefronts.requirePublished(vendorId);
     const merchant = await this.merchants.forVendor(vendorId);
-    merchant.startPaymentAccountRegistration(request.registrationId, request.accountToken, new Instant(request.startedAt));
+    merchant.startPaymentAccountRegistration(new RegistrationId(request.registrationId).value(), request.accountToken, new Instant(request.startedAt));
     await this.merchants.save(merchant, vendorId);
   }
 }
