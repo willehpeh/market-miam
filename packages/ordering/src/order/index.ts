@@ -21,3 +21,4 @@ export * from './vendor-market-day';
 export * from './order-book';
 export * from './order-books';
 export * from './events';
+export * from './order-id';
