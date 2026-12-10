@@ -2,12 +2,12 @@ import { Instant } from '@market-miam/common';
 import { PaymentAccountId } from './payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
-import { PaymentAccountRecord } from './payment-account-record';
+import { PaymentAccountObserver } from './payment-account-observer';
 
 export interface CardPayments {
   startCheckout(accountId: PaymentAccountId, checkout: Checkout, payments: Payments): Promise<string>;
   enabled(): boolean;
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void;
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void;
 }
 
 export class CardPaymentsEnabled implements CardPayments {
@@ -19,8 +19,8 @@ export class CardPaymentsEnabled implements CardPayments {
     return true;
   }
 
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void {
-    record.enableCardPayments(observedAt);
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    observer.cardPaymentsEnabled(observedAt);
   }
 }
 
@@ -33,7 +33,7 @@ export class CardPaymentsDisabled implements CardPayments {
     return false;
   }
 
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void {
-    record.disableCardPayments(observedAt);
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    observer.cardPaymentsDisabled(observedAt);
   }
 }

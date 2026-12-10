@@ -1,20 +1,20 @@
 import { Instant } from '@market-miam/common';
-import { PaymentAccountRecord } from './payment-account-record';
+import { PaymentAccountObserver } from './payment-account-observer';
 
 export interface Requirements {
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void;
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void;
 }
 
 export class InformationDue implements Requirements {
   constructor(private readonly dueBy: string) {}
 
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void {
-    record.openIssue(this.dueBy, observedAt);
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    observer.informationDue(this.dueBy, observedAt);
   }
 }
 
 export class NothingDue implements Requirements {
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void {
-    record.resolveIssue(observedAt);
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    observer.nothingDue(observedAt);
   }
 }

@@ -1,7 +1,7 @@
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { CardPayments } from './card-payments';
-import { PaymentAccountRecord } from './payment-account-record';
+import { PaymentAccountObserver } from './payment-account-observer';
 import { Requirements } from './requirements';
 import { PaymentAccountId } from './payment-account-id';
 import { RegistrationId } from './registration-id';
@@ -27,8 +27,8 @@ export class PaymentAccount {
     return this.account;
   }
 
-  recordOn(record: PaymentAccountRecord, observedAt: Instant): void {
-    this.cardPayments.recordOn(record, observedAt);
-    this.requirements.recordOn(record, observedAt);
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    this.cardPayments.describeTo(observer, observedAt);
+    this.requirements.describeTo(observer, observedAt);
   }
 }

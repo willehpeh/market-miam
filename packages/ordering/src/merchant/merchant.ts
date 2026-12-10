@@ -7,7 +7,7 @@ import { AccountToken } from '../payment-accounts/account-token';
 import { Checkout, Payments } from '../payments/payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
 import { PaymentAccount } from '../payment-accounts/payment-account';
-import { PaymentAccountRecord } from '../payment-accounts/payment-account-record';
+import { PaymentAccountObserver } from '../payment-accounts/payment-account-observer';
 import {
   MerchantEvent,
   PaymentAccountDisabled,
@@ -25,23 +25,23 @@ export class Merchant extends Aggregate {
   private _registration: RegistrationState = new NoOpenRegistration();
   private readonly _registrationsMade = new Set<string>();
   private _currentAccount: MerchantAccount = new NoAccount();
-  private readonly _record: PaymentAccountRecord = {
-    enableCardPayments: (observedAt) => {
+  private readonly _observer: PaymentAccountObserver = {
+    cardPaymentsEnabled: (observedAt) => {
       if (!this._currentAccount.takesCardPayments()) {
         this.raise(this.accountEnabled(observedAt));
       }
     },
-    disableCardPayments: (observedAt) => {
+    cardPaymentsDisabled: (observedAt) => {
       if (this._currentAccount.takesCardPayments()) {
         this.raise(this.accountDisabled(observedAt));
       }
     },
-    openIssue: (informationDueBy, observedAt) => {
+    informationDue: (dueBy, observedAt) => {
       if (this._currentAccount.takesCardPayments() && !this._currentAccount.hasIssue()) {
-        this.raise(this.issueDetected(informationDueBy, observedAt));
+        this.raise(this.issueDetected(dueBy, observedAt));
       }
     },
-    resolveIssue: (observedAt) => {
+    nothingDue: (observedAt) => {
       if (this._currentAccount.hasIssue()) {
         this.raise(this.issueResolved(observedAt));
       }
@@ -79,7 +79,7 @@ export class Merchant extends Aggregate {
       this.raise(this.registrationConfirmed(account.registrationId(), account.accountId(), observedAt));
     }
     if (this._currentAccount.is(account.accountId())) {
-      account.recordOn(this._record, observedAt);
+      account.describeTo(this._observer, observedAt);
     }
   }
 

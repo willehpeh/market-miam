@@ -7,5 +7,5 @@ export * from './account-token';
 export * from './payment-account';
 export * from './card-payments';
 export * from './requirements';
-export * from './payment-account-record';
+export * from './payment-account-observer';
 export * from './merchant-cannot-take-payments.error';
