@@ -1,3 +1,4 @@
+import { Url } from '@market-miam/common';
 import { CheckoutId, InMemoryPayments, PaymentAccountId } from '@market-miam/ordering';
 import { Customer, paymentsContract } from './payments.contract';
 
@@ -7,7 +8,7 @@ class InMemoryCustomer implements Customer {
     private readonly email: string,
   ) {}
 
-  async pays(address: string): Promise<CheckoutId> {
+  async pays(address: Url): Promise<CheckoutId> {
     return this.payments.payAt(address, this.email);
   }
 }

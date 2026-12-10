@@ -1,5 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Instant } from '@market-miam/common';
+import { Instant, Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { RegistrationId } from '../payment-accounts/registration-id';
@@ -60,7 +60,7 @@ export class Merchant extends Aggregate {
     this.raise(this.registrationStarted(registrationId, accountToken, startedAt));
   }
 
-  startCheckout(checkout: Checkout, payments: Payments): Promise<string> {
+  startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
     return this._currentAccount.startCheckout(checkout, payments);
   }
 

@@ -1,3 +1,4 @@
+import { Url } from '@market-miam/common';
 import { OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
@@ -37,10 +38,10 @@ export class InMemoryPayments implements Payments {
     this.completedPages.set(checkoutId, page);
   }
 
-  payAt(address: string, customerEmail: string): CheckoutId {
-    const started = this.startedCheckouts.get(address);
+  payAt(address: Url, customerEmail: string): CheckoutId {
+    const started = this.startedCheckouts.get(address.value());
     if (!started) {
-      throw new Error(`No checkout at ${address}`);
+      throw new Error(`No checkout at ${address.value()}`);
     }
     const checkoutId = `cs_${this.completedPages.size + 1}`;
     const { orderId, vendorId, marketId, date, lines, acceptedTermsOfSale, customerName } = started;
@@ -60,10 +61,10 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { marketDay, expiresAt, ...checkout }: Checkout): Promise<string> {
+  async startCheckout(accountId: PaymentAccountId, { marketDay, expiresAt, ...checkout }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
     this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, expiresAt: expiresAt.value() });
-    return address;
+    return new Url(address);
   }
 
   checkoutAt(address: string): StartedCheckout | undefined {

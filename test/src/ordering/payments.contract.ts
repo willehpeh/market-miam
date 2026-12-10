@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Instant } from '@market-miam/common';
+import { Instant, Url } from '@market-miam/common';
 import { Checkout, CheckoutId, PaymentAccountId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
-  pays(address: string): Promise<CheckoutId>;
+  pays(address: Url): Promise<CheckoutId>;
 }
 
 export type PaymentsUnderTest = {

@@ -1,3 +1,4 @@
+import { Url } from '@market-miam/common';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from '../payment-accounts/card-payments';
@@ -9,7 +10,7 @@ export class CurrentAccount implements MerchantAccount {
 
   constructor(private readonly accountId: PaymentAccountId) {}
 
-  startCheckout(checkout: Checkout, payments: Payments): Promise<string> {
+  startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
     return this.cardPayments.startCheckout(this.accountId, checkout, payments);
   }
 

@@ -1,17 +1,17 @@
-import { Instant } from '@market-miam/common';
+import { Instant, Url } from '@market-miam/common';
 import { PaymentAccountId } from './payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
 import { PaymentAccountObserver } from './payment-account-observer';
 
 export interface CardPayments {
-  startCheckout(accountId: PaymentAccountId, checkout: Checkout, payments: Payments): Promise<string>;
+  startCheckout(accountId: PaymentAccountId, checkout: Checkout, payments: Payments): Promise<Url>;
   enabled(): boolean;
   describeTo(observer: PaymentAccountObserver, observedAt: Instant): void;
 }
 
 export class CardPaymentsEnabled implements CardPayments {
-  startCheckout(accountId: PaymentAccountId, checkout: Checkout, payments: Payments): Promise<string> {
+  startCheckout(accountId: PaymentAccountId, checkout: Checkout, payments: Payments): Promise<Url> {
     return payments.startCheckout(accountId, checkout);
   }
 
@@ -25,7 +25,7 @@ export class CardPaymentsEnabled implements CardPayments {
 }
 
 export class CardPaymentsDisabled implements CardPayments {
-  async startCheckout(): Promise<string> {
+  async startCheckout(): Promise<Url> {
     throw new MerchantCannotTakePaymentsError();
   }
 
