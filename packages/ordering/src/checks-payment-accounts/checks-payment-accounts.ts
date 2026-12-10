@@ -20,7 +20,7 @@ export class ChecksPaymentAccounts implements Processor {
     return ['PaymentAccountUpdateDetected'];
   }
 
-  private observe({ vendorId, ...account }: PaymentAccount): Promise<void> {
-    return this.commands.execute(new ObservePaymentAccount(vendorId, account, this.clock.now().value()));
+  private observe(account: PaymentAccount): Promise<void> {
+    return this.commands.execute(new ObservePaymentAccount(account, this.clock.now().value()));
   }
 }

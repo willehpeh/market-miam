@@ -1,5 +1,11 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Merchants, ObservePaymentAccountHandler } from '@market-miam/ordering';
+import {
+  CardPaymentsDisabled,
+  CardPaymentsEnabled,
+  InformationDue,
+  Merchants,
+  ObservePaymentAccountHandler,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   accountEnabled,
@@ -50,7 +56,7 @@ describe('Observe Payment Account', () => {
   it('records the account enabled when its card payments become active', async () => {
     given(registrationStarted(), registrationConfirmed());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'active' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled() }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...accountEnabled() })]);
   });
@@ -58,7 +64,7 @@ describe('Observe Payment Account', () => {
   it('records nothing when card payments are still active', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'active' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled() }));
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -72,7 +78,7 @@ describe('Observe Payment Account', () => {
     );
 
     await handler.execute(
-      TestObservePaymentAccount.with({ registrationId: 'failed-registration-id', accountId: 'acct_left_over', cardPayments: 'active' }),
+      TestObservePaymentAccount.with({ registrationId: 'failed-registration-id', accountId: 'acct_left_over', cardPayments: new CardPaymentsEnabled() }),
     );
 
     expect(store.newEvents()).toEqual([]);
@@ -81,7 +87,7 @@ describe('Observe Payment Account', () => {
   it('records the account disabled when its card payments stop being active', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'inactive' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsDisabled() }));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
@@ -95,7 +101,7 @@ describe('Observe Payment Account', () => {
   it('records an issue when Stripe wants information from an enabled account by a deadline', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'active', informationDueBy: '2026-12-01T00:00:00.000Z' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled(), requirements: new InformationDue('2026-12-01T00:00:00.000Z') }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...issueDetected() })]);
   });
@@ -103,7 +109,7 @@ describe('Observe Payment Account', () => {
   it('records no issue for an account still onboarding, when everything is due', async () => {
     given(registrationStarted(), registrationConfirmed());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'inactive', informationDueBy: '2026-12-01T00:00:00.000Z' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsDisabled(), requirements: new InformationDue('2026-12-01T00:00:00.000Z') }));
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -111,7 +117,7 @@ describe('Observe Payment Account', () => {
   it('records nothing while the issue is still open', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled(), issueDetected());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'active', informationDueBy: '2026-12-01T00:00:00.000Z' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled(), requirements: new InformationDue('2026-12-01T00:00:00.000Z') }));
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -119,7 +125,7 @@ describe('Observe Payment Account', () => {
   it('records the issue resolved once nothing is due any more', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled(), issueDetected());
 
-    await handler.execute(TestObservePaymentAccount.with({ cardPayments: 'active' }));
+    await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled() }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...issueResolved() })]);
   });

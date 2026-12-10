@@ -5,9 +5,9 @@ import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { RegistrationId } from '../payment-accounts/registration-id';
 import { AccountToken } from '../payment-accounts/account-token';
 import { Checkout, Payments } from '../payments/payments';
-import { CardPayments } from './card-payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
-import { ObservedAccount } from './observed-account';
+import { PaymentAccount } from '../payment-accounts/payment-account';
+import { PaymentAccountRecord } from './payment-account-record';
 import {
   MerchantEvent,
   PaymentAccountDisabled,
@@ -25,6 +25,28 @@ export class Merchant extends Aggregate {
   private _registration: RegistrationState = new NoOpenRegistration();
   private readonly _registrationsMade = new Set<string>();
   private _currentAccount: MerchantAccount = new NoAccount();
+  private readonly _record: PaymentAccountRecord = {
+    enableCardPayments: (observedAt) => {
+      if (!this._currentAccount.takesCardPayments()) {
+        this.raise(this.accountEnabled(observedAt));
+      }
+    },
+    disableCardPayments: (observedAt) => {
+      if (this._currentAccount.takesCardPayments()) {
+        this.raise(this.accountDisabled(observedAt));
+      }
+    },
+    openIssue: (informationDueBy, observedAt) => {
+      if (this._currentAccount.takesCardPayments() && !this._currentAccount.hasIssue()) {
+        this.raise(this.issueDetected(informationDueBy, observedAt));
+      }
+    },
+    resolveIssue: (observedAt) => {
+      if (this._currentAccount.hasIssue()) {
+        this.raise(this.issueResolved(observedAt));
+      }
+    },
+  };
 
   constructor(private readonly _id: VendorId) {
     super();
@@ -52,11 +74,12 @@ export class Merchant extends Aggregate {
     }
   }
 
-  observePaymentAccount(account: ObservedAccount, observedAt: Instant) {
-    this.confirmRegistration(account, observedAt);
-    if (this._currentAccount.is(new PaymentAccountId(account.accountId))) {
-      this.recordCardPayments(this._currentAccount, account.cardPayments, observedAt);
-      this.recordInformationDue(this._currentAccount, account.informationDueBy, observedAt);
+  observePaymentAccount(account: PaymentAccount, observedAt: Instant) {
+    if (this._registration.isOpen(account.registrationId())) {
+      this.raise(this.registrationConfirmed(account.registrationId(), account.accountId(), observedAt));
+    }
+    if (this._currentAccount.is(account.accountId())) {
+      account.recordOn(this._record, observedAt);
     }
   }
 
@@ -88,24 +111,6 @@ export class Merchant extends Aggregate {
     }
   }
 
-  private confirmRegistration({ registrationId, accountId }: ObservedAccount, confirmedAt: Instant) {
-    if (this._registration.isOpen(new RegistrationId(registrationId))) {
-      this.raise(this.registrationConfirmed(registrationId, accountId, confirmedAt));
-    }
-  }
-
-  private recordCardPayments(account: MerchantAccount, cardPayments: CardPayments, observedAt: Instant) {
-    if (account.cardPaymentsChangeWith(cardPayments)) {
-      this.raise(cardPayments === 'active' ? this.accountEnabled(observedAt) : this.accountDisabled(observedAt));
-    }
-  }
-
-  private recordInformationDue(account: MerchantAccount, informationDueBy: string | undefined, observedAt: Instant) {
-    if (account.issueChangesWith(informationDueBy)) {
-      this.raise(informationDueBy ? this.issueDetected(informationDueBy, observedAt) : this.issueResolved(observedAt));
-    }
-  }
-
   private registrationStarted(registrationId: RegistrationId, accountToken: AccountToken, startedAt: Instant): PaymentAccountRegistrationStarted {
     return {
       type: 'PaymentAccountRegistrationStarted',
@@ -123,13 +128,13 @@ export class Merchant extends Aggregate {
   }
 
   private registrationConfirmed(
-    registrationId: string,
-    accountId: string,
+    registrationId: RegistrationId,
+    accountId: PaymentAccountId,
     confirmedAt: Instant,
   ): PaymentAccountRegistrationConfirmed {
     return {
       type: 'PaymentAccountRegistrationConfirmed',
-      payload: { vendorId: this._id.value(), registrationId, accountId, confirmedAt: confirmedAt.value() },
+      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountId: accountId.value(), confirmedAt: confirmedAt.value() },
       version: 1,
     };
   }

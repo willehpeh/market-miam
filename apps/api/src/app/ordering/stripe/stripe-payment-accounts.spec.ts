@@ -1,5 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { AccountToken, PaymentAccountId, PaymentAccountsUnreachableError, RegistrationId } from '@market-miam/ordering';
+import {
+  AccountToken,
+  CardPaymentsEnabled,
+  InformationDue,
+  NothingDue,
+  PaymentAccount,
+  PaymentAccountId,
+  PaymentAccountsUnreachableError,
+  RegistrationId,
+} from '@market-miam/ordering';
+import { VendorId } from '@market-miam/shared-kernel';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
@@ -24,7 +34,9 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const [accountId] = stripe.accountsMadeFor('registration-1');
     stripe.completeOnboarding(accountId);
 
-    expect(await accounts.read(new PaymentAccountId(accountId))).toMatchObject({ cardPayments: 'active' });
+    expect(await accounts.read(new PaymentAccountId(accountId))).toStrictEqual(
+      new PaymentAccount(new VendorId('vendor-1'), new RegistrationId('registration-1'), new PaymentAccountId(accountId), new CardPaymentsEnabled(), new NothingDue()),
+    );
   });
 
   it('reads the date by which Stripe needs more information from the vendor', async () => {
@@ -33,7 +45,15 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.completeOnboarding(accountId);
     stripe.askForInformationBy(accountId, '2026-12-23T00:00:00.000Z');
 
-    expect(await accounts.read(new PaymentAccountId(accountId))).toMatchObject({ informationDueBy: '2026-12-23T00:00:00.000Z' });
+    expect(await accounts.read(new PaymentAccountId(accountId))).toStrictEqual(
+      new PaymentAccount(
+        new VendorId('vendor-1'),
+        new RegistrationId('registration-1'),
+        new PaymentAccountId(accountId),
+        new CardPaymentsEnabled(),
+        new InformationDue('2026-12-23T00:00:00.000Z'),
+      ),
+    );
   });
 
   it.each([500, 503, 429])('leaves a registration unanswered when Stripe answers %i, for it to be tried again', async (status) => {

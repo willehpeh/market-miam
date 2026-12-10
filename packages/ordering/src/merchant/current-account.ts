@@ -1,43 +1,36 @@
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
-import { CardPayments } from './card-payments';
-import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
+import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
 import { MerchantAccount } from './merchant-account';
 
 export class CurrentAccount implements MerchantAccount {
-  private cardPayments: CardPayments = 'inactive';
+  private cardPayments: CardPayments = new CardPaymentsDisabled();
   private issueOpen = false;
 
   constructor(private readonly accountId: PaymentAccountId) {}
 
-  async startCheckout(checkout: Checkout, payments: Payments): Promise<string> {
-    if (this.cardPayments !== 'active') {
-      throw new MerchantCannotTakePaymentsError();
-    }
-    return payments.startCheckout(this.accountId, checkout);
+  startCheckout(checkout: Checkout, payments: Payments): Promise<string> {
+    return this.cardPayments.startCheckout(this.accountId, checkout, payments);
   }
 
   is(accountId: PaymentAccountId): boolean {
     return accountId.value() === this.accountId.value();
   }
 
-  cardPaymentsChangeWith(cardPayments: CardPayments): boolean {
-    return cardPayments !== this.cardPayments;
+  takesCardPayments(): boolean {
+    return this.cardPayments.enabled();
   }
 
-  issueChangesWith(informationDueBy: string | undefined): boolean {
-    if (this.issueOpen) {
-      return informationDueBy === undefined;
-    }
-    return informationDueBy !== undefined && this.cardPayments === 'active';
+  hasIssue(): boolean {
+    return this.issueOpen;
   }
 
   enable(): void {
-    this.cardPayments = 'active';
+    this.cardPayments = new CardPaymentsEnabled();
   }
 
   disable(): void {
-    this.cardPayments = 'inactive';
+    this.cardPayments = new CardPaymentsDisabled();
   }
 
   openIssue(): void {

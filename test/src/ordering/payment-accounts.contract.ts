@@ -1,6 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { AccountToken, PaymentAccountId, PaymentAccounts, RegistrationId } from '@market-miam/ordering';
+import {
+  AccountToken,
+  CardPaymentsDisabled,
+  NothingDue,
+  PaymentAccount,
+  PaymentAccountId,
+  PaymentAccounts,
+  RegistrationId,
+} from '@market-miam/ordering';
+import { VendorId } from '@market-miam/shared-kernel';
 
 export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
@@ -49,7 +58,9 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
       const account = await accounts.read(new PaymentAccountId(accountId));
 
-      expect(account).toEqual({ accountId, vendorId: 'vendor-1', registrationId, cardPayments: 'inactive' });
+      expect(account).toStrictEqual(
+        new PaymentAccount(new VendorId('vendor-1'), new RegistrationId(registrationId), new PaymentAccountId(accountId), new CardPaymentsDisabled(), new NothingDue()),
+      );
     });
   });
 }

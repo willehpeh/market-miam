@@ -5,4 +5,5 @@ export * from './events';
 export * from './payment-account-already-exists.error';
 export * from './merchant-cannot-take-payments.error';
 export * from './card-payments';
-export * from './observed-account';
+export * from './requirements';
+export * from './payment-account-record';

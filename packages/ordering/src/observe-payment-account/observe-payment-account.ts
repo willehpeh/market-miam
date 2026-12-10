@@ -1,10 +1,9 @@
 import { Command } from '@nestjs/cqrs';
-import { ObservedAccount } from '../merchant/observed-account';
+import { PaymentAccount } from '../payment-accounts/payment-account';
 
 export class ObservePaymentAccount extends Command<void> {
   constructor(
-    readonly vendorId: string,
-    readonly account: ObservedAccount,
+    readonly account: PaymentAccount,
     readonly observedAt: string,
   ) { super(); }
 }

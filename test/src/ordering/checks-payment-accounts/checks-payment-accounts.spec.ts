@@ -23,7 +23,6 @@ const account = {
   accountId: noticed.accountId,
   vendorId: registration.vendorId,
   registrationId: registration.registrationId,
-  cardPayments: 'inactive' as const,
 };
 
 describe('Checks Payment Accounts', () => {
