@@ -17,7 +17,7 @@ export class StartPaymentAccountRegistrationHandler implements ICommandHandler<S
     const vendorId = new VendorId(request.vendorId);
     await this.storefronts.requirePublished(vendorId);
     const merchant = await this.merchants.forVendor(vendorId);
-    merchant.startPaymentAccountRegistration(new RegistrationId(request.registrationId), new AccountToken(request.accountToken).value(), new Instant(request.startedAt));
+    merchant.startPaymentAccountRegistration(new RegistrationId(request.registrationId), new AccountToken(request.accountToken), new Instant(request.startedAt));
     await this.merchants.save(merchant, vendorId);
   }
 }

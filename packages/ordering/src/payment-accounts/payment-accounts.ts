@@ -1,11 +1,12 @@
 import { ObservedAccount } from '../merchant/observed-account';
 import { PaymentAccountId } from './payment-account-id';
 import { RegistrationId } from './registration-id';
+import { AccountToken } from './account-token';
 
 export type Registration = {
   vendorId: string;
   registrationId: RegistrationId;
-  accountToken: string;
+  accountToken: AccountToken;
 };
 
 export type AccountCreation = 'created' | 'refused';

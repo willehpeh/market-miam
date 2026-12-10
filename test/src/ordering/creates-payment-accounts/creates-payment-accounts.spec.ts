@@ -1,5 +1,6 @@
 import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import {
+  AccountToken,
   CreatesPaymentAccounts,
   FailPaymentAccountRegistration,
   FailPaymentAccountRegistrationHandler,
@@ -25,7 +26,7 @@ describe('Creates Payment Accounts', () => {
   const requested: Registration = {
     vendorId: registration.vendorId,
     registrationId: new RegistrationId(registration.registrationId),
-    accountToken: registration.accountToken,
+    accountToken: new AccountToken(registration.accountToken),
   };
 
   let store: InMemoryEventStore;

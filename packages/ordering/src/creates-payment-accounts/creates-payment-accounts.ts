@@ -2,7 +2,7 @@ import { Clock } from '@market-miam/common';
 import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { FailPaymentAccountRegistration } from '../fail-payment-account-registration';
 import { PaymentAccountRegistrationStarted } from '../merchant/events';
-import { PaymentAccounts, Registration, RegistrationId } from '../payment-accounts';
+import { AccountToken, PaymentAccounts, Registration, RegistrationId } from '../payment-accounts';
 
 @CheckpointedProcessor('creates-payment-accounts')
 export class CreatesPaymentAccounts implements Processor {
@@ -14,7 +14,7 @@ export class CreatesPaymentAccounts implements Processor {
 
   async handle(event: StoredEvent<PaymentAccountRegistrationStarted>): Promise<void> {
     const { vendorId, registrationId, accountToken } = event.payload;
-    const registration = { vendorId, registrationId: new RegistrationId(registrationId), accountToken };
+    const registration = { vendorId, registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
     if ((await this.accounts.createFor(registration)) === 'refused') {
       await this.fail(registration);
     }

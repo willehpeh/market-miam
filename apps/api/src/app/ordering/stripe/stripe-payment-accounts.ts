@@ -22,7 +22,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
     const registrationId = id.value();
     const response = await this.stripe.post('v2/core/accounts', {
       body: {
-        account_token: accountToken,
+        account_token: accountToken.value(),
         identity: { country: 'fr' },
         dashboard: 'express',
         defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },

@@ -3,6 +3,7 @@ import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { RegistrationId } from '../payment-accounts/registration-id';
+import { AccountToken } from '../payment-accounts/account-token';
 import { Checkout, Payments } from '../payments/payments';
 import { CardPayments } from './card-payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
@@ -29,7 +30,7 @@ export class Merchant extends Aggregate {
     super();
   }
 
-  startPaymentAccountRegistration(registrationId: RegistrationId, accountToken: string, startedAt: Instant) {
+  startPaymentAccountRegistration(registrationId: RegistrationId, accountToken: AccountToken, startedAt: Instant) {
     if (this._registrationsMade.has(registrationId.value())) {
       return;
     }
@@ -105,10 +106,10 @@ export class Merchant extends Aggregate {
     }
   }
 
-  private registrationStarted(registrationId: RegistrationId, accountToken: string, startedAt: Instant): PaymentAccountRegistrationStarted {
+  private registrationStarted(registrationId: RegistrationId, accountToken: AccountToken, startedAt: Instant): PaymentAccountRegistrationStarted {
     return {
       type: 'PaymentAccountRegistrationStarted',
-      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountToken, startedAt: startedAt.value() },
+      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountToken: accountToken.value(), startedAt: startedAt.value() },
       version: 1,
     };
   }

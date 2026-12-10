@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryPaymentAccounts, RegistrationId } from '@market-miam/ordering';
+import { AccountToken, InMemoryPaymentAccounts, RegistrationId } from '@market-miam/ordering';
 import {
   ApiTestOptions,
   bootApiTestApp,
@@ -41,7 +41,7 @@ describe('Registering a payment account over HTTP', () => {
 
   it('records the registration failed once Stripe refuses its account', async () => {
     const paymentAccounts = new InMemoryPaymentAccounts();
-    await paymentAccounts.createFor({ ...registration, vendorId: 'another-vendor', registrationId: new RegistrationId('another-registration') });
+    await paymentAccounts.createFor({ accountToken: new AccountToken(registration.accountToken), vendorId: 'another-vendor', registrationId: new RegistrationId('another-registration') });
     await boot({ paymentAccounts });
     await publishStorefrontFor(app, 'acme-bakery');
     await app.get(Subscriptions).drain();
