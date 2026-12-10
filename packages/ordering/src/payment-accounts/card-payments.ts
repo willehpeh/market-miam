@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { PaymentAccountId } from './payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
 import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
 import { PaymentAccountRecord } from './payment-account-record';

@@ -5,3 +5,7 @@ export * from './payment-account-id';
 export * from './registration-id';
 export * from './account-token';
 export * from './payment-account';
+export * from './card-payments';
+export * from './requirements';
+export * from './payment-account-record';
+export * from './merchant-cannot-take-payments.error';

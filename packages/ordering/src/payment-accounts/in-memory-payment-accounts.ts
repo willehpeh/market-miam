@@ -1,6 +1,6 @@
 import { VendorId } from '@market-miam/shared-kernel';
-import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from '../merchant/card-payments';
-import { NothingDue } from '../merchant/requirements';
+import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
+import { NothingDue } from './requirements';
 import { AccountCreation, PaymentAccounts, Registration } from './payment-accounts';
 import { PaymentAccountsUnreachableError } from './payment-accounts-unreachable.error';
 import { PaymentAccount } from './payment-account';

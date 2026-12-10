@@ -1,6 +1,6 @@
 import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
-import { MerchantCannotTakePaymentsError } from './merchant-cannot-take-payments.error';
+import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
 
 export interface MerchantAccount {
   startCheckout(checkout: Checkout, payments: Payments): Promise<string>;

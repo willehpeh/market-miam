@@ -7,7 +7,7 @@ import { AccountToken } from '../payment-accounts/account-token';
 import { Checkout, Payments } from '../payments/payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
 import { PaymentAccount } from '../payment-accounts/payment-account';
-import { PaymentAccountRecord } from './payment-account-record';
+import { PaymentAccountRecord } from '../payment-accounts/payment-account-record';
 import {
   MerchantEvent,
   PaymentAccountDisabled,

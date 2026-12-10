@@ -1,6 +1,6 @@
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Checkout, Payments } from '../payments/payments';
-import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
+import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from '../payment-accounts/card-payments';
 import { MerchantAccount } from './merchant-account';
 
 export class CurrentAccount implements MerchantAccount {

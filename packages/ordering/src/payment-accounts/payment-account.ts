@@ -1,8 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
-import { CardPayments } from '../merchant/card-payments';
-import { PaymentAccountRecord } from '../merchant/payment-account-record';
-import { Requirements } from '../merchant/requirements';
+import { CardPayments } from './card-payments';
+import { PaymentAccountRecord } from './payment-account-record';
+import { Requirements } from './requirements';
 import { PaymentAccountId } from './payment-account-id';
 import { RegistrationId } from './registration-id';
 
