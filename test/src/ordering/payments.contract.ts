@@ -46,5 +46,14 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
         },
       });
     });
+
+    it("carries the customer's name to the paid order", async () => {
+      const { payments, accountId, customer } = await create();
+      const address = await payments.startCheckout(accountId, { ...CHECKOUT, customerName: 'Marie' });
+
+      const checkoutId = await customer('marie@example.test').pays(address);
+
+      expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { customerName: 'Marie' } });
+    });
   });
 }
