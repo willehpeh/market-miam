@@ -94,6 +94,14 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it('refuses a paid page naming no payment, recording nothing', async () => {
+    payments.complete('cs_test_1', TestCompletedCheckout.with({ paymentId: '' }));
+
+    await expect(handler.execute(TestPlaceOrder.valid())).rejects.toThrow(EmptyValueError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
   it('records nothing when Stripe holds the card on an account other than the vendor’s current one', async () => {
     await handler.execute(TestPlaceOrder.with({ accountId: 'acct_left_over' }));
 
