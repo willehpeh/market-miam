@@ -47,6 +47,14 @@ describe('Start Payment Account Registration', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it('refuses a registration with no account token, recording nothing', async () => {
+    storefronts.publish('vendor-id');
+
+    await expect(handler.execute(TestStartPaymentAccountRegistration.with({ accountToken: '' }))).rejects.toThrow(EmptyValueError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
   it('records nothing when the same registration is started again', async () => {
     storefronts.publish('vendor-id');
     given(registrationStarted());
