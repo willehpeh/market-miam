@@ -71,14 +71,12 @@ export class StripePayments implements Payments {
   }
 
   private metadataFor({ orderId, marketDay, acceptedTermsOfSale, customerName }: Checkout): Record<string, string> {
-    const name = customerName.value();
-    const metadata: Record<string, string> = {
+    return formFields('metadata', {
       orderId: orderId.value(),
       ...marketDay.value(),
       acceptedTermsOfSale: acceptedTermsOfSale.value(),
-      ...(name === undefined ? {} : { customerName: name }),
-    };
-    return Object.fromEntries(Object.entries(metadata).map(([key, value]) => [`metadata[${key}]`, value]));
+      customerName: customerName.value(),
+    });
   }
 
   private marketDayFrom({ vendorId, marketId, date }: Record<string, string>): VendorMarketDay {
@@ -89,13 +87,10 @@ export class StripePayments implements Payments {
     const { dishId, variant, quantity, name, unitPrice, vatBasisPoints } = line.snapshot();
     const item = `line_items[${index}]`;
     return {
-      [`${item}[quantity]`]: String(quantity),
-      [`${item}[price_data][currency]`]: 'eur',
-      [`${item}[price_data][unit_amount]`]: String(unitPrice),
-      [`${item}[price_data][product_data][name]`]: name,
-      [`${item}[metadata][dishId]`]: dishId,
-      ...(variant === undefined ? {} : { [`${item}[metadata][variant]`]: variant }),
-      ...(vatBasisPoints === undefined ? {} : { [`${item}[metadata][vatBasisPoints]`]: String(vatBasisPoints) }),
+      ...formFields(item, { quantity: String(quantity) }),
+      ...formFields(`${item}[price_data]`, { currency: 'eur', unit_amount: String(unitPrice) }),
+      ...formFields(`${item}[price_data][product_data]`, { name }),
+      ...formFields(`${item}[metadata]`, { dishId, variant, vatBasisPoints: vatBasisPoints?.toString() }),
     };
   }
 
@@ -103,11 +98,15 @@ export class StripePayments implements Payments {
     const { dishId, variant, vatBasisPoints } = metadata;
     return OrderLine.from({
       dishId,
-      ...(variant === undefined ? {} : { variant }),
+      variant,
       quantity,
       name: description,
       unitPrice: price.unit_amount,
-      ...(vatBasisPoints === undefined ? {} : { vatBasisPoints: Number(vatBasisPoints) }),
+      vatBasisPoints: vatBasisPoints === undefined ? undefined : Number(vatBasisPoints),
     });
   }
+}
+
+function formFields(prefix: string, fields: Record<string, string | undefined>): Record<string, string> {
+  return Object.fromEntries(Object.entries(fields).flatMap(([key, value]) => (value === undefined ? [] : [[`${prefix}[${key}]`, value]])));
 }
