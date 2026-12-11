@@ -28,6 +28,7 @@ import {
   PublishedStorefronts,
   StartCheckoutHandler,
   StartPaymentAccountRegistrationHandler,
+  StorefrontAddresses,
   TradingDays,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -62,6 +63,11 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     { provide: OrderBooks, useFactory: (events: VendorScopedEvents) => new OrderBooks(events), inject: [VendorScopedEvents] },
     { provide: PaymentAccountNotices, useFactory: (store: EventStore) => new PaymentAccountNotices(store), inject: [EventStore] },
     { provide: PublishedStorefronts, useClass: MarketDaysPublishedStorefronts },
+    {
+      provide: StorefrontAddresses,
+      useFactory: (config: ConfigService) => new StorefrontAddresses(config.getOrThrow<string>('STOREFRONT_ADDRESS_PATTERN')),
+      inject: [ConfigService],
+    },
     { provide: PaymentAccounts, useClass: InMemoryPaymentAccounts },
     { provide: Payments, useClass: InMemoryPayments },
     { provide: TradingDays, useClass: MarketDaysTradingDays },

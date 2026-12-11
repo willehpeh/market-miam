@@ -5,7 +5,7 @@ import { Merchants } from '../merchant';
 import { MarketId } from '@market-miam/shared-kernel';
 import { AcceptedTermsOfSale, Basket, CustomerName, OrderId, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
-import { PublishedStorefronts } from '../published-storefronts';
+import { PublishedStorefronts, StorefrontAddresses } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
 import { StartCheckout } from './start-checkout';
 
@@ -19,6 +19,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     private readonly tradingDays: TradingDays,
     private readonly merchants: Merchants,
     private readonly clock: Clock,
+    private readonly addresses: StorefrontAddresses,
   ) {}
 
   async execute({ subdomain, marketId, basket: lines, acceptedTermsOfSale, customerName }: StartCheckout): Promise<string> {
@@ -40,6 +41,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
         acceptedTermsOfSale: termsOfSale,
         customerName: name,
+        cancelAddress: this.addresses.basketAt(subdomain),
       },
       this.payments,
     );

@@ -14,6 +14,7 @@ import {
   RefusalReason,
   StartCheckout,
   StartCheckoutHandler,
+  StorefrontAddresses,
   StorefrontNotPublishedError,
   TermsOfSaleNotAcceptedError,
 } from '@market-miam/ordering';
@@ -25,10 +26,6 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
-
-class StorefrontAddresses {
-  constructor(private readonly homePattern: string) {}
-}
 
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;
@@ -75,6 +72,7 @@ describe('Start Checkout', () => {
       ],
       expiresAt: `${TODAY}T10:42:00.000Z`,
       acceptedTermsOfSale: TERMS_OF_SALE,
+      cancelAddress: 'https://acme-bakery.marketmiam.test/panier',
     });
   });
 

@@ -14,6 +14,7 @@ type StartedCheckout = {
   expiresAt: string;
   acceptedTermsOfSale: string;
   customerName?: string;
+  cancelAddress: string;
 };
 
 export type CompletedPage = {
@@ -61,9 +62,9 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName }: Checkout): Promise<Url> {
+  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName, cancelAddress }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()) });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()), cancelAddress: cancelAddress.value() });
     return new Url(address);
   }
 

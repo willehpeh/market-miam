@@ -15,6 +15,7 @@ export type Checkout = {
   expiresAt: Instant;
   acceptedTermsOfSale: AcceptedTermsOfSale;
   customerName: CustomerName;
+  cancelAddress: Url;
 };
 
 export abstract class Payments {

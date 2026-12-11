@@ -79,6 +79,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
           () => ({
             STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
             STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
+            STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
           }),
         ],
       }),
