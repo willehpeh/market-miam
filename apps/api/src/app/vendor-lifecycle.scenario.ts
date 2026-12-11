@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Clock } from '@market-miam/common';
+import { Clock, Url } from '@market-miam/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { bootProductionApp } from './testing/api-production-app';
@@ -8,6 +8,7 @@ import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeStripe } from './testing/fake-stripe';
 import { StripeWebhooks } from './testing/stripe-webhooks';
+import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
 import { Visitor } from './testing/visitor';
@@ -212,6 +213,16 @@ describe("A vendor's life, from invitation to erasure", () => {
       .startCheckout('chez-marie', { marketId: 'market-3', basket: [{ dishId: 'item-1', quantity: 2 }], customerName: 'Léa' });
     expect(checkout.status, JSON.stringify(checkout.body)).toBe(200);
     expect(checkout.body.url).toMatch(new RegExp(`^${stripeUrl}g/pay/cs_`));
+
+    // She pays at Stripe, and Stripe's notice of her held card places the order on Marie's list.
+    await new StripeCustomer(stripeUrl, 'sk_test_fake', account?.id ?? '', 'lea@example.test').pays(new Url(checkout.body.url));
+    const orders = await eventually(
+      async () => (await vendor.todaysOrders('market-3')).body,
+      (body) => Array.isArray(body) && body.length > 0,
+    );
+    expect(orders).toEqual([
+      expect.objectContaining({ number: 1, customerName: 'Léa', lines: [{ name: 'Bœuf bourguignon', quantity: 2 }], total: 2800 }),
+    ]);
 
     // Erased: her key goes, her storefront, mentions légales and subdomain go, and her account closes.
     await ops.erase(marie.id).expect(202);
