@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { Clock } from '@market-miam/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { bootProductionApp } from './testing/api-production-app';
@@ -43,6 +44,7 @@ const tarteDuJour = { itemId: 'item-3', name: 'Tarte du jour', description: 'Sel
 
 const sceaux = { id: 'market-1', name: 'Marché de Sceaux', codePostal: '92330', town: 'Sceaux' };
 const bourgLaReine = { id: 'market-2', name: 'Marché de Bourg-la-Reine', codePostal: '92340', town: 'Bourg-la-Reine' };
+const chatenay = { id: 'market-3', name: 'Marché de Châtenay', codePostal: '92290', town: 'Châtenay-Malabry' };
 
 type MarketDay = { marketId: string; date: string };
 
@@ -57,12 +59,14 @@ describe("A vendor's life, from invitation to erasure", () => {
   let auth0: FakeAuth0;
   let stripe: FakeStripe;
   let app: INestApplication;
+  let stripeUrl: string;
 
   beforeAll(async () => {
     postgres = await startPostgres();
     auth0 = new FakeAuth0();
     stripe = new FakeStripe();
-    app = await bootProductionApp(postgres.connectionString, await auth0.start(), await stripe.start());
+    stripeUrl = await stripe.start();
+    app = await bootProductionApp(postgres.connectionString, await auth0.start(), stripeUrl);
     stripe.notifies(new StripeWebhooks(`${await app.getUrl()}/`));
   });
 
@@ -125,20 +129,6 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(ordering.status).toBe(200);
     expect(ordering.body).toEqual({ canTakePayments: false });
 
-    // She connects Stripe from the vendor app, finishes onboarding at Stripe, and Stripe's
-    // notices open her storefront to orders.
-    await vendor.startPaymentAccountRegistration({ registrationId: 'registration-1', accountToken: stripe.newAccountToken() }).expect(202);
-    const account = await eventually(
-      async () => stripe.accounts.find((held) => held.metadata['vendorId'] === marie.id),
-      (held) => held !== undefined,
-    );
-    stripe.completeOnboarding(account?.id ?? '');
-    const takingPayments = await eventually(
-      async () => (await visitor.ordering('chez-marie')).body,
-      (body) => body.canTakePayments === true,
-    );
-    expect(takingPayments).toEqual({ canTakePayments: true });
-
     // Published, then phase 2 and the weeks after: her VAT rates set and one put right, her
     // mentions légales corrected, a Tuesday at Sceaux called off.
     await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 2000 } }).expect(200);
@@ -191,6 +181,37 @@ describe("A vendor's life, from invitation to erasure", () => {
       expect.objectContaining({ marketId: 'market-2', scheduleId: 'schedule-2' }),
     ]);
     expect((await vendor.legalIdentity()).body).toEqual({ ...legalIdentity, legalRepresentative: 'Marie Dupont' });
+
+    // She connects Stripe from the vendor app, finishes onboarding at Stripe, and Stripe's
+    // notices open her storefront to orders.
+    await vendor.startPaymentAccountRegistration({ registrationId: 'registration-1', accountToken: stripe.newAccountToken() }).expect(202);
+    const account = await eventually(
+      async () => stripe.accounts.find((held) => held.metadata['vendorId'] === marie.id),
+      (held) => held !== undefined,
+    );
+    stripe.completeOnboarding(account?.id ?? '');
+    const takingPayments = await eventually(
+      async () => (await visitor.ordering('chez-marie')).body,
+      (body) => body.canTakePayments === true,
+    );
+    expect(takingPayments).toEqual({ canTakePayments: true });
+
+    // A market she sells at today, open all day, Paris time, with today's menu set; a customer
+    // checks out and is sent to Stripe's page.
+    const today = app.get(Clock).todayInParis().value();
+    const weekday = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(`${today}T12:00:00Z`).getUTCDay()];
+    await vendor
+      .registerSchedule({ scheduleId: 'schedule-3', startDate: today, market: chatenay, days: [{ day: weekday, startTime: '00:00', endTime: '23:59' }], frequency: { weeks: 1 } })
+      .expect(201);
+    await vendor.setMenu('market-3', today, ['item-1', 'item-2']).expect(200);
+    await eventually(
+      async () => (await visitor.storefront('chez-marie')).body,
+      (body) => body.upcomingMarkets?.some((day: { marketId: string; inProgress: boolean }) => day.marketId === 'market-3' && day.inProgress),
+    );
+    const checkout = await Visitor.at(app, '203.0.113.7')
+      .startCheckout('chez-marie', { marketId: 'market-3', basket: [{ dishId: 'item-1', quantity: 2 }], customerName: 'Léa' });
+    expect(checkout.status, JSON.stringify(checkout.body)).toBe(200);
+    expect(checkout.body.url).toMatch(new RegExp(`^${stripeUrl}g/pay/cs_`));
 
     // Erased: her key goes, her storefront, mentions légales and subdomain go, and her account closes.
     await ops.erase(marie.id).expect(202);
