@@ -115,6 +115,12 @@ const RENDER = {
 
           <h2>Cookies</h2>
           <p>Aucun. Il n'y a pas de mesure d'audience, pas de publicité, et donc pas de bandeau de consentement.</p>
+          <p>
+            Votre panier est gardé par votre navigateur, dans l'onglet ouvert (stockage de session), pour que vous le
+            retrouviez d'une page à l'autre et au retour du paiement. Il ne contient que les plats choisis et leurs
+            quantités, ne quitte votre navigateur que lorsque vous commandez, et disparaît à la fermeture de l'onglet.
+            Nécessaire au panier, ce stockage ne demande pas de consentement.
+          </p>
 
           <h2>Si vous appelez le traiteur</h2>
           <p>
