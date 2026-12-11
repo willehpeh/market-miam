@@ -226,6 +226,13 @@ describe('storefront routes', () => {
     expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
   });
 
+  it('leads a customer whose card is held from their order page back to the storefront', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/commande');
+
+    expect(screen.getByRole('link', { name: 'Acme Bakery' })).toHaveAttribute('href', '/');
+  });
+
   it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
