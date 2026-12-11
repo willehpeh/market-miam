@@ -141,6 +141,12 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(StorefrontNotPublishedError);
   });
 
+  it('refuses a checkout naming no subdomain', async () => {
+    await expect(
+      handler.execute(new StartCheckout(' ', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
+    ).rejects.toThrow(EmptyValueError);
+  });
+
   it('refuses a checkout naming no market', async () => {
     await expect(
       handler.execute(new StartCheckout('acme-bakery', '', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE)),
