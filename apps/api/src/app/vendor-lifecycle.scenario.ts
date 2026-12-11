@@ -223,6 +223,11 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(orders).toEqual([
       expect.objectContaining({ number: 1, customerName: 'Léa', lines: [{ name: 'Bœuf bourguignon', quantity: 2 }], total: 2800 }),
     ]);
+    const { rows } = await postgres.pool.query<{ email: string }>(
+      "SELECT payload->>'customerEmail' AS email FROM events WHERE event_type = 'OrderPlaced' AND stream_id = $1",
+      [['ordering-order-book', marie.id, 'market-3', today].join('/')],
+    );
+    expect(rows.map(({ email }) => email)).toEqual([expect.stringMatching(/^enc:v2:/)]);
 
     // Erased: her key goes, her storefront, mentions légales and subdomain go, and her account closes.
     await ops.erase(marie.id).expect(202);
