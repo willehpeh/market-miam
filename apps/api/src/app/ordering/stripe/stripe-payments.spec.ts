@@ -11,6 +11,7 @@ import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
 
 const ACCOUNT = 'acct_fake_1';
+const ACCOUNT_ID = new PaymentAccountId(ACCOUNT);
 
 describe('StripePayments on FakeStripe', () => {
   let stripe: FakeStripe;
@@ -46,32 +47,28 @@ describe('StripePayments on FakeStripe', () => {
   it('throws on a held page naming no order, which only a bug could make', async () => {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await aPageNamingNoOrder());
 
-    await expect(payments.completedCheckout(new PaymentAccountId(ACCOUNT), checkoutId)).rejects.toThrow(CheckoutWithoutOrderIdError);
+    await expect(payments.completedCheckout(ACCOUNT_ID, checkoutId)).rejects.toThrow(CheckoutWithoutOrderIdError);
   });
 
   it('throws on a held page Stripe has no record of on the account, which only a bug could name', async () => {
-    await expect(payments.completedCheckout(new PaymentAccountId(ACCOUNT), new CheckoutId('cs_test_unknown'))).rejects.toThrow(
-      CheckoutNotFoundAtStripeError,
-    );
+    await expect(payments.completedCheckout(ACCOUNT_ID, new CheckoutId('cs_test_unknown'))).rejects.toThrow(CheckoutNotFoundAtStripeError);
   });
 
   it.each([500, 503, 429])('leaves a checkout unstarted when Stripe answers %i, for the customer to try again', async (status) => {
     stripe.answerEveryCallWith(status);
 
-    await expect(payments.startCheckout(new PaymentAccountId(ACCOUNT), aCheckout())).rejects.toThrow(PaymentsUnreachableError);
+    await expect(payments.startCheckout(ACCOUNT_ID, aCheckout())).rejects.toThrow(PaymentsUnreachableError);
   });
 
   it('throws when Stripe refuses to make a page, which only a bug could cause', async () => {
     stripe.answerEveryCallWith(400);
 
-    await expect(payments.startCheckout(new PaymentAccountId(ACCOUNT), aCheckout())).rejects.toThrow(CheckoutRefusedByStripeError);
+    await expect(payments.startCheckout(ACCOUNT_ID, aCheckout())).rejects.toThrow(CheckoutRefusedByStripeError);
   });
 
   it.each([500, 503, 429])('leaves a held page unread when Stripe answers %i, for its notice to come again', async (status) => {
     stripe.answerEveryCallWith(status);
 
-    await expect(payments.completedCheckout(new PaymentAccountId(ACCOUNT), new CheckoutId('cs_test_fake_1'))).rejects.toThrow(
-      PaymentsUnreachableError,
-    );
+    await expect(payments.completedCheckout(ACCOUNT_ID, new CheckoutId('cs_test_fake_1'))).rejects.toThrow(PaymentsUnreachableError);
   });
 });
