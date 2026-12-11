@@ -11,6 +11,10 @@ class InMemoryCustomer implements Customer {
   async pays(address: Url): Promise<CheckoutId> {
     return this.payments.payAt(address, this.email);
   }
+
+  async goesBackFrom(address: Url): Promise<string | undefined> {
+    return this.payments.checkoutAt(address.value())?.cancelAddress;
+  }
 }
 
 paymentsContract('InMemoryPayments', () => {

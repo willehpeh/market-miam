@@ -27,16 +27,21 @@ export class StripeCustomer implements Customer {
     return checkoutId;
   }
 
+  async goesBackFrom(address: Url): Promise<string | undefined> {
+    const page = await fetch(new URL(`v1/checkout/sessions/${checkoutIdAt(address).value()}`, this.baseUrl), { headers: this.headers() });
+    const { cancel_url } = (await page.json()) as { cancel_url: string | null };
+    return cancel_url ?? undefined;
+  }
+
   private post(path: string, form: Record<string, string>): Promise<Response> {
     return fetch(new URL(path, this.baseUrl), {
       method: 'POST',
-      headers: {
-        authorization: `Bearer ${this.secretKey}`,
-        'stripe-version': '2026-10-28.endive',
-        'stripe-account': this.accountId,
-        'content-type': 'application/x-www-form-urlencoded',
-      },
+      headers: { ...this.headers(), 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams(form),
     });
+  }
+
+  private headers(): Record<string, string> {
+    return { authorization: `Bearer ${this.secretKey}`, 'stripe-version': '2026-10-28.endive', 'stripe-account': this.accountId };
   }
 }

@@ -5,6 +5,7 @@ import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, Order
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
+  goesBackFrom(address: Url): Promise<string | undefined>;
 }
 
 export type PaymentsUnderTest = {
