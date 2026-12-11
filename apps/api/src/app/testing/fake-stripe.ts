@@ -1,6 +1,6 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
-import { StripeWebhooks } from './stripe-webhooks';
+import { StripeDelivery } from './stripe-delivery';
 
 export interface FakeStripeAccount {
   id: string;
@@ -79,7 +79,7 @@ export class FakeStripe {
   private everyCallAnswered?: number;
   private delayMs = 0;
   private tokensExpired = false;
-  private webhooks?: StripeWebhooks;
+  private delivery?: StripeDelivery;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -92,8 +92,8 @@ export class FakeStripe {
     return new Promise((resolve) => this.server.close(() => resolve()));
   }
 
-  notifies(webhooks: StripeWebhooks): void {
-    this.webhooks = webhooks;
+  notifies(delivery: StripeDelivery): void {
+    this.delivery = delivery;
   }
 
   newAccountToken(): string {
@@ -104,7 +104,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.onboarded = true;
-      void this.webhooks?.accountChanged('v2.core.account[configuration.merchant].capability_status_updated', accountId);
+      void this.delivery?.accountChanged('v2.core.account[configuration.merchant].capability_status_updated', accountId);
     }
   }
 
@@ -112,7 +112,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.informationDueBy = time;
-      void this.webhooks?.accountChanged('v2.core.account[requirements].updated', accountId);
+      void this.delivery?.accountChanged('v2.core.account[requirements].updated', accountId);
     }
   }
 
@@ -188,7 +188,7 @@ export class FakeStripe {
         this.replies.set(key, reply);
       }
       send(res, reply.status, reply.body);
-      return void this.webhooks?.accountChanged('v2.core.account.created', account.id);
+      return void this.delivery?.accountChanged('v2.core.account.created', account.id);
     }
     if (req.method === 'GET' && url.pathname === '/v2/core/accounts') {
       const limit = Number(url.searchParams.get('limit') ?? 10);
@@ -264,7 +264,7 @@ export class FakeStripe {
     page.paymentIntent = `pi_fake_${pageId}`;
     page.customer = paymentMethod;
     send(res, 200, { id: pageId, object: 'payment_page', status: 'complete' });
-    void this.webhooks?.checkoutCompleted(pageId, page.account);
+    void this.delivery?.checkoutCompleted(pageId, page.account);
   }
 
   private pageAsReturned(page: FakePage, expand: string[]): object {
