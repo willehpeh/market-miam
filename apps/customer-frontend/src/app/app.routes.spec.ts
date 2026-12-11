@@ -159,9 +159,9 @@ describe('storefront routes', () => {
     expect(metaContent('name="robots"')).toBe('noindex');
   });
 
-  it('keeps the basket page out of search engines', async () => {
+  it.each(['/panier', '/commande'])('keeps %s out of search engines', async (url) => {
     await start();
-    await navigateTo('/panier');
+    await navigateTo(url);
 
     expect(metaContent('name="robots"')).toBe('noindex');
   });
