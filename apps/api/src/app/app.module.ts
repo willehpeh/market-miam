@@ -5,6 +5,7 @@ import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-d
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
 import { OrderingModule } from './ordering/ordering.module';
+import { orderPersonalData } from './ordering/order-personal-data';
 import { EventSourcingModule } from './event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from './persistence/in-memory-persistence.module';
 import { PostgresPersistenceModule } from './persistence/postgres-persistence.module';
@@ -36,7 +37,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
       : PostgresPersistenceModule,
     // Likewise for the identity provider: Auth0 everywhere but `development`.
     process.env.NODE_ENV === 'development' ? DevelopmentAccountsModule : Auth0AccountsModule,
-    EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
+    EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
     MarketDaysModule,
     OrderingModule,
     OpsModule,
