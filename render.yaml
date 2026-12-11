@@ -36,6 +36,15 @@ projects:
                 fromDatabase:
                   name: event-store
                   property: connectionString
+              # Stripe's signing secret for each event destination, accounts' and payments'
+              # (ADR 0067); set both in the dashboard.
+              - key: STRIPE_ACCOUNTS_WEBHOOK_SECRET
+                sync: false
+              - key: STRIPE_PAYMENTS_WEBHOOK_SECRET
+                sync: false
+              # Where Stripe's page sends a customer back to: each storefront's own address.
+              - key: STOREFRONT_ADDRESS_PATTERN
+                value: https://{subdomain}.marketmiam.fr
               # OpenTelemetry -> Honeycomb (ADR 0026)
               - key: OTEL_SERVICE_NAME
                 value: api
