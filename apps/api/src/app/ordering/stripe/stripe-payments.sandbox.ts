@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { afterAll } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { paymentsContract } from '@market-miam/testing';
+import { aCheckout, paymentsContract } from '@market-miam/testing';
 import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { StripeApi } from './stripe-api';
@@ -35,8 +35,31 @@ afterAll(async () => {
   }
 });
 
+const payments = new StripePayments(stripe, new Url('https://example.com/held'));
+const accountId = new PaymentAccountId(account);
+
 paymentsContract("StripePayments on Stripe's sandbox", () => ({
-  payments: new StripePayments(stripe, new Url('https://example.com/held')),
-  accountId: new PaymentAccountId(account),
+  payments,
+  accountId,
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
 }));
+
+describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
+  it('holds the card rather than taking the payment', async () => {
+    const checkoutId = await new StripeCustomer(STRIPE, key, account, 'marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+    const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+    const response = await stripe.get(`v1/payment_intents/${order.paymentId.value()}`, account);
+
+    expect(await response.json()).toMatchObject({ status: 'requires_capture' });
+  });
+
+  it('closes the page when the checkout expires', async () => {
+    const checkout = aCheckout();
+    const address = await payments.startCheckout(accountId, checkout);
+
+    const response = await stripe.get(`v1/checkout/sessions/${new URL(address.value()).pathname.split('/').pop()}`, account);
+
+    expect(await response.json()).toMatchObject({ expires_at: Math.floor(Date.parse(checkout.expiresAt.value()) / 1000) });
+  });
+});
