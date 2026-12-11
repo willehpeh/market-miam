@@ -8,6 +8,8 @@ import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
 
+class CheckoutRefusedByStripeError extends Error {}
+
 const ACCOUNT = 'acct_fake_1';
 
 describe('StripePayments on FakeStripe', () => {
@@ -51,6 +53,12 @@ describe('StripePayments on FakeStripe', () => {
     stripe.answerEveryCallWith(status);
 
     await expect(payments.startCheckout(new PaymentAccountId(ACCOUNT), aCheckout())).rejects.toThrow(PaymentsUnreachableError);
+  });
+
+  it('throws when Stripe refuses to make a page, which only a bug could cause', async () => {
+    stripe.answerEveryCallWith(400);
+
+    await expect(payments.startCheckout(new PaymentAccountId(ACCOUNT), aCheckout())).rejects.toThrow(CheckoutRefusedByStripeError);
   });
 
   it.each([500, 503, 429])('leaves a held page unread when Stripe answers %i, for its notice to come again', async (status) => {
