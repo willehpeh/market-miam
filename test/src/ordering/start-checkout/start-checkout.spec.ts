@@ -84,6 +84,14 @@ describe('Start Checkout', () => {
     expect(payments.checkoutAt(address)?.cancelAddress).toBe('https://acme-bakery.marketmiam.test/panier');
   });
 
+  it('sends a customer whose card is held to the order page of the storefront they came from', async () => {
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    expect(payments.checkoutAt(address)?.successAddress).toBe('https://acme-bakery.marketmiam.test/commande');
+  });
+
   it('puts the customer’s name on Stripe’s page with the order', async () => {
     const address = await handler.execute(
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE, 'Marie'),
