@@ -6,7 +6,7 @@ import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/even
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
-import { FakeStripe } from './testing/fake-stripe';
+import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { StripeDelivery } from './testing/stripe-delivery';
 import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
@@ -186,11 +186,8 @@ describe("A vendor's life, from invitation to erasure", () => {
     // She connects Stripe from the vendor app, finishes onboarding at Stripe, and Stripe's
     // notices open her storefront to orders.
     await vendor.startPaymentAccountRegistration({ registrationId: 'registration-1', accountToken: stripe.newAccountToken() }).expect(202);
-    const account = await eventually(
-      async () => stripe.accounts.find((held) => held.metadata['vendorId'] === marie.id),
-      (held) => held !== undefined,
-    );
-    stripe.completeOnboarding(account?.id ?? '');
+    const accountId = await stripe.accountOpenedFor(marie.id);
+    stripe.completeOnboarding(accountId);
     const takingPayments = await eventually(
       async () => (await visitor.ordering('chez-marie')).body,
       (body) => body.canTakePayments === true,
@@ -215,7 +212,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(checkout.body.url).toMatch(new RegExp(`^${stripeUrl}g/pay/cs_`));
 
     // She pays at Stripe, and Stripe's notice of her held card places the order on Marie's list.
-    await new StripeCustomer(stripeUrl, 'sk_test_fake', account?.id ?? '', 'lea@example.test').pays(new Url(checkout.body.url));
+    await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, 'lea@example.test').pays(new Url(checkout.body.url));
     const orders = await eventually(
       async () => (await vendor.todaysOrders('market-3')).body,
       (body) => Array.isArray(body) && body.length > 0,

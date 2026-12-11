@@ -2,6 +2,8 @@ import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http
 import { AddressInfo } from 'node:net';
 import { StripeDelivery } from './stripe-delivery';
 
+export const FAKE_STRIPE_KEY = 'sk_test_fake';
+
 export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
@@ -94,6 +96,19 @@ export class FakeStripe {
 
   notifies(delivery: StripeDelivery): void {
     this.delivery = delivery;
+  }
+
+  async accountOpenedFor(vendorId: string, withinMs = 30_000): Promise<string> {
+    const deadline = Date.now() + withinMs;
+    let opened = this.accounts.find((held) => held.metadata['vendorId'] === vendorId);
+    while (!opened && Date.now() < deadline) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      opened = this.accounts.find((held) => held.metadata['vendorId'] === vendorId);
+    }
+    if (!opened) {
+      throw new Error(`FakeStripe opened no account for ${vendorId}`);
+    }
+    return opened.id;
   }
 
   newAccountToken(): string {

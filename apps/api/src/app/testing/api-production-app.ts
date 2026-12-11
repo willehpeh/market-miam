@@ -6,6 +6,7 @@ import { applicationOptions } from '../application-options';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
+import { FAKE_STRIPE_KEY } from './fake-stripe';
 import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
@@ -25,7 +26,7 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
     AUTH0_MGMT_CLIENT_ID: 'management-client',
     AUTH0_MGMT_CLIENT_SECRET: 'management-secret',
     STRIPE_API_URL: stripeUrl,
-    STRIPE_SECRET_KEY: 'sk_test_fake',
+    STRIPE_SECRET_KEY: FAKE_STRIPE_KEY,
     STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
