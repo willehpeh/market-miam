@@ -4,7 +4,7 @@ import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { LocalDate } from '@market-miam/common';
-import { Availability, Basket, BasketLine, VendorMarketDay } from '@market-miam/ordering';
+import { Availability, Basket, BasketLineSnapshot, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
@@ -19,7 +19,7 @@ class StubQueryGateway implements QueryGateway {
   }
 }
 
-const lines: BasketLine[] = [
+const lines: BasketLineSnapshot[] = [
   { dishId: 'dish-1', quantity: 2 },
   { dishId: 'dish-2', variant: 'Small', quantity: 1 },
 ];
@@ -34,7 +34,7 @@ const tradingDayFor = (liveDay?: LiveMarketDay) =>
 
 describe('Trading days, from Market Days’ live day', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
-    expect((await tradingDayFor(trading)).availabilityOf(lines)).toBe('available');
+    expect((await tradingDayFor(trading)).availabilityOf(new Basket(lines).lines())).toBe('available');
   });
 
   it('prices a basket from the live day’s dishes, at one price or by variant', async () => {
@@ -71,10 +71,10 @@ describe('Trading days, from Market Days’ live day', () => {
     ['sold-out', 'one of its dishes sold out', { dishes: [dishOne, { ...dishTwo, soldOut: true }] }],
     ['not-taking-orders', 'the vendor takes no orders', { takesOrders: false }],
   ])('refuses the order as %s when Market Days reports %s', async (availability, _, report) => {
-    expect((await tradingDayFor({ ...trading, ...report })).availabilityOf(lines)).toBe(availability);
+    expect((await tradingDayFor({ ...trading, ...report })).availabilityOf(new Basket(lines).lines())).toBe(availability);
   });
 
   it('refuses the order as closed when Market Days reports no live day', async () => {
-    expect((await tradingDayFor()).availabilityOf(lines)).toBe('closed');
+    expect((await tradingDayFor()).availabilityOf(new Basket(lines).lines())).toBe('closed');
   });
 });

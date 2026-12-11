@@ -1,9 +1,7 @@
 import { VatRate } from '@market-miam/shared-kernel';
-import { BasketLine } from './basket-line';
-import { DishId } from './dish-id';
-import { Variant } from './variant';
+import { BasketLine, BasketLineSnapshot } from './basket-line';
 
-export type OrderLineSnapshot = BasketLine & {
+export type OrderLineSnapshot = BasketLineSnapshot & {
   name: string;
   unitPrice: number;
   vatBasisPoints?: number;
@@ -11,19 +9,15 @@ export type OrderLineSnapshot = BasketLine & {
 
 export class OrderLine {
   constructor(
-    private readonly dishId: DishId,
-    private readonly variant: Variant | undefined,
-    private readonly quantity: number,
+    private readonly line: BasketLine,
     private readonly name: string,
     private readonly unitPrice: number,
     private readonly vatRate: VatRate | undefined,
   ) {}
 
-  static from({ dishId, variant, quantity, name, unitPrice, vatBasisPoints }: OrderLineSnapshot): OrderLine {
+  static from({ name, unitPrice, vatBasisPoints, ...line }: OrderLineSnapshot): OrderLine {
     return new OrderLine(
-      new DishId(dishId),
-      variant === undefined ? undefined : new Variant(variant),
-      quantity,
+      BasketLine.from(line),
       name,
       unitPrice,
       vatBasisPoints === undefined ? undefined : VatRate.fromBasisPoints(vatBasisPoints),
@@ -31,23 +25,19 @@ export class OrderLine {
   }
 
   total(): number {
-    return this.unitPrice * this.quantity;
+    return this.line.costAt(this.unitPrice);
   }
 
   basketLine(): BasketLine {
-    return { dishId: this.dishId.value(), ...this.chosenVariant(), quantity: this.quantity };
+    return this.line;
   }
 
   snapshot(): OrderLineSnapshot {
     return {
-      ...this.basketLine(),
+      ...this.line.snapshot(),
       name: this.name,
       unitPrice: this.unitPrice,
       ...(this.vatRate === undefined ? {} : { vatBasisPoints: this.vatRate.basisPoints() }),
     };
-  }
-
-  private chosenVariant(): { variant?: string } {
-    return this.variant === undefined ? {} : { variant: this.variant.value() };
   }
 }

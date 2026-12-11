@@ -2,8 +2,6 @@ import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
 import { DishPricing } from './dish-pricing';
 import { OrderLine } from './order-line';
-import { DishId } from './dish-id';
-import { Variant } from './variant';
 import { VatRate } from '@market-miam/shared-kernel';
 
 export interface DishOnMenu {
@@ -23,14 +21,7 @@ export class DishOnSale implements DishOnMenu {
   }
 
   lineFor(line: BasketLine): OrderLine {
-    return new OrderLine(
-      new DishId(line.dishId),
-      line.variant === undefined ? undefined : new Variant(line.variant),
-      line.quantity,
-      this.name,
-      this.pricing.unitPriceFor(line),
-      this.vatRate,
-    );
+    return new OrderLine(line, this.name, this.pricing.unitPriceFor(line), this.vatRate);
   }
 }
 

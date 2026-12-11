@@ -44,7 +44,7 @@ export class ScheduledTradingDay implements TradingDay {
     return new Quote(lines.map(line => this.dishFor(line).lineFor(line)));
   }
 
-  private dishFor({ dishId }: BasketLine): DishOnMenu {
-    return this.stand.menu.get(dishId) ?? OFF_THE_MENU;
+  private dishFor(line: BasketLine): DishOnMenu {
+    return this.stand.menu.get(line.dishId().value()) ?? OFF_THE_MENU;
   }
 }

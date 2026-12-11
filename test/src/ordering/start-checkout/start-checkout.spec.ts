@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
-  BasketLine,
+  BasketLineSnapshot,
   BasketOverCapError,
   BasketRefusedError,
   CustomerNameTooLongError,
@@ -189,7 +189,7 @@ describe('Start Checkout', () => {
     expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'dish-id', quantity: 1, unitPrice: 11999 }] });
   });
 
-  it.each<[string, BasketLine[]]>([
+  it.each<[string, BasketLineSnapshot[]]>([
     ['an empty basket', []],
     ['a basket asking for none of a dish', [{ dishId: 'dish-id', quantity: 0 }]],
   ])('refuses %s as malformed', async (_, basket) => {
@@ -218,7 +218,7 @@ describe('Start Checkout', () => {
     await expect(handler.execute(new StartCheckout('acme-bakery', 'market-id', [], TERMS_OF_SALE))).rejects.toThrow(MalformedBasketError);
   });
 
-  it.each<[string, BasketLine]>([
+  it.each<[string, BasketLineSnapshot]>([
     ['a dish with variants and none chosen', { dishId: 'pizza-id', quantity: 1 }],
     ['a variant the dish doesn’t have', { dishId: 'pizza-id', variant: 'Calzone', quantity: 1 }],
     ['a variant on a dish without any', { dishId: 'dish-id', variant: 'Large', quantity: 1 }],

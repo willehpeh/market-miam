@@ -1,11 +1,11 @@
 import { Command } from '@nestjs/cqrs';
-import { BasketLine } from '../order';
+import { BasketLineSnapshot } from '../order';
 
 export class StartCheckout extends Command<string> {
   constructor(
     readonly subdomain: string,
     readonly marketId: string,
-    readonly basket: BasketLine[],
+    readonly basket: BasketLineSnapshot[],
     readonly acceptedTermsOfSale: string,
     readonly customerName?: string,
   ) { super(); }

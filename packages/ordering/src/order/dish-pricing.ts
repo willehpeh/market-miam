@@ -8,8 +8,8 @@ export interface DishPricing {
 export class FlatPricing implements DishPricing {
   constructor(private readonly unitPrice: number) {}
 
-  unitPriceFor({ variant }: BasketLine): number {
-    if (variant !== undefined) {
+  unitPriceFor(line: BasketLine): number {
+    if (line.variant() !== undefined) {
       throw new BasketRefusedError('sold-out');
     }
     return this.unitPrice;
@@ -23,8 +23,9 @@ export class VariantPricing implements DishPricing {
     this.unitPrices = new Map(Object.entries(unitPrices));
   }
 
-  unitPriceFor({ variant }: BasketLine): number {
-    const unitPrice = variant === undefined ? undefined : this.unitPrices.get(variant);
+  unitPriceFor(line: BasketLine): number {
+    const variant = line.variant();
+    const unitPrice = variant === undefined ? undefined : this.unitPrices.get(variant.value());
     if (unitPrice === undefined) {
       throw new BasketRefusedError('sold-out');
     }
