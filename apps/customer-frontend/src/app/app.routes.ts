@@ -22,6 +22,7 @@ export const appRoutes: Route[] = [
       {
         path: 'commande',
         loadComponent: () => import('./storefront/order/order-page').then((page) => page.OrderPage),
+        data: { indexed: false },
       },
     ],
   },
