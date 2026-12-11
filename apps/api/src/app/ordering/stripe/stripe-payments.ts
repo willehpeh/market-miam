@@ -12,6 +12,7 @@ import {
   Payments,
   VendorMarketDay,
 } from '@market-miam/ordering';
+import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 
@@ -38,6 +39,9 @@ export class StripePayments implements Payments {
       idempotencyKey: checkout.orderId.value(),
       account: accountId.value(),
     });
+    if (!response.ok) {
+      throw new CheckoutRefusedByStripeError(response.status, await response.text());
+    }
     const { url } = (await response.json()) as StripePage;
     return new Url(url);
   }

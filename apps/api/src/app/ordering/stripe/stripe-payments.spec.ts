@@ -4,11 +4,10 @@ import { CheckoutId, PaymentAccountId, PaymentsUnreachableError } from '@market-
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
+import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
-
-class CheckoutRefusedByStripeError extends Error {}
 
 const ACCOUNT = 'acct_fake_1';
 
