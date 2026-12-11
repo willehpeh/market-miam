@@ -5,8 +5,16 @@ export class StorefrontAddresses {
   constructor(private readonly homePattern: string) {}
 
   basketAt(subdomain: Subdomain): Url {
+    return this.pageAt(subdomain, '/panier');
+  }
+
+  orderPageAt(subdomain: Subdomain): Url {
+    return this.pageAt(subdomain, '/commande');
+  }
+
+  private pageAt(subdomain: Subdomain, path: string): Url {
     const address = new URL(this.homePattern.replace('{subdomain}', subdomain.value()));
-    address.pathname = '/panier';
+    address.pathname = path;
     return new Url(address.toString());
   }
 }

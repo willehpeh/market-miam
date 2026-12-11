@@ -42,6 +42,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
         acceptedTermsOfSale: termsOfSale,
         customerName: name,
+        successAddress: this.addresses.orderPageAt(storefront),
         cancelAddress: this.addresses.basketAt(storefront),
       },
       this.payments,

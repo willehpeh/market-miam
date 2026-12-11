@@ -72,6 +72,7 @@ describe('Start Checkout', () => {
       ],
       expiresAt: `${TODAY}T10:42:00.000Z`,
       acceptedTermsOfSale: TERMS_OF_SALE,
+      successAddress: 'https://acme-bakery.marketmiam.test/commande',
       cancelAddress: 'https://acme-bakery.marketmiam.test/panier',
     });
   });
