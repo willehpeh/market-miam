@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Checkout, CheckoutId, OrderId, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -20,6 +20,7 @@ const CHECKOUT: Checkout = {
     { dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 },
   ],
   expiresAt: new Instant('2026-12-12T11:30:00.000Z'),
+  customerName: new CustomerName(undefined),
   acceptedTermsOfSale: new AcceptedTermsOfSale('9a1f3c5e7b2d4f6a8c0e1b3d5f7a9c2e4b6d8f0a1c3e5b7d9f2a4c6e8b0d1f3a'),
 };
 
@@ -39,6 +40,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
           paymentId: expect.any(PaymentId),
           accountId,
           acceptedTermsOfSale: CHECKOUT.acceptedTermsOfSale,
+          customerName: CHECKOUT.customerName,
           customerEmail: 'marie@example.test',
         },
       });
@@ -46,11 +48,11 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
 
     it("carries the customer's name to the paid order", async () => {
       const { payments, accountId, customer } = await create();
-      const address = await payments.startCheckout(accountId, { ...CHECKOUT, customerName: 'Marie' });
+      const address = await payments.startCheckout(accountId, { ...CHECKOUT, customerName: new CustomerName('Marie') });
 
       const checkoutId = await customer('marie@example.test').pays(address);
 
-      expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { customerName: 'Marie' } });
+      expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { customerName: new CustomerName('Marie') } });
     });
 
     it("carries each line's VAT rate to the paid order", async () => {

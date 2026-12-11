@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, OrderId, OrderLine, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentId } from './payment-id';
@@ -55,16 +55,16 @@ export class InMemoryPayments implements Payments {
         lines,
         paymentId: `pi_${this.completedPages.size + 1}`,
         acceptedTermsOfSale,
-        ...(customerName === undefined ? {} : { customerName }),
+        ...withName(customerName),
         customerEmail,
       },
     });
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, expiresAt, acceptedTermsOfSale, ...checkout }: Checkout): Promise<Url> {
+  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, expiresAt, acceptedTermsOfSale, customerName, ...checkout }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, orderId: orderId.value(), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value() });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, orderId: orderId.value(), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()) });
     return new Url(address);
   }
 
@@ -77,10 +77,14 @@ export class InMemoryPayments implements Payments {
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
-    const { orderId, marketId, date, paymentId, acceptedTermsOfSale, ...order } = page.order;
+    const { orderId, marketId, date, paymentId, acceptedTermsOfSale, customerName, ...order } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
-      order: { ...order, orderId: new OrderId(orderId), paymentId: new PaymentId(paymentId), acceptedTermsOfSale: new AcceptedTermsOfSale(acceptedTermsOfSale), accountId },
+      order: { ...order, orderId: new OrderId(orderId), paymentId: new PaymentId(paymentId), acceptedTermsOfSale: new AcceptedTermsOfSale(acceptedTermsOfSale), customerName: new CustomerName(customerName), accountId },
     };
   }
+}
+
+function withName(customerName: string | undefined): { customerName?: string } {
+  return customerName === undefined ? {} : { customerName };
 }

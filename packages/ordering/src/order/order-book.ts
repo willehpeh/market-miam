@@ -51,7 +51,7 @@ export class OrderBook extends Aggregate {
         paymentId: requested.paymentId.value(),
         accountId: requested.accountId.value(),
         acceptedTermsOfSale: requested.acceptedTermsOfSale.value(),
-        customerName: requested.customerName,
+        customerName: requested.customerName.value(),
         customerEmail: requested.customerEmail,
         placedAt: placedAt.value(),
       },

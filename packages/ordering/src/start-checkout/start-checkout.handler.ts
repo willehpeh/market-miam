@@ -39,7 +39,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
         acceptedTermsOfSale: termsOfSale,
-        customerName: name.value(),
+        customerName: name,
       },
       this.payments,
     );
