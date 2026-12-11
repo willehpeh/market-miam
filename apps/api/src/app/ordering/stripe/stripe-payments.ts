@@ -16,11 +16,13 @@ import { StripeApi } from './stripe-api';
 
 type StripePage = { url: string };
 
+type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
+
 type StripePaidPage = {
   metadata: Record<string, string>;
   payment_intent: string;
   customer_details: { email: string };
-  line_items: { data: { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } }[] };
+  line_items: { data: StripeLineItem[] };
 };
 
 export class StripePayments implements Payments {
@@ -43,12 +45,10 @@ export class StripePayments implements Payments {
     const response = await this.stripe.get(`v1/checkout/sessions/${checkoutId.value()}?expand[]=line_items`, accountId.value());
     const page = (await response.json()) as StripePaidPage;
     return {
-      marketDay: VendorMarketDay.from({ vendorId: page.metadata['vendorId'], marketId: page.metadata['marketId'], date: page.metadata['date'] }),
+      marketDay: this.marketDayFrom(page.metadata),
       order: {
         orderId: new OrderId(page.metadata['orderId']),
-        lines: page.line_items.data.map(({ description, quantity, metadata, price }) =>
-          OrderLine.from({ dishId: metadata['dishId'], ...this.variantOf(metadata), quantity, name: description, unitPrice: price.unit_amount }),
-        ),
+        lines: page.line_items.data.map((item) => this.lineFrom(item)),
         paymentId: new PaymentId(page.payment_intent),
         accountId,
         acceptedTermsOfSale: new AcceptedTermsOfSale(page.metadata['acceptedTermsOfSale']),
@@ -65,19 +65,23 @@ export class StripePayments implements Payments {
       expires_at: String(Math.floor(Date.parse(expiresAt.value()) / 1000)),
       'payment_intent_data[capture_method]': 'manual',
       'metadata[orderId]': orderId.value(),
-      ...this.metadataOf(marketDay),
+      ...this.metadataFor(marketDay),
       'metadata[acceptedTermsOfSale]': acceptedTermsOfSale.value(),
     };
-    lines.forEach((line, index) => Object.assign(form, this.lineItem(line, index)));
+    lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
     return form;
   }
 
-  private metadataOf(marketDay: VendorMarketDay): Record<string, string> {
+  private metadataFor(marketDay: VendorMarketDay): Record<string, string> {
     const { vendorId, marketId, date } = marketDay.value();
     return { 'metadata[vendorId]': vendorId, 'metadata[marketId]': marketId, 'metadata[date]': date };
   }
 
-  private lineItem(line: OrderLine, index: number): Record<string, string> {
+  private marketDayFrom({ vendorId, marketId, date }: Record<string, string>): VendorMarketDay {
+    return VendorMarketDay.from({ vendorId, marketId, date });
+  }
+
+  private lineItemFor(line: OrderLine, index: number): Record<string, string> {
     const { dishId, variant, quantity, name, unitPrice } = line.snapshot();
     const item = `line_items[${index}]`;
     return {
@@ -90,7 +94,8 @@ export class StripePayments implements Payments {
     };
   }
 
-  private variantOf(metadata: Record<string, string>): { variant?: string } {
-    return metadata['variant'] === undefined ? {} : { variant: metadata['variant'] };
+  private lineFrom({ description, quantity, metadata, price }: StripeLineItem): OrderLine {
+    const { dishId, variant } = metadata;
+    return OrderLine.from({ dishId, ...(variant === undefined ? {} : { variant }), quantity, name: description, unitPrice: price.unit_amount });
   }
 }
