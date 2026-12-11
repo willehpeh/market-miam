@@ -123,6 +123,20 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(ordering.status).toBe(200);
     expect(ordering.body).toEqual({ canTakePayments: false });
 
+    // She connects Stripe from the vendor app, finishes onboarding at Stripe, and Stripe's
+    // notices open her storefront to orders.
+    await vendor.startPaymentAccountRegistration({ registrationId: 'registration-1', accountToken: stripe.newAccountToken() }).expect(202);
+    const account = await eventually(
+      async () => stripe.accounts.find((held) => held.metadata['vendorId'] === marie.id),
+      (held) => held !== undefined,
+    );
+    stripe.completeOnboarding(account?.id ?? '');
+    const takingPayments = await eventually(
+      async () => (await visitor.ordering('chez-marie')).body,
+      (body) => body.canTakePayments === true,
+    );
+    expect(takingPayments).toEqual({ canTakePayments: true });
+
     // Published, then phase 2 and the weeks after: her VAT rates set and one put right, her
     // mentions légales corrected, a Tuesday at Sceaux called off.
     await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 2000 } }).expect(200);
