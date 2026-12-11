@@ -74,6 +74,7 @@ export class StripePayments implements Payments {
     const form: Record<string, string> = {
       mode: 'payment',
       success_url: this.successUrl.value(),
+      cancel_url: checkout.cancelAddress.value(),
       expires_at: String(Math.floor(Date.parse(checkout.expiresAt.value()) / 1000)),
       'payment_intent_data[capture_method]': 'manual',
       ...this.metadataFor(checkout),
