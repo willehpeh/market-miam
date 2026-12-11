@@ -40,6 +40,8 @@ export const testVendor: VerifiedVendor = {
   email: new Email('owner@acme.test'),
 };
 
+export const FAKE_PUBLISHABLE_KEY = 'pk_test_fake';
+
 export const FIXED_NOW = '2026-06-23T09:00:00.000Z';
 
 export const fixedClock: Clock = new StubClock(() => new Instant(FIXED_NOW));
@@ -81,6 +83,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
             STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
             STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
             STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
+            STRIPE_PUBLISHABLE_KEY: FAKE_PUBLISHABLE_KEY,
           }),
         ],
       }),

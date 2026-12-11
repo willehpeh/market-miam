@@ -1,7 +1,7 @@
-import { afterEach, beforeEach, describe, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts } from '@market-miam/ordering';
-import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, FAKE_PUBLISHABLE_KEY, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { openForOrders } from './open-for-orders';
 
@@ -24,5 +24,11 @@ describe('The vendor’s payment account over HTTP', () => {
     await openForOrders(app, vendor, paymentAccounts);
 
     await vendor.paymentAccount().expect(200, { canTakePayments: true });
+  });
+
+  it('hands the vendor’s browser the key Stripe.js makes account tokens with', async () => {
+    const response = await vendor.paymentAccount().expect(200);
+
+    expect(response.body.publishableKey).toBe(FAKE_PUBLISHABLE_KEY);
   });
 });
