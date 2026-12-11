@@ -1,0 +1,38 @@
+import { Url } from '@market-miam/common';
+import { CheckoutId } from '@market-miam/ordering';
+import { Customer } from '@market-miam/testing';
+
+export class StripeCustomer implements Customer {
+  constructor(
+    private readonly baseUrl: string,
+    private readonly secretKey: string,
+    private readonly accountId: string,
+    private readonly email: string,
+  ) {}
+
+  async pays(address: Url): Promise<CheckoutId> {
+    const checkoutId = new CheckoutId(new URL(address.value()).pathname.split('/').pop() ?? '');
+    const card = await this.post('v1/payment_methods', {
+      type: 'card',
+      'card[token]': 'tok_visa',
+      'billing_details[email]': this.email,
+      'billing_details[name]': 'Test customer',
+    });
+    const { id } = (await card.json()) as { id: string };
+    await this.post(`v1/payment_pages/${checkoutId.value()}/confirm`, { payment_method: id });
+    return checkoutId;
+  }
+
+  private post(path: string, form: Record<string, string>): Promise<Response> {
+    return fetch(new URL(path, this.baseUrl), {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${this.secretKey}`,
+        'stripe-version': '2026-10-28.endive',
+        'stripe-account': this.accountId,
+        'content-type': 'application/x-www-form-urlencoded',
+      },
+      body: new URLSearchParams(form),
+    });
+  }
+}

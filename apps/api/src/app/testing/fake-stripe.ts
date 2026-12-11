@@ -14,6 +14,51 @@ async function bodyOf(req: IncomingMessage): Promise<string> {
   return body;
 }
 
+type FakePageLine = { description: string; quantity: number; unitAmount: number; metadata: Record<string, string> };
+
+interface FakePage {
+  id: string;
+  account: string;
+  url: string;
+  expiresAt: number;
+  metadata: Record<string, string>;
+  lines: FakePageLine[];
+  paymentIntent: string | null;
+  customer: { email: string; name: string } | null;
+}
+
+function lineItemsOf(form: URLSearchParams): FakePageLine[] {
+  const lines: FakePageLine[] = [];
+  for (let index = 0; form.has(`line_items[${index}][quantity]`); index++) {
+    const field = (name: string) => form.get(`line_items[${index}]${name}`) ?? '';
+    const metadata: Record<string, string> = {};
+    for (const [key, value] of form) {
+      const name = new RegExp(`^line_items\\[${index}\\]\\[metadata\\]\\[(.+)\\]$`).exec(key)?.[1];
+      if (name) {
+        metadata[name] = value;
+      }
+    }
+    lines.push({
+      description: field('[price_data][product_data][name]'),
+      quantity: Number(field('[quantity]')),
+      unitAmount: Number(field('[price_data][unit_amount]')),
+      metadata,
+    });
+  }
+  return lines;
+}
+
+function metadataOf(form: URLSearchParams): Record<string, string> {
+  const metadata: Record<string, string> = {};
+  for (const [key, value] of form) {
+    const name = /^metadata\[(.+)\]$/.exec(key)?.[1];
+    if (name) {
+      metadata[name] = value;
+    }
+  }
+  return metadata;
+}
+
 function send(res: ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'content-type': 'application/json' });
   res.end(JSON.stringify(body));
@@ -21,6 +66,9 @@ function send(res: ServerResponse, status: number, body: unknown): void {
 
 export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
+  private readonly pages = new Map<string, FakePage>();
+  private readonly paymentMethods = new Map<string, { email: string; name: string }>();
+  private baseUrl = '';
   private server!: Server;
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
@@ -32,7 +80,8 @@ export class FakeStripe {
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
     await new Promise<void>((resolve) => this.server.listen(0, '127.0.0.1', resolve));
-    return `http://127.0.0.1:${(this.server.address() as AddressInfo).port}/`;
+    this.baseUrl = `http://127.0.0.1:${(this.server.address() as AddressInfo).port}/`;
+    return this.baseUrl;
   }
 
   stop(): Promise<void> {
@@ -146,6 +195,89 @@ export class FakeStripe {
       }
       return send(res, 200, this.asReturned(account, url.searchParams.getAll('include')));
     }
+    if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
+      return this.createPage(new URLSearchParams(await bodyOf(req)), req.headers['stripe-account'], res);
+    }
+    if (req.method === 'POST' && url.pathname === '/v1/payment_methods') {
+      const form = new URLSearchParams(await bodyOf(req));
+      const id = `pm_fake_${this.paymentMethods.size + 1}`;
+      this.paymentMethods.set(id, { email: form.get('billing_details[email]') ?? '', name: form.get('billing_details[name]') ?? '' });
+      return send(res, 200, { id, object: 'payment_method' });
+    }
+    const confirmed = /^\/v1\/payment_pages\/([^/]+)\/confirm$/.exec(url.pathname)?.[1];
+    if (req.method === 'POST' && confirmed) {
+      return this.confirmPage(confirmed, new URLSearchParams(await bodyOf(req)), req.headers['stripe-account'], res);
+    }
+    const pageId = /^\/v1\/checkout\/sessions\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (req.method === 'GET' && pageId) {
+      const page = this.pages.get(pageId);
+      const context = req.headers['stripe-context'] ?? req.headers['stripe-account'];
+      if (!page || page.account !== context) {
+        return send(res, 404, { error: { code: 'resource_missing', message: `No such checkout.session: '${pageId}'` } });
+      }
+      return send(res, 200, this.pageAsReturned(page, url.searchParams.getAll('expand[]')));
+    }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
+  }
+
+  private createPage(form: URLSearchParams, account: string | string[] | undefined, res: ServerResponse): void {
+    if (!form.get('success_url')) {
+      return send(res, 400, { error: { code: 'parameter_missing', param: 'success_url', message: 'Missing required param: success_url.' } });
+    }
+    const id = `cs_test_fake_${this.pages.size + 1}`;
+    const page: FakePage = {
+      id,
+      account: typeof account === 'string' ? account : 'platform',
+      url: `${this.baseUrl}g/pay/${id}`,
+      expiresAt: Number(form.get('expires_at')),
+      metadata: metadataOf(form),
+      lines: lineItemsOf(form),
+      paymentIntent: null,
+      customer: null,
+    };
+    this.pages.set(id, page);
+    send(res, 200, this.pageAsReturned(page, []));
+  }
+
+  private confirmPage(pageId: string, form: URLSearchParams, account: string | string[] | undefined, res: ServerResponse): void {
+    const page = this.pages.get(pageId);
+    if (!page || page.account !== account) {
+      return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_page: '${pageId}'` } });
+    }
+    const paymentMethod = this.paymentMethods.get(form.get('payment_method') ?? '');
+    if (!paymentMethod?.name) {
+      return send(res, 400, { error: { code: 'checkout_confirm_error', extra_fields: { confirm_error_reason: 'billing_details_name_blank' } } });
+    }
+    page.paymentIntent = `pi_fake_${pageId}`;
+    page.customer = paymentMethod;
+    send(res, 200, { id: pageId, object: 'payment_page', status: 'complete' });
+  }
+
+  private pageAsReturned(page: FakePage, expand: string[]): object {
+    return {
+      id: page.id,
+      object: 'checkout.session',
+      url: page.url,
+      expires_at: page.expiresAt,
+      metadata: page.metadata,
+      status: page.paymentIntent ? 'complete' : 'open',
+      payment_status: 'unpaid',
+      payment_intent: page.paymentIntent,
+      customer_details: page.customer,
+      line_items: expand.includes('line_items')
+        ? {
+            object: 'list',
+            data: page.lines.map((line) => ({
+              object: 'item',
+              description: line.description,
+              quantity: line.quantity,
+              amount_subtotal: line.unitAmount * line.quantity,
+              amount_total: line.unitAmount * line.quantity,
+              metadata: line.metadata,
+              price: { object: 'price', unit_amount: line.unitAmount },
+            })),
+          }
+        : undefined,
+    };
   }
 }
