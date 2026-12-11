@@ -264,6 +264,7 @@ export class FakeStripe {
     page.paymentIntent = `pi_fake_${pageId}`;
     page.customer = paymentMethod;
     send(res, 200, { id: pageId, object: 'payment_page', status: 'complete' });
+    void this.webhooks?.checkoutCompleted(pageId, page.account);
   }
 
   private pageAsReturned(page: FakePage, expand: string[]): object {

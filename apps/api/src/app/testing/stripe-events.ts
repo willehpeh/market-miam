@@ -17,6 +17,18 @@ export function thinAccountEvent(id: string, type: string, accountId: string, cr
   };
 }
 
+export function thinCheckoutCompletedEvent(id: string, checkoutId: string, accountId: string, created: string): object {
+  return {
+    id,
+    object: 'v2.core.event',
+    type: 'v1.checkout.session.completed',
+    livemode: false,
+    created,
+    context: accountId,
+    related_object: { id: checkoutId, type: 'checkout.session', url: `/v1/checkout/sessions/${checkoutId}` },
+  };
+}
+
 export class StripeEvents {
   constructor(
     private readonly app: INestApplication,
@@ -33,13 +45,7 @@ export class StripeEvents {
 
   checkoutCompleted(eventId: string, checkoutId: string, accountId: string, changes: object = {}): Test {
     return this.deliver('/webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, {
-      id: eventId,
-      object: 'v2.core.event',
-      type: 'v1.checkout.session.completed',
-      livemode: false,
-      created: this.now(),
-      context: accountId,
-      related_object: { id: checkoutId, type: 'checkout.session', url: `/v1/checkout/sessions/${checkoutId}` },
+      ...thinCheckoutCompletedEvent(eventId, checkoutId, accountId, this.now()),
       ...changes,
     });
   }
