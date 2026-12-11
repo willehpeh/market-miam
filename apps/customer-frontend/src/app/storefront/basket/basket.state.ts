@@ -8,6 +8,7 @@ import { BasketLine, sameLine } from './basket-line';
 export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
 export const ChangeInBasket = createAction('[Basket] Change In Basket', props<BasketLine>());
 export const EmptyBasket = createAction('[Basket] Empty Basket');
+export const BasketOrdered = createAction('[Basket] Basket Ordered');
 
 export interface BasketState {
   lines: BasketLine[];
@@ -42,6 +43,7 @@ export const basketFeature = createFeature({
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (state): BasketState => ({ ...initialState, emptied: state.lines.length > 0 })),
+    on(BasketOrdered, (): BasketState => initialState),
     on(CheckOut, (state): BasketState => ({ ...state, withdrawn: false })),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
       const basket = new Basket(state.lines, featuredMarket(view)?.items ?? []);

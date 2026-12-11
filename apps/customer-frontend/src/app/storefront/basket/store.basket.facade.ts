@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
-import { AddToBasket, basketFeature, ChangeInBasket, selectBasketLines, selectBasketTotal } from './basket.state';
+import { AddToBasket, basketFeature, BasketOrdered, ChangeInBasket, selectBasketLines, selectBasketTotal } from './basket.state';
 
 @Injectable()
 export class StoreBasketFacade implements BasketFacade {
@@ -19,5 +19,9 @@ export class StoreBasketFacade implements BasketFacade {
 
   change(line: BasketLine): void {
     this.store.dispatch(ChangeInBasket(line));
+  }
+
+  ordered(): void {
+    this.store.dispatch(BasketOrdered());
   }
 }

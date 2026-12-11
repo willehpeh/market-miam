@@ -11,4 +11,5 @@ export abstract class BasketFacade {
   abstract readonly emptied: Signal<boolean>;
   abstract add(line: BasketLine): void;
   abstract change(line: BasketLine): void;
+  abstract ordered(): void;
 }

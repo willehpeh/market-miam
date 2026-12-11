@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
+import { BasketFacade } from '../basket/basket.facade';
 
 @Component({
   selector: 'app-order-page',
@@ -19,4 +20,8 @@ import { StorefrontFacade } from '../storefront.facade';
 })
 export class OrderPage {
   protected readonly storefront = inject(StorefrontFacade).published;
+
+  constructor() {
+    inject(BasketFacade).ordered();
+  }
 }

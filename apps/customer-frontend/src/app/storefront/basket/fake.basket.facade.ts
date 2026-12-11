@@ -37,6 +37,12 @@ export class FakeBasketFacade implements BasketFacade {
     );
   }
 
+  ordered(): void {
+    this.droppedALine.set(false);
+    this.tookAwayTheBasket.set(false);
+    this.added.set([]);
+  }
+
   menuChangesTo(menu: ItemViewModel[]): void {
     this.menu.set(menu);
     if (!this.basket().offersEveryLine()) {

@@ -269,5 +269,36 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.emptied()).toBe(false);
     });
+
+    it('empties once ordered', () => {
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+      basket.ordered();
+
+      expect(basket.dishCount()).toBe(0);
+    });
+
+    it('no longer says it was emptied once ordered', () => {
+      const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      ordersStop();
+      basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+      basket.ordered();
+
+      expect(basket.emptied()).toBe(false);
+    });
+
+    it('no longer says a line was taken out once ordered', () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'bourguignon', quantity: 2 });
+      basket.add({ itemId: 'tatin', quantity: 1 });
+      menuChangesTo(withoutBourguignon(CHEZ_MARIE_LIVE_AT_BELLEVILLE));
+
+      basket.ordered();
+
+      expect(basket.withdrawn()).toBe(false);
+    });
   });
 }
