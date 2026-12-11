@@ -177,7 +177,6 @@ const views = [
   { provide: OrderListViewStore, useExisting: PostgresOrderListViews },
 ];
 
-// Each port on a StripeApi of its own, so an outage is reported as that port's error.
 const stripeFor = (config: ConfigService, unreachable: () => Error) =>
   new StripeApi(config.getOrThrow<string>('STRIPE_API_URL'), config.getOrThrow<string>('STRIPE_SECRET_KEY'), unreachable);
 

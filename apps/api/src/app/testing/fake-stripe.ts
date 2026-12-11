@@ -1,5 +1,6 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
+import { StripeWebhooks } from './stripe-webhooks';
 
 export interface FakeStripeAccount {
   id: string;
@@ -78,6 +79,7 @@ export class FakeStripe {
   private everyCallAnswered?: number;
   private delayMs = 0;
   private tokensExpired = false;
+  private webhooks?: StripeWebhooks;
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -90,6 +92,10 @@ export class FakeStripe {
     return new Promise((resolve) => this.server.close(() => resolve()));
   }
 
+  notifies(webhooks: StripeWebhooks): void {
+    this.webhooks = webhooks;
+  }
+
   newAccountToken(): string {
     return `accttok_test_${++this.lastToken}`;
   }
@@ -98,6 +104,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.onboarded = true;
+      void this.webhooks?.accountChanged('v2.core.account[configuration.merchant].capability_status_updated', accountId);
     }
   }
 
@@ -105,6 +112,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.informationDueBy = time;
+      void this.webhooks?.accountChanged('v2.core.account[requirements].updated', accountId);
     }
   }
 
@@ -179,7 +187,8 @@ export class FakeStripe {
       if (typeof key === 'string') {
         this.replies.set(key, reply);
       }
-      return send(res, reply.status, reply.body);
+      send(res, reply.status, reply.body);
+      return void this.webhooks?.accountChanged('v2.core.account.created', account.id);
     }
     if (req.method === 'GET' && url.pathname === '/v2/core/accounts') {
       const limit = Number(url.searchParams.get('limit') ?? 10);

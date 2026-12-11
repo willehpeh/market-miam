@@ -6,6 +6,17 @@ import { StripeSigning } from './stripe-signing';
 export const STRIPE_ACCOUNTS_SIGNING_SECRET = 'whsec_test_accounts';
 export const STRIPE_PAYMENTS_SIGNING_SECRET = 'whsec_test_payments';
 
+export function thinAccountEvent(id: string, type: string, accountId: string, created: string): object {
+  return {
+    id,
+    object: 'v2.core.event',
+    type,
+    livemode: false,
+    created,
+    related_object: { id: accountId, type: 'v2.core.account', url: `/v2/core/accounts/${accountId}` },
+  };
+}
+
 export class StripeEvents {
   constructor(
     private readonly app: INestApplication,
@@ -13,14 +24,11 @@ export class StripeEvents {
   ) {}
 
   accountUpdated(noticeId: string, accountId: string): Test {
-    return this.deliver('/webhooks/stripe/accounts', STRIPE_ACCOUNTS_SIGNING_SECRET, {
-      id: noticeId,
-      object: 'v2.core.event',
-      type: 'v2.core.account.updated',
-      livemode: false,
-      created: this.now(),
-      related_object: { id: accountId, type: 'v2.core.account', url: `/v2/core/accounts/${accountId}` },
-    });
+    return this.deliver(
+      '/webhooks/stripe/accounts',
+      STRIPE_ACCOUNTS_SIGNING_SECRET,
+      thinAccountEvent(noticeId, 'v2.core.account.updated', accountId, this.now()),
+    );
   }
 
   checkoutCompleted(eventId: string, checkoutId: string, accountId: string, changes: object = {}): Test {

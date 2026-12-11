@@ -6,6 +6,7 @@ import { applicationOptions } from '../application-options';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
+import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
@@ -23,8 +24,8 @@ export async function bootProductionApp(connectionString: string, auth0Issuer: s
     AUTH0_MGMT_CLIENT_SECRET: 'management-secret',
     STRIPE_API_URL: stripeUrl,
     STRIPE_SECRET_KEY: 'sk_test_fake',
-    STRIPE_ACCOUNTS_WEBHOOK_SECRET: 'whsec_accounts',
-    STRIPE_PAYMENTS_WEBHOOK_SECRET: 'whsec_payments',
+    STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
+    STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
   });
   // Imported once the environment is set: the module reads it as it loads.
