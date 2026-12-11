@@ -1,11 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { PaymentAccountId } from '@market-miam/ordering';
+import { CheckoutId, PaymentAccountId } from '@market-miam/ordering';
+import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
+
+class PaymentsUnreachableError extends Error {}
 
 const ACCOUNT = 'acct_fake_1';
 
@@ -17,7 +20,7 @@ describe('StripePayments on FakeStripe', () => {
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
-    payments = new StripePayments(new StripeApi(baseUrl, 'sk_test_fake', () => new Error('Stripe could not be reached')), new Url('https://acme.marketmiam.test/'));
+    payments = new StripePayments(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentsUnreachableError()), new Url('https://acme.marketmiam.test/'));
   });
 
   afterEach(async () => {
@@ -44,5 +47,19 @@ describe('StripePayments on FakeStripe', () => {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await aPageNamingNoOrder());
 
     await expect(payments.completedCheckout(new PaymentAccountId(ACCOUNT), checkoutId)).rejects.toThrow(CheckoutWithoutOrderIdError);
+  });
+
+  it.each([500, 503, 429])('leaves a checkout unstarted when Stripe answers %i, for the customer to try again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(payments.startCheckout(new PaymentAccountId(ACCOUNT), aCheckout())).rejects.toThrow(PaymentsUnreachableError);
+  });
+
+  it.each([500, 503, 429])('leaves a held page unread when Stripe answers %i, for its notice to come again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(payments.completedCheckout(new PaymentAccountId(ACCOUNT), new CheckoutId('cs_test_fake_1'))).rejects.toThrow(
+      PaymentsUnreachableError,
+    );
   });
 });

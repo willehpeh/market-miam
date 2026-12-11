@@ -13,7 +13,7 @@ export type PaymentsUnderTest = {
   customer(email: string): Customer;
 };
 
-function aCheckout(): Checkout {
+export function aCheckout(): Checkout {
   return {
     orderId: new OrderId(randomUUID()),
     marketDay: VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'market-1', date: '2026-12-12' }),
