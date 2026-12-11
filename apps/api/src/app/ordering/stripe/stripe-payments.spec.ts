@@ -21,7 +21,7 @@ describe('StripePayments on FakeStripe', () => {
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
-    payments = new StripePayments(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentsUnreachableError()), new Url('https://acme.marketmiam.test/'));
+    payments = new StripePayments(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentsUnreachableError()));
   });
 
   afterEach(async () => {

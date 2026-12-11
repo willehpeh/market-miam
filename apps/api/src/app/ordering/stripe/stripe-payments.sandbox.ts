@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
-import { Url } from '@market-miam/common';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
 import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
@@ -35,7 +34,7 @@ afterAll(async () => {
   }
 });
 
-const payments = new StripePayments(stripe, new Url('https://example.com/held'));
+const payments = new StripePayments(stripe);
 const accountId = new PaymentAccountId(account);
 
 paymentsContract("StripePayments on Stripe's sandbox", () => ({
