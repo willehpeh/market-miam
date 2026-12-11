@@ -29,7 +29,7 @@ function aCheckout(): Checkout {
 
 export function paymentsContract(name: string, create: () => PaymentsUnderTest | Promise<PaymentsUnderTest>): void {
   describe(`Payments contract: ${name}`, () => {
-    it('reads back a paid checkout as the order it was started for', async () => {
+    it('reads back a checkout whose card is held as the order it was started for', async () => {
       const { payments, accountId, customer } = await create();
       const checkout = aCheckout();
       const address = await payments.startCheckout(accountId, checkout);
@@ -50,7 +50,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       });
     });
 
-    it("carries the customer's name to the paid order", async () => {
+    it("carries the customer's name to the held order", async () => {
       const { payments, accountId, customer } = await create();
       const address = await payments.startCheckout(accountId, { ...aCheckout(), customerName: new CustomerName('Marie') });
 
@@ -59,7 +59,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       expect(await payments.completedCheckout(accountId, checkoutId)).toMatchObject({ order: { customerName: new CustomerName('Marie') } });
     });
 
-    it("carries each line's VAT rate to the paid order", async () => {
+    it("carries each line's VAT rate to the held order", async () => {
       const { payments, accountId, customer } = await create();
       const lines = [
         OrderLine.from({ dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250, vatBasisPoints: 1000 }),

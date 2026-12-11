@@ -19,7 +19,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
   async execute(command: PlaceOrder): Promise<void> {
     const accountId = new PaymentAccountId(command.accountId);
     const checkout = await this.payments.completedCheckout(accountId, new CheckoutId(command.checkoutId));
-    const { marketDay, order: requested } = checkout;
+    const { marketDay, order: held } = checkout;
     const vendorId = marketDay.vendorId();
     const [book, day, merchant] = await Promise.all([
       this.orderBooks.forDay(marketDay),
@@ -29,7 +29,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     if (!merchant.isPaidThrough(accountId)) {
       return;
     }
-    book.place(requested, day, new Instant(command.receivedAt));
+    book.place(held, day, new Instant(command.receivedAt));
     await this.orderBooks.save(book, vendorId);
   }
 }

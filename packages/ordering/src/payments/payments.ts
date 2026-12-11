@@ -1,11 +1,11 @@
 import { Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, RequestedOrder, OrderId, OrderLine, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, CustomerName, HeldOrder, OrderId, OrderLine, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
 export type CompletedCheckout = {
   marketDay: VendorMarketDay;
-  order: RequestedOrder;
+  order: HeldOrder;
 };
 
 export type Checkout = {

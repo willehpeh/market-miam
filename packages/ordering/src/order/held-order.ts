@@ -6,7 +6,7 @@ import { OrderLine } from './order-line';
 import { OrderId } from './order-id';
 import { PaymentId } from './payment-id';
 
-export type RequestedOrder = {
+export type HeldOrder = {
   orderId: OrderId;
   lines: OrderLine[];
   paymentId: PaymentId;

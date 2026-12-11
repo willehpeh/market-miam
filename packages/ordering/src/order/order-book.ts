@@ -3,7 +3,7 @@ import { Instant } from '@market-miam/common';
 import { OrderEvent, OrderPlaced, OrderRefused } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
-import { RequestedOrder } from './requested-order';
+import { HeldOrder } from './held-order';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
@@ -14,14 +14,14 @@ export class OrderBook extends Aggregate {
     super();
   }
 
-  place(requested: RequestedOrder, day: TradingDay, receivedAt: Instant) {
-    if (this._holdsRecorded.has(requested.orderId.value())) {
+  place(held: HeldOrder, day: TradingDay, receivedAt: Instant) {
+    if (this._holdsRecorded.has(held.orderId.value())) {
       return;
     }
-    const availability = day.availabilityOf(requested.lines.map((line) => line.basketLine()));
+    const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
     this.raise(availability === 'available'
-      ? this.orderPlaced(requested, receivedAt)
-      : this.orderRefused(requested, availability, receivedAt));
+      ? this.orderPlaced(held, receivedAt)
+      : this.orderRefused(held, availability, receivedAt));
   }
 
   streamId(): string {
@@ -40,34 +40,34 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private orderPlaced(requested: RequestedOrder, placedAt: Instant): OrderPlaced {
+  private orderPlaced(held: HeldOrder, placedAt: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
       payload: {
         ...this._day.value(),
-        orderId: requested.orderId.value(),
-        lines: requested.lines.map((line) => line.snapshot()),
+        orderId: held.orderId.value(),
+        lines: held.lines.map((line) => line.snapshot()),
         number: this._ordersPlaced + 1,
-        paymentId: requested.paymentId.value(),
-        accountId: requested.accountId.value(),
-        acceptedTermsOfSale: requested.acceptedTermsOfSale.value(),
-        customerName: requested.customerName.value(),
-        customerEmail: requested.customerEmail.value(),
+        paymentId: held.paymentId.value(),
+        accountId: held.accountId.value(),
+        acceptedTermsOfSale: held.acceptedTermsOfSale.value(),
+        customerName: held.customerName.value(),
+        customerEmail: held.customerEmail.value(),
         placedAt: placedAt.value(),
       },
       version: 1,
     };
   }
 
-  private orderRefused(requested: RequestedOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
+  private orderRefused(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
     return {
       type: 'OrderRefused',
       payload: {
         ...this._day.value(),
-        orderId: requested.orderId.value(),
-        lines: requested.lines.map((line) => line.snapshot()),
-        paymentId: requested.paymentId.value(),
-        accountId: requested.accountId.value(),
+        orderId: held.orderId.value(),
+        lines: held.lines.map((line) => line.snapshot()),
+        paymentId: held.paymentId.value(),
+        accountId: held.accountId.value(),
         reason,
         refusedAt: refusedAt.value(),
       },
