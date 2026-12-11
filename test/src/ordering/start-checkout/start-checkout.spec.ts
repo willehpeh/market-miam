@@ -26,6 +26,10 @@ const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
 
+class StorefrontAddresses {
+  constructor(private readonly homePattern: string) {}
+}
+
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -43,7 +47,7 @@ describe('Start Checkout', () => {
     storefronts = new InMemoryPublishedStorefronts();
     storefronts.publishAt('acme-bakery', 'vendor-id');
     storefronts.publishAt('other-bakery', 'vendor-2');
-    handler = new StartCheckoutHandler(storefronts, payments, tradingDays, new Merchants(new VendorScopedEvents(store)), clockAt(TODAY, NOW));
+    handler = new StartCheckoutHandler(storefronts, payments, tradingDays, new Merchants(new VendorScopedEvents(store)), clockAt(TODAY, NOW), new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
   });
 
   it('starts a checkout for a basket of today’s dishes, under the terms of sale its customer accepted, on the account of the vendor publishing at the subdomain, and answers its address', async () => {
@@ -72,6 +76,14 @@ describe('Start Checkout', () => {
       expiresAt: `${TODAY}T10:42:00.000Z`,
       acceptedTermsOfSale: TERMS_OF_SALE,
     });
+  });
+
+  it('sends a customer who leaves Stripe’s page without paying back to the basket of the storefront they came from', async () => {
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    expect(payments.checkoutAt(address)?.cancelAddress).toBe('https://acme-bakery.marketmiam.test/panier');
   });
 
   it('puts the customer’s name on Stripe’s page with the order', async () => {
