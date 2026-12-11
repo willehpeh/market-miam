@@ -20,6 +20,7 @@ interface FakePage {
   id: string;
   account: string;
   url: string;
+  successUrl: string;
   cancelUrl: string | null;
   expiresAt: number;
   metadata: Record<string, string>;
@@ -230,6 +231,7 @@ export class FakeStripe {
       id,
       account: typeof account === 'string' ? account : 'platform',
       url: `${this.baseUrl}g/pay/${id}`,
+      successUrl: form.get('success_url') ?? '',
       cancelUrl: form.get('cancel_url'),
       expiresAt: Number(form.get('expires_at')),
       metadata: metadataOf(form),
@@ -260,6 +262,7 @@ export class FakeStripe {
       id: page.id,
       object: 'checkout.session',
       url: page.url,
+      success_url: page.successUrl,
       cancel_url: page.cancelUrl,
       expires_at: page.expiresAt,
       metadata: page.metadata,

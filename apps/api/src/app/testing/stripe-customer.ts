@@ -27,10 +27,17 @@ export class StripeCustomer implements Customer {
     return checkoutId;
   }
 
+  async landsAfterPaying(address: Url): Promise<string> {
+    return (await this.pageAt(address)).success_url;
+  }
+
   async goesBackFrom(address: Url): Promise<string | undefined> {
+    return (await this.pageAt(address)).cancel_url ?? undefined;
+  }
+
+  private async pageAt(address: Url): Promise<{ success_url: string; cancel_url: string | null }> {
     const page = await fetch(new URL(`v1/checkout/sessions/${checkoutIdAt(address).value()}`, this.baseUrl), { headers: this.headers() });
-    const { cancel_url } = (await page.json()) as { cancel_url: string | null };
-    return cancel_url ?? undefined;
+    return (await page.json()) as { success_url: string; cancel_url: string | null };
   }
 
   private post(path: string, form: Record<string, string>): Promise<Response> {
