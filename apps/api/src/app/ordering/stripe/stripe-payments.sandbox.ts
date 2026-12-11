@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
 import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
-import { StripeCustomer } from '../../testing/stripe-customer';
+import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
 
@@ -58,7 +58,7 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     const checkout = aCheckout();
     const address = await payments.startCheckout(accountId, checkout);
 
-    const response = await stripe.get(`v1/checkout/sessions/${new URL(address.value()).pathname.split('/').pop()}`, account);
+    const response = await stripe.get(`v1/checkout/sessions/${checkoutIdAt(address).value()}`, account);
 
     expect(await response.json()).toMatchObject({ expires_at: Math.floor(Date.parse(checkout.expiresAt.value()) / 1000) });
   });

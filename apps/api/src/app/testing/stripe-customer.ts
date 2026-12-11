@@ -2,6 +2,10 @@ import { Url } from '@market-miam/common';
 import { CheckoutId } from '@market-miam/ordering';
 import { Customer } from '@market-miam/testing';
 
+export function checkoutIdAt(address: Url): CheckoutId {
+  return new CheckoutId(new URL(address.value()).pathname.split('/').pop() ?? '');
+}
+
 export class StripeCustomer implements Customer {
   constructor(
     private readonly baseUrl: string,
@@ -11,7 +15,7 @@ export class StripeCustomer implements Customer {
   ) {}
 
   async pays(address: Url): Promise<CheckoutId> {
-    const checkoutId = new CheckoutId(new URL(address.value()).pathname.split('/').pop() ?? '');
+    const checkoutId = checkoutIdAt(address);
     const card = await this.post('v1/payment_methods', {
       type: 'card',
       'card[token]': 'tok_visa',
