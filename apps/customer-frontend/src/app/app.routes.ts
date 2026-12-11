@@ -19,6 +19,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./storefront/basket/basket-page').then((page) => page.BasketPage),
         data: { indexed: false },
       },
+      {
+        path: 'commande',
+        loadComponent: () => import('./storefront/order/order-page').then((page) => page.OrderPage),
+      },
     ],
   },
 ];
