@@ -111,6 +111,14 @@ describe("A vendor's life, from invitation to erasure", () => {
     await vendor.provideLegalIdentity(legalIdentity).expect(200);
     await vendor.publish().expect(204);
 
+    // Published, her storefront takes no orders until her Stripe account can take payments.
+    const ordering = await eventually(
+      async () => await visitor.ordering('chez-marie'),
+      (response) => response.status !== 404,
+    );
+    expect(ordering.status).toBe(200);
+    expect(ordering.body).toEqual({ canTakePayments: false });
+
     // Published, then phase 2 and the weeks after: her VAT rates set and one put right, her
     // mentions légales corrected, a Tuesday at Sceaux called off.
     await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 2000 } }).expect(200);
