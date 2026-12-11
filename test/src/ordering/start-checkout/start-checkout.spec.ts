@@ -204,6 +204,14 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(EmptyValueError);
   });
 
+  it('refuses a basket line naming an empty variant as malformed', async () => {
+    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900 });
+
+    await expect(
+      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: '', quantity: 1 }], TERMS_OF_SALE)),
+    ).rejects.toThrow(EmptyValueError);
+  });
+
   it('refuses a malformed basket as malformed whatever the day, before asking whether it would sell', async () => {
     tradingDays.close();
 
