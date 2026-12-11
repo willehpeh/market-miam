@@ -63,3 +63,23 @@ the documented scheme; delivery end to end is Stripe's CLI, run locally.
 | The stable SDK, the preview's fields passed untyped | Two ways of calling Stripe, and the one that matters most is the untyped one |
 | `stripe-mock` | Stateless: it can't keep an account between calls, or time out on demand |
 | Receiving the sandbox's webhooks in CI | A public endpoint or a running CLI in CI, to test what the signature vectors already prove |
+
+## Amendment (2026-12-11): the Payments contract, and what a refusal means
+
+- **The `Payments` contract runs on a sandbox account onboarded by hand and kept open**
+  (`STRIPE_SANDBOX_PAYMENTS_ACCOUNT`, a repository variable), since a page can only hold a card on an account
+  whose onboarding is done, and onboarding needs a person to accept Stripe's terms. The run releases every hold it
+  leaves on the account.
+- **A page is paid without a browser through `POST /v1/payment_pages/{id}/confirm`**, with a `tok_visa` payment
+  method carrying a name and an email, as Stripe's CLI completes one. The endpoint is undocumented: if it moves, the
+  night goes red and no deploy waits on it. The customer double never throws on a refused payment; reading the page
+  back is what checks that the card was held.
+- **Each adapter has its own client, built with its port's unreachable error** (`PaymentAccountsUnreachableError`,
+  `PaymentsUnreachableError`), so no port's error leaks into another's.
+- **Any refusal from Stripe when making or reading a page is a bug of Market Miam's**, thrown loudly: Stripe makes a
+  page even on an account that can't take payments, and a held page always carries an email, since Stripe won't
+  complete one without it. A held page naming no order, a page Stripe has no record of, and a refused page each
+  throw an error of their own, answered 500.
+- **Rejected:** the contract's held-page rows run against `InMemoryPayments` and `FakeStripe` only, since the shape
+  of the held page is what moves most under the adapter; a page paid by hand once and kept as a fixture, which would
+  check a page from one moment.

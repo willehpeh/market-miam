@@ -104,11 +104,12 @@ git -c push.negotiate=false push -u origin <branch>
 ## Stripe's sandbox from a cloud session
 
 The proxy adds the sandbox key to requests to `api.stripe.com`, but Node's `fetch` ignores `HTTPS_PROXY`, so its calls
-reach Stripe without the key and answer 401. Run the sandbox contracts with the proxy on and any test-shaped key:
+reach Stripe without the key and answer 401. Run the sandbox contracts with the proxy on, any test-shaped key, and the
+account onboarded by hand for the `Payments` contract:
 
 ```sh
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt STRIPE_SANDBOX_KEY=sk_test_dummy \
-  npx nx run api:test:sandbox --skip-nx-cache
+  STRIPE_SANDBOX_PAYMENTS_ACCOUNT=acct_1UlAwCFqcQZ2UPNd npx nx run api:test:sandbox --skip-nx-cache
 ```
 
 ## Stripe's hosted pages can't be paid from a cloud session
