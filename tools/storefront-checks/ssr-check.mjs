@@ -2,6 +2,7 @@
 // Builds (with --build) the development configuration (apiBaseUrl http://localhost:3000)
 // into dist/baseline-ssr, starts stub-api.mjs and the SSR server, runs the checks, stops both.
 // Usage: node ssr-check.mjs [--build] [--browser]   (--browser adds check (e): Chromium hydration check)
+// Check (f): the basket page is left to the browser.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { request } from 'node:http';
@@ -152,6 +153,9 @@ try {
   const okD = during.length >= 1 && during[0].path === '/api/public/storefront/acme' && during.every((r) => r.path.startsWith('/api/public/storefront/acme'));
   report('d', okD, `stub saw ${during.length} request(s) during the render: ${seq.join(' -> ') || '(none)'}`);
 
+  const basket = await get('/panier?subdomain=acme', 'localhost:' + APP_PORT);
+  report('f', basket.status === 200 && !basket.body.includes('<app-basket-page'), `GET /panier?subdomain=acme -> HTTP ${basket.status}, rendered by the server: ${basket.body.includes('<app-basket-page')}; the basket lives in the tab, so the browser alone renders its page`);
+
   if (process.argv.includes('--browser')) await browserCheck();
 
   const alt = await get('/', 'acme.localhost:' + APP_PORT);
@@ -167,4 +171,4 @@ try {
     console.log(left ? `LEFTOVER PROCESSES:\n${left}` : 'no leftover processes');
   } catch {}
 }
-process.exit(results.length === (process.argv.includes('--browser') ? 7 : 4) && results.every(Boolean) ? 0 : 1);
+process.exit(results.length === (process.argv.includes('--browser') ? 8 : 5) && results.every(Boolean) ? 0 : 1);
