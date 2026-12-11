@@ -86,7 +86,7 @@ export class StripePayments implements Payments {
   }
 
   private lineItemFor(line: OrderLine, index: number): Record<string, string> {
-    const { dishId, variant, quantity, name, unitPrice } = line.snapshot();
+    const { dishId, variant, quantity, name, unitPrice, vatBasisPoints } = line.snapshot();
     const item = `line_items[${index}]`;
     return {
       [`${item}[quantity]`]: String(quantity),
@@ -95,11 +95,19 @@ export class StripePayments implements Payments {
       [`${item}[price_data][product_data][name]`]: name,
       [`${item}[metadata][dishId]`]: dishId,
       ...(variant === undefined ? {} : { [`${item}[metadata][variant]`]: variant }),
+      ...(vatBasisPoints === undefined ? {} : { [`${item}[metadata][vatBasisPoints]`]: String(vatBasisPoints) }),
     };
   }
 
   private lineFrom({ description, quantity, metadata, price }: StripeLineItem): OrderLine {
-    const { dishId, variant } = metadata;
-    return OrderLine.from({ dishId, ...(variant === undefined ? {} : { variant }), quantity, name: description, unitPrice: price.unit_amount });
+    const { dishId, variant, vatBasisPoints } = metadata;
+    return OrderLine.from({
+      dishId,
+      ...(variant === undefined ? {} : { variant }),
+      quantity,
+      name: description,
+      unitPrice: price.unit_amount,
+      ...(vatBasisPoints === undefined ? {} : { vatBasisPoints: Number(vatBasisPoints) }),
+    });
   }
 }
