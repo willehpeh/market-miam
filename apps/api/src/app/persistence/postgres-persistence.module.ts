@@ -38,10 +38,6 @@ import {
   MerchantViewStore,
   OrderListViews,
   OrderListViewStore,
-  PaymentAccounts,
-  PaymentAccountsUnreachableError,
-  Payments,
-  PaymentsUnreachableError,
   PostgresMarketDayKeyStore,
   PostgresMerchantViews,
   PostgresOrderListViews,
@@ -52,9 +48,6 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { TracingPostgresNotifications } from '../event-sourcing/tracing/postgres-notifications';
 import { masterKeyring } from '../event-sourcing/master-keyring';
 import { Migrations } from '../database/migrations';
-import { StripeApi } from '../ordering/stripe/stripe-api';
-import { StripePaymentAccounts } from '../ordering/stripe/stripe-payment-accounts';
-import { StripePayments } from '../ordering/stripe/stripe-payments';
 
 const pool = {
   provide: Pool,
@@ -177,21 +170,6 @@ const views = [
   { provide: OrderListViewStore, useExisting: PostgresOrderListViews },
 ];
 
-const stripeFor = (config: ConfigService, unreachable: () => Error) =>
-  new StripeApi(config.getOrThrow<string>('STRIPE_API_URL'), config.getOrThrow<string>('STRIPE_SECRET_KEY'), unreachable);
-
-const stripe = [
-  {
-    provide: PaymentAccounts,
-    useFactory: (config: ConfigService) => new StripePaymentAccounts(stripeFor(config, () => new PaymentAccountsUnreachableError())),
-    inject: [ConfigService],
-  },
-  {
-    provide: Payments,
-    useFactory: (config: ConfigService) => new StripePayments(stripeFor(config, () => new PaymentsUnreachableError())),
-    inject: [ConfigService],
-  },
-];
 
 // Every adapter the postgres profile plugs in, plus the Pool they share and the
 // migrations that must run before any of them query. Global so the composition root
@@ -228,7 +206,6 @@ const stripe = [
     },
     ...notifications,
     ...views,
-    ...stripe,
     Migrations,
   ],
   exports: [
@@ -255,8 +232,6 @@ const stripe = [
     MerchantViewStore,
     OrderListViews,
     OrderListViewStore,
-    PaymentAccounts,
-    Payments,
   ],
 })
 export class PostgresPersistenceModule implements OnApplicationShutdown {

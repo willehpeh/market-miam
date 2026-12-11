@@ -26,6 +26,7 @@ import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
 import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.module';
+import { DevelopmentStripeModule } from '../ordering/stripe/development-stripe.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from '../persistence/in-memory-persistence.module';
 import { globalFilters } from '../global-filters';
@@ -87,6 +88,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       OperatorAuthModule.forRootAsync({ useFactory: () => new FakeOperatorTokenVerifier() }),
       InMemoryPersistenceModule,
       DevelopmentAccountsModule,
+      DevelopmentStripeModule,
       EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
       OrderingModule,

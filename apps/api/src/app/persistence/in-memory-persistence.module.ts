@@ -26,15 +26,11 @@ import {
   InMemoryMarketDayKeyStore,
   InMemoryMerchantViews,
   InMemoryOrderListViews,
-  InMemoryPaymentAccounts,
-  InMemoryPayments,
   MarketDayKeyStore,
   MerchantViews,
   MerchantViewStore,
   OrderListViews,
   OrderListViewStore,
-  PaymentAccounts,
-  Payments,
 } from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -86,8 +82,6 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     InMemoryOrderListViews,
     { provide: OrderListViews, useExisting: InMemoryOrderListViews },
     { provide: OrderListViewStore, useExisting: InMemoryOrderListViews },
-    { provide: PaymentAccounts, useClass: InMemoryPaymentAccounts },
-    { provide: Payments, useClass: InMemoryPayments },
   ],
   exports: [
     PERSISTED_EVENTS,
@@ -112,8 +106,6 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     MerchantViewStore,
     OrderListViews,
     OrderListViewStore,
-    PaymentAccounts,
-    Payments,
   ],
 })
 export class InMemoryPersistenceModule {}
