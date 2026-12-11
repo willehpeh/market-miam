@@ -23,7 +23,9 @@ describe('The vendor’s payment account over HTTP', () => {
   it('says the vendor can take payments once their account takes card payments', async () => {
     await openForOrders(app, vendor, paymentAccounts);
 
-    await vendor.paymentAccount().expect(200, { canTakePayments: true });
+    const response = await vendor.paymentAccount().expect(200);
+
+    expect(response.body.canTakePayments).toBe(true);
   });
 
   it('hands the vendor’s browser the key Stripe.js makes account tokens with', async () => {

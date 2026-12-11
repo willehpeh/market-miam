@@ -38,6 +38,7 @@ import { CheckoutController } from './checkout.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
+import { PublishableKey } from './stripe/publishable-key';
 import { SigningSecret } from './stripe/signing-secret';
 import { StripeEventDestination } from './stripe/stripe-event-destination';
 import { STRIPE_EVENT_DESTINATIONS } from './stripe/stripe-signature.guard';
@@ -66,6 +67,11 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     {
       provide: StorefrontAddresses,
       useFactory: (config: ConfigService) => new StorefrontAddresses(config.getOrThrow<string>('STOREFRONT_ADDRESS_PATTERN')),
+      inject: [ConfigService],
+    },
+    {
+      provide: PublishableKey,
+      useFactory: (config: ConfigService) => new PublishableKey(config.getOrThrow<string>('STRIPE_PUBLISHABLE_KEY')),
       inject: [ConfigService],
     },
     { provide: TradingDays, useClass: MarketDaysTradingDays },

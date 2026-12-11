@@ -27,6 +27,7 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
     AUTH0_MGMT_CLIENT_SECRET: 'management-secret',
     STRIPE_API_URL: stripeUrl,
     STRIPE_SECRET_KEY: FAKE_STRIPE_KEY,
+    STRIPE_PUBLISHABLE_KEY: 'pk_test_fake',
     STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',

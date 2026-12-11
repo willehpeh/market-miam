@@ -6,6 +6,7 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { FindPaymentAccount, MerchantView, StartPaymentAccountRegistration } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
+import { PublishableKey } from './stripe/publishable-key';
 
 const RegistrationBody = z.object({ registrationId: z.string(), accountToken: z.string() });
 
@@ -15,12 +16,14 @@ export class PaymentAccountController {
     private readonly commands: CommandGateway,
     private readonly queries: QueryGateway,
     private readonly clock: Clock,
+    private readonly publishableKey: PublishableKey,
   ) {}
 
   @Get()
   @UseGuards(JwtAuthGuard)
-  find(@CurrentVendor() vendor: VerifiedVendor): Promise<MerchantView> {
-    return this.queries.execute(new FindPaymentAccount(vendor.vendorId.value()));
+  async find(@CurrentVendor() vendor: VerifiedVendor): Promise<MerchantView & { publishableKey: string }> {
+    const view: MerchantView = await this.queries.execute(new FindPaymentAccount(vendor.vendorId.value()));
+    return { ...view, publishableKey: this.publishableKey.value() };
   }
 
   @Post('registrations')
