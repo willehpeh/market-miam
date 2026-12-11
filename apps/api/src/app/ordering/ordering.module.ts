@@ -54,8 +54,11 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     {
       provide: STRIPE_EVENT_DESTINATIONS,
       useFactory: (config: ConfigService, clock: Clock) => {
-        const destination = (secret: string) => new StripeEventDestination(new SigningSecret(config.getOrThrow<string>(secret)), clock);
-        return { accounts: destination('STRIPE_ACCOUNTS_WEBHOOK_SECRET'), payments: destination('STRIPE_PAYMENTS_WEBHOOK_SECRET') };
+        const destination = (secret: string) => new StripeEventDestination(new SigningSecret(secret), clock);
+        return {
+          accounts: destination(config.getOrThrow<string>('STRIPE_ACCOUNTS_WEBHOOK_SECRET')),
+          payments: destination(config.getOrThrow<string>('STRIPE_PAYMENTS_WEBHOOK_SECRET')),
+        };
       },
       inject: [ConfigService, Clock],
     },
