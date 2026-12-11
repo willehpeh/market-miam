@@ -67,7 +67,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     auth0 = new FakeAuth0();
     stripe = new FakeStripe();
     stripeUrl = await stripe.start();
-    app = await bootProductionApp(postgres.connectionString, await auth0.start(), stripeUrl);
+    app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl });
     stripe.notifies(new StripeWebhooks(`${await app.getUrl()}/`));
   });
 

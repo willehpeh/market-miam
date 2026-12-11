@@ -1,3 +1,6 @@
+import { Url } from '@market-miam/common';
+import { SecretKey } from './secret-key';
+
 type Post = { body: object; idempotencyKey: string; version?: string };
 type FormPost = { form: Record<string, string>; idempotencyKey: string; account: string };
 
@@ -5,8 +8,8 @@ const GENERAL_RELEASE = '2026-10-28.endive';
 
 export class StripeApi {
   constructor(
-    private readonly baseUrl: string,
-    private readonly secretKey: string,
+    private readonly baseUrl: Url,
+    private readonly secretKey: SecretKey,
     private readonly unreachable: () => Error,
     private readonly timeoutMs = 10_000,
   ) {}
@@ -32,9 +35,9 @@ export class StripeApi {
   }
 
   private async call(path: string, version: string, request: RequestInit): Promise<Response> {
-    const response = await fetch(new URL(path, this.baseUrl), {
+    const response = await fetch(new URL(path, this.baseUrl.value()), {
       ...request,
-      headers: { ...request.headers, authorization: `Bearer ${this.secretKey}`, 'stripe-version': version },
+      headers: { ...request.headers, authorization: this.secretKey.authorization(), 'stripe-version': version },
       signal: AbortSignal.timeout(this.timeoutMs),
     }).catch(() => {
       throw this.unreachable();

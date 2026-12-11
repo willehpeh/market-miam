@@ -12,7 +12,9 @@ import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from '
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
 // Cloudinary, which the api only signs for; Stripe, as the server at `stripeUrl`. Configuration
 // arrives as production's does, through the environment.
-export async function bootProductionApp(connectionString: string, auth0Issuer: string, stripeUrl: string): Promise<INestApplication> {
+export type ProductionEdges = { connectionString: string; auth0Issuer: string; stripeUrl: string };
+
+export async function bootProductionApp({ connectionString, auth0Issuer, stripeUrl }: ProductionEdges): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.

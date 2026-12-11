@@ -1,12 +1,18 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Url } from '@market-miam/common';
 import { PaymentAccounts, PaymentAccountsUnreachableError, Payments, PaymentsUnreachableError } from '@market-miam/ordering';
+import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 import { StripePayments } from './stripe-payments';
 
 const stripeFor = (config: ConfigService, unreachable: () => Error) =>
-  new StripeApi(config.getOrThrow<string>('STRIPE_API_URL'), config.getOrThrow<string>('STRIPE_SECRET_KEY'), unreachable);
+  new StripeApi(
+    new Url(config.getOrThrow<string>('STRIPE_API_URL')),
+    new SecretKey(config.getOrThrow<string>('STRIPE_SECRET_KEY')),
+    unreachable,
+  );
 
 @Global()
 @Module({

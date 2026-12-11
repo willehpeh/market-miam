@@ -7,6 +7,7 @@ import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
+import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
 
@@ -21,7 +22,7 @@ describe('StripePayments on FakeStripe', () => {
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
-    payments = new StripePayments(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentsUnreachableError()));
+    payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
   });
 
   afterEach(async () => {

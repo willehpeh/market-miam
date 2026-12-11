@@ -1,3 +1,4 @@
+import { Url } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   AccountToken,
@@ -11,6 +12,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 import { FakeStripe } from '../../testing/fake-stripe';
+import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 
@@ -22,7 +24,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
-    accounts = new StripePaymentAccounts(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
+    accounts = new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError()));
   });
 
   afterEach(async () => {
@@ -70,14 +72,14 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   });
 
   it('leaves a registration unanswered when Stripe cannot be reached at all', async () => {
-    const nowhere = new StripePaymentAccounts(new StripeApi('http://127.0.0.1:9/', 'sk_test_fake', () => new PaymentAccountsUnreachableError()));
+    const nowhere = new StripePaymentAccounts(new StripeApi(new Url('http://127.0.0.1:9/'), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError()));
 
     await expect(nowhere.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
   it('leaves a registration unanswered when Stripe answers too late', async () => {
-    const impatient = new StripePaymentAccounts(new StripeApi(baseUrl, 'sk_test_fake', () => new PaymentAccountsUnreachableError(), 50));
+    const impatient = new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError(), 50));
     stripe.answerAfter(500);
 
     await expect(impatient.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))

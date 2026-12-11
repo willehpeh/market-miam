@@ -1,7 +1,9 @@
+import { Url } from '@market-miam/common';
 import { randomUUID } from 'node:crypto';
 import { afterAll } from 'vitest';
 import { paymentAccountsContract } from '@market-miam/testing';
 import { PaymentAccountsUnreachableError } from '@market-miam/ordering';
+import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 
@@ -21,7 +23,7 @@ if (!/^(sk|rk)_test_/.test(key)) {
 type ListedAccount = { id: string; metadata: Record<string, string> | null };
 type AccountPage = { data: ListedAccount[]; next_page_url: string | null };
 
-const stripe = new StripeApi('https://api.stripe.com/', key, () => new PaymentAccountsUnreachableError(), 30_000);
+const stripe = new StripeApi(new Url('https://api.stripe.com/'), new SecretKey(key), () => new PaymentAccountsUnreachableError(), 30_000);
 
 async function openAccounts(): Promise<ListedAccount[]> {
   const accounts: ListedAccount[] = [];
