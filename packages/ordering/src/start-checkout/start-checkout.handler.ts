@@ -5,7 +5,7 @@ import { Merchants } from '../merchant';
 import { MarketId } from '@market-miam/shared-kernel';
 import { AcceptedTermsOfSale, Basket, CustomerName, OrderId, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
-import { PublishedStorefronts, StorefrontAddresses } from '../published-storefronts';
+import { PublishedStorefronts, StorefrontAddresses, Subdomain } from '../published-storefronts';
 import { TradingDays } from '../trading-days';
 import { StartCheckout } from './start-checkout';
 
@@ -26,7 +26,8 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     const basket = new Basket(lines);
     const termsOfSale = new AcceptedTermsOfSale(acceptedTermsOfSale);
     const name = new CustomerName(customerName);
-    const vendor = await this.storefronts.vendorPublishingAt(subdomain);
+    const storefront = new Subdomain(subdomain);
+    const vendor = await this.storefronts.vendorPublishingAt(storefront);
     const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.todayInParis());
     const [day, merchant] = await Promise.all([
       this.tradingDays.on(marketDay),
@@ -41,7 +42,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
         acceptedTermsOfSale: termsOfSale,
         customerName: name,
-        cancelAddress: this.addresses.basketAt(subdomain),
+        cancelAddress: this.addresses.basketAt(storefront),
       },
       this.payments,
     );

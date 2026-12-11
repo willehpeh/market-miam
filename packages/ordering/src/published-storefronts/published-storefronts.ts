@@ -1,6 +1,7 @@
 import { VendorId } from '@market-miam/shared-kernel';
+import { Subdomain } from './subdomain';
 
 export abstract class PublishedStorefronts {
   abstract requirePublished(vendorId: VendorId): Promise<void>;
-  abstract vendorPublishingAt(subdomain: string): Promise<VendorId>;
+  abstract vendorPublishingAt(subdomain: Subdomain): Promise<VendorId>;
 }
