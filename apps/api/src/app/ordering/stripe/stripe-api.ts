@@ -1,4 +1,5 @@
 type Post = { body: object; idempotencyKey: string; version?: string };
+type FormPost = { form: Record<string, string>; idempotencyKey: string; account: string };
 
 const GENERAL_RELEASE = '2026-10-28.endive';
 
@@ -18,8 +19,16 @@ export class StripeApi {
     });
   }
 
-  get(path: string): Promise<Response> {
-    return this.call(path, GENERAL_RELEASE, {});
+  postForm(path: string, { form, idempotencyKey, account }: FormPost): Promise<Response> {
+    return this.call(path, GENERAL_RELEASE, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': idempotencyKey, 'stripe-account': account },
+      body: new URLSearchParams(form),
+    });
+  }
+
+  get(path: string, context?: string): Promise<Response> {
+    return this.call(path, GENERAL_RELEASE, context === undefined ? {} : { headers: { 'stripe-context': context } });
   }
 
   private async call(path: string, version: string, request: RequestInit): Promise<Response> {
