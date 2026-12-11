@@ -54,6 +54,14 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       });
     });
 
+    it('sends a customer whose card is held to the checkout’s success address', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkout = aCheckout();
+      const address = await payments.startCheckout(accountId, checkout);
+
+      expect(await customer('marie@example.test').landsAfterPaying(address)).toBe(checkout.successAddress.value());
+    });
+
     it('sends a customer who goes back from the page without paying to the checkout’s cancel address', async () => {
       const { payments, accountId, customer } = await create();
       const checkout = aCheckout();
