@@ -36,6 +36,12 @@ projects:
                 fromDatabase:
                   name: event-store
                   property: connectionString
+              # Stripe's API, and the key of production's own sandbox until live payments open
+              # (NEXT_BEHAVIOURS item 3); set the key in the dashboard.
+              - key: STRIPE_API_URL
+                value: https://api.stripe.com/
+              - key: STRIPE_SECRET_KEY
+                sync: false
               # Stripe's signing secret for each event destination, accounts' and payments'
               # (ADR 0067); set both in the dashboard.
               - key: STRIPE_ACCOUNTS_WEBHOOK_SECRET

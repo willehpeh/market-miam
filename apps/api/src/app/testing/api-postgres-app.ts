@@ -43,7 +43,7 @@ export async function bootPostgresApp(
         isGlobal: true,
         ignoreEnvFile: true,
         skipProcessEnv: true,
-        load: [() => ({ DATABASE_CONNECTION_STRING: connectionString, MASTER_KEY })],
+        load: [() => ({ DATABASE_CONNECTION_STRING: connectionString, MASTER_KEY, STRIPE_API_URL: 'https://api.stripe.test/', STRIPE_SECRET_KEY: 'sk_test_fake' })],
       }),
       AuthModule.forRootAsync({ useFactory: () => new StaticTokenVerifier(vendor) }),
       PostgresPersistenceModule,

@@ -9,9 +9,9 @@ import { FakeTokenVerifier } from './fake-token-verifier';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
-// Cloudinary, which the api only signs for. Configuration arrives as production's does,
-// through the environment.
-export async function bootProductionApp(connectionString: string, auth0Issuer: string): Promise<INestApplication> {
+// Cloudinary, which the api only signs for; Stripe, as the server at `stripeUrl`. Configuration
+// arrives as production's does, through the environment.
+export async function bootProductionApp(connectionString: string, auth0Issuer: string, stripeUrl: string): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.
@@ -21,6 +21,11 @@ export async function bootProductionApp(connectionString: string, auth0Issuer: s
     AUTH0_OPS_AUDIENCE: 'https://api.marketmiam.test/ops',
     AUTH0_MGMT_CLIENT_ID: 'management-client',
     AUTH0_MGMT_CLIENT_SECRET: 'management-secret',
+    STRIPE_API_URL: stripeUrl,
+    STRIPE_SECRET_KEY: 'sk_test_fake',
+    STRIPE_ACCOUNTS_WEBHOOK_SECRET: 'whsec_accounts',
+    STRIPE_PAYMENTS_WEBHOOK_SECRET: 'whsec_payments',
+    STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
   });
   // Imported once the environment is set: the module reads it as it loads.
   const { AppModule } = await import('../app.module');

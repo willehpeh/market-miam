@@ -32,12 +32,29 @@ import {
   VendorStorefrontViews,
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
+import {
+  MarketDayKeyStore,
+  MerchantViews,
+  MerchantViewStore,
+  OrderListViews,
+  OrderListViewStore,
+  PaymentAccounts,
+  PaymentAccountsUnreachableError,
+  Payments,
+  PaymentsUnreachableError,
+  PostgresMarketDayKeyStore,
+  PostgresMerchantViews,
+  PostgresOrderListViews,
+} from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
 import { CHECKPOINT_FACTORY } from '../event-sourcing/subscriptions';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { TracingPostgresNotifications } from '../event-sourcing/tracing/postgres-notifications';
 import { masterKeyring } from '../event-sourcing/master-keyring';
 import { Migrations } from '../database/migrations';
+import { StripeApi } from '../ordering/stripe/stripe-api';
+import { StripePaymentAccounts } from '../ordering/stripe/stripe-payment-accounts';
+import { StripePayments } from '../ordering/stripe/stripe-payments';
 
 const pool = {
   provide: Pool,
@@ -144,6 +161,37 @@ const views = [
     inject: [PostgresUnitOfWork],
   },
   { provide: SubdomainRegistry, useExisting: PostgresSubdomainRegistry },
+  {
+    provide: PostgresMerchantViews,
+    useFactory: (uow: PostgresUnitOfWork) => new PostgresMerchantViews(uow),
+    inject: [PostgresUnitOfWork],
+  },
+  { provide: MerchantViews, useExisting: PostgresMerchantViews },
+  { provide: MerchantViewStore, useExisting: PostgresMerchantViews },
+  {
+    provide: PostgresOrderListViews,
+    useFactory: (uow: PostgresUnitOfWork) => new PostgresOrderListViews(uow),
+    inject: [PostgresUnitOfWork],
+  },
+  { provide: OrderListViews, useExisting: PostgresOrderListViews },
+  { provide: OrderListViewStore, useExisting: PostgresOrderListViews },
+];
+
+// Each port on a StripeApi of its own, so an outage is reported as that port's error.
+const stripeFor = (config: ConfigService, unreachable: () => Error) =>
+  new StripeApi(config.getOrThrow<string>('STRIPE_API_URL'), config.getOrThrow<string>('STRIPE_SECRET_KEY'), unreachable);
+
+const stripe = [
+  {
+    provide: PaymentAccounts,
+    useFactory: (config: ConfigService) => new StripePaymentAccounts(stripeFor(config, () => new PaymentAccountsUnreachableError())),
+    inject: [ConfigService],
+  },
+  {
+    provide: Payments,
+    useFactory: (config: ConfigService) => new StripePayments(stripeFor(config, () => new PaymentsUnreachableError())),
+    inject: [ConfigService],
+  },
 ];
 
 // Every adapter the postgres profile plugs in, plus the Pool they share and the
@@ -167,6 +215,11 @@ const views = [
       useFactory: (p: Pool, config: ConfigService) => new PostgresDataEncryptionKeyStore(p, masterKeyring(config)),
       inject: [Pool, ConfigService],
     },
+    {
+      provide: MarketDayKeyStore,
+      useFactory: (uow: PostgresUnitOfWork, config: ConfigService) => new PostgresMarketDayKeyStore(uow, masterKeyring(config)),
+      inject: [PostgresUnitOfWork, ConfigService],
+    },
     { provide: PostgresUnitOfWork, useFactory: (p: Pool) => new PostgresUnitOfWork(p), inject: [Pool] },
     { provide: UnitOfWork, useExisting: PostgresUnitOfWork },
     {
@@ -176,11 +229,13 @@ const views = [
     },
     ...notifications,
     ...views,
+    ...stripe,
     Migrations,
   ],
   exports: [
     PERSISTED_EVENTS,
     DataEncryptionKeyStore,
+    MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
     CHECKPOINT_FACTORY,
@@ -197,6 +252,12 @@ const views = [
     MarketPricesViews,
     MarketPricesViewStore,
     SubdomainRegistry,
+    MerchantViews,
+    MerchantViewStore,
+    OrderListViews,
+    OrderListViewStore,
+    PaymentAccounts,
+    Payments,
   ],
 })
 export class PostgresPersistenceModule implements OnApplicationShutdown {

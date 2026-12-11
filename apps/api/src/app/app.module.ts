@@ -4,6 +4,7 @@ import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
+import { OrderingModule } from './ordering/ordering.module';
 import { EventSourcingModule } from './event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from './persistence/in-memory-persistence.module';
 import { PostgresPersistenceModule } from './persistence/postgres-persistence.module';
@@ -37,6 +38,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
     process.env.NODE_ENV === 'development' ? DevelopmentAccountsModule : Auth0AccountsModule,
     EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
     MarketDaysModule,
+    OrderingModule,
     OpsModule,
   ],
   providers: [...globalFilters],

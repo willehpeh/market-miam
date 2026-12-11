@@ -23,6 +23,18 @@ import { MarketDaysModule } from '../market-days/market-days.module';
 import { testVendor } from '../testing/api-test-app';
 import { PostgresPersistenceModule } from './postgres-persistence.module';
 import { Auth0AccountsModule } from '../ops/accounts/auth0-accounts.module';
+import {
+  MarketDayKeyStore,
+  MerchantViews,
+  OrderListViews,
+  PaymentAccounts,
+  Payments,
+  PostgresMarketDayKeyStore,
+  PostgresMerchantViews,
+  PostgresOrderListViews,
+} from '@market-miam/ordering';
+import { StripePaymentAccounts } from '../ordering/stripe/stripe-payment-accounts';
+import { StripePayments } from '../ordering/stripe/stripe-payments';
 
 // Resolves the postgres profile's graph without a database: nothing here calls a
 // port, and the things that would connect (the Pool, migrations, LISTEN) are lazy
@@ -50,6 +62,8 @@ describe('PostgresPersistenceModule', () => {
               AUTH0_ISSUER: 'https://tenant.example.com/',
               AUTH0_MGMT_CLIENT_ID: 'management-client',
               AUTH0_MGMT_CLIENT_SECRET: 'management-secret',
+              STRIPE_API_URL: 'https://api.stripe.test/',
+              STRIPE_SECRET_KEY: 'sk_test_fake',
             }),
           ],
         }),
@@ -71,6 +85,11 @@ describe('PostgresPersistenceModule', () => {
       app.get(CatalogueViews),
       app.get(MarketScheduleViews),
       app.get(SubdomainRegistry),
+      app.get(MerchantViews),
+      app.get(OrderListViews),
+      app.get(MarketDayKeyStore),
+      app.get(PaymentAccounts),
+      app.get(Payments),
     ]).toEqual([
       expect.any(ApplicationEventStore),
       expect.any(PostgresUnitOfWork),
@@ -78,6 +97,11 @@ describe('PostgresPersistenceModule', () => {
       expect.any(PostgresCatalogueViews),
       expect.any(PostgresMarketScheduleViews),
       expect.any(PostgresSubdomainRegistry),
+      expect.any(PostgresMerchantViews),
+      expect.any(PostgresOrderListViews),
+      expect.any(PostgresMarketDayKeyStore),
+      expect.any(StripePaymentAccounts),
+      expect.any(StripePayments),
     ]);
   });
 });

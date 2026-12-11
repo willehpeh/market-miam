@@ -5,6 +5,7 @@ import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/even
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
+import { FakeStripe } from './testing/fake-stripe';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
 import { Visitor } from './testing/visitor';
@@ -53,17 +54,20 @@ const typesOf = (events: StoredEvent[]): string[] => events.map((event) => event
 describe("A vendor's life, from invitation to erasure", () => {
   let postgres: PostgresHarness;
   let auth0: FakeAuth0;
+  let stripe: FakeStripe;
   let app: INestApplication;
 
   beforeAll(async () => {
     postgres = await startPostgres();
     auth0 = new FakeAuth0();
-    app = await bootProductionApp(postgres.connectionString, await auth0.start());
+    stripe = new FakeStripe();
+    app = await bootProductionApp(postgres.connectionString, await auth0.start(), await stripe.start());
   });
 
   afterAll(async () => {
     await app?.close();
     await auth0?.stop();
+    await stripe?.stop();
     await postgres?.stop();
   });
 
