@@ -3,10 +3,9 @@ import { Url } from '@market-miam/common';
 import { PaymentAccountId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
+import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
-
-class CheckoutWithoutOrderIdError extends Error {}
 
 const ACCOUNT = 'acct_fake_1';
 

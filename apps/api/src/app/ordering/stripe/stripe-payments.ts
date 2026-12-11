@@ -12,6 +12,7 @@ import {
   Payments,
   VendorMarketDay,
 } from '@market-miam/ordering';
+import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 
 type StripePage = { url: string };
@@ -44,6 +45,9 @@ export class StripePayments implements Payments {
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
     const response = await this.stripe.get(`v1/checkout/sessions/${checkoutId.value()}?expand[]=line_items`, accountId.value());
     const page = (await response.json()) as StripePaidPage;
+    if (page.metadata['orderId'] === undefined) {
+      throw new CheckoutWithoutOrderIdError(checkoutId);
+    }
     return {
       marketDay: this.marketDayFrom(page.metadata),
       order: {
