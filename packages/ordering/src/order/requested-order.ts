@@ -1,3 +1,4 @@
+import { Email } from '@market-miam/common';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { AcceptedTermsOfSale } from './accepted-terms-of-sale';
 import { CustomerName } from './customer-name';
@@ -12,5 +13,5 @@ export type RequestedOrder = {
   accountId: PaymentAccountId;
   acceptedTermsOfSale: AcceptedTermsOfSale;
   customerName: CustomerName;
-  customerEmail: string;
+  customerEmail: Email;
 };

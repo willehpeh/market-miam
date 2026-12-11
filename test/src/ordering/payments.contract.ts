@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Instant, Url } from '@market-miam/common';
+import { Email, Instant, Url } from '@market-miam/common';
 import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
@@ -41,7 +41,7 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
           accountId,
           acceptedTermsOfSale: CHECKOUT.acceptedTermsOfSale,
           customerName: CHECKOUT.customerName,
-          customerEmail: 'marie@example.test',
+          customerEmail: new Email('marie@example.test'),
         },
       });
     });
