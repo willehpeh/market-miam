@@ -52,13 +52,13 @@ export class StripePayments implements Payments {
         paymentId: new PaymentId(page.payment_intent),
         accountId,
         acceptedTermsOfSale: new AcceptedTermsOfSale(page.metadata['acceptedTermsOfSale']),
-        customerName: new CustomerName(undefined),
+        customerName: new CustomerName(page.metadata['customerName']),
         customerEmail: new Email(page.customer_details.email),
       },
     };
   }
 
-  private pageFor({ orderId, marketDay, lines, expiresAt, acceptedTermsOfSale }: Checkout): Record<string, string> {
+  private pageFor({ orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName }: Checkout): Record<string, string> {
     const form: Record<string, string> = {
       mode: 'payment',
       success_url: this.successUrl.value(),
@@ -67,6 +67,7 @@ export class StripePayments implements Payments {
       'metadata[orderId]': orderId.value(),
       ...this.metadataFor(marketDay),
       'metadata[acceptedTermsOfSale]': acceptedTermsOfSale.value(),
+      ...this.metadataForName(customerName),
     };
     lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
     return form;
@@ -75,6 +76,11 @@ export class StripePayments implements Payments {
   private metadataFor(marketDay: VendorMarketDay): Record<string, string> {
     const { vendorId, marketId, date } = marketDay.value();
     return { 'metadata[vendorId]': vendorId, 'metadata[marketId]': marketId, 'metadata[date]': date };
+  }
+
+  private metadataForName(customerName: CustomerName): Record<string, string> {
+    const name = customerName.value();
+    return name === undefined ? {} : { 'metadata[customerName]': name };
   }
 
   private marketDayFrom({ vendorId, marketId, date }: Record<string, string>): VendorMarketDay {
