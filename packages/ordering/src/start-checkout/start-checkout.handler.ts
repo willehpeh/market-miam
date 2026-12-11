@@ -38,7 +38,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         marketDay,
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
-        acceptedTermsOfSale: termsOfSale.value(),
+        acceptedTermsOfSale: termsOfSale,
         customerName: name.value(),
       },
       this.payments,
