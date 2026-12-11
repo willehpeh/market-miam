@@ -58,29 +58,27 @@ export class StripePayments implements Payments {
     };
   }
 
-  private pageFor({ orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName }: Checkout): Record<string, string> {
+  private pageFor(checkout: Checkout): Record<string, string> {
     const form: Record<string, string> = {
       mode: 'payment',
       success_url: this.successUrl.value(),
-      expires_at: String(Math.floor(Date.parse(expiresAt.value()) / 1000)),
+      expires_at: String(Math.floor(Date.parse(checkout.expiresAt.value()) / 1000)),
       'payment_intent_data[capture_method]': 'manual',
-      'metadata[orderId]': orderId.value(),
-      ...this.metadataFor(marketDay),
-      'metadata[acceptedTermsOfSale]': acceptedTermsOfSale.value(),
-      ...this.metadataForName(customerName),
+      ...this.metadataFor(checkout),
     };
-    lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
+    checkout.lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
     return form;
   }
 
-  private metadataFor(marketDay: VendorMarketDay): Record<string, string> {
-    const { vendorId, marketId, date } = marketDay.value();
-    return { 'metadata[vendorId]': vendorId, 'metadata[marketId]': marketId, 'metadata[date]': date };
-  }
-
-  private metadataForName(customerName: CustomerName): Record<string, string> {
+  private metadataFor({ orderId, marketDay, acceptedTermsOfSale, customerName }: Checkout): Record<string, string> {
     const name = customerName.value();
-    return name === undefined ? {} : { 'metadata[customerName]': name };
+    const metadata: Record<string, string> = {
+      orderId: orderId.value(),
+      ...marketDay.value(),
+      acceptedTermsOfSale: acceptedTermsOfSale.value(),
+      ...(name === undefined ? {} : { customerName: name }),
+    };
+    return Object.fromEntries(Object.entries(metadata).map(([key, value]) => [`metadata[${key}]`, value]));
   }
 
   private marketDayFrom({ vendorId, marketId, date }: Record<string, string>): VendorMarketDay {
