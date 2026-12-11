@@ -45,7 +45,7 @@ describe('Trading days, from Market Days’ live day', () => {
       ]),
     );
 
-    expect(quote.lines()).toEqual([
+    expect(quote.lines().map((line) => line.snapshot())).toEqual([
       { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250 },
       { dishId: 'dish-2', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900 },
     ]);
@@ -56,7 +56,7 @@ describe('Trading days, from Market Days’ live day', () => {
 
     const quote = (await tradingDayFor({ ...trading, dishes })).quote(new Basket(lines));
 
-    expect(quote.lines()).toEqual([
+    expect(quote.lines().map((line) => line.snapshot())).toEqual([
       { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250, vatBasisPoints: 550 },
       { dishId: 'dish-2', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
     ]);

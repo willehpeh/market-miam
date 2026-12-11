@@ -1,5 +1,5 @@
 import { Email, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapshot, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentId } from './payment-id';
@@ -11,7 +11,7 @@ type StartedCheckout = {
   vendorId: string;
   marketId: string;
   date: string;
-  lines: OrderLine[];
+  lines: OrderLineSnapshot[];
   expiresAt: string;
   acceptedTermsOfSale: string;
   customerName?: string;
@@ -23,7 +23,7 @@ export type CompletedPage = {
     orderId: string;
     marketId: string;
     date: string;
-    lines: OrderLine[];
+    lines: OrderLineSnapshot[];
     paymentId: string;
     acceptedTermsOfSale: string;
     customerName?: string;
@@ -62,9 +62,9 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
-  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, expiresAt, acceptedTermsOfSale, customerName, ...checkout }: Checkout): Promise<Url> {
+  async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
-    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), ...checkout, orderId: orderId.value(), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()) });
+    this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()) });
     return new Url(address);
   }
 
@@ -77,10 +77,18 @@ export class InMemoryPayments implements Payments {
     if (!page) {
       throw new Error(`No completed checkout ${checkoutId.value()}`);
     }
-    const { orderId, marketId, date, paymentId, acceptedTermsOfSale, customerName, customerEmail, ...order } = page.order;
+    const { orderId, marketId, date, lines, paymentId, acceptedTermsOfSale, customerName, customerEmail } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
-      order: { ...order, orderId: new OrderId(orderId), paymentId: new PaymentId(paymentId), acceptedTermsOfSale: new AcceptedTermsOfSale(acceptedTermsOfSale), customerName: new CustomerName(customerName), customerEmail: new Email(customerEmail), accountId },
+      order: {
+        orderId: new OrderId(orderId),
+        lines: lines.map(OrderLine.from),
+        paymentId: new PaymentId(paymentId),
+        accountId,
+        acceptedTermsOfSale: new AcceptedTermsOfSale(acceptedTermsOfSale),
+        customerName: new CustomerName(customerName),
+        customerEmail: new Email(customerEmail),
+      },
     };
   }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -16,8 +16,8 @@ const CHECKOUT: Checkout = {
   orderId: new OrderId('order-1'),
   marketDay: VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'market-1', date: '2026-12-12' }),
   lines: [
-    { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 },
-    { dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 },
+    OrderLine.from({ dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 }),
+    OrderLine.from({ dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 }),
   ],
   expiresAt: new Instant('2026-12-12T11:30:00.000Z'),
   customerName: new CustomerName(undefined),
@@ -58,8 +58,8 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
     it("carries each line's VAT rate to the paid order", async () => {
       const { payments, accountId, customer } = await create();
       const lines = [
-        { dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250, vatBasisPoints: 1000 },
-        { dishId: 'dish-2', name: 'Limonade', quantity: 1, unitPrice: 350, vatBasisPoints: 550 },
+        OrderLine.from({ dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250, vatBasisPoints: 1000 }),
+        OrderLine.from({ dishId: 'dish-2', name: 'Limonade', quantity: 1, unitPrice: 350, vatBasisPoints: 550 }),
       ];
       const address = await payments.startCheckout(accountId, { ...CHECKOUT, lines });
 

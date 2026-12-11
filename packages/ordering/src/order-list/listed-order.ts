@@ -1,11 +1,11 @@
 import { Instant } from '@market-miam/common';
-import { OrderLine, OrderPlaced } from '../order';
+import { OrderLineSnapshot, OrderPlaced } from '../order';
 
 export class ListedOrderLine {
   readonly name: string;
   readonly quantity: number;
 
-  constructor(line: OrderLine) {
+  constructor(line: OrderLineSnapshot) {
     this.name = `${line.name}${line.variant === undefined ? '' : ` · ${line.variant}`}`;
     this.quantity = line.quantity;
   }

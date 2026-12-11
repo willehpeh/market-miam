@@ -15,6 +15,6 @@ export class Quote {
   }
 
   private total(): number {
-    return this._lines.reduce((total, line) => total + line.unitPrice * line.quantity, 0);
+    return this._lines.reduce((total, line) => total + line.total(), 0);
   }
 }
