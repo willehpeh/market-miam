@@ -23,3 +23,4 @@ export * from './order-books';
 export * from './events';
 export * from './order-id';
 export * from './dish-id';
+export * from './variant';

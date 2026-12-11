@@ -1,5 +1,6 @@
 import { BasketLine } from './basket-line';
 import { DishId } from './dish-id';
+import { Variant } from './variant';
 import { MalformedBasketError } from './malformed-basket.error';
 
 export class Basket {
@@ -8,6 +9,7 @@ export class Basket {
       throw new MalformedBasketError();
     }
     _lines.forEach(({ dishId }) => new DishId(dishId));
+    _lines.forEach(({ variant }) => variant === undefined || new Variant(variant));
   }
 
   lines(): BasketLine[] {
