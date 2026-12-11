@@ -233,6 +233,18 @@ describe('storefront routes', () => {
     expect(screen.getByRole('link', { name: 'Acme Bakery' })).toHaveAttribute('href', '/');
   });
 
+  it('empties the basket once its card is held, without saying the market has ended', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    await navigateTo('/commande');
+    await navigateTo('/');
+
+    expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('keeps room for the basket link below the footer, so the footer never stays under it', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
