@@ -1,14 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { CheckoutId, PaymentAccountId } from '@market-miam/ordering';
+import { CheckoutId, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
-
-class PaymentsUnreachableError extends Error {}
 
 const ACCOUNT = 'acct_fake_1';
 

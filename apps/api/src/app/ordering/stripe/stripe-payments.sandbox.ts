@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll } from 'vitest';
 import { Url } from '@market-miam/common';
 import { paymentsContract } from '@market-miam/testing';
-import { PaymentAccountId } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
@@ -22,7 +22,7 @@ if (!/^(sk|rk)_test_/.test(key)) {
 }
 
 const STRIPE = 'https://api.stripe.com/';
-const stripe = new StripeApi(STRIPE, key, () => new Error('Stripe could not be reached'), 30_000);
+const stripe = new StripeApi(STRIPE, key, () => new PaymentsUnreachableError(), 30_000);
 
 afterAll(async () => {
   const response = await stripe.get('v1/payment_intents?limit=100', account);
