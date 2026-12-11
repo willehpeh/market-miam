@@ -14,3 +14,4 @@ export * from './photo-upload';
 export * from './week';
 export * from './weekday';
 export * from './sign-in-address';
+export * from './non-empty-text';

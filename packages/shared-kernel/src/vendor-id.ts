@@ -1,17 +1,13 @@
-import { EmptyValueError } from '@market-miam/common';
+import { NonEmptyText } from '@market-miam/common';
 
 export class VendorId {
-  private readonly _value: string;
+  private readonly _value: NonEmptyText;
 
   constructor(value: string) {
-    const trimmed = value.trim();
-    if (!trimmed) {
-      throw new EmptyValueError();
-    }
-    this._value = trimmed;
+    this._value = new NonEmptyText(value);
   }
 
   value(): string {
-    return this._value;
+    return this._value.value();
   }
 }
