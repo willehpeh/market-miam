@@ -8,10 +8,10 @@ export interface MerchantAccount {
   is(accountId: PaymentAccountId): boolean;
   takesCardPayments(): boolean;
   hasIssue(): boolean;
-  enable(): void;
-  disable(): void;
-  openIssue(): void;
-  resolveIssue(): void;
+  enabled(): MerchantAccount;
+  disabled(): MerchantAccount;
+  withIssueOpen(): MerchantAccount;
+  withIssueResolved(): MerchantAccount;
 }
 
 export class NoAccount implements MerchantAccount {
@@ -31,11 +31,19 @@ export class NoAccount implements MerchantAccount {
     return false;
   }
 
-  enable(): void {}
+  enabled(): MerchantAccount {
+    return this;
+  }
 
-  disable(): void {}
+  disabled(): MerchantAccount {
+    return this;
+  }
 
-  openIssue(): void {}
+  withIssueOpen(): MerchantAccount {
+    return this;
+  }
 
-  resolveIssue(): void {}
+  withIssueResolved(): MerchantAccount {
+    return this;
+  }
 }

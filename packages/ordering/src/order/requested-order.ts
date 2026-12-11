@@ -4,7 +4,7 @@ import { AcceptedTermsOfSale } from './accepted-terms-of-sale';
 import { CustomerName } from './customer-name';
 import { OrderLine } from './order-line';
 import { OrderId } from './order-id';
-import { PaymentId } from '../payments/payment-id';
+import { PaymentId } from './payment-id';
 
 export type RequestedOrder = {
   orderId: OrderId;

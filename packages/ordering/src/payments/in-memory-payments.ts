@@ -1,8 +1,7 @@
 import { Email, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapshot, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
-import { PaymentId } from './payment-id';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = {

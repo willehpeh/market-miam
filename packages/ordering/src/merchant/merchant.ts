@@ -18,7 +18,7 @@ import {
   PaymentAccountRegistrationFailed,
   PaymentAccountRegistrationStarted,
 } from './events';
-import { CurrentAccount } from './current-account';
+import { DisabledAccount } from './connected-account';
 import { ConfirmedRegistration, NoOpenRegistration, OpenRegistration, RegistrationState } from './registration-state';
 
 export class Merchant extends Aggregate {
@@ -94,19 +94,19 @@ export class Merchant extends Aggregate {
         break;
       case 'PaymentAccountRegistrationConfirmed':
         this._registration = new ConfirmedRegistration();
-        this._currentAccount = new CurrentAccount(new PaymentAccountId(event.payload.accountId));
+        this._currentAccount = new DisabledAccount(new PaymentAccountId(event.payload.accountId));
         break;
       case 'PaymentAccountEnabled':
-        this._currentAccount.enable();
+        this._currentAccount = this._currentAccount.enabled();
         break;
       case 'PaymentAccountDisabled':
-        this._currentAccount.disable();
+        this._currentAccount = this._currentAccount.disabled();
         break;
       case 'PaymentAccountIssueDetected':
-        this._currentAccount.openIssue();
+        this._currentAccount = this._currentAccount.withIssueOpen();
         break;
       case 'PaymentAccountIssueResolved':
-        this._currentAccount.resolveIssue();
+        this._currentAccount = this._currentAccount.withIssueResolved();
         break;
     }
   }
