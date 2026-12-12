@@ -129,12 +129,12 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     return screen.getByRole('link', { name: /vos mentions légales/i });
   }
 
-  vatRatesStep(): HTMLElement {
-    return screen.getByRole('link', { name: /vos taux de tva/i });
+  connectStripeStep(): HTMLElement {
+    return screen.getByRole('link', { name: /connecter stripe/i });
   }
 
-  queryOrderingSetupHeading(): HTMLElement | null {
-    return screen.queryByRole('heading', { name: /préparer la prise de commande/i });
+  vatRatesStep(): HTMLElement {
+    return screen.getByRole('link', { name: /vos taux de tva/i });
   }
 
   publishButton(): HTMLElement {
