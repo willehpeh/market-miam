@@ -17,6 +17,10 @@ export class BackToStripeScreenPageObject extends PageObject<BackToStripeScreen>
     return new BackToStripeScreenPageObject(view);
   }
 
+  queryAlert(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
   queryLoader(): HTMLElement | null {
     return screen.queryByRole('status');
   }

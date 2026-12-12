@@ -15,4 +15,14 @@ describe('BackToStripeScreen', () => {
 
     expect(page.queryLoader()).toBeInTheDocument();
   });
+
+  it('says when Stripe could not be reached, in place of the loader', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+
+    const page = await BackToStripeScreenPageObject.render({ paymentAccount });
+
+    expect(page.queryAlert()).toBeInTheDocument();
+    expect(page.queryLoader()).not.toBeInTheDocument();
+  });
 });
