@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
-import { PaymentAccount, ServedPaymentAccount } from './payment-account';
+import { PaymentAccount, ServedPaymentAccount, StripeLink } from './payment-account';
 import { AccountTokens } from './account-tokens';
 import {
   Connect,
@@ -44,26 +44,14 @@ export class PaymentAccountEffects {
   continueOnStripe$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContinueOnStripe),
-      exhaustMap(() =>
-        this.paymentAccount.onboardingLink().pipe(
-          tap(({ url }) => this.navigation.goTo(url)),
-          ignoreElements(),
-          catchError(() => of(ContinueOnStripeFailure())),
-        ),
-      ),
+      exhaustMap(() => this.visit(this.paymentAccount.onboardingLink(), ContinueOnStripeFailure())),
     ),
   );
 
   openStripe$ = createEffect(() =>
     this.actions$.pipe(
       ofType(OpenStripe),
-      exhaustMap(() =>
-        this.paymentAccount.dashboardLink().pipe(
-          tap(({ url }) => this.navigation.goTo(url)),
-          ignoreElements(),
-          catchError(() => of(OpenStripeFailure())),
-        ),
-      ),
+      exhaustMap(() => this.visit(this.paymentAccount.dashboardLink(), OpenStripeFailure())),
     ),
   );
 
@@ -84,6 +72,14 @@ export class PaymentAccountEffects {
       ),
     ),
   );
+
+  private visit(link: Observable<StripeLink>, failure: Action): Observable<Action> {
+    return link.pipe(
+      tap(({ url }) => this.navigation.goTo(url)),
+      ignoreElements(),
+      catchError(() => of(failure)),
+    );
+  }
 
   private settledRegistration(): Observable<ServedPaymentAccount> {
     return interval(ASK_EVERY).pipe(

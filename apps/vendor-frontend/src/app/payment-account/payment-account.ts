@@ -12,17 +12,13 @@ export interface ServedPaymentAccount extends PaymentAccountView {
   publishableKey: string;
 }
 
-export interface OnboardingLink {
-  url: string;
-}
-
-export interface DashboardLink {
+export interface StripeLink {
   url: string;
 }
 
 export abstract class PaymentAccount {
   abstract view(): Observable<ServedPaymentAccount>;
-  abstract onboardingLink(): Observable<OnboardingLink>;
-  abstract dashboardLink(): Observable<DashboardLink>;
+  abstract onboardingLink(): Observable<StripeLink>;
+  abstract dashboardLink(): Observable<StripeLink>;
   abstract register(registrationId: string, accountToken: string): Observable<void>;
 }
