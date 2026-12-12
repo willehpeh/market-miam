@@ -11,4 +11,15 @@ describe('ConnectStripeScreen', () => {
 
     expect(paymentAccount.continuedOnStripe).toBe(true);
   });
+
+  it('says when Stripe could not be reached', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.goUnreachable();
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
+
+    page.continueOnStripe();
+
+    expect(page.queryAlert()).toBeInTheDocument();
+  });
 });

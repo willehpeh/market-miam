@@ -18,6 +18,10 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
     return new ConnectStripeScreenPageObject(view);
   }
 
+  queryAlert(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
   continueOnStripe(): this {
     return this.press(screen.getByRole('button', { name: /continuer sur stripe/i }));
   }
