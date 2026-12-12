@@ -18,6 +18,14 @@ describe('MerchantView', () => {
     subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('merchant-view'));
   });
 
+  it('says the merchant’s registration has started once they start one', async () => {
+    given(registrationStarted());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
+  });
+
   it('says the merchant can take payments once their account takes card payments', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
