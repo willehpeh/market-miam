@@ -66,13 +66,14 @@ import { StorefrontAddress } from '../storefront/storefront-address';
 export class OrderingSetup {
   readonly address = input.required<StorefrontAddress | null>();
   readonly stripeConnected = input.required<boolean>();
+  readonly canTakePayments = input.required<boolean>();
   readonly chargesVat = input.required<boolean>();
   readonly vatRatesSet = input.required<boolean>();
 
   readonly steps = computed(() => [
     { title: 'Connecter Stripe', link: '/dashboard/stripe', done: this.stripeConnected() },
     ...(this.chargesVat() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', done: this.vatRatesSet() }] : []),
-    { title: 'Vérifications de Stripe', link: null, done: false },
+    { title: 'Vérifications de Stripe', link: null, done: this.canTakePayments() },
   ]);
   readonly stepCount = computed(() => this.steps().length);
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
