@@ -264,6 +264,12 @@ describe('Dashboard', () => {
     expect(page.queryOpenStripeButton()).toBeInTheDocument();
   });
 
+  it('offers no Ouvrir mon Stripe while the account awaits the vendor', async () => {
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: true } });
+
+    expect(page.queryOpenStripeButton()).not.toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
