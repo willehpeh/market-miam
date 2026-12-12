@@ -10,24 +10,30 @@ export const LoadPaymentAccountSuccess = createAction(
 export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Payment Account Failure');
 
 export const ContinueOnStripe = createAction('[Payment Account] Continue On Stripe');
+export const ContinueOnStripeFailure = createAction('[Payment Account] Continue On Stripe Failure');
 
 export interface PaymentAccountState {
   canTakePayments: boolean;
   registration: RegistrationStatus;
+  connectionFailed: boolean;
 }
 
 export const initialState: PaymentAccountState = {
   canTakePayments: false,
   registration: 'not-started',
+  connectionFailed: false,
 };
 
 export const paymentAccountFeature = createFeature({
   name: 'paymentAccount',
   reducer: createReducer(
     initialState,
-    on(LoadPaymentAccountSuccess, (_, { account }) => ({
+    on(LoadPaymentAccountSuccess, (state, { account }) => ({
+      ...state,
       canTakePayments: account.canTakePayments,
       registration: account.registration,
     })),
+    on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
+    on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
   ),
 });

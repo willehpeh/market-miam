@@ -1,9 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, of, switchMap, tap } from 'rxjs';
+import { catchError, exhaustMap, ignoreElements, map, of, switchMap, tap } from 'rxjs';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount } from './payment-account';
-import { ContinueOnStripe, LoadPaymentAccount, LoadPaymentAccountFailure, LoadPaymentAccountSuccess } from './payment-account.state';
+import {
+  ContinueOnStripe,
+  ContinueOnStripeFailure,
+  LoadPaymentAccount,
+  LoadPaymentAccountFailure,
+  LoadPaymentAccountSuccess,
+} from './payment-account.state';
 
 @Injectable()
 export class PaymentAccountEffects {
@@ -23,12 +29,16 @@ export class PaymentAccountEffects {
     ),
   );
 
-  continueOnStripe$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(ContinueOnStripe),
-        exhaustMap(() => this.paymentAccount.onboardingLink().pipe(tap(({ url }) => this.navigation.goTo(url)))),
+  continueOnStripe$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ContinueOnStripe),
+      exhaustMap(() =>
+        this.paymentAccount.onboardingLink().pipe(
+          tap(({ url }) => this.navigation.goTo(url)),
+          ignoreElements(),
+          catchError(() => of(ContinueOnStripeFailure())),
+        ),
       ),
-    { dispatch: false },
+    ),
   );
 }
