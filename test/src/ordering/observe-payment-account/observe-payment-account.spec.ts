@@ -157,4 +157,12 @@ describe('Observe Payment Account', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing new while nothing awaits the vendor', async () => {
+    given(registrationStarted(), registrationConfirmed(), detailsProvided());
+
+    await handler.execute(TestObservePaymentAccount.with({ details: new DetailsProvided() }));
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
