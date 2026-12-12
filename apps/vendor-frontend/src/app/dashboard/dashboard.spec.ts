@@ -190,6 +190,15 @@ describe('Dashboard', () => {
     expect(page.connectStripeStep()).toHaveAttribute('href', '/dashboard/stripe');
   });
 
+  it('shows a vendor who charges VAT the Stripe step before the VAT step', async () => {
+    const stores = fakeStores();
+    const page = await DashboardPageObject.render(stores);
+    deliverReady(stores, { published: true });
+    page.detectChanges();
+
+    expect(page.connectStripeStep().compareDocumentPosition(page.vatRatesStep())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('shows a vendor under the franchise en base no VAT step', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
