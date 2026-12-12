@@ -9,6 +9,8 @@ import {
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 
+class NoPaymentAccountError extends Error {}
+
 describe('Continue Onboarding', () => {
   let store: InMemoryEventStore;
   let accounts: InMemoryPaymentAccounts;
@@ -34,5 +36,11 @@ describe('Continue Onboarding', () => {
       returnAddress: 'https://vendor.marketmiam.test/dashboard',
       refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe',
     });
+  });
+
+  it('refuses a vendor with no account', async () => {
+    store.seedWith(merchantStream(), [registrationStarted()], { vendorId: 'vendor-id' });
+
+    await expect(handler.execute(new ContinueOnboarding('vendor-id'))).rejects.toThrow(NoPaymentAccountError);
   });
 });
