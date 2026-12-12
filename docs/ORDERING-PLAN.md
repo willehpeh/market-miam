@@ -69,10 +69,11 @@ code* is refused for an order whose payment isn't taken: only a paid order has a
 
 ### R3. Stripe onboarding is prefilled from the mentions légales
 
-We create the vendor's Stripe account with what we already hold: business type, legal name, address, SIRET, TVA
-number, contacts and legal representative from the mentions légales, name and URL from the storefront, the caterer
-activity code. Stripe asks only for the rest: IBAN, the representative's date of birth, home address and ID, a
-société's owners. The vendor confirms what we prefilled and can edit it before accepting Stripe's terms. A vendor
+We create the vendor's Stripe account with what we already hold: business type, legal name, address, SIREN and
+contacts from the mentions légales, name and URL from the storefront, the caterer activity code. Stripe asks only for
+the rest: IBAN, a société's legal representative and owners, an entrepreneur individuel's name, date of birth and
+ID. An account token can't carry the legal representative, so Stripe asks for them on its page; the token leaves out
+the TVA number, which Stripe doesn't ask for (found in the sandbox and decided 2026-12-12). The vendor confirms what we prefilled and can edit it before accepting Stripe's terms. A vendor
 who already has a Stripe account can reuse its verified details instead (networked onboarding), and those override
 ours.
 
