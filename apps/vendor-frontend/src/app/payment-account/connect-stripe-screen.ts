@@ -31,15 +31,13 @@ import { RegistrationId } from './registration-id';
         }
       }
       @if (paymentAccount.connectionFailed()) {
-        <mm-stripe-unreachable (retry)="retry()" />
+        <mm-stripe-unreachable (retry)="proceed()" />
       } @else if (paymentAccount.connecting()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Connexion à Stripe…" />
         </div>
-      } @else if (stripeConnected()) {
-        <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Continuer sur Stripe</button>
-      } @else if (prefill(); as prefill) {
-        <button type="button" class="mt-6" (click)="paymentAccount.connect(prefill, registrationId)">Continuer sur Stripe</button>
+      } @else if (stripeConnected() || prefill()) {
+        <button type="button" class="mt-6" (click)="proceed()">Continuer sur Stripe</button>
       }
     </mm-card>
   `
@@ -48,7 +46,7 @@ export class ConnectStripeScreen {
   protected readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly legalIdentity = inject(LegalIdentityFacade);
   private readonly storefront = inject(StorefrontFacade);
-  protected readonly registrationId = new RegistrationId(crypto.randomUUID());
+  private readonly registrationId = new RegistrationId(crypto.randomUUID());
   protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed');
   protected readonly legalIdentityMissing = computed(() => this.legalIdentity.identity() === null);
   protected readonly prefill = computed(() => {
@@ -63,7 +61,7 @@ export class ConnectStripeScreen {
     this.storefront.load();
   }
 
-  protected retry(): void {
+  protected proceed(): void {
     const prefill = this.prefill();
     if (prefill && !this.stripeConnected()) {
       this.paymentAccount.connect(prefill, this.registrationId);
