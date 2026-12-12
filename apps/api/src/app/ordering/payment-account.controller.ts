@@ -4,7 +4,7 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { ContinueOnboarding, FindPaymentAccount, MerchantView, StartPaymentAccountRegistration } from '@market-miam/ordering';
+import { ContinueOnboarding, FindPaymentAccount, MerchantView, OpenPaymentDashboard, StartPaymentAccountRegistration } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
 import { PublishableKey } from './stripe/publishable-key';
 
@@ -43,5 +43,12 @@ export class PaymentAccountController {
   @UseGuards(JwtAuthGuard)
   async onboardingLink(@CurrentVendor() vendor: VerifiedVendor): Promise<{ url: string }> {
     return { url: await this.commands.execute(new ContinueOnboarding(vendor.vendorId.value())) };
+  }
+
+  @Post('dashboard-link')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(JwtAuthGuard)
+  async dashboardLink(@CurrentVendor() vendor: VerifiedVendor): Promise<{ url: string }> {
+    return { url: await this.commands.execute(new OpenPaymentDashboard(vendor.vendorId.value())) };
   }
 }
