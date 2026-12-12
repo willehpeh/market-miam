@@ -5,7 +5,7 @@ export class VendorAppAddresses {
   constructor(private readonly home: string) {}
 
   onboarding(): Onboarding {
-    return { returnAddress: this.pageAt('/dashboard'), refreshAddress: this.pageAt('/dashboard/stripe') };
+    return { returnAddress: this.pageAt('/dashboard'), refreshAddress: this.pageAt('/dashboard/stripe/suite') };
   }
 
   private pageAt(path: string): Url {
