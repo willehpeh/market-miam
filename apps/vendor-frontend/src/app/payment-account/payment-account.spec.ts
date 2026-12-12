@@ -29,6 +29,9 @@ paymentAccountContract('the store', () => {
       paymentAccount.connect(somePrefill, someRegistrationId);
       api.expectOne({ method: 'POST', url: 'https://api.stripe.com/v2/core/account_tokens' }).error(new ProgressEvent('error'));
     },
+    connectAgain: () => {
+      paymentAccount.connect(somePrefill, someRegistrationId);
+    },
   };
 });
 

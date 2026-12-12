@@ -17,5 +17,9 @@ paymentAccountContract('the fake', () => {
       paymentAccount.goUnreachable();
       paymentAccount.connect(somePrefill, someRegistrationId);
     },
+    connectAgain: () => {
+      paymentAccount.comeBack();
+      paymentAccount.connect(somePrefill, someRegistrationId);
+    },
   };
 });

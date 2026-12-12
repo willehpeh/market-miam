@@ -10,6 +10,7 @@ export interface PaymentAccountUnderTest {
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
+  connectAgain(): void;
 }
 
 export const someLegalIdentity: LegalIdentityView = {
@@ -103,6 +104,15 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       connectUnanswered();
 
       expect(paymentAccount.connecting()).toBe(false);
+    });
+
+    it('says no connection failed once the vendor connects again', () => {
+      const { paymentAccount, connectUnanswered, connectAgain } = create();
+      connectUnanswered();
+
+      connectAgain();
+
+      expect(paymentAccount.connectionFailed()).toBe(false);
     });
   });
 }
