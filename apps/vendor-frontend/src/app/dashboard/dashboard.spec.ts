@@ -200,8 +200,8 @@ describe('Dashboard', () => {
   });
 
   it.each<[string, LegalIdentityView['vatRegime'], string]>([
-    ['who charges VAT', 'assujetti', '2'],
-    ['under the franchise en base', 'franchise', '1'],
+    ['who charges VAT', 'assujetti', '3'],
+    ['under the franchise en base', 'franchise', '2'],
   ])('counts the steps of preparing to take orders of a vendor %s', async (_, vatRegime, steps) => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
