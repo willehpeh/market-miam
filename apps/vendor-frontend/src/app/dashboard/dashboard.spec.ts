@@ -237,6 +237,12 @@ describe('Dashboard', () => {
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
   });
 
+  it('shows Stripe’s checks in progress once nothing awaits the vendor', async () => {
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: false } });
+
+    expect(page.stripeChecksStep()).toHaveAccessibleDescription();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
