@@ -3,6 +3,7 @@ import { InMemoryMerchantViews, MerchantViewProjection } from '@market-miam/orde
 import {
   accountDisabled,
   accountEnabled,
+  detailsAwaited,
   detailsProvided,
   merchantStream,
   registrationConfirmed,
@@ -88,6 +89,14 @@ describe('MerchantView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
+  });
+
+  it('says the account awaits the vendor again when Stripe asks for more', async () => {
+    given(registrationStarted(), registrationConfirmed(), detailsProvided(), detailsAwaited());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
