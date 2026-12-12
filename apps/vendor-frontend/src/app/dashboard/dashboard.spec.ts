@@ -318,6 +318,12 @@ describe('Dashboard', () => {
     expect(page.queryVatRatesStep()).toBeInTheDocument();
   });
 
+  it('offers no VAT rates from the home to a vendor under the franchise en base', async () => {
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRegime: 'franchise', vatRates: someVatRates });
+
+    expect(page.queryVatRatesStep()).not.toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
