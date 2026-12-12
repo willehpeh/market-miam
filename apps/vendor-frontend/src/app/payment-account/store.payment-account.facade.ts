@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { PaymentAccountFacade } from './payment-account.facade';
-import { Connect, ContinueOnStripe, LoadPaymentAccount, paymentAccountFeature } from './payment-account.state';
+import { Connect, ContinueOnStripe, LoadPaymentAccount, OpenStripe, paymentAccountFeature } from './payment-account.state';
 import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 
@@ -14,6 +14,7 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
   readonly awaitingDetails = this.store.selectSignal(paymentAccountFeature.selectAwaitingDetails);
   readonly connectionFailed = this.store.selectSignal(paymentAccountFeature.selectConnectionFailed);
   readonly connecting = this.store.selectSignal(paymentAccountFeature.selectConnecting);
+  readonly openingStripe = this.store.selectSignal(paymentAccountFeature.selectOpeningStripe);
 
   load(): void {
     this.store.dispatch(LoadPaymentAccount());
@@ -25,5 +26,9 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
 
   connect(prefill: AccountPrefill, registrationId: RegistrationId): void {
     this.store.dispatch(Connect({ details: prefill.details(), registrationId: registrationId.value() }));
+  }
+
+  openStripe(): void {
+    this.store.dispatch(OpenStripe());
   }
 }

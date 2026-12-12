@@ -9,10 +9,13 @@ export abstract class PaymentAccountFacade {
   abstract readonly awaitingDetails: Signal<boolean>;
   abstract readonly connectionFailed: Signal<boolean>;
   abstract readonly connecting: Signal<boolean>;
+  abstract readonly openingStripe: Signal<boolean>;
 
   abstract load(): void;
 
   abstract continueOnStripe(): void;
 
   abstract connect(prefill: AccountPrefill, registrationId: RegistrationId): void;
+
+  abstract openStripe(): void;
 }
