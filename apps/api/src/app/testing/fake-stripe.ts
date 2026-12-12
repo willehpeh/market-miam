@@ -69,11 +69,17 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+type AccountLinkRequest = {
+  account: string;
+  use_case: { type: 'account_onboarding'; account_onboarding: { return_url: string; refresh_url?: string } };
+};
+
 export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private readonly pages = new Map<string, FakePage>();
   private readonly paymentMethods = new Map<string, { email: string; name: string }>();
   private baseUrl = '';
+  private accountLinks = 0;
   private server!: Server;
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
@@ -221,6 +227,9 @@ export class FakeStripe {
       }
       return send(res, 200, this.asReturned(account, url.searchParams.getAll('include')));
     }
+    if (req.method === 'POST' && url.pathname === '/v2/core/account_links') {
+      return this.createAccountLink(JSON.parse(await bodyOf(req)) as AccountLinkRequest, res);
+    }
     if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
       return this.createPage(new URLSearchParams(await bodyOf(req)), req.headers['stripe-account'], res);
     }
@@ -244,6 +253,17 @@ export class FakeStripe {
       return send(res, 200, this.pageAsReturned(page, url.searchParams.getAll('expand[]')));
     }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
+  }
+
+  private createAccountLink({ account, use_case }: AccountLinkRequest, res: ServerResponse): void {
+    if (!this.accounts.some((held) => held.id === account)) {
+      return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${account}.` } });
+    }
+    if (!use_case.account_onboarding.refresh_url) {
+      return send(res, 400, { error: { code: 'invalid_fields', message: 'use_case.account_onboarding.refresh_url: Required request field missing' } });
+    }
+    this.accountLinks += 1;
+    send(res, 200, { object: 'v2.core.account_link', account, url: `${this.baseUrl}setup/e/${account}/${this.accountLinks}`, use_case });
   }
 
   private createPage(form: URLSearchParams, account: string | string[] | undefined, res: ServerResponse): void {
