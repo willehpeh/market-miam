@@ -1,14 +1,5 @@
 import { LegalIdentityView } from '../legal-identity/legal-identity';
-
-type AccountDetails = { entity: 'company' | 'individual' };
-
-class AccountPrefill {
-  constructor(private readonly identity: LegalIdentityView) {}
-
-  details(): AccountDetails {
-    return {} as AccountDetails;
-  }
-}
+import { AccountPrefill } from './account-prefill';
 
 const identity: LegalIdentityView = {
   siret: '73282932000074',
