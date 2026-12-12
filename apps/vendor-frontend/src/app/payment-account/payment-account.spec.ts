@@ -108,7 +108,8 @@ describe('Connecting to Stripe', () => {
     paymentAccount.connect(somePrefill);
     api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
     api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' }).flush(null, { status: 202, statusText: 'Accepted' });
-    api.match('/api/payment-account').forEach((poll) => poll.flush({ canTakePayments: false, registration: 'started', publishableKey: 'pk_test_served' }));
+    vi.advanceTimersByTime(2000);
+    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'started', publishableKey: 'pk_test_served' });
 
     vi.advanceTimersByTime(2000);
 
