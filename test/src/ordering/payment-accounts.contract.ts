@@ -9,6 +9,7 @@ import {
   PaymentAccounts,
   RegistrationId,
 } from '@market-miam/ordering';
+import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 
 export type PaymentAccountsUnderTest = {
@@ -48,6 +49,20 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken });
 
       expect(creation).toBe('refused');
+    });
+
+    it('makes a link to the onboarding of an account it made, on the payment provider’s site', async () => {
+      const { accounts, newAccountToken, accountsMadeFor } = await create();
+      const registrationId = `registration-${randomUUID()}`;
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()) });
+      const [accountId] = await accountsMadeFor(registrationId);
+
+      const link = accounts.onboardingLinkFor(new PaymentAccountId(accountId), {
+        returnAddress: new Url('https://vendor.marketmiam.test/dashboard'),
+        refreshAddress: new Url('https://vendor.marketmiam.test/dashboard/stripe'),
+      });
+
+      await expect(link).resolves.toSatisfy((url: Url) => url.value().startsWith('http'));
     });
 
     it('reads a new account, for its vendor and registration, its card payments inactive', async () => {
