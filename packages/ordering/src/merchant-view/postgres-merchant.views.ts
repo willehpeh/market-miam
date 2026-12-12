@@ -30,7 +30,11 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   async enable(vendorId: string): Promise<void> {
-    await this.recordCardPayments(vendorId, true);
+    await this.db.query(
+      `INSERT INTO merchant_views (vendor_id, can_take_payments) VALUES ($1, true)
+       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = true`,
+      [vendorId],
+    );
   }
 
   async disable(vendorId: string): Promise<void> {
