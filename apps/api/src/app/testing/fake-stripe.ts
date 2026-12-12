@@ -69,6 +69,10 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+function refuseAccess(res: ServerResponse, accountId: string): void {
+  send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
+}
+
 type AccountLinkRequest = {
   account: string;
   use_case: { type: 'account_onboarding'; account_onboarding: { return_url: string; refresh_url?: string } };
@@ -232,7 +236,7 @@ export class FakeStripe {
     if (req.method === 'GET' && accountId) {
       const account = this.accounts.find((held) => held.id === accountId);
       if (!account) {
-        return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
+        return refuseAccess(res, accountId);
       }
       return send(res, 200, this.asReturned(account, url.searchParams.getAll('include')));
     }
@@ -270,7 +274,7 @@ export class FakeStripe {
 
   private createAccountLink({ account, use_case }: AccountLinkRequest, res: ServerResponse): void {
     if (!this.accounts.some((held) => held.id === account)) {
-      return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${account}.` } });
+      return refuseAccess(res, account);
     }
     if (!use_case.account_onboarding.refresh_url) {
       return send(res, 400, { error: { code: 'invalid_fields', message: 'use_case.account_onboarding.refresh_url: Required request field missing' } });
@@ -282,7 +286,7 @@ export class FakeStripe {
   private createLoginLink(accountId: string, res: ServerResponse): void {
     const account = this.accounts.find((held) => held.id === accountId);
     if (!account) {
-      return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
+      return refuseAccess(res, accountId);
     }
     if (!account.onboarded) {
       return send(res, 400, { error: { type: 'invalid_request_error', message: 'Cannot create a login link for an account that has not completed onboarding.' } });
