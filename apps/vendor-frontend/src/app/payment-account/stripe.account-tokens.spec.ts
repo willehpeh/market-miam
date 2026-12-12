@@ -1,22 +1,11 @@
 import { onTestFinished } from 'vitest';
-import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { EMPTY, Observable } from 'rxjs';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 import { AccountPrefill } from './account-prefill';
-
-abstract class AccountTokens {
-  abstract make(prefill: AccountPrefill, publishableKey: string): Observable<string>;
-}
-
-@Injectable()
-class StripeAccountTokens implements AccountTokens {
-  make(): Observable<string> {
-    return EMPTY;
-  }
-}
+import { AccountTokens } from './account-tokens';
+import { StripeAccountTokens } from './stripe.account-tokens';
 
 const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
 
