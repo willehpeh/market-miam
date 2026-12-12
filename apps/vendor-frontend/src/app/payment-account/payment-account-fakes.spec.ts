@@ -1,4 +1,4 @@
-import { paymentAccountContract } from './payment-account.contract';
+import { paymentAccountContract, somePrefill } from './payment-account.contract';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
 
 paymentAccountContract('the fake', () => {
@@ -12,6 +12,10 @@ paymentAccountContract('the fake', () => {
     continueUnanswered: () => {
       paymentAccount.goUnreachable();
       paymentAccount.continueOnStripe();
+    },
+    connectUnanswered: () => {
+      paymentAccount.goUnreachable();
+      paymentAccount.connect(somePrefill);
     },
   };
 });

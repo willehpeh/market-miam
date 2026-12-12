@@ -2,7 +2,7 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { paymentAccountContract } from './payment-account.contract';
+import { paymentAccountContract, somePrefill } from './payment-account.contract';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { providePaymentAccount } from './payment-account.providers';
 import { ExternalNavigation } from '../core/external-navigation';
@@ -21,6 +21,10 @@ paymentAccountContract('the store', () => {
     continueUnanswered: () => {
       paymentAccount.continueOnStripe();
       api.expectOne('/api/payment-account/onboarding-link').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    },
+    connectUnanswered: () => {
+      paymentAccount.connect(somePrefill);
+      api.expectOne({ method: 'POST', url: 'https://api.stripe.com/v2/core/account_tokens' }).error(new ProgressEvent('error'));
     },
   };
 });
