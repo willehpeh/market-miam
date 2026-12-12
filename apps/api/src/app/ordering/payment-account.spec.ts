@@ -53,4 +53,10 @@ describe('The vendor’s payment account over HTTP', () => {
       refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe',
     });
   });
+
+  it('refuses as a bad request a link for a vendor with no account', async () => {
+    const response = await vendor.onboardingLink().expect(400);
+
+    expect(response.body.message).toContain('no payment account');
+  });
 });
