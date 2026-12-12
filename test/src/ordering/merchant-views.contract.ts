@@ -38,6 +38,14 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started' });
     });
 
+    it('says a merchant whose registration is confirmed cannot take payments yet', async () => {
+      await store.start('v1');
+
+      await store.confirm('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+    });
+
     it('says an enabled merchant can take payments', async () => {
       await store.enable('v1');
 
