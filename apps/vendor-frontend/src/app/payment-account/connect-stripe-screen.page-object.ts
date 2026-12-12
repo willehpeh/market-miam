@@ -6,6 +6,8 @@ import { PaymentAccountFacade } from './payment-account.facade';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
 import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
 import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
+import { StorefrontFacade } from '../storefront/storefront.facade';
+import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
 
 // Connecting the vendor's Stripe account: what we send Stripe, and on to Stripe's own page.
 export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScreen> {
@@ -16,12 +18,14 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
   static async render({
     paymentAccount = new FakePaymentAccountFacade(),
     legalIdentity = new FakeLegalIdentityFacade(),
-  }: { paymentAccount?: PaymentAccountFacade; legalIdentity?: LegalIdentityFacade } = {}) {
+    storefront = new FakeStorefrontFacade(),
+  }: { paymentAccount?: PaymentAccountFacade; legalIdentity?: LegalIdentityFacade; storefront?: StorefrontFacade } = {}) {
     const view = await render(ConnectStripeScreen, {
       providers: [
         provideRouter([]),
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: LegalIdentityFacade, useValue: legalIdentity },
+        { provide: StorefrontFacade, useValue: storefront },
       ],
     });
     return new ConnectStripeScreenPageObject(view);
@@ -29,6 +33,10 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
 
   queryMentionsLegalesLink(): HTMLElement | null {
     return screen.queryByRole('link', { name: /mentions légales/i });
+  }
+
+  queryLoader(): HTMLElement | null {
+    return screen.queryByRole('status');
   }
 
   queryAlert(): HTMLElement | null {

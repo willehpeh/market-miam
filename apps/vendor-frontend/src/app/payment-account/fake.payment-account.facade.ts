@@ -17,6 +17,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   readonly connectionFailed = this.failing.asReadonly();
   readonly connecting = this.connectingNow.asReadonly();
   continuedOnStripe = false;
+  readonly connections: { prefill: AccountPrefill; registrationId: RegistrationId }[] = [];
 
   answering(account: PaymentAccountView): void {
     this.answer = account;
@@ -35,7 +36,8 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
     this.failing.set(!this.reachable);
   }
 
-  connect(_prefill: AccountPrefill, _registrationId: RegistrationId): void {
+  connect(prefill: AccountPrefill, registrationId: RegistrationId): void {
+    this.connections.push({ prefill, registrationId });
     this.connectingNow.set(true);
     this.failing.set(!this.reachable);
   }
