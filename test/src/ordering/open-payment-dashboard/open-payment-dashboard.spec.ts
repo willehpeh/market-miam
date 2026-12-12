@@ -1,5 +1,11 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPaymentAccounts, Merchants, OpenPaymentDashboard, OpenPaymentDashboardHandler } from '@market-miam/ordering';
+import {
+  InMemoryPaymentAccounts,
+  Merchants,
+  NoPaymentAccountError,
+  OpenPaymentDashboard,
+  OpenPaymentDashboardHandler,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 
@@ -20,5 +26,11 @@ describe('Open Payment Dashboard', () => {
     const link = await handler.execute(new OpenPaymentDashboard('vendor-id'));
 
     expect(accounts.dashboardAt(link)).toBe('acct_test_1');
+  });
+
+  it('refuses a vendor with no account', async () => {
+    store.seedWith(merchantStream(), [registrationStarted()], { vendorId: 'vendor-id' });
+
+    await expect(handler.execute(new OpenPaymentDashboard('vendor-id'))).rejects.toThrow(NoPaymentAccountError);
   });
 });
