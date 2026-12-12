@@ -18,7 +18,7 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
     it('says the vendor can take payments once the api says so', () => {
       const { paymentAccount, loadAnswered } = create();
 
-      loadAnswered({ canTakePayments: true });
+      loadAnswered({ canTakePayments: true, registration: 'confirmed' });
 
       expect(paymentAccount.canTakePayments()).toBe(true);
     });

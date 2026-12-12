@@ -794,7 +794,7 @@ describe('Dashboard', () => {
 
     it('counts the new orders on today’s market while it can take them', async () => {
       const paymentAccount = new FakePaymentAccountFacade();
-      paymentAccount.answering({ canTakePayments: true });
+      paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
       const orders = new FakeOrdersFacade();
       orders.holding('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
       orders.load('market-1');

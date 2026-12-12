@@ -8,6 +8,7 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
   private readonly store = inject(Store);
 
   readonly canTakePayments = this.store.selectSignal(paymentAccountFeature.selectCanTakePayments);
+  readonly registration = this.store.selectSignal(paymentAccountFeature.selectRegistration);
 
   load(): void {
     this.store.dispatch(LoadPaymentAccount());
