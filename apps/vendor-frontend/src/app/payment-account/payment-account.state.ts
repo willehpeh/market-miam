@@ -9,6 +9,8 @@ export const LoadPaymentAccountSuccess = createAction(
 
 export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Payment Account Failure');
 
+export const ContinueOnStripe = createAction('[Payment Account] Continue On Stripe');
+
 export interface PaymentAccountState {
   canTakePayments: boolean;
   registration: RegistrationStatus;

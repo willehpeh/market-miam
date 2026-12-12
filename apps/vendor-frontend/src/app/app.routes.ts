@@ -29,6 +29,10 @@ export const appRoutes: Route[] = [
         children: vatRatesRoutes,
       },
       {
+        path: 'stripe',
+        loadComponent: () => import('./payment-account/connect-stripe-screen').then(m => m.ConnectStripeScreen),
+      },
+      {
         path: 'qr-code',
         loadComponent: () => import('./qr-code/qr-code-screen').then(m => m.QrCodeScreen),
       },

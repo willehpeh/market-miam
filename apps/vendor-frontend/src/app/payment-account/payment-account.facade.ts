@@ -6,4 +6,6 @@ export abstract class PaymentAccountFacade {
   abstract readonly registration: Signal<RegistrationStatus>;
 
   abstract load(): void;
+
+  abstract continueOnStripe(): void;
 }

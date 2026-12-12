@@ -1,19 +1,13 @@
-import { Component } from '@angular/core';
-import { fireEvent, render, screen } from '@testing-library/angular';
-import { provideRouter } from '@angular/router';
-import { PaymentAccountFacade } from './payment-account.facade';
+import { ConnectStripeScreenPageObject } from './connect-stripe-screen.page-object';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
-
-@Component({ template: '' })
-class ConnectStripeScreen {}
 
 describe('ConnectStripeScreen', () => {
   it('carries a vendor whose account Stripe has opened on to Stripe', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
-    await render(ConnectStripeScreen, { providers: [provideRouter([]), { provide: PaymentAccountFacade, useValue: paymentAccount }] });
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
-    fireEvent.click(screen.getByRole('button', { name: /continuer sur stripe/i }));
+    page.continueOnStripe();
 
     expect(paymentAccount.continuedOnStripe).toBe(true);
   });

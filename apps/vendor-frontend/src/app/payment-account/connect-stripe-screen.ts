@@ -1,0 +1,18 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Card } from '../core/card';
+import { PaymentAccountFacade } from './payment-account.facade';
+
+@Component({
+  selector: 'mm-connect-stripe-screen',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Card],
+  template: `
+    <mm-card back="/dashboard">
+      <h1 class="text-xl leading-tight">Connecter Stripe</h1>
+      <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Continuer sur Stripe</button>
+    </mm-card>
+  `
+})
+export class ConnectStripeScreen {
+  protected readonly paymentAccount = inject(PaymentAccountFacade);
+}
