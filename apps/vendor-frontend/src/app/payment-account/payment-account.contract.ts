@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
+import { Signal } from '@angular/core';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
 
+export type ConnectingFacade = PaymentAccountFacade & { readonly connecting: Signal<boolean> };
+
 export interface PaymentAccountUnderTest {
-  paymentAccount: PaymentAccountFacade;
+  paymentAccount: ConnectingFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
 }
@@ -50,6 +53,12 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       continueUnanswered();
 
       expect(paymentAccount.connectionFailed()).toBe(true);
+    });
+
+    it('says the vendor is not connecting before they connect', () => {
+      const { paymentAccount } = create();
+
+      expect(paymentAccount.connecting()).toBe(false);
     });
   });
 }
