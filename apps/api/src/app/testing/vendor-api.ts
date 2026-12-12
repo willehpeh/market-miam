@@ -100,6 +100,10 @@ export class VendorApi {
     return this.call('get', '/payment-account');
   }
 
+  onboardingLink(): Test {
+    return this.call('post', '/payment-account/onboarding-link');
+  }
+
   todaysOrders(marketId: string): Test {
     return this.call('get', '/orders/today').query({ market: marketId });
   }

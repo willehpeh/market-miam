@@ -41,4 +41,16 @@ describe('The vendor’s payment account over HTTP', () => {
 
     expect(response.body.publishableKey).toBe(FAKE_PUBLISHABLE_KEY);
   });
+
+  it('answers a link to Stripe’s onboarding for the vendor’s opened account, back to the vendor app', async () => {
+    const accountId = await openForOrders(app, vendor, paymentAccounts, { cardPayments: 'restricted' });
+
+    const response = await vendor.onboardingLink().expect(200);
+
+    expect(paymentAccounts.onboardingAt(response.body.url)).toEqual({
+      accountId,
+      returnAddress: 'https://vendor.marketmiam.test/dashboard',
+      refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe',
+    });
+  });
 });

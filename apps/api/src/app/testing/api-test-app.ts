@@ -84,6 +84,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
             STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
             STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
             STRIPE_PUBLISHABLE_KEY: FAKE_PUBLISHABLE_KEY,
+            VENDOR_APP_URL: 'https://vendor.marketmiam.test',
           }),
         ],
       }),
