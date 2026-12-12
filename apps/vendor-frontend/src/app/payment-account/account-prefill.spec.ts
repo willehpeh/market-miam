@@ -20,4 +20,8 @@ describe('AccountPrefill', () => {
   it('prefills a company for mentions légales with a legal form', () => {
     expect(new AccountPrefill(identity).details().entity).toBe('company');
   });
+
+  it('prefills an individual for mentions légales without a legal form', () => {
+    expect(new AccountPrefill({ ...identity, legalForm: null }).details().entity).toBe('individual');
+  });
 });
