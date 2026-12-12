@@ -270,6 +270,17 @@ describe('Dashboard', () => {
     expect(page.queryOpenStripeButton()).not.toBeInTheDocument();
   });
 
+  const takingPayments: PaymentAccountView = { canTakePayments: true, registration: 'confirmed', awaitingDetails: false };
+
+  it('opens Stripe once the vendor taps Ouvrir mon Stripe', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRates: someVatRates, paymentAccount });
+
+    page.openStripe();
+
+    expect(paymentAccount.openingStripe()).toBe(true);
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
