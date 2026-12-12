@@ -139,4 +139,15 @@ describe('ConnectStripeScreen', () => {
 
     expect(page.queryLoader()).toBeInTheDocument();
   });
+
+  it('says when the connection failed', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+
+    page.continueOnStripe();
+
+    expect(page.queryAlert()).toBeInTheDocument();
+    expect(page.queryLoader()).not.toBeInTheDocument();
+  });
 });
