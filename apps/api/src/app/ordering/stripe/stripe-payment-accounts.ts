@@ -3,6 +3,7 @@ import {
   CardPaymentsDisabled,
   CardPaymentsEnabled,
   InformationDue,
+  Onboarding,
   NothingDue,
   PaymentAccount,
   PaymentAccountId,
@@ -10,6 +11,7 @@ import {
   Registration,
   RegistrationId,
 } from '@market-miam/ordering';
+import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
@@ -52,8 +54,19 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
   }
 
-  async onboardingLinkFor(): Promise<Url> {
-    throw new Error('Onboarding links are not built yet');
+  async onboardingLinkFor(accountId: PaymentAccountId, { returnAddress, refreshAddress }: Onboarding): Promise<Url> {
+    const response = await this.stripe.post('v2/core/account_links', {
+      body: {
+        account: accountId.value(),
+        use_case: {
+          type: 'account_onboarding',
+          account_onboarding: { return_url: returnAddress.value(), refresh_url: refreshAddress.value() },
+        },
+      },
+      idempotencyKey: randomUUID(),
+    });
+    const { url } = (await response.json()) as { url: string };
+    return new Url(url);
   }
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
