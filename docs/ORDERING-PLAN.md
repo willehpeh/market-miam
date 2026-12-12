@@ -135,7 +135,7 @@ changed (a processor, a command).
 | Event | Carries | When |
 |---|---|---|
 | `PaymentAccountRegistrationStarted` | Registration ID, account token | The vendor taps *Connect Stripe*. Refused while a registration is open or an account exists, so a double tap makes one account |
-| `PaymentAccountRegistrationFailed` | Registration ID, our code | Stripe refuses the creation for good: a 4xx with its code. A used or expired token counts only once no account was created for the registration. A timeout, a 5xx or a 429 is retried with the same key, never counted as a refusal, or a lost success would let the next tap make a second account (ADR 0068). The vendor can try again |
+| `PaymentAccountRegistrationFailed` | Registration ID | Stripe refuses the creation for good: a 4xx with its code, read by support in Stripe's request logs; our own code waits for a failure the vendor can fix themselves, which the screen would word differently (decided 2026-12-12). A used or expired token counts only once no account was created for the registration. A timeout, a 5xx or a 429 is retried with the same key, never counted as a refusal, or a lost success would let the next tap make a second account (ADR 0068). The vendor can try again |
 | `PaymentAccountUpdateDetected` | Stripe's event ID, account ID | Every account webhook, before anything else happens, on a stream of its own named after Stripe's event: a replay finds it taken and records nothing (ADR 0067). Internal to Ordering |
 | `PaymentAccountRegistrationConfirmed` | Stripe account ID | A notice confirms the account, which ends the registration |
 | `PaymentAccountEnabled` | Nothing more | Card payments become `active`, the only status that lets an order through (R4). The first time, onboarding is done |
