@@ -25,5 +25,9 @@ paymentAccountContract('the fake', () => {
       paymentAccount.goUnreachable();
       paymentAccount.openStripe();
     },
+    openAgain: () => {
+      paymentAccount.comeBack();
+      paymentAccount.openStripe();
+    },
   };
 });
