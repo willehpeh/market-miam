@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { OnboardingLink, PaymentAccount, ServedPaymentAccount } from './payment-account';
+import { DashboardLink, OnboardingLink, PaymentAccount, ServedPaymentAccount } from './payment-account';
 import { environment } from '../../environments/environment';
 
 @Injectable()
@@ -14,6 +14,10 @@ export class HttpPaymentAccount implements PaymentAccount {
 
   onboardingLink(): Observable<OnboardingLink> {
     return this.http.post<OnboardingLink>(`${environment.apiBaseUrl}/api/payment-account/onboarding-link`, {});
+  }
+
+  dashboardLink(): Observable<DashboardLink> {
+    return this.http.post<DashboardLink>(`${environment.apiBaseUrl}/api/payment-account/dashboard-link`, {});
   }
 
   register(registrationId: string, accountToken: string): Observable<void> {

@@ -13,6 +13,8 @@ import {
   LoadPaymentAccount,
   LoadPaymentAccountFailure,
   LoadPaymentAccountSuccess,
+  OpenStripe,
+  OpenStripeFailure,
   paymentAccountFeature,
 } from './payment-account.state';
 
@@ -47,6 +49,18 @@ export class PaymentAccountEffects {
           tap(({ url }) => this.navigation.goTo(url)),
           ignoreElements(),
           catchError(() => of(ContinueOnStripeFailure())),
+        ),
+      ),
+    ),
+  );
+
+  openStripe$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(OpenStripe),
+      exhaustMap(() =>
+        this.paymentAccount.dashboardLink().pipe(
+          ignoreElements(),
+          catchError(() => of(OpenStripeFailure())),
         ),
       ),
     ),

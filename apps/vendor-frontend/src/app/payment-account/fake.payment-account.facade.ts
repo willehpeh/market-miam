@@ -48,6 +48,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
 
   openStripe(): void {
     this.openingNow.set(true);
+    this.failing.set(!this.reachable);
   }
 
   load(): void {

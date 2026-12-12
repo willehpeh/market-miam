@@ -16,8 +16,13 @@ export interface OnboardingLink {
   url: string;
 }
 
+export interface DashboardLink {
+  url: string;
+}
+
 export abstract class PaymentAccount {
   abstract view(): Observable<ServedPaymentAccount>;
   abstract onboardingLink(): Observable<OnboardingLink>;
+  abstract dashboardLink(): Observable<DashboardLink>;
   abstract register(registrationId: string, accountToken: string): Observable<void>;
 }
