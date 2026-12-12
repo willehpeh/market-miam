@@ -131,4 +131,12 @@ describe('ConnectStripeScreen', () => {
     const [first, second] = paymentAccount.connections.map(({ registrationId }) => registrationId.value());
     expect(first).not.toBe(second);
   });
+
+  it('shows the vendor their connection under way', async () => {
+    const page = await ConnectStripeScreenPageObject.render({ legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+
+    page.continueOnStripe();
+
+    expect(page.queryLoader()).toBeInTheDocument();
+  });
 });
