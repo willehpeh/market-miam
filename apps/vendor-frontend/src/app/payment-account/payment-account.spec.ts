@@ -1,3 +1,4 @@
+import { onTestFinished, vi } from 'vitest';
 import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
@@ -97,5 +98,20 @@ describe('Connecting to Stripe', () => {
 
     const { request } = api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' });
     expect(request.body).toEqual({ registrationId: expect.any(String), accountToken: 'accttok_test_1' });
+  });
+
+  it('asks the api again while the registration is under way', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    paymentAccount.connect(somePrefill);
+    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
+    api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' }).flush(null, { status: 202, statusText: 'Accepted' });
+    api.match('/api/payment-account').forEach((poll) => poll.flush({ canTakePayments: false, registration: 'started', publishableKey: 'pk_test_served' }));
+
+    vi.advanceTimersByTime(2000);
+
+    expect(api.match('/api/payment-account')).toHaveLength(1);
   });
 });
