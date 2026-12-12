@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
+import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
 
@@ -76,6 +77,9 @@ export class StripePaymentAccounts implements PaymentAccounts {
 
   async dashboardLinkFor(accountId: PaymentAccountId): Promise<Url> {
     const response = await this.stripe.post(`v1/accounts/${accountId.value()}/login_links`, { body: {}, idempotencyKey: randomUUID() });
+    if (!response.ok) {
+      throw new DashboardLinkRefusedByStripeError(response.status, await response.text());
+    }
     const { url } = (await response.json()) as { url: string };
     return new Url(url);
   }

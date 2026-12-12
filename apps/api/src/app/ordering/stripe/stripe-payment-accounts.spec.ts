@@ -15,8 +15,7 @@ import { FakeStripe } from '../../testing/fake-stripe';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
-
-class DashboardLinkRefusedByStripeError extends Error {}
+import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;
