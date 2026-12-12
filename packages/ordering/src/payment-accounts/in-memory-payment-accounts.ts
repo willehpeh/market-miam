@@ -11,8 +11,11 @@ export type ExistingAccount = { vendorId: string; registrationId: string; accoun
 
 type HeldAccount = ExistingAccount & { cardPayments: CardPayments; accountToken?: string };
 
+export type StartedOnboarding = { accountId: string; returnAddress: string; refreshAddress: string };
+
 export class InMemoryPaymentAccounts implements PaymentAccounts {
   private readonly held: Map<string, HeldAccount>;
+  private readonly onboardings = new Map<string, StartedOnboarding>();
   private reachable = true;
 
   static accountIdFor(registrationId: string): string {
@@ -61,6 +64,10 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
         ),
       );
     });
+  }
+
+  onboardingAt(link: string): StartedOnboarding | undefined {
+    return this.onboardings.get(link);
   }
 
   accountsMadeFor(registrationId: string): string[] {
