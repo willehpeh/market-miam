@@ -51,14 +51,14 @@ import { OpenStripe } from '../payment-account/open-stripe';
       }
       @if (published()) {
         <mm-ordering-setup [address]="address()" [stripeConnected]="stripeConnected()" [awaitingDetails]="awaitingDetails()" [canTakePayments]="canTakePayments()" [chargesVat]="chargesVat()" [vatRatesSet]="vatRatesSet()">
-          <mm-open-stripe class="mt-3" (open)="openStripe()" />
+          <mm-open-stripe class="mt-3" [opening]="openingStripe()" (open)="openStripe()" />
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         @if (canTakePayments()) {
           <mm-card>
             <div class="flex items-center justify-between gap-4">
               <p class="text-sm text-muted">Vos paiements et virements</p>
-              <mm-open-stripe (open)="openStripe()" />
+              <mm-open-stripe [opening]="openingStripe()" (open)="openStripe()" />
             </div>
           </mm-card>
         }
@@ -123,6 +123,7 @@ export class Dashboard {
   protected readonly legalIdentityProvided = computed(() => !!this.legalIdentity.identity());
   protected readonly canTakePayments = this.paymentAccount.canTakePayments;
   protected readonly awaitingDetails = this.paymentAccount.awaitingDetails;
+  protected readonly openingStripe = this.paymentAccount.openingStripe;
   protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed' && !this.paymentAccount.awaitingDetails());
   protected readonly chargesVat = computed(() => this.legalIdentity.identity()?.vatRegime === 'assujetti');
   protected readonly vatRatesSet = computed(() => this.catalogue.vatRates() !== undefined);
