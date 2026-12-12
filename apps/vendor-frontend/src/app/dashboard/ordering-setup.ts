@@ -51,18 +51,24 @@ import { StepBadge } from './step-badge';
               } @else {
                 <div
                   role="group"
-                  class="flex items-center gap-4 py-5"
+                  class="py-5"
                   [attr.aria-labelledby]="'step-' + index + '-title'"
                   [attr.aria-describedby]="step.detail ? 'step-' + index + '-detail' : null"
                 >
-                  <mm-step-badge [done]="step.done" [number]="index + 1" />
-                  <div class="flex-1">
-                    <p [id]="'step-' + index + '-title'" class="text-lg font-bold text-ink">{{ step.title }}</p>
-                    @if (step.detail) {
-                      <p [id]="'step-' + index + '-detail'" class="text-sm text-muted">{{ step.detail }}</p>
-                      <ng-content />
-                    }
+                  <div class="flex items-center gap-4">
+                    <mm-step-badge [done]="step.done" [number]="index + 1" />
+                    <div class="flex-1">
+                      <p [id]="'step-' + index + '-title'" class="text-lg font-bold text-ink">{{ step.title }}</p>
+                      @if (step.detail) {
+                        <p [id]="'step-' + index + '-detail'" class="text-sm text-muted">{{ step.detail }}</p>
+                      }
+                    </div>
                   </div>
+                  @if (step.detail) {
+                    <div class="mt-3 pl-13">
+                      <ng-content />
+                    </div>
+                  }
                 </div>
               }
             </li>

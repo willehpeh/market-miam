@@ -51,15 +51,13 @@ import { OpenStripe } from '../payment-account/open-stripe';
       }
       @if (published()) {
         <mm-ordering-setup [address]="address()" [stripeConnected]="stripeConnected()" [awaitingDetails]="awaitingDetails()" [canTakePayments]="canTakePayments()" [chargesVat]="chargesVat()" [vatRatesSet]="vatRatesSet()">
-          <mm-open-stripe class="mt-3" [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
+          <mm-open-stripe [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         @if (canTakePayments()) {
           <mm-card>
-            <div class="flex items-center justify-between gap-4">
-              <p class="text-sm text-muted">Vos paiements et virements</p>
-              <mm-open-stripe [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
-            </div>
+            <p class="text-sm text-muted">Vos paiements et virements</p>
+            <mm-open-stripe class="mt-3" [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
           </mm-card>
         }
         <mm-bilan-prompt [unrated]="unrated()" />
