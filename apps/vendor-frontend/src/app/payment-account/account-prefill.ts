@@ -1,4 +1,5 @@
 import { LegalIdentityView } from '../legal-identity/legal-identity';
+import { InternationalPhone } from './international-phone';
 
 export type AccountDetails = {
   entity: 'company' | 'individual';
@@ -25,15 +26,7 @@ export class AccountPrefill {
       ...this.entity,
       siren: this.identity.siret.slice(0, 9),
       contactEmail: this.identity.contactEmail,
-      phone: this.internationalPhone(),
+      phone: new InternationalPhone(this.identity.phone).value(),
     };
-  }
-
-  private internationalPhone(): string | null {
-    const phone = this.identity.phone.replace(/[\s.-]/g, '');
-    if (/^\+\d+$/.test(phone)) {
-      return phone;
-    }
-    return /^0\d{9}$/.test(phone) ? `+33${phone.slice(1)}` : null;
   }
 }
