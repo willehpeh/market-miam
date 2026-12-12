@@ -9,6 +9,8 @@ import {
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   accountEnabled,
+  detailsAwaited,
+  detailsProvided,
   issueDetected,
   issueResolved,
   merchantStream,
@@ -17,6 +19,10 @@ import {
   registrationStarted,
 } from '../merchant-events';
 import { TestObservePaymentAccount } from './test-data';
+
+class DetailsAwaited {
+  describeTo(): void {}
+}
 
 describe('Observe Payment Account', () => {
   let store: InMemoryEventStore;
@@ -128,5 +134,13 @@ describe('Observe Payment Account', () => {
     await handler.execute(TestObservePaymentAccount.with({ cardPayments: new CardPaymentsEnabled() }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...issueResolved() })]);
+  });
+
+  it('records that the account awaits the vendor’s details once Stripe asks for them', async () => {
+    given(registrationStarted(), registrationConfirmed(), detailsProvided());
+
+    await handler.execute(TestObservePaymentAccount.with({ details: new DetailsAwaited() }));
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...detailsAwaited() })]);
   });
 });
