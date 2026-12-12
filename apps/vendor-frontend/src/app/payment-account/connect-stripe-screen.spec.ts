@@ -121,15 +121,15 @@ describe('ConnectStripeScreen', () => {
   });
 
   it('makes a new registration ID on each visit', async () => {
-    const paymentAccount = new FakePaymentAccountFacade();
-    const firstVisit = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    const onFirstVisit = new FakePaymentAccountFacade();
+    const firstVisit = await ConnectStripeScreenPageObject.render({ paymentAccount: onFirstVisit, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
     firstVisit.continueOnStripe().leave();
 
-    const secondVisit = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    const onSecondVisit = new FakePaymentAccountFacade();
+    const secondVisit = await ConnectStripeScreenPageObject.render({ paymentAccount: onSecondVisit, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
     secondVisit.continueOnStripe();
 
-    const [first, second] = paymentAccount.connections.map(({ registrationId }) => registrationId.value());
-    expect(first).not.toBe(second);
+    expect(onFirstVisit.connections[0].registrationId.value()).not.toBe(onSecondVisit.connections[0].registrationId.value());
   });
 
   it('shows the vendor their connection under way', async () => {

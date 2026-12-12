@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
+import { Spinner } from '../core/spinner';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { StripeUnreachable } from './stripe-unreachable';
 import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
@@ -11,7 +12,7 @@ import { RegistrationId } from './registration-id';
 @Component({
   selector: 'mm-connect-stripe-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card, StripeUnreachable],
+  imports: [RouterLink, Card, Spinner, StripeUnreachable],
   template: `
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Connecter Stripe</h1>
@@ -31,6 +32,10 @@ import { RegistrationId } from './registration-id';
       }
       @if (paymentAccount.connectionFailed()) {
         <mm-stripe-unreachable />
+      } @else if (paymentAccount.connecting()) {
+        <div class="mx-auto grid h-32 place-items-center">
+          <mm-spinner label="Connexion à Stripe…" />
+        </div>
       } @else if (stripeConnected()) {
         <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Continuer sur Stripe</button>
       } @else if (prefill(); as prefill) {
