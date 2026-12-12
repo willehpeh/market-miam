@@ -19,8 +19,8 @@ describe('CanTakePayments', () => {
   });
 
   const openedFor = async (vendorId: string): Promise<void> => {
-    await views.start(vendorId);
-    await views.confirm(vendorId);
+    await views.startRegistration(vendorId);
+    await views.confirmRegistration(vendorId);
   };
 
   it('says the vendor publishing at the subdomain can take payments while their account takes card payments', async () => {

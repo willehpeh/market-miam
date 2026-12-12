@@ -16,15 +16,15 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
     return rows[0] && { canTakePayments: rows[0].can_take_payments, registration: rows[0].registration };
   }
 
-  async start(vendorId: string): Promise<void> {
+  async startRegistration(vendorId: string): Promise<void> {
     await this.recordRegistration(vendorId, 'started');
   }
 
-  async fail(vendorId: string): Promise<void> {
+  async failRegistration(vendorId: string): Promise<void> {
     await this.recordRegistration(vendorId, 'failed');
   }
 
-  async confirm(vendorId: string): Promise<void> {
+  async confirmRegistration(vendorId: string): Promise<void> {
     await this.recordRegistration(vendorId, 'confirmed');
   }
 

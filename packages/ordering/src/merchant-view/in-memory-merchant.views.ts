@@ -9,15 +9,15 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
     return this.merchants.get(vendorId);
   }
 
-  async start(vendorId: string): Promise<void> {
+  async startRegistration(vendorId: string): Promise<void> {
     this.recordRegistration(vendorId, 'started');
   }
 
-  async fail(vendorId: string): Promise<void> {
+  async failRegistration(vendorId: string): Promise<void> {
     this.recordRegistration(vendorId, 'failed');
   }
 
-  async confirm(vendorId: string): Promise<void> {
+  async confirmRegistration(vendorId: string): Promise<void> {
     this.recordRegistration(vendorId, 'confirmed');
   }
 

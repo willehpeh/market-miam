@@ -18,9 +18,9 @@ export class MerchantViewProjection implements Projection {
     | PaymentAccountEnabled
     | PaymentAccountDisabled
   >({
-    PaymentAccountRegistrationStarted: e => this.store.start(vendorIdFrom(e)),
-    PaymentAccountRegistrationFailed: e => this.store.fail(vendorIdFrom(e)),
-    PaymentAccountRegistrationConfirmed: e => this.store.confirm(vendorIdFrom(e)),
+    PaymentAccountRegistrationStarted: e => this.store.startRegistration(vendorIdFrom(e)),
+    PaymentAccountRegistrationFailed: e => this.store.failRegistration(vendorIdFrom(e)),
+    PaymentAccountRegistrationConfirmed: e => this.store.confirmRegistration(vendorIdFrom(e)),
     PaymentAccountEnabled: e => this.store.enable(vendorIdFrom(e)),
     PaymentAccountDisabled: e => this.store.disable(vendorIdFrom(e)),
   });

@@ -10,8 +10,8 @@ describe('FindPaymentAccount', () => {
   });
 
   const openedFor = async (vendorId: string): Promise<void> => {
-    await views.start(vendorId);
-    await views.confirm(vendorId);
+    await views.startRegistration(vendorId);
+    await views.confirmRegistration(vendorId);
   };
 
   it('says the vendor can take payments while their account takes card payments', async () => {

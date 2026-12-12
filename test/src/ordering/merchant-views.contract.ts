@@ -12,8 +12,8 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     });
 
     const openedFor = async (vendorId: string): Promise<void> => {
-      await store.start(vendorId);
-      await store.confirm(vendorId);
+      await store.startRegistration(vendorId);
+      await store.confirmRegistration(vendorId);
     };
 
     it('has no view of an unknown vendor', async () => {
@@ -21,32 +21,32 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     });
 
     it('says a merchant who started a registration cannot take payments yet', async () => {
-      await store.start('v1');
+      await store.startRegistration('v1');
 
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started' });
     });
 
     it('says a merchant whose registration failed cannot take payments', async () => {
-      await store.start('v1');
+      await store.startRegistration('v1');
 
-      await store.fail('v1');
+      await store.failRegistration('v1');
 
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'failed' });
     });
 
     it('says a merchant who retries a failed registration has started again', async () => {
-      await store.start('v1');
-      await store.fail('v1');
+      await store.startRegistration('v1');
+      await store.failRegistration('v1');
 
-      await store.start('v1');
+      await store.startRegistration('v1');
 
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started' });
     });
 
     it('says a merchant whose registration is confirmed cannot take payments yet', async () => {
-      await store.start('v1');
+      await store.startRegistration('v1');
 
-      await store.confirm('v1');
+      await store.confirmRegistration('v1');
 
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
     });
@@ -93,7 +93,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     it('clear forgets every merchant', async () => {
       await openedFor('v1');
       await store.enable('v1');
-      await store.start('v2');
+      await store.startRegistration('v2');
 
       await store.clear();
 
