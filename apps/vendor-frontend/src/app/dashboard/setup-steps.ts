@@ -44,7 +44,7 @@ import { StepBadge } from './step-badge';
                 <p class="text-sm text-muted">{{ step.detail }}</p>
               </div>
               @if (!step.done) {
-                <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+                <i class="fa-solid fa-chevron-right text-xs text-muted" aria-hidden="true"></i>
               }
             </a>
           </li>

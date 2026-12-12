@@ -46,7 +46,7 @@ import { StripeRow } from '../payment-account/stripe-row';
               <p class="font-bold text-ink">Complétez vos mentions légales</p>
               <p class="text-sm text-muted">La loi les demande sur votre vitrine.</p>
             </div>
-            <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+            <i class="fa-solid fa-chevron-right text-xs text-muted" aria-hidden="true"></i>
           </a>
         </mm-card>
       }

@@ -20,7 +20,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
             <a [routerLink]="destination.link" class="flex items-center gap-4 py-5 no-underline">
               <i class="fa-solid {{ destination.icon }} w-5 shrink-0 text-center text-brand" aria-hidden="true"></i>
               <p class="flex-1 font-bold text-ink">{{ destination.title }}</p>
-              <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+              <i class="fa-solid fa-chevron-right text-xs text-muted" aria-hidden="true"></i>
             </a>
           </li>
         }

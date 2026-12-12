@@ -42,7 +42,7 @@ type ScheduleCard = { scheduleId: string; marketId: string; marketName: string; 
               >
                 <div class="flex items-start justify-between gap-3">
                   <h2 class="font-bold text-ink">{{ card.marketName }}</h2>
-                  <span aria-hidden="true" class="text-xl leading-none text-muted">›</span>
+                  <i class="fa-solid fa-chevron-right text-xs text-muted" aria-hidden="true"></i>
                 </div>
                 <p class="text-xs text-muted">{{ card.cadence }}</p>
                 <dl class="mt-3 space-y-1.5">
