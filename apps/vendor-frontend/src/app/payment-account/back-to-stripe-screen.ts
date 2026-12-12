@@ -9,6 +9,7 @@ import { PaymentAccountFacade } from './payment-account.facade';
   template: `
     @if (paymentAccount.connectionFailed()) {
       <p role="alert" class="text-sm text-danger">La connexion à Stripe n’a pas abouti. Vérifiez votre connexion, puis réessayez.</p>
+      <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Réessayer</button>
     } @else {
       <mm-spinner label="Retour vers Stripe…" />
     }
