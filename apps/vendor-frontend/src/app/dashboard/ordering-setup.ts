@@ -34,6 +34,14 @@ import { StorefrontAddress } from '../storefront/storefront-address';
       </div>
       <ul class="mt-2 divide-y divide-line">
         <li>
+          <a routerLink="/dashboard/stripe" class="flex items-center gap-4 py-5 no-underline">
+            <span aria-hidden="true"
+                  class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">1</span>
+            <p class="flex-1 text-lg font-bold text-ink">Connecter Stripe</p>
+            <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+          </a>
+        </li>
+        <li>
           <a routerLink="/dashboard/vat-rates" class="flex items-center gap-4 py-5 no-underline">
             @if (vatRatesSet()) {
               <span aria-hidden="true"

@@ -49,9 +49,7 @@ import { OrdersFacade } from '../orders/orders.facade';
         </mm-card>
       }
       @if (published()) {
-        @if (chargesVat()) {
-          <mm-ordering-setup [address]="address()" [vatRatesSet]="vatRatesSet()" />
-        }
+        <mm-ordering-setup [address]="address()" [vatRatesSet]="vatRatesSet()" />
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         <mm-bilan-prompt [unrated]="unrated()" />
         <mm-storefront-home [storefront]="storefront" [address]="address()" />
@@ -113,7 +111,6 @@ export class Dashboard {
   protected readonly marketCount = computed(() => this.markets.schedules().length);
   protected readonly legalIdentityProvided = computed(() => !!this.legalIdentity.identity());
   protected readonly vatRatesSet = computed(() => this.catalogue.vatRates() !== undefined);
-  protected readonly chargesVat = computed(() => this.legalIdentity.identity()?.vatRegime === 'assujetti');
   protected readonly publishing = this.storefront.publishing;
   protected readonly publishFailed = this.storefront.publishError;
 
