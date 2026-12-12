@@ -3,17 +3,26 @@ import { MerchantView } from './merchant-view';
 import { MerchantViews } from './merchant-views';
 import { MerchantViewStore } from './merchant-view.store';
 
-type MerchantViewRow = { can_take_payments: boolean };
+type MerchantViewRow = { can_take_payments: boolean; registration: 'started' | null };
 
 export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   constructor(private readonly db: Queryable) {}
 
   async findByVendor(vendorId: string): Promise<MerchantView | undefined> {
     const { rows } = await this.db.query<MerchantViewRow>(
-      'SELECT can_take_payments FROM merchant_views WHERE vendor_id = $1',
+      'SELECT can_take_payments, registration FROM merchant_views WHERE vendor_id = $1',
       [vendorId],
     );
-    return rows[0] && { canTakePayments: rows[0].can_take_payments };
+    const row = rows[0];
+    return row && { canTakePayments: row.can_take_payments, ...(row.registration && { registration: row.registration }) };
+  }
+
+  async start(vendorId: string): Promise<void> {
+    await this.db.query(
+      `INSERT INTO merchant_views (vendor_id, can_take_payments, registration) VALUES ($1, false, 'started')
+       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = false, registration = 'started'`,
+      [vendorId],
+    );
   }
 
   async enable(vendorId: string): Promise<void> {
@@ -31,7 +40,7 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   private async recordCardPayments(vendorId: string, canTakePayments: boolean): Promise<void> {
     await this.db.query(
       `INSERT INTO merchant_views (vendor_id, can_take_payments) VALUES ($1, $2)
-       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = EXCLUDED.can_take_payments`,
+       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = EXCLUDED.can_take_payments, registration = NULL`,
       [vendorId, canTakePayments],
     );
   }
