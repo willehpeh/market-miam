@@ -54,4 +54,11 @@ describe('AccountPrefill', () => {
   ])('prefills the phone %s, already international, without its separators', (phone, international) => {
     expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: international });
   });
+
+  it.each(['061234567', '06123456789', '1612345678', '+33 6 12 AB'])(
+    'leaves out the phone %s, for Stripe to ask',
+    (phone) => {
+      expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: null });
+    },
+  );
 });
