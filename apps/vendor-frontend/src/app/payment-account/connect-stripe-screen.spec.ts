@@ -44,4 +44,13 @@ describe('ConnectStripeScreen', () => {
 
     expect(page.queryMentionsLegalesLink()).toHaveAttribute('href', '/dashboard/legal-identity');
   });
+
+  it('offers no correction once Stripe has opened the vendor’s account', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
+
+    expect(page.queryMentionsLegalesLink()).not.toBeInTheDocument();
+  });
 });
