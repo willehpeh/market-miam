@@ -9,10 +9,12 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     <div
       role="status"
       [attr.aria-label]="label()"
-      class="size-8 animate-spin rounded-full border-4 border-line-strong border-t-brand"
+      class="animate-spin rounded-full border-line-strong border-t-brand"
+      [class]="small() ? 'size-5 border-2' : 'size-8 border-4'"
     ></div>
   `,
 })
 export class Spinner {
   readonly label = input.required<string>();
+  readonly small = input(false);
 }

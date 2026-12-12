@@ -15,9 +15,9 @@ import { StripeUnreachable } from './stripe-unreachable';
     >
       <i class="fa-solid fa-credit-card w-5 shrink-0 text-center text-brand" aria-hidden="true"></i>
       <span class="flex-1 font-bold text-ink">Mon Stripe</span>
-      <span class="grid size-8 shrink-0 place-items-center">
+      <span class="grid size-6 shrink-0 place-items-center">
         @if (opening() && !failed()) {
-          <mm-spinner label="Ouverture de Stripe…" />
+          <mm-spinner label="Ouverture de Stripe…" [small]="true" />
         } @else {
           <i class="fa-solid fa-arrow-up-right-from-square text-muted" aria-hidden="true"></i>
         }
