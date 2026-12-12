@@ -16,14 +16,21 @@ export class StripeAccountTokens implements AccountTokens {
         {
           contact_email: details.contactEmail,
           display_name: details.displayName,
-          identity: {
-            entity_type: details.entity,
-            business_details: {
-              registered_name: details.legalName,
-              phone: details.phone,
-              id_numbers: [{ type: 'fr_siren', value: details.siren }],
-            },
-          },
+          identity:
+            details.entity === 'company'
+              ? {
+                  entity_type: 'company',
+                  business_details: {
+                    registered_name: details.legalName,
+                    phone: details.phone,
+                    id_numbers: [{ type: 'fr_siren', value: details.siren }],
+                  },
+                }
+              : {
+                  entity_type: 'individual',
+                  individual: { email: details.contactEmail, phone: details.phone },
+                  business_details: { id_numbers: [{ type: 'fr_siren', value: details.siren }] },
+                },
         },
         { headers: { Authorization: `Bearer ${publishableKey}`, 'Stripe-Version': '2026-10-28.endive' } },
       )
