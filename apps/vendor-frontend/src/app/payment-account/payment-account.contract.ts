@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
 import { AccountPrefill } from './account-prefill';
+import { RegistrationId } from './registration-id';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
 export interface PaymentAccountUnderTest {
@@ -27,6 +28,8 @@ const identity: LegalIdentityView = {
 };
 
 export const somePrefill = new AccountPrefill(identity, 'Le Comptoir de Marie');
+
+export const someRegistrationId = new RegistrationId('registration-1');
 
 export function paymentAccountContract(name: string, create: () => PaymentAccountUnderTest): void {
   describe(`Payment account facade contract: ${name}`, () => {
@@ -81,7 +84,7 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
     it('says the vendor is connecting once they connect', () => {
       const { paymentAccount } = create();
 
-      paymentAccount.connect(somePrefill);
+      paymentAccount.connect(somePrefill, someRegistrationId);
 
       expect(paymentAccount.connecting()).toBe(true);
     });

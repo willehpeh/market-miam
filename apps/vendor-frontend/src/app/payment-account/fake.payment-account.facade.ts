@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView, RegistrationStatus } from './payment-account';
 import { AccountPrefill } from './account-prefill';
+import { RegistrationId } from './registration-id';
 
 @Injectable()
 export class FakePaymentAccountFacade implements PaymentAccountFacade {
@@ -34,7 +35,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
     this.failing.set(!this.reachable);
   }
 
-  connect(_prefill: AccountPrefill): void {
+  connect(_prefill: AccountPrefill, _registrationId: RegistrationId): void {
     this.connectingNow.set(true);
     this.failing.set(!this.reachable);
   }

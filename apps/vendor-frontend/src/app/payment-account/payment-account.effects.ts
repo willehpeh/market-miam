@@ -53,9 +53,9 @@ export class PaymentAccountEffects {
     this.actions$.pipe(
       ofType(Connect),
       withLatestFrom(this.store.select(paymentAccountFeature.selectPublishableKey)),
-      exhaustMap(([{ prefill }, publishableKey]) =>
+      exhaustMap(([{ prefill, registrationId }, publishableKey]) =>
         this.tokens.make(prefill, publishableKey).pipe(
-          switchMap((accountToken) => this.paymentAccount.register(crypto.randomUUID(), accountToken)),
+          switchMap((accountToken) => this.paymentAccount.register(registrationId.value(), accountToken)),
           switchMap(() =>
             interval(2000).pipe(
               switchMap(() => this.paymentAccount.view()),

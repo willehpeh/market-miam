@@ -3,9 +3,9 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { paymentAccountContract, somePrefill } from './payment-account.contract';
+import { paymentAccountContract, somePrefill, someRegistrationId } from './payment-account.contract';
 import { RegistrationStatus } from './payment-account';
-import { AccountPrefill } from './account-prefill';
+import { RegistrationId } from './registration-id';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { providePaymentAccount } from './payment-account.providers';
 import { ExternalNavigation } from '../core/external-navigation';
@@ -26,7 +26,7 @@ paymentAccountContract('the store', () => {
       api.expectOne('/api/payment-account/onboarding-link').flush(null, { status: 502, statusText: 'Bad Gateway' });
     },
     connectUnanswered: () => {
-      paymentAccount.connect(somePrefill);
+      paymentAccount.connect(somePrefill, someRegistrationId);
       api.expectOne({ method: 'POST', url: 'https://api.stripe.com/v2/core/account_tokens' }).error(new ProgressEvent('error'));
     },
   };
@@ -100,7 +100,7 @@ describe('Connecting to Stripe', () => {
   }
 
   function connectAndRegister(): void {
-    paymentAccount.connect(somePrefill);
+    paymentAccount.connect(somePrefill, someRegistrationId);
     api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
     api.expectOne(REGISTRATIONS).flush(null, { status: 202, statusText: 'Accepted' });
   }
@@ -111,14 +111,14 @@ describe('Connecting to Stripe', () => {
   }
 
   it('makes the account token with the publishable key the api serves', () => {
-    paymentAccount.connect(somePrefill);
+    paymentAccount.connect(somePrefill, someRegistrationId);
 
     const { request } = api.expectOne(ACCOUNT_TOKENS);
     expect(request.headers.get('Authorization')).toBe('Bearer pk_test_served');
   });
 
   it('registers the payment account with the token', () => {
-    paymentAccount.connect(somePrefill);
+    paymentAccount.connect(somePrefill, someRegistrationId);
     api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
 
     const { request } = api.expectOne(REGISTRATIONS);
@@ -144,7 +144,7 @@ describe('Connecting to Stripe', () => {
   });
 
   it('says the connection failed when Stripe refuses the token', () => {
-    paymentAccount.connect(somePrefill);
+    paymentAccount.connect(somePrefill, someRegistrationId);
 
     api.expectOne(ACCOUNT_TOKENS).flush({ error: { code: 'invalid_v2_key' } }, { status: 401, statusText: 'Unauthorized' });
 
@@ -152,7 +152,7 @@ describe('Connecting to Stripe', () => {
   });
 
   it('says the connection failed when the registration can’t be posted', () => {
-    paymentAccount.connect(somePrefill);
+    paymentAccount.connect(somePrefill, someRegistrationId);
     api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
 
     api.expectOne(REGISTRATIONS).flush(null, { status: 502, statusText: 'Bad Gateway' });
@@ -180,23 +180,14 @@ describe('Connecting to Stripe', () => {
   });
 
   it('registers under the registration ID it is given, again on retry', () => {
-    const registering = paymentAccount as unknown as { connect(prefill: AccountPrefill, registrationId: RegistrationId): void };
     const registrationId = new RegistrationId('registration-1');
-    registering.connect(somePrefill, registrationId);
+    paymentAccount.connect(somePrefill, registrationId);
     api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
     api.expectOne(REGISTRATIONS).flush(null, { status: 502, statusText: 'Bad Gateway' });
 
-    registering.connect(somePrefill, registrationId);
+    paymentAccount.connect(somePrefill, registrationId);
     api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_2' });
 
     expect(api.expectOne(REGISTRATIONS).request.body).toEqual({ registrationId: 'registration-1', accountToken: 'accttok_test_2' });
   });
 });
-
-class RegistrationId {
-  constructor(private readonly id: string) {}
-
-  value(): string {
-    return this.id;
-  }
-}
