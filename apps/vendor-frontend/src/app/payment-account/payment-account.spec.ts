@@ -82,6 +82,23 @@ describe('Continuing on Stripe', () => {
   });
 });
 
+describe('Opening Stripe', () => {
+  it('sends the vendor to the dashboard link the api makes', () => {
+    const navigation = new FakeExternalNavigation();
+    TestBed.configureTestingModule({
+      providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: navigation }],
+    });
+    const paymentAccount = TestBed.inject(PaymentAccountFacade);
+
+    paymentAccount.openStripe();
+    TestBed.inject(HttpTestingController)
+      .expectOne({ method: 'POST', url: '/api/payment-account/dashboard-link' })
+      .flush({ url: 'https://connect.stripe.com/express/acct_1/login' });
+
+    expect(navigation.visited).toBe('https://connect.stripe.com/express/acct_1/login');
+  });
+});
+
 describe('Connecting to Stripe', () => {
   const ACCOUNT_TOKENS = { method: 'POST', url: 'https://api.stripe.com/v2/core/account_tokens' };
   const REGISTRATIONS = { method: 'POST', url: '/api/payment-account/registrations' };
