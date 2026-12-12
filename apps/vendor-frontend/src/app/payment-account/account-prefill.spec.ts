@@ -16,35 +16,39 @@ const identity: LegalIdentityView = {
   legalRepresentative: 'Marie Dupont',
 };
 
+function detailsOf(identity: LegalIdentityView) {
+  return new AccountPrefill(identity).details();
+}
+
 describe('AccountPrefill', () => {
   it('prefills a company for mentions légales with a legal form', () => {
-    expect(new AccountPrefill(identity).details()).toMatchObject({ entity: 'company' });
+    expect(detailsOf(identity)).toMatchObject({ entity: 'company' });
   });
 
   it('prefills an individual for mentions légales without a legal form', () => {
-    expect(new AccountPrefill({ ...identity, legalForm: null }).details()).toMatchObject({ entity: 'individual' });
+    expect(detailsOf({ ...identity, legalForm: null })).toMatchObject({ entity: 'individual' });
   });
 
   it('prefills a company with its legal name', () => {
-    expect(new AccountPrefill(identity).details()).toMatchObject({ legalName: 'Chez Marie SARL' });
+    expect(detailsOf(identity)).toMatchObject({ legalName: 'Chez Marie SARL' });
   });
 
   it('prefills an individual without their name, which Stripe asks for', () => {
-    expect(new AccountPrefill({ ...identity, legalForm: null }).details()).toMatchObject({ legalName: null });
+    expect(detailsOf({ ...identity, legalForm: null })).toMatchObject({ legalName: null });
   });
 
   it('prefills the SIREN, the SIRET’s first nine digits', () => {
-    expect(new AccountPrefill(identity).details()).toMatchObject({ siren: '732829320' });
+    expect(detailsOf(identity)).toMatchObject({ siren: '732829320' });
   });
 
   it('prefills the contact email', () => {
-    expect(new AccountPrefill(identity).details()).toMatchObject({ contactEmail: 'contact@chez-marie.fr' });
+    expect(detailsOf(identity)).toMatchObject({ contactEmail: 'contact@chez-marie.fr' });
   });
 
   it.each(['06 12 34 56 78', '06.12.34.56.78', '06-12-34-56-78', '0612345678'])(
     'prefills the French phone %s in its international form',
     (phone) => {
-      expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: '+33612345678' });
+      expect(detailsOf({ ...identity, phone })).toMatchObject({ phone: '+33612345678' });
     },
   );
 
@@ -52,13 +56,13 @@ describe('AccountPrefill', () => {
     ['+33 6 12 34 56 78', '+33612345678'],
     ['+32 470 12 34 56', '+32470123456'],
   ])('prefills the phone %s, already international, without its separators', (phone, international) => {
-    expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: international });
+    expect(detailsOf({ ...identity, phone })).toMatchObject({ phone: international });
   });
 
   it.each(['061234567', '06123456789', '1612345678', '+33 6 12 AB'])(
     'leaves out the phone %s, for Stripe to ask',
     (phone) => {
-      expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: null });
+      expect(detailsOf({ ...identity, phone })).toMatchObject({ phone: null });
     },
   );
 });
