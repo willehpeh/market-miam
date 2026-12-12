@@ -31,7 +31,7 @@ class TodaysOrdersPolling {
   }
 
   takingPayments(canTakePayments: boolean): this {
-    this.store.dispatch(LoadPaymentAccountSuccess({ account: { canTakePayments, registration: 'confirmed' } }));
+    this.store.dispatch(LoadPaymentAccountSuccess({ account: { canTakePayments, registration: 'confirmed', publishableKey: 'pk_test_served' } }));
     return this;
   }
 
