@@ -212,6 +212,19 @@ describe('Dashboard', () => {
     expect(page.progressBar()).toHaveAttribute('aria-valuemax', steps);
   });
 
+  it('ticks the Stripe step of preparing to take orders once Stripe opens the account', async () => {
+    const stores = fakeStores();
+    const paymentAccount = new FakePaymentAccountFacade();
+    const confirmed = { canTakePayments: false, registration: 'confirmed' as const };
+    paymentAccount.answering(confirmed);
+    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
+    deliverReady(stores, { published: true });
+    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
+    page.detectChanges();
+
+    expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
+  });
+
   it('shows a vendor under the franchise en base no VAT step', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
