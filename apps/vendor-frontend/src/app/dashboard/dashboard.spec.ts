@@ -219,6 +219,12 @@ describe('Dashboard', () => {
     expect(page.progressBar()).toHaveAttribute('aria-valuemax', steps);
   });
 
+  it('shows Connecter Stripe in progress while the account awaits the vendor', async () => {
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: true } });
+
+    expect(page.connectStripeStep()).toHaveAccessibleDescription();
+  });
+
   it('ticks the Stripe step of preparing to take orders once Stripe opens the account', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: false } });
 
