@@ -34,7 +34,7 @@ describe('AccountPrefill', () => {
   });
 
   it('prefills an individual without their name, which Stripe asks for', () => {
-    expect(detailsOf({ ...identity, legalForm: null })).toMatchObject({ legalName: null });
+    expect(detailsOf({ ...identity, legalForm: null })).not.toHaveProperty('legalName');
   });
 
   it('prefills the SIREN, the SIRET’s first nine digits', () => {

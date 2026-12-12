@@ -1,16 +1,14 @@
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 import { InternationalPhone } from './international-phone';
 
-export type AccountDetails = {
-  entity: 'company' | 'individual';
-  legalName: string | null;
+type Entity = { entity: 'company'; legalName: string } | { entity: 'individual' };
+
+export type AccountDetails = Entity & {
   siren: string;
   contactEmail: string;
   phone: string | null;
   displayName: string;
 };
-
-type Entity = Pick<AccountDetails, 'entity' | 'legalName'>;
 
 export class AccountPrefill {
   private readonly entity: Entity;
@@ -20,9 +18,7 @@ export class AccountPrefill {
     private readonly storefrontName: string,
   ) {
     this.entity =
-      identity.legalForm === null
-        ? { entity: 'individual', legalName: null }
-        : { entity: 'company', legalName: identity.legalName };
+      identity.legalForm === null ? { entity: 'individual' } : { entity: 'company', legalName: identity.legalName };
   }
 
   details(): AccountDetails {
