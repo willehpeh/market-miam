@@ -14,6 +14,7 @@ export const ContinueOnStripe = createAction('[Payment Account] Continue On Stri
 export const ContinueOnStripeFailure = createAction('[Payment Account] Continue On Stripe Failure');
 
 export const Connect = createAction('[Payment Account] Connect', props<{ prefill: AccountPrefill }>());
+export const ConnectFailure = createAction('[Payment Account] Connect Failure');
 
 export interface PaymentAccountState {
   canTakePayments: boolean;
@@ -41,5 +42,6 @@ export const paymentAccountFeature = createFeature({
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
     on(Connect, (state) => ({ ...state, connecting: true })),
+    on(ConnectFailure, (state) => ({ ...state, connectionFailed: true })),
   ),
 });

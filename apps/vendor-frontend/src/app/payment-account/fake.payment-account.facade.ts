@@ -36,6 +36,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
 
   connect(_prefill: AccountPrefill): void {
     this.connectingNow.set(true);
+    this.failing.set(!this.reachable);
   }
 
   load(): void {
