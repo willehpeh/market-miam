@@ -15,6 +15,7 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
   readonly connectionFailed = this.store.selectSignal(paymentAccountFeature.selectConnectionFailed);
   readonly connecting = this.store.selectSignal(paymentAccountFeature.selectConnecting);
   readonly openingStripe = this.store.selectSignal(paymentAccountFeature.selectOpeningStripe);
+  readonly openingFailed = this.store.selectSignal(paymentAccountFeature.selectOpeningFailed);
 
   load(): void {
     this.store.dispatch(LoadPaymentAccount());

@@ -10,6 +10,7 @@ export abstract class PaymentAccountFacade {
   abstract readonly connectionFailed: Signal<boolean>;
   abstract readonly connecting: Signal<boolean>;
   abstract readonly openingStripe: Signal<boolean>;
+  abstract readonly openingFailed: Signal<boolean>;
 
   abstract load(): void;
 

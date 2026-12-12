@@ -12,6 +12,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private readonly failing = signal(false);
   private readonly connectingNow = signal(false);
   private readonly openingNow = signal(false);
+  private readonly openingFails = signal(false);
   private reachable = true;
   private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started', awaitingDetails: false };
   readonly canTakePayments = this.taking.asReadonly();
@@ -20,6 +21,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   readonly connectionFailed = this.failing.asReadonly();
   readonly connecting = this.connectingNow.asReadonly();
   readonly openingStripe = this.openingNow.asReadonly();
+  readonly openingFailed = this.openingFails.asReadonly();
   continuedOnStripe = false;
   readonly connections: { prefill: AccountPrefill; registrationId: RegistrationId }[] = [];
 
@@ -49,6 +51,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   openStripe(): void {
     this.openingNow.set(true);
     this.failing.set(!this.reachable);
+    this.openingFails.set(!this.reachable);
   }
 
   load(): void {

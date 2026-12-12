@@ -3,7 +3,7 @@ import { ErrorHandler } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { OpeningFailedFacade, paymentAccountContract, somePrefill, someRegistrationId } from './payment-account.contract';
+import { paymentAccountContract, somePrefill, someRegistrationId } from './payment-account.contract';
 import { RegistrationStatus } from './payment-account';
 import { RegistrationId } from './registration-id';
 import { PaymentAccountFacade } from './payment-account.facade';
@@ -16,7 +16,7 @@ paymentAccountContract('the store', () => {
   const paymentAccount = TestBed.inject(PaymentAccountFacade);
   const api = TestBed.inject(HttpTestingController);
   return {
-    paymentAccount: paymentAccount as OpeningFailedFacade,
+    paymentAccount,
     loadAnswered: (answer) => {
       paymentAccount.load();
       api.expectOne('/api/payment-account').flush(answer);

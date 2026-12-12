@@ -26,6 +26,7 @@ export interface PaymentAccountState {
   connectionFailed: boolean;
   connecting: boolean;
   openingStripe: boolean;
+  openingFailed: boolean;
   publishableKey: string;
 }
 
@@ -36,6 +37,7 @@ export const initialState: PaymentAccountState = {
   connectionFailed: false,
   connecting: false,
   openingStripe: false,
+  openingFailed: false,
   publishableKey: '',
 };
 
@@ -55,6 +57,6 @@ export const paymentAccountFeature = createFeature({
     on(Connect, (state) => ({ ...state, connecting: true, connectionFailed: false })),
     on(ConnectFailure, (state) => ({ ...state, connectionFailed: true, connecting: false })),
     on(OpenStripe, (state) => ({ ...state, openingStripe: true, connectionFailed: false })),
-    on(OpenStripeFailure, (state) => ({ ...state, connectionFailed: true })),
+    on(OpenStripeFailure, (state) => ({ ...state, connectionFailed: true, openingFailed: true })),
   ),
 });
