@@ -4,6 +4,7 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   CanTakePaymentsHandler,
+  ContinueOnboardingHandler,
   ChecksPaymentAccounts,
   CustomerDetailsErasures,
   CreatesPaymentAccounts,
@@ -27,6 +28,7 @@ import {
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
   TradingDays,
+  VendorAppAddresses,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
@@ -74,6 +76,11 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
       useFactory: (config: ConfigService) => new PublishableKey(config.getOrThrow<string>('STRIPE_PUBLISHABLE_KEY')),
       inject: [ConfigService],
     },
+    {
+      provide: VendorAppAddresses,
+      useFactory: (config: ConfigService) => new VendorAppAddresses(config.getOrThrow<string>('VENDOR_APP_URL')),
+      inject: [ConfigService],
+    },
     { provide: TradingDays, useClass: MarketDaysTradingDays },
     {
       provide: CreatesPaymentAccounts,
@@ -104,6 +111,7 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     PlaceOrderHandler,
     StartCheckoutHandler,
     CanTakePaymentsHandler,
+    ContinueOnboardingHandler,
     FindTodaysOrdersHandler,
     FindPaymentAccountHandler,
     { provide: CustomerDetailsErasures, useFactory: (store: EventStore) => new CustomerDetailsErasures(store), inject: [EventStore] },

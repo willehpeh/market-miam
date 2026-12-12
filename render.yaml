@@ -53,6 +53,9 @@ projects:
               # Where Stripe's page sends a customer back to: each storefront's own address.
               - key: STOREFRONT_ADDRESS_PATTERN
                 value: https://{subdomain}.marketmiam.fr
+              # Where Stripe's onboarding sends a vendor back to: the vendor app.
+              - key: VENDOR_APP_URL
+                value: https://app.marketmiam.fr
               # OpenTelemetry -> Honeycomb (ADR 0026)
               - key: OTEL_SERVICE_NAME
                 value: api

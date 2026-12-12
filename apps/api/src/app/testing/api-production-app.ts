@@ -31,6 +31,7 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
     STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
+    VENDOR_APP_URL: 'https://vendor.marketmiam.test',
   });
   // Imported once the environment is set: the module reads it as it loads.
   const { AppModule } = await import('../app.module');
