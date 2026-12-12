@@ -60,6 +60,7 @@ import { StepBadge } from './step-badge';
                     <p [id]="'step-' + index + '-title'" class="text-lg font-bold text-ink">{{ step.title }}</p>
                     @if (step.detail) {
                       <p [id]="'step-' + index + '-detail'" class="text-sm text-muted">{{ step.detail }}</p>
+                      <ng-content />
                     }
                   </div>
                 </div>

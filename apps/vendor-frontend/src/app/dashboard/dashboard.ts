@@ -49,7 +49,9 @@ import { OrdersFacade } from '../orders/orders.facade';
         </mm-card>
       }
       @if (published()) {
-        <mm-ordering-setup [address]="address()" [stripeConnected]="stripeConnected()" [awaitingDetails]="awaitingDetails()" [canTakePayments]="canTakePayments()" [chargesVat]="chargesVat()" [vatRatesSet]="vatRatesSet()" />
+        <mm-ordering-setup [address]="address()" [stripeConnected]="stripeConnected()" [awaitingDetails]="awaitingDetails()" [canTakePayments]="canTakePayments()" [chargesVat]="chargesVat()" [vatRatesSet]="vatRatesSet()">
+          <button type="button" class="mt-3">Ouvrir mon Stripe</button>
+        </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         <mm-bilan-prompt [unrated]="unrated()" />
         <mm-storefront-home [storefront]="storefront" [address]="address()" />
