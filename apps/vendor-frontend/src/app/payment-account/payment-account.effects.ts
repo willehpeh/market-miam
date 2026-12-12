@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, ignoreElements, map, of, switchMap, tap } from 'rxjs';
+import { catchError, exhaustMap, ignoreElements, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount } from './payment-account';
 import { AccountTokens } from './account-tokens';
@@ -12,6 +13,7 @@ import {
   LoadPaymentAccount,
   LoadPaymentAccountFailure,
   LoadPaymentAccountSuccess,
+  paymentAccountFeature,
 } from './payment-account.state';
 
 @Injectable()
@@ -20,6 +22,7 @@ export class PaymentAccountEffects {
   private readonly paymentAccount = inject(PaymentAccount);
   private readonly navigation = inject(ExternalNavigation);
   private readonly tokens = inject(AccountTokens);
+  private readonly store = inject(Store);
 
   loadPaymentAccount$ = createEffect(() =>
     this.actions$.pipe(
@@ -49,8 +52,9 @@ export class PaymentAccountEffects {
   connect$ = createEffect(() =>
     this.actions$.pipe(
       ofType(Connect),
-      exhaustMap(({ prefill }) =>
-        this.tokens.make(prefill, '').pipe(
+      withLatestFrom(this.store.select(paymentAccountFeature.selectPublishableKey)),
+      exhaustMap(([{ prefill }, publishableKey]) =>
+        this.tokens.make(prefill, publishableKey).pipe(
           ignoreElements(),
           catchError(() => of(ConnectFailure())),
         ),

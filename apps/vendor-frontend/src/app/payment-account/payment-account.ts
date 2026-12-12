@@ -7,11 +7,15 @@ export interface PaymentAccountView {
   registration: RegistrationStatus;
 }
 
+export interface ServedPaymentAccount extends PaymentAccountView {
+  publishableKey: string;
+}
+
 export interface OnboardingLink {
   url: string;
 }
 
 export abstract class PaymentAccount {
-  abstract view(): Observable<PaymentAccountView>;
+  abstract view(): Observable<ServedPaymentAccount>;
   abstract onboardingLink(): Observable<OnboardingLink>;
 }

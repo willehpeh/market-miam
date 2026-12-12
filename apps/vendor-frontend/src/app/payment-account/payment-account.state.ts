@@ -1,11 +1,11 @@
 import { createAction, createFeature, createReducer, on, props } from '@ngrx/store';
-import { PaymentAccountView, RegistrationStatus } from './payment-account';
+import { RegistrationStatus, ServedPaymentAccount } from './payment-account';
 import { AccountPrefill } from './account-prefill';
 
 export const LoadPaymentAccount = createAction('[Payment Account] Load Payment Account');
 export const LoadPaymentAccountSuccess = createAction(
   '[Payment Account] Load Payment Account Success',
-  props<{ account: PaymentAccountView }>(),
+  props<{ account: ServedPaymentAccount }>(),
 );
 
 export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Payment Account Failure');
@@ -21,6 +21,7 @@ export interface PaymentAccountState {
   registration: RegistrationStatus;
   connectionFailed: boolean;
   connecting: boolean;
+  publishableKey: string;
 }
 
 export const initialState: PaymentAccountState = {
@@ -28,6 +29,7 @@ export const initialState: PaymentAccountState = {
   registration: 'not-started',
   connectionFailed: false,
   connecting: false,
+  publishableKey: '',
 };
 
 export const paymentAccountFeature = createFeature({
@@ -38,6 +40,7 @@ export const paymentAccountFeature = createFeature({
       ...state,
       canTakePayments: account.canTakePayments,
       registration: account.registration,
+      publishableKey: account.publishableKey,
     })),
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
