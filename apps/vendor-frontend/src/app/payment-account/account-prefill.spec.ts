@@ -36,4 +36,8 @@ describe('AccountPrefill', () => {
   it('prefills the SIREN, the SIRET’s first nine digits', () => {
     expect(new AccountPrefill(identity).details()).toMatchObject({ siren: '732829320' });
   });
+
+  it('prefills the contact email', () => {
+    expect(new AccountPrefill(identity).details()).toMatchObject({ contactEmail: 'contact@chez-marie.fr' });
+  });
 });
