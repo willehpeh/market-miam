@@ -21,6 +21,10 @@ import {
 } from '../merchant-events';
 import { TestObservePaymentAccount } from './test-data';
 
+class DetailsProvided {
+  describeTo(): void {}
+}
+
 describe('Observe Payment Account', () => {
   let store: InMemoryEventStore;
   let handler: ObservePaymentAccountHandler;
@@ -139,5 +143,13 @@ describe('Observe Payment Account', () => {
     await handler.execute(TestObservePaymentAccount.with({ details: new DetailsAwaited() }));
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...detailsAwaited() })]);
+  });
+
+  it('records that the vendor has provided their details once nothing awaits them', async () => {
+    given(registrationStarted(), registrationConfirmed());
+
+    await handler.execute(TestObservePaymentAccount.with({ details: new DetailsProvided() }));
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...detailsProvided() })]);
   });
 });
