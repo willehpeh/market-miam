@@ -1,5 +1,6 @@
 import { ConnectStripeScreenPageObject } from './connect-stripe-screen.page-object';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
+import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
 
 describe('ConnectStripeScreen', () => {
   it('carries a vendor whose account Stripe has opened on to Stripe', async () => {
@@ -52,5 +53,16 @@ describe('ConnectStripeScreen', () => {
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
     expect(page.queryMentionsLegalesLink()).not.toBeInTheDocument();
+  });
+
+  it('keeps a vendor with no mentions légales from connecting', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'not-started' });
+    const legalIdentity = new FakeLegalIdentityFacade();
+    legalIdentity.identity.set(null);
+
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity });
+
+    expect(page.queryContinueOnStripe()).not.toBeInTheDocument();
   });
 });

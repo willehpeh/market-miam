@@ -4,6 +4,8 @@ import { PageObject } from '../core/page-object';
 import { ConnectStripeScreen } from './connect-stripe-screen';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
+import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
+import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
 
 // Connecting the vendor's Stripe account: what we send Stripe, and on to Stripe's own page.
 export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScreen> {
@@ -11,9 +13,16 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
     super(view);
   }
 
-  static async render({ paymentAccount = new FakePaymentAccountFacade() }: { paymentAccount?: PaymentAccountFacade } = {}) {
+  static async render({
+    paymentAccount = new FakePaymentAccountFacade(),
+    legalIdentity = new FakeLegalIdentityFacade(),
+  }: { paymentAccount?: PaymentAccountFacade; legalIdentity?: LegalIdentityFacade } = {}) {
     const view = await render(ConnectStripeScreen, {
-      providers: [provideRouter([]), { provide: PaymentAccountFacade, useValue: paymentAccount }],
+      providers: [
+        provideRouter([]),
+        { provide: PaymentAccountFacade, useValue: paymentAccount },
+        { provide: LegalIdentityFacade, useValue: legalIdentity },
+      ],
     });
     return new ConnectStripeScreenPageObject(view);
   }
@@ -28,6 +37,10 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
 
   retry(): this {
     return this.press(screen.getByRole('button', { name: /réessayer/i }));
+  }
+
+  queryContinueOnStripe(): HTMLElement | null {
+    return screen.queryByRole('button', { name: /continuer sur stripe/i });
   }
 
   continueOnStripe(): this {
