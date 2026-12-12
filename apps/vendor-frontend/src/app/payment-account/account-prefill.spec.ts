@@ -16,13 +16,8 @@ const identity: LegalIdentityView = {
   legalRepresentative: 'Marie Dupont',
 };
 
-const NamedAccountPrefill = AccountPrefill as unknown as new (
-  identity: LegalIdentityView,
-  storefrontName: string,
-) => AccountPrefill;
-
 function detailsOf(identity: LegalIdentityView, storefrontName = 'Le Comptoir de Marie') {
-  return new NamedAccountPrefill(identity, storefrontName).details();
+  return new AccountPrefill(identity, storefrontName).details();
 }
 
 describe('AccountPrefill', () => {

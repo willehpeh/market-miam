@@ -7,6 +7,7 @@ export type AccountDetails = {
   siren: string;
   contactEmail: string;
   phone: string | null;
+  displayName: string;
 };
 
 type Entity = Pick<AccountDetails, 'entity' | 'legalName'>;
@@ -14,7 +15,10 @@ type Entity = Pick<AccountDetails, 'entity' | 'legalName'>;
 export class AccountPrefill {
   private readonly entity: Entity;
 
-  constructor(private readonly identity: LegalIdentityView) {
+  constructor(
+    private readonly identity: LegalIdentityView,
+    private readonly storefrontName: string,
+  ) {
     this.entity =
       identity.legalForm === null
         ? { entity: 'individual', legalName: null }
@@ -27,6 +31,7 @@ export class AccountPrefill {
       siren: this.identity.siret.slice(0, 9),
       contactEmail: this.identity.contactEmail,
       phone: new InternationalPhone(this.identity.phone).value(),
+      displayName: this.storefrontName,
     };
   }
 }
