@@ -1,4 +1,6 @@
 import {
+  PaymentAccountDetailsAwaited,
+  PaymentAccountDetailsProvided,
   PaymentAccountDisabled,
   PaymentAccountEnabled,
   PaymentAccountIssueDetected,
@@ -7,7 +9,6 @@ import {
   PaymentAccountRegistrationFailed,
   PaymentAccountRegistrationStarted,
 } from '@market-miam/ordering';
-import { DomainEvent } from '@market-miam/event-sourcing';
 import { TestStartPaymentAccountRegistration } from './start-payment-account-registration/test-data';
 import { TestDetectPaymentAccountUpdate } from './detect-payment-account-update/test-data';
 
@@ -93,8 +94,8 @@ export const issueResolved = (
 
 export const detailsAwaited = (
   vendorId = registration.vendorId,
-  overrides: Partial<{ awaitedAt: string }> = {},
-): DomainEvent<'PaymentAccountDetailsAwaited', { vendorId: string; awaitedAt: string }> => ({
+  overrides: Partial<PaymentAccountDetailsAwaited['payload']> = {},
+): PaymentAccountDetailsAwaited => ({
   type: 'PaymentAccountDetailsAwaited',
   payload: { vendorId, awaitedAt: '2026-11-16T09:01:00.000Z', ...overrides },
   version: 1,
@@ -102,8 +103,8 @@ export const detailsAwaited = (
 
 export const detailsProvided = (
   vendorId = registration.vendorId,
-  overrides: Partial<{ providedAt: string }> = {},
-): DomainEvent<'PaymentAccountDetailsProvided', { vendorId: string; providedAt: string }> => ({
+  overrides: Partial<PaymentAccountDetailsProvided['payload']> = {},
+): PaymentAccountDetailsProvided => ({
   type: 'PaymentAccountDetailsProvided',
   payload: { vendorId, providedAt: '2026-11-16T09:01:00.000Z', ...overrides },
   version: 1,

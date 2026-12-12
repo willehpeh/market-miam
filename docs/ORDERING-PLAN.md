@@ -143,6 +143,8 @@ changed (a processor, a command).
 | `PaymentAccountDisabled` | Nothing more | Card payments stop being `active`, having been. Before their first activation, `restricted` only means onboarding isn't finished, and records nothing. Orders stop whatever the reason, and the vendor finds what Stripe wants on Stripe's own screens. A code joins when the vendor app needs to tell a stop the vendor can fix from one they can't, and Stripe has shown both: so far only information due |
 | `PaymentAccountIssueDetected` | Stripe's deadline | Stripe wants information from an enabled account by a deadline, before it restricts it. During onboarding everything is due, and records nothing. One open at a time. Payouts are Stripe's to tell the vendor about, by email and on their dashboard: orders don't depend on them. A code joins when the vendor app needs to tell kinds of issue apart |
 | `PaymentAccountIssueResolved` | Nothing more | The account is back in order |
+| `PaymentAccountDetailsAwaited` | Nothing more | Stripe asks the vendor for details again, after they had given all it asked. An account Stripe has just opened awaits them already, and records nothing |
+| `PaymentAccountDetailsProvided` | Nothing more | Nothing Stripe asks for awaits the vendor any more; what is left, Stripe checks |
 | `PaymentAccountRetired` | Stripe account ID, when | The vendor is erased. Registration is refused from then on and every notice ignored; the Stripe account stays open in Stripe (ADR 0068) |
 
 - **Codes and notices.** Codes go in the events, messages in the vendor app. The webhook adapter translates
