@@ -28,6 +28,14 @@ describe('The vendor’s payment account over HTTP', () => {
     expect(response.body.canTakePayments).toBe(true);
   });
 
+  it('says the vendor’s registration is confirmed once Stripe opens their account', async () => {
+    await openForOrders(app, vendor, paymentAccounts, { cardPayments: 'restricted' });
+
+    const response = await vendor.paymentAccount().expect(200);
+
+    expect(response.body.registration).toBe('confirmed');
+  });
+
   it('hands the vendor’s browser the key Stripe.js makes account tokens with', async () => {
     const response = await vendor.paymentAccount().expect(200);
 
