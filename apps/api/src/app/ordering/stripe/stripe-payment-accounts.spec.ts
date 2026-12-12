@@ -16,6 +16,8 @@ import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 
+class DashboardLinkRefusedByStripeError extends Error {}
+
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
@@ -29,6 +31,13 @@ describe('StripePaymentAccounts on FakeStripe', () => {
 
   afterEach(async () => {
     await stripe.stop();
+  });
+
+  it('throws when Stripe refuses a dashboard link, which only a bug could cause', async () => {
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) });
+    const [accountId] = stripe.accountsMadeFor('registration-1');
+
+    await expect(accounts.dashboardLinkFor(new PaymentAccountId(accountId))).rejects.toThrow(DashboardLinkRefusedByStripeError);
   });
 
   it('reads the date by which Stripe needs more information from the vendor', async () => {
