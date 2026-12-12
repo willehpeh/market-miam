@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, first, ignoreElements, interval, map, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
+import { catchError, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
-import { PaymentAccount } from './payment-account';
+import { PaymentAccount, PaymentAccountView } from './payment-account';
 import { AccountTokens } from './account-tokens';
 import {
   Connect,
@@ -15,6 +15,9 @@ import {
   LoadPaymentAccountSuccess,
   paymentAccountFeature,
 } from './payment-account.state';
+
+const ASK_EVERY = 2_000;
+const GIVE_UP_AFTER = 30_000;
 
 @Injectable()
 export class PaymentAccountEffects {
@@ -56,17 +59,19 @@ export class PaymentAccountEffects {
       exhaustMap(([{ prefill, registrationId }, publishableKey]) =>
         this.tokens.make(prefill, publishableKey).pipe(
           switchMap((accountToken) => this.paymentAccount.register(registrationId.value(), accountToken)),
-          switchMap(() =>
-            interval(2000).pipe(
-              switchMap(() => this.paymentAccount.view()),
-              first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
-              timeout({ first: 30_000 }),
-            ),
-          ),
+          switchMap(() => this.settledRegistration()),
           map(({ registration }) => (registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure())),
           catchError(() => of(ConnectFailure())),
         ),
       ),
     ),
   );
+
+  private settledRegistration(): Observable<PaymentAccountView> {
+    return interval(ASK_EVERY).pipe(
+      switchMap(() => this.paymentAccount.view()),
+      first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
+      timeout({ first: GIVE_UP_AFTER }),
+    );
+  }
 }
