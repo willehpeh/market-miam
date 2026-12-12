@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
@@ -5,8 +6,10 @@ import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
+export type OpeningFacade = PaymentAccountFacade & { openingStripe: Signal<boolean>; openStripe(): void };
+
 export interface PaymentAccountUnderTest {
-  paymentAccount: PaymentAccountFacade;
+  paymentAccount: OpeningFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
@@ -120,6 +123,14 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       connectAgain();
 
       expect(paymentAccount.connectionFailed()).toBe(false);
+    });
+
+    it('says the vendor is opening Stripe once they open it', () => {
+      const { paymentAccount } = create();
+
+      paymentAccount.openStripe();
+
+      expect(paymentAccount.openingStripe()).toBe(true);
     });
   });
 }
