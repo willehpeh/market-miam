@@ -15,6 +15,7 @@ import {
   PaymentAccountEnabled,
   PaymentAccountIssueDetected,
   PaymentAccountIssueResolved,
+  PaymentAccountDetailsAwaited,
   PaymentAccountRegistrationConfirmed,
   PaymentAccountRegistrationFailed,
   PaymentAccountRegistrationStarted,
@@ -26,6 +27,7 @@ export class Merchant extends Aggregate {
   private _registration: RegistrationState = new NoOpenRegistration();
   private readonly _registrationsMade = new Set<string>();
   private _currentAccount: MerchantAccount = new NoAccount();
+  private _awaitingDetails = false;
   private readonly _observer: PaymentAccountObserver = {
     cardPaymentsEnabled: (observedAt) => {
       if (!this._currentAccount.takesCardPayments()) {
@@ -45,6 +47,11 @@ export class Merchant extends Aggregate {
     nothingDue: (observedAt) => {
       if (this._currentAccount.hasIssue()) {
         this.raise(this.issueResolved(observedAt));
+      }
+    },
+    detailsAwaited: (observedAt) => {
+      if (!this._awaitingDetails) {
+        this.raise(this.detailsAwaited(observedAt));
       }
     },
   };
@@ -100,6 +107,7 @@ export class Merchant extends Aggregate {
       case 'PaymentAccountRegistrationConfirmed':
         this._registration = new ConfirmedRegistration();
         this._currentAccount = new DisabledAccount(new PaymentAccountId(event.payload.accountId));
+        this._awaitingDetails = true;
         break;
       case 'PaymentAccountEnabled':
         this._currentAccount = this._currentAccount.enabled();
@@ -112,6 +120,12 @@ export class Merchant extends Aggregate {
         break;
       case 'PaymentAccountIssueResolved':
         this._currentAccount = this._currentAccount.withIssueResolved();
+        break;
+      case 'PaymentAccountDetailsAwaited':
+        this._awaitingDetails = true;
+        break;
+      case 'PaymentAccountDetailsProvided':
+        this._awaitingDetails = false;
         break;
     }
   }
@@ -172,6 +186,14 @@ export class Merchant extends Aggregate {
     return {
       type: 'PaymentAccountIssueResolved',
       payload: { vendorId: this._id.value(), resolvedAt: resolvedAt.value() },
+      version: 1,
+    };
+  }
+
+  private detailsAwaited(awaitedAt: Instant): PaymentAccountDetailsAwaited {
+    return {
+      type: 'PaymentAccountDetailsAwaited',
+      payload: { vendorId: this._id.value(), awaitedAt: awaitedAt.value() },
       version: 1,
     };
   }

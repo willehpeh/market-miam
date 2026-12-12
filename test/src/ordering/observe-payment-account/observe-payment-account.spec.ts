@@ -2,6 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   CardPaymentsDisabled,
   CardPaymentsEnabled,
+  DetailsAwaited,
   InformationDue,
   Merchants,
   ObservePaymentAccountHandler,
@@ -19,10 +20,6 @@ import {
   registrationStarted,
 } from '../merchant-events';
 import { TestObservePaymentAccount } from './test-data';
-
-class DetailsAwaited {
-  describeTo(): void {}
-}
 
 describe('Observe Payment Account', () => {
   let store: InMemoryEventStore;

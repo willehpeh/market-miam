@@ -3,6 +3,7 @@ import { VendorId } from '@market-miam/shared-kernel';
 import { CardPayments } from './card-payments';
 import { PaymentAccountObserver } from './payment-account-observer';
 import { Requirements } from './requirements';
+import { Details, DetailsAwaited } from './details';
 import { PaymentAccountId } from './payment-account-id';
 import { RegistrationId } from './registration-id';
 
@@ -13,6 +14,7 @@ export class PaymentAccount {
     private readonly account: PaymentAccountId,
     private readonly cardPayments: CardPayments,
     private readonly requirements: Requirements,
+    private readonly details: Details = new DetailsAwaited(),
   ) {}
 
   vendorId(): VendorId {
@@ -30,5 +32,6 @@ export class PaymentAccount {
   describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
     this.cardPayments.describeTo(observer, observedAt);
     this.requirements.describeTo(observer, observedAt);
+    this.details.describeTo(observer, observedAt);
   }
 }

@@ -1,6 +1,8 @@
 import {
   CardPayments,
   CardPaymentsDisabled,
+  Details,
+  DetailsAwaited,
   NothingDue,
   ObservePaymentAccount,
   PaymentAccount,
@@ -9,8 +11,6 @@ import {
   Requirements,
 } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
-import { Instant } from '@market-miam/common';
-import { PaymentAccountObserver } from '@market-miam/ordering';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
 
@@ -21,10 +21,8 @@ type Overrides = {
   accountId?: string;
   cardPayments?: CardPayments;
   requirements?: Requirements;
-  details?: { describeTo(observer: PaymentAccountObserver, observedAt: Instant): void };
+  details?: Details;
 };
-
-const AccountWithDetails = PaymentAccount as unknown as new (...facts: unknown[]) => PaymentAccount;
 
 export class TestObservePaymentAccount {
   static valid(): ObservePaymentAccount {
@@ -35,13 +33,13 @@ export class TestObservePaymentAccount {
     const registration = TestStartPaymentAccountRegistration.valid();
     const noticed = TestDetectPaymentAccountUpdate.valid();
     return new ObservePaymentAccount(
-      new AccountWithDetails(
+      new PaymentAccount(
         new VendorId(registration.vendorId),
         new RegistrationId(overrides.registrationId ?? registration.registrationId),
         new PaymentAccountId(overrides.accountId ?? noticed.accountId),
         overrides.cardPayments ?? new CardPaymentsDisabled(),
         overrides.requirements ?? new NothingDue(),
-        overrides.details,
+        overrides.details ?? new DetailsAwaited(),
       ),
       OBSERVED_AT,
     );

@@ -1,3 +1,5 @@
+import { PaymentAccountDetailsAwaited } from './payment-account-details-awaited';
+import { PaymentAccountDetailsProvided } from './payment-account-details-provided';
 import { PaymentAccountDisabled } from './payment-account-disabled';
 import { PaymentAccountEnabled } from './payment-account-enabled';
 import { PaymentAccountIssueDetected } from './payment-account-issue-detected';
@@ -13,4 +15,6 @@ export type MerchantEvent =
   | PaymentAccountEnabled
   | PaymentAccountDisabled
   | PaymentAccountIssueDetected
-  | PaymentAccountIssueResolved;
+  | PaymentAccountIssueResolved
+  | PaymentAccountDetailsAwaited
+  | PaymentAccountDetailsProvided;

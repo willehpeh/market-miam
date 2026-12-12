@@ -5,4 +5,6 @@ export * from './payment-account-enabled';
 export * from './payment-account-disabled';
 export * from './payment-account-issue-detected';
 export * from './payment-account-issue-resolved';
+export * from './payment-account-details-awaited';
+export * from './payment-account-details-provided';
 export * from './merchant-event';
