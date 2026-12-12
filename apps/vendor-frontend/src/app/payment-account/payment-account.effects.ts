@@ -55,6 +55,7 @@ export class PaymentAccountEffects {
       withLatestFrom(this.store.select(paymentAccountFeature.selectPublishableKey)),
       exhaustMap(([{ prefill }, publishableKey]) =>
         this.tokens.make(prefill, publishableKey).pipe(
+          switchMap((accountToken) => this.paymentAccount.register(crypto.randomUUID(), accountToken)),
           ignoreElements(),
           catchError(() => of(ConnectFailure())),
         ),

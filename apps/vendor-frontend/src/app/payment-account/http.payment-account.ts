@@ -15,4 +15,8 @@ export class HttpPaymentAccount implements PaymentAccount {
   onboardingLink(): Observable<OnboardingLink> {
     return this.http.post<OnboardingLink>(`${environment.apiBaseUrl}/api/payment-account/onboarding-link`, {});
   }
+
+  register(registrationId: string, accountToken: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/payment-account/registrations`, { registrationId, accountToken });
+  }
 }
