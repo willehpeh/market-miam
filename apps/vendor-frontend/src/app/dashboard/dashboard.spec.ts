@@ -231,7 +231,6 @@ describe('Dashboard', () => {
     paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
     const page = await DashboardPageObject.render({ ...stores, paymentAccount });
     deliverReady(stores, { published: true });
-    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
     page.detectChanges();
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '2');

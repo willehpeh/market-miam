@@ -10,46 +10,48 @@ import { StorefrontAddress } from '../storefront/storefront-address';
   imports: [RouterLink, NgTemplateOutlet, Card],
   host: { class: 'contents' },
   template: `
-    <mm-card>
-      <p class="text-sm text-muted">
-        1 · Vitrine publiée
-        @if (address(); as url) {
-          · <span class="font-bold text-ink">{{ url.label() }}</span>
-        }
-      </p>
-      <div class="mt-4 flex items-start justify-between gap-4">
-        <h2 class="text-2xl font-bold tracking-tight text-ink">2 · Préparer la prise de commande</h2>
-        <p aria-hidden="true" class="shrink-0 text-3xl font-bold text-brand">
-          {{ doneCount() }}<span class="text-lg font-normal text-muted">/{{ stepCount() }}</span>
+    @if (doneCount() < stepCount()) {
+      <mm-card>
+        <p class="text-sm text-muted">
+          1 · Vitrine publiée
+          @if (address(); as url) {
+            · <span class="font-bold text-ink">{{ url.label() }}</span>
+          }
         </p>
-      </div>
-      <div
-        class="mt-4 h-1.5 overflow-hidden rounded-pill bg-surface-sunk"
-        role="progressbar"
-        aria-label="Étapes terminées"
-        aria-valuemin="0"
-        [attr.aria-valuemax]="stepCount()"
-        [attr.aria-valuenow]="doneCount()"
-      >
-        <div class="h-full rounded-pill bg-brand transition-all" [style.width.%]="doneCount() / stepCount() * 100"></div>
-      </div>
-      <ul class="mt-2 divide-y divide-line">
-        @for (step of steps(); track step.title; let index = $index) {
-          <li>
-            @if (step.link; as link) {
-              <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline">
-                <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
-                <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
-              </a>
-            } @else {
-              <div class="flex items-center gap-4 py-5">
-                <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
-              </div>
-            }
-          </li>
-        }
-      </ul>
-    </mm-card>
+        <div class="mt-4 flex items-start justify-between gap-4">
+          <h2 class="text-2xl font-bold tracking-tight text-ink">2 · Préparer la prise de commande</h2>
+          <p aria-hidden="true" class="shrink-0 text-3xl font-bold text-brand">
+            {{ doneCount() }}<span class="text-lg font-normal text-muted">/{{ stepCount() }}</span>
+          </p>
+        </div>
+        <div
+          class="mt-4 h-1.5 overflow-hidden rounded-pill bg-surface-sunk"
+          role="progressbar"
+          aria-label="Étapes terminées"
+          aria-valuemin="0"
+          [attr.aria-valuemax]="stepCount()"
+          [attr.aria-valuenow]="doneCount()"
+        >
+          <div class="h-full rounded-pill bg-brand transition-all" [style.width.%]="doneCount() / stepCount() * 100"></div>
+        </div>
+        <ul class="mt-2 divide-y divide-line">
+          @for (step of steps(); track step.title; let index = $index) {
+            <li>
+              @if (step.link; as link) {
+                <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline">
+                  <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
+                  <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+                </a>
+              } @else {
+                <div class="flex items-center gap-4 py-5">
+                  <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
+                </div>
+              }
+            </li>
+          }
+        </ul>
+      </mm-card>
+    }
 
     <ng-template #badgeAndTitle let-step let-number="number">
       @if (step.done) {
