@@ -52,6 +52,15 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
     });
 
+    it('says an enabled merchant can take payments and keeps their confirmed registration', async () => {
+      await store.start('v1');
+      await store.confirm('v1');
+
+      await store.enable('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
+    });
+
     it('says a disabled merchant cannot take payments', async () => {
       await store.enable('v1');
 
