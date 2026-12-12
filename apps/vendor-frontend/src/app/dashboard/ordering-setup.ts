@@ -49,9 +49,19 @@ import { StepBadge } from './step-badge';
                   <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
                 </a>
               } @else {
-                <div class="flex items-center gap-4 py-5">
+                <div
+                  role="group"
+                  class="flex items-center gap-4 py-5"
+                  [attr.aria-labelledby]="'step-' + index + '-title'"
+                  [attr.aria-describedby]="step.detail ? 'step-' + index + '-detail' : null"
+                >
                   <mm-step-badge [done]="step.done" [inProgress]="step.inProgress" [number]="index + 1" />
-                  <p class="flex-1 text-lg font-bold text-ink">{{ step.title }}</p>
+                  <div class="flex-1">
+                    <p [id]="'step-' + index + '-title'" class="text-lg font-bold text-ink">{{ step.title }}</p>
+                    @if (step.detail) {
+                      <p [id]="'step-' + index + '-detail'" class="text-sm text-muted">{{ step.detail }}</p>
+                    }
+                  </div>
                 </div>
               }
             </li>
@@ -78,8 +88,15 @@ export class OrderingSetup {
       detail: this.awaitingDetails() ? 'À terminer sur Stripe' : null,
     },
     ...(this.chargesVat() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', done: this.vatRatesSet(), inProgress: false, detail: null }] : []),
-    { title: 'Vérifications de Stripe', link: null, done: this.canTakePayments(), inProgress: false, detail: null },
+    {
+      title: 'Vérifications de Stripe',
+      link: null,
+      done: this.canTakePayments(),
+      inProgress: this.checking(),
+      detail: this.checking() ? 'Stripe vérifie vos informations' : null,
+    },
   ]);
+  private readonly checking = computed(() => this.stripeConnected() && !this.canTakePayments());
   readonly stepCount = computed(() => this.steps().length);
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
 }

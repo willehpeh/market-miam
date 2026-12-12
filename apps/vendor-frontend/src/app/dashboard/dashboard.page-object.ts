@@ -134,7 +134,7 @@ export class DashboardPageObject extends PageObject<Dashboard> {
   }
 
   stripeChecksStep(): HTMLElement {
-    return screen.getByText(/vérifications de stripe/i).parentElement as HTMLElement;
+    return screen.getByRole('group', { name: /vérifications de stripe/i });
   }
 
   vatRatesStep(): HTMLElement {
