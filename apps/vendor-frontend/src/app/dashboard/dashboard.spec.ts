@@ -255,6 +255,15 @@ describe('Dashboard', () => {
     expect(page.stripeChecksStep()).toContainElement(page.queryOpenStripeButton());
   });
 
+  it('offers Ouvrir mon Stripe once the account can take payments', async () => {
+    const page = await preparingToTakeOrders({
+      account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false },
+      vatRates: someVatRates,
+    });
+
+    expect(page.queryOpenStripeButton()).toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
