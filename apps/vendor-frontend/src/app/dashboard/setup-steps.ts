@@ -39,7 +39,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
             @if (step.done) {
               <a [routerLink]="step.link" class="flex items-center gap-4 py-5 no-underline">
                 <span aria-hidden="true"
-                      class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-brand">✓</span>
+                      class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-white">✓</span>
                 <div class="flex-1">
                   <p class="text-lg font-bold text-ink">{{ step.title }}</p>
                   <p class="text-sm text-muted">{{ step.detail }}</p>
@@ -50,8 +50,9 @@ import { StorefrontAddress } from '../storefront/storefront-address';
                 <span
                   aria-hidden="true"
                   class="grid size-9 shrink-0 place-items-center rounded-field text-sm font-bold"
-                  [class.bg-brand]="step.active"
-                  [class.text-white]="step.active"
+                  [class.border-2]="step.active"
+                  [class.border-brand]="step.active"
+                  [class.text-brand]="step.active"
                   [class.border]="!step.active"
                   [class.border-line-strong]="!step.active"
                   [class.text-muted]="!step.active"

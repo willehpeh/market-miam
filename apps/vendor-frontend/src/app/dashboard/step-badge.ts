@@ -7,13 +7,13 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   template: `
     @if (done()) {
       <span aria-hidden="true"
-            class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-brand">✓</span>
+            class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-white">✓</span>
     } @else if (inProgress()) {
       <span aria-hidden="true"
-            class="grid size-9 shrink-0 place-items-center rounded-field border-2 border-dashed border-brand text-sm font-bold text-brand">{{ number() }}</span>
+            class="grid size-9 shrink-0 place-items-center rounded-field bg-brand-soft text-sm font-bold text-brand">{{ number() }}</span>
     } @else {
       <span aria-hidden="true"
-            class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">{{ number() }}</span>
+            class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-sm font-bold text-brand">{{ number() }}</span>
     }
   `
 })
