@@ -53,6 +53,14 @@ import { OrdersFacade } from '../orders/orders.facade';
           <button type="button" class="mt-3">Ouvrir mon Stripe</button>
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
+        @if (canTakePayments()) {
+          <mm-card>
+            <div class="flex items-center justify-between gap-4">
+              <p class="text-sm text-muted">Vos paiements et virements</p>
+              <button type="button">Ouvrir mon Stripe</button>
+            </div>
+          </mm-card>
+        }
         <mm-bilan-prompt [unrated]="unrated()" />
         <mm-storefront-home [storefront]="storefront" [address]="address()" />
       } @else {
