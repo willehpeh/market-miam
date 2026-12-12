@@ -44,7 +44,7 @@ describe('The vendor’s payment account over HTTP', () => {
     expect(response.body.awaitingDetails).toBe(false);
   });
 
-  it('hands the vendor’s browser the key Stripe.js makes account tokens with', async () => {
+  it('hands the vendor’s browser the key it makes account tokens with', async () => {
     const response = await vendor.paymentAccount().expect(200);
 
     expect(response.body.publishableKey).toBe(FAKE_PUBLISHABLE_KEY);

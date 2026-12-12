@@ -17,7 +17,7 @@ import { RegistrationId } from './registration-id';
   template: `
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Connecter Stripe</h1>
-      @if (!stripeConnected()) {
+      @if (!accountOpened()) {
         @if (legalIdentityMissing()) {
           <p class="mt-3 text-sm text-ink-soft">Renseignez d’abord vos mentions légales. <a routerLink="/dashboard/legal-identity" class="font-bold text-brand">Mes mentions légales</a></p>
         } @else {
@@ -30,7 +30,7 @@ import { RegistrationId } from './registration-id';
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Connexion à Stripe…" />
         </div>
-      } @else if (stripeConnected() || prefill()) {
+      } @else if (accountOpened() || prefill()) {
         <button type="button" class="mt-6" (click)="proceed()">Continuer sur Stripe</button>
       }
     </mm-card>
@@ -41,7 +41,7 @@ export class ConnectStripeScreen {
   private readonly legalIdentity = inject(LegalIdentityFacade);
   private readonly storefront = inject(StorefrontFacade);
   private readonly registrationId = new RegistrationId(crypto.randomUUID());
-  protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed');
+  protected readonly accountOpened = computed(() => this.paymentAccount.registration() === 'confirmed');
   protected readonly legalIdentityMissing = computed(() => this.legalIdentity.identity() === null);
   protected readonly prefill = computed(() => {
     const identity = this.legalIdentity.identity();
@@ -57,7 +57,7 @@ export class ConnectStripeScreen {
 
   protected proceed(): void {
     const prefill = this.prefill();
-    if (prefill && !this.stripeConnected()) {
+    if (prefill && !this.accountOpened()) {
       this.paymentAccount.connect(prefill, this.registrationId);
     } else {
       this.paymentAccount.continueOnStripe();
