@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
@@ -5,8 +6,12 @@ import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
+export type AwaitingFacade = PaymentAccountFacade & { awaitingDetails: Signal<boolean> };
+
+type AwaitingView = PaymentAccountView & { awaitingDetails: boolean };
+
 export interface PaymentAccountUnderTest {
-  paymentAccount: PaymentAccountFacade;
+  paymentAccount: AwaitingFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
@@ -46,6 +51,15 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       loadAnswered({ canTakePayments: true, registration: 'confirmed' });
 
       expect(paymentAccount.canTakePayments()).toBe(true);
+    });
+
+    it('says whether the account awaits the vendor once the api says so', () => {
+      const { paymentAccount, loadAnswered } = create();
+      const answer: AwaitingView = { canTakePayments: false, registration: 'confirmed', awaitingDetails: true };
+
+      loadAnswered(answer);
+
+      expect(paymentAccount.awaitingDetails()).toBe(true);
     });
 
     it('says no registration has started before it loads', () => {
