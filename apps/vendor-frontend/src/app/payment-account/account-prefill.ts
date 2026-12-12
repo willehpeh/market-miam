@@ -5,7 +5,7 @@ export type AccountDetails = {
   legalName: string | null;
   siren: string;
   contactEmail: string;
-  phone: string;
+  phone: string | null;
 };
 
 type Entity = Pick<AccountDetails, 'entity' | 'legalName'>;
@@ -29,8 +29,11 @@ export class AccountPrefill {
     };
   }
 
-  private internationalPhone(): string {
+  private internationalPhone(): string | null {
     const phone = this.identity.phone.replace(/[\s.-]/g, '');
-    return phone.startsWith('+') ? phone : `+33${phone.slice(1)}`;
+    if (/^\+\d+$/.test(phone)) {
+      return phone;
+    }
+    return /^0\d{9}$/.test(phone) ? `+33${phone.slice(1)}` : null;
   }
 }
