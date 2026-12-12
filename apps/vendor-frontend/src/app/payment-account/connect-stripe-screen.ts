@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { StripeUnreachable } from './stripe-unreachable';
+import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
 
 @Component({
   selector: 'mm-connect-stripe-screen',
@@ -16,7 +17,7 @@ import { StripeUnreachable } from './stripe-unreachable';
       }
       @if (paymentAccount.connectionFailed()) {
         <mm-stripe-unreachable />
-      } @else {
+      } @else if (legalIdentity.identity() !== null) {
         <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Continuer sur Stripe</button>
       }
     </mm-card>
@@ -24,6 +25,7 @@ import { StripeUnreachable } from './stripe-unreachable';
 })
 export class ConnectStripeScreen {
   protected readonly paymentAccount = inject(PaymentAccountFacade);
+  protected readonly legalIdentity = inject(LegalIdentityFacade);
 
   constructor() {
     this.paymentAccount.load();
