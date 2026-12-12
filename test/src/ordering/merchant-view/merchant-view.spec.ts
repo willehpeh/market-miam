@@ -30,7 +30,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
   });
 
   it('says the merchant’s registration failed once Stripe refuses it', async () => {
@@ -38,7 +38,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'failed' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
   });
 
   it('says the merchant’s registration has started again once they retry a failed one', async () => {
@@ -46,7 +46,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
   });
 
   it('says the merchant’s registration is confirmed once Stripe opens their account', async () => {
@@ -54,7 +54,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says the merchant can take payments once their account takes card payments', async () => {
@@ -62,7 +62,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: true, registration: 'confirmed' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says the merchant can no longer take payments once their account is disabled', async () => {
@@ -70,7 +70,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says an account Stripe has just opened awaits the vendor’s details', async () => {

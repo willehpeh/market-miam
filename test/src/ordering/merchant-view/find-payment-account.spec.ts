@@ -18,13 +18,14 @@ describe('FindPaymentAccount', () => {
     await openedFor('vendor-id');
     await views.enable('vendor-id');
 
-    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true, registration: 'confirmed' });
+    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
   });
 
   it('says the vendor has not started a registration before they start one', async () => {
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({
       canTakePayments: false,
       registration: 'not-started',
+      awaitingDetails: false,
     });
   });
 
@@ -33,6 +34,6 @@ describe('FindPaymentAccount', () => {
     await views.enable('vendor-id');
     await views.disable('vendor-id');
 
-    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed' });
+    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
   });
 });

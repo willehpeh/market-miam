@@ -23,7 +23,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     it('says a merchant who started a registration cannot take payments yet', async () => {
       await store.startRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
     });
 
     it('says a merchant whose registration failed cannot take payments', async () => {
@@ -31,7 +31,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.failRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'failed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'failed', awaitingDetails: false });
     });
 
     it('says a merchant who retries a failed registration has started again', async () => {
@@ -40,7 +40,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.startRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'started', awaitingDetails: false });
     });
 
     it('says a merchant whose registration is confirmed cannot take payments yet', async () => {
@@ -48,7 +48,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.confirmRegistration('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says an enabled merchant can take payments and keeps their confirmed registration', async () => {
@@ -56,7 +56,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.enable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says a disabled merchant cannot take payments and keeps their confirmed registration', async () => {
@@ -65,7 +65,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.disable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('says a merchant enabled again can take payments', async () => {
@@ -75,7 +75,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.enable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('keeps each merchant apart', async () => {
@@ -86,8 +86,8 @@ export function merchantViewsContract(name: string, create: () => Store): void {
 
       await store.disable('v2');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
-      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
+      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
     });
 
     it('clear forgets every merchant', async () => {
