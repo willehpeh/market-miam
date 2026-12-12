@@ -137,6 +137,22 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     return screen.getByRole('group', { name: /vérifications de stripe/i });
   }
 
+  queryOpenStripeButton(): HTMLElement | null {
+    return screen.queryByRole('button', { name: /ouvrir mon stripe/i });
+  }
+
+  openStripe(): this {
+    return this.press(screen.getByRole('button', { name: /ouvrir mon stripe/i }));
+  }
+
+  queryOpeningStripe(): HTMLElement | null {
+    return screen.queryByRole('status', { name: /stripe/i });
+  }
+
+  queryAlert(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
   vatRatesStep(): HTMLElement {
     return screen.getByRole('link', { name: /vos taux de tva/i });
   }

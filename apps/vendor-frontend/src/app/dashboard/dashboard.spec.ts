@@ -178,9 +178,9 @@ describe('Dashboard', () => {
     account = { canTakePayments: false, registration: 'not-started', awaitingDetails: false },
     vatRegime = 'assujetti',
     vatRates,
-  }: { account?: PaymentAccountView; vatRegime?: LegalIdentityView['vatRegime']; vatRates?: VatRates } = {}) {
+    paymentAccount = new FakePaymentAccountFacade(),
+  }: { account?: PaymentAccountView; vatRegime?: LegalIdentityView['vatRegime']; vatRates?: VatRates; paymentAccount?: FakePaymentAccountFacade } = {}) {
     const stores = fakeStores();
-    const paymentAccount = new FakePaymentAccountFacade();
     paymentAccount.answering(account);
     const page = await DashboardPageObject.render({ ...stores, paymentAccount });
     deliverReady(stores, { published: true });
