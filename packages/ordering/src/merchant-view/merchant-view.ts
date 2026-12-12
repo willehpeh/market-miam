@@ -2,5 +2,5 @@ export type RegistrationStatus = 'not-started' | 'started' | 'failed' | 'confirm
 
 export type MerchantView = {
   canTakePayments: boolean;
-  registration?: RegistrationStatus;
+  registration: RegistrationStatus;
 };

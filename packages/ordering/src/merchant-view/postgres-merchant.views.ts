@@ -3,7 +3,7 @@ import { MerchantView, RegistrationStatus } from './merchant-view';
 import { MerchantViews } from './merchant-views';
 import { MerchantViewStore } from './merchant-view.store';
 
-type MerchantViewRow = { can_take_payments: boolean; registration: RegistrationStatus | null };
+type MerchantViewRow = { can_take_payments: boolean; registration: RegistrationStatus };
 
 export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   constructor(private readonly db: Queryable) {}
@@ -13,8 +13,7 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
       'SELECT can_take_payments, registration FROM merchant_views WHERE vendor_id = $1',
       [vendorId],
     );
-    const row = rows[0];
-    return row && { canTakePayments: row.can_take_payments, ...(row.registration && { registration: row.registration }) };
+    return rows[0] && { canTakePayments: rows[0].can_take_payments, registration: rows[0].registration };
   }
 
   async start(vendorId: string): Promise<void> {

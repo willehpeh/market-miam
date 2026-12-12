@@ -22,11 +22,11 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   async enable(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { ...this.merchants.get(vendorId), canTakePayments: true });
+    this.merchants.set(vendorId, { ...this.viewOf(vendorId), canTakePayments: true });
   }
 
   async disable(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { ...this.merchants.get(vendorId), canTakePayments: false });
+    this.merchants.set(vendorId, { ...this.viewOf(vendorId), canTakePayments: false });
   }
 
   async clear(): Promise<void> {
@@ -35,5 +35,9 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
 
   private recordRegistration(vendorId: string, registration: RegistrationStatus): void {
     this.merchants.set(vendorId, { canTakePayments: false, registration });
+  }
+
+  private viewOf(vendorId: string): MerchantView {
+    return this.merchants.get(vendorId) ?? { canTakePayments: false, registration: 'not-started' };
   }
 }
