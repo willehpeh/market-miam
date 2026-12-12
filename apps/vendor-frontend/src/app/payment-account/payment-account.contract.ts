@@ -1,12 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
+import { AccountPrefill } from './account-prefill';
+import { LegalIdentityView } from '../legal-identity/legal-identity';
+
+export type ConnectingFacade = PaymentAccountFacade & { connect(prefill: AccountPrefill): void };
 
 export interface PaymentAccountUnderTest {
-  paymentAccount: PaymentAccountFacade;
+  paymentAccount: ConnectingFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
 }
+
+const identity: LegalIdentityView = {
+  siret: '73282932000074',
+  legalName: 'Chez Marie SARL',
+  address: '12 rue des Halles, 92330 Sceaux',
+  contactEmail: 'contact@chez-marie.fr',
+  phone: '06 12 34 56 78',
+  vatRegime: 'assujetti',
+  mediatorName: null,
+  mediatorUrl: null,
+  legalForm: 'SARL',
+  shareCapital: '1000',
+  registryCity: 'Nanterre',
+  legalRepresentative: 'Marie Dupont',
+};
+
+export const somePrefill = new AccountPrefill(identity, 'Le Comptoir de Marie');
 
 export function paymentAccountContract(name: string, create: () => PaymentAccountUnderTest): void {
   describe(`Payment account facade contract: ${name}`, () => {
@@ -56,6 +77,14 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       const { paymentAccount } = create();
 
       expect(paymentAccount.connecting()).toBe(false);
+    });
+
+    it('says the vendor is connecting once they connect', () => {
+      const { paymentAccount } = create();
+
+      paymentAccount.connect(somePrefill);
+
+      expect(paymentAccount.connecting()).toBe(true);
     });
   });
 }
