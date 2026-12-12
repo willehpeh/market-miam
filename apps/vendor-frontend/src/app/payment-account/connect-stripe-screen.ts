@@ -4,6 +4,7 @@ import { Card } from '../core/card';
 import { Spinner } from '../core/spinner';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { StripeUnreachable } from './stripe-unreachable';
+import { WhatGoesToStripe } from './what-goes-to-stripe';
 import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
 import { StorefrontFacade } from '../storefront/storefront.facade';
 import { AccountPrefill } from './account-prefill';
@@ -12,7 +13,7 @@ import { RegistrationId } from './registration-id';
 @Component({
   selector: 'mm-connect-stripe-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card, Spinner, StripeUnreachable],
+  imports: [RouterLink, Card, Spinner, StripeUnreachable, WhatGoesToStripe],
   template: `
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Connecter Stripe</h1>
@@ -20,14 +21,7 @@ import { RegistrationId } from './registration-id';
         @if (legalIdentityMissing()) {
           <p class="mt-3 text-sm text-ink-soft">Renseignez d’abord vos mentions légales. <a routerLink="/dashboard/legal-identity" class="font-bold text-brand">Mes mentions légales</a></p>
         } @else {
-          <p class="mt-3 text-ink">Stripe encaisse les commandes de vos clients et vous les verse. Nous lui transmettons ce que vous nous avez déjà donné :</p>
-          <ul class="mt-3 flex list-none flex-col gap-1.5 rounded-card bg-surface-sunk px-4 py-3 text-ink">
-            <li class="flex items-center gap-2.5"><span aria-hidden="true" class="text-brand">✓</span>Raison sociale et SIRET</li>
-            <li class="flex items-center gap-2.5"><span aria-hidden="true" class="text-brand">✓</span>E-mail et téléphone</li>
-            <li class="flex items-center gap-2.5"><span aria-hidden="true" class="text-brand">✓</span>Nom de votre vitrine</li>
-          </ul>
-          <p class="mt-3 text-sm text-ink-soft">Stripe vous demandera le reste : votre adresse, votre IBAN, une pièce d’identité, votre date de naissance, et votre représentant légal pour une société.</p>
-          <p class="mt-3 text-sm text-ink-soft">Une erreur dans vos mentions légales ? Corrigez-la avant : ensuite, elle se corrige depuis Stripe. <a routerLink="/dashboard/legal-identity" class="font-bold text-brand">Mes mentions légales</a></p>
+          <mm-what-goes-to-stripe />
         }
       }
       @if (paymentAccount.connectionFailed()) {
