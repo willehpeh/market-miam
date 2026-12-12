@@ -11,6 +11,11 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       store = create();
     });
 
+    const openedFor = async (vendorId: string): Promise<void> => {
+      await store.start(vendorId);
+      await store.confirm(vendorId);
+    };
+
     it('has no view of an unknown vendor', async () => {
       expect(await store.findByVendor('nobody')).toBeUndefined();
     });
@@ -46,15 +51,8 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
     });
 
-    it('says an enabled merchant can take payments', async () => {
-      await store.enable('v1');
-
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
-    });
-
     it('says an enabled merchant can take payments and keeps their confirmed registration', async () => {
-      await store.start('v1');
-      await store.confirm('v1');
+      await openedFor('v1');
 
       await store.enable('v1');
 
@@ -62,8 +60,7 @@ export function merchantViewsContract(name: string, create: () => Store): void {
     });
 
     it('says a disabled merchant cannot take payments and keeps their confirmed registration', async () => {
-      await store.start('v1');
-      await store.confirm('v1');
+      await openedFor('v1');
       await store.enable('v1');
 
       await store.disable('v1');
@@ -71,36 +68,32 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed' });
     });
 
-    it('says a disabled merchant cannot take payments', async () => {
-      await store.enable('v1');
-
-      await store.disable('v1');
-
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false });
-    });
-
     it('says a merchant enabled again can take payments', async () => {
+      await openedFor('v1');
       await store.enable('v1');
       await store.disable('v1');
 
       await store.enable('v1');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
     });
 
     it('keeps each merchant apart', async () => {
+      await openedFor('v1');
+      await openedFor('v2');
       await store.enable('v1');
       await store.enable('v2');
 
       await store.disable('v2');
 
-      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true });
-      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false });
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed' });
+      expect(await store.findByVendor('v2')).toEqual({ canTakePayments: false, registration: 'confirmed' });
     });
 
     it('clear forgets every merchant', async () => {
+      await openedFor('v1');
       await store.enable('v1');
-      await store.disable('v2');
+      await store.start('v2');
 
       await store.clear();
 

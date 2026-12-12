@@ -18,14 +18,23 @@ describe('CanTakePayments', () => {
     handler = new CanTakePaymentsHandler(storefronts, views);
   });
 
+  const openedFor = async (vendorId: string): Promise<void> => {
+    await views.start(vendorId);
+    await views.confirm(vendorId);
+  };
+
   it('says the vendor publishing at the subdomain can take payments while their account takes card payments', async () => {
+    await openedFor('vendor-id');
     await views.enable('vendor-id');
 
     expect(await handler.execute(new CanTakePayments('acme-bakery'))).toBe(true);
   });
 
   it.each<[string, () => Promise<void>]>([
-    ['once their account is disabled', () => views.enable('vendor-id').then(() => views.disable('vendor-id'))],
+    [
+      'once their account is disabled',
+      () => openedFor('vendor-id').then(() => views.enable('vendor-id')).then(() => views.disable('vendor-id')),
+    ],
     ['before their account takes card payments', async () => undefined],
   ])('says the vendor publishing at the subdomain cannot take payments %s', async (_, arrange) => {
     await arrange();

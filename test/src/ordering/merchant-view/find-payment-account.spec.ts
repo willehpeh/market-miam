@@ -9,10 +9,16 @@ describe('FindPaymentAccount', () => {
     handler = new FindPaymentAccountHandler(views);
   });
 
+  const openedFor = async (vendorId: string): Promise<void> => {
+    await views.start(vendorId);
+    await views.confirm(vendorId);
+  };
+
   it('says the vendor can take payments while their account takes card payments', async () => {
+    await openedFor('vendor-id');
     await views.enable('vendor-id');
 
-    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true });
+    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: true, registration: 'confirmed' });
   });
 
   it('says the vendor has not started a registration before they start one', async () => {
@@ -23,9 +29,10 @@ describe('FindPaymentAccount', () => {
   });
 
   it('says the vendor cannot take payments once their account is disabled', async () => {
+    await openedFor('vendor-id');
     await views.enable('vendor-id');
     await views.disable('vendor-id');
 
-    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false });
+    expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed' });
   });
 });
