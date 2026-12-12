@@ -1,6 +1,13 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryMerchantViews, MerchantViewProjection } from '@market-miam/ordering';
-import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
+import {
+  accountDisabled,
+  accountEnabled,
+  merchantStream,
+  registrationConfirmed,
+  registrationFailed,
+  registrationStarted,
+} from '../merchant-events';
 
 describe('MerchantView', () => {
   let store: InMemoryEventStore;
@@ -24,6 +31,14 @@ describe('MerchantView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
+  });
+
+  it('says the merchant’s registration failed once Stripe refuses it', async () => {
+    given(registrationStarted(), registrationFailed());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'failed' });
   });
 
   it('says the merchant can take payments once their account takes card payments', async () => {
