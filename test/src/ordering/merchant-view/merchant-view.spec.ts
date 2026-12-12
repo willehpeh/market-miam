@@ -62,7 +62,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: true });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: true, registration: 'confirmed' });
   });
 
   it('says the merchant can no longer take payments once their account is disabled', async () => {
