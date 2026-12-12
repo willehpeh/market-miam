@@ -54,8 +54,8 @@ describe('Continuing on Stripe', () => {
 
     paymentAccount.continueOnStripe();
     TestBed.inject(HttpTestingController)
-      .match({ method: 'POST', url: '/api/payment-account/onboarding-link' })
-      .forEach((request) => request.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+      .expectOne({ method: 'POST', url: '/api/payment-account/onboarding-link' })
+      .flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' });
 
     expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
