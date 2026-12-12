@@ -65,4 +65,12 @@ describe('ConnectStripeScreen', () => {
 
     expect(page.queryContinueOnStripe()).not.toBeInTheDocument();
   });
+
+  it('loads the vendor’s mentions légales on arrival', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+
+    await ConnectStripeScreenPageObject.render({ legalIdentity });
+
+    expect(legalIdentity.loadCalled).toBe(true);
+  });
 });
