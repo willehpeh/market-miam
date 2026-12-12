@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AccountToken,
   CardPaymentsDisabled,
+  DetailsAwaited,
   NothingDue,
   PaymentAccount,
   PaymentAccountId,
@@ -75,6 +76,19 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
       expect(account).toStrictEqual(
         new PaymentAccount(new VendorId('vendor-1'), new RegistrationId(registrationId), new PaymentAccountId(accountId), new CardPaymentsDisabled(), new NothingDue()),
+      );
+    });
+
+    it('reads an account that awaits the vendor', async () => {
+      const { accounts, newAccountToken, accountsMadeFor } = await create();
+      const registrationId = `registration-${randomUUID()}`;
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()) });
+      const [accountId] = await accountsMadeFor(registrationId);
+
+      const account = await accounts.read(new PaymentAccountId(accountId));
+
+      expect(account).toStrictEqual(
+        new PaymentAccount(new VendorId('vendor-1'), new RegistrationId(registrationId), new PaymentAccountId(accountId), new CardPaymentsDisabled(), new NothingDue(), new DetailsAwaited()),
       );
     });
   });
