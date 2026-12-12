@@ -6,6 +6,6 @@ export class AccountPrefill {
   constructor(private readonly identity: LegalIdentityView) {}
 
   details(): AccountDetails {
-    return { entity: 'company' };
+    return { entity: this.identity.legalForm === null ? 'individual' : 'company' };
   }
 }
