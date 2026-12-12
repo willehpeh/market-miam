@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, ignoreElements, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, exhaustMap, ignoreElements, interval, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount } from './payment-account';
@@ -56,6 +56,7 @@ export class PaymentAccountEffects {
       exhaustMap(([{ prefill }, publishableKey]) =>
         this.tokens.make(prefill, publishableKey).pipe(
           switchMap((accountToken) => this.paymentAccount.register(crypto.randomUUID(), accountToken)),
+          switchMap(() => interval(2000).pipe(switchMap(() => this.paymentAccount.view()))),
           ignoreElements(),
           catchError(() => of(ConnectFailure())),
         ),
