@@ -1,5 +1,6 @@
 import { Signal } from '@angular/core';
 import { RegistrationStatus } from './payment-account';
+import { AccountPrefill } from './account-prefill';
 
 export abstract class PaymentAccountFacade {
   abstract readonly canTakePayments: Signal<boolean>;
@@ -10,4 +11,6 @@ export abstract class PaymentAccountFacade {
   abstract load(): void;
 
   abstract continueOnStripe(): void;
+
+  abstract connect(prefill: AccountPrefill): void;
 }

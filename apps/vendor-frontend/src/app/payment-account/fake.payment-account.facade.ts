@@ -1,18 +1,20 @@
 import { Injectable, signal } from '@angular/core';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView, RegistrationStatus } from './payment-account';
+import { AccountPrefill } from './account-prefill';
 
 @Injectable()
 export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private readonly taking = signal(false);
   private readonly registering = signal<RegistrationStatus>('not-started');
   private readonly failing = signal(false);
+  private readonly connectingNow = signal(false);
   private reachable = true;
   private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started' };
   readonly canTakePayments = this.taking.asReadonly();
   readonly registration = this.registering.asReadonly();
   readonly connectionFailed = this.failing.asReadonly();
-  readonly connecting = signal(false).asReadonly();
+  readonly connecting = this.connectingNow.asReadonly();
   continuedOnStripe = false;
 
   answering(account: PaymentAccountView): void {
@@ -30,6 +32,10 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   continueOnStripe(): void {
     this.continuedOnStripe = true;
     this.failing.set(!this.reachable);
+  }
+
+  connect(_prefill: AccountPrefill): void {
+    this.connectingNow.set(true);
   }
 
   load(): void {

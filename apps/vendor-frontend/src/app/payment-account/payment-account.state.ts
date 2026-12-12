@@ -1,5 +1,6 @@
 import { createAction, createFeature, createReducer, on, props } from '@ngrx/store';
 import { PaymentAccountView, RegistrationStatus } from './payment-account';
+import { AccountPrefill } from './account-prefill';
 
 export const LoadPaymentAccount = createAction('[Payment Account] Load Payment Account');
 export const LoadPaymentAccountSuccess = createAction(
@@ -11,6 +12,8 @@ export const LoadPaymentAccountFailure = createAction('[Payment Account] Load Pa
 
 export const ContinueOnStripe = createAction('[Payment Account] Continue On Stripe');
 export const ContinueOnStripeFailure = createAction('[Payment Account] Continue On Stripe Failure');
+
+export const Connect = createAction('[Payment Account] Connect', props<{ prefill: AccountPrefill }>());
 
 export interface PaymentAccountState {
   canTakePayments: boolean;
@@ -37,5 +40,6 @@ export const paymentAccountFeature = createFeature({
     })),
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
+    on(Connect, (state) => ({ ...state, connecting: true })),
   ),
 });

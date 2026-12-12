@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { PaymentAccountFacade } from './payment-account.facade';
-import { ContinueOnStripe, LoadPaymentAccount, paymentAccountFeature } from './payment-account.state';
+import { Connect, ContinueOnStripe, LoadPaymentAccount, paymentAccountFeature } from './payment-account.state';
+import { AccountPrefill } from './account-prefill';
 
 @Injectable()
 export class StorePaymentAccountFacade implements PaymentAccountFacade {
@@ -18,5 +19,9 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
 
   continueOnStripe(): void {
     this.store.dispatch(ContinueOnStripe());
+  }
+
+  connect(prefill: AccountPrefill): void {
+    this.store.dispatch(Connect({ prefill }));
   }
 }

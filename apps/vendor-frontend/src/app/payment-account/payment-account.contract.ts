@@ -4,10 +4,8 @@ import { PaymentAccountView } from './payment-account';
 import { AccountPrefill } from './account-prefill';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
-export type ConnectingFacade = PaymentAccountFacade & { connect(prefill: AccountPrefill): void };
-
 export interface PaymentAccountUnderTest {
-  paymentAccount: ConnectingFacade;
+  paymentAccount: PaymentAccountFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
 }
