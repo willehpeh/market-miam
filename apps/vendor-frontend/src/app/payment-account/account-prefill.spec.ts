@@ -40,4 +40,11 @@ describe('AccountPrefill', () => {
   it('prefills the contact email', () => {
     expect(new AccountPrefill(identity).details()).toMatchObject({ contactEmail: 'contact@chez-marie.fr' });
   });
+
+  it.each(['06 12 34 56 78', '06.12.34.56.78', '06-12-34-56-78', '0612345678'])(
+    'prefills the French phone %s in its international form',
+    (phone) => {
+      expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: '+33612345678' });
+    },
+  );
 });
