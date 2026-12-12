@@ -150,4 +150,17 @@ describe('ConnectStripeScreen', () => {
     expect(page.queryAlert()).toBeInTheDocument();
     expect(page.queryLoader()).not.toBeInTheDocument();
   });
+
+  it('connects again under the same registration once the vendor retries', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    page.continueOnStripe();
+    paymentAccount.comeBack();
+
+    page.retry();
+
+    const [first, again] = paymentAccount.connections.map(({ registrationId }) => registrationId.value());
+    expect(again).toBe(first);
+  });
 });
