@@ -4,12 +4,11 @@ import {
   ContinueOnboardingHandler,
   InMemoryPaymentAccounts,
   Merchants,
+  NoPaymentAccountError,
   VendorAppAddresses,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
-
-class NoPaymentAccountError extends Error {}
 
 describe('Continue Onboarding', () => {
   let store: InMemoryEventStore;

@@ -3,6 +3,7 @@ import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
+import { NoPaymentAccountError } from './no-payment-account.error';
 
 export interface MerchantAccount {
   startCheckout(checkout: Checkout, payments: Payments): Promise<Url>;
@@ -22,7 +23,7 @@ export class NoAccount implements MerchantAccount {
   }
 
   async onboardingLink(): Promise<Url> {
-    throw new MerchantCannotTakePaymentsError();
+    throw new NoPaymentAccountError();
   }
 
   is(): boolean {
