@@ -1,6 +1,29 @@
 import { ConnectStripeScreenPageObject } from './connect-stripe-screen.page-object';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
 import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.facade';
+import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
+import { AccountPrefill } from './account-prefill';
+import { someLegalIdentity } from './payment-account.contract';
+
+function someStorefront(): FakeStorefrontFacade {
+  const storefront = new FakeStorefrontFacade();
+  storefront.view.set({
+    name: 'Le Comptoir de Marie',
+    description: 'Cuisine du marché',
+    phone: '',
+    imageReference: '',
+    subdomain: 'comptoir-de-marie',
+    published: true,
+    cartePricesVisible: true,
+  });
+  return storefront;
+}
+
+function someMentionsLegales(): FakeLegalIdentityFacade {
+  const legalIdentity = new FakeLegalIdentityFacade();
+  legalIdentity.identity.set(someLegalIdentity);
+  return legalIdentity;
+}
 
 describe('ConnectStripeScreen', () => {
   it('carries a vendor whose account Stripe has opened on to Stripe', async () => {
@@ -72,5 +95,20 @@ describe('ConnectStripeScreen', () => {
     await ConnectStripeScreenPageObject.render({ legalIdentity });
 
     expect(legalIdentity.loadCalled).toBe(true);
+  });
+
+  it('connects a vendor with no account yet with their mentions légales and storefront’s name', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    const page = await ConnectStripeScreenPageObject.render({
+      paymentAccount,
+      legalIdentity: someMentionsLegales(),
+      storefront: someStorefront(),
+    });
+
+    page.continueOnStripe();
+
+    expect(paymentAccount.connections.map(({ prefill }) => prefill.details())).toEqual([
+      new AccountPrefill(someLegalIdentity, 'Le Comptoir de Marie').details(),
+    ]);
   });
 });
