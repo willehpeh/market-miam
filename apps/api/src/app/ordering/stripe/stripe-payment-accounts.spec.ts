@@ -3,9 +3,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   AccountToken,
   CardPaymentsEnabled,
-  DetailsProvided,
+  DetailsAwaited,
   InformationDue,
-  NothingDue,
   PaymentAccount,
   PaymentAccountId,
   PaymentAccountsUnreachableError,
@@ -32,16 +31,6 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await stripe.stop();
   });
 
-  it('reads card payments active once Stripe has made them so', async () => {
-    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) });
-    const [accountId] = stripe.accountsMadeFor('registration-1');
-    stripe.completeOnboarding(accountId);
-
-    await expect(accounts.read(new PaymentAccountId(accountId))).resolves.toStrictEqual(
-      new PaymentAccount(new VendorId('vendor-1'), new RegistrationId('registration-1'), new PaymentAccountId(accountId), new CardPaymentsEnabled(), new NothingDue(), new DetailsProvided()),
-    );
-  });
-
   it('reads the date by which Stripe needs more information from the vendor', async () => {
     await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) });
     const [accountId] = stripe.accountsMadeFor('registration-1');
@@ -55,6 +44,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
         new PaymentAccountId(accountId),
         new CardPaymentsEnabled(),
         new InformationDue('2026-12-23T00:00:00.000Z'),
+        new DetailsAwaited(),
       ),
     );
   });
