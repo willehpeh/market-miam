@@ -6,10 +6,18 @@ import { PaymentAccountFacade } from './payment-account.facade';
   selector: 'mm-back-to-stripe-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Spinner],
-  template: `<mm-spinner label="Retour vers Stripe…" />`,
+  template: `
+    @if (paymentAccount.connectionFailed()) {
+      <p role="alert" class="text-sm text-danger">La connexion à Stripe n’a pas abouti. Vérifiez votre connexion, puis réessayez.</p>
+    } @else {
+      <mm-spinner label="Retour vers Stripe…" />
+    }
+  `,
 })
 export class BackToStripeScreen {
+  protected readonly paymentAccount = inject(PaymentAccountFacade);
+
   constructor() {
-    inject(PaymentAccountFacade).continueOnStripe();
+    this.paymentAccount.continueOnStripe();
   }
 }
