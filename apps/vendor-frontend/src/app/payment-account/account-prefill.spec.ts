@@ -24,4 +24,8 @@ describe('AccountPrefill', () => {
   it('prefills an individual for mentions légales without a legal form', () => {
     expect(new AccountPrefill({ ...identity, legalForm: null }).details().entity).toBe('individual');
   });
+
+  it('prefills a company with its legal name', () => {
+    expect(new AccountPrefill(identity).details()).toMatchObject({ legalName: 'Chez Marie SARL' });
+  });
 });
