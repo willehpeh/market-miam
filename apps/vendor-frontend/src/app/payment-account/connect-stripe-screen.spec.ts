@@ -119,4 +119,16 @@ describe('ConnectStripeScreen', () => {
 
     expect(storefront.loaded).toBe(true);
   });
+
+  it('makes a new registration ID on each visit', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    const firstVisit = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    firstVisit.continueOnStripe().leave();
+
+    const secondVisit = await ConnectStripeScreenPageObject.render({ paymentAccount, legalIdentity: someMentionsLegales(), storefront: someStorefront() });
+    secondVisit.continueOnStripe();
+
+    const [first, second] = paymentAccount.connections.map(({ registrationId }) => registrationId.value());
+    expect(first).not.toBe(second);
+  });
 });

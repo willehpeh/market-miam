@@ -1,5 +1,6 @@
 import { render, RenderResult, screen } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
 import { PageObject } from '../core/page-object';
 import { ConnectStripeScreen } from './connect-stripe-screen';
 import { PaymentAccountFacade } from './payment-account.facade';
@@ -33,6 +34,11 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
 
   queryMentionsLegalesLink(): HTMLElement | null {
     return screen.queryByRole('link', { name: /mentions légales/i });
+  }
+
+  leave(): void {
+    this.view.fixture.destroy();
+    TestBed.resetTestingModule();
   }
 
   queryLoader(): HTMLElement | null {
