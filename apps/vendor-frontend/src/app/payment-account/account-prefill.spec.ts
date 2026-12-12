@@ -18,11 +18,11 @@ const identity: LegalIdentityView = {
 
 describe('AccountPrefill', () => {
   it('prefills a company for mentions légales with a legal form', () => {
-    expect(new AccountPrefill(identity).details().entity).toBe('company');
+    expect(new AccountPrefill(identity).details()).toMatchObject({ entity: 'company' });
   });
 
   it('prefills an individual for mentions légales without a legal form', () => {
-    expect(new AccountPrefill({ ...identity, legalForm: null }).details().entity).toBe('individual');
+    expect(new AccountPrefill({ ...identity, legalForm: null }).details()).toMatchObject({ entity: 'individual' });
   });
 
   it('prefills a company with its legal name', () => {
