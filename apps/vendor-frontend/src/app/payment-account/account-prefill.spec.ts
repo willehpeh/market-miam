@@ -1,0 +1,32 @@
+import { LegalIdentityView } from '../legal-identity/legal-identity';
+
+type AccountDetails = { entity: 'company' | 'individual' };
+
+class AccountPrefill {
+  constructor(private readonly identity: LegalIdentityView) {}
+
+  details(): AccountDetails {
+    return {} as AccountDetails;
+  }
+}
+
+const identity: LegalIdentityView = {
+  siret: '73282932000074',
+  legalName: 'Chez Marie SARL',
+  address: '12 rue des Halles, 92330 Sceaux',
+  contactEmail: 'contact@chez-marie.fr',
+  phone: '06 12 34 56 78',
+  vatRegime: 'assujetti',
+  mediatorName: null,
+  mediatorUrl: null,
+  legalForm: 'SARL',
+  shareCapital: '1000',
+  registryCity: 'Nanterre',
+  legalRepresentative: 'Marie Dupont',
+};
+
+describe('AccountPrefill', () => {
+  it('prefills a company for mentions légales with a legal form', () => {
+    expect(new AccountPrefill(identity).details().entity).toBe('company');
+  });
+});
