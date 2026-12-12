@@ -100,4 +100,13 @@ describe('StripeAccountTokens', () => {
     const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
     expect(request.body.identity).toEqual(phoneless);
   });
+
+  it('answers the token Stripe makes', () => {
+    let made: string | undefined;
+    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie'), 'pk_test_key').subscribe((token) => (made = token));
+
+    httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1', object: 'v2.core.account_token' });
+
+    expect(made).toBe('accttok_test_1');
+  });
 });
