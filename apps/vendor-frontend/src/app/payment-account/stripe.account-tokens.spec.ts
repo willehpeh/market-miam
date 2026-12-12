@@ -1,0 +1,74 @@
+import { onTestFinished } from 'vitest';
+import { Injectable } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { EMPTY, Observable } from 'rxjs';
+import { LegalIdentityView } from '../legal-identity/legal-identity';
+import { AccountPrefill } from './account-prefill';
+
+abstract class AccountTokens {
+  abstract make(prefill: AccountPrefill, publishableKey: string): Observable<string>;
+}
+
+@Injectable()
+class StripeAccountTokens implements AccountTokens {
+  make(): Observable<string> {
+    return EMPTY;
+  }
+}
+
+const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
+
+const identity: LegalIdentityView = {
+  siret: '73282932000074',
+  legalName: 'Chez Marie SARL',
+  address: '12 rue des Halles, 92330 Sceaux',
+  contactEmail: 'contact@chez-marie.fr',
+  phone: '06 12 34 56 78',
+  vatRegime: 'assujetti',
+  mediatorName: null,
+  mediatorUrl: null,
+  legalForm: 'SARL',
+  shareCapital: '1000',
+  registryCity: 'Nanterre',
+  legalRepresentative: 'Marie Dupont',
+};
+
+describe('StripeAccountTokens', () => {
+  let tokens: AccountTokens;
+  let httpCtrl: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AccountTokens, useClass: StripeAccountTokens },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    tokens = TestBed.inject(AccountTokens);
+    httpCtrl = TestBed.inject(HttpTestingController);
+    onTestFinished(() => httpCtrl.verify());
+  });
+
+  it('posts a company’s prefill to Stripe’s account tokens with the publishable key', () => {
+    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+
+    const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
+    expect(request.headers.get('Authorization')).toBe('Bearer pk_test_key');
+    expect(request.headers.get('Stripe-Version')).toBe('2026-10-28.endive');
+    expect(request.body).toEqual({
+      contact_email: 'contact@chez-marie.fr',
+      display_name: 'Le Comptoir de Marie',
+      identity: {
+        entity_type: 'company',
+        business_details: {
+          registered_name: 'Chez Marie SARL',
+          phone: '+33612345678',
+          id_numbers: [{ type: 'fr_siren', value: '732829320' }],
+        },
+      },
+    });
+  });
+});
