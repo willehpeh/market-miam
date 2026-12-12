@@ -36,6 +36,14 @@ describe('The vendor’s payment account over HTTP', () => {
     expect(response.body.registration).toBe('confirmed');
   });
 
+  it('answers whether the account awaits the vendor’s details', async () => {
+    await openForOrders(app, vendor, paymentAccounts);
+
+    const response = await vendor.paymentAccount().expect(200);
+
+    expect(response.body.awaitingDetails).toBe(false);
+  });
+
   it('hands the vendor’s browser the key Stripe.js makes account tokens with', async () => {
     const response = await vendor.paymentAccount().expect(200);
 
