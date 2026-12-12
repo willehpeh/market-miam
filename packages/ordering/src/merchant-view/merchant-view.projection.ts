@@ -1,6 +1,7 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import {
+  PaymentAccountDetailsAwaited,
   PaymentAccountDetailsProvided,
   PaymentAccountDisabled,
   PaymentAccountEnabled,
@@ -19,6 +20,7 @@ export class MerchantViewProjection implements Projection {
     | PaymentAccountEnabled
     | PaymentAccountDisabled
     | PaymentAccountDetailsProvided
+    | PaymentAccountDetailsAwaited
   >({
     PaymentAccountRegistrationStarted: e => this.store.startRegistration(vendorIdFrom(e)),
     PaymentAccountRegistrationFailed: e => this.store.failRegistration(vendorIdFrom(e)),
@@ -26,6 +28,7 @@ export class MerchantViewProjection implements Projection {
     PaymentAccountEnabled: e => this.store.enable(vendorIdFrom(e)),
     PaymentAccountDisabled: e => this.store.disable(vendorIdFrom(e)),
     PaymentAccountDetailsProvided: e => this.store.provideDetails(vendorIdFrom(e)),
+    PaymentAccountDetailsAwaited: e => this.store.awaitDetails(vendorIdFrom(e)),
   });
 
   constructor(private readonly store: MerchantViewStore) {}
