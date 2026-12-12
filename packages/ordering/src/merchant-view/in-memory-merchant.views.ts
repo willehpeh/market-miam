@@ -13,6 +13,10 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
     this.merchants.set(vendorId, { canTakePayments: false, registration: 'started' });
   }
 
+  async fail(vendorId: string): Promise<void> {
+    this.merchants.set(vendorId, { canTakePayments: false, registration: 'failed' });
+  }
+
   async enable(vendorId: string): Promise<void> {
     this.merchants.set(vendorId, { canTakePayments: true });
   }
