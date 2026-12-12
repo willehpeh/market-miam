@@ -39,7 +39,7 @@ import { StepBadge } from './step-badge';
             <li>
               @if (step.link; as link) {
                 <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline" [attr.aria-describedby]="step.detail ? 'step-' + index + '-detail' : null">
-                  <mm-step-badge [done]="step.done" [inProgress]="step.detail !== null" [number]="index + 1" />
+                  <mm-step-badge [done]="step.done" [number]="index + 1" />
                   <div class="flex-1">
                     <p class="text-lg font-bold text-ink">{{ step.title }}</p>
                     @if (step.detail) {
@@ -55,7 +55,7 @@ import { StepBadge } from './step-badge';
                   [attr.aria-labelledby]="'step-' + index + '-title'"
                   [attr.aria-describedby]="step.detail ? 'step-' + index + '-detail' : null"
                 >
-                  <mm-step-badge [done]="step.done" [inProgress]="step.detail !== null" [number]="index + 1" />
+                  <mm-step-badge [done]="step.done" [number]="index + 1" />
                   <div class="flex-1">
                     <p [id]="'step-' + index + '-title'" class="text-lg font-bold text-ink">{{ step.title }}</p>
                     @if (step.detail) {

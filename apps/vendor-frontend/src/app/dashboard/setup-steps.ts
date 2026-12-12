@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { StorefrontView } from '../storefront/storefront';
 import { StorefrontAddress } from '../storefront/storefront-address';
+import { StepBadge } from './step-badge';
 
 @Component({
   selector: 'mm-setup-steps',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card],
+  imports: [RouterLink, Card, StepBadge],
   host: { class: 'contents' },
   template: `
     <mm-card>
@@ -36,36 +37,16 @@ import { StorefrontAddress } from '../storefront/storefront-address';
       <ul class="mt-2 divide-y divide-line">
         @for (step of steps(); track step.title) {
           <li>
-            @if (step.done) {
-              <a [routerLink]="step.link" class="flex items-center gap-4 py-5 no-underline">
-                <span aria-hidden="true"
-                      class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-white">✓</span>
-                <div class="flex-1">
-                  <p class="text-lg font-bold text-ink">{{ step.title }}</p>
-                  <p class="text-sm text-muted">{{ step.detail }}</p>
-                </div>
-              </a>
-            } @else {
-              <a [routerLink]="step.link" class="flex items-center gap-4 py-5 no-underline">
-                <span
-                  aria-hidden="true"
-                  class="grid size-9 shrink-0 place-items-center rounded-field text-sm font-bold"
-                  [class.border-2]="step.active"
-                  [class.border-brand]="step.active"
-                  [class.text-brand]="step.active"
-                  [class.border]="!step.active"
-                  [class.border-line-strong]="!step.active"
-                  [class.text-muted]="!step.active"
-                >
-                  {{ step.number }}
-                </span>
-                <div class="flex-1">
-                  <p class="text-lg font-bold text-ink">{{ step.title }}</p>
-                  <p class="text-sm text-muted">{{ step.detail }}</p>
-                </div>
+            <a [routerLink]="step.link" class="flex items-center gap-4 py-5 no-underline">
+              <mm-step-badge [done]="step.done" [number]="step.number" />
+              <div class="flex-1">
+                <p class="text-lg font-bold text-ink">{{ step.title }}</p>
+                <p class="text-sm text-muted">{{ step.detail }}</p>
+              </div>
+              @if (!step.done) {
                 <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
-              </a>
-            }
+              }
+            </a>
           </li>
         }
       </ul>
@@ -121,7 +102,7 @@ export class SetupSteps {
     const itemCount = this.dishCount();
     const scheduleCount = this.marketCount();
     const legalIdentityProvided = this.legalIdentityProvided();
-    const steps = [
+    return [
       {
         number: 1,
         title: 'Informations de la vitrine',
@@ -152,8 +133,6 @@ export class SetupSteps {
         link: '/dashboard/legal-identity'
       }
     ];
-    const nextIndex = steps.findIndex((step) => !step.done);
-    return steps.map((step, index) => ({ ...step, active: index === nextIndex }));
   });
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
   readonly allDone = computed(() => this.doneCount() === this.steps().length);
