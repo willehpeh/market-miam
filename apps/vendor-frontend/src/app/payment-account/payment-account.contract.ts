@@ -148,6 +148,15 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       expect(paymentAccount.connectionFailed()).toBe(true);
     });
 
+    it('says opening Stripe has not failed once the vendor opens it again', () => {
+      const { paymentAccount, openUnanswered, openAgain } = create();
+      openUnanswered();
+
+      openAgain();
+
+      expect(paymentAccount.openingFailed()).toBe(false);
+    });
+
     it('says no connection failed once the vendor opens Stripe again', () => {
       const { paymentAccount, openUnanswered, openAgain } = create();
       openUnanswered();
