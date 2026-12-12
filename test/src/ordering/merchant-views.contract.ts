@@ -78,6 +78,14 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: true, registration: 'confirmed', awaitingDetails: true });
     });
 
+    it('says nothing awaits a merchant once they have provided their details', async () => {
+      await openedFor('v1');
+
+      await store.provideDetails('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
+    });
+
     it('keeps each merchant apart', async () => {
       await openedFor('v1');
       await openedFor('v2');
