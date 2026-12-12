@@ -80,6 +80,7 @@ export class FakeStripe {
   private readonly paymentMethods = new Map<string, { email: string; name: string }>();
   private baseUrl = '';
   private accountLinks = 0;
+  private loginLinks = 0;
   private server!: Server;
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
@@ -238,6 +239,10 @@ export class FakeStripe {
     if (req.method === 'POST' && url.pathname === '/v2/core/account_links') {
       return this.createAccountLink(JSON.parse(await bodyOf(req)) as AccountLinkRequest, res);
     }
+    const loginLink = req.method === 'POST' ? url.pathname.match(/^\/v1\/accounts\/([^/]+)\/login_links$/) : null;
+    if (loginLink) {
+      return this.createLoginLink(loginLink[1], res);
+    }
     if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
       return this.createPage(new URLSearchParams(await bodyOf(req)), req.headers['stripe-account'], res);
     }
@@ -272,6 +277,18 @@ export class FakeStripe {
     }
     this.accountLinks += 1;
     send(res, 200, { object: 'v2.core.account_link', account, url: `${this.baseUrl}setup/e/${account}/${this.accountLinks}`, use_case });
+  }
+
+  private createLoginLink(accountId: string, res: ServerResponse): void {
+    const account = this.accounts.find((held) => held.id === accountId);
+    if (!account) {
+      return send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
+    }
+    if (!account.onboarded) {
+      return send(res, 400, { error: { type: 'invalid_request_error', message: 'Cannot create a login link for an account that has not completed onboarding.' } });
+    }
+    this.loginLinks += 1;
+    send(res, 200, { object: 'login_link', created: 1797109021, url: `${this.baseUrl}express/${accountId}/${this.loginLinks}` });
   }
 
   private createPage(form: URLSearchParams, account: string | string[] | undefined, res: ServerResponse): void {
