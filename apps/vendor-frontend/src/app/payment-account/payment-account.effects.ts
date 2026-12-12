@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, first, ignoreElements, interval, map, of, switchMap, tap, withLatestFrom } from 'rxjs';
+import { catchError, exhaustMap, first, ignoreElements, interval, map, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
 import { PaymentAccount } from './payment-account';
@@ -60,6 +60,7 @@ export class PaymentAccountEffects {
             interval(2000).pipe(
               switchMap(() => this.paymentAccount.view()),
               first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
+              timeout({ first: 30_000 }),
             ),
           ),
           map(({ registration }) => (registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure())),
