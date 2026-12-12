@@ -18,6 +18,7 @@ export type StartedOnboarding = { accountId: string; returnAddress: string; refr
 export class InMemoryPaymentAccounts implements PaymentAccounts {
   private readonly held: Map<string, HeldAccount>;
   private readonly onboardings = new Map<string, StartedOnboarding>();
+  private readonly dashboards = new Map<string, string>();
   private reachable = true;
 
   static accountIdFor(registrationId: string): string {
@@ -73,6 +74,16 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     const link = `https://payments.test/onboarding/${accountId.value()}/${this.onboardings.size + 1}`;
     this.onboardings.set(link, { accountId: accountId.value(), returnAddress: returnAddress.value(), refreshAddress: refreshAddress.value() });
     return new Url(link);
+  }
+
+  async dashboardLinkFor(accountId: PaymentAccountId): Promise<Url> {
+    const link = `https://payments.test/dashboard/${accountId.value()}/${this.dashboards.size + 1}`;
+    this.dashboards.set(link, accountId.value());
+    return new Url(link);
+  }
+
+  dashboardAt(link: string): string | undefined {
+    return this.dashboards.get(link);
   }
 
   onboardingAt(link: string): StartedOnboarding | undefined {
