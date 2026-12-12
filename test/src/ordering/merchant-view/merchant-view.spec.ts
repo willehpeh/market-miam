@@ -70,7 +70,7 @@ describe('MerchantView', () => {
 
     await subscription.poll();
 
-    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false });
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed' });
   });
 
   it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
