@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
 import { AccountTokens } from './account-tokens';
-import { AccountDetails, AccountPrefill } from './account-prefill';
+import { AccountDetails } from './account-prefill';
 
 const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
 const GENERAL_RELEASE = '2026-10-28.endive';
@@ -11,8 +11,7 @@ const GENERAL_RELEASE = '2026-10-28.endive';
 export class StripeAccountTokens implements AccountTokens {
   private readonly http = inject(HttpClient);
 
-  make(prefill: AccountPrefill, publishableKey: string): Observable<string> {
-    const details = prefill.details();
+  make(details: AccountDetails, publishableKey: string): Observable<string> {
     return this.http
       .post<{ id: string }>(
         ACCOUNT_TOKENS,

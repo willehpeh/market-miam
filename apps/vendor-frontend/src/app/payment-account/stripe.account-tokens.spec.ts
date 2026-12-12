@@ -27,7 +27,7 @@ describe('StripeAccountTokens', () => {
   });
 
   it('posts a company’s prefill to Stripe’s account tokens with the publishable key', () => {
-    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie').details(), 'pk_test_key').subscribe();
 
     const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
     expect(request.headers.get('Authorization')).toBe('Bearer pk_test_key');
@@ -47,7 +47,7 @@ describe('StripeAccountTokens', () => {
   });
 
   it('posts an individual’s prefill without a registered name', () => {
-    tokens.make(new AccountPrefill({ ...identity, legalForm: null }, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+    tokens.make(new AccountPrefill({ ...identity, legalForm: null }, 'Le Comptoir de Marie').details(), 'pk_test_key').subscribe();
 
     const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
     expect(request.body).toEqual({
@@ -80,7 +80,7 @@ describe('StripeAccountTokens', () => {
       },
     ],
   ])('leaves the phone out of %s’s prefill that has none', (_, legalForm, phoneless) => {
-    tokens.make(new AccountPrefill({ ...identity, legalForm, phone: '12 34' }, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+    tokens.make(new AccountPrefill({ ...identity, legalForm, phone: '12 34' }, 'Le Comptoir de Marie').details(), 'pk_test_key').subscribe();
 
     const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
     expect(request.body.identity).toEqual(phoneless);
@@ -88,7 +88,7 @@ describe('StripeAccountTokens', () => {
 
   it('answers the token Stripe makes', () => {
     let made: string | undefined;
-    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie'), 'pk_test_key').subscribe((token) => (made = token));
+    tokens.make(new AccountPrefill(identity, 'Le Comptoir de Marie').details(), 'pk_test_key').subscribe((token) => (made = token));
 
     httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1', object: 'v2.core.account_token' });
 

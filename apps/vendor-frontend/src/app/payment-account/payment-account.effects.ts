@@ -56,9 +56,9 @@ export class PaymentAccountEffects {
     this.actions$.pipe(
       ofType(Connect),
       withLatestFrom(this.store.select(paymentAccountFeature.selectPublishableKey)),
-      exhaustMap(([{ prefill, registrationId }, publishableKey]) =>
-        this.tokens.make(prefill, publishableKey).pipe(
-          switchMap((accountToken) => this.paymentAccount.register(registrationId.value(), accountToken)),
+      exhaustMap(([{ details, registrationId }, publishableKey]) =>
+        this.tokens.make(details, publishableKey).pipe(
+          switchMap((accountToken) => this.paymentAccount.register(registrationId, accountToken)),
           switchMap(() => this.settledRegistration()),
           map(({ registration }) => (registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure())),
           catchError(() => of(ConnectFailure())),

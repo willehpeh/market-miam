@@ -23,6 +23,6 @@ export class StorePaymentAccountFacade implements PaymentAccountFacade {
   }
 
   connect(prefill: AccountPrefill, registrationId: RegistrationId): void {
-    this.store.dispatch(Connect({ prefill, registrationId }));
+    this.store.dispatch(Connect({ details: prefill.details(), registrationId: registrationId.value() }));
   }
 }
