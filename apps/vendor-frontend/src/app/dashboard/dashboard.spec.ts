@@ -3,7 +3,7 @@ import { DashboardPageObject } from './dashboard.page-object';
 import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
 import { StorefrontView } from '../storefront/storefront';
 import { FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
-import { CatalogueItemView } from '../catalogue/catalogue';
+import { CatalogueItemView, VatRates } from '../catalogue/catalogue';
 import { FakeMarketScheduleFacade } from '../markets/fake.market-schedule.facade';
 import { MarketScheduleView } from '../markets/market-schedules';
 import { FakeMarketDayFacade, marketDaysOf } from '../market-days/fake.market-day.facade';
@@ -15,6 +15,7 @@ import { FakeLegalIdentityFacade } from '../legal-identity/fake.legal-identity.f
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 import { FakeShare } from '../core/fake.share';
 import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
+import { PaymentAccountView } from '../payment-account/payment-account';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
 import { listedOrder } from '../orders/listed-order.builder';
 
@@ -171,30 +172,40 @@ describe('Dashboard', () => {
     expect(page.publishButton()).toBeInTheDocument();
   });
 
-  it('shows the published home the VAT step of preparing to take orders, leading to the VAT rates', async () => {
+  // The published home while the vendor prepares to take orders: by default a vendor who
+  // charges VAT, with no Stripe account and no VAT rates yet.
+  async function preparingToTakeOrders({
+    account = { canTakePayments: false, registration: 'not-started' },
+    vatRegime = 'assujetti',
+    vatRates,
+  }: { account?: PaymentAccountView; vatRegime?: LegalIdentityView['vatRegime']; vatRates?: VatRates } = {}) {
     const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering(account);
+    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
     deliverReady(stores, { published: true });
+    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime });
+    stores.catalogue.vatRates.set(vatRates);
     page.detectChanges();
+    return page;
+  }
+
+  const someVatRates: VatRates = { usualVatBasisPoints: 550, dishVatBasisPoints: {} };
+
+  it('shows the published home the VAT step of preparing to take orders, leading to the VAT rates', async () => {
+    const page = await preparingToTakeOrders();
 
     expect(page.vatRatesStep()).toHaveAttribute('href', '/dashboard/vat-rates');
   });
 
   it('shows a vendor under the franchise en base the Stripe step of preparing to take orders, leading to connecting Stripe', async () => {
-    const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
-    deliverReady(stores, { published: true });
-    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ vatRegime: 'franchise' });
 
     expect(page.connectStripeStep()).toHaveAttribute('href', '/dashboard/stripe');
   });
 
   it('shows a vendor who charges VAT the Stripe step before the VAT step', async () => {
-    const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
-    deliverReady(stores, { published: true });
-    page.detectChanges();
+    const page = await preparingToTakeOrders();
 
     expect(page.connectStripeStep().compareDocumentPosition(page.vatRatesStep())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
@@ -203,67 +214,40 @@ describe('Dashboard', () => {
     ['who charges VAT', 'assujetti', '3'],
     ['under the franchise en base', 'franchise', '2'],
   ])('counts the steps of preparing to take orders of a vendor %s', async (_, vatRegime, steps) => {
-    const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
-    deliverReady(stores, { published: true });
-    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ vatRegime });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuemax', steps);
   });
 
   it('ticks the Stripe step of preparing to take orders once Stripe opens the account', async () => {
-    const stores = fakeStores();
-    const paymentAccount = new FakePaymentAccountFacade();
-    const confirmed = { canTakePayments: false, registration: 'confirmed' as const };
-    paymentAccount.answering(confirmed);
-    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
-    deliverReady(stores, { published: true });
-    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed' } });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
   });
 
   it('ticks Stripe’s checks once the account can take payments', async () => {
-    const stores = fakeStores();
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
-    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
-    deliverReady(stores, { published: true });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed' } });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '2');
   });
 
   it('drops preparing to take orders once every step is done', async () => {
-    const stores = fakeStores();
-    const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
-    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
-    deliverReady(stores, { published: true });
-    stores.catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({
+      account: { canTakePayments: true, registration: 'confirmed' },
+      vatRates: someVatRates,
+    });
 
     expect(page.queryProgressBar()).not.toBeInTheDocument();
   });
 
   it('shows a vendor under the franchise en base no VAT step', async () => {
-    const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
-    deliverReady(stores, { published: true });
-    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime: 'franchise' });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ vatRegime: 'franchise' });
 
     expect(page.queryVatRatesStep()).not.toBeInTheDocument();
   });
 
   it('ticks the VAT step of preparing to take orders once the rates are set', async () => {
-    const stores = fakeStores();
-    const page = await DashboardPageObject.render(stores);
-    deliverReady(stores, { published: true });
-    stores.catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
-    page.detectChanges();
+    const page = await preparingToTakeOrders({ vatRates: someVatRates });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
   });
