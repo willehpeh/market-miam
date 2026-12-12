@@ -74,10 +74,12 @@ describe('Connecting to Stripe', () => {
   const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
   let paymentAccount: PaymentAccountFacade;
   let api: HttpTestingController;
+  let navigation: FakeExternalNavigation;
 
   beforeEach(() => {
+    navigation = new FakeExternalNavigation();
     TestBed.configureTestingModule({
-      providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: new FakeExternalNavigation() }],
+      providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: navigation }],
     });
     paymentAccount = TestBed.inject(PaymentAccountFacade);
     api = TestBed.inject(HttpTestingController);
@@ -114,5 +116,23 @@ describe('Connecting to Stripe', () => {
     vi.advanceTimersByTime(2000);
 
     expect(api.match('/api/payment-account')).toHaveLength(1);
+  });
+
+  it('carries the vendor on to Stripe once the registration is confirmed', () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    paymentAccount.connect(somePrefill);
+    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
+    api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' }).flush(null, { status: 202, statusText: 'Accepted' });
+    vi.advanceTimersByTime(2000);
+
+    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'confirmed', publishableKey: 'pk_test_served' });
+    api
+      .match({ method: 'POST', url: '/api/payment-account/onboarding-link' })
+      .forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+
+    expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
 });
