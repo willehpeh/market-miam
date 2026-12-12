@@ -25,4 +25,16 @@ describe('BackToStripeScreen', () => {
     expect(page.queryAlert()).toBeInTheDocument();
     expect(page.queryLoader()).not.toBeInTheDocument();
   });
+
+  it('asks Stripe again once the vendor retries', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+    const page = await BackToStripeScreenPageObject.render({ paymentAccount });
+    paymentAccount.comeBack();
+
+    page.retry();
+
+    expect(page.queryAlert()).not.toBeInTheDocument();
+    expect(page.queryLoader()).toBeInTheDocument();
+  });
 });

@@ -24,4 +24,8 @@ export class BackToStripeScreenPageObject extends PageObject<BackToStripeScreen>
   queryLoader(): HTMLElement | null {
     return screen.queryByRole('status');
   }
+
+  retry(): this {
+    return this.press(screen.getByRole('button', { name: /réessayer/i }));
+  }
 }
