@@ -249,6 +249,12 @@ describe('Dashboard', () => {
     expect(page.stripeChecksStep()).toHaveAccessibleDescription();
   });
 
+  it('offers Ouvrir mon Stripe on Stripe’s checks while they are in progress', async () => {
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: false } });
+
+    expect(page.stripeChecksStep()).toContainElement(page.queryOpenStripeButton());
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
