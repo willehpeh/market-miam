@@ -112,7 +112,7 @@ export class Dashboard {
   protected readonly legalIdentityProvided = computed(() => !!this.legalIdentity.identity());
   protected readonly canTakePayments = this.paymentAccount.canTakePayments;
   protected readonly awaitingDetails = this.paymentAccount.awaitingDetails;
-  protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed');
+  protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed' && !this.paymentAccount.awaitingDetails());
   protected readonly chargesVat = computed(() => this.legalIdentity.identity()?.vatRegime === 'assujetti');
   protected readonly vatRatesSet = computed(() => this.catalogue.vatRates() !== undefined);
   protected readonly publishing = this.storefront.publishing;
