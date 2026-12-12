@@ -1,4 +1,4 @@
-import { MerchantView, RegistrationStatus } from './merchant-view';
+import { MerchantView, RegistrationStatus, unregisteredMerchant } from './merchant-view';
 import { MerchantViews } from './merchant-views';
 import { MerchantViewStore } from './merchant-view.store';
 
@@ -38,6 +38,6 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   private viewOf(vendorId: string): MerchantView {
-    return this.merchants.get(vendorId) ?? { canTakePayments: false, registration: 'not-started' };
+    return this.merchants.get(vendorId) ?? unregisteredMerchant;
   }
 }
