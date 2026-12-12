@@ -31,7 +31,7 @@ import { RegistrationId } from './registration-id';
         }
       }
       @if (paymentAccount.connectionFailed()) {
-        <mm-stripe-unreachable />
+        <mm-stripe-unreachable (retry)="retry()" />
       } @else if (paymentAccount.connecting()) {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Connexion à Stripe…" />
@@ -61,5 +61,14 @@ export class ConnectStripeScreen {
     this.paymentAccount.load();
     this.legalIdentity.load();
     this.storefront.load();
+  }
+
+  protected retry(): void {
+    const prefill = this.prefill();
+    if (prefill && !this.stripeConnected()) {
+      this.paymentAccount.connect(prefill, this.registrationId);
+    } else {
+      this.paymentAccount.continueOnStripe();
+    }
   }
 }

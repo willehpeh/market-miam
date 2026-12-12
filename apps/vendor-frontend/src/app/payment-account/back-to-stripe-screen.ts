@@ -12,7 +12,7 @@ import { StripeUnreachable } from './stripe-unreachable';
     <mm-card back="/dashboard">
       <h1 class="text-xl leading-tight">Connecter Stripe</h1>
       @if (paymentAccount.connectionFailed()) {
-        <mm-stripe-unreachable />
+        <mm-stripe-unreachable (retry)="paymentAccount.continueOnStripe()" />
       } @else {
         <div class="mx-auto grid h-32 place-items-center">
           <mm-spinner label="Retour vers Stripe…" />
