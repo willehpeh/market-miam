@@ -137,6 +137,10 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     return screen.getByRole('link', { name: /vos taux de tva/i });
   }
 
+  queryVatRatesStep(): HTMLElement | null {
+    return screen.queryByRole('link', { name: /vos taux de tva/i });
+  }
+
   publishButton(): HTMLElement {
     return screen.getByRole('button', { name: 'Publier' });
   }
