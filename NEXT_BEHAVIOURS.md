@@ -74,6 +74,7 @@ From the review of 2026-12-04: drift and correctness first, then boundaries, mos
 5. Ordering's `MerchantViews.findByVendor` taking a `VendorId`, not a string, with every Ordering port that takes a vendor's ID as a string (decided 2026-12-10: value objects wherever an ID crosses a port)
 6. `DishPrices.read` choosing a price by `typeof` (`catalogue/item/dish-prices.ts`): a stored discriminant or one factory per stored shape
 7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): diff each pair, then share what has not drifted
+8. the vendor app's initial bundle, past its 700 kB warning (750 kB on 2026-12-12, its error budget raised to 800 kB to land): find what weighs it down and load it later, such as the features `app.config` provides app-wide that only `/dashboard` uses (payment account first)
 
 ## Product
 
