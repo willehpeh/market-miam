@@ -25,7 +25,12 @@ export class AccountPrefill {
       ...this.entity,
       siren: this.identity.siret.slice(0, 9),
       contactEmail: this.identity.contactEmail,
-      phone: `+33${this.identity.phone.replace(/[\s.-]/g, '').slice(1)}`,
+      phone: this.internationalPhone(),
     };
+  }
+
+  private internationalPhone(): string {
+    const phone = this.identity.phone.replace(/[\s.-]/g, '');
+    return phone.startsWith('+') ? phone : `+33${phone.slice(1)}`;
   }
 }
