@@ -33,6 +33,10 @@ export const appRoutes: Route[] = [
         loadComponent: () => import('./payment-account/connect-stripe-screen').then(m => m.ConnectStripeScreen),
       },
       {
+        path: 'stripe/suite',
+        loadComponent: () => import('./payment-account/back-to-stripe-screen').then(m => m.BackToStripeScreen),
+      },
+      {
         path: 'qr-code',
         loadComponent: () => import('./qr-code/qr-code-screen').then(m => m.QrCodeScreen),
       },

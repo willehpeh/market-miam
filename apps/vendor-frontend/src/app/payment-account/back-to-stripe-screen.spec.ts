@@ -1,11 +1,8 @@
-import { Component } from '@angular/core';
 import { render } from '@testing-library/angular';
 import { provideRouter } from '@angular/router';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
-
-@Component({ template: '' })
-class BackToStripeScreen {}
+import { BackToStripeScreen } from './back-to-stripe-screen';
 
 describe('BackToStripeScreen', () => {
   it('sends the vendor back to Stripe on arrival', async () => {
