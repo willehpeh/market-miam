@@ -22,4 +22,17 @@ describe('ConnectStripeScreen', () => {
 
     expect(page.queryAlert()).toBeInTheDocument();
   });
+
+  it('tries Stripe again once the vendor retries', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.goUnreachable();
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
+    page.continueOnStripe();
+    paymentAccount.comeBack();
+
+    page.retry();
+
+    expect(page.queryAlert()).not.toBeInTheDocument();
+  });
 });

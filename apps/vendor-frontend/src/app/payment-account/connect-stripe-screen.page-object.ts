@@ -22,6 +22,10 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
     return screen.queryByRole('alert');
   }
 
+  retry(): this {
+    return this.press(screen.getByRole('button', { name: /réessayer/i }));
+  }
+
   continueOnStripe(): this {
     return this.press(screen.getByRole('button', { name: /continuer sur stripe/i }));
   }
