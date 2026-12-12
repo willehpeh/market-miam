@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Card } from '../core/card';
 import { StorefrontAddress } from '../storefront/storefront-address';
@@ -6,7 +7,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
 @Component({
   selector: 'mm-ordering-setup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card],
+  imports: [RouterLink, NgTemplateOutlet, Card],
   host: { class: 'contents' },
   template: `
     <mm-card>
@@ -33,23 +34,33 @@ import { StorefrontAddress } from '../storefront/storefront-address';
         <div class="h-full rounded-pill bg-brand transition-all" [style.width.%]="doneCount() / stepCount() * 100"></div>
       </div>
       <ul class="mt-2 divide-y divide-line">
-        @for (step of steps(); track step.link; let index = $index) {
+        @for (step of steps(); track step.title; let index = $index) {
           <li>
-            <a [routerLink]="step.link" class="flex items-center gap-4 py-5 no-underline">
-              @if (step.done) {
-                <span aria-hidden="true"
-                      class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-brand">✓</span>
-              } @else {
-                <span aria-hidden="true"
-                      class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">{{ index + 1 }}</span>
-              }
-              <p class="flex-1 text-lg font-bold text-ink">{{ step.title }}</p>
-              <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
-            </a>
+            @if (step.link; as link) {
+              <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline">
+                <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
+                <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
+              </a>
+            } @else {
+              <div class="flex items-center gap-4 py-5">
+                <ng-container *ngTemplateOutlet="badgeAndTitle; context: { $implicit: step, number: index + 1 }" />
+              </div>
+            }
           </li>
         }
       </ul>
     </mm-card>
+
+    <ng-template #badgeAndTitle let-step let-number="number">
+      @if (step.done) {
+        <span aria-hidden="true"
+              class="grid size-9 shrink-0 place-items-center rounded-field border border-brand text-brand">✓</span>
+      } @else {
+        <span aria-hidden="true"
+              class="grid size-9 shrink-0 place-items-center rounded-field bg-brand text-sm font-bold text-white">{{ number }}</span>
+      }
+      <p class="flex-1 text-lg font-bold text-ink">{{ step.title }}</p>
+    </ng-template>
   `
 })
 export class OrderingSetup {
@@ -61,6 +72,7 @@ export class OrderingSetup {
   readonly steps = computed(() => [
     { title: 'Connecter Stripe', link: '/dashboard/stripe', done: this.stripeConnected() },
     ...(this.chargesVat() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', done: this.vatRatesSet() }] : []),
+    { title: 'Vérifications de Stripe', link: null, done: false },
   ]);
   readonly stepCount = computed(() => this.steps().length);
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
