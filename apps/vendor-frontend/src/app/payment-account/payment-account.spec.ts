@@ -41,3 +41,32 @@ describe('The store payment account', () => {
     expect(errors.reported).toEqual([]);
   });
 });
+
+abstract class ExternalNavigation {
+  abstract goTo(url: string): void;
+}
+
+class FakeExternalNavigation implements ExternalNavigation {
+  visited: string | null = null;
+
+  goTo(url: string): void {
+    this.visited = url;
+  }
+}
+
+describe('Continuing on Stripe', () => {
+  it('sends the vendor to the onboarding link the api makes', () => {
+    const navigation = new FakeExternalNavigation();
+    TestBed.configureTestingModule({
+      providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: navigation }],
+    });
+    const paymentAccount = TestBed.inject(PaymentAccountFacade);
+
+    paymentAccount.continueOnStripe();
+    TestBed.inject(HttpTestingController)
+      .match({ method: 'POST', url: '/api/payment-account/onboarding-link' })
+      .forEach((request) => request.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+
+    expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
+  });
+});
