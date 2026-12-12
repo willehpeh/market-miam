@@ -75,4 +75,29 @@ describe('StripeAccountTokens', () => {
       },
     });
   });
+
+  it.each([
+    [
+      'a company',
+      'SARL',
+      {
+        entity_type: 'company',
+        business_details: { registered_name: 'Chez Marie SARL', id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
+      },
+    ],
+    [
+      'an individual',
+      null,
+      {
+        entity_type: 'individual',
+        individual: { email: 'contact@chez-marie.fr' },
+        business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
+      },
+    ],
+  ])('leaves the phone out of %s’s prefill that has none', (_, legalForm, phoneless) => {
+    tokens.make(new AccountPrefill({ ...identity, legalForm, phone: '12 34' }, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+
+    const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
+    expect(request.body.identity).toEqual(phoneless);
+  });
 });
