@@ -25,6 +25,10 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
     await this.recordRegistration(vendorId, 'failed');
   }
 
+  async confirm(vendorId: string): Promise<void> {
+    await this.recordRegistration(vendorId, 'confirmed');
+  }
+
   async enable(vendorId: string): Promise<void> {
     await this.recordCardPayments(vendorId, true);
   }

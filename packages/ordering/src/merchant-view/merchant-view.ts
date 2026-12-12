@@ -1,4 +1,4 @@
-export type RegistrationStatus = 'started' | 'failed';
+export type RegistrationStatus = 'started' | 'failed' | 'confirmed';
 
 export type MerchantView = {
   canTakePayments: boolean;

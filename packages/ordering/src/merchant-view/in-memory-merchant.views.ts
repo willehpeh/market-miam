@@ -1,4 +1,4 @@
-import { MerchantView } from './merchant-view';
+import { MerchantView, RegistrationStatus } from './merchant-view';
 import { MerchantViews } from './merchant-views';
 import { MerchantViewStore } from './merchant-view.store';
 
@@ -10,11 +10,15 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   async start(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { canTakePayments: false, registration: 'started' });
+    this.recordRegistration(vendorId, 'started');
   }
 
   async fail(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { canTakePayments: false, registration: 'failed' });
+    this.recordRegistration(vendorId, 'failed');
+  }
+
+  async confirm(vendorId: string): Promise<void> {
+    this.recordRegistration(vendorId, 'confirmed');
   }
 
   async enable(vendorId: string): Promise<void> {
@@ -27,5 +31,9 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
 
   async clear(): Promise<void> {
     this.merchants.clear();
+  }
+
+  private recordRegistration(vendorId: string, registration: RegistrationStatus): void {
+    this.merchants.set(vendorId, { canTakePayments: false, registration });
   }
 }
