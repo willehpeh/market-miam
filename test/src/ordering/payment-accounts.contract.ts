@@ -71,6 +71,15 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       await expect(link).resolves.toSatisfy((url: Url) => url.value().startsWith('http'));
     });
 
+    it('makes a link to the dashboard of an onboarded account, on the payment provider’s site', async () => {
+      const { accounts, anOnboardedAccount } = await create();
+      const { accountId } = await anOnboardedAccount();
+
+      const link = accounts.dashboardLinkFor(new PaymentAccountId(accountId));
+
+      await expect(link).resolves.toSatisfy((url: Url) => url.value().startsWith('http'));
+    });
+
     it('reads a new account, for its vendor and registration, its card payments inactive, awaiting the vendor', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
