@@ -35,4 +35,13 @@ describe('ConnectStripeScreen', () => {
 
     expect(page.queryAlert()).not.toBeInTheDocument();
   });
+
+  it('offers a vendor with no account yet to correct their mentions légales first', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: false, registration: 'not-started' });
+
+    const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
+
+    expect(page.queryMentionsLegalesLink()).toHaveAttribute('href', '/dashboard/legal-identity');
+  });
 });

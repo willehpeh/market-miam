@@ -18,6 +18,10 @@ export class ConnectStripeScreenPageObject extends PageObject<ConnectStripeScree
     return new ConnectStripeScreenPageObject(view);
   }
 
+  queryMentionsLegalesLink(): HTMLElement | null {
+    return screen.queryByRole('link', { name: /mentions légales/i });
+  }
+
   queryAlert(): HTMLElement | null {
     return screen.queryByRole('alert');
   }
