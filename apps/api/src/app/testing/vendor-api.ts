@@ -104,6 +104,10 @@ export class VendorApi {
     return this.call('post', '/payment-account/onboarding-link');
   }
 
+  dashboardLink(): Test {
+    return this.call('post', '/payment-account/dashboard-link');
+  }
+
   todaysOrders(marketId: string): Test {
     return this.call('get', '/orders/today').query({ market: marketId });
   }
