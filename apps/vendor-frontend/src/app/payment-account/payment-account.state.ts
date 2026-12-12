@@ -54,7 +54,7 @@ export const paymentAccountFeature = createFeature({
     on(ContinueOnStripeFailure, (state) => ({ ...state, connectionFailed: true })),
     on(Connect, (state) => ({ ...state, connecting: true, connectionFailed: false })),
     on(ConnectFailure, (state) => ({ ...state, connectionFailed: true, connecting: false })),
-    on(OpenStripe, (state) => ({ ...state, openingStripe: true })),
+    on(OpenStripe, (state) => ({ ...state, openingStripe: true, connectionFailed: false })),
     on(OpenStripeFailure, (state) => ({ ...state, connectionFailed: true })),
   ),
 });
