@@ -312,6 +312,12 @@ describe('Dashboard', () => {
     expect(page.queryOpeningStripe()).toBeInTheDocument();
   });
 
+  it('offers the VAT rates from the home once the vendor has set them', async () => {
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRates: someVatRates });
+
+    expect(page.queryVatRatesStep()).toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
