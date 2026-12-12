@@ -47,4 +47,11 @@ describe('AccountPrefill', () => {
       expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: '+33612345678' });
     },
   );
+
+  it.each([
+    ['+33 6 12 34 56 78', '+33612345678'],
+    ['+32 470 12 34 56', '+32470123456'],
+  ])('prefills the phone %s, already international, without its separators', (phone, international) => {
+    expect(new AccountPrefill({ ...identity, phone }).details()).toMatchObject({ phone: international });
+  });
 });
