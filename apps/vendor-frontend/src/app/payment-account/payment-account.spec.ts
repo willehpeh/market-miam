@@ -90,4 +90,12 @@ describe('Connecting to Stripe', () => {
     const { request } = api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
     expect(request.headers.get('Authorization')).toBe('Bearer pk_test_served');
   });
+
+  it('registers the payment account with the token', () => {
+    paymentAccount.connect(somePrefill);
+    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
+
+    const { request } = api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' });
+    expect(request.body).toEqual({ registrationId: expect.any(String), accountToken: 'accttok_test_1' });
+  });
 });
