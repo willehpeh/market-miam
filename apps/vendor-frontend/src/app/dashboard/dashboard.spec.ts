@@ -231,7 +231,7 @@ describe('Dashboard', () => {
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '0');
   });
 
-  it('ticks the Stripe step of preparing to take orders once Stripe opens the account', async () => {
+  it('ticks Connecter Stripe once nothing awaits the vendor', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: false } });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
