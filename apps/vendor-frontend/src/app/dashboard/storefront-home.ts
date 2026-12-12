@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, switchMap, timer } from 'rxjs';
 import { RouterLink } from '@angular/router';
@@ -15,7 +15,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
   template: `
     <mm-card>
       <ul class="divide-y divide-line">
-        @for (destination of destinations; track destination.title) {
+        @for (destination of destinations(); track destination.title) {
           <li>
             <a [routerLink]="destination.link" class="flex items-center gap-4 py-5 no-underline">
               <i class="fa-solid {{ destination.icon }} w-5 shrink-0 text-center text-brand" aria-hidden="true"></i>
@@ -55,16 +55,16 @@ import { StorefrontAddress } from '../storefront/storefront-address';
 export class StorefrontHome {
   readonly storefront = input.required<StorefrontView>();
   readonly address = input.required<StorefrontAddress | null>();
+  readonly offersVatRates = input.required<boolean>();
 
   readonly copied = signal(false);
 
-  readonly destinations: {
-    title: string, link: string, icon: string
-  }[] = [
+  readonly destinations = computed(() => [
     { title: 'Votre catalogue', link: '/dashboard/catalogue', icon: 'fa-utensils' },
     { title: 'Vos marchés', link: '/dashboard/markets', icon: 'fa-calendar-days' },
-    { title: 'Mentions légales', link: '/dashboard/legal-identity', icon: 'fa-scale-balanced' }
-  ];
+    { title: 'Mentions légales', link: '/dashboard/legal-identity', icon: 'fa-scale-balanced' },
+    ...(this.offersVatRates() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', icon: 'fa-percent' }] : []),
+  ]);
   private readonly sharing = inject(Share);
   private readonly copiedNoticeDelay = inject(COPIED_NOTICE_DELAY);
   private readonly copies = new Subject<void>();

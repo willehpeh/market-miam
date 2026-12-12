@@ -56,7 +56,7 @@ import { StripeRow } from '../payment-account/stripe-row';
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         <mm-bilan-prompt [unrated]="unrated()" />
-        <mm-storefront-home [storefront]="storefront" [address]="address()">
+        <mm-storefront-home [storefront]="storefront" [address]="address()" [offersVatRates]="chargesVat() && vatRatesSet()">
           @if (canTakePayments()) {
             <li><mm-stripe-row [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" /></li>
           }
