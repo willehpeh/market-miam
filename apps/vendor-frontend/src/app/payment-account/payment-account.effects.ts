@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, exhaustMap, first, ignoreElements, interval, map, Observable, of, switchMap, tap, timeout, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { ExternalNavigation } from '../core/external-navigation';
-import { PaymentAccount, PaymentAccountView } from './payment-account';
+import { PaymentAccount, ServedPaymentAccount } from './payment-account';
 import { AccountTokens } from './account-tokens';
 import {
   Connect,
@@ -60,14 +60,17 @@ export class PaymentAccountEffects {
         this.tokens.make(details, publishableKey).pipe(
           switchMap((accountToken) => this.paymentAccount.register(registrationId, accountToken)),
           switchMap(() => this.settledRegistration()),
-          map(({ registration }) => (registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure())),
+          concatMap((account) => [
+            LoadPaymentAccountSuccess({ account }),
+            account.registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure(),
+          ]),
           catchError(() => of(ConnectFailure())),
         ),
       ),
     ),
   );
 
-  private settledRegistration(): Observable<PaymentAccountView> {
+  private settledRegistration(): Observable<ServedPaymentAccount> {
     return interval(ASK_EVERY).pipe(
       switchMap(() => this.paymentAccount.view()),
       first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
