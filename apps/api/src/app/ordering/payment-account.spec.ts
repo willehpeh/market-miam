@@ -62,6 +62,14 @@ describe('The vendor’s payment account over HTTP', () => {
     });
   });
 
+  it('answers a link to the vendor’s payment dashboard', async () => {
+    const accountId = await openForOrders(app, vendor, paymentAccounts);
+
+    const response = await vendor.dashboardLink().expect(200);
+
+    expect(paymentAccounts.dashboardAt(response.body.url)).toBe(accountId);
+  });
+
   it('refuses as a bad request a link for a vendor with no account', async () => {
     const response = await vendor.onboardingLink().expect(400);
 
