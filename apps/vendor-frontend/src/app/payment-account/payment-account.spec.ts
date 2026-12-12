@@ -158,4 +158,12 @@ describe('Connecting to Stripe', () => {
 
     expect(paymentAccount.connectionFailed()).toBe(true);
   });
+
+  it('says the connection failed when the registration fails', () => {
+    connectAndRegister();
+
+    poll('failed');
+
+    expect(paymentAccount.connectionFailed()).toBe(true);
+  });
 });
