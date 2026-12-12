@@ -2,6 +2,8 @@ import {
   AccountCreation,
   CardPaymentsDisabled,
   CardPaymentsEnabled,
+  DetailsAwaited,
+  DetailsProvided,
   InformationDue,
   Onboarding,
   NothingDue,
@@ -27,7 +29,10 @@ type StripeAccountPage = { data: { metadata: { registrationId?: string } }[]; ne
 type StripeAccount = {
   metadata: { vendorId: string; registrationId: string };
   configuration: { merchant: { capabilities: { card_payments: { status: string } } } };
-  requirements: { summary: { minimum_deadline: { time: string | null } | null } | null };
+  requirements: {
+    entries: { awaiting_action_from: string }[];
+    summary: { minimum_deadline: { time: string | null } | null } | null;
+  };
 };
 
 export class StripePaymentAccounts implements PaymentAccounts {
@@ -79,6 +84,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
       accountId,
       configuration.merchant.capabilities.card_payments.status === 'active' ? new CardPaymentsEnabled() : new CardPaymentsDisabled(),
       dueBy ? new InformationDue(dueBy) : new NothingDue(),
+      requirements.entries.some((entry) => entry.awaiting_action_from === 'user') ? new DetailsAwaited() : new DetailsProvided(),
     );
   }
 

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   AccountToken,
   CardPaymentsEnabled,
+  DetailsProvided,
   InformationDue,
   NothingDue,
   PaymentAccount,
@@ -37,7 +38,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.completeOnboarding(accountId);
 
     await expect(accounts.read(new PaymentAccountId(accountId))).resolves.toStrictEqual(
-      new PaymentAccount(new VendorId('vendor-1'), new RegistrationId('registration-1'), new PaymentAccountId(accountId), new CardPaymentsEnabled(), new NothingDue()),
+      new PaymentAccount(new VendorId('vendor-1'), new RegistrationId('registration-1'), new PaymentAccountId(accountId), new CardPaymentsEnabled(), new NothingDue(), new DetailsProvided()),
     );
   });
 

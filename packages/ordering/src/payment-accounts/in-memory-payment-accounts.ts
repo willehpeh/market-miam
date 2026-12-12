@@ -1,6 +1,7 @@
 import { VendorId } from '@market-miam/shared-kernel';
 import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
 import { NothingDue } from './requirements';
+import { Details, DetailsAwaited, DetailsProvided } from './details';
 import { Url } from '@market-miam/common';
 import { AccountCreation, Onboarding, PaymentAccounts, Registration } from './payment-accounts';
 import { PaymentAccountsUnreachableError } from './payment-accounts-unreachable.error';
@@ -10,7 +11,7 @@ import { RegistrationId } from './registration-id';
 
 export type ExistingAccount = { vendorId: string; registrationId: string; accountId: string };
 
-type HeldAccount = ExistingAccount & { cardPayments: CardPayments; accountToken?: string };
+type HeldAccount = ExistingAccount & { cardPayments: CardPayments; details: Details; accountToken?: string };
 
 export type StartedOnboarding = { accountId: string; returnAddress: string; refreshAddress: string };
 
@@ -24,7 +25,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   constructor(existing: ExistingAccount[] = []) {
-    this.held = new Map(existing.map((account) => [account.accountId, { ...account, cardPayments: new CardPaymentsDisabled() }]));
+    this.held = new Map(existing.map((account) => [account.accountId, { ...account, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited() }]));
   }
 
   createFor({ vendorId, registrationId: id, accountToken: token }: Registration): Promise<AccountCreation> {
@@ -36,7 +37,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
       }
       if (this.accountsMadeFor(registrationId).length === 0) {
         const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
-        this.held.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), accountToken });
+        this.held.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken });
       }
       return Promise.resolve('created');
     });
@@ -45,7 +46,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   completeOnboarding(accountId: string): void {
     const held = this.held.get(accountId);
     if (held) {
-      this.held.set(accountId, { ...held, cardPayments: new CardPaymentsEnabled() });
+      this.held.set(accountId, { ...held, cardPayments: new CardPaymentsEnabled(), details: new DetailsProvided() });
     }
   }
 
@@ -62,6 +63,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
           accountId,
           held.cardPayments,
           new NothingDue(),
+          held.details,
         ),
       );
     });
