@@ -81,12 +81,12 @@ Prefilling is one shot. Once the first onboarding link exists, we can no longer 
 verification details; later changes go through the vendor's Express Dashboard (*Step 1: the payment account*, Q9).
 The live client fills in their mentions légales first.
 
-French platforms must use account tokens. The vendor app sends the prefill from the vendor's browser to Stripe with
-Stripe.js, loaded only from `js.stripe.com`, and only the single-use token reaches our API; the account is created
-from it. The token carries no acceptance of Stripe's terms: Stripe collects the requirements on our setup, so it
+French platforms must use account tokens. The vendor app sends the prefill from the vendor's browser straight to
+Stripe's API with the publishable key, and only the single-use token reaches our API; the account is created from it.
+Stripe.js is left out: it makes only v1 tokens, which a v2 account refuses (found and decided 2026-12-12). The token carries no acceptance of Stripe's terms: Stripe collects the requirements on our setup, so it
 refuses an acceptance made on the vendor's behalf (`tos_acceptance_on_behalf_not_allowed`, found running Q14), and
-the vendor accepts them on Stripe's onboarding page. Stripe.js also collects fraud signals from the vendor's device,
-a line for the vendor-space privacy policy (brief C2). Read
+the vendor accepts them on Stripe's onboarding page. Sending the prefill to Stripe is a line for the vendor-space
+privacy policy (brief C2). Read
 [Account tokens](https://docs.stripe.com/connect/account-tokens).
 
 ### R4. A storefront takes orders only while its Stripe account can take payments
