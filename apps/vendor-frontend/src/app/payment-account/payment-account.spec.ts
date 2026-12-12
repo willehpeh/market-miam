@@ -68,3 +68,26 @@ describe('Continuing on Stripe', () => {
     expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
 });
+
+describe('Connecting to Stripe', () => {
+  const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
+  let paymentAccount: PaymentAccountFacade;
+  let api: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: new FakeExternalNavigation() }],
+    });
+    paymentAccount = TestBed.inject(PaymentAccountFacade);
+    api = TestBed.inject(HttpTestingController);
+    paymentAccount.load();
+    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'not-started', publishableKey: 'pk_test_served' });
+  });
+
+  it('makes the account token with the publishable key the api serves', () => {
+    paymentAccount.connect(somePrefill);
+
+    const { request } = api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
+    expect(request.headers.get('Authorization')).toBe('Bearer pk_test_served');
+  });
+});
