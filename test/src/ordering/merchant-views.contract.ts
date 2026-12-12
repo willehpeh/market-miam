@@ -86,6 +86,15 @@ export function merchantViewsContract(name: string, create: () => Store): void {
       expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
     });
 
+    it('says a merchant awaits details again once Stripe asks for more', async () => {
+      await openedFor('v1');
+      await store.provideDetails('v1');
+
+      await store.awaitDetails('v1');
+
+      expect(await store.findByVendor('v1')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+    });
+
     it('keeps each merchant apart', async () => {
       await openedFor('v1');
       await openedFor('v2');
