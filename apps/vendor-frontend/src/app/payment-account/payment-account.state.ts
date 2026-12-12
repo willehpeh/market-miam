@@ -19,6 +19,7 @@ export const ConnectFailure = createAction('[Payment Account] Connect Failure');
 export interface PaymentAccountState {
   canTakePayments: boolean;
   registration: RegistrationStatus;
+  awaitingDetails: boolean;
   connectionFailed: boolean;
   connecting: boolean;
   publishableKey: string;
@@ -27,6 +28,7 @@ export interface PaymentAccountState {
 export const initialState: PaymentAccountState = {
   canTakePayments: false,
   registration: 'not-started',
+  awaitingDetails: false,
   connectionFailed: false,
   connecting: false,
   publishableKey: '',
@@ -40,6 +42,7 @@ export const paymentAccountFeature = createFeature({
       ...state,
       canTakePayments: account.canTakePayments,
       registration: account.registration,
+      awaitingDetails: account.awaitingDetails,
       publishableKey: account.publishableKey,
     })),
     on(ContinueOnStripe, (state) => ({ ...state, connectionFailed: false })),

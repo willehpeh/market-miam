@@ -5,6 +5,7 @@ export type RegistrationStatus = 'not-started' | 'started' | 'failed' | 'confirm
 export interface PaymentAccountView {
   canTakePayments: boolean;
   registration: RegistrationStatus;
+  awaitingDetails: boolean;
 }
 
 export interface ServedPaymentAccount extends PaymentAccountView {

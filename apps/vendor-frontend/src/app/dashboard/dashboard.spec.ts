@@ -175,7 +175,7 @@ describe('Dashboard', () => {
   // The published home while the vendor prepares to take orders: by default a vendor who
   // charges VAT, with no Stripe account and no VAT rates yet.
   async function preparingToTakeOrders({
-    account = { canTakePayments: false, registration: 'not-started' },
+    account = { canTakePayments: false, registration: 'not-started', awaitingDetails: false },
     vatRegime = 'assujetti',
     vatRates,
   }: { account?: PaymentAccountView; vatRegime?: LegalIdentityView['vatRegime']; vatRates?: VatRates } = {}) {
@@ -220,20 +220,20 @@ describe('Dashboard', () => {
   });
 
   it('ticks the Stripe step of preparing to take orders once Stripe opens the account', async () => {
-    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed' } });
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: false } });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '1');
   });
 
   it('ticks Stripe’s checks once the account can take payments', async () => {
-    const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed' } });
+    const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '2');
   });
 
   it('drops preparing to take orders once every step is done', async () => {
     const page = await preparingToTakeOrders({
-      account: { canTakePayments: true, registration: 'confirmed' },
+      account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false },
       vatRates: someVatRates,
     });
 
@@ -801,7 +801,7 @@ describe('Dashboard', () => {
 
     it('counts the new orders on today’s market while it can take them', async () => {
       const paymentAccount = new FakePaymentAccountFacade();
-      paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
+      paymentAccount.answering({ canTakePayments: true, registration: 'confirmed', awaitingDetails: false });
       const orders = new FakeOrdersFacade();
       orders.holding('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
       orders.load('market-1');

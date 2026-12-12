@@ -1,4 +1,3 @@
-import { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
@@ -6,12 +5,8 @@ import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
-export type AwaitingFacade = PaymentAccountFacade & { awaitingDetails: Signal<boolean> };
-
-type AwaitingView = PaymentAccountView & { awaitingDetails: boolean };
-
 export interface PaymentAccountUnderTest {
-  paymentAccount: AwaitingFacade;
+  paymentAccount: PaymentAccountFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
@@ -48,16 +43,14 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
     it('says the vendor can take payments once the api says so', () => {
       const { paymentAccount, loadAnswered } = create();
 
-      loadAnswered({ canTakePayments: true, registration: 'confirmed' });
+      loadAnswered({ canTakePayments: true, registration: 'confirmed', awaitingDetails: false });
 
       expect(paymentAccount.canTakePayments()).toBe(true);
     });
 
     it('says whether the account awaits the vendor once the api says so', () => {
       const { paymentAccount, loadAnswered } = create();
-      const answer: AwaitingView = { canTakePayments: false, registration: 'confirmed', awaitingDetails: true };
-
-      loadAnswered(answer);
+      loadAnswered({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
 
       expect(paymentAccount.awaitingDetails()).toBe(true);
     });
@@ -71,7 +64,7 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
     it('says where the registration stands once the api says so', () => {
       const { paymentAccount, loadAnswered } = create();
 
-      loadAnswered({ canTakePayments: false, registration: 'confirmed' });
+      loadAnswered({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
 
       expect(paymentAccount.registration()).toBe('confirmed');
     });

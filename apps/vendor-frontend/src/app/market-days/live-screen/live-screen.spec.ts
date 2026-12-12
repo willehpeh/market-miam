@@ -22,7 +22,7 @@ function showing(view: MarketDayView): FakeMarketDayFacade {
 
 function takingOrders(): FakePaymentAccountFacade {
   const paymentAccount = new FakePaymentAccountFacade();
-  paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
+  paymentAccount.answering({ canTakePayments: true, registration: 'confirmed', awaitingDetails: false });
   return paymentAccount;
 }
 

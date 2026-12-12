@@ -6,6 +6,7 @@ import { RegistrationId } from './registration-id';
 export abstract class PaymentAccountFacade {
   abstract readonly canTakePayments: Signal<boolean>;
   abstract readonly registration: Signal<RegistrationStatus>;
+  abstract readonly awaitingDetails: Signal<boolean>;
   abstract readonly connectionFailed: Signal<boolean>;
   abstract readonly connecting: Signal<boolean>;
 

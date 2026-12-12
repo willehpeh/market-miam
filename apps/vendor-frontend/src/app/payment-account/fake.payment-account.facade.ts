@@ -8,12 +8,14 @@ import { RegistrationId } from './registration-id';
 export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private readonly taking = signal(false);
   private readonly registering = signal<RegistrationStatus>('not-started');
+  private readonly awaiting = signal(false);
   private readonly failing = signal(false);
   private readonly connectingNow = signal(false);
   private reachable = true;
-  private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started' };
+  private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started', awaitingDetails: false };
   readonly canTakePayments = this.taking.asReadonly();
   readonly registration = this.registering.asReadonly();
+  readonly awaitingDetails = this.awaiting.asReadonly();
   readonly connectionFailed = this.failing.asReadonly();
   readonly connecting = this.connectingNow.asReadonly();
   continuedOnStripe = false;
@@ -45,5 +47,6 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   load(): void {
     this.taking.set(this.answer.canTakePayments);
     this.registering.set(this.answer.registration);
+    this.awaiting.set(this.answer.awaitingDetails);
   }
 }

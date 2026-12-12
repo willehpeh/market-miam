@@ -28,7 +28,7 @@ function someMentionsLegales(): FakeLegalIdentityFacade {
 describe('ConnectStripeScreen', () => {
   it('carries a vendor whose account Stripe has opened on to Stripe', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
     page.continueOnStripe();
@@ -38,7 +38,7 @@ describe('ConnectStripeScreen', () => {
 
   it('says when Stripe could not be reached', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
     paymentAccount.goUnreachable();
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
@@ -49,7 +49,7 @@ describe('ConnectStripeScreen', () => {
 
   it('tries Stripe again once the vendor retries', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
     paymentAccount.goUnreachable();
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
     page.continueOnStripe();
@@ -62,7 +62,7 @@ describe('ConnectStripeScreen', () => {
 
   it('offers a vendor with no account yet to correct their mentions légales first', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'not-started' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'not-started', awaitingDetails: false });
 
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
@@ -71,7 +71,7 @@ describe('ConnectStripeScreen', () => {
 
   it('offers no correction once Stripe has opened the vendor’s account', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
 
     const page = await ConnectStripeScreenPageObject.render({ paymentAccount });
 
@@ -80,7 +80,7 @@ describe('ConnectStripeScreen', () => {
 
   it('keeps a vendor with no mentions légales from connecting', async () => {
     const paymentAccount = new FakePaymentAccountFacade();
-    paymentAccount.answering({ canTakePayments: false, registration: 'not-started' });
+    paymentAccount.answering({ canTakePayments: false, registration: 'not-started', awaitingDetails: false });
     const legalIdentity = new FakeLegalIdentityFacade();
     legalIdentity.identity.set(null);
 
