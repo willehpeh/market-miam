@@ -237,6 +237,18 @@ describe('Dashboard', () => {
     expect(page.progressBar()).toHaveAttribute('aria-valuenow', '2');
   });
 
+  it('drops preparing to take orders once every step is done', async () => {
+    const stores = fakeStores();
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.answering({ canTakePayments: true, registration: 'confirmed' });
+    const page = await DashboardPageObject.render({ ...stores, paymentAccount });
+    deliverReady(stores, { published: true });
+    stores.catalogue.vatRates.set({ usualVatBasisPoints: 550, dishVatBasisPoints: {} });
+    page.detectChanges();
+
+    expect(page.queryProgressBar()).not.toBeInTheDocument();
+  });
+
   it('shows a vendor under the franchise en base no VAT step', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
