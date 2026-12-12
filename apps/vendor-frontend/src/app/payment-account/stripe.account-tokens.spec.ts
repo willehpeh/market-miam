@@ -60,4 +60,19 @@ describe('StripeAccountTokens', () => {
       },
     });
   });
+
+  it('posts an individual’s prefill without a registered name', () => {
+    tokens.make(new AccountPrefill({ ...identity, legalForm: null }, 'Le Comptoir de Marie'), 'pk_test_key').subscribe();
+
+    const { request } = httpCtrl.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
+    expect(request.body).toEqual({
+      contact_email: 'contact@chez-marie.fr',
+      display_name: 'Le Comptoir de Marie',
+      identity: {
+        entity_type: 'individual',
+        individual: { email: 'contact@chez-marie.fr', phone: '+33612345678' },
+        business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
+      },
+    });
+  });
 });
