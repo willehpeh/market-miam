@@ -149,4 +149,12 @@ describe('Observe Payment Account', () => {
 
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: merchantStream(), ...detailsProvided() })]);
   });
+
+  it('records nothing new while the account still awaits the vendor', async () => {
+    given(registrationStarted(), registrationConfirmed());
+
+    await handler.execute(TestObservePaymentAccount.with({ details: new DetailsAwaited() }));
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
