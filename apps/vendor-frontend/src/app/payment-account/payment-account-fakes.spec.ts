@@ -1,10 +1,10 @@
-import { paymentAccountContract, somePrefill, someRegistrationId } from './payment-account.contract';
+import { OpeningFailedFacade, paymentAccountContract, somePrefill, someRegistrationId } from './payment-account.contract';
 import { FakePaymentAccountFacade } from './fake.payment-account.facade';
 
 paymentAccountContract('the fake', () => {
   const paymentAccount = new FakePaymentAccountFacade();
   return {
-    paymentAccount,
+    paymentAccount: paymentAccount as unknown as OpeningFailedFacade,
     loadAnswered: (answer) => {
       paymentAccount.answering(answer);
       paymentAccount.load();

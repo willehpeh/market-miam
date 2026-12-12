@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
@@ -5,8 +6,10 @@ import { AccountPrefill } from './account-prefill';
 import { RegistrationId } from './registration-id';
 import { LegalIdentityView } from '../legal-identity/legal-identity';
 
+export type OpeningFailedFacade = PaymentAccountFacade & { openingFailed: Signal<boolean> };
+
 export interface PaymentAccountUnderTest {
-  paymentAccount: PaymentAccountFacade;
+  paymentAccount: OpeningFailedFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
   connectUnanswered(): void;
@@ -130,6 +133,14 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       paymentAccount.openStripe();
 
       expect(paymentAccount.openingStripe()).toBe(true);
+    });
+
+    it('says opening Stripe failed once opening it goes unanswered', () => {
+      const { paymentAccount, openUnanswered } = create();
+
+      openUnanswered();
+
+      expect(paymentAccount.openingFailed()).toBe(true);
     });
 
     it('says the connection to Stripe failed once opening it goes unanswered', () => {
