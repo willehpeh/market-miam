@@ -59,10 +59,10 @@ export class PaymentAccountEffects {
           switchMap(() =>
             interval(2000).pipe(
               switchMap(() => this.paymentAccount.view()),
-              first(({ registration }) => registration === 'confirmed'),
+              first(({ registration }) => registration === 'confirmed' || registration === 'failed'),
             ),
           ),
-          map(() => ContinueOnStripe()),
+          map(({ registration }) => (registration === 'confirmed' ? ContinueOnStripe() : ConnectFailure())),
           catchError(() => of(ConnectFailure())),
         ),
       ),
