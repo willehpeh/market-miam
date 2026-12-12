@@ -133,6 +133,10 @@ export class DashboardPageObject extends PageObject<Dashboard> {
     return screen.getByRole('link', { name: /connecter stripe/i });
   }
 
+  stripeChecksStep(): HTMLElement {
+    return screen.getByText(/vérifications de stripe/i).parentElement as HTMLElement;
+  }
+
   vatRatesStep(): HTMLElement {
     return screen.getByRole('link', { name: /vos taux de tva/i });
   }
