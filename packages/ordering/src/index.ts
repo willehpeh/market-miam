@@ -14,6 +14,7 @@ export * from './place-order';
 export * from './trading-days';
 export * from './payments';
 export * from './start-checkout';
+export * from './continue-onboarding';
 export * from './order-list';
 export * from './personal-data';
 export * from './customer-details-erasures';

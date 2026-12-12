@@ -1,6 +1,7 @@
 import { Url } from '@market-miam/common';
 import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
 import { MerchantAccount } from './merchant-account';
 
@@ -12,6 +13,10 @@ export class EnabledAccount implements MerchantAccount {
 
   startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
     return payments.startCheckout(this.accountId, checkout);
+  }
+
+  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
+    return accounts.onboardingLinkFor(this.accountId, onboarding);
   }
 
   is(accountId: PaymentAccountId): boolean {
@@ -51,6 +56,10 @@ export class DisabledAccount implements MerchantAccount {
 
   async startCheckout(): Promise<Url> {
     throw new MerchantCannotTakePaymentsError();
+  }
+
+  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
+    return accounts.onboardingLinkFor(this.accountId, onboarding);
   }
 
   is(accountId: PaymentAccountId): boolean {

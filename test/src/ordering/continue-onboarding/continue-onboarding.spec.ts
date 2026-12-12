@@ -1,27 +1,13 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPaymentAccounts, Merchants } from '@market-miam/ordering';
+import {
+  ContinueOnboarding,
+  ContinueOnboardingHandler,
+  InMemoryPaymentAccounts,
+  Merchants,
+  VendorAppAddresses,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
-
-class ContinueOnboarding {
-  constructor(readonly vendorId: string) {}
-}
-
-class VendorAppAddresses {
-  constructor(readonly home: string) {}
-}
-
-class ContinueOnboardingHandler {
-  constructor(
-    readonly merchants: Merchants,
-    readonly accounts: InMemoryPaymentAccounts,
-    readonly addresses: VendorAppAddresses,
-  ) {}
-
-  async execute(command: ContinueOnboarding): Promise<string> {
-    return command.vendorId;
-  }
-}
 
 describe('Continue Onboarding', () => {
   let store: InMemoryEventStore;

@@ -10,6 +10,7 @@ import {
   Registration,
   RegistrationId,
 } from '@market-miam/ordering';
+import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
 
@@ -49,6 +50,10 @@ export class StripePaymentAccounts implements PaymentAccounts {
     }
     const { error } = (await response.json()) as StripeError;
     return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
+  }
+
+  async onboardingLinkFor(): Promise<Url> {
+    throw new Error('Onboarding links are not built yet');
   }
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {

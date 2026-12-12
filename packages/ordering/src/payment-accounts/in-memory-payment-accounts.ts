@@ -1,7 +1,8 @@
 import { VendorId } from '@market-miam/shared-kernel';
 import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
 import { NothingDue } from './requirements';
-import { AccountCreation, PaymentAccounts, Registration } from './payment-accounts';
+import { Url } from '@market-miam/common';
+import { AccountCreation, Onboarding, PaymentAccounts, Registration } from './payment-accounts';
 import { PaymentAccountsUnreachableError } from './payment-accounts-unreachable.error';
 import { PaymentAccount } from './payment-account';
 import { PaymentAccountId } from './payment-account-id';
@@ -64,6 +65,12 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
         ),
       );
     });
+  }
+
+  async onboardingLinkFor(accountId: PaymentAccountId, { returnAddress, refreshAddress }: Onboarding): Promise<Url> {
+    const link = `https://payments.test/onboarding/${accountId.value()}/${this.onboardings.size + 1}`;
+    this.onboardings.set(link, { accountId: accountId.value(), returnAddress: returnAddress.value(), refreshAddress: refreshAddress.value() });
+    return new Url(link);
   }
 
   onboardingAt(link: string): StartedOnboarding | undefined {

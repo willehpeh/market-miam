@@ -8,6 +8,7 @@ import { Checkout, Payments } from '../payments/payments';
 import { MerchantAccount, NoAccount } from './merchant-account';
 import { PaymentAccount } from '../payment-accounts/payment-account';
 import { PaymentAccountObserver } from '../payment-accounts/payment-account-observer';
+import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import {
   MerchantEvent,
   PaymentAccountDisabled,
@@ -62,6 +63,10 @@ export class Merchant extends Aggregate {
 
   startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
     return this._currentAccount.startCheckout(checkout, payments);
+  }
+
+  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
+    return this._currentAccount.onboardingLink(onboarding, accounts);
   }
 
   isPaidThrough(accountId: PaymentAccountId): boolean {
