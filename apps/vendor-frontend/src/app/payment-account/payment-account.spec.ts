@@ -190,4 +190,12 @@ describe('Connecting to Stripe', () => {
 
     expect(api.expectOne(REGISTRATIONS).request.body).toEqual({ registrationId: 'registration-1', accountToken: 'accttok_test_2' });
   });
+
+  it('says where the registration stands once it settles', () => {
+    connectAndRegister();
+
+    poll('confirmed');
+
+    expect(paymentAccount.registration()).toBe('confirmed');
+  });
 });
