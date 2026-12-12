@@ -166,4 +166,15 @@ describe('Connecting to Stripe', () => {
 
     expect(paymentAccount.connectionFailed()).toBe(true);
   });
+
+  it('says the connection failed when the registration stays unanswered for 30 seconds', () => {
+    connectAndRegister();
+    for (let polled = 0; polled < 14; polled++) {
+      poll('started');
+    }
+
+    vi.advanceTimersByTime(2000);
+
+    expect(paymentAccount.connectionFailed()).toBe(true);
+  });
 });
