@@ -28,4 +28,8 @@ describe('AccountPrefill', () => {
   it('prefills a company with its legal name', () => {
     expect(new AccountPrefill(identity).details()).toMatchObject({ legalName: 'Chez Marie SARL' });
   });
+
+  it('prefills an individual without their name, which Stripe asks for', () => {
+    expect(new AccountPrefill({ ...identity, legalForm: null }).details()).toMatchObject({ legalName: null });
+  });
 });
