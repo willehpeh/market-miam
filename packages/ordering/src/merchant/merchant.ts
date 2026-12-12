@@ -16,6 +16,7 @@ import {
   PaymentAccountIssueDetected,
   PaymentAccountIssueResolved,
   PaymentAccountDetailsAwaited,
+  PaymentAccountDetailsProvided,
   PaymentAccountRegistrationConfirmed,
   PaymentAccountRegistrationFailed,
   PaymentAccountRegistrationStarted,
@@ -52,6 +53,11 @@ export class Merchant extends Aggregate {
     detailsAwaited: (observedAt) => {
       if (!this._awaitingDetails) {
         this.raise(this.detailsAwaited(observedAt));
+      }
+    },
+    detailsProvided: (observedAt) => {
+      if (this._awaitingDetails) {
+        this.raise(this.detailsProvided(observedAt));
       }
     },
   };
@@ -194,6 +200,14 @@ export class Merchant extends Aggregate {
     return {
       type: 'PaymentAccountDetailsAwaited',
       payload: { vendorId: this._id.value(), awaitedAt: awaitedAt.value() },
+      version: 1,
+    };
+  }
+
+  private detailsProvided(providedAt: Instant): PaymentAccountDetailsProvided {
+    return {
+      type: 'PaymentAccountDetailsProvided',
+      payload: { vendorId: this._id.value(), providedAt: providedAt.value() },
       version: 1,
     };
   }

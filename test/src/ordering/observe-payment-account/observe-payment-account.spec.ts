@@ -3,6 +3,7 @@ import {
   CardPaymentsDisabled,
   CardPaymentsEnabled,
   DetailsAwaited,
+  DetailsProvided,
   InformationDue,
   Merchants,
   ObservePaymentAccountHandler,
@@ -20,10 +21,6 @@ import {
   registrationStarted,
 } from '../merchant-events';
 import { TestObservePaymentAccount } from './test-data';
-
-class DetailsProvided {
-  describeTo(): void {}
-}
 
 describe('Observe Payment Account', () => {
   let store: InMemoryEventStore;

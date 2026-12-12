@@ -6,4 +6,5 @@ export interface PaymentAccountObserver {
   informationDue(dueBy: string, observedAt: Instant): void;
   nothingDue(observedAt: Instant): void;
   detailsAwaited(observedAt: Instant): void;
+  detailsProvided(observedAt: Instant): void;
 }

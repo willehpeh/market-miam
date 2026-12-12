@@ -10,3 +10,9 @@ export class DetailsAwaited implements Details {
     observer.detailsAwaited(observedAt);
   }
 }
+
+export class DetailsProvided implements Details {
+  describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {
+    observer.detailsProvided(observedAt);
+  }
+}
