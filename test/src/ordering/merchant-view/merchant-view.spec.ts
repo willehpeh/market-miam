@@ -49,6 +49,14 @@ describe('MerchantView', () => {
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
   });
 
+  it('says the merchant’s registration is confirmed once Stripe opens their account', async () => {
+    given(registrationStarted(), registrationConfirmed());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed' });
+  });
+
   it('says the merchant can take payments once their account takes card payments', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
