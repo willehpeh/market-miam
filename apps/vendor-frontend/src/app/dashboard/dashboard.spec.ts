@@ -281,6 +281,14 @@ describe('Dashboard', () => {
     expect(paymentAccount.openingStripe()).toBe(true);
   });
 
+  it('shows the vendor it is on its way to Stripe', async () => {
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRates: someVatRates });
+
+    page.openStripe();
+
+    expect(page.queryOpeningStripe()).toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
