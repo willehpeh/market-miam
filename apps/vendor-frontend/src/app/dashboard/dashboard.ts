@@ -17,10 +17,11 @@ import { OrderingSetup } from './ordering-setup';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
 import { OpenStripe } from '../payment-account/open-stripe';
+import { StripeRow } from '../payment-account/stripe-row';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, StorefrontHome, SetupSteps, OrderingSetup, MarketDayCards, BilanPrompt, Spinner, RouterLink, OpenStripe],
+  imports: [Card, StorefrontHome, SetupSteps, OrderingSetup, MarketDayCards, BilanPrompt, Spinner, RouterLink, OpenStripe, StripeRow],
   template: `
     @if (feeds.failed()) {
       <mm-card>
@@ -54,14 +55,12 @@ import { OpenStripe } from '../payment-account/open-stripe';
           <mm-open-stripe [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
-        @if (canTakePayments()) {
-          <mm-card>
-            <p class="text-sm text-muted">Vos paiements et virements</p>
-            <mm-open-stripe class="mt-3" [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" />
-          </mm-card>
-        }
         <mm-bilan-prompt [unrated]="unrated()" />
-        <mm-storefront-home [storefront]="storefront" [address]="address()" />
+        <mm-storefront-home [storefront]="storefront" [address]="address()">
+          @if (canTakePayments()) {
+            <li><mm-stripe-row [opening]="openingStripe()" [failed]="openingFailed()" (open)="openStripe()" /></li>
+          }
+        </mm-storefront-home>
       } @else {
         <mm-setup-steps
           [storefront]="storefront"

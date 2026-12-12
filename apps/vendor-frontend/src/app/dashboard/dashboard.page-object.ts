@@ -138,11 +138,11 @@ export class DashboardPageObject extends PageObject<Dashboard> {
   }
 
   queryOpenStripeButton(): HTMLElement | null {
-    return screen.queryByRole('button', { name: /ouvrir mon stripe/i });
+    return screen.queryByRole('button', { name: /mon stripe/i });
   }
 
   openStripe(): this {
-    return this.press(screen.getByRole('button', { name: /ouvrir mon stripe/i }));
+    return this.press(screen.getByRole('button', { name: /mon stripe/i }));
   }
 
   queryOpeningStripe(): HTMLElement | null {

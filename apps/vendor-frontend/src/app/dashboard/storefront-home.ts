@@ -24,6 +24,7 @@ import { StorefrontAddress } from '../storefront/storefront-address';
             </a>
           </li>
         }
+        <ng-content />
       </ul>
     </mm-card>
 
