@@ -200,15 +200,15 @@
 
     <article class="brief" id="c2">
       <div class="brief-head"><span class="brief-id">C2</span><h3>La politique de l'espace traiteur, quand Market Miam transmet des données à Stripe</h3></div>
-      <p>Pour ouvrir le compte Stripe d'un traiteur, Market Miam le préremplira avec l'identité légale que le traiteur a
-        déjà fournie (dénomination, adresse, SIRET, TVA, contacts) et avec le nom et l'adresse de sa vitrine. Stripe
-        demande ensuite le reste directement au traiteur : IBAN, pièce d'identité, etc.</p>
-      <p>Ces données partent du navigateur du traiteur : l'espace traiteur les envoie à Stripe par le script de Stripe
-        (Stripe.js), qui renvoie un jeton à usage unique, et seul ce jeton passe par les serveurs de Market Miam. Stripe
-        l'impose aux plateformes françaises. Stripe.js recueille aussi des signaux de l'appareil du traiteur pour
-        prévenir la fraude.</p>
-      <p class="ask">Comment l'ajouter à la politique de l'espace traiteur : Stripe comme destinataire, la finalité, la
-        base légale, et ce que recueille Stripe.js ?</p>
+      <p>Pour ouvrir le compte Stripe d'un traiteur, Market Miam le préremplira avec une partie de l'identité légale que
+        le traiteur a déjà fournie (la dénomination d'une société, le SIREN, l'e-mail et le téléphone) et avec le nom de
+        sa vitrine. Stripe demande ensuite le reste directement au traiteur : adresse, IBAN, pièce d'identité, date de
+        naissance, représentant légal d'une société, etc.</p>
+      <p>Ces données partent du navigateur du traiteur : l'espace traiteur les envoie directement à Stripe, qui renvoie
+        un jeton à usage unique, et seul ce jeton passe par les serveurs de Market Miam. Stripe l'impose aux plateformes
+        françaises.</p>
+      <p class="ask">Comment l'ajouter à la politique de l'espace traiteur : Stripe comme destinataire, la finalité et la
+        base légale ?</p>
       <p class="see">À relire : <a href="#annexe-3">annexe 3</a>, sections « Pourquoi, et sur quelle base » et « Qui y a accès ».</p>
     </article>
 
