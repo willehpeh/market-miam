@@ -33,7 +33,7 @@ describe('Continue Onboarding', () => {
     expect(accounts.onboardingAt(link)).toEqual({
       accountId: 'acct_test_1',
       returnAddress: 'https://vendor.marketmiam.test/dashboard',
-      refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe',
+      refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe/suite',
     });
   });
 

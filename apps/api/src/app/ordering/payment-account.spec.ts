@@ -50,7 +50,7 @@ describe('The vendor’s payment account over HTTP', () => {
     expect(paymentAccounts.onboardingAt(response.body.url)).toEqual({
       accountId,
       returnAddress: 'https://vendor.marketmiam.test/dashboard',
-      refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe',
+      refreshAddress: 'https://vendor.marketmiam.test/dashboard/stripe/suite',
     });
   });
 
