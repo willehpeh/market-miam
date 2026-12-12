@@ -111,4 +111,12 @@ describe('ConnectStripeScreen', () => {
       new AccountPrefill(someLegalIdentity, 'Le Comptoir de Marie').details(),
     ]);
   });
+
+  it('loads the vendor’s storefront on arrival', async () => {
+    const storefront = new FakeStorefrontFacade();
+
+    await ConnectStripeScreenPageObject.render({ storefront });
+
+    expect(storefront.loaded).toBe(true);
+  });
 });
