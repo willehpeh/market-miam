@@ -2,27 +2,12 @@ import { onTestFinished } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { LegalIdentityView } from '../legal-identity/legal-identity';
+import { someLegalIdentity as identity } from './payment-account.contract';
 import { AccountPrefill } from './account-prefill';
 import { AccountTokens } from './account-tokens';
 import { StripeAccountTokens } from './stripe.account-tokens';
 
 const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
-
-const identity: LegalIdentityView = {
-  siret: '73282932000074',
-  legalName: 'Chez Marie SARL',
-  address: '12 rue des Halles, 92330 Sceaux',
-  contactEmail: 'contact@chez-marie.fr',
-  phone: '06 12 34 56 78',
-  vatRegime: 'assujetti',
-  mediatorName: null,
-  mediatorUrl: null,
-  legalForm: 'SARL',
-  shareCapital: '1000',
-  registryCity: 'Nanterre',
-  legalRepresentative: 'Marie Dupont',
-};
 
 describe('StripeAccountTokens', () => {
   let tokens: AccountTokens;

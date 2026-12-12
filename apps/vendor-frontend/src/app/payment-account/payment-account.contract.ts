@@ -12,7 +12,7 @@ export interface PaymentAccountUnderTest {
   connectUnanswered(): void;
 }
 
-const identity: LegalIdentityView = {
+export const someLegalIdentity: LegalIdentityView = {
   siret: '73282932000074',
   legalName: 'Chez Marie SARL',
   address: '12 rue des Halles, 92330 Sceaux',
@@ -27,7 +27,7 @@ const identity: LegalIdentityView = {
   legalRepresentative: 'Marie Dupont',
 };
 
-export const somePrefill = new AccountPrefill(identity, 'Le Comptoir de Marie');
+export const somePrefill = new AccountPrefill(someLegalIdentity, 'Le Comptoir de Marie');
 
 export const someRegistrationId = new RegistrationId('registration-1');
 
