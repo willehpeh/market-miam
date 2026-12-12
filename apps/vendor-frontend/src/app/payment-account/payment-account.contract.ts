@@ -96,5 +96,13 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
 
       expect(paymentAccount.connectionFailed()).toBe(true);
     });
+
+    it('says the vendor is no longer connecting once connecting goes unanswered', () => {
+      const { paymentAccount, connectUnanswered } = create();
+
+      connectUnanswered();
+
+      expect(paymentAccount.connecting()).toBe(false);
+    });
   });
 }
