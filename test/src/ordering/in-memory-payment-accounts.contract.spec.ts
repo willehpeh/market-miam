@@ -1,4 +1,5 @@
-import { InMemoryPaymentAccounts } from '@market-miam/ordering';
+import { randomUUID } from 'node:crypto';
+import { AccountToken, InMemoryPaymentAccounts, RegistrationId } from '@market-miam/ordering';
 import { paymentAccountsContract } from './payment-accounts.contract';
 
 paymentAccountsContract('InMemoryPaymentAccounts', () => {
@@ -8,5 +9,12 @@ paymentAccountsContract('InMemoryPaymentAccounts', () => {
     accounts,
     newAccountToken: async () => `ct_${++tokens}`,
     accountsMadeFor: async (registrationId) => accounts.accountsMadeFor(registrationId),
+    anOnboardedAccount: async () => {
+      const registrationId = `registration-${randomUUID()}`;
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(`ct_${++tokens}`) });
+      const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
+      accounts.completeOnboarding(accountId);
+      return { vendorId: 'vendor-1', registrationId, accountId };
+    },
   };
 });

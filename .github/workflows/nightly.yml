@@ -15,7 +15,7 @@ name: Nightly
 # restricted sandbox key kept as the STRIPE_SANDBOX_KEY secret. A red night says Stripe's
 # preview or its answers moved; it blocks no deploy. Skipped until the secret exists. The
 # Payments contract pays on the account onboarded by hand for it, the
-# STRIPE_SANDBOX_PAYMENTS_ACCOUNT repository variable.
+# STRIPE_SANDBOX_PAYMENTS_ACCOUNT repository variable, which the PaymentAccounts contract reads.
 on:
   schedule:
     - cron: '17 3 * * *'

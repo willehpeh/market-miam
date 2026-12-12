@@ -42,7 +42,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     });
   }
 
-  enableCardPayments(accountId: string): void {
+  completeOnboarding(accountId: string): void {
     const held = this.held.get(accountId);
     if (held) {
       this.held.set(accountId, { ...held, cardPayments: new CardPaymentsEnabled() });

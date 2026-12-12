@@ -168,12 +168,20 @@ export class FakeStripe {
 
   private requirementsOf(account: FakeStripeAccount): object {
     if (account.informationDueBy) {
-      return { entries: [], alternatives: [], summary: { minimum_deadline: { status: 'currently_due', time: account.informationDueBy } } };
+      return {
+        entries: [this.awaitingTheUser('currently_due')],
+        alternatives: [],
+        summary: { minimum_deadline: { status: 'currently_due', time: account.informationDueBy } },
+      };
     }
     if (account.onboarded) {
       return { entries: [], alternatives: [], summary: null };
     }
-    return { entries: [], alternatives: [], summary: { minimum_deadline: { status: 'past_due', time: null } } };
+    return { entries: [this.awaitingTheUser('past_due')], alternatives: [], summary: { minimum_deadline: { status: 'past_due', time: null } } };
+  }
+
+  private awaitingTheUser(status: string): object {
+    return { awaiting_action_from: 'user', description: 'identity.business_details.phone', errors: [], minimum_deadline: { status }, reference: null };
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {

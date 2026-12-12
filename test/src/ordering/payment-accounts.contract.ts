@@ -17,7 +17,10 @@ export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
   newAccountToken(): Promise<string>;
   accountsMadeFor(registrationId: string): Promise<string[]>;
+  anOnboardedAccount(): Promise<OnboardedAccount>;
 };
+
+export type OnboardedAccount = { vendorId: string; registrationId: string; accountId: string };
 
 export function paymentAccountsContract(name: string, create: () => PaymentAccountsUnderTest | Promise<PaymentAccountsUnderTest>): void {
   describe(`PaymentAccounts contract: ${name}`, () => {

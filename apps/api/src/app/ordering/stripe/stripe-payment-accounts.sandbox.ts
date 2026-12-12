@@ -9,12 +9,15 @@ import { StripePaymentAccounts } from './stripe-payment-accounts';
 
 // The PaymentAccounts contract against Stripe's sandbox, proving what FakeStripe assumes. Run
 // nightly and by hand with `npx nx run api:test:sandbox`, given a sandbox key in
-// STRIPE_SANDBOX_KEY. Every account the contract makes is closed once it has run (ADR 0069).
+// STRIPE_SANDBOX_KEY. Every account the contract makes is closed once it has run (ADR 0069). An
+// onboarded account can't be made by the API, so the contract reads the one onboarded by hand for
+// the Payments contract (STRIPE_SANDBOX_PAYMENTS_ACCOUNT).
 
 const key = process.env['STRIPE_SANDBOX_KEY'];
+const onboarded = process.env['STRIPE_SANDBOX_PAYMENTS_ACCOUNT'];
 
-if (!key) {
-  throw new Error('Set STRIPE_SANDBOX_KEY to a sandbox secret or restricted key.');
+if (!key || !onboarded) {
+  throw new Error('Set STRIPE_SANDBOX_KEY to a sandbox secret or restricted key and STRIPE_SANDBOX_PAYMENTS_ACCOUNT to the onboarded account.');
 }
 if (!/^(sk|rk)_test_/.test(key)) {
   throw new Error('The sandbox contract creates and closes accounts: give it a sandbox key, never a live one.');
@@ -69,4 +72,5 @@ paymentAccountsContract("StripePaymentAccounts on Stripe's sandbox", () => ({
   },
   accountsMadeFor: async (registrationId) =>
     (await openAccounts()).filter(({ metadata }) => metadata?.['registrationId'] === registrationId).map(({ id }) => id),
+  anOnboardedAccount: async () => ({ vendorId: 'payments-contract', registrationId: 'payments-contract', accountId: onboarded }),
 }));

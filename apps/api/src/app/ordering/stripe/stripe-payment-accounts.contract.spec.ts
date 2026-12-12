@@ -1,7 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { afterEach, beforeEach } from 'vitest';
 import { paymentAccountsContract } from '@market-miam/testing';
-import { PaymentAccountsUnreachableError } from '@market-miam/ordering';
+import { AccountToken, PaymentAccountsUnreachableError, RegistrationId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
@@ -19,8 +20,18 @@ afterEach(async () => {
   await stripe.stop();
 });
 
-paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => ({
-  accounts: new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError())),
-  newAccountToken: async () => stripe.newAccountToken(),
-  accountsMadeFor: async (registrationId) => stripe.accountsMadeFor(registrationId),
-}));
+paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => {
+  const accounts = new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError()));
+  return {
+    accounts,
+    newAccountToken: async () => stripe.newAccountToken(),
+    accountsMadeFor: async (registrationId) => stripe.accountsMadeFor(registrationId),
+    anOnboardedAccount: async () => {
+      const registrationId = `registration-${randomUUID()}`;
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(stripe.newAccountToken()) });
+      const [accountId] = stripe.accountsMadeFor(registrationId);
+      stripe.completeOnboarding(accountId);
+      return { vendorId: 'vendor-1', registrationId, accountId };
+    },
+  };
+});

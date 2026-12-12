@@ -37,7 +37,7 @@ export async function openForOrders(
   await app.get(Subscriptions).drain();
   const accountId = InMemoryPaymentAccounts.accountIdFor(registration.registrationId);
   if (cardPayments === 'active') {
-    paymentAccounts.enableCardPayments(accountId);
+    paymentAccounts.completeOnboarding(accountId);
   }
   await new StripeEvents(app).accountUpdated('evt_test_1', accountId).expect(200);
   await app.get(Subscriptions).drain();
