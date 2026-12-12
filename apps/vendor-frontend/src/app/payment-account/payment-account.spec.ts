@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { paymentAccountContract, somePrefill } from './payment-account.contract';
+import { RegistrationStatus } from './payment-account';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { providePaymentAccount } from './payment-account.providers';
 import { ExternalNavigation } from '../core/external-navigation';
@@ -71,12 +72,18 @@ describe('Continuing on Stripe', () => {
 });
 
 describe('Connecting to Stripe', () => {
-  const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
+  const ACCOUNT_TOKENS = { method: 'POST', url: 'https://api.stripe.com/v2/core/account_tokens' };
+  const REGISTRATIONS = { method: 'POST', url: '/api/payment-account/registrations' };
+  const ONBOARDING_LINK = { method: 'POST', url: '/api/payment-account/onboarding-link' };
   let paymentAccount: PaymentAccountFacade;
   let api: HttpTestingController;
   let navigation: FakeExternalNavigation;
 
   beforeEach(() => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     navigation = new FakeExternalNavigation();
     TestBed.configureTestingModule({
       providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting(), { provide: ExternalNavigation, useValue: navigation }],
@@ -84,34 +91,42 @@ describe('Connecting to Stripe', () => {
     paymentAccount = TestBed.inject(PaymentAccountFacade);
     api = TestBed.inject(HttpTestingController);
     paymentAccount.load();
-    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'not-started', publishableKey: 'pk_test_served' });
+    answer('not-started');
   });
+
+  function answer(registration: RegistrationStatus): void {
+    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration, publishableKey: 'pk_test_served' });
+  }
+
+  function connectAndRegister(): void {
+    paymentAccount.connect(somePrefill);
+    api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
+    api.expectOne(REGISTRATIONS).flush(null, { status: 202, statusText: 'Accepted' });
+  }
+
+  function poll(registration: RegistrationStatus): void {
+    vi.advanceTimersByTime(2000);
+    answer(registration);
+  }
 
   it('makes the account token with the publishable key the api serves', () => {
     paymentAccount.connect(somePrefill);
 
-    const { request } = api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS });
+    const { request } = api.expectOne(ACCOUNT_TOKENS);
     expect(request.headers.get('Authorization')).toBe('Bearer pk_test_served');
   });
 
   it('registers the payment account with the token', () => {
     paymentAccount.connect(somePrefill);
-    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
+    api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
 
-    const { request } = api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' });
+    const { request } = api.expectOne(REGISTRATIONS);
     expect(request.body).toEqual({ registrationId: expect.any(String), accountToken: 'accttok_test_1' });
   });
 
   it('asks the api again while the registration is under way', () => {
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-    paymentAccount.connect(somePrefill);
-    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
-    api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' }).flush(null, { status: 202, statusText: 'Accepted' });
-    vi.advanceTimersByTime(2000);
-    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'started', publishableKey: 'pk_test_served' });
+    connectAndRegister();
+    poll('started');
 
     vi.advanceTimersByTime(2000);
 
@@ -119,19 +134,10 @@ describe('Connecting to Stripe', () => {
   });
 
   it('carries the vendor on to Stripe once the registration is confirmed', () => {
-    vi.useFakeTimers();
-    onTestFinished(() => {
-      vi.useRealTimers();
-    });
-    paymentAccount.connect(somePrefill);
-    api.expectOne({ method: 'POST', url: ACCOUNT_TOKENS }).flush({ id: 'accttok_test_1' });
-    api.expectOne({ method: 'POST', url: '/api/payment-account/registrations' }).flush(null, { status: 202, statusText: 'Accepted' });
-    vi.advanceTimersByTime(2000);
+    connectAndRegister();
 
-    api.expectOne('/api/payment-account').flush({ canTakePayments: false, registration: 'confirmed', publishableKey: 'pk_test_served' });
-    api
-      .match({ method: 'POST', url: '/api/payment-account/onboarding-link' })
-      .forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
+    poll('confirmed');
+    api.match(ONBOARDING_LINK).forEach((link) => link.flush({ url: 'https://connect.stripe.com/setup/e/acct_1/onboarding' }));
 
     expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
