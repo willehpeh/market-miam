@@ -18,6 +18,10 @@ paymentAccountContract('the store', () => {
       paymentAccount.load();
       api.expectOne('/api/payment-account').flush(answer);
     },
+    continueUnanswered: () => {
+      paymentAccount.continueOnStripe();
+      api.expectOne('/api/payment-account/onboarding-link').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    },
   };
 });
 

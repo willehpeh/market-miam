@@ -5,6 +5,7 @@ import { PaymentAccountView } from './payment-account';
 export interface PaymentAccountUnderTest {
   paymentAccount: PaymentAccountFacade;
   loadAnswered(answer: PaymentAccountView): void;
+  continueUnanswered(): void;
 }
 
 export function paymentAccountContract(name: string, create: () => PaymentAccountUnderTest): void {
@@ -35,6 +36,20 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       loadAnswered({ canTakePayments: false, registration: 'confirmed' });
 
       expect(paymentAccount.registration()).toBe('confirmed');
+    });
+
+    it('says no connection to Stripe failed before one is tried', () => {
+      const { paymentAccount } = create();
+
+      expect(paymentAccount.connectionFailed()).toBe(false);
+    });
+
+    it('says the connection to Stripe failed once continuing goes unanswered', () => {
+      const { paymentAccount, continueUnanswered } = create();
+
+      continueUnanswered();
+
+      expect(paymentAccount.connectionFailed()).toBe(true);
     });
   });
 }
