@@ -225,6 +225,12 @@ describe('Dashboard', () => {
     expect(page.connectStripeStep()).toHaveAccessibleDescription();
   });
 
+  it('keeps Connecter Stripe’s way back to Stripe while it is in progress', async () => {
+    const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: true } });
+
+    expect(page.connectStripeStep()).toHaveAttribute('href', '/dashboard/stripe');
+  });
+
   it('leaves Connecter Stripe unticked while the account awaits the vendor', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: false, registration: 'confirmed', awaitingDetails: true } });
 
