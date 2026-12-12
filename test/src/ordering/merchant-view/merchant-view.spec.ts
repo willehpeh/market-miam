@@ -3,6 +3,7 @@ import { InMemoryMerchantViews, MerchantViewProjection } from '@market-miam/orde
 import {
   accountDisabled,
   accountEnabled,
+  detailsProvided,
   merchantStream,
   registrationConfirmed,
   registrationFailed,
@@ -79,6 +80,14 @@ describe('MerchantView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+  });
+
+  it('says nothing awaits the vendor once they have provided their details', async () => {
+    given(registrationStarted(), registrationConfirmed(), detailsProvided());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: false });
   });
 
   it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
