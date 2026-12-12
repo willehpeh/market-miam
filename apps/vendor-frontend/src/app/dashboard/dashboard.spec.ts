@@ -289,6 +289,16 @@ describe('Dashboard', () => {
     expect(page.queryOpeningStripe()).toBeInTheDocument();
   });
 
+  it('says when Stripe could not be reached, beside Ouvrir mon Stripe', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRates: someVatRates, paymentAccount });
+
+    page.openStripe();
+
+    expect(page.queryAlert()).toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
