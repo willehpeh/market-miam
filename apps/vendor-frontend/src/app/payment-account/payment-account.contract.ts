@@ -11,6 +11,7 @@ export interface PaymentAccountUnderTest {
   continueUnanswered(): void;
   connectUnanswered(): void;
   connectAgain(): void;
+  openUnanswered(): void;
 }
 
 export const someLegalIdentity: LegalIdentityView = {
@@ -128,6 +129,14 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       paymentAccount.openStripe();
 
       expect(paymentAccount.openingStripe()).toBe(true);
+    });
+
+    it('says the connection to Stripe failed once opening it goes unanswered', () => {
+      const { paymentAccount, openUnanswered } = create();
+
+      openUnanswered();
+
+      expect(paymentAccount.connectionFailed()).toBe(true);
     });
   });
 }

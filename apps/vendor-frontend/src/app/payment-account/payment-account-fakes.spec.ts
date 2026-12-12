@@ -21,5 +21,9 @@ paymentAccountContract('the fake', () => {
       paymentAccount.comeBack();
       paymentAccount.connect(somePrefill, someRegistrationId);
     },
+    openUnanswered: () => {
+      paymentAccount.goUnreachable();
+      paymentAccount.openStripe();
+    },
   };
 });

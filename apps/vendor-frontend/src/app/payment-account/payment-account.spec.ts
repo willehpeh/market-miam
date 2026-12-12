@@ -32,6 +32,10 @@ paymentAccountContract('the store', () => {
     connectAgain: () => {
       paymentAccount.connect(somePrefill, someRegistrationId);
     },
+    openUnanswered: () => {
+      paymentAccount.openStripe();
+      api.expectOne('/api/payment-account/dashboard-link').flush(null, { status: 502, statusText: 'Bad Gateway' });
+    },
   };
 });
 
