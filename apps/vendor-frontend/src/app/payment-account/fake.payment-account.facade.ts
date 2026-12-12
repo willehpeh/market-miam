@@ -9,9 +9,14 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started' };
   readonly canTakePayments = this.taking.asReadonly();
   readonly registration = this.registering.asReadonly();
+  continuedOnStripe = false;
 
   answering(account: PaymentAccountView): void {
     this.answer = account;
+  }
+
+  continueOnStripe(): void {
+    this.continuedOnStripe = true;
   }
 
   load(): void {
