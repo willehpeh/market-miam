@@ -73,6 +73,14 @@ describe('MerchantView', () => {
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed' });
   });
 
+  it('says an account Stripe has just opened awaits the vendor’s details', async () => {
+    given(registrationStarted(), registrationConfirmed());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+  });
+
   it('forgets every merchant on a reset, so a rebuild starts from the log alone', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
     await subscription.poll();
