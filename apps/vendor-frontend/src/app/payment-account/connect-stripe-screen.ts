@@ -4,6 +4,9 @@ import { Card } from '../core/card';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { StripeUnreachable } from './stripe-unreachable';
 import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
+import { StorefrontFacade } from '../storefront/storefront.facade';
+import { AccountPrefill } from './account-prefill';
+import { RegistrationId } from './registration-id';
 
 @Component({
   selector: 'mm-connect-stripe-screen',
@@ -28,8 +31,10 @@ import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
       }
       @if (paymentAccount.connectionFailed()) {
         <mm-stripe-unreachable />
-      } @else if (!legalIdentityMissing()) {
+      } @else if (stripeConnected()) {
         <button type="button" class="mt-6" (click)="paymentAccount.continueOnStripe()">Continuer sur Stripe</button>
+      } @else if (prefill(); as prefill) {
+        <button type="button" class="mt-6" (click)="paymentAccount.connect(prefill, registrationId)">Continuer sur Stripe</button>
       }
     </mm-card>
   `
@@ -37,8 +42,15 @@ import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
 export class ConnectStripeScreen {
   protected readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly legalIdentity = inject(LegalIdentityFacade);
+  private readonly storefront = inject(StorefrontFacade);
+  protected readonly registrationId = new RegistrationId(crypto.randomUUID());
   protected readonly stripeConnected = computed(() => this.paymentAccount.registration() === 'confirmed');
   protected readonly legalIdentityMissing = computed(() => this.legalIdentity.identity() === null);
+  protected readonly prefill = computed(() => {
+    const identity = this.legalIdentity.identity();
+    const storefront = this.storefront.view();
+    return identity && storefront ? new AccountPrefill(identity, storefront.name) : null;
+  });
 
   constructor() {
     this.paymentAccount.load();
