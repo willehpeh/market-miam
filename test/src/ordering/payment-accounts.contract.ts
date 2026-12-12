@@ -59,7 +59,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
       const link = accounts.onboardingLinkFor(new PaymentAccountId(accountId), {
         returnAddress: new Url('https://vendor.marketmiam.test/dashboard'),
-        refreshAddress: new Url('https://vendor.marketmiam.test/dashboard/stripe'),
+        refreshAddress: new Url('https://vendor.marketmiam.test/dashboard/stripe/suite'),
       });
 
       await expect(link).resolves.toSatisfy((url: Url) => url.value().startsWith('http'));
