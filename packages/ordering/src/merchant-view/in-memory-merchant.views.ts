@@ -30,11 +30,11 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   async provideDetails(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { ...this.viewOf(vendorId), awaitingDetails: false });
+    this.recordDetails(vendorId, false);
   }
 
   async awaitDetails(vendorId: string): Promise<void> {
-    this.merchants.set(vendorId, { ...this.viewOf(vendorId), awaitingDetails: true });
+    this.recordDetails(vendorId, true);
   }
 
   async clear(): Promise<void> {
@@ -43,6 +43,10 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
 
   private recordRegistration(vendorId: string, registration: RegistrationStatus, awaitingDetails: boolean): void {
     this.merchants.set(vendorId, { canTakePayments: false, registration, awaitingDetails });
+  }
+
+  private recordDetails(vendorId: string, awaitingDetails: boolean): void {
+    this.merchants.set(vendorId, { ...this.viewOf(vendorId), awaitingDetails });
   }
 
   private viewOf(vendorId: string): MerchantView {
