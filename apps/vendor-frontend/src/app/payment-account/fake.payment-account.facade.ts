@@ -12,6 +12,7 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
   readonly canTakePayments = this.taking.asReadonly();
   readonly registration = this.registering.asReadonly();
   readonly connectionFailed = this.failing.asReadonly();
+  readonly connecting = signal(false).asReadonly();
   continuedOnStripe = false;
 
   answering(account: PaymentAccountView): void {

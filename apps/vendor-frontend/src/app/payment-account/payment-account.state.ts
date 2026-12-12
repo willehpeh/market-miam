@@ -16,12 +16,14 @@ export interface PaymentAccountState {
   canTakePayments: boolean;
   registration: RegistrationStatus;
   connectionFailed: boolean;
+  connecting: boolean;
 }
 
 export const initialState: PaymentAccountState = {
   canTakePayments: false,
   registration: 'not-started',
   connectionFailed: false,
+  connecting: false,
 };
 
 export const paymentAccountFeature = createFeature({

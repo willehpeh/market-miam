@@ -1,12 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Signal } from '@angular/core';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { PaymentAccountView } from './payment-account';
 
-export type ConnectingFacade = PaymentAccountFacade & { readonly connecting: Signal<boolean> };
-
 export interface PaymentAccountUnderTest {
-  paymentAccount: ConnectingFacade;
+  paymentAccount: PaymentAccountFacade;
   loadAnswered(answer: PaymentAccountView): void;
   continueUnanswered(): void;
 }
