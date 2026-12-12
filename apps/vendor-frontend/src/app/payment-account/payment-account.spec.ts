@@ -141,4 +141,21 @@ describe('Connecting to Stripe', () => {
 
     expect(navigation.visited).toBe('https://connect.stripe.com/setup/e/acct_1/onboarding');
   });
+
+  it('says the connection failed when Stripe refuses the token', () => {
+    paymentAccount.connect(somePrefill);
+
+    api.expectOne(ACCOUNT_TOKENS).flush({ error: { code: 'invalid_v2_key' } }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(paymentAccount.connectionFailed()).toBe(true);
+  });
+
+  it('says the connection failed when the registration can’t be posted', () => {
+    paymentAccount.connect(somePrefill);
+    api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
+
+    api.expectOne(REGISTRATIONS).flush(null, { status: 502, statusText: 'Bad Gateway' });
+
+    expect(paymentAccount.connectionFailed()).toBe(true);
+  });
 });
