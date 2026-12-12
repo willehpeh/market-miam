@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ignoreElements, Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { AccountTokens } from './account-tokens';
 import { AccountPrefill } from './account-prefill';
 
@@ -11,7 +11,7 @@ export class StripeAccountTokens implements AccountTokens {
   make(prefill: AccountPrefill, publishableKey: string): Observable<string> {
     const details = prefill.details();
     return this.http
-      .post(
+      .post<{ id: string }>(
         'https://api.stripe.com/v2/core/account_tokens',
         {
           contact_email: details.contactEmail,
@@ -34,6 +34,6 @@ export class StripeAccountTokens implements AccountTokens {
         },
         { headers: { Authorization: `Bearer ${publishableKey}`, 'Stripe-Version': '2026-10-28.endive' } },
       )
-      .pipe(ignoreElements());
+      .pipe(map(({ id }) => id));
   }
 }
