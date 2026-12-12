@@ -22,6 +22,10 @@ export class FakePaymentAccountFacade implements PaymentAccountFacade {
     this.reachable = false;
   }
 
+  comeBack(): void {
+    this.reachable = true;
+  }
+
   continueOnStripe(): void {
     this.continuedOnStripe = true;
     this.failing.set(!this.reachable);
