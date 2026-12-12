@@ -29,6 +29,10 @@ export class InMemoryMerchantViews implements MerchantViews, MerchantViewStore {
     this.merchants.set(vendorId, { ...this.viewOf(vendorId), canTakePayments: false });
   }
 
+  async provideDetails(vendorId: string): Promise<void> {
+    this.merchants.set(vendorId, { ...this.viewOf(vendorId), awaitingDetails: false });
+  }
+
   async clear(): Promise<void> {
     this.merchants.clear();
   }

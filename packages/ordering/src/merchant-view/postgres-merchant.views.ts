@@ -36,6 +36,10 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
     await this.recordCardPayments(vendorId, false);
   }
 
+  async provideDetails(vendorId: string): Promise<void> {
+    await this.db.query('UPDATE merchant_views SET awaiting_details = false WHERE vendor_id = $1', [vendorId]);
+  }
+
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM merchant_views');
   }
