@@ -30,11 +30,7 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   }
 
   async enable(vendorId: string): Promise<void> {
-    await this.db.query(
-      `INSERT INTO merchant_views (vendor_id, can_take_payments) VALUES ($1, true)
-       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = true`,
-      [vendorId],
-    );
+    await this.recordCardPayments(vendorId, true);
   }
 
   async disable(vendorId: string): Promise<void> {
@@ -48,7 +44,7 @@ export class PostgresMerchantViews implements MerchantViews, MerchantViewStore {
   private async recordCardPayments(vendorId: string, canTakePayments: boolean): Promise<void> {
     await this.db.query(
       `INSERT INTO merchant_views (vendor_id, can_take_payments) VALUES ($1, $2)
-       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = EXCLUDED.can_take_payments, registration = NULL`,
+       ON CONFLICT (vendor_id) DO UPDATE SET can_take_payments = EXCLUDED.can_take_payments`,
       [vendorId, canTakePayments],
     );
   }
