@@ -5,6 +5,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { paymentAccountContract } from './payment-account.contract';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { providePaymentAccount } from './payment-account.providers';
+import { ExternalNavigation } from '../core/external-navigation';
+import { FakeExternalNavigation } from '../core/fake.external-navigation';
 
 paymentAccountContract('the store', () => {
   TestBed.configureTestingModule({ providers: [provideStore(), providePaymentAccount(), provideHttpClientTesting()] });
@@ -41,18 +43,6 @@ describe('The store payment account', () => {
     expect(errors.reported).toEqual([]);
   });
 });
-
-abstract class ExternalNavigation {
-  abstract goTo(url: string): void;
-}
-
-class FakeExternalNavigation implements ExternalNavigation {
-  visited: string | null = null;
-
-  goTo(url: string): void {
-    this.visited = url;
-  }
-}
 
 describe('Continuing on Stripe', () => {
   it('sends the vendor to the onboarding link the api makes', () => {

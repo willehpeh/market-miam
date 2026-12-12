@@ -7,6 +7,11 @@ export interface PaymentAccountView {
   registration: RegistrationStatus;
 }
 
+export interface OnboardingLink {
+  url: string;
+}
+
 export abstract class PaymentAccount {
   abstract view(): Observable<PaymentAccountView>;
+  abstract onboardingLink(): Observable<OnboardingLink>;
 }
