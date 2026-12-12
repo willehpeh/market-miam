@@ -22,5 +22,19 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
 
       expect(paymentAccount.canTakePayments()).toBe(true);
     });
+
+    it('says no registration has started before it loads', () => {
+      const { paymentAccount } = create();
+
+      expect(paymentAccount.registration()).toBe('not-started');
+    });
+
+    it('says where the registration stands once the api says so', () => {
+      const { paymentAccount, loadAnswered } = create();
+
+      loadAnswered({ canTakePayments: false, registration: 'confirmed' });
+
+      expect(paymentAccount.registration()).toBe('confirmed');
+    });
   });
 }
