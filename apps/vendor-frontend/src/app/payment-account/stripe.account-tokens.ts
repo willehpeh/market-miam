@@ -22,13 +22,13 @@ export class StripeAccountTokens implements AccountTokens {
                   entity_type: 'company',
                   business_details: {
                     registered_name: details.legalName,
-                    phone: details.phone,
+                    phone: details.phone ?? undefined,
                     id_numbers: [{ type: 'fr_siren', value: details.siren }],
                   },
                 }
               : {
                   entity_type: 'individual',
-                  individual: { email: details.contactEmail, phone: details.phone },
+                  individual: { email: details.contactEmail, phone: details.phone ?? undefined },
                   business_details: { id_numbers: [{ type: 'fr_siren', value: details.siren }] },
                 },
         },
