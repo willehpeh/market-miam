@@ -74,8 +74,10 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return new Url(url);
   }
 
-  dashboardLinkFor(): Promise<Url> {
-    return Promise.reject(new Error('A dashboard link is not made on Stripe yet.'));
+  async dashboardLinkFor(accountId: PaymentAccountId): Promise<Url> {
+    const response = await this.stripe.post(`v1/accounts/${accountId.value()}/login_links`, { body: {}, idempotencyKey: randomUUID() });
+    const { url } = (await response.json()) as { url: string };
+    return new Url(url);
   }
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
