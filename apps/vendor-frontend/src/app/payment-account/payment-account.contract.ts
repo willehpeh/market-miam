@@ -140,14 +140,6 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       expect(paymentAccount.openingFailed()).toBe(true);
     });
 
-    it('says the connection to Stripe failed once opening it goes unanswered', () => {
-      const { paymentAccount, openUnanswered } = create();
-
-      openUnanswered();
-
-      expect(paymentAccount.connectionFailed()).toBe(true);
-    });
-
     it('says opening Stripe has not failed once the vendor opens it again', () => {
       const { paymentAccount, openUnanswered, openAgain } = create();
       openUnanswered();
@@ -155,15 +147,6 @@ export function paymentAccountContract(name: string, create: () => PaymentAccoun
       openAgain();
 
       expect(paymentAccount.openingFailed()).toBe(false);
-    });
-
-    it('says no connection failed once the vendor opens Stripe again', () => {
-      const { paymentAccount, openUnanswered, openAgain } = create();
-      openUnanswered();
-
-      openAgain();
-
-      expect(paymentAccount.connectionFailed()).toBe(false);
     });
   });
 }
