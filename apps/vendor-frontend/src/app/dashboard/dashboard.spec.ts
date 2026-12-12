@@ -199,6 +199,19 @@ describe('Dashboard', () => {
     expect(page.connectStripeStep().compareDocumentPosition(page.vatRatesStep())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it.each<[string, LegalIdentityView['vatRegime'], string]>([
+    ['who charges VAT', 'assujetti', '2'],
+    ['under the franchise en base', 'franchise', '1'],
+  ])('counts the steps of preparing to take orders of a vendor %s', async (_, vatRegime, steps) => {
+    const stores = fakeStores();
+    const page = await DashboardPageObject.render(stores);
+    deliverReady(stores, { published: true });
+    stores.legalIdentity.identity.set({ ...anIdentity, vatRegime });
+    page.detectChanges();
+
+    expect(page.progressBar()).toHaveAttribute('aria-valuemax', steps);
+  });
+
   it('shows a vendor under the franchise en base no VAT step', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
