@@ -5,6 +5,7 @@ import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { paymentAccountContract, somePrefill } from './payment-account.contract';
 import { RegistrationStatus } from './payment-account';
+import { AccountPrefill } from './account-prefill';
 import { PaymentAccountFacade } from './payment-account.facade';
 import { providePaymentAccount } from './payment-account.providers';
 import { ExternalNavigation } from '../core/external-navigation';
@@ -177,4 +178,25 @@ describe('Connecting to Stripe', () => {
 
     expect(paymentAccount.connectionFailed()).toBe(true);
   });
+
+  it('registers under the registration ID it is given, again on retry', () => {
+    const registering = paymentAccount as unknown as { connect(prefill: AccountPrefill, registrationId: RegistrationId): void };
+    const registrationId = new RegistrationId('registration-1');
+    registering.connect(somePrefill, registrationId);
+    api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_1' });
+    api.expectOne(REGISTRATIONS).flush(null, { status: 502, statusText: 'Bad Gateway' });
+
+    registering.connect(somePrefill, registrationId);
+    api.expectOne(ACCOUNT_TOKENS).flush({ id: 'accttok_test_2' });
+
+    expect(api.expectOne(REGISTRATIONS).request.body).toEqual({ registrationId: 'registration-1', accountToken: 'accttok_test_2' });
+  });
 });
+
+class RegistrationId {
+  constructor(private readonly id: string) {}
+
+  value(): string {
+    return this.id;
+  }
+}
