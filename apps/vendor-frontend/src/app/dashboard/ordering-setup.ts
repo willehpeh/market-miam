@@ -38,14 +38,19 @@ import { StepBadge } from './step-badge';
           @for (step of steps(); track step.title; let index = $index) {
             <li>
               @if (step.link; as link) {
-                <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline">
-                  <mm-step-badge [done]="step.done" [number]="index + 1" />
-                  <p class="flex-1 text-lg font-bold text-ink">{{ step.title }}</p>
+                <a [routerLink]="link" class="flex items-center gap-4 py-5 no-underline" [attr.aria-describedby]="step.detail ? 'step-' + index + '-detail' : null">
+                  <mm-step-badge [done]="step.done" [inProgress]="step.inProgress" [number]="index + 1" />
+                  <div class="flex-1">
+                    <p class="text-lg font-bold text-ink">{{ step.title }}</p>
+                    @if (step.detail) {
+                      <p [id]="'step-' + index + '-detail'" class="text-sm text-muted">{{ step.detail }}</p>
+                    }
+                  </div>
                   <span aria-hidden="true" class="text-2xl leading-none text-muted">›</span>
                 </a>
               } @else {
                 <div class="flex items-center gap-4 py-5">
-                  <mm-step-badge [done]="step.done" [number]="index + 1" />
+                  <mm-step-badge [done]="step.done" [inProgress]="step.inProgress" [number]="index + 1" />
                   <p class="flex-1 text-lg font-bold text-ink">{{ step.title }}</p>
                 </div>
               }
@@ -59,14 +64,21 @@ import { StepBadge } from './step-badge';
 export class OrderingSetup {
   readonly address = input.required<StorefrontAddress | null>();
   readonly stripeConnected = input.required<boolean>();
+  readonly awaitingDetails = input.required<boolean>();
   readonly canTakePayments = input.required<boolean>();
   readonly chargesVat = input.required<boolean>();
   readonly vatRatesSet = input.required<boolean>();
 
   readonly steps = computed(() => [
-    { title: 'Connecter Stripe', link: '/dashboard/stripe', done: this.stripeConnected() },
-    ...(this.chargesVat() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', done: this.vatRatesSet() }] : []),
-    { title: 'Vérifications de Stripe', link: null, done: this.canTakePayments() },
+    {
+      title: 'Connecter Stripe',
+      link: '/dashboard/stripe',
+      done: this.stripeConnected(),
+      inProgress: this.awaitingDetails(),
+      detail: this.awaitingDetails() ? 'À terminer sur Stripe' : null,
+    },
+    ...(this.chargesVat() ? [{ title: 'Vos taux de TVA', link: '/dashboard/vat-rates', done: this.vatRatesSet(), inProgress: false, detail: null }] : []),
+    { title: 'Vérifications de Stripe', link: null, done: this.canTakePayments(), inProgress: false, detail: null },
   ]);
   readonly stepCount = computed(() => this.steps().length);
   readonly doneCount = computed(() => this.steps().filter((step) => step.done).length);
