@@ -16,10 +16,11 @@ import { SetupSteps } from './setup-steps';
 import { OrderingSetup } from './ordering-setup';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
+import { OpenStripe } from '../payment-account/open-stripe';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, StorefrontHome, SetupSteps, OrderingSetup, MarketDayCards, BilanPrompt, Spinner, RouterLink],
+  imports: [Card, StorefrontHome, SetupSteps, OrderingSetup, MarketDayCards, BilanPrompt, Spinner, RouterLink, OpenStripe],
   template: `
     @if (feeds.failed()) {
       <mm-card>
@@ -50,14 +51,14 @@ import { OrdersFacade } from '../orders/orders.facade';
       }
       @if (published()) {
         <mm-ordering-setup [address]="address()" [stripeConnected]="stripeConnected()" [awaitingDetails]="awaitingDetails()" [canTakePayments]="canTakePayments()" [chargesVat]="chargesVat()" [vatRatesSet]="vatRatesSet()">
-          <button type="button" class="mt-3">Ouvrir mon Stripe</button>
+          <mm-open-stripe class="mt-3" (open)="openStripe()" />
         </mm-ordering-setup>
         <mm-market-day-cards [days]="days()" [newOrders]="newOrderCounts()" (callOff)="callOff($event)" (reopen)="reopen($event)" />
         @if (canTakePayments()) {
           <mm-card>
             <div class="flex items-center justify-between gap-4">
               <p class="text-sm text-muted">Vos paiements et virements</p>
-              <button type="button">Ouvrir mon Stripe</button>
+              <mm-open-stripe (open)="openStripe()" />
             </div>
           </mm-card>
         }
@@ -130,6 +131,10 @@ export class Dashboard {
 
   constructor() {
     this.load();
+  }
+
+  protected openStripe(): void {
+    this.paymentAccount.openStripe();
   }
 
   // Every read the home and its cards make, asked here once: nothing under this page asks
