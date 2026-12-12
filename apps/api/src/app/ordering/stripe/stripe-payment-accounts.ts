@@ -74,6 +74,10 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return new Url(url);
   }
 
+  dashboardLinkFor(): Promise<Url> {
+    return Promise.reject(new Error('A dashboard link is not made on Stripe yet.'));
+  }
+
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
     const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;

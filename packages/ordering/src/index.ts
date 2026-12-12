@@ -15,6 +15,7 @@ export * from './trading-days';
 export * from './payments';
 export * from './start-checkout';
 export * from './continue-onboarding';
+export * from './open-payment-dashboard';
 export * from './order-list';
 export * from './personal-data';
 export * from './customer-details-erasures';

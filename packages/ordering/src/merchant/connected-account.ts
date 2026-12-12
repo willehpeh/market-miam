@@ -19,6 +19,10 @@ export class EnabledAccount implements MerchantAccount {
     return accounts.onboardingLinkFor(this.accountId, onboarding);
   }
 
+  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
+    return accounts.dashboardLinkFor(this.accountId);
+  }
+
   is(accountId: PaymentAccountId): boolean {
     return accountId.value() === this.accountId.value();
   }
@@ -60,6 +64,10 @@ export class DisabledAccount implements MerchantAccount {
 
   onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
     return accounts.onboardingLinkFor(this.accountId, onboarding);
+  }
+
+  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
+    return accounts.dashboardLinkFor(this.accountId);
   }
 
   is(accountId: PaymentAccountId): boolean {

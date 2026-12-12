@@ -18,4 +18,5 @@ export abstract class PaymentAccounts {
   abstract createFor(registration: Registration): Promise<AccountCreation>;
   abstract read(accountId: PaymentAccountId): Promise<PaymentAccount>;
   abstract onboardingLinkFor(accountId: PaymentAccountId, onboarding: Onboarding): Promise<Url>;
+  abstract dashboardLinkFor(accountId: PaymentAccountId): Promise<Url>;
 }

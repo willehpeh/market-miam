@@ -82,6 +82,10 @@ export class Merchant extends Aggregate {
     return this._currentAccount.onboardingLink(onboarding, accounts);
   }
 
+  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
+    return this._currentAccount.dashboardLink(accounts);
+  }
+
   isPaidThrough(accountId: PaymentAccountId): boolean {
     return this._currentAccount.is(accountId);
   }

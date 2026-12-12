@@ -1,22 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPaymentAccounts, Merchants } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, Merchants, OpenPaymentDashboard, OpenPaymentDashboardHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
-
-class OpenPaymentDashboard {
-  constructor(readonly vendorId: string) {}
-}
-
-class OpenPaymentDashboardHandler {
-  constructor(
-    readonly merchants: Merchants,
-    readonly accounts: InMemoryPaymentAccounts,
-  ) {}
-
-  async execute(command: OpenPaymentDashboard): Promise<string> {
-    return command.vendorId;
-  }
-}
 
 describe('Open Payment Dashboard', () => {
   let store: InMemoryEventStore;

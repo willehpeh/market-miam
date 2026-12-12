@@ -8,6 +8,7 @@ import { NoPaymentAccountError } from './no-payment-account.error';
 export interface MerchantAccount {
   startCheckout(checkout: Checkout, payments: Payments): Promise<Url>;
   onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url>;
+  dashboardLink(accounts: PaymentAccounts): Promise<Url>;
   is(accountId: PaymentAccountId): boolean;
   takesCardPayments(): boolean;
   hasIssue(): boolean;
@@ -23,6 +24,10 @@ export class NoAccount implements MerchantAccount {
   }
 
   async onboardingLink(): Promise<Url> {
+    throw new NoPaymentAccountError();
+  }
+
+  async dashboardLink(): Promise<Url> {
     throw new NoPaymentAccountError();
   }
 
