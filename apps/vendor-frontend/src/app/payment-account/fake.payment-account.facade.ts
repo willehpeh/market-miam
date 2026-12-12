@@ -6,17 +6,25 @@ import { PaymentAccountView, RegistrationStatus } from './payment-account';
 export class FakePaymentAccountFacade implements PaymentAccountFacade {
   private readonly taking = signal(false);
   private readonly registering = signal<RegistrationStatus>('not-started');
+  private readonly failing = signal(false);
+  private reachable = true;
   private answer: PaymentAccountView = { canTakePayments: false, registration: 'not-started' };
   readonly canTakePayments = this.taking.asReadonly();
   readonly registration = this.registering.asReadonly();
+  readonly connectionFailed = this.failing.asReadonly();
   continuedOnStripe = false;
 
   answering(account: PaymentAccountView): void {
     this.answer = account;
   }
 
+  goUnreachable(): void {
+    this.reachable = false;
+  }
+
   continueOnStripe(): void {
     this.continuedOnStripe = true;
+    this.failing.set(!this.reachable);
   }
 
   load(): void {
