@@ -9,7 +9,7 @@ import { StripeUnreachable } from './stripe-unreachable';
   host: { class: 'block' },
   template: `
     @if (failed()) {
-      <mm-stripe-unreachable />
+      <mm-stripe-unreachable (retry)="open.emit()" />
     } @else if (opening()) {
       <mm-spinner label="Ouverture de Stripe…" />
     } @else {
