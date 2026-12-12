@@ -41,6 +41,14 @@ describe('MerchantView', () => {
     expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'failed' });
   });
 
+  it('says the merchant’s registration has started again once they retry a failed one', async () => {
+    given(registrationStarted(), registrationFailed(), registrationStarted());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ canTakePayments: false, registration: 'started' });
+  });
+
   it('says the merchant can take payments once their account takes card payments', async () => {
     given(registrationStarted(), registrationConfirmed(), accountEnabled());
 
