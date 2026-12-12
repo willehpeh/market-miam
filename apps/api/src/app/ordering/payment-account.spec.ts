@@ -75,4 +75,10 @@ describe('The vendor’s payment account over HTTP', () => {
 
     expect(response.body.message).toContain('no payment account');
   });
+
+  it('refuses as a bad request a dashboard link for a vendor with no account', async () => {
+    const response = await vendor.dashboardLink().expect(400);
+
+    expect(response.body.message).toContain('no payment account');
+  });
 });
