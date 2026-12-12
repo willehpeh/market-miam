@@ -59,6 +59,7 @@ export class PaymentAccountEffects {
       ofType(OpenStripe),
       exhaustMap(() =>
         this.paymentAccount.dashboardLink().pipe(
+          tap(({ url }) => this.navigation.goTo(url)),
           ignoreElements(),
           catchError(() => of(OpenStripeFailure())),
         ),
