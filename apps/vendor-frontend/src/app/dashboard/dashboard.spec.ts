@@ -299,6 +299,19 @@ describe('Dashboard', () => {
     expect(page.queryAlert()).toBeInTheDocument();
   });
 
+  it('asks Stripe again once the vendor retries', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    paymentAccount.goUnreachable();
+    const page = await preparingToTakeOrders({ account: takingPayments, vatRates: someVatRates, paymentAccount });
+    page.openStripe();
+    paymentAccount.comeBack();
+
+    page.retry();
+
+    expect(page.queryAlert()).not.toBeInTheDocument();
+    expect(page.queryOpeningStripe()).toBeInTheDocument();
+  });
+
   it('ticks Stripe’s checks once the account can take payments', async () => {
     const page = await preparingToTakeOrders({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false } });
 
