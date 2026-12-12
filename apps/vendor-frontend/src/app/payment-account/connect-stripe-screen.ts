@@ -14,7 +14,7 @@ import { LegalIdentityFacade } from '../legal-identity/legal-identity.facade';
       <h1 class="text-xl leading-tight">Connecter Stripe</h1>
       @if (!stripeConnected()) {
         @if (legalIdentityMissing()) {
-          <p class="mt-3 text-sm text-ink-soft">Renseignez d’abord vos mentions légales : Stripe en a besoin. <a routerLink="/dashboard/legal-identity" class="font-bold text-brand">Mes mentions légales</a></p>
+          <p class="mt-3 text-sm text-ink-soft">Renseignez d’abord vos mentions légales. <a routerLink="/dashboard/legal-identity" class="font-bold text-brand">Mes mentions légales</a></p>
         } @else {
           <p class="mt-3 text-ink">Stripe encaisse les commandes de vos clients et vous les verse. Nous lui transmettons ce que vous nous avez déjà donné :</p>
           <ul class="mt-3 flex list-none flex-col gap-1.5 rounded-card bg-surface-sunk px-4 py-3 text-ink">
