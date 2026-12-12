@@ -16,8 +16,13 @@ const identity: LegalIdentityView = {
   legalRepresentative: 'Marie Dupont',
 };
 
-function detailsOf(identity: LegalIdentityView) {
-  return new AccountPrefill(identity).details();
+const NamedAccountPrefill = AccountPrefill as unknown as new (
+  identity: LegalIdentityView,
+  storefrontName: string,
+) => AccountPrefill;
+
+function detailsOf(identity: LegalIdentityView, storefrontName = 'Le Comptoir de Marie') {
+  return new NamedAccountPrefill(identity, storefrontName).details();
 }
 
 describe('AccountPrefill', () => {
@@ -65,4 +70,8 @@ describe('AccountPrefill', () => {
       expect(detailsOf({ ...identity, phone })).toMatchObject({ phone: null });
     },
   );
+
+  it('prefills the storefront’s name as the name Stripe shows', () => {
+    expect(detailsOf(identity, 'Le Comptoir de Marie')).toMatchObject({ displayName: 'Le Comptoir de Marie' });
+  });
 });
