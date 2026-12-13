@@ -12,6 +12,7 @@ export * from './observe-payment-account';
 export * from './order';
 export * from './place-order';
 export * from './accept-order';
+export * from './refuse-order';
 export * from './captures-payments';
 export * from './record-payment-taken';
 export * from './receipt';

@@ -1,21 +1,8 @@
-import { Clock } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks } from '@market-miam/ordering';
+import { OrderBooks, RefuseOrder, RefuseOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-class RefuseOrder {
-  constructor(readonly vendorId: string, readonly marketId: string, readonly date: string, readonly orderId: string) {}
-}
-
-class RefuseOrderHandler {
-  constructor(private readonly orderBooks: OrderBooks, private readonly clock: Clock) {}
-
-  execute(_command: RefuseOrder): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Refuse Order', () => {
   let store: InMemoryEventStore;
