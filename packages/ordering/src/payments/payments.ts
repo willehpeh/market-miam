@@ -29,5 +29,6 @@ export abstract class Payments {
   abstract completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout>;
   abstract capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
+  abstract refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder>;
 }

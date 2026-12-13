@@ -53,6 +53,10 @@ export class StripePayments implements Payments {
     throw new Error('StripePayments does not release a hold yet');
   }
 
+  refund(): Promise<void> {
+    throw new Error('StripePayments does not refund yet');
+  }
+
   orderOf(): Promise<PaidOrder> {
     throw new Error('StripePayments does not read a payment’s order yet');
   }
