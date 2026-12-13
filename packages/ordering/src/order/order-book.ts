@@ -72,6 +72,7 @@ export class OrderBook extends Aggregate {
     if (this._ordersPaid.has(orderId.value())) {
       return;
     }
+    this.placedOrder(orderId);
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
