@@ -39,14 +39,17 @@ type StripeAccount = {
 export class StripePaymentAccounts implements PaymentAccounts {
   constructor(private readonly stripe: StripeApi) {}
 
-  async createFor({ vendorId, registrationId: id, accountToken }: Registration): Promise<AccountCreation> {
+  async createFor({ vendorId, registrationId: id, accountToken, businessUrl }: Registration): Promise<AccountCreation> {
     const registrationId = id.value();
     const response = await this.stripe.post('v2/core/accounts', {
       body: {
         account_token: accountToken.value(),
         identity: { country: 'fr' },
         dashboard: 'express',
-        defaults: { responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' } },
+        defaults: {
+          responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
+          profile: { business_url: businessUrl.value() },
+        },
         configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
         metadata: { vendorId, registrationId },
       },
