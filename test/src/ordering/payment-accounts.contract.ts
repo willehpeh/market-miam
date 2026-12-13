@@ -60,6 +60,16 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       expect(creation).toBe('refused');
     });
 
+    it('creates an account at the business URL it is given', async () => {
+      const { accounts, newAccountToken, accountsMadeFor, businessUrlOf } = await create();
+      const registrationId = `registration-${randomUUID()}`;
+
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: STOREFRONT_HOME });
+
+      const [accountId] = await accountsMadeFor(registrationId);
+      expect(await businessUrlOf(accountId)).toBe(STOREFRONT_HOME.value());
+    });
+
     it('makes a link to the onboarding of an account it made, on the payment provider’s site', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
