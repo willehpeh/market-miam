@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { CancelOrder, CancelOrderHandler, LateAnswerError, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
+import { CancelOrder, CancelOrderHandler, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused } from '../order-events';
@@ -35,10 +35,13 @@ describe('Cancel Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('refuses a cancellation after the order’s answerBy, recording nothing', async () => {
+  it('refuses a cancellation after the order’s answerBy as expired, recording nothing', async () => {
     given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
 
-    await expect(cancelAt('2026-11-21T11:53:00.000Z')).rejects.toThrow(LateAnswerError);
+    const cancellation = cancelAt('2026-11-21T11:53:00.000Z');
+
+    await expect(cancellation).rejects.toThrow(OrderClosedError);
+    await expect(cancellation).rejects.toMatchObject({ reason: 'expired' });
 
     expect(store.newEvents()).toEqual([]);
   });

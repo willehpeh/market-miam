@@ -1,6 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
-  LateAnswerError,
   OrderAlreadyAcceptedError,
   OrderBooks,
   OrderClosedError,
@@ -35,10 +34,13 @@ describe('Refuse Order', () => {
     ]);
   });
 
-  it('refuses a refusal after the order’s answerBy, recording nothing', async () => {
+  it('refuses a refusal after the order’s answerBy as expired, recording nothing', async () => {
     given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
 
-    await expect(refuseAt('2026-11-21T11:53:00.000Z')).rejects.toThrow(LateAnswerError);
+    const refusal = refuseAt('2026-11-21T11:53:00.000Z');
+
+    await expect(refusal).rejects.toThrow(OrderClosedError);
+    await expect(refusal).rejects.toMatchObject({ reason: 'expired' });
 
     expect(store.newEvents()).toEqual([]);
   });
