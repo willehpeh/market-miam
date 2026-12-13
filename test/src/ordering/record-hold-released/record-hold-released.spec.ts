@@ -39,4 +39,12 @@ describe('Record Hold Released', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...holdReleased({ releasedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
+
+  it('records nothing for an order the book never placed', async () => {
+    given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
+
+    await expect(recordHoldReleased()).resolves.toBeUndefined();
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
