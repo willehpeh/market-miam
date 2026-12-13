@@ -1,4 +1,4 @@
-import { Instant, InvalidInstantError } from '@market-miam/common';
+import { Instant, InvalidInstantError, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 
 describe('Instant', () => {
   it('should create with a valid ISO string', () => {
@@ -53,6 +53,16 @@ describe('Instant', () => {
       const inParis = new Instant(instant).inParis();
 
       expect([inParis.date().value(), inParis.time().value()]).toEqual([date, time]);
+    });
+  });
+
+  describe('fromParis', () => {
+    it.each([
+      ['in winter, an hour ahead of UTC', '2026-01-16', '14:00', '2026-01-16T13:00:00.000Z'],
+      ['in summer, two hours ahead of UTC', '2026-06-24', '14:00', '2026-06-24T12:00:00.000Z'],
+      ['just after midnight, on the day before in UTC', '2026-06-24', '00:30', '2026-06-23T22:30:00.000Z'],
+    ])('gives the instant of a date and time in Paris %s, whatever the host\'s time zone', (_, date, time, instant) => {
+      expect(Instant.fromParis(new LocalDateTime(new LocalDate(date), new LocalTime(time))).value()).toBe(instant);
     });
   });
 
