@@ -5,6 +5,7 @@ import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { RegistrationId } from '../payment-accounts/registration-id';
 import { AccountToken } from '../payment-accounts/account-token';
 import { Checkout, Payments } from '../payments/payments';
+import { TradingDay } from '../order/trading-day';
 import { MerchantAccount, NoAccount } from './merchant-account';
 import { PaymentAccount } from '../payment-accounts/payment-account';
 import { PaymentAccountObserver } from '../payment-accounts/payment-account-observer';
@@ -88,6 +89,10 @@ export class Merchant extends Aggregate {
 
   isPaidThrough(accountId: PaymentAccountId): boolean {
     return this._currentAccount.is(accountId);
+  }
+
+  tradingOn(day: TradingDay): TradingDay {
+    return this._currentAccount.tradingOn(day);
   }
 
   failPaymentAccountRegistration(registrationId: RegistrationId, failedAt: Instant) {

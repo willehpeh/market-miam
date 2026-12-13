@@ -3,6 +3,8 @@ import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
+import { NotTakingOrdersDay } from '../order/not-taking-orders-day';
+import { TradingDay } from '../order/trading-day';
 import { NoPaymentAccountError } from './no-payment-account.error';
 
 export interface MerchantAccount {
@@ -11,6 +13,7 @@ export interface MerchantAccount {
   dashboardLink(accounts: PaymentAccounts): Promise<Url>;
   is(accountId: PaymentAccountId): boolean;
   takesCardPayments(): boolean;
+  tradingOn(day: TradingDay): TradingDay;
   hasIssue(): boolean;
   enabled(): MerchantAccount;
   disabled(): MerchantAccount;
@@ -37,6 +40,10 @@ export class NoAccount implements MerchantAccount {
 
   takesCardPayments(): boolean {
     return false;
+  }
+
+  tradingOn(): TradingDay {
+    return new NotTakingOrdersDay();
   }
 
   hasIssue(): boolean {

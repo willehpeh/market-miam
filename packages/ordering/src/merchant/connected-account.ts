@@ -3,6 +3,8 @@ import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
+import { NotTakingOrdersDay } from '../order/not-taking-orders-day';
+import { TradingDay } from '../order/trading-day';
 import { MerchantAccount } from './merchant-account';
 
 export class EnabledAccount implements MerchantAccount {
@@ -29,6 +31,10 @@ export class EnabledAccount implements MerchantAccount {
 
   takesCardPayments(): boolean {
     return true;
+  }
+
+  tradingOn(day: TradingDay): TradingDay {
+    return day;
   }
 
   hasIssue(): boolean {
@@ -76,6 +82,10 @@ export class DisabledAccount implements MerchantAccount {
 
   takesCardPayments(): boolean {
     return false;
+  }
+
+  tradingOn(): TradingDay {
+    return new NotTakingOrdersDay();
   }
 
   hasIssue(): boolean {
