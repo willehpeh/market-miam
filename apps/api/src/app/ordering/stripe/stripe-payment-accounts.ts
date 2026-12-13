@@ -41,20 +41,10 @@ type StripeAccount = {
 export class StripePaymentAccounts implements PaymentAccounts {
   constructor(private readonly stripe: StripeApi) {}
 
-  async createFor({ vendorId, registrationId: id, accountToken, businessUrl }: Registration): Promise<AccountCreation> {
-    const registrationId = id.value();
+  async createFor(registration: Registration): Promise<AccountCreation> {
+    const registrationId = registration.registrationId.value();
     const response = await this.stripe.post('v2/core/accounts', {
-      body: {
-        account_token: accountToken.value(),
-        identity: { country: 'fr' },
-        dashboard: 'express',
-        defaults: {
-          responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
-          profile: { business_url: businessUrl.value(), product_description: PREPARED_DISHES },
-        },
-        configuration: { merchant: { mcc: CATERER, capabilities: { card_payments: { requested: true } } } },
-        metadata: { vendorId, registrationId },
-      },
+      body: this.accountFor(registration),
       idempotencyKey: registrationId,
       version: EXPRESS_COVERED_BY_STRIPE,
     });
@@ -101,6 +91,20 @@ export class StripePaymentAccounts implements PaymentAccounts {
       dueBy ? new InformationDue(dueBy) : new NothingDue(),
       requirements.entries.some((entry) => entry.awaiting_action_from === 'user') ? new DetailsAwaited() : new DetailsProvided(),
     );
+  }
+
+  private accountFor({ vendorId, registrationId, accountToken, businessUrl }: Registration): object {
+    return {
+      account_token: accountToken.value(),
+      identity: { country: 'fr' },
+      dashboard: 'express',
+      defaults: {
+        responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
+        profile: { business_url: businessUrl.value(), product_description: PREPARED_DISHES },
+      },
+      configuration: { merchant: { mcc: CATERER, capabilities: { card_payments: { requested: true } } } },
+      metadata: { vendorId, registrationId: registrationId.value() },
+    };
   }
 
   private async anyAccountMadeFor(registrationId: string): Promise<boolean> {
