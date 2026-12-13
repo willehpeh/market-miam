@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindReceipt, FindReceiptHandler, OrderBooks, OrderNotPaidError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, paymentCapturedByHand, paymentTaken } from '../order-events';
 
 describe('Find Receipt', () => {
   let store: InMemoryEventStore;
@@ -80,6 +80,7 @@ describe('Find Receipt', () => {
     ['refused', [orderPlaced(), orderRefused()]],
     ['cancelled', [orderPlaced(), orderCancelled()]],
     ['expired', [orderPlaced(), orderExpired()]],
+    ['whose payment was captured by hand', [orderPlaced(), paymentCapturedByHand()]],
   ])('refuses the receipt of an order %s', async (_, history) => {
     given(...history);
 
