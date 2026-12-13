@@ -51,4 +51,12 @@ describe('Find Receipt', () => {
       },
     });
   });
+
+  it('rounds a rate’s VAT to the nearest cent, half a cent up', async () => {
+    given(orderPlaced({ lines: [{ dishId: 'dish-a', name: 'A', quantity: 1, unitPrice: 903, vatBasisPoints: 2000 }] }));
+
+    expect(await findReceipt()).toMatchObject({
+      vat: { kind: 'by-rate', rates: [{ vatBasisPoints: 2000, ttc: 903, vat: 151, ht: 752 }] },
+    });
+  });
 });
