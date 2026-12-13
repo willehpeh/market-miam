@@ -1,8 +1,13 @@
+import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
+
+class MalformedCollectionCodeError extends DomainError {
+  override readonly name = 'MalformedCollectionCodeError';
+}
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -48,6 +53,18 @@ describe('Enter Code', () => {
     const entry = await enterAt('2026-11-21T11:55:00.000Z', '123456');
 
     expect(entry).toEqual({ outcome: 'already-collected', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['of five digits', '12345'],
+    ['of seven digits', '1234567'],
+    ['holding a letter', '12a456'],
+  ])('refuses a code %s, recording nothing', async (_shape, code) => {
+    given(...paidOrder('order-id', 1, '123456'));
+
+    await expect(enterAt('2026-11-21T11:50:00.000Z', code)).rejects.toThrow(MalformedCollectionCodeError);
+
     expect(store.newEvents()).toEqual([]);
   });
 });
