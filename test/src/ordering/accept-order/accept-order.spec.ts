@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { AcceptOrder, AcceptOrderHandler, LateAnswerError, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced } from '../order-events';
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
@@ -39,6 +39,14 @@ describe('Accept Order', () => {
     given(orderPlaced());
 
     await expect(acceptAt('2026-11-21T11:45:00.000Z', 'another-order-id')).rejects.toThrow(UnknownOrderError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to accept an order the book did not place, recording nothing', async () => {
+    given(orderNotPlaced());
+
+    await expect(acceptAt('2026-11-21T11:45:00.000Z')).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
   });
