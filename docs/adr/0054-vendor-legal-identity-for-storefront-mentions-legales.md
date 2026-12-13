@@ -156,4 +156,15 @@ duty and move onto the page only if a sale is ever concluded there.
   null`; the storefront takes no orders from such a vendor, since it cannot write their terms of
   sale, and the vendor is asked again at their next edit.
 
+## Amendment (2026-12-13): the address in parts
+
+- **`VendorLegalIdentityProvided` carries `street`, `codePostal` and `town`** in place of one
+  `address`, so Stripe's account token can take them as its own parts. `BusinessAddress` holds a
+  `Street`, and the market's `PostalCode` (five digits, `InvalidPostalCodeError`) and `Town`. Each
+  part is sealed under the legal key, as every other field.
+- **The storefront's mentions légales show one line**, *12 rue des Halles, 92330 Sceaux*, joined by
+  `FindCustomerStorefront`.
+- **No event held a one-line address**, the live client not having given their mentions légales,
+  so no reader handles the old shape.
+
 Builds on ADRs 0009, 0024, 0025, 0031, 0045, 0046, 0048, 0052, 0053.
