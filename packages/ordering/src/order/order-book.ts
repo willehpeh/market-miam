@@ -63,7 +63,11 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
     }
-    this.raise(this.orderCancelled(orderId, this.placedOrder(orderId), cancelledAt));
+    const placed = this.placedOrder(orderId);
+    if (placed.answerBy.isBefore(cancelledAt)) {
+      throw new LateAnswerError();
+    }
+    this.raise(this.orderCancelled(orderId, placed, cancelledAt));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
