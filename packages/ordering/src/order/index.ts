@@ -24,6 +24,7 @@ export * from './order-books';
 export * from './events';
 export * from './order-id';
 export * from './collection-code';
+export * from './malformed-collection-code.error';
 export * from './collection-codes';
 export * from './code-entry-outcome';
 export * from './receipt';

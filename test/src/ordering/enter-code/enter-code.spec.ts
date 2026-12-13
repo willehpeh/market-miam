@@ -1,13 +1,8 @@
-import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EnterCode, EnterCodeHandler, OrderBooks, OrderId } from '@market-miam/ordering';
+import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
-
-class MalformedCollectionCodeError extends DomainError {
-  override readonly name = 'MalformedCollectionCodeError';
-}
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
