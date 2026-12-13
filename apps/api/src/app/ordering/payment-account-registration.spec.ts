@@ -1,8 +1,10 @@
+import { Url } from '@market-miam/common';
 import { afterEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { AccountToken, InMemoryPaymentAccounts, RegistrationId } from '@market-miam/ordering';
 import {
   ApiTestOptions,
+  assignSubdomainFor,
   bootApiTestApp,
   FIXED_NOW,
   fixedClock,
@@ -28,6 +30,7 @@ describe('Registering a payment account over HTTP', () => {
   it('starts the registration of a vendor whose storefront is published', async () => {
     await boot();
     await publishStorefrontFor(app, 'acme-bakery');
+    await assignSubdomainFor(app, 'acme-bakery', 'acme');
     await app.get(Subscriptions).drain();
 
     await vendor.startPaymentAccountRegistration(registration).expect(202);
@@ -41,9 +44,10 @@ describe('Registering a payment account over HTTP', () => {
 
   it('records the registration failed once Stripe refuses its account', async () => {
     const paymentAccounts = new InMemoryPaymentAccounts();
-    await paymentAccounts.createFor({ accountToken: new AccountToken(registration.accountToken), vendorId: 'another-vendor', registrationId: new RegistrationId('another-registration') });
+    await paymentAccounts.createFor({ accountToken: new AccountToken(registration.accountToken), businessUrl: new Url('https://chez-sonde.marketmiam.test/'), vendorId: 'another-vendor', registrationId: new RegistrationId('another-registration') });
     await boot({ paymentAccounts });
     await publishStorefrontFor(app, 'acme-bakery');
+    await assignSubdomainFor(app, 'acme-bakery', 'acme');
     await app.get(Subscriptions).drain();
     await vendor.startPaymentAccountRegistration(registration).expect(202);
 
@@ -59,6 +63,7 @@ describe('Registering a payment account over HTTP', () => {
   it('confirms the registration once Stripe notices the account it made for it', async () => {
     await boot();
     await publishStorefrontFor(app, 'acme-bakery');
+    await assignSubdomainFor(app, 'acme-bakery', 'acme');
     await app.get(Subscriptions).drain();
     await vendor.startPaymentAccountRegistration(registration).expect(202);
     await app.get(Subscriptions).drain();
@@ -87,6 +92,7 @@ describe('Registering a payment account over HTTP', () => {
   it('refuses as a bad request another registration while one is open', async () => {
     await boot();
     await publishStorefrontFor(app, 'acme-bakery');
+    await assignSubdomainFor(app, 'acme-bakery', 'acme');
     await app.get(Subscriptions).drain();
     await vendor.startPaymentAccountRegistration(registration).expect(202);
 

@@ -29,7 +29,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     this.held = new Map(existing.map((account) => [account.accountId, { ...account, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited() }]));
   }
 
-  createFor({ vendorId, registrationId: id, accountToken: token, businessUrl }: Registration & { businessUrl?: Url }): Promise<AccountCreation> {
+  createFor({ vendorId, registrationId: id, accountToken: token, businessUrl }: Registration): Promise<AccountCreation> {
     const registrationId = id.value();
     const accountToken = token.value();
     return this.whenReachable(() => {
@@ -38,7 +38,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
       }
       if (this.accountsMadeFor(registrationId).length === 0) {
         const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
-        this.held.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl?.value() });
+        this.held.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl.value() });
       }
       return Promise.resolve('created');
     });

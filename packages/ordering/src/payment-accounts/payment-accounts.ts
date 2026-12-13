@@ -8,6 +8,7 @@ export type Registration = {
   vendorId: string;
   registrationId: RegistrationId;
   accountToken: AccountToken;
+  businessUrl: Url;
 };
 
 export type AccountCreation = 'created' | 'refused';

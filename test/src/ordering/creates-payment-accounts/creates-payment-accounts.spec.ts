@@ -1,3 +1,4 @@
+import { Url } from '@market-miam/common';
 import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import {
   AccountToken,
@@ -27,7 +28,7 @@ describe('Creates Payment Accounts', () => {
   const requested: Registration = {
     vendorId: registration.vendorId,
     registrationId: new RegistrationId(registration.registrationId),
-    accountToken: new AccountToken(registration.accountToken),
+    accountToken: new AccountToken(registration.accountToken), businessUrl: new Url('https://chez-sonde.marketmiam.test/'),
   };
 
   let store: InMemoryEventStore;

@@ -33,14 +33,14 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   });
 
   it('throws when Stripe refuses a dashboard link, which only a bug could cause', async () => {
-    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) });
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
     const [accountId] = stripe.accountsMadeFor('registration-1');
 
     await expect(accounts.dashboardLinkFor(new PaymentAccountId(accountId))).rejects.toThrow(DashboardLinkRefusedByStripeError);
   });
 
   it('reads the date by which Stripe needs more information from the vendor', async () => {
-    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) });
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
     const [accountId] = stripe.accountsMadeFor('registration-1');
     stripe.completeOnboarding(accountId);
     stripe.askForInformationBy(accountId, '2026-12-23T00:00:00.000Z');
@@ -60,7 +60,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   it.each([500, 503, 429])('leaves a registration unanswered when Stripe answers %i, for it to be tried again', async (status) => {
     stripe.answerEveryCallWith(status);
 
-    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
@@ -73,7 +73,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
   it('leaves a registration unanswered when Stripe cannot be reached at all', async () => {
     const nowhere = new StripePaymentAccounts(new StripeApi(new Url('http://127.0.0.1:9/'), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError()));
 
-    await expect(nowhere.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))
+    await expect(nowhere.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
@@ -81,20 +81,20 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const impatient = new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError(), 50));
     stripe.answerAfter(500);
 
-    await expect(impatient.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))
+    await expect(impatient.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') }))
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
   it.each([401, 403])('never fails a registration over Stripe answering %i to our key, a fault of ours', async (status) => {
     stripe.answerEveryCallWith(status);
 
-    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) }))
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') }))
       .rejects.toThrow(`Stripe refused our key: ${status}`);
   });
 
   describe('once the registration\'s token has expired, its hour over', () => {
     it('answers created for a registration resent after its account was made', async () => {
-      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) };
+      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') };
       await accounts.createFor(registration);
       stripe.expireTokens();
 
@@ -102,10 +102,10 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     });
 
     it('answers created however many accounts were made since, page after page', async () => {
-      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) };
+      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') };
       await accounts.createFor(registration);
       for (let other = 2; other <= 25; other++) {
-        await accounts.createFor({ vendorId: `vendor-${other}`, registrationId: new RegistrationId(`registration-${other}`), accountToken: new AccountToken(stripe.newAccountToken()) });
+        await accounts.createFor({ vendorId: `vendor-${other}`, registrationId: new RegistrationId(`registration-${other}`), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
       }
       stripe.expireTokens();
 
@@ -115,7 +115,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     it('refuses a registration that made no account', async () => {
       stripe.expireTokens();
 
-      expect(await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()) })).toBe('refused');
+      expect(await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') })).toBe('refused');
     });
   });
 });

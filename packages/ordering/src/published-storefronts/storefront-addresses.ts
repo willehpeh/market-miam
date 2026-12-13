@@ -4,6 +4,10 @@ import { Subdomain } from './subdomain';
 export class StorefrontAddresses {
   constructor(private readonly homePattern: string) {}
 
+  home(subdomain: Subdomain): Url {
+    return this.pageAt(subdomain, '/');
+  }
+
   basketAt(subdomain: Subdomain): Url {
     return this.pageAt(subdomain, '/panier');
   }

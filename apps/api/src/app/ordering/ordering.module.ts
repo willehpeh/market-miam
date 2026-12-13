@@ -85,9 +85,9 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
     { provide: TradingDays, useClass: MarketDaysTradingDays },
     {
       provide: CreatesPaymentAccounts,
-      useFactory: (accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new CreatesPaymentAccounts(accounts, commands, clock),
-      inject: [PaymentAccounts, CommandGateway, Clock],
+      useFactory: (accounts: PaymentAccounts, commands: CommandGateway, clock: Clock, storefronts: PublishedStorefronts, addresses: StorefrontAddresses) =>
+        new CreatesPaymentAccounts(accounts, commands, clock, storefronts, addresses),
+      inject: [PaymentAccounts, CommandGateway, Clock, PublishedStorefronts, StorefrontAddresses],
     },
     {
       provide: ChecksPaymentAccounts,
