@@ -1,6 +1,10 @@
 import { OrderLineSnapshot } from './order-line';
 import { OrderPlaced } from './events';
 
+export type VatAtRate = { vatBasisPoints: number; ttc: number; vat: number; ht: number };
+
+export type ReceiptVat = { kind: 'by-rate'; rates: VatAtRate[] };
+
 export class ReceiptLine {
   readonly name: string;
   readonly variant?: string;
@@ -22,11 +26,28 @@ export class Receipt {
   readonly placedAt: string;
   readonly lines: ReceiptLine[];
   readonly total: number;
+  readonly vat: ReceiptVat;
 
   constructor({ number, placedAt, lines }: OrderPlaced['payload']) {
     this.number = number;
     this.placedAt = placedAt;
     this.lines = lines.map((line) => new ReceiptLine(line));
     this.total = this.lines.reduce((total, line) => total + line.total, 0);
+    this.vat = { kind: 'by-rate', rates: vatByRate(lines) };
   }
+}
+
+function vatByRate(lines: OrderLineSnapshot[]): VatAtRate[] {
+  const ttcByRate = new Map<number, number>();
+  lines.forEach(({ vatBasisPoints, quantity, unitPrice }) => {
+    if (vatBasisPoints !== undefined) {
+      ttcByRate.set(vatBasisPoints, (ttcByRate.get(vatBasisPoints) ?? 0) + quantity * unitPrice);
+    }
+  });
+  return [...ttcByRate.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([vatBasisPoints, ttc]) => {
+      const vat = Math.round((ttc * vatBasisPoints) / (10_000 + vatBasisPoints));
+      return { vatBasisPoints, ttc, vat, ht: ttc - vat };
+    });
 }
