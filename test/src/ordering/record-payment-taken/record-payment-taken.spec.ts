@@ -9,7 +9,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced, paymentCapturedByHand, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentCapturedByHand, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 class StubCollectionCodes implements CollectionCodes {
@@ -95,6 +95,16 @@ describe('Record Payment Taken', () => {
 
   it('records a payment captured by hand on an order awaiting an answer', async () => {
     given(orderPlaced());
+
+    await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ capturedAt: '2026-11-21T11:45:07.000Z' }) }),
+    ]);
+  });
+
+  it('records a payment captured by hand on an order not placed', async () => {
+    given(orderNotPlaced());
 
     await recordPayment(new StubCollectionCodes('123456'));
 
