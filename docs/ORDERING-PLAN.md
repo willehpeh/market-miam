@@ -209,7 +209,7 @@ Stormed on 2026-10-31, at sticky-note level, and added to while building. The ba
 | 3a, 3b | The vendor has 10 minutes to accept, capped at the day's end time (Q3). The customer can cancel until the vendor's acceptance reaches us, the one anonymous write (R1). The vendor's screen waits a few seconds before sending an acceptance, so a mistaken tap can be undone; until it arrives, the customer can still cancel |
 | 5 | Closing by hand with paid orders not collected asks the vendor to confirm. If the day then ends without reopening, those orders are refunded at the end time instead of becoming no-shows: the vendor chose to leave early. Orders awaiting an answer are refused when the vendor closes, their holds released, and reopening doesn't bring them back; closing asks for confirmation when any await an answer too (2026-12-05) |
 | 5, erasure | A vendor erased with orders in flight: their holds are released, paid orders not yet collected refunded at once, and customers emailed as usual, their day's key living until the day ends. The admin app may warn the operator, never block (2026-11-15) |
-| 5, the day's key | The customer's email is sealed under the day's key, which lives until midnight, Paris time, on the market's date, so every end-of-market email goes out while it does; policy B says midnight. A hold recorded after midnight is refused without its email, and the customer learns it from the status page. A refund made on a later day sends no email of ours: Stripe's receipt, if it sends one, is the customer's (to check) (2026-11-22) |
+| 5, the day's key | The customer’s email is encrypted under the day’s key, which lives until midnight, Paris time, on the market's date, so every end-of-market email goes out while it does; policy B says midnight. A hold recorded after midnight is refused without its email, and the customer learns it from the status page. A refund made on a later day sends no email of ours: Stripe's receipt, if it sends one, is the customer's (to check) (2026-11-22) |
 | 6 | Refunds go only to the card, never in cash, and start from the Express Dashboard for now (Q8). Each is recorded from Stripe's webhook with its amount, partial ones included. A dispute is not a refund: it gets its own events, opened then won or lost. How both enter the closings and VAT is the accountant's K6 |
 | Payouts | Nothing of ours reacts to a payout, so it left the timeline; the vendor follows payouts in the Express Dashboard |
 | Customer emails | Order received, with the status link · refused or no answer in time · cancelled by them · paid, with the code · handed over, with or without the code · no-show, sent before the day's details are erased · refunded, on the market's date. Disputes send nothing: the customer's bank handles them |
@@ -272,7 +272,7 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
 - Order confirmed from webhook only, never from redirect.
 - Per-day key, e.g. `${vendorId}:orders:${marketId}:${date}`, in Ordering's own key store (see Keys below).
 
-| Sealed under day key | In clear |
+| Encrypted under day key | In clear |
 |---|---|
 | Email (from Checkout; no name, no phone) | Order number, dishes, amounts, times, status, Stripe IDs |
 | Collection code | |

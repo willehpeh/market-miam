@@ -393,7 +393,7 @@ describe('ShreddingEventStore', () => {
   });
 
   it('detects a ciphertext moved to a same-position event in another stream', async () => {
-    // Same subject on both streams, so both seal under one key — only the AAD's
+    // Same subject on both streams, so both encrypt under one key — only the AAD's
     // streamId component can tell the ciphertexts apart.
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
@@ -406,20 +406,20 @@ describe('ShreddingEventStore', () => {
     await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
   });
 
-  it('still decrypts values sealed under the enc:v1 envelope', async () => {
+  it('still decrypts values encrypted under the enc:v1 envelope', async () => {
     const { store, inner, keys } = shreddingOver();
     const key = await keys.getOrCreateKeyFor('v1');
-    const sealed = sealV1('legacy@example.com', key, 'vendor-v1', 'VendorRegistered', 'email');
-    await inner.append('vendor-v1', [{ type: 'VendorRegistered', payload: { vendorId: 'v1', email: sealed }, version: 1 }], 0, v1);
+    const encrypted = encryptV1('legacy@example.com', key, 'vendor-v1', 'VendorRegistered', 'email');
+    await inner.append('vendor-v1', [{ type: 'VendorRegistered', payload: { vendorId: 'v1', email: encrypted }, version: 1 }], 0, v1);
 
     const [loaded] = await store.load('vendor-v1');
     expect(loaded.payload['email']).toBe('legacy@example.com');
   });
 });
 
-// Seals a value the way the pre-v2 write path did: 3-part NUL-separated AAD,
+// Encrypts a value the way the pre-v2 write path did: 3-part NUL-separated AAD,
 // enc:v1 prefix. Pins that historical ciphertexts stay readable forever.
-function sealV1(value: string, key: Buffer, streamId: string, eventType: string, field: string): string {
+function encryptV1(value: string, key: Buffer, streamId: string, eventType: string, field: string): string {
   const iv = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, iv);
   cipher.setAAD(Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8'));

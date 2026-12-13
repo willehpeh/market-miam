@@ -47,7 +47,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 - Value objects: `Siret` (Luhn; derives SIREN and TVA), `VatRegime` (`assujetti` | `franchise`;
   no TVA number under franchise), `LegalName`, `BusinessAddress` (street, five-digit code postal and town, ADR 0054's 2026-12-13 amendment), `ContactPhone` (required),
   `Mediator` (name and site as a pair), `CompanyDetails` (all four or none).
-- Every field except `vendorId` sits in `vendorPersonalDataFields`. `vendorKeyScopes` seals them under
+- Every field except `vendorId` sits in `vendorPersonalDataFields`. `vendorKeyScopes` encrypts them under
   `{vendorId}:legal`. It is passed to `SubjectKeys` and wired through
   `EventSourcingModule.forRoot` in production and the API test apps.
 - `Vendor` holds the identity as `VendorLegalIdentity`: `NoLegalIdentity` until one is

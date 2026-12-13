@@ -64,7 +64,7 @@ describe('Erasing a vendor', () => {
     await authed(app, 'get', '/storefront').expect(404);
   });
 
-  it('refuses PII the erased vendor writes afterwards, rather than sealing it under a fresh key', async () => {
+  it('refuses PII the erased vendor writes afterwards, rather than encrypting it under a fresh key', async () => {
     await erase(app);
 
     await authed(app, 'put', '/storefront')

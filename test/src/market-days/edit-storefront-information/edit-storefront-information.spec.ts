@@ -38,7 +38,7 @@ describe('Edit Storefront Information', () => {
 
   // A re-statement, not a change: the same stance setCoverPhoto and the carte-price toggles
   // take. The form is saved whole, so saving it untouched must not append a second copy of
-  // the vendor's name and phone to the log — PII, sealed and decrypted on every rehydrate.
+  // the vendor's name and phone to the log — PII, encrypted and decrypted on every rehydrate.
   it('raises nothing when the information is unchanged', async () => {
     openStorefront();
     await handler.execute(TestEditStorefrontInformation.valid());

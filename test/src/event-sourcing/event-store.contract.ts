@@ -57,7 +57,7 @@ export function eventStoreContract(
     });
 
     it('assigns a batch the positions expectedStreamPosition + 1 through + batch length', async () => {
-      // The position promise ShreddingEventStore seals into its AAD before the
+      // The position promise ShreddingEventStore binds into its AAD before the
       // store assigns anything — pinned here in the exact shape that exposes
       // both terms: a multi-event batch at a non-zero expected position.
       await store.append('stream-1', [dummyEvent('First')], 0);
