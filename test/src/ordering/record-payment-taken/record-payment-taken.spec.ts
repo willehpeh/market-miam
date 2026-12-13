@@ -75,4 +75,12 @@ describe('Record Payment Taken', () => {
       }),
     ]);
   });
+
+  it('records nothing when Stripe sends the payment again', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await recordPayment(new StubCollectionCodes('654321'));
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
