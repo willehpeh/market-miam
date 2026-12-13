@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretError, MissingMediatorError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/market-days';
+import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidPostalCodeError, InvalidSiretError, MissingMediatorError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/market-days';
 import { EmptyValueError, InvalidEmailError, InvalidUrlError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited } from '../vendor-events';
@@ -77,6 +77,8 @@ describe('Provide Vendor Legal Identity', () => {
     { scenario: 'a SIRET that fails its check digit', overrides: { siret: '73282932000075' }, error: InvalidSiretError },
     { scenario: 'a blank dénomination', overrides: { legalName: '  ' }, error: EmptyValueError },
     { scenario: 'a blank street', overrides: { street: '' }, error: EmptyValueError },
+    { scenario: 'a postcode of four digits', overrides: { postcode: '9233' }, error: InvalidPostalCodeError },
+    { scenario: 'a postcode holding a letter, as a Corsican INSEE code does', overrides: { postcode: '2A004' }, error: InvalidPostalCodeError },
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
     { scenario: 'a malformed contact email', overrides: { contactEmail: 'contact@' }, error: InvalidEmailError },
     { scenario: 'a TVA regime that is neither assujetti nor franchise', overrides: { vatRegime: 'exonéré' }, error: InvalidVatRegimeError },
