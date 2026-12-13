@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { AcceptOrder, AcceptOrderHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
@@ -23,11 +23,7 @@ describe('Accept Order', () => {
     await acceptAt('2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderAccepted',
-        payload: { vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', orderId: 'order-id', acceptedAt: '2026-11-21T11:45:00.000Z' },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderAccepted({ acceptedAt: '2026-11-21T11:45:00.000Z' }) }),
     ]);
   });
 });

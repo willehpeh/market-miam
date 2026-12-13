@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { OrderPlaced, OrderNotPlaced } from '@market-miam/ordering';
+import { OrderAccepted, OrderPlaced, OrderNotPlaced } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -19,5 +19,18 @@ export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): Or
 export const orderNotPlaced = (overrides: Partial<OrderNotPlaced['payload']> = {}): OrderNotPlaced => ({
   type: 'OrderNotPlaced',
   payload: { ...order, accountId, reason: 'sold-out', refusedAt: receivedAt, ...overrides },
+  version: 1,
+});
+
+export const orderAccepted = (overrides: Partial<OrderAccepted['payload']> = {}): OrderAccepted => ({
+  type: 'OrderAccepted',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    acceptedAt: new Instant(receivedAt).plusMinutes(3).value(),
+    ...overrides,
+  },
   version: 1,
 });
