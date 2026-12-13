@@ -3,7 +3,7 @@ import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapsho
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
-import { Checkout, CompletedCheckout, Payments } from './payments';
+import { Checkout, CompletedCheckout, PaidOrder, Payments } from './payments';
 
 type StartedCheckout = {
   accountId: string;
@@ -87,7 +87,7 @@ export class InMemoryPayments implements Payments {
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
-  async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<{ marketDay: VendorMarketDay; orderId: OrderId }> {
+  async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
     const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
     if (!page) {
       throw new Error(`No payment ${paymentId.value()}`);

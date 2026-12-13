@@ -1,20 +1,15 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, Payments } from '@market-miam/ordering';
+import {
+  CollectionCode,
+  CollectionCodes,
+  InMemoryPayments,
+  OrderBooks,
+  RecordPaymentTaken,
+  RecordPaymentTakenHandler,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-class CollectionCode {
-  constructor(private readonly _value: string) {}
-
-  value(): string {
-    return this._value;
-  }
-}
-
-abstract class CollectionCodes {
-  abstract next(): CollectionCode;
-}
 
 class StubCollectionCodes implements CollectionCodes {
   private readonly codes: CollectionCode[];
@@ -29,18 +24,6 @@ class StubCollectionCodes implements CollectionCodes {
       throw new Error('No code left to give');
     }
     return code;
-  }
-}
-
-class RecordPaymentTaken {
-  constructor(readonly accountId: string, readonly paymentId: string, readonly receivedAt: string) {}
-}
-
-class RecordPaymentTakenHandler {
-  constructor(private readonly payments: Payments, private readonly orderBooks: OrderBooks, private readonly codes: CollectionCodes) {}
-
-  execute(_command: RecordPaymentTaken): Promise<void> {
-    return Promise.resolve();
   }
 }
 

@@ -22,6 +22,7 @@ export * from './order-book';
 export * from './order-books';
 export * from './events';
 export * from './order-id';
+export * from './collection-code';
 export * from './late-answer.error';
 export * from './unknown-order.error';
 export * from './dish-id';

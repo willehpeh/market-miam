@@ -8,6 +8,11 @@ export type CompletedCheckout = {
   order: HeldOrder;
 };
 
+export type PaidOrder = {
+  marketDay: VendorMarketDay;
+  orderId: OrderId;
+};
+
 export type Checkout = {
   orderId: OrderId;
   marketDay: VendorMarketDay;
@@ -23,4 +28,5 @@ export abstract class Payments {
   abstract startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<Url>;
   abstract completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout>;
   abstract capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
+  abstract orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder>;
 }

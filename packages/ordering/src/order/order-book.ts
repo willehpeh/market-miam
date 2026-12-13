@@ -1,10 +1,11 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { OrderAccepted, OrderEvent, OrderPlaced, OrderNotPlaced } from './events';
+import { OrderAccepted, OrderEvent, OrderPlaced, OrderNotPlaced, PaymentTaken } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
+import { CollectionCode } from './collection-code';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { VendorMarketDay } from './vendor-market-day';
@@ -45,6 +46,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.orderAccepted(orderId, placed, acceptedAt));
   }
 
+  recordPayment(orderId: OrderId, code: CollectionCode, takenAt: Instant) {
+    this.raise(this.paymentTaken(orderId, code, takenAt));
+  }
+
   streamId(): string {
     return `ordering-order-book/${this._day.id()}`;
   }
@@ -65,6 +70,8 @@ export class OrderBook extends Aggregate {
         break;
       case 'OrderAccepted':
         this._ordersAccepted.add(event.payload.orderId);
+        break;
+      case 'PaymentTaken':
         break;
     }
   }
@@ -99,6 +106,14 @@ export class OrderBook extends Aggregate {
         accountId,
         acceptedAt: acceptedAt.value(),
       },
+      version: 1,
+    };
+  }
+
+  private paymentTaken(orderId: OrderId, code: CollectionCode, takenAt: Instant): PaymentTaken {
+    return {
+      type: 'PaymentTaken',
+      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), takenAt: takenAt.value() },
       version: 1,
     };
   }

@@ -7,6 +7,7 @@ import {
   CustomerName,
   OrderId,
   OrderLine,
+  PaidOrder,
   PaymentAccountId,
   PaymentId,
   Payments,
@@ -46,6 +47,10 @@ export class StripePayments implements Payments {
 
   capture(): Promise<void> {
     throw new Error('StripePayments does not capture yet');
+  }
+
+  orderOf(): Promise<PaidOrder> {
+    throw new Error('StripePayments does not read a payment’s order yet');
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
