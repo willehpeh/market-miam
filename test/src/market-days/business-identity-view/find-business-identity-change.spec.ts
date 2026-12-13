@@ -14,4 +14,8 @@ describe('FindBusinessIdentityChange', () => {
 
     expect(await handler.execute(new FindBusinessIdentityChange('vendor-id'))).toBe('2026-11-12T09:00:00.000Z');
   });
+
+  it('answers no time for a vendor who has given no business identity', async () => {
+    expect(await handler.execute(new FindBusinessIdentityChange('vendor-id'))).toBeNull();
+  });
 });
