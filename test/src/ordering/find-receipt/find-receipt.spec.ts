@@ -30,4 +30,25 @@ describe('Find Receipt', () => {
       total: 3400,
     });
   });
+
+  it('gives the VAT once per rate, on that rate’s TTC total, HT the difference', async () => {
+    given(orderPlaced({
+      lines: [
+        { dishId: 'dish-a', name: 'A', quantity: 1, unitPrice: 100, vatBasisPoints: 550 },
+        { dishId: 'dish-b', name: 'B', quantity: 1, unitPrice: 100, vatBasisPoints: 550 },
+        { dishId: 'dish-c', name: 'C', quantity: 1, unitPrice: 100, vatBasisPoints: 550 },
+        { dishId: 'dish-d', name: 'D', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
+      ],
+    }));
+
+    expect(await findReceipt()).toMatchObject({
+      vat: {
+        kind: 'by-rate',
+        rates: [
+          { vatBasisPoints: 550, ttc: 300, vat: 16, ht: 284 },
+          { vatBasisPoints: 1000, ttc: 900, vat: 82, ht: 818 },
+        ],
+      },
+    });
+  });
 });
