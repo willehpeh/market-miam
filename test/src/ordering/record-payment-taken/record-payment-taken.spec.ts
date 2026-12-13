@@ -112,4 +112,12 @@ describe('Record Payment Taken', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ capturedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
+
+  it('records nothing when Stripe sends a payment captured by hand again', async () => {
+    given(orderPlaced(), paymentCapturedByHand());
+
+    await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
