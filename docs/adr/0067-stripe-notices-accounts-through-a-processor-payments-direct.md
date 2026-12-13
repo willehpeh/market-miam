@@ -109,9 +109,16 @@ Honeycomb, split it by account.
 - **Payment taken, with the code.** `PaymentTaken` is recorded from Stripe's `v1.payment_intent.succeeded`, the
   order found from the PaymentIntent's metadata. The book draws the customer's code from `CollectionCodes` until it
   holds one it hasn't given that day, paid or collected; the code is encrypted under the day's key. A payment for
-  an order the book never placed is refused; one taken on an order not accepted, which only a capture by hand can
-  cause, is recorded as the fact it is, without a code. A receipt is answered only once the payment is taken
-  (`OrderNotPaidError`).
+  an order the book has never heard of is refused, so Stripe retries it until the order is placed. A receipt is
+  answered only once the payment is taken (`OrderNotPaidError`).
+- **Payment captured by hand.** A vendor can capture a hold from the Express Dashboard, which sends the same events
+  as our capture. On an order not accepted, awaiting an answer, ended or not placed, the book records
+  `PaymentCapturedByHand` (the order, its payment and account, when), never `PaymentTaken`, so a payment taken
+  always carries its code; it ends an order still open (`OrderClosedError`, reason `captured-by-hand`), and
+  `RefundsPaymentsCapturedByHand` refunds it in full, trying again while Stripe gives no answer. No receipt: no sale
+  took place (the accountant's K9). Rejected: a capture by hand taken as the vendor's acceptance, a second way to
+  accept that skips the undo and races the customer's cancel; `PaymentTaken` without a code, a rule hidden in an
+  optional field.
 - **How an order ends unanswered.** The vendor refuses it (`OrderRefused`), the customer cancels it before the
   acceptance reaches us (`OrderCancelled`), or `ExpireUnansweredOrders` expires it past its `answerBy`
   (`OrderExpired`), finding it in a view of orders awaiting an answer, the book judging the deadline against its own
