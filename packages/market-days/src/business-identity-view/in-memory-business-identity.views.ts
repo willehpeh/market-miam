@@ -3,7 +3,7 @@ import { BusinessIdentityViews } from './business-identity-views';
 import { BusinessIdentityViewStore } from './business-identity-view.store';
 
 export class InMemoryBusinessIdentityViews implements BusinessIdentityViews, BusinessIdentityViewStore {
-  private readonly identities = new Map<string, BusinessIdentityView & { identity: string }>();
+  private readonly identities = new Map<string, BusinessIdentityView & { identity: string | null }>();
 
   async findByVendor(vendorId: string): Promise<BusinessIdentityView | undefined> {
     const held = this.identities.get(vendorId);
@@ -14,6 +14,10 @@ export class InMemoryBusinessIdentityViews implements BusinessIdentityViews, Bus
     if (this.identities.get(vendorId)?.identity !== fingerprint) {
       this.identities.set(vendorId, { identity: fingerprint, changedAt });
     }
+  }
+
+  async recordName(vendorId: string, changedAt: string): Promise<void> {
+    this.identities.set(vendorId, { identity: this.identities.get(vendorId)?.identity ?? null, changedAt });
   }
 
   async clear(): Promise<void> {

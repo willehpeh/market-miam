@@ -1,14 +1,16 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { VendorLegalIdentityProvided } from '../vendor/events';
+import { StorefrontInformationEdited } from '../storefront/events';
 import { BusinessIdentityViewStore } from './business-identity-view.store';
 import { Fingerprint } from './fingerprint';
 
 @CheckpointedProjection('business-identity-view')
 export class BusinessIdentityViewProjection implements Projection {
 
-  private readonly handlers = new EventHandlers<VendorLegalIdentityProvided>({
+  private readonly handlers = new EventHandlers<VendorLegalIdentityProvided | StorefrontInformationEdited>({
     VendorLegalIdentityProvided: e => this.handleProvided(e),
+    StorefrontInformationEdited: e => this.store.recordName(vendorIdFrom(e), e.payload.editedAt),
   });
 
   constructor(private readonly store: BusinessIdentityViewStore) {}
