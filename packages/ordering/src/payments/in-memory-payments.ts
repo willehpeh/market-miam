@@ -95,6 +95,7 @@ export class InMemoryPayments implements Payments {
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    this.refuseIfUnreachable();
     this.refunded.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
