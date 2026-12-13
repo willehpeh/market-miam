@@ -83,3 +83,42 @@ the documented scheme; delivery end to end is Stripe's CLI, run locally.
 - **Rejected:** the contract's held-page rows run against `InMemoryPayments` and `FakeStripe` only, since the shape
   of the held page is what moves most under the adapter; a page paid by hand once and kept as a fixture, which would
   check a page from one moment.
+
+## Amendment (2026-12-13): what the sandbox showed
+
+Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the sandbox on the dates given.
+
+- **Accounts (v2).** A call naming no version is refused, 400. An account token sets no country, so the
+  creation sends `identity.country: fr`. An account not the platform's, or a closed one, reads 403 `forbidden`,
+  never 404, so `read` throws. Closing an account names its `applied_configurations`; listed accounts leave out
+  closed ones (2026-12-09/10). An onboarded account owing nothing answers `requirements: { summary: null,
+  entries: [], alternatives: [] }`; each entry says whom it awaits, `user` or `stripe`; a v2 account has no
+  `details_submitted`. A form left halfway keeps entries awaiting the user and raises `[requirements].updated`;
+  once submitted, the requirements went and card payments turned `active` within a second, in the sandbox
+  (2026-12-12). The platform can't accept Stripe's terms for an account whose requirements Stripe collects
+  (`tos_acceptance_on_behalf_not_allowed`), and a French platform changes an account's identity only through a
+  token (`account_token_required`), so the contract reads an account onboarded by hand (2026-12-12). The
+  business URL, product description and activity code (`configuration.merchant.mcc`, 5811) go with the
+  creation, not the token, and answer their requirements; the support phone stays Stripe's to ask (2026-12-13).
+- **Account tokens (v2).** `POST /v2/core/account_tokens` answers a browser from any origin and a publishable
+  key alone, and a token lives an hour; Stripe.js makes only v1 tokens, which a v2 account refuses
+  (`v1_token_invalid_in_v2`). A company's carries `registered_name`, an address in parts (`line1`,
+  `postal_code`, `city`, `country`, `fr` or `FR`), a phone in international form and `id_numbers` (`fr_siren`,
+  `fr_vat`; there is no `fr_siret`); France refuses the structure `private_company`; the legal representative
+  can't go in one. An individual's takes `given_name`, `surname`, email, phone and address. With the address in
+  the token, Stripe stops asking for it (2026-12-12/13).
+- **Links.** An onboarding link is a v2 account link (`use_case.type: account_onboarding`), its refresh address
+  required, `configurations` refused, `http://localhost` accepted; it lives 5 minutes, and an account may have
+  several. A v1 login link works on a v2 Express account only once onboarding is complete, refused 400 before
+  (2026-12-12).
+- **Checkout.** Each line's metadata reads back through `expand[]=line_items`, and an inline price leaves an
+  inactive Product per line (2026-11-22). A page completed with a held card reads `complete` and `unpaid`, its
+  PaymentIntent `requires_capture`; on a connected account it completes through the confirm endpoint with
+  `Stripe-Account`, needing a billing name (`billing_details_name_blank`), and reads back with `Stripe-Context`
+  (2026-11-25, 2026-12-10).
+- **Thin events.** A completed page emits `v1.checkout.session.completed`, its `related_object` naming the
+  session and its `snapshot_event` the v1 event. An event about a connected account's object names the account
+  in `context`; Stripe lists it, and fetches the object, only as that account (`Stripe-Context` or
+  `Stripe-Account`), `resource_missing` otherwise. A thin destination from `@accounts` is accepted by the API,
+  though the Dashboard's picker doesn't offer it (2026-11-24, 2026-12-11).
+

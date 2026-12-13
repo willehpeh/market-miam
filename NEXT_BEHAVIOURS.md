@@ -1,10 +1,8 @@
 # Next Behaviours
 
-The single backlog (ADR 0017). One line per item; rationale lives in the linked
-doc. Legal and website work track their own remaining sections:
+The single backlog (ADR 0017): what is left, one line per item, its reasons in the linked doc. What is done leaves
+this file: the code, its specs, git and the ADRs hold it. Legal and website work track their own remaining sections:
 `docs/PRIVACY-PLAN.md` · `docs/WEBSITE-PLAN.md` · `docs/MENTIONS-LEGALES-PLAN.md` · `docs/CGU-CGV-PLAN.md`.
-
-What is done leaves this file: git, the specs and the ADRs hold it.
 
 To continue a workstream in a new session: read `CLAUDE.md`, then this file, then the plan sections, ADRs and
 wireframes its next item names. A handover in the middle of a cycle (a red not yet green, a question unanswered)
@@ -12,110 +10,176 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-13. The one place that says what is moving, what waits on whom, and what
-comes next; each line points at the doc that holds the detail. Update it when a line moves.
+As of 2026-12-13.
 
 **Now**
 
-* building ordering in `packages/ordering`, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`; ADRs 0066–0069): step 1's payment account, step 2's order placed (`POST /webhooks/stripe/payments`) and *Check out* (`POST /public/storefront/:subdomain/checkout`) built against the `Payments` fake and the in-memory profile. Ordering in `AppModule` since 2026-12-11, on production's own Stripe sandbox; *Check out*'s rate limit per visitor built. Now: the storefront's basket (item 1), slice 1's screens, its page, a dish edited from its sheet, a dish sold by format, and *Commander* through to Stripe's page with the customers' CGV (`docs/CGV-CLIENTS.md`, their SHA-256 sent at checkout) built, a médiateur required of every vendor, the basket page saying there is no right of withdrawal and taking an optional first name, its button reading *Commander et payer* until the lawyer answers (`docs/CGV-CLIENTS.md`), and a *Commander* that failed, was refused, or found a dish sold out or off the menu, said in words, the day's end said on the storefront and the basket page, the basket kept in the tab across a reload, and the cap kept in the basket; the vendor's orders on today's live screen built: each order's card, the compact header and tabs, the day's phase in the header, the list polled through the orders store while a market is open for orders, the dashboard counting new orders, its poll's traces sampled 1 in 20, and subscriptions queuing a poke that lands mid-poll; now item 2, `OrderPlaced`'s shape before anything is live, the VAT rates set from phase 2 of the setup built, the rest of it waiting on items 3, 4, 8 and 10; *Check out* rate-limited per visitor, read from `CF-Connecting-IP`, built; now item 3, the Stripe adapter: `StripePaymentAccounts` and `StripePayments` built, their contracts passing against the sandbox, a page's success and cancel addresses its storefront's `/commande` and basket pages, the order page emptying the basket, `/panier` rendered in the browser only, the webhook secrets and the storefronts' address in `render.yaml` and `.env.example`, Ordering in `AppModule`, the vendor's scenario carrying an order to `OrderPlaced`; then *Connect Stripe*, built and out of the list: phase 2's card, the screen for a vendor with or without an account (the token made in the browser by `HttpClient`, the registration posted, the account polled, then Stripe's onboarding), and the refresh route built and live; *Connecter Stripe* ticked once no requirement awaits the vendor, and both Stripe steps in progress, built, *Ouvrir mon Stripe* and the home's *Mon Stripe* and *Vos taux de TVA* rows built; the banner when the mentions légales change skipped (2026-12-13); the account created with the storefront as its business URL, a product description and the activity code 5811, built; the mentions légales' address in parts built, from the vendor app's form and the company registry to the storefront's one line and Stripe's account token, which the Connect Stripe screen names; next, item 4, the vendor accepting an order
-* ordering's design — rules R1–R4, the Connect setup (Accounts v2, direct charges, the Express Dashboard), the flow of steps 1–6, and the questions open with outsiders, in `docs/ORDERING-PLAN.md`; step 1's build in ADRs 0066–0069
-* price: one package at 50 € HT a month, ordering included, no commission (`docs/MARKET_MIAM.md`)
-* admin app — live at `admin.marketmiam.fr` (`docs/ADMIN-PLAN.md`): sign-in, the account list, inviting, erasing and assigning a subdomain built (slices 0–5, ADRs 0059–0065); the post-login Action's code still to come into the repo; assigning live once `api` and `admin-frontend` are deployed by hand on Render; next, rebuilding a projection (slice 6)
+* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075): next, item 2, the
+  vendor accepting an order
+* production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
+  holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
 
-* the live client — provide their legal identity, then the storefront footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice 8); declare every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding; later, connect Stripe from the vendor app like any vendor (plan, R4)
-* the lawyer — brief ready to send: 19 questions with dated copies of the texts and the draft vendor terms. No lawyer has reviewed any Market Miam text yet, so E1 asks for a full read of all of them (`docs/ordering-board/avocat.html`, `docs/CGU-CGV-PLAN.md`)
-* the accountant — brief ready to send: 7 questions on cash-register software, e-invoicing, refunds and disputes, and dishes' VAT rates (`docs/ordering-board/expert-comptable.html`)
-* Stripe — one message to support, ready to send (plan, *Open*): whether a valid hold can still be refused at capture, and what reports it (Q5); whether an object fetched just after a thin event shows that event's change (ADR 0067); what becomes of Express accounts if their preview ends, needed before the live client's first live account (Q14); whether the live review takes a storefront on Market Miam's domain as an account's business URL, as the sandbox does (plan, R3)
-* the owner, outside the repo — the Tally form's copy, a CTA and the demo link checked on the real domain (`docs/WEBSITE-PLAN.md` §1–2); the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark registration (`docs/MARKET_MIAM.md`); in Render's dashboard, the api's `TZ` variable deleted if Render kept it (ADR 0072); in Cloudinary's Console, Settings › Security, *Fetched URL* ticked under the restricted image types; the remote branches already on `main` deleted, which a cloud session cannot do (`git branch -r --merged origin/main` lists them); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable set to `acct_1UlAwCFqcQZ2UPNd`, without which the nightly sandbox job fails (ADR 0069); in Render's dashboard, the api's `STRIPE_ACCOUNTS_WEBHOOK_SECRET` and `STRIPE_PAYMENTS_WEBHOOK_SECRET`, from two event destinations in production's own sandbox, its Connect set up as the test sandbox's (French platform, Express accounts and Dashboard, branding) (accounts: the platform's own thin `v2.core.account…` events to `https://api.marketmiam.fr/api/webhooks/stripe/accounts`; payments: connected accounts' thin `checkout.session.completed` to `…/webhooks/stripe/payments`), and that sandbox's `STRIPE_SECRET_KEY`, all three before `main` takes Ordering in `AppModule`, whose deploy fails to boot without them
+* the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md`
+  slice 8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting
+  Stripe from the vendor app (plan, R4)
+* the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
+  (`docs/ordering-board/avocat.html`)
+* the accountant — brief ready to send, 7 questions, K7 confirming the VAT rates the vendor app offers
+  (`docs/ordering-board/expert-comptable.html`)
+* Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
+  fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
+  (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
+* the owner, outside the repo — the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
+  register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
+  deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
+  --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`, and
+  the nightly key's permissions, without which the nightly contracts fail (ADR 0069); on Render, the api's
+  `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
+  `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin
+  `checkout.session.completed` to `/api/webhooks/stripe/payments`)
 
 **Next**
 
-* held from the dependency upgrade: TypeScript 7 until Angular, `typescript-eslint` and Nx accept it (they cap it below 6.1, at 6.x for Nx); `webpack-dev-server` 6 until `@nx/webpack` accepts it
-* left from the storefront's slice 1, small: a 500 from *Check out* reads as a lost connection; *Boutique introuvable* answers HTTP 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the address's query; the storefront wireframes still drawing a basket line on one row and the sold-out line in the total (frame 8); CORS for `*.localhost:4200`; the Render probe service to delete; collection codes of 6 digits, as the plan has them, or 4; the Ordering read (`GET …/ordering`) left out of *Check out*'s rate limit
-* the code-quality review of 2026-12-04, after slice 1: its fixes ranked in *Code quality, by priority* below; the first three are behaviours, built test-first, the rest refactors under a green bar
-* design: the vendor app's screens mocked up and agreed 2026-12-05 on the design system ([canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo)), the VAT step's rates still to be confirmed by the accountant's K7 (`docs/ORDERING-PLAN.md`, *Vendor app*)
+* held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
+  `webpack-dev-server` 6, until `@nx/webpack` does
+* small, from the storefront's slice 1: a 500 from *Check out* reads as a lost connection; *Boutique introuvable*
+  answers 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
+  query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
+  `*.localhost:4200`; the Render probe service; collection codes of 6 digits or 4; `GET …/ordering` out of
+  *Check out*'s rate limit
+* the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
+  slice 6)
+* *Code quality, by priority*, below: the first three are behaviours, the rest refactors
 
 ## Ordering, by importance and urgency
 
-Every ordering behaviour still to build, back end and front end, most important and most urgent first: the flow in the order a first real order reaches it, each screen beside the behaviour it shows, then what a pilot needs. A behaviour leaves the list when it lands; a decision and its reason live in the item it shapes until then, and in an ADR when it is hard to reverse or crosses contexts; the plan holds the ordering design that stays (`docs/ORDERING-PLAN.md`). Reranked with the owner on 2026-11-25 (*Check out* before onboarding goes live) and 2026-11-28 (the rate limit just before the Stripe adapter, since nothing of Ordering is reachable until then).
+Most important and most urgent first: the flow in the order a first real order reaches it, each screen beside its
+behaviour, then what a pilot needs. A decision lives in the item it shapes until it lands, then in the code or an
+ADR; the plan holds the design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-1. the storefront's basket and its way into *Check out* (plan step 7), slice 1's screens as the wireframes' third draft has them (`docs/design/storefront-basket-wireframes.html`), hidden in production until a vendor can take payments, a 404 read as taking no orders. Still to build: the server comparing the CGV's hash with the vendor's text, now that `TermsOfSale` writes it, which waits for the lawyer's A1, since until then the check would guard a stand-in, and a keyed hash protecting nothing, the value handed to every visitor (decided 2026-11-29). Decided for all of them: no copy agrees with a dish's name, whose gender we can't know (a refused line *Épuisé*); the basket keeps each line's dish and quantity only, priced from the featured market's menu, one truth for prices and availability, so a refused *Commander* fetches the storefront again rather than the 409 naming the dish (decided 2026-12-05); a sold-out line stays, *Épuisé* with *Retirer*, out of the total and the basket button's count, the button reading *Panier* for a basket of sold-out lines only, and blocks *Commander*; a line the menu no longer offers is taken out, and the basket says so until it next changes or *Commander* is pressed; every other refusal says the vendor can't take the order for now, a closed or ended day saying so through the basket emptied, *Le marché est terminé : votre panier a été vidé.*, on the storefront and the basket page, without the market's name, which no sentence can agree with (decided 2026-12-05); specs assert an alert by its role, never its wording, which is checked by hand; the basket kept in the tab's `sessionStorage` through the `KeptBasket` port, and emptied once a loaded storefront shows no live market; the cap of 119,99 € said once a quantity would pass it, *Une commande ne peut pas dépasser 119,99 €.*, muted and describing the control, then an alert when it is pressed anyway, under the stepper in the sheet and under the total on the basket page, and nowhere while the basket is far from it (decided 2026-12-05; no legal identity was recorded before the médiateur became required); *Ajouter* and *+* stay pressable and change nothing (decided 2026-12-05); before the market opens the storefront stays as today
-2. `OrderPlaced`'s shape before anything is live. The customer's name and email are built end to end (ADR 0073). Each line's VAT rate: built from the vendor app's screen, phase 2's step *Vos taux de TVA*, through Market Days' catalogue (`SetVatRates`, ADR 0075) to each line Ordering prices (ADR 0074); the live day takes no order from a vendor with no mentions légales, nor from one who charges VAT before they save their rates (decided 2026-12-09). Left of it: the accountant's K7 confirming the rates offered, 5,5 %, 10 %, 20 % or another; open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back to the dashboard; every total showing VAT by rate, the order's receipt and the day's totals included (decided 2026-12-05), built with the receipt (items 4 and 8) and the day's close (item 10), since nothing shows either yet: each line's rate is already in `OrderPlaced`. Mock-ups: [frames 14 bis to 14 quinquies, and 18](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-3. the Stripe adapter, accounts and payments, a refused onboarding link left to throw an error of its own, as a refused dashboard link does (`DashboardLinkRefusedByStripeError`): `StripePaymentAccounts` built over raw HTTP (`apps/api/src/app/ordering/stripe/`), its contract run against `InMemoryPaymentAccounts`, against the adapter on `FakeStripe` and against the sandbox (`npx nx run api:test:sandbox`), the sandbox run nightly with the `STRIPE_SANDBOX_KEY` GitHub secret, saved 2026-12-10; `Payments`' adapter, `StripePayments` (`apps/api/src/app/ordering/stripe/`), built, its contract passing on `FakeStripe` and nightly in the sandbox on `acct_1UlAwCFqcQZ2UPNd`, an Express account onboarded by hand and kept open for it, its ID the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, for the owner to set; production runs on Stripe's sandbox first, a sandbox of its own, apart from the nightly contract's so the contract's test objects never notify production, its key and both destinations in it, carrying whole orders on test cards, and swaps to live ones once no gate below holds live payments back (decided 2026-12-11); the vendor's life in `apps/api/src/app/vendor-lifecycle.scenario.ts`, which carries an order to `OrderPlaced` on `FakeStripe`, its notices delivered signed, next the erasure releasing what is in flight once item 17 lands (decided 2026-12-09); made more realistic, as the scenario of 2026-12-09 made her first weeks (decided 2026-12-11): her market day in use, a second customer refused as the last portion just sold out, the day closed by hand; then other people, a second vendor at her market and more customers; her mistakes with Stripe, a registration retried with *Réessayer* and an account held for information before it takes payments; and time passing, the day's end, midnight's erasure of customer details and next week's market, which needs a decision on faking the clock in production's own wiring first, since the scenario runs on the real clock. Found in the sandbox: a page can't be completed without an email (`checkout_email_missing`), so a held page always carries one; Stripe makes a page even on an account that can't take payments, so a refusal to make one is a bug of Market Miam's, thrown and answered 500 (2026-12-11); an onboarded account owing nothing answers `requirements: { summary: null, entries: [], alternatives: [] }`; a page on a connected account completes through the confirm endpoint with `Stripe-Account`, and reads back with `Stripe-Context` as `complete`, `unpaid`, its PaymentIntent `requires_capture`, the email from the payment method's billing details, which needs a name or the confirm answers `billing_details_name_blank` (2026-12-10); an account token makes no account's country, `identity.country: fr` sent with the creation; a v2 call naming no version is refused, 400; an account not the platform's reads 403 `forbidden`, never 404, so `read` throws, and the port never answers nothing (decided 2026-12-10); closing an account names its `applied_configurations`; connected accounts listed by Stripe leave out the closed ones (2026-12-09); each Checkout line carries its dish and variant in its own metadata, read back through `expand[]=line_items`, which Stripe's docs omit from their example, and an inline price leaves one inactive Product per line on the account (2026-11-22); a page completed with a held card reads `status: complete` and `payment_status: unpaid`, its PaymentIntent `requires_capture`, and its thin event reads `type: v1.checkout.session.completed` with `related_object: { id: cs_…, type: checkout.session, url: /v1/checkout/sessions/cs_… }` and the v1 event in `snapshot_event` (2026-11-25, on the platform account); a thin event about a connected account's object names the account in `context`, Stripe listing the event only when asked as the account (`Stripe-Context`) and fetching the object only with `Stripe-Account` or `Stripe-Context` set, `resource_missing` without (2026-11-24, on a Customer); a page completed on a connected account emits a thin `v1.checkout.session.completed` whose `context` names the account, listed with `Stripe-Context` (2026-12-11); a thin destination from `@accounts` for it is accepted by the API, though the Dashboard's picker doesn't offer it (2026-12-11)
-4. the vendor accepts an order within 10 minutes, capped at the day's end; the hold is captured, the payment recorded from Stripe's webhook, and the customer's code made (step 3a, Q5)
-5. the vendor app's accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*, so a mistaken tap can be undone; an accepted order reads *paiement en cours*, then *payée* once the payment is taken, and only then offers *Remis sans code* (decided 2026-12-05); the storefront's status page, showing the code once the payment is taken (plan, *3a, 3b*) Mock-ups: [frames 3 and 4](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-6. an order refused by the vendor, cancelled by the customer from the status page until the acceptance reaches us, or left unanswered for 10 minutes: its hold released, recorded from Stripe's webhook; the scheduler built with it; on the vendor's screen the order stays in place, greyed, its reason said, until they tap *J’ai compris* (decided 2026-12-05) (step 3b) Mock-ups: [frame 5](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-7. a payment account disabled: its held orders refused, and its storefront taking no orders until it can take payments again (step 3b, R4, Q11) Mock-ups: [frame 10](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-8. an order handed over with its code, matched against the day's open orders; the vendor app's code input, a code matching no paid order saying so in one sentence above the keypad, its digits kept to correct (decided 2026-12-05) (step 4) Mock-ups: [frames 6 and 7](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-9. a paid order handed over without its code, as its own event, the customer emailed at once; the vendor app's *remis sans code* (step 4, Q7) Mock-ups: [frame 8](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-10. the market day ends: remaining holds released; paid orders not collected become no-shows, unless the vendor closed by hand and didn't reopen, which refunds them; closing by hand refuses the orders awaiting an answer, and asks the vendor to confirm when any await an answer or paid orders are not collected, counting both (decided 2026-12-05) (step 5, plan row 5) Mock-ups: [frame 11](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-11. the day's customer details erased at midnight, Paris time: `EraseCustomerDetails` built, its run each night with item 2's wiring (step 5)
-12. a refund recorded from Stripe's webhook, with its amount, partial ones included (step 6, Q8)
-13. a dispute opened, then won or lost, as events of its own (step 6, K6)
-14. the live day reports a sold-out dish taken off the menu and put back as available, as the storefront does (`SoldOutItems.keptBy`): rare, needed before the pilot
-15. a format sold out on its own, *Grande* gone while *Petite* sells (decided 2026-12-05): the catalogue keeps the dish as the vendor's one unit (ADR 0033); what is sold, and so sold out, is a format, a flat dish's own being its item id, so `ItemMarkedAsSoldOut` stands and new events name a format; formats take a stable id first, as a rename mid-market would orphan their marks and order lines
-16. the vendor pauses new orders without closing the day, for a set time or until they resume, and *Check out* refuses while paused; the vendor app's pause (plan, *2, rush*) Mock-ups: [frames 9 and 10](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-17. a vendor erased with orders in flight: holds released, paid orders not collected refunded at once, customers emailed (plan, *5, erasure*)
-18. the customer emails and the vendor's pushes, each landing with the step that sends it once the email provider is in (plan, *Customer emails*, *Vendor pushes*, and step 7); the setup's *Installer l'application*, a four-step guide on an iPhone and Chrome's *Installer* button on Android, and its *Autoriser les notifications*, locked on an iPhone until the app is installed, open at once on Android (decided 2026-12-05) Mock-ups: [frames 17 and 18](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
-19. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts` throws `StorefrontNotPublishedError` on that event and retries it forever; fail the registration or skip it (found 2026-12-13)
+1. Stripe, from sandbox to live: production swaps to live keys once no gate below holds live payments back (decided
+   2026-12-11); a refused onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError` does;
+   the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in
+   use, a customer refused as the last portion sells out, the day closed by hand; a second vendor and more
+   customers; a registration retried with *Réessayer*, an account held for information; the day's end, midnight's
+   erasure and next week's market, once production's wiring can fake the clock
+2. the vendor accepts an order within 10 minutes, capped at the day's end: the hold captured, the payment recorded
+   from Stripe's webhook, the customer's code made, the receipt showing VAT by rate (step 3a, Q5)
+3. the vendor app's accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; an accepted order reads
+   *paiement en cours*, then *payée*, and only then offers *Remis sans code*; the storefront's status page showing
+   the code once paid (plan, *3a, 3b*; frames 3, 4)
+4. an order refused, cancelled from the status page before the acceptance reaches us, or unanswered for 10
+   minutes: its hold released, recorded from Stripe's webhook; the scheduler built with it; the order greyed in
+   place, its reason said, until *J’ai compris* (step 3b; frame 5)
+5. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
+   (step 3b, R4, Q11; frame 10)
+6. an order handed over with its code, matched against the day's open orders; the code input, a code matching no
+   paid order said in one sentence above the keypad, its digits kept (step 4; frames 6, 7)
+7. a paid order handed over without its code, as its own event, the customer emailed at once; *remis sans code*
+   (step 4, Q7; frame 8)
+8. the market day ends: holds released; paid orders not collected become no-shows, unless the vendor closed by hand
+   and didn't reopen, which refunds them; closing by hand refuses orders awaiting an answer, after a confirmation
+   counting them and the uncollected; the day's totals showing VAT by rate (step 5; frame 11)
+9. the day's customer details erased at midnight, Paris time: `EraseCustomerDetails` and its nightly run (step 5)
+10. a refund recorded from Stripe's webhook, with its amount, partial ones included (step 6, Q8)
+11. a dispute opened, then won or lost, as events of their own (step 6, K6)
+12. the live day reporting a sold-out dish put back as available, as the storefront does (`SoldOutItems.keptBy`):
+    rare, before the pilot
+13. a format sold out on its own (decided 2026-12-05): what is sold out is a format, a flat dish's being its item
+    id, so `ItemMarkedAsSoldOut` stands and new events name a format; formats take a stable id first
+14. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out*
+    refusing meanwhile (plan, *2, rush*; frames 9, 10)
+15. a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed
+    (plan, *5, erasure*); then the scenario's erasure releases them too
+16. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in
+    (plan, *Customer emails*, *Vendor pushes*); the setup's *Installer l'application* and *Autoriser les
+    notifications*, locked on an iPhone until the app is installed (decided 2026-12-05; frames 17, 18)
+17. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
+    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
+18. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
 
-Held for a trigger, unranked: a day's key living until midnight after the market ends, not after its date, when Market Days accepts a market ending after midnight (`OpeningHours` refuses one today), the key then storing the date it dies after; a refused capture marking the order *payment refused, don't hand over* and alerting the vendor, when Stripe support answers Q5, since the sandbox can't refuse one; whether today's absence closes the day for orders or is refused in favour of closing it, when a screen can declare it (the api takes an absence already, `POST /market-schedules/:scheduleId/absences`, and the live day leaves it out); a checkout without our order ID going quiet and logged, if Q14 moves vendors to the full Dashboard, where they can sell through their own account; which of closed and ended wins, unpinned while only the customer's message differs; the rate limit counting IPv6 visitors by their /64, when `api.marketmiam.fr` gets an IPv6 address; its counts shared between instances, when the api runs a second one; the vendor's CGV page and the copy before *Commander*, when the lawyer answers A1, every text shown producible again from its hash, and *Check out* comparing the accepted hash with the vendor's current text, a stale one refused in words of its own; the storefront saying, before the market opens, that it takes orders from its opening, when the pilot shows customers coming early, Market Days' storefront answer then carrying the day's phase. No vendor's account takes live payments before those, and the customers' privacy policy, are on the storefront; the basket's sentence, under *Cookies* in the storefront's mentions légales since 2026-12-11, moves into it, and its *Ce que nous collectons* stops saying the storefront takes no orders.
+Held for a trigger:
+* a day's key living until midnight after the market ends — when a market may end after midnight
+* a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe
+  answers Q5, since the sandbox can't refuse one
+* today's absence closing the day for orders, or refused for closing it — when a screen can declare one
+* a checkout without our order ID going quiet and logged — if Q14 moves vendors to the full Dashboard
+* which of closed and ended wins — while only the customer's message differs
+* the rate limit counting IPv6 visitors by their /64 — when `api.marketmiam.fr` gets an IPv6 address; its counts
+  shared — when the api runs a second instance
+* the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing
+  a stale hash in words of its own — when the lawyer answers A1
+* the storefront saying before the market opens that it takes orders from its opening — when the pilot shows
+  customers coming early
+
+No account takes live payments before those, and the customers' privacy policy, are on the storefront; the basket's
+sentence then moves from the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the
+storefront takes no orders.
 
 ## Code quality, by priority
 
-From the review of 2026-12-04: drift and correctness first, then boundaries, most costly to put off first. Renames and small sweeps are made when the code is next touched, not listed.
+From the review of 2026-12-04. Renames and small sweeps are made when the code is next touched.
 
-1. the live day folds its events apart from the aggregate: `Stand` (`packages/market-days/src/live-market-day/stand.ts`) repeats `MarketDay.apply`, and `market-day-clock.ts` repeats the called-off rule; one source for both
-2. a missing view answered by a domain refusal and a `@Catch` filter, as `no-storefront.filter.ts` does for Ordering, not by a `NotFoundException` in four Market Days controllers (`market-day`, `legal-identity`, `public-storefront`, `storefront`; ADR 0045)
-3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by injecting `FindUpcomingMarketDaysHandler`
-4. the package barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters (`/postgres`, `/testing`), so a consumer can't reach an adapter by accident
-5. Ordering's `MerchantViews.findByVendor` taking a `VendorId`, not a string, with every Ordering port that takes a vendor's ID as a string, `RegistrationId` refusing an empty value, and the publishable key a value object (decided 2026-12-10: value objects wherever an ID crosses a port)
-6. `DishPrices.read` choosing a price by `typeof` (`catalogue/item/dish-prices.ts`): a stored discriminant or one factory per stored shape
-7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): diff each pair, then share what has not drifted
-8. the vendor app's initial bundle, past its 700 kB warning (750 kB on 2026-12-12, its error budget raised to 800 kB to land): find what weighs it down and load it later, such as the features `app.config` provides app-wide that only `/dashboard` uses (payment account first)
+1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`, and
+   `market-day-clock.ts` the called-off rule; one source for both
+2. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
+   `market-day`, `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
+3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
+   injecting `FindUpcomingMarketDaysHandler`
+4. the barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters
+5. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+   string; `RegistrationId` refusing an empty value; the publishable key
+6. `DishPrices.read` choosing a price by `typeof`: a stored discriminant or one factory per stored shape
+7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
+8. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
+   `/dashboard` uses, the payment account first
 
 ## Product
 
-* ordering — same-day orders from a live market day's menu, paid online at order, collected with a code (`docs/ORDERING-PLAN.md`). Decided 2026-10-04: the live client and every prospect need it before Market Miam is usable. The plan's *Order of work* runs it: lawyer and accountant, a test Stripe onboarding, then the `packages/ordering` context
-* a vendor's erasure emptying every Market Days view she appears in, as it empties her storefront and mentions légales: catalogue, schedules, market days and market prices, each projection handling `VendorErased` and its store deleting her rows, the scenario asserting each view empty; Ordering's two views with item 17 (decided 2026-12-09). Her menu, markets and end-of-day results stay readable in the events all the same, where the vendor privacy policy says her information becomes « définitivement illisible »: the lawyer's C5 (`docs/ordering-board/avocat.html`)
-* the VAT number in the mentions légales of a vendor who charges VAT: asked for by the form beside the VAT regime, held by Market Days, shown in the storefront's mentions légales; the live client enters theirs (decided 2026-12-12)
-* allergens per dish — the 14 declared in the dish form and shown in the storefront's dish sheet, ahead of ordering (`docs/ALLERGENS-PLAN.md`). Slices 1–3 deployed; the rollout asks the live client to declare every dish
-* live mode — the storefront leads with the market the vendor is standing in (`docs/LIVE-MODE-PLAN.md`). Slice 3 remains: the query split and the full-page *en direct* takeover, which the storefront lacks nothing concrete for
-* what the bilan says over time (`docs/BILAN-RETROSPECTIVE-PLAN.md`): slices 2 and 3, a *Ce qui se vend* page per market and the transpose on a catalogue dish, deferred until the plan's trigger
-* a menu or settings page for the vendor app's home, once its list card nears six or seven rows or the live day needs the home's room (decided 2026-12-12)
-* remove item photo · clear storefront cover photo
-* retiring an item doesn't check if it's been planned
-* category + tags for dishes (`ItemAddedToCatalogue` v2, form + list cards)
-* schedule cadence picker: every-N-weeks + one-off (domain/API/read model support both; the UI pins weekly)
-* prepared-state overlay — design pass done: menus join onto occurrences (`docs/archive/MENU-DU-JOUR-PLAN.md`, decisions 4–5). Closing shipped and *open* was rejected (ADR 0049), so nothing blocks the attended state now
+* a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+  prices), the scenario asserting each empty; Ordering's two views with item 15; her events stay readable, against
+  the vendor policy's « définitivement illisible »: the lawyer's C5
+* the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+  enters theirs (decided 2026-12-12)
+* live mode's slice 3, the query split and the full-page *en direct* (`docs/LIVE-MODE-PLAN.md`)
+* the bilan over time, slices 2 and 3, at the plan's trigger (`docs/BILAN-RETROSPECTIVE-PLAN.md`)
+* a menu or settings page for the vendor app's home, once its list nears six or seven rows or the live day needs the
+  room (decided 2026-12-12)
+* remove an item's photo · clear the storefront's cover photo
+* retiring an item that a market day has planned
+* category and tags for dishes (`ItemAddedToCatalogue` v2)
+* the schedule's cadence picker, every N weeks and one-off (the UI pins weekly)
+* the prepared-state overlay (`docs/archive/MENU-DU-JOUR-PLAN.md`, decisions 4–5)
 
 ## Polish
 
-* variant follow-ups: per-variant photos · incremental variant commands · drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
-* the event model, redrawn as Dilger draws one on 2026-11-22: confirm the defaults taken while building it, the order within each stage of `tools/event-model/story.mjs` first (`docs/EVENT-MODEL-PLAN.md`)
-* mutation testing for the frontends: `stryker.conf.mjs` mutates `packages/**` only, so the apps are measured by hand with `tools/storefront-checks/mutate.py`. Spike Stryker on `vendor-frontend`: whether its vitest runner can drive Angular's unit-test builder; it would cover the TypeScript, not the templates' bindings, which stay with hand-written breaks
-* the vendor app's facade fakes' name, open with the owner: they record the commands they receive, which CLAUDE.md names a `Spy…`; keep `Fake…` as ADR 0061 has them, rename them, or split each into a stub and a spy; a fake that works, held to its store by a contract, is a fake (ADR 0061's amendment)
-* two banner wordings an agent chose, to confirm: *Le marché n'a pas été ajouté. Veuillez réessayer.* and *Le marché n'a pas été modifié. Veuillez réessayer.* (`apps/vendor-frontend/src/app/markets/market-schedule.effects.ts`)
-* the storefront's words for *Check out*'s 429, *Trop de tentatives, réessayez dans quelques minutes.* or near, in place of *La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.*, which it shows today; mock-up and screenshots first
-* the stall's place in its market (`pitch`, *B12*), typed by the vendor and carried to the public answer, shown on the storefront's market card so a customer can find her; mock-up first (decided 2026-12-09)
-* two vendor app specs without a page object (ADR 0062): `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts`
-* Connect Stripe for a vendor who reloads mid-registration: arriving with a registration `started`, the screen offers *Continuer sur Stripe* again, a new registration ID that Ordering refuses while the first is open, so the alert shows until Stripe confirms, seconds later; resuming the wait on arrival would spare them that (found 2026-12-12)
+* variants: per-variant photos, incremental commands, drag-drop reorder (`docs/archive/DISH-VARIANTS-PLAN.md`)
+* the event model's defaults confirmed, `tools/event-model/story.mjs`'s order first (`docs/EVENT-MODEL-PLAN.md`)
+* mutation testing for the apps: spike Stryker on `vendor-frontend`'s builder; templates stay with hand-made breaks
+* the vendor app's facade fakes' name, open: `Fake…` (ADR 0061), `Spy…`, or a stub and a spy each
+* two banner wordings to confirm (`markets/market-schedule.effects.ts`)
+* the storefront's words for *Check out*'s 429; mock-up and screenshots first
+* the stall's pitch (*B12*) on the storefront's market card; mock-up first (decided 2026-12-09)
+* page objects for `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts` (ADR 0062)
+* Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering
+  refuses while the first is open (found 2026-12-12)
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)
 
 * `vendorIdFrom` validation — when a failure scenario justifies it
-* client-supplied idempotency's general front gate — when a key supplied by a browser has no stream to name; Stripe's side effects are settled by ADR 0067, a stream keyed on the outside ID
-* subscription as a publication requirement — when the first paid plan ships (context decisions taken: ADR 0048)
-* scoped projection reset — when full-log replay gets slow or erasure volume gets user-visible
-* orphan-checkpoint detection — if a checkpoint is ever renamed
-* per-event dead-lettering — on the first real poison event (alert design ready: `docs/O11Y-PLAN.md`)
-* lock-free appends — when appends stay above ~50/s or p99 append latency climbs; measured ceiling ~155/s at a 1.7 ms round trip (M6); design ready: a capped high-water mark
-* per-type span attributes — evidence-gated, design ready (`docs/O11Y-PLAN.md`)
-* OTel collector + tail-based sampling — until volume warrants
-* *Check out*'s attempt counts held in Postgres behind a port — when the api runs on more than one instance, each counting apart and so multiplying the budget (decided 2026-12-09)
-* a checkpoint conflict as an answer, not a throw — when a trigger is set on `subscription-poll-failed`: until then the conflict's failed poll span costs no alert, and `Subscriptions` asks its class (decided 2026-11-29, CLAUDE.md)
-* ops transport for `rebuild` — slice 6 of `docs/ADMIN-PLAN.md`
-* one api read per vendor app screen, composing the reads it makes in parallel today (6 on the dashboard), as ADR 0066 allows a controller to — when screen load time on mobile shows in Honeycomb; the api is served over HTTP/2 and HTTP/3 at Cloudflare, so parallel reads share one connection (checked 2026-12-06)
-* the vendor's poll answered `304` when nothing changed, from each vendor-day's latest position held in memory (plan, *Live updates*) — when poll volume or database load shows in Honeycomb (decided 2026-12-05)
+* client-supplied idempotency's front gate — when a browser's key has no stream to name (ADR 0067)
+* subscription as a publication requirement — with the first paid plan (ADR 0048)
+* scoped projection reset — when full-log replay gets slow or erasure volume shows
+* orphan-checkpoint detection — if a checkpoint is renamed
+* per-event dead-lettering — on the first poison event (`docs/O11Y-PLAN.md`)
+* lock-free appends — above ~50 appends/s or a climbing p99; a capped high-water mark
+* per-type span attributes — on evidence (`docs/O11Y-PLAN.md`)
+* an OTel collector and tail-based sampling — when volume warrants
+* *Check out*'s attempt counts in Postgres — when the api runs a second instance (decided 2026-12-09)
+* a checkpoint conflict answered, not thrown — when `subscription-poll-failed` gets an alert (CLAUDE.md)
+* ops transport for `rebuild` — `docs/ADMIN-PLAN.md` slice 6
+* one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
+* the vendor's poll answered `304` when nothing changed — when poll volume shows in Honeycomb (decided 2026-12-05)

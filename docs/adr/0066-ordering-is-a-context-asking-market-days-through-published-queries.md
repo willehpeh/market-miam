@@ -77,3 +77,10 @@ outbox, which is the log again. The question reopens with the first of:
   words; the adapter beside each one turns Market Days' answer into them, and is the only code
   that sees both. `MarketDaysTradingDays` turns the live day into a trading day: Market Days'
   `over` and `past` phases into ended, and no day into one that refuses every order as closed.
+
+## Amendment (2026-12-13): the storefront's subdomain
+
+`FindSubdomainOf` joins the queries Market Days offers Ordering: the subdomain of a vendor's published storefront,
+which `CreatesPaymentAccounts` turns into the account's business URL. The api's lint names every query Ordering may
+import (`apps/api/eslint.config.mjs`).
+
