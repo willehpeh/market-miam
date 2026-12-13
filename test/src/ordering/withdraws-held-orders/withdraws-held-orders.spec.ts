@@ -1,13 +1,8 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, OrderWithdrawn, WithdrawsHeldOrders } from '@market-miam/ordering';
+import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawsHeldOrders } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, merchantStream } from '../merchant-events';
-import { orderBookStream, orderPlaced } from '../order-events';
-
-const orderWithdrawn = (withdrawnAt: string): OrderWithdrawn => {
-  const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
-  return { type: 'OrderWithdrawn', payload: { vendorId, orderId, marketId, date, paymentId, accountId, withdrawnAt }, version: 1 };
-};
+import { orderBookStream, orderPlaced, orderWithdrawn } from '../order-events';
 
 describe('Withdraws Held Orders', () => {
   const vendorId = orderPlaced().payload.vendorId;
@@ -43,7 +38,7 @@ describe('Withdraws Held Orders', () => {
     await disabledAt('2026-11-21T11:47:00.000Z');
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderWithdrawn('2026-11-21T11:47:00.000Z') }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderWithdrawn({ withdrawnAt: '2026-11-21T11:47:00.000Z' }) }),
     ]);
   });
 });
