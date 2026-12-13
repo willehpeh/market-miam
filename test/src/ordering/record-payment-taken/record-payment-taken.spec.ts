@@ -6,6 +6,7 @@ import {
   OrderBooks,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
+  UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
@@ -80,6 +81,14 @@ describe('Record Payment Taken', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken());
 
     await recordPayment(new StubCollectionCodes('654321'));
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a payment for an order the book didn’t place, recording nothing', async () => {
+    given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
+
+    await expect(recordPayment(new StubCollectionCodes('123456'))).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
   });
