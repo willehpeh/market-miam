@@ -61,7 +61,7 @@ const identityView = (vatRegime: string): VendorLegalIdentityView => ({
   vatNumber: null,
   legalName: 'Acme SARL',
   street: '1 rue du Pain',
-  postcode: '69004',
+  codePostal: '69004',
   town: 'Lyon',
   contactEmail: 'contact@acme.fr',
   phone: '04 78 00 00 00',

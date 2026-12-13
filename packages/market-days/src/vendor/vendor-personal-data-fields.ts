@@ -22,7 +22,7 @@ export const vendorPersonalDataFields: PersonalDataFieldsOf<MarketDaysEvent> = {
   VendorSubdomainAssigned: ['subdomain'],
   VendorAccountClosed: [],
   VendorLegalIdentityProvided: [
-    'siret', 'siren', 'vatNumber', 'legalName', 'street', 'postcode', 'town', 'contactEmail', 'phone', 'vatRegime',
+    'siret', 'siren', 'vatNumber', 'legalName', 'street', 'codePostal', 'town', 'contactEmail', 'phone', 'vatRegime',
     'mediatorName', 'mediatorUrl', 'legalForm', 'shareCapital', 'registryCity', 'legalRepresentative',
   ],
   StorefrontInformationEdited: ['name', 'description', 'phone'],

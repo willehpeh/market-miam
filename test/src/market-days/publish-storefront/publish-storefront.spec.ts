@@ -147,7 +147,7 @@ describe('Publish Storefront', () => {
           siret: '73282932000074',
           legalName: 'Marie Dupont',
           street: '12 rue des Halles',
-          postcode: '92330',
+          codePostal: '92330',
           town: 'Sceaux',
           contactEmail: 'contact@chez-demo.fr',
           phone: '0102030405',

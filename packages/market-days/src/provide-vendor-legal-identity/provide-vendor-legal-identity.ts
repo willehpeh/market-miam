@@ -6,7 +6,7 @@ export class ProvideVendorLegalIdentity extends Command<void> {
     readonly siret: string,
     readonly legalName: string,
     readonly street: string,
-    readonly postcode: string,
+    readonly codePostal: string,
     readonly town: string,
     readonly contactEmail: string,
     readonly phone: string,

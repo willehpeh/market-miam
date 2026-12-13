@@ -30,7 +30,7 @@ describe('Provide Vendor Legal Identity', () => {
           vatNumber: 'FR44732829320',
           legalName: 'Marie Dupont',
           street: '12 rue des Halles',
-          postcode: '92330',
+          codePostal: '92330',
           town: 'Sceaux',
           contactEmail: 'contact@chez-marie.fr',
           phone: '06 12 34 56 78',
@@ -46,14 +46,14 @@ describe('Provide Vendor Legal Identity', () => {
     ]);
   });
 
-  it('records the business address as its street, postcode and town', async () => {
+  it('records the business address as its street, code postal and town', async () => {
     registerVendor();
 
     await handler.execute(TestProvideVendorLegalIdentity.valid());
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
-        payload: expect.objectContaining({ street: '12 rue des Halles', postcode: '92330', town: 'Sceaux' }),
+        payload: expect.objectContaining({ street: '12 rue des Halles', codePostal: '92330', town: 'Sceaux' }),
       }),
     ]);
   });
@@ -78,8 +78,8 @@ describe('Provide Vendor Legal Identity', () => {
     { scenario: 'a blank dénomination', overrides: { legalName: '  ' }, error: EmptyValueError },
     { scenario: 'a blank street', overrides: { street: '' }, error: EmptyValueError },
     { scenario: 'a blank town', overrides: { town: ' ' }, error: EmptyValueError },
-    { scenario: 'a postcode of four digits', overrides: { postcode: '9233' }, error: InvalidPostalCodeError },
-    { scenario: 'a postcode holding a letter, as a Corsican INSEE code does', overrides: { postcode: '2A004' }, error: InvalidPostalCodeError },
+    { scenario: 'a code postal of four digits', overrides: { codePostal: '9233' }, error: InvalidPostalCodeError },
+    { scenario: 'a code postal holding a letter, as a Corsican INSEE code does', overrides: { codePostal: '2A004' }, error: InvalidPostalCodeError },
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
     { scenario: 'a malformed contact email', overrides: { contactEmail: 'contact@' }, error: InvalidEmailError },
     { scenario: 'a TVA regime that is neither assujetti nor franchise', overrides: { vatRegime: 'exonéré' }, error: InvalidVatRegimeError },
@@ -183,7 +183,7 @@ describe('Provide Vendor Legal Identity', () => {
     await handler.execute(TestProvideVendorLegalIdentity.with({
       legalName: '  Marie Dupont ',
       street: ' 12 rue des Halles  ',
-      postcode: ' 92330 ',
+      codePostal: ' 92330 ',
       town: ' Sceaux ',
       phone: ' 06 12 34 56 78 ',
     }));
@@ -193,7 +193,7 @@ describe('Provide Vendor Legal Identity', () => {
         payload: expect.objectContaining({
           legalName: 'Marie Dupont',
           street: '12 rue des Halles',
-          postcode: '92330',
+          codePostal: '92330',
           town: 'Sceaux',
           phone: '06 12 34 56 78',
         }),

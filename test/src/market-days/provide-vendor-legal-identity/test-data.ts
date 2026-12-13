@@ -28,7 +28,7 @@ export class TestProvideVendorLegalIdentity {
       defaults.siret,
       defaults.legalName,
       defaults.street,
-      defaults.postcode,
+      defaults.codePostal,
       defaults.town,
       defaults.contactEmail,
       defaults.phone,
