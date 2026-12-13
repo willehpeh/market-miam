@@ -114,7 +114,6 @@ describe("The erased vendor's legal identity", () => {
       shareCapital: null,
       registryCity: null,
       legalRepresentative: null,
-      providedAt: '2026-11-12T09:00:00.000Z',
     },
   };
 

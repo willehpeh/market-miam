@@ -40,7 +40,6 @@ export class VendorStorefrontViewProjection implements Projection {
   }
 
   private async handleStorefrontInformationEdited(event: StoredEvent<StorefrontInformationEdited>): Promise<void> {
-    const { name, description, phone } = event.payload;
-    return this.store.editInformation(vendorIdFrom(event), { name, description, phone });
+    return this.store.editInformation(vendorIdFrom(event), event.payload);
   }
 }

@@ -28,11 +28,11 @@ export class Vendor extends Aggregate {
     this._state.register(() => this.raise(this.registered(registeredAt, email)));
   }
 
-  provideLegalIdentity(identity: LegalIdentity, providedAt: Instant) {
+  provideLegalIdentity(identity: LegalIdentity) {
     this._state.provideLegalIdentity(() => {
-      const details = identity.providedBy(this._id.value());
-      if (!this._legalIdentity.sameAs(details)) {
-        this.raise(this.legalIdentityProvided({ ...details, providedAt: providedAt.value() }));
+      const payload = identity.providedBy(this._id.value());
+      if (!this._legalIdentity.sameAs(payload)) {
+        this.raise(this.legalIdentityProvided(payload));
       }
     });
   }
@@ -126,11 +126,9 @@ export class Vendor extends Aggregate {
       case 'VendorRegistered':
         this._state = new RegisteredVendor();
         break;
-      case 'VendorLegalIdentityProvided': {
-        const { providedAt: _, ...details } = event.payload;
-        this._legalIdentity = new ProvidedLegalIdentity(details);
+      case 'VendorLegalIdentityProvided':
+        this._legalIdentity = new ProvidedLegalIdentity(event.payload);
         break;
-      }
       case 'VendorErased':
         this._state = new ErasedVendor();
         break;

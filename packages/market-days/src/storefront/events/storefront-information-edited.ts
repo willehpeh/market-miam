@@ -4,5 +4,4 @@ export type StorefrontInformationEdited = DomainEvent<'StorefrontInformationEdit
   name: string;
   description: string;
   phone: string;
-  editedAt: string;
 }>

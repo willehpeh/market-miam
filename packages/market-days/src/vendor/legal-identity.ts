@@ -23,7 +23,7 @@ export class LegalIdentity {
   constructor(private readonly _details: Details) {
   }
 
-  providedBy(vendorId: string): Omit<VendorLegalIdentityProvided['payload'], 'providedAt'> {
+  providedBy(vendorId: string): VendorLegalIdentityProvided['payload'] {
     const { siret, legalName, address, contactEmail, phone, vatRegime, mediator, company } = this._details;
     return {
       vendorId,

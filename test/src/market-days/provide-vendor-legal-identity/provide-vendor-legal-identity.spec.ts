@@ -3,7 +3,6 @@ import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretErr
 import { EmptyValueError, InvalidEmailError, InvalidUrlError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited } from '../vendor-events';
-import { clockAt } from '../../clock-at';
 import { TestProvideVendorLegalIdentity } from './test-data';
 
 describe('Provide Vendor Legal Identity', () => {
@@ -12,7 +11,7 @@ describe('Provide Vendor Legal Identity', () => {
 
   beforeEach(() => {
     store = new InMemoryEventStore();
-    handler = new ProvideVendorLegalIdentityHandler(new Vendors(new VendorScopedEvents(store)), clockAt('2026-12-13', '2026-12-13T10:00:00.000Z'));
+    handler = new ProvideVendorLegalIdentityHandler(new Vendors(new VendorScopedEvents(store)));
   });
 
   it('records the legal identity of a registered vendor, deriving the SIREN and TVA number', async () => {
@@ -40,19 +39,8 @@ describe('Provide Vendor Legal Identity', () => {
           shareCapital: null,
           registryCity: null,
           legalRepresentative: null,
-          providedAt: '2026-12-13T10:00:00.000Z',
         },
       }),
-    ]);
-  });
-
-  it('records when the legal identity was provided', async () => {
-    registerVendor();
-
-    await handler.execute(TestProvideVendorLegalIdentity.valid());
-
-    expect(store.newEvents()).toEqual([
-      expect.objectContaining({ payload: expect.objectContaining({ providedAt: '2026-12-13T10:00:00.000Z' }) }),
     ]);
   });
 

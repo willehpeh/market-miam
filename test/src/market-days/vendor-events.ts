@@ -30,7 +30,6 @@ export const legalIdentityProvided = (vendorId = 'vendor-id', overrides: Partial
     shareCapital: null,
     registryCity: null,
     legalRepresentative: null,
-    providedAt: '2026-11-12T09:00:00.000Z',
     ...overrides,
   },
   version: 1,
