@@ -161,6 +161,9 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
 8. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
    `/dashboard` uses, the payment account first
+9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
+   `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
+   the error and its api mapping (found 2026-12-13)
 
 ## Product
 
