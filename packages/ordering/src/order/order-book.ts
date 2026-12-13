@@ -175,9 +175,9 @@ export class OrderBook extends Aggregate {
         this.closeIfOpen(event.payload.orderId, 'released');
         break;
       case 'OrderCollected':
+      case 'OrderCollectedWithoutCode':
         this._collectedOrders.add(event.payload.orderId);
         break;
-      case 'OrderCollectedWithoutCode':
       case 'UnmatchedCodeEntered':
         break;
     }
