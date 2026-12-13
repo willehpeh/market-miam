@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken } from './events';
+import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -95,7 +95,12 @@ export class OrderBook extends Aggregate {
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntryOutcome {
-    const orderId = new OrderId(this._ordersByCode.get(code.value()) ?? '');
+    const paidOrder = this._ordersByCode.get(code.value());
+    if (!paidOrder) {
+      this.raise(this.unmatchedCodeEntered(enteredAt));
+      return { outcome: 'unmatched' };
+    }
+    const orderId = new OrderId(paidOrder);
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', orderId };
   }
@@ -162,6 +167,7 @@ export class OrderBook extends Aggregate {
         this.closeIfOpen(event.payload.orderId, 'released');
         break;
       case 'OrderCollected':
+      case 'UnmatchedCodeEntered':
         break;
     }
   }
@@ -297,6 +303,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderCollected',
       payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      version: 1,
+    };
+  }
+
+  private unmatchedCodeEntered(enteredAt: Instant): UnmatchedCodeEntered {
+    return {
+      type: 'UnmatchedCodeEntered',
+      payload: { ...this._day.value(), enteredAt: enteredAt.value() },
       version: 1,
     };
   }

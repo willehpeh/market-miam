@@ -9,6 +9,7 @@ import { PaymentTaken } from './payment-taken';
 import { HoldReleased } from './hold-released';
 import { PaymentCapturedByHand } from './payment-captured-by-hand';
 import { OrderCollected } from './order-collected';
+import { UnmatchedCodeEntered } from './unmatched-code-entered';
 
 export type OrderEvent =
   | OrderPlaced
@@ -21,4 +22,5 @@ export type OrderEvent =
   | PaymentTaken
   | PaymentCapturedByHand
   | HoldReleased
-  | OrderCollected;
+  | OrderCollected
+  | UnmatchedCodeEntered;

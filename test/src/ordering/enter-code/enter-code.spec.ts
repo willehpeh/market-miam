@@ -1,15 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EnterCode, EnterCodeHandler, OrderBooks, OrderId } from '@market-miam/ordering';
+import { EnterCode, EnterCodeHandler, OrderBooks, OrderId, UnmatchedCodeEntered } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
-
-type UnmatchedCodeEntered = DomainEvent<'UnmatchedCodeEntered', {
-  vendorId: string;
-  marketId: string;
-  date: string;
-  enteredAt: string;
-}>;
 
 const unmatchedCodeEntered = (enteredAt: string): UnmatchedCodeEntered => {
   const { vendorId, marketId, date } = orderPlaced().payload;
