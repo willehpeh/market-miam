@@ -10,8 +10,9 @@ import { CollectionCodes } from './collection-codes';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { VendorMarketDay } from './vendor-market-day';
+import { Receipt } from './receipt';
 
-type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string };
+type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string; receipt: Receipt };
 
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
@@ -55,6 +56,14 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
+  receiptFor(orderId: OrderId): Receipt {
+    const placed = this._placedOrders.get(orderId.value());
+    if (!placed) {
+      throw new UnknownOrderError();
+    }
+    return placed.receipt;
+  }
+
   streamId(): string {
     return `ordering-order-book/${this._day.id()}`;
   }
@@ -67,6 +76,7 @@ export class OrderBook extends Aggregate {
           answerBy: new Instant(event.payload.answerBy),
           paymentId: event.payload.paymentId,
           accountId: event.payload.accountId,
+          receipt: new Receipt(event.payload),
         });
         break;
       case 'OrderNotPlaced':

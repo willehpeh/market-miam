@@ -1,19 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks } from '@market-miam/ordering';
+import { FindReceipt, FindReceiptHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-class FindReceipt {
-  constructor(readonly vendorId: string, readonly marketId: string, readonly date: string, readonly orderId: string) {}
-}
-
-class FindReceiptHandler {
-  constructor(private readonly orderBooks: OrderBooks) {}
-
-  execute(_query: FindReceipt): Promise<object> {
-    return Promise.resolve({});
-  }
-}
 
 describe('Find Receipt', () => {
   let store: InMemoryEventStore;
