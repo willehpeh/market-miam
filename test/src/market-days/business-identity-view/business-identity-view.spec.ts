@@ -91,4 +91,12 @@ describe('BusinessIdentityView', () => {
 
     expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: null });
   });
+
+  it('records no time for a storefront named before times were recorded', async () => {
+    givenTheStorefront(storefrontOpened(), storefrontInformationEdited({ editedAt: undefined }));
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: null });
+  });
 });
