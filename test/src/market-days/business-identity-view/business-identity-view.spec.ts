@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews } from '@market-miam/market-days';
+import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews, VendorLegalIdentityProvided } from '@market-miam/market-days';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
 
 describe('BusinessIdentityView', () => {
@@ -19,6 +19,22 @@ describe('BusinessIdentityView', () => {
 
   it('records when the business identity was first given', async () => {
     given(legalIdentityProvided('vendor-id', { providedAt: '2026-11-12T09:00:00.000Z' }));
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-11-12T09:00:00.000Z' });
+  });
+
+  it.each<[string, Partial<VendorLegalIdentityProvided['payload']>]>([
+    ['médiateur', { mediatorName: 'CM2C', mediatorUrl: 'https://www.cm2c.net' }],
+    ['share capital', { shareCapital: '5000' }],
+    ['greffe', { registryCity: 'Nanterre' }],
+    ['VAT regime', { vatRegime: 'franchise', vatNumber: null }],
+  ])('keeps the earlier time when a save changes only the %s', async (_, change) => {
+    given(
+      legalIdentityProvided('vendor-id', { providedAt: '2026-11-12T09:00:00.000Z' }),
+      legalIdentityProvided('vendor-id', { ...change, providedAt: '2026-12-13T10:00:00.000Z' }),
+    );
 
     await subscription.poll();
 
