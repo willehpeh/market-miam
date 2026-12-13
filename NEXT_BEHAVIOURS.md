@@ -66,8 +66,16 @@ Domain and use cases:
 1. the order's lifecycle designed, one question at a time: where it lives, its events, its states, its rules
 2. the vendor accepts an order within 10 minutes, capped at the day's end; the hold captured on acceptance, the
    payment recorded, the customer's code made as the book records the payment, from a random source behind a port, 6
-   digits shown and typed in three pairs, *12 34 56* (decided 2026-12-13), the receipt showing VAT by rate (step 3a, Q5); `Payments` learns
-   capture
+   digits shown and typed in three pairs, *12 34 56* (step 3a, Q5); the receipt's VAT by rate goes with the email and
+   the status page. Specs agreed 2026-12-13, in `test/src/ordering`: `place-order.spec` records `answerBy` 10 minutes
+   after the hold, or at the market's end time when sooner (the trading day learning its end time, in
+   `InMemoryTradingDays` first); `AcceptOrder` (vendor, market, date, order ID) records `OrderAccepted`, refuses an
+   answer after `answerBy` (`LateAnswerError`) and an order the book doesn't hold or didn't place
+   (`UnknownOrderError`), and records nothing for an order already accepted; `CapturesPayments`, on `OrderAccepted`,
+   captures the hold and tries again when Stripe gives no answer (`InMemoryPayments` learning capture first);
+   `RecordPaymentTaken`, from Stripe's webhook, records `PaymentTaken` with the code (`StubCollectionCodes`), makes
+   another when an open order holds it, and records nothing when sent again; the code sealed under the day's key
+   (`order-personal-data.spec`)
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
    day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
