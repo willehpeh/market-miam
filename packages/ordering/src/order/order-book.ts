@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { OrderAccepted, OrderEvent, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentTaken } from './events';
+import { OrderAccepted, OrderCancelled, OrderEvent, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentTaken } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -58,6 +58,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.orderRefused(orderId, placed, refusedAt));
   }
 
+  cancel(orderId: OrderId, cancelledAt: Instant) {
+    this.raise(this.orderCancelled(orderId, this.placedOrder(orderId), cancelledAt));
+  }
+
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
     if (this._ordersPaid.has(orderId.value())) {
       return;
@@ -92,6 +96,8 @@ export class OrderBook extends Aggregate {
         break;
       case 'OrderRefused':
         this._ordersRefused.add(event.payload.orderId);
+        break;
+      case 'OrderCancelled':
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
@@ -151,6 +157,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderRefused',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, refusedAt: refusedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderCancelled(orderId: OrderId, { paymentId, accountId }: PlacedOrder, cancelledAt: Instant): OrderCancelled {
+    return {
+      type: 'OrderCancelled',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, cancelledAt: cancelledAt.value() },
       version: 1,
     };
   }
