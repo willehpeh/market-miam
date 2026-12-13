@@ -42,42 +42,23 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       return;
     }
-    this.refuseIfClosed(orderId);
-    const placed = this.placedOrder(orderId);
-    if (placed.answerBy.isBefore(acceptedAt)) {
-      throw new LateAnswerError();
-    }
-    this.raise(this.orderAccepted(orderId, placed, acceptedAt));
+    this.raise(this.orderAccepted(orderId, this.orderAwaitingAnswer(orderId, acceptedAt), acceptedAt));
   }
 
   refuse(orderId: OrderId, refusedAt: Instant) {
     if (this._closures.get(orderId.value()) === 'refused') {
       return;
     }
-    if (this._ordersAccepted.has(orderId.value())) {
-      throw new OrderAlreadyAcceptedError();
-    }
-    this.refuseIfClosed(orderId);
-    const placed = this.placedOrder(orderId);
-    if (placed.answerBy.isBefore(refusedAt)) {
-      throw new LateAnswerError();
-    }
-    this.raise(this.orderRefused(orderId, placed, refusedAt));
+    this.refuseIfAccepted(orderId);
+    this.raise(this.orderRefused(orderId, this.orderAwaitingAnswer(orderId, refusedAt), refusedAt));
   }
 
   cancel(orderId: OrderId, cancelledAt: Instant) {
     if (this._closures.get(orderId.value()) === 'cancelled') {
       return;
     }
-    if (this._ordersAccepted.has(orderId.value())) {
-      throw new OrderAlreadyAcceptedError();
-    }
-    this.refuseIfClosed(orderId);
-    const placed = this.placedOrder(orderId);
-    if (placed.answerBy.isBefore(cancelledAt)) {
-      throw new LateAnswerError();
-    }
-    this.raise(this.orderCancelled(orderId, placed, cancelledAt));
+    this.refuseIfAccepted(orderId);
+    this.raise(this.orderCancelled(orderId, this.orderAwaitingAnswer(orderId, cancelledAt), cancelledAt));
   }
 
   expire(orderId: OrderId, expiredAt: Instant) {
@@ -167,6 +148,21 @@ export class OrderBook extends Aggregate {
       },
       version: 1,
     };
+  }
+
+  private orderAwaitingAnswer(orderId: OrderId, at: Instant): PlacedOrder {
+    this.refuseIfClosed(orderId);
+    const placed = this.placedOrder(orderId);
+    if (placed.answerBy.isBefore(at)) {
+      throw new LateAnswerError();
+    }
+    return placed;
+  }
+
+  private refuseIfAccepted(orderId: OrderId) {
+    if (this._ordersAccepted.has(orderId.value())) {
+      throw new OrderAlreadyAcceptedError();
+    }
   }
 
   private refuseIfClosed(orderId: OrderId) {
