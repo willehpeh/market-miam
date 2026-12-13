@@ -12,6 +12,9 @@ export class BusinessAddress {
     }
     this._street = trimmed;
     this._postcode = new PostalCode(postcode);
+    if (_town.trim().length === 0) {
+      throw new EmptyValueError('Town cannot be empty');
+    }
   }
 
   recorded(): { street: string; postcode: string; town: string } {
