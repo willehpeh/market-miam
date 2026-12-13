@@ -29,4 +29,12 @@ export class InMemoryPublishedStorefronts implements PublishedStorefronts {
     }
     return new VendorId(vendorId);
   }
+
+  async subdomainOf(vendorId: VendorId): Promise<Subdomain> {
+    const subdomain = [...this.vendorsAt].find(([, publishing]) => publishing === vendorId.value());
+    if (subdomain === undefined) {
+      throw new StorefrontNotPublishedError();
+    }
+    return new Subdomain(subdomain[0]);
+  }
 }

@@ -31,15 +31,16 @@ describe('Creates Payment Accounts', () => {
 
   let store: InMemoryEventStore;
   let merchants: Merchants;
+  let storefronts: InMemoryPublishedStorefronts;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     merchants = new Merchants(new VendorScopedEvents(store));
+    storefronts = new InMemoryPublishedStorefronts();
+    storefronts.publishAt('chez-sonde', registration.vendorId);
   });
 
   async function start(): Promise<void> {
-    const storefronts = new InMemoryPublishedStorefronts();
-    storefronts.publish(registration.vendorId);
     await new StartPaymentAccountRegistrationHandler(merchants, storefronts).execute(registration);
   }
 
