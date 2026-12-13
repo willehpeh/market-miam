@@ -15,7 +15,9 @@ function result(overrides: { nom_raison_sociale?: string | null; individual?: bo
     complements: { est_entrepreneur_individuel: overrides.individual ?? true },
     matching_etablissements: (overrides.sirets ?? ['73282932000074']).map((siret) => ({
       siret,
-      adresse: `ADRESSE DE ${siret}`,
+      adresse: `ADRESSE DE ${siret} 69004 LYON`,
+      code_postal: '69004',
+      libelle_commune: 'LYON',
     })),
   };
 }
@@ -47,19 +49,19 @@ describe('RechercheEntreprisesCompanyRegistry', () => {
   it("finds an entrepreneur individuel's name and the address of the establishment", () => {
     search('73282932000074').flush({ results: [result()] });
 
-    expect(found).toEqual({ legalName: 'MARGAUX DUPONT', address: 'ADRESSE DE 73282932000074', individual: true });
+    expect(found).toEqual({ legalName: 'MARGAUX DUPONT', street: 'ADRESSE DE 73282932000074 69004 LYON', codePostal: '69004', town: 'LYON', individual: true });
   });
 
   it("names a société by its raison sociale", () => {
     search('73282932000074').flush({ results: [result({ nom_raison_sociale: 'MARGAUX SARL', individual: false })] });
 
-    expect(found).toEqual({ legalName: 'MARGAUX SARL', address: 'ADRESSE DE 73282932000074', individual: false });
+    expect(found).toEqual({ legalName: 'MARGAUX SARL', street: 'ADRESSE DE 73282932000074 69004 LYON', codePostal: '69004', town: 'LYON', individual: false });
   });
 
   it('takes the address of the establishment the SIRET names, not the first', () => {
     search('73282932000074').flush({ results: [result({ sirets: ['73282932000066', '73282932000074'] })] });
 
-    expect(found?.address).toBe('ADRESSE DE 73282932000074');
+    expect(found?.street).toBe('ADRESSE DE 73282932000074 69004 LYON');
   });
 
   // The search is full-text: a near-miss can come back for a SIRET that names nobody.

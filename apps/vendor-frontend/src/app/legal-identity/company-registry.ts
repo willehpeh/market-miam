@@ -2,7 +2,9 @@ import { Observable } from 'rxjs';
 
 export interface RegisteredCompany {
   legalName: string;
-  address: string;
+  street: string;
+  codePostal: string;
+  town: string;
   individual: boolean;
 }
 

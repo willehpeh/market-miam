@@ -176,11 +176,11 @@ describe('Legal identity', () => {
   });
 
   it('finds the company the registry knows by its SIRET', () => {
-    registry.register('73282932000074', { legalName: 'MARGAUX DUPONT', address: '12 RUE DES HALLES 69004 LYON', individual: true });
+    registry.register('73282932000074', { legalName: 'MARGAUX DUPONT', street: '12 RUE DES HALLES', codePostal: '69004', town: 'LYON', individual: true });
 
     facade.lookUpCompany('73282932000074');
 
-    expect(facade.company()).toEqual({ legalName: 'MARGAUX DUPONT', address: '12 RUE DES HALLES 69004 LYON', individual: true });
+    expect(facade.company()).toEqual({ legalName: 'MARGAUX DUPONT', street: '12 RUE DES HALLES', codePostal: '69004', town: 'LYON', individual: true });
   });
 
   it('reports a SIRET the registry does not know', () => {

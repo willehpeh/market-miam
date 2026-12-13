@@ -8,7 +8,7 @@ interface SearchResponse {
     nom_complet: string;
     nom_raison_sociale: string | null;
     complements: { est_entrepreneur_individuel: boolean };
-    matching_etablissements: { siret: string; adresse: string }[];
+    matching_etablissements: { siret: string; adresse: string; code_postal: string; libelle_commune: string }[];
   }[];
 }
 
@@ -27,7 +27,9 @@ export class RechercheEntreprisesCompanyRegistry implements CompanyRegistry {
             if (establishment) {
               return {
                 legalName: company.nom_raison_sociale ?? company.nom_complet,
-                address: establishment.adresse,
+                street: establishment.adresse,
+                codePostal: establishment.code_postal,
+                town: establishment.libelle_commune,
                 individual: company.complements.est_entrepreneur_individuel,
               };
             }
