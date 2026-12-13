@@ -19,10 +19,10 @@ type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string; re
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
-  private readonly _ordersAccepted = new Set<string>();
+  private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
   private readonly _codesGiven = new Set<string>();
-  private readonly _ordersPaid = new Set<string>();
+  private readonly _paidOrders = new Set<string>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -39,7 +39,7 @@ export class OrderBook extends Aggregate {
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
-    if (this._ordersAccepted.has(orderId.value())) {
+    if (this._acceptedOrders.has(orderId.value())) {
       return;
     }
     this.raise(this.orderAccepted(orderId, this.orderAwaitingAnswer(orderId, acceptedAt), acceptedAt));
@@ -62,18 +62,18 @@ export class OrderBook extends Aggregate {
   }
 
   expire(orderId: OrderId, expiredAt: Instant) {
-    if (this._ordersAccepted.has(orderId.value()) || this._closures.has(orderId.value())) {
+    if (this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value())) {
       return;
     }
     this.raise(this.orderExpired(orderId, this.placedOrder(orderId), expiredAt));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
-    if (this._ordersPaid.has(orderId.value())) {
+    if (this._paidOrders.has(orderId.value())) {
       return;
     }
-    this.placedOrder(orderId);
-    this.raise(this.paymentTaken(orderId, this._ordersAccepted.has(orderId.value()) ? this.unusedCodeFrom(codes) : undefined, takenAt));
+    this.refuseIfUnknown(orderId);
+    this.raise(this.paymentTaken(orderId, this.codeFor(orderId, codes), takenAt));
   }
 
   receiptFor(orderId: OrderId): Receipt {
@@ -99,7 +99,7 @@ export class OrderBook extends Aggregate {
         this._holdsRecorded.add(event.payload.orderId);
         break;
       case 'OrderAccepted':
-        this._ordersAccepted.add(event.payload.orderId);
+        this._acceptedOrders.add(event.payload.orderId);
         break;
       case 'OrderRefused':
         this._closures.set(event.payload.orderId, 'refused');
@@ -114,7 +114,7 @@ export class OrderBook extends Aggregate {
         if (event.payload.code !== undefined) {
           this._codesGiven.add(event.payload.code);
         }
-        this._ordersPaid.add(event.payload.orderId);
+        this._paidOrders.add(event.payload.orderId);
         break;
     }
   }
@@ -163,7 +163,7 @@ export class OrderBook extends Aggregate {
   }
 
   private refuseIfAccepted(orderId: OrderId) {
-    if (this._ordersAccepted.has(orderId.value())) {
+    if (this._acceptedOrders.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
     }
   }
@@ -175,12 +175,22 @@ export class OrderBook extends Aggregate {
     }
   }
 
+  private refuseIfUnknown(orderId: OrderId) {
+    if (!this._placedOrders.has(orderId.value())) {
+      throw new UnknownOrderError();
+    }
+  }
+
   private placedOrder(orderId: OrderId): PlacedOrder {
     const placed = this._placedOrders.get(orderId.value());
     if (!placed) {
       throw new UnknownOrderError();
     }
     return placed;
+  }
+
+  private codeFor(orderId: OrderId, codes: CollectionCodes): { code?: string } {
+    return this._acceptedOrders.has(orderId.value()) ? { code: this.unusedCodeFrom(codes).value() } : {};
   }
 
   private unusedCodeFrom(codes: CollectionCodes): CollectionCode {
@@ -212,10 +222,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentTaken(orderId: OrderId, code: CollectionCode | undefined, takenAt: Instant): PaymentTaken {
+  private paymentTaken(orderId: OrderId, code: { code?: string }, takenAt: Instant): PaymentTaken {
     return {
       type: 'PaymentTaken',
-      payload: { ...this._day.value(), orderId: orderId.value(), ...(code ? { code: code.value() } : {}), takenAt: takenAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), ...code, takenAt: takenAt.value() },
       version: 1,
     };
   }
