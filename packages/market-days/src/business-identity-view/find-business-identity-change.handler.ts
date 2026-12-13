@@ -6,7 +6,7 @@ import { BusinessIdentityViews } from './business-identity-views';
 export class FindBusinessIdentityChangeHandler implements IQueryHandler<FindBusinessIdentityChange> {
   constructor(private readonly views: BusinessIdentityViews) {}
 
-  async execute(query: FindBusinessIdentityChange): Promise<string | null | undefined> {
-    return (await this.views.findByVendor(query.vendorId))?.changedAt;
+  async execute(query: FindBusinessIdentityChange): Promise<string | null> {
+    return (await this.views.findByVendor(query.vendorId))?.changedAt ?? null;
   }
 }
