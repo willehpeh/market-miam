@@ -81,6 +81,9 @@ export class OrderBook extends Aggregate {
   }
 
   expire(orderId: OrderId, expiredAt: Instant) {
+    if (this._ordersAccepted.has(orderId.value()) || this._closures.has(orderId.value())) {
+      return;
+    }
     this.raise(this.orderExpired(orderId, this.placedOrder(orderId), expiredAt));
   }
 
