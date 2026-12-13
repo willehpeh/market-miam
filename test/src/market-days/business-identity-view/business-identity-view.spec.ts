@@ -1,30 +1,6 @@
-import { CheckpointedProjection, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Projection } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews } from '@market-miam/market-days';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
-
-type BusinessIdentityView = { changedAt: string | null };
-
-class InMemoryBusinessIdentityViews {
-  async findByVendor(_vendorId: string): Promise<BusinessIdentityView | undefined> {
-    return undefined;
-  }
-}
-
-@CheckpointedProjection('business-identity-view')
-class BusinessIdentityViewProjection implements Projection {
-  constructor(readonly views: InMemoryBusinessIdentityViews) {}
-
-  eventTypes(): string[] {
-    return [];
-  }
-
-  async handle(): Promise<void> {
-    return;
-  }
-
-  async reset(): Promise<void> {
-    return;
-  }
-}
 
 describe('BusinessIdentityView', () => {
   let store: InMemoryEventStore;

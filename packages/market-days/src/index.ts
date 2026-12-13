@@ -51,6 +51,7 @@ export * from './opens-vendor-accounts';
 export * from './closes-vendor-accounts';
 export * from './vendor-storefront-view';
 export * from './vendor-legal-identity-view';
+export * from './business-identity-view';
 export * from './subdomain-registry';
 export * from './vendor-accounts';
 export * from './customer-storefront';
