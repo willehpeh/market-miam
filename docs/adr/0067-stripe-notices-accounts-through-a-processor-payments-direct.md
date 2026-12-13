@@ -139,6 +139,16 @@ Honeycomb, split it by account.
   is not placed (`OrderNotPlaced`, reason `not-taking-orders`): the merchant's account names the trading day an order
   meets. Rejected: letting the orders expire, which keeps a customer waiting up to 10 minutes; reading the vendor's
   books for the day, which needs Market Days to name the vendor's markets, for a view behind by seconds at most.
+- **Collected, with the code or without it.** `EnterCode` matches a code against the book's paid orders and answers
+  its outcome rather than throwing, since a mismatch is recorded: `OrderCollected`, answered `collected` with the
+  order; `UnmatchedCodeEntered`, the day and when but never the digits, answered `unmatched`, never capped, the api
+  limiting attempts; a code whose order was already collected, either way, answered `already-collected` with the
+  order, recording nothing, so a retried request or a returning customer isn't taken for a typo. A code not six
+  digits is refused (`MalformedCollectionCodeError`). `HandOverWithoutCode` records `OrderCollectedWithoutCode`, its
+  own event so the customer is emailed at once; an order already collected records nothing, any other not paid is
+  refused (`OrderNotPaidError`), closed or not, and one never placed is unknown. Rejected: a mismatch thrown after its
+  record, which reads as a failed request; a projection read back in the same transaction, which answers what the
+  book already knows; the typed digits recorded, which serve no decision.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.
