@@ -9,12 +9,13 @@ import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { VendorMarketDay } from './vendor-market-day';
 
+type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string };
+
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
-  private readonly _answerDeadlines = new Map<string, Instant>();
   private readonly _ordersAccepted = new Set<string>();
-  private readonly _payments = new Map<string, { paymentId: string; accountId: string }>();
+  private readonly _placed = new Map<string, PlacedOrder>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -34,14 +35,14 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       return;
     }
-    const answerBy = this._answerDeadlines.get(orderId.value());
-    if (!answerBy) {
+    const placed = this._placed.get(orderId.value());
+    if (!placed) {
       throw new UnknownOrderError();
     }
-    if (answerBy.isBefore(acceptedAt)) {
+    if (placed.answerBy.isBefore(acceptedAt)) {
       throw new LateAnswerError();
     }
-    this.raise(this.orderAccepted(orderId, acceptedAt));
+    this.raise(this.orderAccepted(orderId, placed, acceptedAt));
   }
 
   streamId(): string {
@@ -53,8 +54,11 @@ export class OrderBook extends Aggregate {
       case 'OrderPlaced':
         this._holdsRecorded.add(event.payload.orderId);
         this._ordersPlaced++;
-        this._answerDeadlines.set(event.payload.orderId, new Instant(event.payload.answerBy));
-        this._payments.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
+        this._placed.set(event.payload.orderId, {
+          answerBy: new Instant(event.payload.answerBy),
+          paymentId: event.payload.paymentId,
+          accountId: event.payload.accountId,
+        });
         break;
       case 'OrderNotPlaced':
         this._holdsRecorded.add(event.payload.orderId);
@@ -85,14 +89,14 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderAccepted(orderId: OrderId, acceptedAt: Instant): OrderAccepted {
+  private orderAccepted(orderId: OrderId, { paymentId, accountId }: PlacedOrder, acceptedAt: Instant): OrderAccepted {
     return {
       type: 'OrderAccepted',
       payload: {
         ...this._day.value(),
         orderId: orderId.value(),
-        paymentId: this._payments.get(orderId.value())?.paymentId ?? '',
-        accountId: this._payments.get(orderId.value())?.accountId ?? '',
+        paymentId,
+        accountId,
         acceptedAt: acceptedAt.value(),
       },
       version: 1,
