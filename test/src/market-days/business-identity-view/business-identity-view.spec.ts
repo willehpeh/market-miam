@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews, StorefrontInformationEdited, VendorLegalIdentityProvided } from '@market-miam/market-days';
-import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
+import { legalIdentityProvided, vendorErased, vendorRegistered, vendorStream } from '../vendor-events';
 import { storefrontInformationEdited, storefrontOpened, storefrontStream } from '../storefront-events';
 
 describe('BusinessIdentityView', () => {
@@ -98,5 +98,13 @@ describe('BusinessIdentityView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: null });
+  });
+
+  it('drops the business identity of an erased vendor', async () => {
+    given(legalIdentityProvided('vendor-id', { providedAt: '2026-11-12T09:00:00.000Z' }), vendorErased());
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toBeUndefined();
   });
 });
