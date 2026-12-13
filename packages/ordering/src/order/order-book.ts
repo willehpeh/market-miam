@@ -20,6 +20,7 @@ export class OrderBook extends Aggregate {
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersAccepted = new Set<string>();
   private readonly _ordersRefused = new Set<string>();
+  private readonly _ordersCancelled = new Set<string>();
   private readonly _codesGiven = new Set<string>();
   private readonly _ordersPaid = new Set<string>();
 
@@ -60,6 +61,9 @@ export class OrderBook extends Aggregate {
   }
 
   cancel(orderId: OrderId, cancelledAt: Instant) {
+    if (this._ordersCancelled.has(orderId.value())) {
+      return;
+    }
     if (this._ordersAccepted.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
     }
@@ -106,6 +110,7 @@ export class OrderBook extends Aggregate {
         this._ordersRefused.add(event.payload.orderId);
         break;
       case 'OrderCancelled':
+        this._ordersCancelled.add(event.payload.orderId);
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
