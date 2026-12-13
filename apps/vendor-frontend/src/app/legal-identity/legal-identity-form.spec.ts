@@ -222,12 +222,14 @@ describe('LegalIdentityForm', () => {
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
     page.enterContactEmail('contact@margaux.fr').enterSiret(SIRET);
 
-    legalIdentity.company.set({ legalName: 'MARGAUX SARL', address: '12 RUE DES HALLES 69004 LYON', individual: false });
+    legalIdentity.company.set({ legalName: 'MARGAUX SARL', address: '12 RUE DES HALLES 69004 LYON', street: '12 RUE DES HALLES', codePostal: '69004', town: 'LYON', individual: false } as never);
     page.detectChanges();
 
     expect(page.siretField()).toHaveValue(SIRET);
     expect(page.legalNameField()).toHaveValue('MARGAUX SARL');
-    expect(page.streetField()).toHaveValue('12 RUE DES HALLES 69004 LYON');
+    expect(page.streetField()).toHaveValue('12 RUE DES HALLES');
+    expect(page.codePostalField()).toHaveValue('69004');
+    expect(page.townField()).toHaveValue('LYON');
     expect(page.contactEmailField()).toHaveValue('contact@margaux.fr');
     expect(page.companyRadio()).toBeChecked();
   });
