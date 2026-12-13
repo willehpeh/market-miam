@@ -1,3 +1,4 @@
+import { Instant } from '@market-miam/common';
 import { OrderPlaced, OrderNotPlaced } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
@@ -10,7 +11,8 @@ export const orderBookStream = (): string =>
 
 export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): OrderPlaced => ({
   type: 'OrderPlaced',
-  payload: { ...order, accountId, acceptedTermsOfSale, customerEmail, number: 1, placedAt: receivedAt, ...overrides },
+  payload: { ...order, accountId, acceptedTermsOfSale, customerEmail, number: 1, placedAt: receivedAt,
+    answerBy: new Instant(receivedAt).plusMinutes(10).value(), ...overrides },
   version: 1,
 });
 

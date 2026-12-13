@@ -44,6 +44,7 @@ describe('Placing an order over HTTP', () => {
           acceptedTermsOfSale,
           customerEmail,
           placedAt: FIXED_NOW,
+          answerBy: '2026-06-23T09:10:00.000Z',
         },
       }),
     ]);

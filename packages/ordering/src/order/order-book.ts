@@ -7,6 +7,8 @@ import { HeldOrder } from './held-order';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
+  private static readonly MINUTES_TO_ANSWER = 10;
+
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
 
@@ -54,6 +56,7 @@ export class OrderBook extends Aggregate {
         customerName: held.customerName.value(),
         customerEmail: held.customerEmail.value(),
         placedAt: placedAt.value(),
+        answerBy: placedAt.plusMinutes(OrderBook.MINUTES_TO_ANSWER).value(),
       },
       version: 1,
     };

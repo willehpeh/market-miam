@@ -38,7 +38,7 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' } as never),
+        ...orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }),
       }),
     ]);
   });
