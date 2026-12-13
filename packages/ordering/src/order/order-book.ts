@@ -23,7 +23,7 @@ export class OrderBook extends Aggregate {
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
-  private readonly _ordersByCode = new Map<string, string>();
+  private readonly _paidOrdersByCode = new Map<string, OrderId>();
   private readonly _paidOrders = new Set<string>();
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
@@ -96,13 +96,12 @@ export class OrderBook extends Aggregate {
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntryOutcome {
-    const paidOrder = this._ordersByCode.get(code.value());
-    if (!paidOrder) {
+    const orderId = this._paidOrdersByCode.get(code.value());
+    if (!orderId) {
       this.raise(this.unmatchedCodeEntered(enteredAt));
       return { outcome: 'unmatched' };
     }
-    const orderId = new OrderId(paidOrder);
-    if (this._collectedOrders.has(paidOrder)) {
+    if (this._collectedOrders.has(orderId.value())) {
       return { outcome: 'already-collected', orderId };
     }
     this.raise(this.orderCollected(orderId, enteredAt));
@@ -110,13 +109,10 @@ export class OrderBook extends Aggregate {
   }
 
   handOverWithoutCode(orderId: OrderId, collectedAt: Instant) {
-    this.placedOrder(orderId);
     if (this._collectedOrders.has(orderId.value())) {
       return;
     }
-    if (!this._paidOrders.has(orderId.value())) {
-      throw new OrderNotPaidError();
-    }
+    this.refuseIfNotPaid(orderId);
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
@@ -129,11 +125,8 @@ export class OrderBook extends Aggregate {
   }
 
   receiptFor(orderId: OrderId): Receipt {
-    const placed = this.placedOrder(orderId);
-    if (!this._paidOrders.has(orderId.value())) {
-      throw new OrderNotPaidError();
-    }
-    return placed.receipt;
+    this.refuseIfNotPaid(orderId);
+    return this.placedOrder(orderId).receipt;
   }
 
   streamId(): string {
@@ -170,7 +163,7 @@ export class OrderBook extends Aggregate {
         this._closures.set(event.payload.orderId, 'withdrawn');
         break;
       case 'PaymentTaken':
-        this._ordersByCode.set(event.payload.code, event.payload.orderId);
+        this._paidOrdersByCode.set(event.payload.code, new OrderId(event.payload.orderId));
         this._paidOrders.add(event.payload.orderId);
         break;
       case 'PaymentCapturedByHand':
@@ -256,6 +249,15 @@ export class OrderBook extends Aggregate {
     }
   }
 
+  private refuseIfNotPaid(orderId: OrderId) {
+    if (!this._placedOrders.has(orderId.value())) {
+      throw new UnknownOrderError();
+    }
+    if (!this._paidOrders.has(orderId.value())) {
+      throw new OrderNotPaidError();
+    }
+  }
+
   private holdOf(orderId: OrderId): Hold {
     const hold = this._holds.get(orderId.value());
     if (!hold) {
@@ -274,7 +276,7 @@ export class OrderBook extends Aggregate {
 
   private unusedCodeFrom(codes: CollectionCodes): CollectionCode {
     const code = codes.next();
-    return this._ordersByCode.has(code.value()) ? this.unusedCodeFrom(codes) : code;
+    return this._paidOrdersByCode.has(code.value()) ? this.unusedCodeFrom(codes) : code;
   }
 
   private orderRefused(orderId: OrderId, { paymentId, accountId }: PlacedOrder, refusedAt: Instant): OrderRefused {
