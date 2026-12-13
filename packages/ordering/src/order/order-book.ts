@@ -113,6 +113,9 @@ export class OrderBook extends Aggregate {
     if (this._collectedOrders.has(orderId.value())) {
       return;
     }
+    if (!this._paidOrders.has(orderId.value())) {
+      throw new OrderNotPaidError();
+    }
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
