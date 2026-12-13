@@ -1,16 +1,4 @@
-import { InMemoryBusinessIdentityViews } from '@market-miam/market-days';
-
-class FindBusinessIdentityChange {
-  constructor(readonly vendorId: string) {}
-}
-
-class FindBusinessIdentityChangeHandler {
-  constructor(readonly views: InMemoryBusinessIdentityViews) {}
-
-  async execute(query: FindBusinessIdentityChange): Promise<string | null> {
-    return query.vendorId;
-  }
-}
+import { FindBusinessIdentityChange, FindBusinessIdentityChangeHandler, InMemoryBusinessIdentityViews } from '@market-miam/market-days';
 
 describe('FindBusinessIdentityChange', () => {
   let views: InMemoryBusinessIdentityViews;
