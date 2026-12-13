@@ -17,7 +17,7 @@ import { Receipt } from './receipt';
 type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string; receipt: Receipt };
 
 export class OrderBook extends Aggregate {
-  private readonly _holdsRecorded = new Set<string>();
+  private readonly _holds = new Map<string, string>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
@@ -29,7 +29,7 @@ export class OrderBook extends Aggregate {
   }
 
   place(held: HeldOrder, day: TradingDay, receivedAt: Instant) {
-    if (this._holdsRecorded.has(held.orderId.value())) {
+    if (this._holds.has(held.orderId.value())) {
       return;
     }
     const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
@@ -81,7 +81,7 @@ export class OrderBook extends Aggregate {
   }
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
-    this.raise(this.holdReleased(orderId, this.placedOrder(orderId), releasedAt));
+    this.raise(this.holdReleased(orderId, this.heldPayment(orderId), releasedAt));
   }
 
   receiptFor(orderId: OrderId): Receipt {
@@ -99,7 +99,7 @@ export class OrderBook extends Aggregate {
   apply(event: OrderEvent): void {
     switch (event.type) {
       case 'OrderPlaced':
-        this._holdsRecorded.add(event.payload.orderId);
+        this._holds.set(event.payload.orderId, event.payload.paymentId);
         this._placedOrders.set(event.payload.orderId, {
           answerBy: new Instant(event.payload.answerBy),
           paymentId: event.payload.paymentId,
@@ -108,7 +108,7 @@ export class OrderBook extends Aggregate {
         });
         break;
       case 'OrderNotPlaced':
-        this._holdsRecorded.add(event.payload.orderId);
+        this._holds.set(event.payload.orderId, event.payload.paymentId);
         break;
       case 'OrderAccepted':
         this._acceptedOrders.add(event.payload.orderId);
@@ -203,6 +203,14 @@ export class OrderBook extends Aggregate {
     return placed;
   }
 
+  private heldPayment(orderId: OrderId): string {
+    const paymentId = this._holds.get(orderId.value());
+    if (!paymentId) {
+      throw new UnknownOrderError();
+    }
+    return paymentId;
+  }
+
   private codeFor(orderId: OrderId, codes: CollectionCodes): { code?: string } {
     return this._acceptedOrders.has(orderId.value()) ? { code: this.unusedCodeFrom(codes).value() } : {};
   }
@@ -244,7 +252,7 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private holdReleased(orderId: OrderId, { paymentId }: PlacedOrder, releasedAt: Instant): HoldReleased {
+  private holdReleased(orderId: OrderId, paymentId: string, releasedAt: Instant): HoldReleased {
     return {
       type: 'HoldReleased',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
