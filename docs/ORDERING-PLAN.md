@@ -21,7 +21,7 @@ outside readers as the `ordering-board` static site (`render.yaml`): see *Legal*
 | Same-day orders from a live market day's menu | Pre-orders before the market day |
 | Paid online at order (no-shows already hurt vendors) | Pay at stand |
 | Vendor confirms each order | Delivery (changes hygiene regime) |
-| 6-digit collection code, typed by vendor | QR codes (slower for vendor) |
+| 6-digit collection code, typed by vendor, shown and typed in three pairs, *12 34 56* (2026-12-13) | QR codes (slower for vendor) |
 | *Remis sans code* escape hatch | Customer accounts |
 | Customer PII shredded at end of day | Per-dish quantities (vendor refuses instead) |
 | | Application fee — "no commission" holds |

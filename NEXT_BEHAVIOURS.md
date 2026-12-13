@@ -48,7 +48,7 @@ As of 2026-12-13.
 * small, from the storefront's slice 1: a 500 from *Check out* reads as a lost connection; *Boutique introuvable*
   answers 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
-  `*.localhost:4200`; the Render probe service; collection codes of 6 digits or 4; `GET …/ordering` out of
+  `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
@@ -65,8 +65,8 @@ Domain and use cases:
 
 1. the order's lifecycle designed, one question at a time: where it lives, its events, its states, its rules
 2. the vendor accepts an order within 10 minutes, capped at the day's end; the hold captured on acceptance, the
-   payment recorded, the customer's code made as the book records the payment, from a random source behind a port
-   (decided 2026-12-13), the receipt showing VAT by rate (step 3a, Q5); `Payments` learns
+   payment recorded, the customer's code made as the book records the payment, from a random source behind a port, 6
+   digits shown and typed in three pairs, *12 34 56* (decided 2026-12-13), the receipt showing VAT by rate (step 3a, Q5); `Payments` learns
    capture
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
