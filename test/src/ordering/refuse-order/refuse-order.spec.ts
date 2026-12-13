@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks, RefuseOrder, RefuseOrderHandler } from '@market-miam/ordering';
+import { LateAnswerError, OrderBooks, RefuseOrder, RefuseOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
@@ -25,5 +25,13 @@ describe('Refuse Order', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ refusedAt: '2026-11-21T11:45:00.000Z' }) }),
     ]);
+  });
+
+  it('refuses a refusal after the order’s answerBy, recording nothing', async () => {
+    given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    await expect(refuseAt('2026-11-21T11:53:00.000Z')).rejects.toThrow(LateAnswerError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
