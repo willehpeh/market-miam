@@ -20,6 +20,7 @@ export * from './captures-payments';
 export * from './releases-holds';
 export * from './refunds-payments-captured-by-hand';
 export * from './enter-code';
+export * from './hand-over-without-code';
 export * from './record-payment-taken';
 export * from './record-hold-released';
 export * from './receipt';

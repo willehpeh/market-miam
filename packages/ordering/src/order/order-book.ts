@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -109,6 +109,10 @@ export class OrderBook extends Aggregate {
     return { outcome: 'collected', orderId };
   }
 
+  handOverWithoutCode(orderId: OrderId, collectedAt: Instant) {
+    this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
+  }
+
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
     const hold = this._holds.get(orderId.value());
     if (!hold || this._releasedHolds.has(orderId.value())) {
@@ -173,6 +177,7 @@ export class OrderBook extends Aggregate {
       case 'OrderCollected':
         this._collectedOrders.add(event.payload.orderId);
         break;
+      case 'OrderCollectedWithoutCode':
       case 'UnmatchedCodeEntered':
         break;
     }
@@ -308,6 +313,14 @@ export class OrderBook extends Aggregate {
   private orderCollected(orderId: OrderId, collectedAt: Instant): OrderCollected {
     return {
       type: 'OrderCollected',
+      payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderCollectedWithoutCode(orderId: OrderId, collectedAt: Instant): OrderCollectedWithoutCode {
+    return {
+      type: 'OrderCollectedWithoutCode',
       payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };

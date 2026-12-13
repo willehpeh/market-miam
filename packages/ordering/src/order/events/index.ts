@@ -9,5 +9,6 @@ export * from './payment-taken';
 export * from './hold-released';
 export * from './payment-captured-by-hand';
 export * from './order-collected';
+export * from './order-collected-without-code';
 export * from './unmatched-code-entered';
 export * from './order-event';

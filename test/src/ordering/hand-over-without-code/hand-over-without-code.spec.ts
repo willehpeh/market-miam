@@ -1,44 +1,13 @@
-import { Clock } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks } from '@market-miam/ordering';
+import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks, OrderCollectedWithoutCode } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
-
-type OrderCollectedWithoutCode = DomainEvent<'OrderCollectedWithoutCode', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  collectedAt: string;
-}>;
 
 const orderCollectedWithoutCode = (collectedAt: string): OrderCollectedWithoutCode => {
   const { vendorId, orderId, marketId, date } = orderPlaced().payload;
   return { type: 'OrderCollectedWithoutCode', payload: { vendorId, orderId, marketId, date, collectedAt }, version: 1 };
 };
-
-class HandOverWithoutCode extends Command<void> {
-  constructor(
-    readonly vendorId: string,
-    readonly marketId: string,
-    readonly date: string,
-    readonly orderId: string,
-  ) { super(); }
-}
-
-@CommandHandler(HandOverWithoutCode)
-class HandOverWithoutCodeHandler implements ICommandHandler<HandOverWithoutCode> {
-  constructor(
-    private readonly orderBooks: OrderBooks,
-    private readonly clock: Clock,
-  ) {}
-
-  execute(): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Hand Over Without Code', () => {
   let store: InMemoryEventStore;
