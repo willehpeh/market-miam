@@ -27,7 +27,7 @@ As of 2026-12-13.
   Stripe from the vendor app (plan, R4)
 * the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
   (`docs/ordering-board/avocat.html`)
-* the accountant — brief ready to send, 7 questions, K7 confirming the VAT rates the vendor app offers
+* the accountant — brief ready to send, 8 questions, K7 confirming the VAT rates the vendor app offers, K8 the receipt's VAT rounding
   (`docs/ordering-board/expert-comptable.html`)
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
