@@ -1,7 +1,7 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUnansweredOrders, UnansweredOrdersProjection } from '@market-miam/ordering';
-import { holdReleased, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused } from '../order-events';
+import { holdReleased, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, paymentCapturedByHand } from '../order-events';
 
 describe('Unanswered orders', () => {
   let store: InMemoryEventStore;
@@ -43,6 +43,14 @@ describe('Unanswered orders', () => {
 
   it('drops an order once its hold is released', async () => {
     given(orderPlaced(), holdReleased());
+
+    await subscription.poll();
+
+    expect(await orders.pastAnswerBy(AFTER_EVERY_ANSWER)).toEqual([]);
+  });
+
+  it('drops an order once its payment is captured by hand', async () => {
+    given(orderPlaced(), paymentCapturedByHand());
 
     await subscription.poll();
 
