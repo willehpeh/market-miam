@@ -3,6 +3,7 @@ import { EditStorefrontInformationHandler, StorefrontNotOpenError, Storefronts }
 import { EmptyValueError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { TestEditStorefrontInformation } from './test-data';
+import { clockAt } from '../../clock-at';
 
 describe('Edit Storefront Information', () => {
   let store: InMemoryEventStore;
@@ -12,7 +13,7 @@ describe('Edit Storefront Information', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     storefronts = new Storefronts(new VendorScopedEvents(store));
-    handler = new EditStorefrontInformationHandler(storefronts);
+    handler = new EditStorefrontInformationHandler(storefronts, clockAt('2026-12-13', '2026-12-13T10:00:00.000Z'));
   });
 
   it('rejects editing a storefront that has not been opened', async () => {
@@ -33,6 +34,16 @@ describe('Edit Storefront Information', () => {
           phone: command.phone
         }
       })
+    ]);
+  });
+
+  it('records when the information was edited', async () => {
+    openStorefront();
+
+    await handler.execute(TestEditStorefrontInformation.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ editedAt: '2026-12-13T10:00:00.000Z' }) }),
     ]);
   });
 
