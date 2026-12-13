@@ -1,19 +1,8 @@
-import { Clock } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders, OrderBooks, UnansweredOrders } from '@market-miam/ordering';
+import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-class ExpireUnansweredOrders {}
-
-class ExpireUnansweredOrdersHandler {
-  constructor(private readonly unanswered: UnansweredOrders, private readonly orderBooks: OrderBooks, private readonly clock: Clock) {}
-
-  execute(_command: ExpireUnansweredOrders): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Expire Unanswered Orders', () => {
   let store: InMemoryEventStore;
@@ -32,7 +21,7 @@ describe('Expire Unanswered Orders', () => {
 
   const expireAt = (now: string) =>
     new ExpireUnansweredOrdersHandler(unanswered, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
-      .execute(new ExpireUnansweredOrders());
+      .execute();
 
   it('expires an order awaiting an answer past its answerBy', async () => {
     const { paymentId, accountId, answerBy } = orderPlaced().payload;
