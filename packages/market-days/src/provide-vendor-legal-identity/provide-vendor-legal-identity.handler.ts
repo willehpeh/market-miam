@@ -1,13 +1,15 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { VendorId } from '@market-miam/shared-kernel';
-import { Email } from '@market-miam/common';
+import { Clock, Email } from '@market-miam/common';
 import { ProvideVendorLegalIdentity } from './provide-vendor-legal-identity';
 import { BusinessAddress, CompanyDetails, ContactPhone, LegalIdentity, LegalName, Mediator, Siret, VatRegime, Vendors } from '../vendor';
 
 @CommandHandler(ProvideVendorLegalIdentity)
 export class ProvideVendorLegalIdentityHandler implements ICommandHandler<ProvideVendorLegalIdentity> {
-  constructor(private readonly vendors: Vendors) {
-  }
+  constructor(
+    private readonly vendors: Vendors,
+    private readonly clock: Clock,
+  ) {}
 
   async execute(command: ProvideVendorLegalIdentity): Promise<void> {
     const vendorId = new VendorId(command.vendorId);
@@ -26,7 +28,7 @@ export class ProvideVendorLegalIdentityHandler implements ICommandHandler<Provid
         registryCity: command.registryCity,
         legalRepresentative: command.legalRepresentative,
       }),
-    }));
+    }), this.clock.now());
     await this.vendors.save(vendor, vendorId);
   }
 }

@@ -1,6 +1,6 @@
 import { VendorLegalIdentityProvided } from './events';
 
-type Recorded = VendorLegalIdentityProvided['payload'];
+type Recorded = Omit<VendorLegalIdentityProvided['payload'], 'providedAt'>;
 
 export interface VendorLegalIdentity {
   isProvided(): boolean;

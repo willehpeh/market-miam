@@ -40,6 +40,7 @@ describe('Provide Vendor Legal Identity', () => {
           shareCapital: null,
           registryCity: null,
           legalRepresentative: null,
+          providedAt: '2026-12-13T10:00:00.000Z',
         },
       }),
     ]);

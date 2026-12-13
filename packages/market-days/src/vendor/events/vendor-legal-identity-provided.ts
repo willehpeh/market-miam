@@ -16,4 +16,5 @@ export type VendorLegalIdentityProvided = DomainEvent<'VendorLegalIdentityProvid
   shareCapital: string | null;
   registryCity: string | null;
   legalRepresentative: string | null;
+  providedAt: string;
 }>
