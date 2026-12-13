@@ -403,7 +403,7 @@ describe('LegalIdentityForm', () => {
   });
 
   it.each([
-    [/dénomination/i, 'La dénomination légale est requise.'],
+    [/dénomination/i, 'La dénomination est requise.'],
     [/numéro et voie/i, 'Le numéro et la voie sont requis.'],
     [/code postal/i, 'Saisissez les cinq chiffres du code postal.'],
     [/^ville$/i, 'La ville est requise.'],

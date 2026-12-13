@@ -52,14 +52,15 @@ import { Spinner } from '../core/spinner';
               }
             </div>
             <div>
-              <label for="legalName" class="field-label">Dénomination légale</label>
+              <label for="legalName" class="field-label">Dénomination</label>
               <input id="legalName" type="text" class="mt-1" [formField]="fields.legalName"
                 [attr.aria-invalid]="flagged('legalName')"
-                [attr.aria-describedby]="flagged('legalName') ? 'legalName-error' : null"
+                [attr.aria-describedby]="flagged('legalName') ? 'legalName-error' : 'legalName-hint'"
               />
               @if (flagged('legalName')) {
-                <p id="legalName-error" role="alert" class="mt-1 text-xs text-danger">La dénomination légale est requise.</p>
+                <p id="legalName-error" role="alert" class="mt-1 text-xs text-danger">La dénomination est requise.</p>
               }
+              <p id="legalName-hint" class="mt-1 text-xs text-muted">Société : sa dénomination sociale. Entrepreneur individuel : votre nom suivi de « EI », par exemple « Margaux Dupont EI ».</p>
             </div>
             <fieldset>
               <legend class="field-label">Adresse professionnelle</legend>
