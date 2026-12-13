@@ -55,4 +55,24 @@ describe('Record Payment Taken', () => {
       }),
     ]);
   });
+
+  it('makes another code when the book already holds the first', async () => {
+    const earlier = { orderId: 'earlier-order-id' };
+    given(
+      orderPlaced({ ...earlier, paymentId: 'pi_test_earlier' }),
+      orderAccepted(earlier),
+      paymentTaken({ ...earlier, code: '123456' }),
+      orderPlaced({ number: 2 }),
+      orderAccepted(),
+    );
+
+    await recordPayment(new StubCollectionCodes('123456', '654321'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...paymentTaken({ code: '654321', takenAt: '2026-11-21T11:45:07.000Z' }),
+      }),
+    ]);
+  });
 });
