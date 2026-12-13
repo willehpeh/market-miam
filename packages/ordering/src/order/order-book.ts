@@ -65,7 +65,7 @@ export class OrderBook extends Aggregate {
   }
 
   expire(orderId: OrderId, expiredAt: Instant) {
-    if (this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value())) {
+    if (this.noLongerAwaitsAnswer(orderId)) {
       return;
     }
     const placed = this.placedOrder(orderId);
@@ -76,7 +76,7 @@ export class OrderBook extends Aggregate {
   }
 
   withdraw(orderId: OrderId, withdrawnAt: Instant) {
-    if (this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value())) {
+    if (this.noLongerAwaitsAnswer(orderId)) {
       return;
     }
     this.raise(this.orderWithdrawn(orderId, this.placedOrder(orderId), withdrawnAt));
@@ -203,6 +203,10 @@ export class OrderBook extends Aggregate {
       throw new OrderClosedError('expired');
     }
     return placed;
+  }
+
+  private noLongerAwaitsAnswer(orderId: OrderId): boolean {
+    return this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value());
   }
 
   private refuseIfAccepted(orderId: OrderId) {
