@@ -8,6 +8,7 @@ import { AccountTokens } from './account-tokens';
 import { StripeAccountTokens } from './stripe.account-tokens';
 
 const ACCOUNT_TOKENS = 'https://api.stripe.com/v2/core/account_tokens';
+const STRIPE_ADDRESS = { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' };
 
 describe('StripeAccountTokens', () => {
   let tokens: AccountTokens;
@@ -39,7 +40,7 @@ describe('StripeAccountTokens', () => {
         entity_type: 'company',
         business_details: {
           registered_name: 'Chez Marie SARL',
-          address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' },
+          address: STRIPE_ADDRESS,
           phone: '+33612345678',
           id_numbers: [{ type: 'fr_siren', value: '732829320' }],
         },
@@ -58,7 +59,7 @@ describe('StripeAccountTokens', () => {
         entity_type: 'individual',
         individual: {
           email: 'contact@chez-marie.fr',
-          address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' },
+          address: STRIPE_ADDRESS,
           phone: '+33612345678',
         },
         business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
@@ -74,7 +75,7 @@ describe('StripeAccountTokens', () => {
         entity_type: 'company',
         business_details: {
           registered_name: 'Chez Marie SARL',
-          address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' },
+          address: STRIPE_ADDRESS,
           id_numbers: [{ type: 'fr_siren', value: '732829320' }],
         },
       },
@@ -84,7 +85,7 @@ describe('StripeAccountTokens', () => {
       null,
       {
         entity_type: 'individual',
-        individual: { email: 'contact@chez-marie.fr', address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' } },
+        individual: { email: 'contact@chez-marie.fr', address: STRIPE_ADDRESS },
         business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
       },
     ],
