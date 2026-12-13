@@ -1,6 +1,6 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { StoredEvent } from '@market-miam/event-sourcing';
-import { Clock, LocalDate } from '@market-miam/common';
+import { Clock, Instant, LocalDate } from '@market-miam/common';
 import { MarketId, VendorId, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { MarketDayEvent, MarketDayId } from '../market-day';
 import { MarketScheduleViews } from '../market-schedule-view/market-schedule-views';
@@ -8,7 +8,7 @@ import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { priced } from '../market-prices-view/priced-items';
 import { ScheduledDay, scheduledDayAt } from '../market-schedule-view/scheduled-days';
-import { standingOf } from '../market-schedule-view/market-day-clock';
+import { endsAt, standingOf } from '../market-schedule-view/market-day-clock';
 import { FindLiveMarketDay } from './find-live-market-day';
 import { LiveMarketDay } from './live-market-day';
 import { Stand } from './stand';
@@ -43,7 +43,7 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     events.forEach(event => stand.apply(event));
     const pricesAtMarket = marketPrices.find(market => market.marketId === marketId)?.prices ?? {};
     const takesOrders = identity !== undefined && (identity.vatRegime === 'franchise' || usualVatBasisPoints !== undefined);
-    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, takesOrders);
+    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, takesOrders, Instant.fromParis(endsAt(scheduled)).value());
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {

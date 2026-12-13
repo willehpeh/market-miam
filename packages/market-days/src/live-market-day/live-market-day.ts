@@ -14,4 +14,5 @@ export type LiveMarketDay = {
   closed: boolean;
   phase: MarketDayPhase;
   takesOrders: boolean;
+  endsAt: string;
 };

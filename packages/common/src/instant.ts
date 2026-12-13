@@ -9,6 +9,11 @@ export class Instant {
 
   private readonly _value: string;
 
+  static fromParis(wallClock: LocalDateTime): Instant {
+    const asUtc = new Instant(`${wallClock.date().value()}T${wallClock.time().value()}:00.000Z`);
+    return asUtc.plusMinutes(-wallClock.millisUntil(asUtc.inParis()) / 60_000);
+  }
+
   constructor(value: string) {
     if (this.isWrongShape(value) || this.isInvalidIsoString(value)) {
       throw new InvalidInstantError();

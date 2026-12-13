@@ -23,6 +23,10 @@ export function calledOff(day: Timed, closedAt?: string): boolean {
   return !!closedAt && hoursOf(day).opening().isAfter(new LocalTime(closedAt));
 }
 
+export function endsAt(day: Timed): LocalDateTime {
+  return wallClockOn(day, hoursOf(day).closing());
+}
+
 // A market day lives until it ends, not until it starts — customers want the menu during
 // the market, and a vendor plans the morning of. What a missing time means is OpeningHours'
 // to say (decision 62).
