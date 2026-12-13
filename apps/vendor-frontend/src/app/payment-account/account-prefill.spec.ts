@@ -27,6 +27,10 @@ describe('AccountPrefill', () => {
     expect(detailsOf(identity)).toMatchObject({ siren: '732829320' });
   });
 
+  it('prefills the address of the mentions légales in parts', () => {
+    expect(detailsOf(identity)).toMatchObject({ address: { street: '12 rue des Halles', codePostal: '92330', town: 'Sceaux' } });
+  });
+
   it('prefills the contact email', () => {
     expect(detailsOf(identity)).toMatchObject({ contactEmail: 'contact@chez-marie.fr' });
   });
