@@ -19,6 +19,8 @@ type StartedCheckout = {
   cancelAddress: string;
 };
 
+type Hold = { accountId: string; paymentId: string };
+
 export type CompletedPage = {
   vendorId: string;
   order: {
@@ -36,8 +38,8 @@ export type CompletedPage = {
 export class InMemoryPayments implements Payments {
   private readonly completedPages = new Map<string, CompletedPage>();
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
-  private readonly captured: { accountId: string; paymentId: string }[] = [];
-  private readonly released: { accountId: string; paymentId: string }[] = [];
+  private readonly captured: Hold[] = [];
+  private readonly released: Hold[] = [];
   private reachable = true;
 
   goUnreachable(): void {
@@ -82,16 +84,12 @@ export class InMemoryPayments implements Payments {
   }
 
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
-    if (!this.reachable) {
-      throw new PaymentsUnreachableError();
-    }
+    this.refuseIfUnreachable();
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
-    if (!this.reachable) {
-      throw new PaymentsUnreachableError();
-    }
+    this.refuseIfUnreachable();
     this.released.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
@@ -104,11 +102,11 @@ export class InMemoryPayments implements Payments {
     return { marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }), orderId: new OrderId(orderId) };
   }
 
-  capturedPayments(): { accountId: string; paymentId: string }[] {
+  capturedPayments(): Hold[] {
     return [...this.captured];
   }
 
-  releasedHolds(): { accountId: string; paymentId: string }[] {
+  releasedHolds(): Hold[] {
     return [...this.released];
   }
 
@@ -134,6 +132,12 @@ export class InMemoryPayments implements Payments {
         customerEmail: new Email(customerEmail),
       },
     };
+  }
+
+  private refuseIfUnreachable(): void {
+    if (!this.reachable) {
+      throw new PaymentsUnreachableError();
+    }
   }
 }
 

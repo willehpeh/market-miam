@@ -115,8 +115,8 @@ Honeycomb, split it by account.
 - **How an order ends unanswered.** The vendor refuses it (`OrderRefused`), the customer cancels it before the
   acceptance reaches us (`OrderCancelled`), or `ExpireUnansweredOrders` expires it past its `answerBy`
   (`OrderExpired`), finding it in a view of orders awaiting an answer, the book judging the deadline against its own
-  `answerBy` whatever the view says. Each names the payment and account, for the
-  hold's release. An order already accepted refuses a refusal or cancellation (`OrderAlreadyAcceptedError`); one
+  `answerBy` whatever the view says. Each names the payment and account, so `ReleasesHolds` releases the hold from
+  the event alone, as it does an order not placed (`OrderNotPlaced`), trying again while Stripe gives no answer. An order already accepted refuses a refusal or cancellation (`OrderAlreadyAcceptedError`); one
   refused, cancelled or expired refuses any answer (`OrderClosedError`, its reason the way it ended); a repeated
   answer records nothing.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
