@@ -101,9 +101,11 @@ Then the outer layers, each after its domain:
 14. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order and
     release throw until then; held to the `Payments` contract on `FakeStripe` and in the sandbox; the order's IDs set
     on the PaymentIntent at checkout (`payment_intent_data[metadata]`); the payment webhook,
-    `v1.payment_intent.succeeded` recording `RecordPaymentTaken`; the refund and dispute webhooks; a refused
-    onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError` does; production's swap to
-    live keys once no gate below holds live payments back (decided 2026-12-11)
+    `v1.payment_intent.succeeded` recording `RecordPaymentTaken`; the hold's own time, from Stripe's event, for
+    `PlaceOrder`, so a webhook retried late doesn't lengthen the vendor's 10 minutes (found 2026-12-13); the refund
+    and dispute webhooks; a refused onboarding link throwing an error of its own, as
+    `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no gate below holds live payments
+    back (decided 2026-12-11)
 15. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
     `OrderNotPaidError` as statuses), refusing, handing over, closing and pausing for the vendor; `FindReceipt` for
     the status page and the email; `CapturesPayments` and `ReleasesHolds` registered; the `UnansweredOrdersSweep`
