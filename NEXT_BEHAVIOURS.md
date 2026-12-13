@@ -69,7 +69,7 @@ Domain and use cases:
    digits shown and typed in three pairs, *12 34 56* (step 3a, Q5); the receipt's VAT by rate goes with the email and
    the status page. Specs agreed 2026-12-13, in `test/src/ordering`: `CapturesPayments`, on `OrderAccepted`,
    captures the whole hold (`capture(accountId, paymentId)`, no amount: no partial acceptance, decided 2026-12-13) and tries again when Stripe gives no answer (`InMemoryPayments` learning capture first);
-   `RecordPaymentTaken`, from Stripe's webhook, records `PaymentTaken` with the code (`StubCollectionCodes`), makes
+   `RecordPaymentTaken`, from Stripe's `v1.payment_intent.succeeded` (decided 2026-12-13), records `PaymentTaken` with the code (`StubCollectionCodes`), makes
    another when an open order holds it, and records nothing when sent again; the code sealed under the day's key
    (`order-personal-data.spec`)
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
