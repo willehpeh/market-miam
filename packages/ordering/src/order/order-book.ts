@@ -27,6 +27,7 @@ export class OrderBook extends Aggregate {
   private readonly _paidOrders = new Set<string>();
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
+  private readonly _collectedOrders = new Set<string>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -101,6 +102,9 @@ export class OrderBook extends Aggregate {
       return { outcome: 'unmatched' };
     }
     const orderId = new OrderId(paidOrder);
+    if (this._collectedOrders.has(paidOrder)) {
+      return { outcome: 'already-collected', orderId };
+    }
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', orderId };
   }
@@ -167,6 +171,8 @@ export class OrderBook extends Aggregate {
         this.closeIfOpen(event.payload.orderId, 'released');
         break;
       case 'OrderCollected':
+        this._collectedOrders.add(event.payload.orderId);
+        break;
       case 'UnmatchedCodeEntered':
         break;
     }
