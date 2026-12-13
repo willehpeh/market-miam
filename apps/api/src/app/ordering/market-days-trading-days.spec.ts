@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
-import { LocalDate } from '@market-miam/common';
+import { Instant, LocalDate } from '@market-miam/common';
 import { Availability, Basket, BasketLineSnapshot, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
@@ -41,6 +41,12 @@ const tradingDayFor = (liveDay?: LiveMarketDay) =>
 describe('Trading days, from Market Days’ live day', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
     expect((await tradingDayFor(trading)).availabilityOf(new Basket(lines).lines())).toBe('available');
+  });
+
+  it('gives the vendor until the live day’s end to answer, when it comes within 10 minutes of the hold', async () => {
+    const answerBy = (await tradingDayFor(trading)).answerBy(new Instant(`${DATE}T12:55:00.000Z`));
+
+    expect(answerBy.value()).toBe(`${DATE}T13:00:00.000Z`);
   });
 
   it('prices a basket from the live day’s dishes, at one price or by variant', async () => {
