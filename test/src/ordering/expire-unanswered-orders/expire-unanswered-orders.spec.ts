@@ -33,10 +33,12 @@ describe('Expire Unanswered Orders', () => {
     ]);
   });
 
-  it('leaves an order whose answerBy hasn’t passed', async () => {
-    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+  it('leaves an order whose answerBy hasn’t passed, whatever the view says', async () => {
+    store.seedWith(orderBookStream(), [orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' })], { vendorId: 'vendor-id' });
+    const { vendorId, marketId, date, orderId } = orderPlaced().payload;
+    await unanswered.add({ vendorId, marketId, date, orderId, answerBy: '2026-11-21T11:40:00.000Z' });
 
-    await expireAt('2026-11-21T11:52:00.000Z');
+    await expireAt('2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([]);
   });
