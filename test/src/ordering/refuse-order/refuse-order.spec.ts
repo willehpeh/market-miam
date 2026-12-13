@@ -3,13 +3,14 @@ import {
   LateAnswerError,
   OrderAlreadyAcceptedError,
   OrderBooks,
+  OrderClosedError,
   RefuseOrder,
   RefuseOrderHandler,
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
 
 describe('Refuse Order', () => {
   let store: InMemoryEventStore;
@@ -63,6 +64,18 @@ describe('Refuse Order', () => {
 
     await expect(refuseAt('2026-11-21T11:46:00.000Z')).rejects.toThrow(OrderAlreadyAcceptedError);
 
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['cancelled', orderCancelled()],
+  ])('refuses to refuse an order already %s, recording nothing', async (reason, ending) => {
+    given(orderPlaced(), ending);
+
+    const refusal = refuseAt('2026-11-21T11:46:00.000Z');
+
+    await expect(refusal).rejects.toThrow(OrderClosedError);
+    await expect(refusal).rejects.toMatchObject({ reason });
     expect(store.newEvents()).toEqual([]);
   });
 });
