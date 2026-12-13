@@ -12,6 +12,7 @@ import {
   Registration,
   RegistrationId,
   StartPaymentAccountRegistrationHandler,
+  StorefrontAddresses,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
@@ -51,7 +52,7 @@ describe('Creates Payment Accounts', () => {
     );
     return new PollingSubscription(
       store,
-      new CreatesPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW)),
+      new CreatesPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW), storefronts, new StorefrontAddresses('https://{subdomain}.marketmiam.test')),
       new InMemoryCheckpoint('creates-payment-accounts'),
     );
   }
@@ -63,6 +64,15 @@ describe('Creates Payment Accounts', () => {
     await subscribe(accounts).poll();
 
     expect(accounts.accountsMadeFor(registration.registrationId)).toEqual([InMemoryPaymentAccounts.accountIdFor(registration.registrationId)]);
+  });
+
+  it('creates the account at the vendor’s storefront as its business address', async () => {
+    const accounts = new InMemoryPaymentAccounts();
+    await start();
+
+    await subscribe(accounts).poll();
+
+    expect(accounts.businessUrlOf(InMemoryPaymentAccounts.accountIdFor(registration.registrationId))).toBe('https://chez-sonde.marketmiam.test/');
   });
 
   it('records the registration failed when Stripe refuses the account for good', async () => {
