@@ -68,7 +68,7 @@ Domain and use cases:
    payment recorded, the customer's code made as the book records the payment, from a random source behind a port, 6
    digits shown and typed in three pairs, *12 34 56* (step 3a, Q5); the receipt's VAT by rate goes with the email and
    the status page. Specs agreed 2026-12-13, in `test/src/ordering`: `CapturesPayments`, on `OrderAccepted`,
-   captures the hold and tries again when Stripe gives no answer (`InMemoryPayments` learning capture first);
+   captures the whole hold (`capture(accountId, paymentId)`, no amount: no partial acceptance, decided 2026-12-13) and tries again when Stripe gives no answer (`InMemoryPayments` learning capture first);
    `RecordPaymentTaken`, from Stripe's webhook, records `PaymentTaken` with the code (`StubCollectionCodes`), makes
    another when an open order holds it, and records nothing when sent again; the code sealed under the day's key
    (`order-personal-data.spec`)
