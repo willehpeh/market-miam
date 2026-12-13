@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -42,8 +42,11 @@ describe('Enter Code', () => {
     ]);
   });
 
-  it('answers that the code’s order was already collected, recording nothing', async () => {
-    given(...paidOrder('order-id', 1, '123456'), orderCollected());
+  it.each([
+    ['with its code', orderCollected()],
+    ['without it', orderCollectedWithoutCode()],
+  ])('answers that the code’s order was already collected %s, recording nothing', async (_way, collection) => {
+    given(...paidOrder('order-id', 1, '123456'), collection);
 
     const entry = await enterAt('2026-11-21T11:55:00.000Z', '123456');
 
