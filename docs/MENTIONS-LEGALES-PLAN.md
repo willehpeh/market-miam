@@ -96,7 +96,7 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
   before any lookup or save.
 - **Prefill:** the `CompanyRegistry` port. `RechercheEntreprisesCompanyRegistry` calls the API from
   the browser (CORS open) and keeps a result only when an establishment carries the exact SIRET.
-  It fills dénomination (`nom_raison_sociale`, else `nom_complet`), the establishment's street, code postal and town (ADR 0054, 2026-12-13),
+  It fills dénomination (`nom_raison_sociale`, else `nom_complet`, followed by EI for an entrepreneur individuel), the establishment's street, code postal and town (ADR 0054, 2026-12-13),
   and EI vs société. Nothing found, or the API down → "introuvable", manual entry. `FakeCompanyRegistry` in specs.
 - **Phone** prefilled from the storefront's until an identity is on record; the field says it is published.
 - **Contact email** is required and starts empty, unlike ADR 0054's "default it": the frontend

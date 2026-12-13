@@ -168,6 +168,10 @@ duty and move onto the page only if a sale is ever concluded there.
   code postal of five digits. The company registry fills all three: recherche-entreprises' `adresse`
   ends with the establishment's `code_postal` and `libelle_commune`, so the street is `adresse`
   without them, and the whole `adresse` when it ends otherwise.
+- **The name asked for is the *Dénomination***, not a *dénomination légale*, which no text names: a
+  société's dénomination sociale, or an entrepreneur individuel's name followed by EI, as the hint
+  under the field says with an example. The registry's name for an EI is prefilled with EI after it.
+  Read from Code de commerce L526-22 and R526-26 unverified; the lawyer's D5 asks.
 - **No event held a one-line address**, the live client not having given their mentions légales,
   so no reader handles the old shape.
 
