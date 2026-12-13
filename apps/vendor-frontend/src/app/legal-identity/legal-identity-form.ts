@@ -260,7 +260,7 @@ export class LegalIdentityForm {
       return company
         ? {
             ...previous.value,
-            legalName: company.legalName,
+            legalName: company.individual ? `${company.legalName} EI` : company.legalName,
             street: company.street,
             codePostal: company.codePostal,
             town: company.town,
