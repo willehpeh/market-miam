@@ -49,7 +49,7 @@ describe('RechercheEntreprisesCompanyRegistry', () => {
   it("finds an entrepreneur individuel's name and the address of the establishment", () => {
     search('73282932000074').flush({ results: [result()] });
 
-    expect(found).toEqual({ legalName: 'MARGAUX DUPONT', street: 'ADRESSE DE 73282932000074 69004 LYON', codePostal: '69004', town: 'LYON', individual: true });
+    expect(found).toEqual({ legalName: 'MARGAUX DUPONT', street: 'ADRESSE DE 73282932000074', codePostal: '69004', town: 'LYON', individual: true });
   });
 
   it('reads the street without its code postal and town, which it reads apart', () => {
@@ -61,13 +61,13 @@ describe('RechercheEntreprisesCompanyRegistry', () => {
   it("names a société by its raison sociale", () => {
     search('73282932000074').flush({ results: [result({ nom_raison_sociale: 'MARGAUX SARL', individual: false })] });
 
-    expect(found).toEqual({ legalName: 'MARGAUX SARL', street: 'ADRESSE DE 73282932000074 69004 LYON', codePostal: '69004', town: 'LYON', individual: false });
+    expect(found).toEqual({ legalName: 'MARGAUX SARL', street: 'ADRESSE DE 73282932000074', codePostal: '69004', town: 'LYON', individual: false });
   });
 
   it('takes the address of the establishment the SIRET names, not the first', () => {
     search('73282932000074').flush({ results: [result({ sirets: ['73282932000066', '73282932000074'] })] });
 
-    expect(found?.street).toBe('ADRESSE DE 73282932000074 69004 LYON');
+    expect(found?.street).toBe('ADRESSE DE 73282932000074');
   });
 
   // The search is full-text: a near-miss can come back for a SIRET that names nobody.
