@@ -15,7 +15,7 @@ As of 2026-12-13.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, the market day ends: its specs to grill
+  next, item 1, the market day ends: its specs agreed (`docs/MARKET-DAY-ENDS-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 9); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,9 +65,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. the market day ends: holds released; paid orders not collected become no-shows, unless the vendor closed by hand
-   and didn't reopen, which refunds them; closing by hand refuses orders awaiting an answer; the day's totals by VAT
-   rate (step 5)
+1. the market day ends: closing by hand refuses orders awaiting an answer; paid orders not collected become no-shows
+   at the end time, or are forfeited by the vendor and refunded if the day was closed by hand and not reopened, or
+   is no longer scheduled; a close reaches Ordering through a new bridge package, `market-days-to-ordering` (step 5;
+   decided 2026-12-13, decisions and 25 specs in `docs/MARKET-DAY-ENDS-SPECS.md`, deleted when the item lands)
 2. a refund recorded from Stripe's webhook, with its amount, partial ones included; a dispute opened, then won or lost
    (step 6, Q8, K6)
 3. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out* refusing
@@ -101,7 +102,8 @@ Then the outer layers, each after its domain:
     captured by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the status page and
     the email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and `WithdrawsHeldOrders`
     registered; the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders
-    awaiting an answer in Postgres, by deadline and by vendor; the code's random source, 6 digits, behind
+    awaiting an answer in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders`
+    registered, and a sweep dispatching `EndUncollectedOrders` each minute (decided 2026-12-13); the code's random source, 6 digits, behind
     `CollectionCodes`; cancelling and the status page for the customer
 11. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
     *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris*
@@ -111,7 +113,8 @@ Then the outer layers, each after its domain:
     pairs, *12 34 56*, a code matching no paid order said above the keypad, its digits kept, and one whose order was
     already collected said so, showing the order (frames 6, 7); *remis sans code* (frame 8); the pause (frames 9, 10);
     closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
-    2026-12-05)
+    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
+    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
 12. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
     as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
     released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*)
@@ -132,6 +135,9 @@ Held for a trigger:
 * today's absence closing the day for orders, or refused for closing it — when a screen can declare one
 * a checkout without our order ID going quiet and logged — if Q14 moves vendors to the full Dashboard
 * which of closed and ended wins — while only the customer's message differs
+* the day's totals by VAT rate, with the monthly and annual closings and the publisher's attestation (Legal → Cash
+  register) — when the first VAT-registered vendor takes orders, the accountant having answered K6 and K8; the live
+  client is under the *franchise en base*, exempt (decided 2026-12-13)
 * the rate limit counting IPv6 visitors by their /64 — when `api.marketmiam.fr` gets an IPv6 address; its counts
   shared — when the api runs a second instance
 * the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing
@@ -163,6 +169,9 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
+10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected: ask again
+    at `min(endsAt, now + 15 minutes)` instead — when Honeycomb shows `FindLiveMarketDay` near the top (decided
+    2026-12-13)
 
 ## Product
 
