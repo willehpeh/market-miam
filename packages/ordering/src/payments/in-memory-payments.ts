@@ -35,6 +35,7 @@ export type CompletedPage = {
 export class InMemoryPayments implements Payments {
   private readonly completedPages = new Map<string, CompletedPage>();
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
+  private readonly captured: { accountId: string; paymentId: string }[] = [];
 
   complete(checkoutId: string, page: CompletedPage): void {
     this.completedPages.set(checkoutId, page);
@@ -67,6 +68,14 @@ export class InMemoryPayments implements Payments {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
     this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()), successAddress: successAddress.value(), cancelAddress: cancelAddress.value() });
     return new Url(address);
+  }
+
+  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
+  }
+
+  capturedPayments(): { accountId: string; paymentId: string }[] {
+    return [...this.captured];
   }
 
   checkoutAt(address: string): StartedCheckout | undefined {
