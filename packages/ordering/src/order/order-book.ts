@@ -1,9 +1,10 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { OrderEvent, OrderPlaced, OrderNotPlaced } from './events';
+import { OrderAccepted, OrderEvent, OrderPlaced, OrderNotPlaced } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
+import { OrderId } from './order-id';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
@@ -24,6 +25,10 @@ export class OrderBook extends Aggregate {
       : this.orderNotPlaced(held, availability, receivedAt));
   }
 
+  accept(orderId: OrderId, acceptedAt: Instant) {
+    this.raise(this.orderAccepted(orderId, acceptedAt));
+  }
+
   streamId(): string {
     return `ordering-order-book/${this._day.id()}`;
   }
@@ -36,6 +41,8 @@ export class OrderBook extends Aggregate {
         break;
       case 'OrderNotPlaced':
         this._holdsRecorded.add(event.payload.orderId);
+        break;
+      case 'OrderAccepted':
         break;
     }
   }
@@ -56,6 +63,14 @@ export class OrderBook extends Aggregate {
         placedAt: placedAt.value(),
         answerBy: answerBy.value(),
       },
+      version: 1,
+    };
+  }
+
+  private orderAccepted(orderId: OrderId, acceptedAt: Instant): OrderAccepted {
+    return {
+      type: 'OrderAccepted',
+      payload: { ...this._day.value(), orderId: orderId.value(), acceptedAt: acceptedAt.value() },
       version: 1,
     };
   }
