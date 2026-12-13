@@ -21,4 +21,8 @@ export class VatRate {
   basisPoints(): number {
     return this.points;
   }
+
+  includedIn(ttc: number): number {
+    return Math.round((ttc * this.points) / (10_000 + this.points));
+  }
 }

@@ -1,3 +1,4 @@
+import { VatRate } from '@market-miam/shared-kernel';
 import { OrderLineSnapshot } from './order-line';
 import { OrderPlaced } from './events';
 
@@ -49,7 +50,7 @@ function vatByRate(lines: OrderLineSnapshot[]): VatAtRate[] {
   return [...ttcByRate.entries()]
     .sort(([a], [b]) => a - b)
     .map(([vatBasisPoints, ttc]) => {
-      const vat = Math.round((ttc * vatBasisPoints) / (10_000 + vatBasisPoints));
+      const vat = VatRate.fromBasisPoints(vatBasisPoints).includedIn(ttc);
       return { vatBasisPoints, ttc, vat, ht: ttc - vat };
     });
 }
