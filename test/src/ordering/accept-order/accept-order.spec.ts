@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { AcceptOrder, AcceptOrderHandler, OrderBooks, OrderClosedError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
+import { holdReleased, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
@@ -87,6 +87,16 @@ describe('Accept Order', () => {
 
     await expect(acceptance).rejects.toThrow(OrderClosedError);
     await expect(acceptance).rejects.toMatchObject({ reason });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to accept an order whose hold was released, recording nothing', async () => {
+    given(orderPlaced(), holdReleased());
+
+    const acceptance = acceptAt('2026-11-21T11:46:00.000Z');
+
+    await expect(acceptance).rejects.toThrow(OrderClosedError);
+    await expect(acceptance).rejects.toMatchObject({ reason: 'released' });
     expect(store.newEvents()).toEqual([]);
   });
 });
