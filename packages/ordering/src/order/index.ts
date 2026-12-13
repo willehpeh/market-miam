@@ -25,7 +25,6 @@ export * from './order-id';
 export * from './collection-code';
 export * from './collection-codes';
 export * from './receipt';
-export * from './late-answer.error';
 export * from './unknown-order.error';
 export * from './order-already-accepted.error';
 export * from './order-closed.error';

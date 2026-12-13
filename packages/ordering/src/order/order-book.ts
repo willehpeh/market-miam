@@ -7,7 +7,6 @@ import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
 import { CollectionCode } from './collection-code';
 import { CollectionCodes } from './collection-codes';
-import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
@@ -166,7 +165,7 @@ export class OrderBook extends Aggregate {
     this.refuseIfClosed(orderId);
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(at)) {
-      throw new LateAnswerError();
+      throw new OrderClosedError('expired');
     }
     return placed;
   }
