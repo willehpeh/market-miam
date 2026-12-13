@@ -83,4 +83,12 @@ describe('BusinessIdentityView', () => {
 
     expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-11-12T09:00:00.000Z' });
   });
+
+  it('records no time for a business identity given before times were recorded', async () => {
+    given(legalIdentityProvided('vendor-id', { providedAt: undefined }));
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: null });
+  });
 });
