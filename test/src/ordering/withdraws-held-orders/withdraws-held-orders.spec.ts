@@ -1,46 +1,13 @@
-import {
-  CheckpointedProcessor,
-  DomainEvent,
-  InMemoryCheckpoint,
-  InMemoryEventStore,
-  PollingSubscription,
-  Processor,
-} from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, OrderWithdrawn, WithdrawsHeldOrders } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, merchantStream } from '../merchant-events';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-type OrderWithdrawn = DomainEvent<'OrderWithdrawn', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  paymentId: string;
-  accountId: string;
-  withdrawnAt: string;
-}>;
 
 const orderWithdrawn = (withdrawnAt: string): OrderWithdrawn => {
   const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
   return { type: 'OrderWithdrawn', payload: { vendorId, orderId, marketId, date, paymentId, accountId, withdrawnAt }, version: 1 };
 };
-
-@CheckpointedProcessor('withdraws-held-orders')
-class WithdrawsHeldOrders implements Processor {
-  constructor(
-    private readonly unanswered: InMemoryUnansweredOrders,
-    private readonly orderBooks: OrderBooks,
-  ) {}
-
-  handle(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  eventTypes(): string[] {
-    return ['PaymentAccountDisabled'];
-  }
-}
 
 describe('Withdraws Held Orders', () => {
   const vendorId = orderPlaced().payload.vendorId;

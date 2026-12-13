@@ -4,6 +4,7 @@ import { OrderAccepted } from './order-accepted';
 import { OrderRefused } from './order-refused';
 import { OrderCancelled } from './order-cancelled';
 import { OrderExpired } from './order-expired';
+import { OrderWithdrawn } from './order-withdrawn';
 import { PaymentTaken } from './payment-taken';
 import { HoldReleased } from './hold-released';
 import { PaymentCapturedByHand } from './payment-captured-by-hand';
@@ -15,6 +16,7 @@ export type OrderEvent =
   | OrderRefused
   | OrderCancelled
   | OrderExpired
+  | OrderWithdrawn
   | PaymentTaken
   | PaymentCapturedByHand
   | HoldReleased;
