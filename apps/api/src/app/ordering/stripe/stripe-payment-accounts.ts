@@ -20,6 +20,8 @@ import { StripeApi } from './stripe-api';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
+const PREPARED_DISHES = 'Plats préparés vendus sur les marchés, commandés en ligne et retirés au stand.';
+const CATERER = '5811';
 
 const TOKEN_ERRORS = ['token_expired', 'token_already_used'];
 
@@ -48,9 +50,9 @@ export class StripePaymentAccounts implements PaymentAccounts {
         dashboard: 'express',
         defaults: {
           responsibilities: { fees_collector: 'stripe', losses_collector: 'stripe' },
-          profile: { business_url: businessUrl.value() },
+          profile: { business_url: businessUrl.value(), product_description: PREPARED_DISHES },
         },
-        configuration: { merchant: { capabilities: { card_payments: { requested: true } } } },
+        configuration: { merchant: { mcc: CATERER, capabilities: { card_payments: { requested: true } } } },
         metadata: { vendorId, registrationId },
       },
       idempotencyKey: registrationId,
