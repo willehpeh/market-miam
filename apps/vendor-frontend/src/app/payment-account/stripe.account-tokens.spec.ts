@@ -68,7 +68,11 @@ describe('StripeAccountTokens', () => {
       'SARL',
       {
         entity_type: 'company',
-        business_details: { registered_name: 'Chez Marie SARL', id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
+        business_details: {
+          registered_name: 'Chez Marie SARL',
+          address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' },
+          id_numbers: [{ type: 'fr_siren', value: '732829320' }],
+        },
       },
     ],
     [

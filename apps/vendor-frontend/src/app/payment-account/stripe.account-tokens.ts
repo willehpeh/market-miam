@@ -26,7 +26,10 @@ export class StripeAccountTokens implements AccountTokens {
     const idNumbers = [{ type: 'fr_siren', value: details.siren }];
     switch (details.entity) {
       case 'company':
-        return { entity_type: 'company', business_details: { registered_name: details.legalName, phone, id_numbers: idNumbers } };
+        return {
+          entity_type: 'company',
+          business_details: { registered_name: details.legalName, address: this.addressOf(details), phone, id_numbers: idNumbers },
+        };
       case 'individual':
         return {
           entity_type: 'individual',
@@ -36,5 +39,9 @@ export class StripeAccountTokens implements AccountTokens {
       default:
         return details satisfies never;
     }
+  }
+
+  private addressOf({ address }: AccountDetails) {
+    return { line1: address.street, postal_code: address.codePostal, city: address.town, country: 'fr' };
   }
 }
