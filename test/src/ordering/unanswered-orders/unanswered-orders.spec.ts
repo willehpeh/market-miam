@@ -1,7 +1,7 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUnansweredOrders, UnansweredOrdersProjection } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderPlaced, orderRefused } from '../order-events';
 
 describe('Unanswered orders', () => {
   let store: InMemoryEventStore;
@@ -26,5 +26,17 @@ describe('Unanswered orders', () => {
     expect(await orders.pastAnswerBy(AFTER_EVERY_ANSWER)).toEqual([
       { vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', orderId: 'order-id', answerBy: '2026-11-21T11:52:00.000Z' },
     ]);
+  });
+
+  it.each([
+    ['accepted', orderAccepted()],
+    ['refused', orderRefused()],
+    ['cancelled', orderCancelled()],
+  ])('drops an order once %s', async (_, answer) => {
+    given(orderPlaced(), answer);
+
+    await subscription.poll();
+
+    expect(await orders.pastAnswerBy(AFTER_EVERY_ANSWER)).toEqual([]);
   });
 });
