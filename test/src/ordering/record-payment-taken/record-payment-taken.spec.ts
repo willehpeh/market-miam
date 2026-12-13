@@ -4,6 +4,7 @@ import {
   CollectionCodes,
   InMemoryPayments,
   OrderBooks,
+  PaymentCapturedByHand,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
   UnknownOrderError,
@@ -27,16 +28,6 @@ class StubCollectionCodes implements CollectionCodes {
     return code;
   }
 }
-
-type PaymentCapturedByHand = DomainEvent<'PaymentCapturedByHand', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  paymentId: string;
-  accountId: string;
-  capturedAt: string;
-}>;
 
 const paymentCapturedByHand = ({ capturedAt }: { capturedAt: string }): PaymentCapturedByHand => {
   const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;

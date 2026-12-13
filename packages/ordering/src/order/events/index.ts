@@ -6,4 +6,5 @@ export * from './order-cancelled';
 export * from './order-expired';
 export * from './payment-taken';
 export * from './hold-released';
+export * from './payment-captured-by-hand';
 export * from './order-event';

@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { HoldReleased, OrderAccepted, OrderCancelled, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentTaken } from './events';
+import { HoldReleased, OrderAccepted, OrderCancelled, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentCapturedByHand, PaymentTaken } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -78,6 +78,10 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.refuseIfUnknown(orderId);
+    if (!this._acceptedOrders.has(orderId.value())) {
+      this.raise(this.paymentCapturedByHand(orderId, this.placedOrder(orderId), takenAt));
+      return;
+    }
     this.raise(this.paymentTaken(orderId, this.codeFor(orderId, codes), takenAt));
   }
 
@@ -132,6 +136,8 @@ export class OrderBook extends Aggregate {
           this._codesGiven.add(event.payload.code);
         }
         this._paidOrders.add(event.payload.orderId);
+        break;
+      case 'PaymentCapturedByHand':
         break;
       case 'HoldReleased':
         this._releasedHolds.add(event.payload.orderId);
@@ -249,6 +255,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'PaymentTaken',
       payload: { ...this._day.value(), orderId: orderId.value(), ...code, takenAt: takenAt.value() },
+      version: 1,
+    };
+  }
+
+  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: PlacedOrder, capturedAt: Instant): PaymentCapturedByHand {
+    return {
+      type: 'PaymentCapturedByHand',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, capturedAt: capturedAt.value() },
       version: 1,
     };
   }
