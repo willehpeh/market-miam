@@ -87,7 +87,7 @@ Honeycomb, split it by account.
 - **Why:** the vendor reads an order by its number in the day (*n° 14*), quoted later to the
   customer, so it is recorded on `OrderPlaced`, counting the day's placed orders; a refused order
   takes none. Counting needs one stream that sees the day, whose concurrency check stops two
-  orders taking one number. Step 4's code unique among the day's open orders, closing by hand,
+  orders taking one number. Step 4's code unique across the day's book (2026-12-13), closing by hand,
   the day's end, the pause and the day's key are rules over the same day.
 - **Cost:** every order event of the day, the vendor's taps and Stripe's webhooks alike, appends
   to one stream; a conflict is retried, by Stripe for a webhook. The book is folded whole for each

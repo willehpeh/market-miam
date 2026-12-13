@@ -1,5 +1,5 @@
 import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
-import { Instant } from '@market-miam/common';
+import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
@@ -55,7 +55,7 @@ export class InMemoryTradingDays implements TradingDays {
     return new ScheduledTradingDay({
       ...this.stand,
       menu: new Map(this.stand.menu),
-      endsAt: this.endsAt ?? new Instant(`${day.value().date}T23:59:00.000Z`),
+      endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
   }
 }
