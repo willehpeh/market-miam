@@ -27,9 +27,9 @@ As of 2026-12-13.
   Stripe from the vendor app (plan, R4)
 * the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
   (`docs/ordering-board/avocat.html`)
-* the accountant — brief ready to send, 8 questions, K7 confirming the VAT rates the vendor app offers, K8 the
-  receipt's VAT rounding, K3 how long a departed vendor's receipts stay reproducible, ADR 0056's five years then
-  amended to match
+* the accountant — brief ready to send, 9 questions, K7 confirming the VAT rates the vendor app offers, K8 the
+  receipt's VAT rounding, K9 whether a payment refunded in full, with no sale, needs a receipt, K3 how long a departed
+  vendor's receipts stay reproducible, ADR 0056's five years then amended to match
   (`docs/ordering-board/expert-comptable.html`)
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
@@ -67,7 +67,13 @@ Domain and use cases:
 
 1. a payment taken on an order never accepted, captured by hand: refunded, the vendor alerted (found 2026-12-13); a
    vendor's Express Dashboard can capture a hold: it sends `charge.captured` then `payment_intent.succeeded`, as our
-   own capture does, the event's `request.id` empty (sandbox, 2026-12-13)
+   own capture does, the event's `request.id` empty (sandbox, 2026-12-13). Decided 2026-12-13: `RecordPaymentTaken`
+   records `PaymentCapturedByHand`, not `PaymentTaken` without a code, for any order not accepted, one awaiting an
+   answer, ended or not placed, so `PaymentTaken` always carries a code; it ends an order still open
+   (`OrderClosedError`, reason `captured-by-hand`); `RefundsPaymentsCapturedByHand` refunds it in full; no receipt
+   (`OrderNotPaidError`; the accountant's K9); a payment for an order the book has never heard of is still refused.
+   The vendor told in the app, by push and by email, the customer by the refund email (items 14, 16), the admin app
+   alerted (its alarm the owner's to design)
 2. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
    (step 3b, R4, Q11)
 3. an order handed over with its code, matched against the day's open orders; a paid order handed over without it, as
@@ -99,10 +105,11 @@ Then the outer layers, each after its domain:
     `v1.payment_intent.succeeded` recording `RecordPaymentTaken`, `v1.payment_intent.canceled` recording
     `RecordHoldReleased`; the hold's own time, from Stripe's event, for `PlaceOrder`, so a webhook retried late
     doesn't lengthen the vendor's 10 minutes (found 2026-12-13); a hold already released, by Stripe's 7-day expiry or
-    the vendor, released without an error, so `ReleasesHolds` doesn't retry forever (found 2026-12-13; Stripe's answer
-    to cancelling one checked in the sandbox first); the refund and dispute webhooks; a refused onboarding link
-    throwing an error of its own, as `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no
-    gate below holds live payments back (decided 2026-12-11)
+    the vendor, released without an error, as is a hold already captured by hand, so `ReleasesHolds` doesn't retry
+    forever (found 2026-12-13; Stripe's answer to cancelling one checked in the sandbox first); a refund sent with an
+    idempotency key built from the payment, one already refunded counted as done (decided 2026-12-13); the refund and
+    dispute webhooks; a refused onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError`
+    does; production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
 13. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
     `OrderNotPaidError` as statuses), refusing, handing over, closing and pausing for the vendor; `FindReceipt` for
     the status page and the email; `CapturesPayments` and `ReleasesHolds` registered; the `UnansweredOrdersSweep`
