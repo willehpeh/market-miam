@@ -21,6 +21,7 @@ import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
 
+const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 const NOW = '2026-11-16T09:00:05.000Z';
 
 describe('Creates Payment Accounts', () => {
@@ -28,7 +29,8 @@ describe('Creates Payment Accounts', () => {
   const requested: Registration = {
     vendorId: registration.vendorId,
     registrationId: new RegistrationId(registration.registrationId),
-    accountToken: new AccountToken(registration.accountToken), businessUrl: new Url('https://chez-sonde.marketmiam.test/'),
+    accountToken: new AccountToken(registration.accountToken),
+    businessUrl: STOREFRONT_HOME,
   };
 
   let store: InMemoryEventStore;

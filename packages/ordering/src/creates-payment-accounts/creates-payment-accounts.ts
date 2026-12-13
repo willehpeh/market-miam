@@ -1,10 +1,10 @@
-import { Clock } from '@market-miam/common';
+import { Clock, Url } from '@market-miam/common';
 import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { VendorId } from '@market-miam/shared-kernel';
 import { FailPaymentAccountRegistration } from '../fail-payment-account-registration';
 import { PaymentAccountRegistrationStarted } from '../merchant/events';
 import { AccountToken, PaymentAccounts, Registration, RegistrationId } from '../payment-accounts';
 import { PublishedStorefronts, StorefrontAddresses } from '../published-storefronts';
-import { VendorId } from '@market-miam/shared-kernel';
 
 @CheckpointedProcessor('creates-payment-accounts')
 export class CreatesPaymentAccounts implements Processor {
@@ -17,9 +17,7 @@ export class CreatesPaymentAccounts implements Processor {
   ) {}
 
   async handle(event: StoredEvent<PaymentAccountRegistrationStarted>): Promise<void> {
-    const { vendorId, registrationId, accountToken } = event.payload;
-    const businessUrl = this.addresses.home(await this.storefronts.subdomainOf(new VendorId(vendorId)));
-    const registration = { vendorId, registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken), businessUrl };
+    const registration = await this.registrationFrom(event.payload);
     if ((await this.accounts.createFor(registration)) === 'refused') {
       await this.fail(registration);
     }
@@ -27,6 +25,19 @@ export class CreatesPaymentAccounts implements Processor {
 
   eventTypes(): string[] {
     return ['PaymentAccountRegistrationStarted'];
+  }
+
+  private async registrationFrom({ vendorId, registrationId, accountToken }: PaymentAccountRegistrationStarted['payload']): Promise<Registration> {
+    return {
+      vendorId,
+      registrationId: new RegistrationId(registrationId),
+      accountToken: new AccountToken(accountToken),
+      businessUrl: await this.storefrontHomeOf(vendorId),
+    };
+  }
+
+  private async storefrontHomeOf(vendorId: string): Promise<Url> {
+    return this.addresses.home(await this.storefronts.subdomainOf(new VendorId(vendorId)));
   }
 
   private fail({ vendorId, registrationId }: Registration): Promise<void> {

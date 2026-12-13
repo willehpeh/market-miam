@@ -15,6 +15,8 @@ import {
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 
+const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
+
 export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
   newAccountToken(): Promise<string>;
@@ -30,7 +32,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
 
-      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: STOREFRONT_HOME });
 
       expect(creation).toBe('created');
       expect(await accountsMadeFor(registrationId)).toHaveLength(1);
@@ -38,7 +40,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
 
     it('answers created for a registration sent again, and still makes one account', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
-      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') };
+      const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken: new AccountToken(await newAccountToken()), businessUrl: STOREFRONT_HOME };
       await accounts.createFor(registration);
 
       const creation = await accounts.createFor(registration);
@@ -50,9 +52,9 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
     it("refuses a token that already made another registration's account", async () => {
       const { accounts, newAccountToken } = await create();
       const accountToken = new AccountToken(await newAccountToken());
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken, businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken, businessUrl: STOREFRONT_HOME });
 
-      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken, businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      const creation = await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(`registration-${randomUUID()}`), accountToken, businessUrl: STOREFRONT_HOME });
 
       expect(creation).toBe('refused');
     });
@@ -60,7 +62,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
     it('makes a link to the onboarding of an account it made, on the payment provider’s site', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: STOREFRONT_HOME });
       const [accountId] = await accountsMadeFor(registrationId);
 
       const link = accounts.onboardingLinkFor(new PaymentAccountId(accountId), {
@@ -83,7 +85,7 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
     it('reads a new account, for its vendor and registration, its card payments inactive, awaiting the vendor', async () => {
       const { accounts, newAccountToken, accountsMadeFor } = await create();
       const registrationId = `registration-${randomUUID()}`;
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(await newAccountToken()), businessUrl: STOREFRONT_HOME });
       const [accountId] = await accountsMadeFor(registrationId);
 
       const account = await accounts.read(new PaymentAccountId(accountId));
