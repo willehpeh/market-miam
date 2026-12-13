@@ -10,7 +10,7 @@ export class BusinessIdentityViewProjection implements Projection {
 
   private readonly handlers = new EventHandlers<VendorLegalIdentityProvided | StorefrontInformationEdited>({
     VendorLegalIdentityProvided: e => this.handleProvided(e),
-    StorefrontInformationEdited: e => this.store.recordName(vendorIdFrom(e), new Fingerprint([e.payload.name]).value(), e.payload.editedAt),
+    StorefrontInformationEdited: e => this.store.recordName(vendorIdFrom(e), new Fingerprint([e.payload.name]).value(), e.payload.editedAt ?? null),
   });
 
   constructor(private readonly store: BusinessIdentityViewStore) {}
