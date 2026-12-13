@@ -71,8 +71,9 @@ Domain and use cases:
    whole hold, `capture(accountId, paymentId)` with no amount (no partial acceptance), and tries again when Stripe gives
    no answer (`InMemoryPayments` learning capture first); `RecordPaymentTaken`, from Stripe's
    `v1.payment_intent.succeeded`, finds the order through `Payments`, which answers a succeeded payment's order from the
-   PaymentIntent's metadata, records `PaymentTaken` with the code (`StubCollectionCodes`), makes another when an open
-   order holds it, and records nothing when sent again; the code sealed under the day's key (`order-personal-data.spec`)
+   PaymentIntent's metadata, records `PaymentTaken` with the code (`StubCollectionCodes`), makes another when the book
+   already holds it, paid or collected (decided 2026-12-13), and records nothing when sent again; the code sealed under
+   the day's key (`order-personal-data.spec`)
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
    day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
