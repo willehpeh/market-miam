@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderPlaced, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderPlaced, paymentTaken } from '../order-events';
 
 describe('Hand Over Without Code', () => {
   let store: InMemoryEventStore;
@@ -25,5 +25,16 @@ describe('Hand Over Without Code', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollectedWithoutCode({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
+  });
+
+  it.each([
+    ['with its code', orderCollected()],
+    ['without it', orderCollectedWithoutCode()],
+  ])('records nothing for an order already collected %s', async (_way, collection) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), collection);
+
+    await handOverAt('2026-11-21T11:55:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
