@@ -1,4 +1,5 @@
 import { Instant } from '@market-miam/common';
+import { VendorId } from '@market-miam/shared-kernel';
 import { UnansweredOrder } from './unanswered-order';
 import { UnansweredOrders } from './unanswered-orders';
 import { UnansweredOrdersStore } from './unanswered-orders.store';
@@ -16,6 +17,10 @@ export class InMemoryUnansweredOrders implements UnansweredOrders, UnansweredOrd
 
   async pastAnswerBy(now: Instant): Promise<UnansweredOrder[]> {
     return this.orders.filter((order) => new Instant(order.answerBy).isBefore(now));
+  }
+
+  async awaitingAnswerFrom(vendorId: VendorId): Promise<UnansweredOrder[]> {
+    return this.orders.filter((order) => order.vendorId === vendorId.value());
   }
 
   async clear(): Promise<void> {
