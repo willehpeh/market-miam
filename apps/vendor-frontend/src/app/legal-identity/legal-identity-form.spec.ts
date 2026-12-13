@@ -294,6 +294,12 @@ describe('LegalIdentityForm', () => {
     expect(page.privacyPolicyLink()).toHaveAttribute('href', 'https://marketmiam.fr/confidentialite-traiteurs');
   });
 
+  it('says what to give as the dénomination, with an example', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    expect(page.legalNameField()).toHaveAccessibleDescription();
+  });
+
   it('says the phone is published', async () => {
     const page = await LegalIdentityFormPageObject.render();
 
