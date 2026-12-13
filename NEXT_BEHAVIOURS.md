@@ -15,7 +15,7 @@ As of 2026-12-13.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, a payment taken by hand on an order never accepted: first the sandbox check, then its specs to grill
+  next, item 1, a payment taken by hand on an order never accepted: its specs to grill
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 12); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,8 +65,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. a payment taken on an order never accepted, captured by hand: refunded, the vendor alerted (found 2026-12-13);
-   first check in the sandbox whether a vendor's Express Dashboard can capture at all
+1. a payment taken on an order never accepted, captured by hand: refunded, the vendor alerted (found 2026-12-13); a
+   vendor's Express Dashboard can capture a hold: it sends `charge.captured` then `payment_intent.succeeded`, as our
+   own capture does, the event's `request.id` empty (sandbox, 2026-12-13)
 2. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
    (step 3b, R4, Q11)
 3. an order handed over with its code, matched against the day's open orders; a paid order handed over without it, as
