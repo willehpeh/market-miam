@@ -30,6 +30,6 @@ export class BusinessIdentityViewProjection implements Projection {
   private handleProvided(event: StoredEvent<VendorLegalIdentityProvided>): Promise<void> {
     const { legalName, siret, address, contactEmail, phone, providedAt } = event.payload;
     const fingerprint = new Fingerprint([legalName, siret, address, contactEmail, phone]);
-    return this.store.recordIdentity(vendorIdFrom(event), fingerprint.value(), providedAt);
+    return this.store.recordIdentity(vendorIdFrom(event), fingerprint.value(), providedAt ?? null);
   }
 }

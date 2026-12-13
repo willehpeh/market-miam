@@ -10,14 +10,14 @@ export class InMemoryBusinessIdentityViews implements BusinessIdentityViews, Bus
     return held && { changedAt: held.changedAt };
   }
 
-  async recordIdentity(vendorId: string, fingerprint: string, changedAt: string): Promise<void> {
+  async recordIdentity(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
     const held = this.identities.get(vendorId);
     if (held?.identity !== fingerprint) {
       this.identities.set(vendorId, { name: held?.name ?? null, identity: fingerprint, changedAt });
     }
   }
 
-  async recordName(vendorId: string, fingerprint: string, changedAt: string): Promise<void> {
+  async recordName(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
     const held = this.identities.get(vendorId);
     if (held?.name !== fingerprint) {
       this.identities.set(vendorId, { identity: held?.identity ?? null, name: fingerprint, changedAt });
