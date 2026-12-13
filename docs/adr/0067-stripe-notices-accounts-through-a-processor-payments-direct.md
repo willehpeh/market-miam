@@ -96,3 +96,18 @@ Honeycomb, split it by account.
   rebuild, after customers were told it, and which a processor sending it could read before it was
   counted; a numbering stream beside one stream per order, two appends per order for the count
   alone.
+
+## Amendment (2026-12-13): the vendor's answer, the capture and the code, on the book
+
+- **The book holds the order's lifecycle.** `OrderPlaced` records `answerBy`: 10 minutes after the hold, or the
+  market's end time when sooner, which the trading day answers from the end Market Days' live day gives as an
+  instant. The book enforces it: an acceptance after it is refused (`LateAnswerError`), one for an order it never
+  placed is refused (`UnknownOrderError`), and a second acceptance records nothing.
+- **The whole hold is captured.** `OrderAccepted` names the order's payment and account, so `CapturesPayments`
+  captures from the event alone; the vendor accepts the whole order or refuses it.
+- **Payment taken, with the code.** `PaymentTaken` is recorded from Stripe's `v1.payment_intent.succeeded`, the
+  order found from the PaymentIntent's metadata. The book draws the customer's code from `CollectionCodes` until it
+  holds one it hasn't given that day, paid or collected; the code is encrypted under the day's key.
+- **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
+  recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
+  only among orders not yet collected, a rule to revisit once collection exists.
