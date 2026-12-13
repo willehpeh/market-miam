@@ -5,11 +5,13 @@ import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
+import { LateAnswerError } from './late-answer.error';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
+  private readonly _answerDeadlines = new Map<string, Instant>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -26,6 +28,9 @@ export class OrderBook extends Aggregate {
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
+    if (this._answerDeadlines.get(orderId.value())?.isBefore(acceptedAt)) {
+      throw new LateAnswerError();
+    }
     this.raise(this.orderAccepted(orderId, acceptedAt));
   }
 
@@ -38,6 +43,7 @@ export class OrderBook extends Aggregate {
       case 'OrderPlaced':
         this._holdsRecorded.add(event.payload.orderId);
         this._ordersPlaced++;
+        this._answerDeadlines.set(event.payload.orderId, new Instant(event.payload.answerBy));
         break;
       case 'OrderNotPlaced':
         this._holdsRecorded.add(event.payload.orderId);

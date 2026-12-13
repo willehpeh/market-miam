@@ -1,13 +1,8 @@
-import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { AcceptOrder, AcceptOrderHandler, OrderBooks } from '@market-miam/ordering';
+import { AcceptOrder, AcceptOrderHandler, LateAnswerError, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
-
-class LateAnswerError extends DomainError {
-  override readonly name = 'LateAnswerError';
-}
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
