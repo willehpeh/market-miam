@@ -18,6 +18,7 @@ export class OrderBook extends Aggregate {
   private _ordersPlaced = 0;
   private readonly _ordersAccepted = new Set<string>();
   private readonly _codesGiven = new Set<string>();
+  private readonly _ordersPaid = new Set<string>();
   private readonly _placed = new Map<string, PlacedOrder>();
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -49,6 +50,9 @@ export class OrderBook extends Aggregate {
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
+    if (this._ordersPaid.has(orderId.value())) {
+      return;
+    }
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
@@ -75,6 +79,7 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
+        this._ordersPaid.add(event.payload.orderId);
         break;
     }
   }
