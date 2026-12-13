@@ -31,7 +31,7 @@ export class LegalIdentity {
       siren: siret.siren(),
       vatNumber: vatRegime.vatNumberFor(siret),
       legalName: legalName.value(),
-      address: address.value(),
+      ...address.recorded(),
       contactEmail: contactEmail.value(),
       phone: phone.value(),
       vatRegime: vatRegime.value(),

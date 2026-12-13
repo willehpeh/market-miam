@@ -15,7 +15,7 @@ export class ProvideVendorLegalIdentityHandler implements ICommandHandler<Provid
     vendor.provideLegalIdentity(new LegalIdentity({
       siret: new Siret(command.siret),
       legalName: new LegalName(command.legalName),
-      address: new BusinessAddress(command.address),
+      address: new BusinessAddress(command.street, command.postcode, command.town),
       contactEmail: new Email(command.contactEmail),
       phone: new ContactPhone(command.phone),
       vatRegime: new VatRegime(command.vatRegime),

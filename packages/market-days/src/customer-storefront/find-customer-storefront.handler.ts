@@ -96,7 +96,7 @@ function editeurFrom(identity: VendorLegalIdentityView | undefined): Editeur | n
   const { legalForm, shareCapital, registryCity, legalRepresentative, mediatorName, mediatorUrl } = identity;
   return {
     legalName: identity.legalName,
-    address: identity.address,
+    address: `${identity.street}, ${identity.postcode} ${identity.town}`,
     siret: identity.siret,
     contactEmail: identity.contactEmail,
     phone: identity.phone,

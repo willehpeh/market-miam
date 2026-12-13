@@ -4,7 +4,9 @@ export type VendorLegalIdentityView = {
   siren: string;
   vatNumber: string | null;
   legalName: string;
-  address: string;
+  street: string;
+  postcode: string;
+  town: string;
   contactEmail: string;
   phone: string;
   vatRegime: string;

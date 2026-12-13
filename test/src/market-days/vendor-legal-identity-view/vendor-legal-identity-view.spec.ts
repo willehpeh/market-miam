@@ -33,7 +33,7 @@ describe('VendorLegalIdentityView', () => {
   });
 
   it('holds the latest identity the vendor provided, with what the domain derived', async () => {
-    given(legalIdentityProvided(), legalIdentityProvided('vendor-id', { address: '3 place du Marché, 92160 Antony' }));
+    given(legalIdentityProvided(), legalIdentityProvided('vendor-id', { street: '3 place du Marché', postcode: '92160', town: 'Antony' }));
 
     await subscription.poll();
 
@@ -42,7 +42,9 @@ describe('VendorLegalIdentityView', () => {
       siren: '732829320',
       vatNumber: 'FR44732829320',
       legalName: 'Marie Dupont',
-      address: '3 place du Marché, 92160 Antony',
+      street: '3 place du Marché',
+      postcode: '92160',
+      town: 'Antony',
       contactEmail: 'contact@chez-marie.fr',
       phone: '06 12 34 56 78',
       vatRegime: 'assujetti',

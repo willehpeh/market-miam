@@ -29,7 +29,9 @@ describe('Provide Vendor Legal Identity', () => {
           siren: '732829320',
           vatNumber: 'FR44732829320',
           legalName: 'Marie Dupont',
-          address: '12 rue des Halles, 92330 Sceaux',
+          street: '12 rue des Halles',
+          postcode: '92330',
+          town: 'Sceaux',
           contactEmail: 'contact@chez-marie.fr',
           phone: '06 12 34 56 78',
           vatRegime: 'assujetti',
@@ -74,7 +76,7 @@ describe('Provide Vendor Legal Identity', () => {
     { scenario: 'a SIRET that holds a letter', overrides: { siret: '7328293200007A' }, error: InvalidSiretError },
     { scenario: 'a SIRET that fails its check digit', overrides: { siret: '73282932000075' }, error: InvalidSiretError },
     { scenario: 'a blank dénomination', overrides: { legalName: '  ' }, error: EmptyValueError },
-    { scenario: 'a blank address', overrides: { address: '' }, error: EmptyValueError },
+    { scenario: 'a blank street', overrides: { street: '' }, error: EmptyValueError },
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
     { scenario: 'a malformed contact email', overrides: { contactEmail: 'contact@' }, error: InvalidEmailError },
     { scenario: 'a TVA regime that is neither assujetti nor franchise', overrides: { vatRegime: 'exonéré' }, error: InvalidVatRegimeError },
@@ -125,13 +127,13 @@ describe('Provide Vendor Legal Identity', () => {
     registerVendor();
     await handler.execute(TestProvideVendorLegalIdentity.valid());
 
-    await handler.execute(TestProvideVendorLegalIdentity.with({ address: '3 place du Marché, 92160 Antony' }));
+    await handler.execute(TestProvideVendorLegalIdentity.with({ street: '3 place du Marché' }));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ type: 'VendorLegalIdentityProvided' }),
       expect.objectContaining({
         type: 'VendorLegalIdentityProvided',
-        payload: expect.objectContaining({ siret: '73282932000074', address: '3 place du Marché, 92160 Antony' }),
+        payload: expect.objectContaining({ siret: '73282932000074', street: '3 place du Marché' }),
       }),
     ]);
   });
@@ -172,12 +174,12 @@ describe('Provide Vendor Legal Identity', () => {
     ]);
   });
 
-  it('trims the dénomination, address and phone', async () => {
+  it('trims the dénomination, street and phone', async () => {
     registerVendor();
 
     await handler.execute(TestProvideVendorLegalIdentity.with({
       legalName: '  Marie Dupont ',
-      address: ' 12 rue des Halles, 92330 Sceaux  ',
+      street: ' 12 rue des Halles  ',
       phone: ' 06 12 34 56 78 ',
     }));
 
@@ -185,7 +187,7 @@ describe('Provide Vendor Legal Identity', () => {
       expect.objectContaining({
         payload: expect.objectContaining({
           legalName: 'Marie Dupont',
-          address: '12 rue des Halles, 92330 Sceaux',
+          street: '12 rue des Halles',
           phone: '06 12 34 56 78',
         }),
       }),

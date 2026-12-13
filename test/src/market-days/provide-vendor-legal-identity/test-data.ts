@@ -2,11 +2,13 @@ import { ProvideVendorLegalIdentity } from '@market-miam/market-days';
 
 export class TestProvideVendorLegalIdentity {
   static valid(): ProvideVendorLegalIdentity {
-    return Object.assign(new ProvideVendorLegalIdentity(
+    return new ProvideVendorLegalIdentity(
       'vendor-id',
       '73282932000074',
       'Marie Dupont',
-      '12 rue des Halles, 92330 Sceaux',
+      '12 rue des Halles',
+      '92330',
+      'Sceaux',
       'contact@chez-marie.fr',
       '06 12 34 56 78',
       'assujetti',
@@ -16,7 +18,7 @@ export class TestProvideVendorLegalIdentity {
       null,
       null,
       null,
-    ), { street: '12 rue des Halles', postcode: '92330', town: 'Sceaux' });
+    );
   }
 
   static with(overrides: Partial<ProvideVendorLegalIdentity>): ProvideVendorLegalIdentity {
@@ -25,7 +27,9 @@ export class TestProvideVendorLegalIdentity {
       defaults.vendorId,
       defaults.siret,
       defaults.legalName,
-      defaults.address,
+      defaults.street,
+      defaults.postcode,
+      defaults.town,
       defaults.contactEmail,
       defaults.phone,
       defaults.vatRegime,

@@ -65,7 +65,7 @@ export async function seedDev(app: INestApplication): Promise<void> {
   // So is a legal identity (ADR 0054). Fictional, with a SIRET that passes Luhn but names no one.
   await commands.execute(new RegisterVendor(DEMO_VENDOR, new Date().toISOString(), 'demo@marketmiam.fr'));
   await commands.execute(new ProvideVendorLegalIdentity(
-    DEMO_VENDOR, '12345678900015', 'Démo Traiteur', '1 place du Marché, 69004 Lyon', 'demo@marketmiam.fr',
+    DEMO_VENDOR, '12345678900015', 'Démo Traiteur', '1 place du Marché', '69004', 'Lyon', 'demo@marketmiam.fr',
     '04 00 00 00 00', 'franchise', 'CM2C', 'https://www.cm2c.net', null, null, null, null,
   ));
   await commands.execute(new PublishStorefront(DEMO_VENDOR));
