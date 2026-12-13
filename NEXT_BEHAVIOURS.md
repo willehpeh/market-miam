@@ -27,7 +27,9 @@ As of 2026-12-13.
   Stripe from the vendor app (plan, R4)
 * the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
   (`docs/ordering-board/avocat.html`)
-* the accountant — brief ready to send, 8 questions, K7 confirming the VAT rates the vendor app offers, K8 the receipt's VAT rounding
+* the accountant — brief ready to send, 8 questions, K7 confirming the VAT rates the vendor app offers, K8 the
+  receipt's VAT rounding, K3 how long a departed vendor's receipts stay reproducible, ADR 0056's five years then
+  amended to match
   (`docs/ordering-board/expert-comptable.html`)
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
@@ -63,7 +65,11 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. the receipt's VAT by rate, for the customer's email and the status page (step 3a)
+1. the receipt's VAT by rate, for the customer's email and the status page (step 3a). Decided 2026-12-13: a
+   `Receipt` worked out from `OrderPlaced`'s lines, nothing new recorded; VAT once per rate on its TTC total, rounded
+   to the nearest cent, half up, HT the difference (K8); an order whose lines carry no rate is a receipt without VAT,
+   carrying *« TVA non applicable, art. 293 B du CGI »*; the receipt holds only the order's data, the seller's
+   identity added where it is shown, from Market Days' history as it stood on the day of the sale
 2. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
    day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
