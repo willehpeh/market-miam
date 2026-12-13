@@ -27,6 +27,20 @@ describe('Accept Order', () => {
     ]);
   });
 
+  it('names the order’s payment with the acceptance, for its capture', async () => {
+    const { paymentId, accountId } = orderPlaced().payload;
+    given(orderPlaced());
+
+    await acceptAt('2026-11-21T11:45:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...orderAccepted({ acceptedAt: '2026-11-21T11:45:00.000Z', paymentId, accountId } as never),
+      }),
+    ]);
+  });
+
   it('refuses an acceptance after the order’s answerBy, recording nothing', async () => {
     given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
 
