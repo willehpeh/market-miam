@@ -1,26 +1,6 @@
-import {
-  CheckpointedProcessor,
-  DomainEvent,
-  InMemoryCheckpoint,
-  InMemoryEventStore,
-  PollingSubscription,
-  Processor,
-} from '@market-miam/event-sourcing';
-import { InMemoryPayments, Payments } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { CapturesPayments, InMemoryPayments } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
-
-@CheckpointedProcessor('captures-payments')
-class CapturesPayments implements Processor {
-  constructor(private readonly payments: Payments) {}
-
-  handle(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  eventTypes(): string[] {
-    return ['OrderAccepted'];
-  }
-}
 
 describe('Captures Payments', () => {
   let store: InMemoryEventStore;

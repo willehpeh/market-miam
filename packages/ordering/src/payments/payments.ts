@@ -1,5 +1,5 @@
 import { Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, HeldOrder, OrderId, OrderLine, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, CustomerName, HeldOrder, OrderId, OrderLine, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
@@ -22,4 +22,5 @@ export type Checkout = {
 export abstract class Payments {
   abstract startCheckout(accountId: PaymentAccountId, checkout: Checkout): Promise<Url>;
   abstract completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout>;
+  abstract capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
 }

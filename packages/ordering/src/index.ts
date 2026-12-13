@@ -12,6 +12,7 @@ export * from './observe-payment-account';
 export * from './order';
 export * from './place-order';
 export * from './accept-order';
+export * from './captures-payments';
 export * from './trading-days';
 export * from './payments';
 export * from './start-checkout';

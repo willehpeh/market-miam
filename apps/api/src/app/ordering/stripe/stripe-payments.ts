@@ -44,6 +44,10 @@ export class StripePayments implements Payments {
     return new Url(url);
   }
 
+  capture(): Promise<void> {
+    throw new Error('StripePayments does not capture yet');
+  }
+
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
     const response = await this.stripe.get(`v1/checkout/sessions/${checkoutId.value()}?expand[]=line_items`, accountId.value());
     if (!response.ok) {
