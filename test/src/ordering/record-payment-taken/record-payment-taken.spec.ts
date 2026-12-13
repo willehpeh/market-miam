@@ -4,13 +4,12 @@ import {
   CollectionCodes,
   InMemoryPayments,
   OrderBooks,
-  PaymentCapturedByHand,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderPlaced, paymentCapturedByHand, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 class StubCollectionCodes implements CollectionCodes {
@@ -28,11 +27,6 @@ class StubCollectionCodes implements CollectionCodes {
     return code;
   }
 }
-
-const paymentCapturedByHand = ({ capturedAt }: { capturedAt: string }): PaymentCapturedByHand => {
-  const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
-  return { type: 'PaymentCapturedByHand', payload: { vendorId, orderId, marketId, date, paymentId, accountId, capturedAt }, version: 1 };
-};
 
 describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;
