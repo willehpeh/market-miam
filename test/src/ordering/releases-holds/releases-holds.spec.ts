@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { InMemoryPayments, ReleasesHolds } from '@market-miam/ordering';
+import { InMemoryPayments, PaymentsUnreachableError, ReleasesHolds } from '@market-miam/ordering';
 import { orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
 
 describe('Releases Holds', () => {
@@ -42,6 +42,17 @@ describe('Releases Holds', () => {
   it('releases the hold of an order not placed', async () => {
     given(orderNotPlaced());
 
+    await subscription.poll();
+
+    expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
+  it('tries the release again when Stripe gives no answer', async () => {
+    given(orderPlaced(), orderRefused());
+
+    payments.goUnreachable();
+    await expect(subscription.poll()).rejects.toThrow(PaymentsUnreachableError);
+    payments.comeBack();
     await subscription.poll();
 
     expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
