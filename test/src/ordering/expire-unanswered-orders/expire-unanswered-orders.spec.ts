@@ -45,6 +45,7 @@ describe('Expire Unanswered Orders', () => {
     ['accepted', orderAccepted()],
     ['refused', orderRefused()],
     ['cancelled', orderCancelled()],
+    ['expired', orderExpired()],
   ])('records nothing for an order %s since the view listed it', async (_, answer) => {
     await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }), answer);
 

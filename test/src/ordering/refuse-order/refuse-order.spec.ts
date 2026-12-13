@@ -10,7 +10,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
 
 describe('Refuse Order', () => {
   let store: InMemoryEventStore;
@@ -69,6 +69,7 @@ describe('Refuse Order', () => {
 
   it.each([
     ['cancelled', orderCancelled()],
+    ['expired', orderExpired()],
   ])('refuses to refuse an order already %s, recording nothing', async (reason, ending) => {
     given(orderPlaced(), ending);
 
