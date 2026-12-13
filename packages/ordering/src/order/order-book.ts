@@ -6,6 +6,7 @@ import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
 import { LateAnswerError } from './late-answer.error';
+import { UnknownOrderError } from './unknown-order.error';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
@@ -28,7 +29,11 @@ export class OrderBook extends Aggregate {
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
-    if (this._answerDeadlines.get(orderId.value())?.isBefore(acceptedAt)) {
+    const answerBy = this._answerDeadlines.get(orderId.value());
+    if (!answerBy) {
+      throw new UnknownOrderError();
+    }
+    if (answerBy.isBefore(acceptedAt)) {
       throw new LateAnswerError();
     }
     this.raise(this.orderAccepted(orderId, acceptedAt));
