@@ -37,6 +37,7 @@ export class InMemoryPayments implements Payments {
   private readonly completedPages = new Map<string, CompletedPage>();
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
   private readonly captured: { accountId: string; paymentId: string }[] = [];
+  private readonly released: { accountId: string; paymentId: string }[] = [];
   private reachable = true;
 
   goUnreachable(): void {
@@ -87,6 +88,10 @@ export class InMemoryPayments implements Payments {
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
+  async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    this.released.push({ accountId: accountId.value(), paymentId: paymentId.value() });
+  }
+
   async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
     const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
     if (!page) {
@@ -98,6 +103,10 @@ export class InMemoryPayments implements Payments {
 
   capturedPayments(): { accountId: string; paymentId: string }[] {
     return [...this.captured];
+  }
+
+  releasedHolds(): { accountId: string; paymentId: string }[] {
+    return [...this.released];
   }
 
   checkoutAt(address: string): StartedCheckout | undefined {
