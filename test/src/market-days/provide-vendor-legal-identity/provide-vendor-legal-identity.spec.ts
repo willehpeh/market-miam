@@ -77,6 +77,7 @@ describe('Provide Vendor Legal Identity', () => {
     { scenario: 'a SIRET that fails its check digit', overrides: { siret: '73282932000075' }, error: InvalidSiretError },
     { scenario: 'a blank dénomination', overrides: { legalName: '  ' }, error: EmptyValueError },
     { scenario: 'a blank street', overrides: { street: '' }, error: EmptyValueError },
+    { scenario: 'a blank town', overrides: { town: ' ' }, error: EmptyValueError },
     { scenario: 'a postcode of four digits', overrides: { postcode: '9233' }, error: InvalidPostalCodeError },
     { scenario: 'a postcode holding a letter, as a Corsican INSEE code does', overrides: { postcode: '2A004' }, error: InvalidPostalCodeError },
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
