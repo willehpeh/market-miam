@@ -1,19 +1,4 @@
-import { InMemorySubdomainRegistry, InMemoryVendorStorefrontViews } from '@market-miam/market-days';
-
-class FindSubdomainOf {
-  constructor(readonly vendorId: string) {}
-}
-
-class FindSubdomainOfHandler {
-  constructor(
-    readonly registry: InMemorySubdomainRegistry,
-    readonly storefronts: InMemoryVendorStorefrontViews,
-  ) {}
-
-  async execute(query: FindSubdomainOf): Promise<string | undefined> {
-    return query.vendorId && undefined;
-  }
-}
+import { FindSubdomainOf, FindSubdomainOfHandler, InMemorySubdomainRegistry, InMemoryVendorStorefrontViews } from '@market-miam/market-days';
 
 describe('FindSubdomainOf', () => {
   let registry: InMemorySubdomainRegistry;
