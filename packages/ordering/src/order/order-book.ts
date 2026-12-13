@@ -13,6 +13,7 @@ export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
   private readonly _answerDeadlines = new Map<string, Instant>();
+  private readonly _ordersAccepted = new Set<string>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -29,6 +30,9 @@ export class OrderBook extends Aggregate {
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
+    if (this._ordersAccepted.has(orderId.value())) {
+      return;
+    }
     const answerBy = this._answerDeadlines.get(orderId.value());
     if (!answerBy) {
       throw new UnknownOrderError();
@@ -54,6 +58,7 @@ export class OrderBook extends Aggregate {
         this._holdsRecorded.add(event.payload.orderId);
         break;
       case 'OrderAccepted':
+        this._ordersAccepted.add(event.payload.orderId);
         break;
     }
   }
