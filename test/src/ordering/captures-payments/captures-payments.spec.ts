@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { CapturesPayments, InMemoryPayments } from '@market-miam/ordering';
+import { CapturesPayments, InMemoryPayments, PaymentsUnreachableError } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 
 describe('Captures Payments', () => {
@@ -18,6 +18,17 @@ describe('Captures Payments', () => {
   it('captures the hold of an accepted order', async () => {
     given(orderPlaced(), orderAccepted());
 
+    await subscription.poll();
+
+    expect(payments.capturedPayments()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
+  it('tries the capture again when Stripe gives no answer', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    payments.goUnreachable();
+    await expect(subscription.poll()).rejects.toThrow(PaymentsUnreachableError);
+    payments.comeBack();
     await subscription.poll();
 
     expect(payments.capturedPayments()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
