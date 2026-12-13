@@ -18,6 +18,7 @@ export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersAccepted = new Set<string>();
+  private readonly _ordersRefused = new Set<string>();
   private readonly _codesGiven = new Set<string>();
   private readonly _ordersPaid = new Set<string>();
 
@@ -47,6 +48,9 @@ export class OrderBook extends Aggregate {
   }
 
   refuse(orderId: OrderId, refusedAt: Instant) {
+    if (this._ordersRefused.has(orderId.value())) {
+      return;
+    }
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(refusedAt)) {
       throw new LateAnswerError();
@@ -87,6 +91,7 @@ export class OrderBook extends Aggregate {
         this._ordersAccepted.add(event.payload.orderId);
         break;
       case 'OrderRefused':
+        this._ordersRefused.add(event.payload.orderId);
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
