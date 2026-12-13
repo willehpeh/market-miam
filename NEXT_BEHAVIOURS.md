@@ -66,7 +66,11 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 Domain and use cases:
 
 1. *hold released*, recorded from Stripe's `v1.payment_intent.canceled`, Stripe's own 7-day expiry included (step 3b;
-   decided 2026-12-13, apart from ending the order)
+   decided 2026-12-13). On an order not yet ended it ends the order: closed, `OrderClosedError`'s reason `released`;
+   the vendor sees it cancelled, though not by the customer, the words decided with items 14 and 15. On an order the
+   book never placed it records nothing and refuses nothing: a Checkout abandoned after a declined card sends
+   `payment_intent.canceled`, `cancellation_reason` `automatic`, its metadata intact; one abandoned before any
+   attempt has no PaymentIntent (sandbox, 2026-12-13)
 2. a payment taken on an order never accepted, captured by hand: refunded, the vendor alerted (found 2026-12-13);
    first check in the sandbox whether a vendor's Express Dashboard can capture at all
 3. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
