@@ -87,6 +87,15 @@ export class InMemoryPayments implements Payments {
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
+  async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<{ marketDay: VendorMarketDay; orderId: OrderId }> {
+    const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
+    if (!page) {
+      throw new Error(`No payment ${paymentId.value()}`);
+    }
+    const { orderId, marketId, date } = page.order;
+    return { marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }), orderId: new OrderId(orderId) };
+  }
+
   capturedPayments(): { accountId: string; paymentId: string }[] {
     return [...this.captured];
   }
