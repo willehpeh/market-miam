@@ -42,4 +42,12 @@ describe('Refuse Order', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing when the vendor refuses an order already refused', async () => {
+    given(orderPlaced(), orderRefused());
+
+    await refuseAt('2026-11-21T11:46:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
