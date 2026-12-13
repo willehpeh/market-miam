@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordHoldReleased, RecordHoldReleasedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { holdReleased, orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { holdReleased, orderBookStream, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Hold Released', () => {
@@ -22,6 +22,16 @@ describe('Record Hold Released', () => {
 
   it('records the release of a refused order’s hold', async () => {
     given(orderPlaced(), orderRefused());
+
+    await recordHoldReleased();
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...holdReleased({ releasedAt: '2026-11-21T11:45:07.000Z' }) }),
+    ]);
+  });
+
+  it('records the release of the hold of an order not placed', async () => {
+    given(orderNotPlaced());
 
     await recordHoldReleased();
 
