@@ -14,22 +14,12 @@ export class PostgresBusinessIdentityViews implements BusinessIdentityViews, Bus
     return rows[0] && { changedAt: rows[0].changed_at };
   }
 
-  async recordIdentity(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
-    await this.db.query(
-      `INSERT INTO business_identity_views (vendor_id, identity_fingerprint, changed_at) VALUES ($1, $2, $3)
-       ON CONFLICT (vendor_id) DO UPDATE SET identity_fingerprint = EXCLUDED.identity_fingerprint, changed_at = EXCLUDED.changed_at
-       WHERE business_identity_views.identity_fingerprint IS DISTINCT FROM EXCLUDED.identity_fingerprint`,
-      [vendorId, fingerprint, changedAt],
-    );
+  recordIdentity(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
+    return this.record(vendorId, 'identity_fingerprint', fingerprint, changedAt);
   }
 
-  async recordName(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
-    await this.db.query(
-      `INSERT INTO business_identity_views (vendor_id, name_fingerprint, changed_at) VALUES ($1, $2, $3)
-       ON CONFLICT (vendor_id) DO UPDATE SET name_fingerprint = EXCLUDED.name_fingerprint, changed_at = EXCLUDED.changed_at
-       WHERE business_identity_views.name_fingerprint IS DISTINCT FROM EXCLUDED.name_fingerprint`,
-      [vendorId, fingerprint, changedAt],
-    );
+  recordName(vendorId: string, fingerprint: string, changedAt: string | null): Promise<void> {
+    return this.record(vendorId, 'name_fingerprint', fingerprint, changedAt);
   }
 
   async remove(vendorId: string): Promise<void> {
@@ -38,5 +28,14 @@ export class PostgresBusinessIdentityViews implements BusinessIdentityViews, Bus
 
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM business_identity_views');
+  }
+
+  private async record(vendorId: string, column: 'identity_fingerprint' | 'name_fingerprint', fingerprint: string, changedAt: string | null): Promise<void> {
+    await this.db.query(
+      `INSERT INTO business_identity_views (vendor_id, ${column}, changed_at) VALUES ($1, $2, $3)
+       ON CONFLICT (vendor_id) DO UPDATE SET ${column} = EXCLUDED.${column}, changed_at = EXCLUDED.changed_at
+       WHERE business_identity_views.${column} IS DISTINCT FROM EXCLUDED.${column}`,
+      [vendorId, fingerprint, changedAt],
+    );
   }
 }
