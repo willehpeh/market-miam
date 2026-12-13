@@ -47,4 +47,12 @@ describe('Record Hold Released', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing when Stripe sends the release again', async () => {
+    given(orderPlaced(), orderRefused(), holdReleased());
+
+    await recordHoldReleased();
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
