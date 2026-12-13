@@ -108,6 +108,12 @@ Honeycomb, split it by account.
 - **Payment taken, with the code.** `PaymentTaken` is recorded from Stripe's `v1.payment_intent.succeeded`, the
   order found from the PaymentIntent's metadata. The book draws the customer's code from `CollectionCodes` until it
   holds one it hasn't given that day, paid or collected; the code is encrypted under the day's key.
+- **How an order ends unanswered.** The vendor refuses it (`OrderRefused`), the customer cancels it before the
+  acceptance reaches us (`OrderCancelled`), or `ExpireUnansweredOrders` expires it past its `answerBy`
+  (`OrderExpired`), finding it in a view of orders awaiting an answer. Each names the payment and account, for the
+  hold's release. An order already accepted refuses a refusal or cancellation (`OrderAlreadyAcceptedError`); one
+  refused, cancelled or expired refuses any answer (`OrderClosedError`, its reason the way it ended); a repeated
+  answer records nothing.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.

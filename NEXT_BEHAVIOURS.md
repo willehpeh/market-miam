@@ -15,7 +15,7 @@ As of 2026-12-13.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, an order refused, cancelled or unanswered
+  next, item 1, an order refused, cancelled or unanswered: its hold released
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 13); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,23 +65,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
-   minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
-   day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
-   book enforces on acceptances and cancellations; `ExpireUnansweredOrders` expires what a view of orders awaiting an
-   answer finds past it, dispatched each minute by an `UnansweredOrdersSweep` on the api's `Sweep`; one event per way
-   an order ends: `OrderRefused` (the vendor), `OrderCancelled` (the customer), `OrderExpired` (the time), apart from
-   `OrderNotPlaced`, an order the book never placed. Specs agreed 2026-12-13, in `test/src/ordering`: `RefuseOrder`
-   (vendor, market, date, order ID) records `OrderRefused`, naming the payment and account, refuses after `answerBy`
-   (`LateAnswerError`) and an order the book didn't place (`UnknownOrderError`), and records nothing when refused
-   again; `CancelOrder` records `OrderCancelled`, refuses once accepted (`OrderAlreadyAcceptedError`), after
-   `answerBy` (`LateAnswerError`) and an order refused or expired (`OrderClosedError`), and records nothing when
-   cancelled again; `AcceptOrder` refuses an order refused, cancelled or expired, and `RefuseOrder` one accepted,
-   cancelled or expired, `OrderClosedError` carrying the reason (`refused`, `cancelled`, `expired`); a view of orders
-   awaiting an answer, in memory with its contract, listing an order once placed and dropping it once answered or
-   ended; `ExpireUnansweredOrders` records `OrderExpired` for one the view lists past its `answerBy`, leaving one not
-   yet due or answered since; `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and `OrderExpired`, releases the
-   hold (`InMemoryPayments` learning release first) and tries again when Stripe gives no answer
+1. an order refused, cancelled or unanswered: its hold released (step 3b); `Payments` learns release. Specs agreed
+   2026-12-13: `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and `OrderExpired`, releases the hold
+   (`InMemoryPayments` learning release first, `StripePayments.release` throwing until item 13) and tries again when
+   Stripe gives no answer
 2. *hold released*, recorded from Stripe's `v1.payment_intent.canceled`, Stripe's own 7-day expiry included (step 3b;
    decided 2026-12-13, apart from ending the order)
 3. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
