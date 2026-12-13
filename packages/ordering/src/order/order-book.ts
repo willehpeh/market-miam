@@ -238,7 +238,7 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderNotPlaced(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderNotPlaced {
+  private orderNotPlaced(held: HeldOrder, reason: RefusalReason, notPlacedAt: Instant): OrderNotPlaced {
     return {
       type: 'OrderNotPlaced',
       payload: {
@@ -248,7 +248,7 @@ export class OrderBook extends Aggregate {
         paymentId: held.paymentId.value(),
         accountId: held.accountId.value(),
         reason,
-        refusedAt: refusedAt.value(),
+        notPlacedAt: notPlacedAt.value(),
       },
       version: 1,
     };

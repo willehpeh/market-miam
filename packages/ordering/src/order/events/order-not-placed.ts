@@ -11,5 +11,5 @@ export type OrderNotPlaced = DomainEvent<'OrderNotPlaced', {
   paymentId: string;
   accountId: string;
   reason: RefusalReason;
-  refusedAt: string;
+  notPlacedAt: string;
 }>
