@@ -10,6 +10,8 @@ export interface FakeStripeAccount {
   onboarded?: boolean;
   informationDueBy?: string;
   businessUrl?: string;
+  productDescription?: string;
+  mcc?: string;
 }
 
 async function bodyOf(req: IncomingMessage): Promise<string> {
@@ -73,6 +75,13 @@ function send(res: ServerResponse, status: number, body: unknown): void {
 function refuseAccess(res: ServerResponse, accountId: string): void {
   send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
 }
+
+type AccountCreation = {
+  account_token: string;
+  metadata: Record<string, string>;
+  defaults?: { profile?: { business_url?: string; product_description?: string } };
+  configuration?: { merchant?: { mcc?: string } };
+};
 
 type AccountLinkRequest = {
   account: string;
@@ -159,6 +168,11 @@ export class FakeStripe {
     return this.accounts.find((account) => account.id === accountId)?.businessUrl;
   }
 
+  businessOf(accountId: string): { productDescription?: string; mcc?: string } {
+    const account = this.accounts.find((held) => held.id === accountId);
+    return { productDescription: account?.productDescription, mcc: account?.mcc };
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
@@ -215,13 +229,13 @@ export class FakeStripe {
       if (req.headers['stripe-version'] !== '2026-10-28.preview') {
         return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
       }
-      const { account_token, metadata, defaults } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string>; defaults?: { profile?: { business_url?: string } } };
+      const { account_token, metadata, defaults, configuration } = JSON.parse(await bodyOf(req)) as AccountCreation;
       if (this.usedTokens.has(account_token)) {
         return send(res, 400, { error: { code: 'token_already_used', message: `The token ${account_token} has already been used. Each account token can only be used once.` } });
       }
       this.usedTokens.add(account_token);
       const account = { id: `acct_fake_${this.accounts.length + 1}`, metadata };
-      this.accounts.push({ ...account, businessUrl: defaults?.profile?.business_url });
+      this.accounts.push({ ...account, businessUrl: defaults?.profile?.business_url, productDescription: defaults?.profile?.product_description, mcc: configuration?.merchant?.mcc });
       const reply = { status: 200, body: { ...account, object: 'v2.core.account' } };
       if (typeof key === 'string') {
         this.replies.set(key, reply);
