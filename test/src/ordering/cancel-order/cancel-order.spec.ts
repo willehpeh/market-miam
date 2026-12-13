@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { CancelOrder, CancelOrderHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderBookStream, orderCancelled, orderPlaced } from '../order-events';
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
@@ -18,25 +18,12 @@ describe('Cancel Order', () => {
       .execute(new CancelOrder('vendor-id', 'market-id', '2026-11-21', 'order-id'));
 
   it('cancels an order awaiting the vendor’s answer', async () => {
-    const { paymentId, accountId } = orderPlaced().payload;
     given(orderPlaced());
 
     await cancelAt('2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderCancelled',
-        payload: {
-          vendorId: 'vendor-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          orderId: 'order-id',
-          paymentId,
-          accountId,
-          cancelledAt: '2026-11-21T11:45:00.000Z',
-        },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCancelled({ cancelledAt: '2026-11-21T11:45:00.000Z' }) }),
     ]);
   });
 });
