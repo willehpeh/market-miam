@@ -34,6 +34,13 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await stripe.stop();
   });
 
+  it('describes the business to Stripe as a caterer selling prepared dishes', async () => {
+    await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME });
+    const [accountId] = stripe.accountsMadeFor('registration-1');
+
+    expect(stripe.businessOf(accountId)).toEqual({ productDescription: expect.stringMatching(/\S/), mcc: '5811' });
+  });
+
   it('throws when Stripe refuses a dashboard link, which only a bug could cause', async () => {
     await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME });
     const [accountId] = stripe.accountsMadeFor('registration-1');
