@@ -1,13 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EnterCode, EnterCodeHandler, OrderBooks, OrderCollected, OrderId } from '@market-miam/ordering';
+import { EnterCode, EnterCodeHandler, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
-
-const orderCollected = (overrides: Partial<OrderCollected['payload']> = {}): OrderCollected => {
-  const { vendorId, orderId, marketId, date } = orderPlaced().payload;
-  return { type: 'OrderCollected', payload: { vendorId, orderId, marketId, date, collectedAt: '2026-11-21T11:50:00.000Z', ...overrides }, version: 1 };
-};
+import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -32,7 +27,7 @@ describe('Enter Code', () => {
 
     expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('another-order-id') });
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ orderId: 'another-order-id' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ orderId: 'another-order-id', collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
   });
 });
