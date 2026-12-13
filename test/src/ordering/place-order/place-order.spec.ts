@@ -2,7 +2,7 @@ import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, InMemoryTradingDays, Merchants, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
+import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 import { orderPlaced, orderNotPlaced, orderBookStream } from '../order-events';
 import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 
@@ -211,6 +211,16 @@ describe('Place Order', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'ended' }) }),
+    ]);
+  });
+
+  it('does not place the order when the vendor’s account stopped taking payments while the customer paid', async () => {
+    store.seedWith(merchantStream(), [accountDisabled()], { vendorId: 'vendor-id' });
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'not-taking-orders' }) }),
     ]);
   });
 
