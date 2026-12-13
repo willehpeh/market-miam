@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindReceipt, FindReceiptHandler, OrderBooks } from '@market-miam/ordering';
+import { FindReceipt, FindReceiptHandler, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderBookStream, orderNotPlaced, orderPlaced } from '../order-events';
 
 describe('Find Receipt', () => {
   let store: InMemoryEventStore;
@@ -64,5 +64,11 @@ describe('Find Receipt', () => {
     given(orderPlaced());
 
     expect(await findReceipt()).toMatchObject({ vat: { kind: 'not-applicable', article: '293 B du CGI' } });
+  });
+
+  it('refuses an order the book didn’t place', async () => {
+    given(orderNotPlaced());
+
+    await expect(findReceipt()).rejects.toThrow(UnknownOrderError);
   });
 });
