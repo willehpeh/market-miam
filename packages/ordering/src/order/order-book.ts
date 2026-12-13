@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { OrderEvent, OrderPlaced, OrderRefused } from './events';
+import { OrderEvent, OrderPlaced, OrderNotPlaced } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -21,7 +21,7 @@ export class OrderBook extends Aggregate {
     const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
     this.raise(availability === 'available'
       ? this.orderPlaced(held, receivedAt)
-      : this.orderRefused(held, availability, receivedAt));
+      : this.orderNotPlaced(held, availability, receivedAt));
   }
 
   streamId(): string {
@@ -34,7 +34,7 @@ export class OrderBook extends Aggregate {
         this._holdsRecorded.add(event.payload.orderId);
         this._ordersPlaced++;
         break;
-      case 'OrderRefused':
+      case 'OrderNotPlaced':
         this._holdsRecorded.add(event.payload.orderId);
         break;
     }
@@ -59,9 +59,9 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderRefused(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderRefused {
+  private orderNotPlaced(held: HeldOrder, reason: RefusalReason, refusedAt: Instant): OrderNotPlaced {
     return {
-      type: 'OrderRefused',
+      type: 'OrderNotPlaced',
       payload: {
         ...this._day.value(),
         orderId: held.orderId.value(),

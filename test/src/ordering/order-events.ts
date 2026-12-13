@@ -1,4 +1,4 @@
-import { OrderPlaced, OrderRefused } from '@market-miam/ordering';
+import { OrderPlaced, OrderNotPlaced } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -14,8 +14,8 @@ export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): Or
   version: 1,
 });
 
-export const orderRefused = (overrides: Partial<OrderRefused['payload']> = {}): OrderRefused => ({
-  type: 'OrderRefused',
+export const orderNotPlaced = (overrides: Partial<OrderNotPlaced['payload']> = {}): OrderNotPlaced => ({
+  type: 'OrderNotPlaced',
   payload: { ...order, accountId, reason: 'sold-out', refusedAt: receivedAt, ...overrides },
   version: 1,
 });

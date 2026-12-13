@@ -517,7 +517,7 @@ for (const ctx of CONTEXTS) for (const dir of readdirSync(ctx.slicesDir).sort())
 // The events each command emits. The name pairing settles most (ADR 0009); the
 // rest are the one asserted type no other command claims, resolved until nothing
 // moves. Last, a command deciding between outcomes — PlaceOrder's OrderPlaced or
-// OrderRefused — also emits every unclaimed type that only it asserts.
+// OrderNotPlaced — also emits every unclaimed type that only it asserts.
 {
   const commands = slices.filter(s => s.kind === 'command');
   const claimed = new Set();

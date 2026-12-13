@@ -1,4 +1,4 @@
 import { OrderPlaced } from './order-placed';
-import { OrderRefused } from './order-refused';
+import { OrderNotPlaced } from './order-not-placed';
 
-export type OrderEvent = OrderPlaced | OrderRefused;
+export type OrderEvent = OrderPlaced | OrderNotPlaced;

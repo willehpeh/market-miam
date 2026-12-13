@@ -3,7 +3,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, InMemoryTradingDays, Merchants, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
-import { orderPlaced, orderRefused, orderBookStream } from '../order-events';
+import { orderPlaced, orderNotPlaced, orderBookStream } from '../order-events';
 import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 
 describe('Place Order', () => {
@@ -126,8 +126,8 @@ describe('Place Order', () => {
     ]);
   });
 
-  it('a refused order takes no number', async () => {
-    given(orderRefused({ orderId: 'refused-order-id', paymentId: 'pi_test_refused' }));
+  it('an order not placed takes no number', async () => {
+    given(orderNotPlaced({ orderId: 'refused-order-id', paymentId: 'pi_test_refused' }));
 
     await handler.execute(TestPlaceOrder.valid());
 
@@ -136,60 +136,60 @@ describe('Place Order', () => {
     ]);
   });
 
-  it('refuses the whole order when one of its dishes sold out while the customer paid', async () => {
+  it('does not place the whole order when one of its dishes sold out while the customer paid', async () => {
     tradingDays.markSoldOut('another-dish-id');
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderRefused() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced() })]);
   });
 
-  it('refuses the order as sold out when the vendor took one of its dishes off the menu while the customer paid', async () => {
+  it('does not place the order, as sold out, when the vendor took one of its dishes off the menu while the customer paid', async () => {
     tradingDays.takeOffMenu('another-dish-id');
 
     await handler.execute(TestPlaceOrder.valid());
 
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderRefused() })]);
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced() })]);
   });
 
-  it('refuses the order when the vendor closed the day while the customer paid', async () => {
+  it('does not place the order when the vendor closed the day while the customer paid', async () => {
     tradingDays.close();
 
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'closed' }) }),
     ]);
   });
 
-  it('refuses the order as closed when the vendor is no longer scheduled at the market that day', async () => {
+  it('does not place the order, as closed, when the vendor is no longer scheduled at the market that day', async () => {
     tradingDays.unschedule();
 
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'closed' }) }),
     ]);
   });
 
-  it('refuses for the closed day rather than a sold-out dish when both apply', async () => {
+  it('gives the closed day rather than a sold-out dish as the reason when both apply', async () => {
     tradingDays.markSoldOut('another-dish-id');
     tradingDays.close();
 
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'closed' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'closed' }) }),
     ]);
   });
 
-  it('refuses the order when the market day ended while the customer paid', async () => {
+  it('does not place the order when the market day ended while the customer paid', async () => {
     tradingDays.end();
 
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...orderRefused({ reason: 'ended' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'ended' }) }),
     ]);
   });
 
@@ -202,8 +202,8 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('records nothing when Stripe sends a refused order’s hold again', async () => {
-    given(orderRefused());
+  it('records nothing when Stripe sends the hold of an order not placed again', async () => {
+    given(orderNotPlaced());
 
     await handler.execute(TestPlaceOrder.valid());
 

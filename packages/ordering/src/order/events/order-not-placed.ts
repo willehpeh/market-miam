@@ -2,7 +2,7 @@ import { DomainEvent } from '@market-miam/event-sourcing';
 import { OrderLineSnapshot } from '../order-line';
 import { RefusalReason } from '../refusal-reason';
 
-export type OrderRefused = DomainEvent<'OrderRefused', {
+export type OrderNotPlaced = DomainEvent<'OrderNotPlaced', {
   vendorId: string;
   orderId: string;
   marketId: string;

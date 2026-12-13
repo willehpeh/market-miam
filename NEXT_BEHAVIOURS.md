@@ -73,8 +73,8 @@ Domain and use cases:
    day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
    book enforces on acceptances and cancellations; `ExpireUnansweredOrders` expires what a view of orders awaiting
    an answer finds past it, dispatched each minute by an `UnansweredOrdersSweep` on the api's `Sweep`; one event per
-   way an order ends: `OrderRefused` (the vendor), `OrderCancelled` (the customer), `OrderExpired` (the time), today's
-   `OrderRefused` renamed `OrderNotPlaced` first, in a refactor of its own
+   way an order ends: `OrderRefused` (the vendor), `OrderCancelled` (the customer), `OrderExpired` (the time), apart from
+   `OrderNotPlaced`, an order the book never placed
 4. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
    (step 3b, R4, Q11)
 5. an order handed over with its code, matched against the day's open orders; a paid order handed over without

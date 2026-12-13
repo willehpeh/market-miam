@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { orderBookStream, orderPlaced, orderNotPlaced } from '../order-events';
 import { vendorMarketDay } from './test-data';
 
 describe('OrderList', () => {
@@ -61,8 +61,8 @@ describe('OrderList', () => {
     ]);
   });
 
-  it('leaves a refused order off the list', async () => {
-    given(orderRefused());
+  it('leaves an order not placed off the list', async () => {
+    given(orderNotPlaced());
 
     await subscription.poll();
 
