@@ -14,6 +14,7 @@ export class OrderBook extends Aggregate {
   private _ordersPlaced = 0;
   private readonly _answerDeadlines = new Map<string, Instant>();
   private readonly _ordersAccepted = new Set<string>();
+  private readonly _payments = new Map<string, { paymentId: string; accountId: string }>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -53,6 +54,7 @@ export class OrderBook extends Aggregate {
         this._holdsRecorded.add(event.payload.orderId);
         this._ordersPlaced++;
         this._answerDeadlines.set(event.payload.orderId, new Instant(event.payload.answerBy));
+        this._payments.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
         break;
       case 'OrderNotPlaced':
         this._holdsRecorded.add(event.payload.orderId);
@@ -86,7 +88,13 @@ export class OrderBook extends Aggregate {
   private orderAccepted(orderId: OrderId, acceptedAt: Instant): OrderAccepted {
     return {
       type: 'OrderAccepted',
-      payload: { ...this._day.value(), orderId: orderId.value(), acceptedAt: acceptedAt.value() },
+      payload: {
+        ...this._day.value(),
+        orderId: orderId.value(),
+        paymentId: this._payments.get(orderId.value())?.paymentId ?? '',
+        accountId: this._payments.get(orderId.value())?.accountId ?? '',
+        acceptedAt: acceptedAt.value(),
+      },
       version: 1,
     };
   }

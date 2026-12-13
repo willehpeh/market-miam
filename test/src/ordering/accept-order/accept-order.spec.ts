@@ -36,7 +36,7 @@ describe('Accept Order', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...orderAccepted({ acceptedAt: '2026-11-21T11:45:00.000Z', paymentId, accountId } as never),
+        ...orderAccepted({ acceptedAt: '2026-11-21T11:45:00.000Z', paymentId, accountId }),
       }),
     ]);
   });

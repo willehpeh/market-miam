@@ -29,6 +29,8 @@ export const orderAccepted = (overrides: Partial<OrderAccepted['payload']> = {})
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
+    paymentId: order.paymentId,
+    accountId,
     acceptedAt: new Instant(receivedAt).plusMinutes(3).value(),
     ...overrides,
   },
