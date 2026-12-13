@@ -64,6 +64,17 @@ describe('LegalIdentityForm', () => {
     }
   });
 
+  it('says a code postal must be five digits, and saves nothing', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    page.fillIn({ ...individual, codePostal: '6900' }).chooseFranchise().nameMediator().save();
+
+    expect(page.codePostalField()).toHaveAttribute('aria-invalid', 'true');
+    expect(page.codePostalField()).toHaveAccessibleDescription();
+    expect(legalIdentity.savedIdentity).toBeUndefined();
+  });
+
   // ADR 0054, amended 2026-12-04: L612-1 binds every sale to a consumer, so a médiateur is required.
   it('will not save without a médiateur, suggesting schemes to join', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
