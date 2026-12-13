@@ -40,6 +40,7 @@ export class InMemoryPayments implements Payments {
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
   private readonly captured: Hold[] = [];
   private readonly released: Hold[] = [];
+  private readonly refunded: Hold[] = [];
   private reachable = true;
 
   goUnreachable(): void {
@@ -93,6 +94,10 @@ export class InMemoryPayments implements Payments {
     this.released.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
+  async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    this.refunded.push({ accountId: accountId.value(), paymentId: paymentId.value() });
+  }
+
   async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
     const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
     if (!page) {
@@ -108,6 +113,10 @@ export class InMemoryPayments implements Payments {
 
   releasedHolds(): Hold[] {
     return [...this.released];
+  }
+
+  refundedPayments(): Hold[] {
+    return [...this.refunded];
   }
 
   checkoutAt(address: string): StartedCheckout | undefined {
