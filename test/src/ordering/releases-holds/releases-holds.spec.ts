@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryPayments, ReleasesHolds } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { orderBookStream, orderCancelled, orderPlaced, orderRefused } from '../order-events';
 
 describe('Releases Holds', () => {
   let store: InMemoryEventStore;
@@ -17,6 +17,14 @@ describe('Releases Holds', () => {
 
   it('releases the hold of a refused order', async () => {
     given(orderPlaced(), orderRefused());
+
+    await subscription.poll();
+
+    expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
+  it('releases the hold of a cancelled order', async () => {
+    given(orderPlaced(), orderCancelled());
 
     await subscription.poll();
 
