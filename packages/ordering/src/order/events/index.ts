@@ -8,4 +8,5 @@ export * from './order-withdrawn';
 export * from './payment-taken';
 export * from './hold-released';
 export * from './payment-captured-by-hand';
+export * from './order-collected';
 export * from './order-event';

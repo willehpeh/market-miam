@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { HoldReleased, OrderAccepted, OrderCancelled, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken } from './events';
+import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -13,6 +13,7 @@ import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
+import { CodeEntryOutcome } from './code-entry-outcome';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -22,7 +23,7 @@ export class OrderBook extends Aggregate {
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
-  private readonly _codesGiven = new Set<string>();
+  private readonly _ordersByCode = new Map<string, string>();
   private readonly _paidOrders = new Set<string>();
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
@@ -93,6 +94,12 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
+  enterCode(code: CollectionCode, enteredAt: Instant): CodeEntryOutcome {
+    const orderId = new OrderId(this._ordersByCode.get(code.value()) ?? '');
+    this.raise(this.orderCollected(orderId, enteredAt));
+    return { outcome: 'collected', orderId };
+  }
+
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
     const hold = this._holds.get(orderId.value());
     if (!hold || this._releasedHolds.has(orderId.value())) {
@@ -143,7 +150,7 @@ export class OrderBook extends Aggregate {
         this._closures.set(event.payload.orderId, 'withdrawn');
         break;
       case 'PaymentTaken':
-        this._codesGiven.add(event.payload.code);
+        this._ordersByCode.set(event.payload.code, event.payload.orderId);
         this._paidOrders.add(event.payload.orderId);
         break;
       case 'PaymentCapturedByHand':
@@ -153,6 +160,8 @@ export class OrderBook extends Aggregate {
       case 'HoldReleased':
         this._releasedHolds.add(event.payload.orderId);
         this.closeIfOpen(event.payload.orderId, 'released');
+        break;
+      case 'OrderCollected':
         break;
     }
   }
@@ -241,7 +250,7 @@ export class OrderBook extends Aggregate {
 
   private unusedCodeFrom(codes: CollectionCodes): CollectionCode {
     const code = codes.next();
-    return this._codesGiven.has(code.value()) ? this.unusedCodeFrom(codes) : code;
+    return this._ordersByCode.has(code.value()) ? this.unusedCodeFrom(codes) : code;
   }
 
   private orderRefused(orderId: OrderId, { paymentId, accountId }: PlacedOrder, refusedAt: Instant): OrderRefused {
@@ -280,6 +289,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'PaymentTaken',
       payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), takenAt: takenAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderCollected(orderId: OrderId, collectedAt: Instant): OrderCollected {
+    return {
+      type: 'OrderCollected',
+      payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };
   }

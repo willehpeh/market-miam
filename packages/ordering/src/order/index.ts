@@ -25,6 +25,7 @@ export * from './events';
 export * from './order-id';
 export * from './collection-code';
 export * from './collection-codes';
+export * from './code-entry-outcome';
 export * from './receipt';
 export * from './unknown-order.error';
 export * from './order-already-accepted.error';

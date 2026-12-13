@@ -8,6 +8,7 @@ import { OrderWithdrawn } from './order-withdrawn';
 import { PaymentTaken } from './payment-taken';
 import { HoldReleased } from './hold-released';
 import { PaymentCapturedByHand } from './payment-captured-by-hand';
+import { OrderCollected } from './order-collected';
 
 export type OrderEvent =
   | OrderPlaced
@@ -19,4 +20,5 @@ export type OrderEvent =
   | OrderWithdrawn
   | PaymentTaken
   | PaymentCapturedByHand
-  | HoldReleased;
+  | HoldReleased
+  | OrderCollected;
