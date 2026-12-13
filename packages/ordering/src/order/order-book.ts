@@ -9,6 +9,7 @@ import { CollectionCode } from './collection-code';
 import { CollectionCodes } from './collection-codes';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
+import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 
@@ -59,6 +60,9 @@ export class OrderBook extends Aggregate {
   }
 
   cancel(orderId: OrderId, cancelledAt: Instant) {
+    if (this._ordersAccepted.has(orderId.value())) {
+      throw new OrderAlreadyAcceptedError();
+    }
     this.raise(this.orderCancelled(orderId, this.placedOrder(orderId), cancelledAt));
   }
 
