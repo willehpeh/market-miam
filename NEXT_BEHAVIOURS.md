@@ -65,7 +65,8 @@ Domain and use cases:
 
 1. the order's lifecycle designed, one question at a time: where it lives, its events, its states, its rules
 2. the vendor accepts an order within 10 minutes, capped at the day's end; the hold captured on acceptance, the
-   payment recorded, the customer's code made, the receipt showing VAT by rate (step 3a, Q5); `Payments` learns
+   payment recorded, the customer's code made as the book records the payment, from a random source behind a port
+   (decided 2026-12-13), the receipt showing VAT by rate (step 3a, Q5); `Payments` learns
    capture
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
