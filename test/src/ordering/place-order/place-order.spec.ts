@@ -32,6 +32,17 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
   });
 
+  it('records that the vendor must answer within 10 minutes of the hold', async () => {
+    await handler.execute(TestPlaceOrder.with({ receivedAt: '2026-11-21T11:42:00.000Z' }));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' } as never),
+      }),
+    ]);
+  });
+
   it('keeps the terms of sale the customer accepted with the order', async () => {
     const accepted = '5f0c6d1e3b2a4978e6c5d4b3a29180f7e6d5c4b3a2918f7e6d5c4b3a29180f7e';
     payments.complete('cs_test_1', TestCompletedCheckout.with({ acceptedTermsOfSale: accepted }));
