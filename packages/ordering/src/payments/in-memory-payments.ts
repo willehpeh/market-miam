@@ -89,6 +89,9 @@ export class InMemoryPayments implements Payments {
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    if (!this.reachable) {
+      throw new PaymentsUnreachableError();
+    }
     this.released.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
