@@ -52,6 +52,12 @@ describe('RechercheEntreprisesCompanyRegistry', () => {
     expect(found).toEqual({ legalName: 'MARGAUX DUPONT', street: 'ADRESSE DE 73282932000074 69004 LYON', codePostal: '69004', town: 'LYON', individual: true });
   });
 
+  it('reads the street without its code postal and town, which it reads apart', () => {
+    search('73282932000074').flush({ results: [result()] });
+
+    expect(found).toEqual(expect.objectContaining({ street: 'ADRESSE DE 73282932000074', codePostal: '69004', town: 'LYON' }));
+  });
+
   it("names a société by its raison sociale", () => {
     search('73282932000074').flush({ results: [result({ nom_raison_sociale: 'MARGAUX SARL', individual: false })] });
 
