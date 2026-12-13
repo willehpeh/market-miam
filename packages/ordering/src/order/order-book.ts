@@ -39,10 +39,7 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       return;
     }
-    const placed = this._placedOrders.get(orderId.value());
-    if (!placed) {
-      throw new UnknownOrderError();
-    }
+    const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(acceptedAt)) {
       throw new LateAnswerError();
     }
@@ -57,11 +54,7 @@ export class OrderBook extends Aggregate {
   }
 
   receiptFor(orderId: OrderId): Receipt {
-    const placed = this._placedOrders.get(orderId.value());
-    if (!placed) {
-      throw new UnknownOrderError();
-    }
-    return placed.receipt;
+    return this.placedOrder(orderId).receipt;
   }
 
   streamId(): string {
@@ -124,6 +117,14 @@ export class OrderBook extends Aggregate {
       },
       version: 1,
     };
+  }
+
+  private placedOrder(orderId: OrderId): PlacedOrder {
+    const placed = this._placedOrders.get(orderId.value());
+    if (!placed) {
+      throw new UnknownOrderError();
+    }
+    return placed;
   }
 
   private unusedCodeFrom(codes: CollectionCodes): CollectionCode {
