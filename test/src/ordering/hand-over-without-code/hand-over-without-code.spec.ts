@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks, OrderNotPaidError } from '@market-miam/ordering';
+import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks, OrderNotPaidError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import {
@@ -10,6 +10,7 @@ import {
   orderCollected,
   orderCollectedWithoutCode,
   orderExpired,
+  orderNotPlaced,
   orderPlaced,
   orderRefused,
   orderWithdrawn,
@@ -64,6 +65,22 @@ describe('Hand Over Without Code', () => {
     given(orderPlaced(), ...history);
 
     await expect(handOverAt('2026-11-21T11:50:00.000Z')).rejects.toThrow(OrderNotPaidError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses an order the book doesn’t hold, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await expect(handOverAt('2026-11-21T11:50:00.000Z', 'another-order-id')).rejects.toThrow(UnknownOrderError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses an order the book did not place, recording nothing', async () => {
+    given(orderNotPlaced());
+
+    await expect(handOverAt('2026-11-21T11:50:00.000Z')).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
   });
