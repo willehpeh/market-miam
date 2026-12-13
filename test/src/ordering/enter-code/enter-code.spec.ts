@@ -13,15 +13,15 @@ describe('Enter Code', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const paidOrder = (orderId: string, number: number, code: string): DomainEvent[] =>
-    [orderPlaced({ orderId, number }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
+  const paidOrder = (orderId: string, code: string): DomainEvent[] =>
+    [orderPlaced({ orderId }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
 
   const enterAt = (now: string, code: string) =>
     new EnterCodeHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new EnterCode('vendor-id', 'market-id', '2026-11-21', code));
 
   it('collects the paid order whose code the vendor enters', async () => {
-    given(...paidOrder('order-id', 1, '123456'), ...paidOrder('another-order-id', 2, '654321'));
+    given(...paidOrder('order-id', '123456'), ...paidOrder('another-order-id', '654321'));
 
     const entry = await enterAt('2026-11-21T11:50:00.000Z', '654321');
 
@@ -32,7 +32,7 @@ describe('Enter Code', () => {
   });
 
   it('records a code matching no paid order, answering that it matched none', async () => {
-    given(...paidOrder('order-id', 1, '123456'));
+    given(...paidOrder('order-id', '123456'));
 
     const entry = enterAt('2026-11-21T11:50:00.000Z', '654321');
 
@@ -46,7 +46,7 @@ describe('Enter Code', () => {
     ['with its code', orderCollected()],
     ['without it', orderCollectedWithoutCode()],
   ])('answers that the code’s order was already collected %s, recording nothing', async (_way, collection) => {
-    given(...paidOrder('order-id', 1, '123456'), collection);
+    given(...paidOrder('order-id', '123456'), collection);
 
     const entry = await enterAt('2026-11-21T11:55:00.000Z', '123456');
 
@@ -59,7 +59,7 @@ describe('Enter Code', () => {
     ['of seven digits', '1234567'],
     ['holding a letter', '12a456'],
   ])('refuses a code %s, recording nothing', async (_shape, code) => {
-    given(...paidOrder('order-id', 1, '123456'));
+    given(...paidOrder('order-id', '123456'));
 
     await expect(enterAt('2026-11-21T11:50:00.000Z', code)).rejects.toThrow(MalformedCollectionCodeError);
 
