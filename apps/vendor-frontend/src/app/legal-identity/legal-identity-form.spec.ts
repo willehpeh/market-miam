@@ -58,7 +58,7 @@ describe('LegalIdentityForm', () => {
 
     page.save();
 
-    for (const field of [page.queryStreetField(), page.queryCodePostalField(), page.queryTownField()]) {
+    for (const field of [page.streetField(), page.codePostalField(), page.townField()]) {
       expect(field).toHaveAttribute('aria-invalid', 'true');
       expect(field).toHaveAccessibleDescription();
     }

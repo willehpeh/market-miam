@@ -75,18 +75,6 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return screen.getByLabelText(/^ville$/i) as HTMLInputElement;
   }
 
-  queryStreetField(): HTMLElement | null {
-    return screen.queryByLabelText(/numéro et voie/i);
-  }
-
-  queryCodePostalField(): HTMLElement | null {
-    return screen.queryByLabelText(/code postal/i);
-  }
-
-  queryTownField(): HTMLElement | null {
-    return screen.queryByLabelText(/^ville$/i);
-  }
-
   contactEmailField(): HTMLInputElement {
     return screen.getByLabelText(/email de contact/i) as HTMLInputElement;
   }
