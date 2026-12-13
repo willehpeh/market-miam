@@ -49,6 +49,17 @@ describe('LegalIdentityForm', () => {
     });
   });
 
+  it('asks for the street, code postal and town', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.save();
+
+    for (const field of [page.queryStreetField(), page.queryCodePostalField(), page.queryTownField()]) {
+      expect(field).toHaveAttribute('aria-invalid', 'true');
+      expect(field).toHaveAccessibleDescription();
+    }
+  });
+
   // ADR 0054, amended 2026-12-04: L612-1 binds every sale to a consumer, so a médiateur is required.
   it('will not save without a médiateur, suggesting schemes to join', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
