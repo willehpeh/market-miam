@@ -81,7 +81,11 @@ export class OrderBook extends Aggregate {
   }
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
-    this.raise(this.holdReleased(orderId, this.heldPayment(orderId), releasedAt));
+    const paymentId = this._holds.get(orderId.value());
+    if (!paymentId) {
+      return;
+    }
+    this.raise(this.holdReleased(orderId, paymentId, releasedAt));
   }
 
   receiptFor(orderId: OrderId): Receipt {
@@ -201,14 +205,6 @@ export class OrderBook extends Aggregate {
       throw new UnknownOrderError();
     }
     return placed;
-  }
-
-  private heldPayment(orderId: OrderId): string {
-    const paymentId = this._holds.get(orderId.value());
-    if (!paymentId) {
-      throw new UnknownOrderError();
-    }
-    return paymentId;
   }
 
   private codeFor(orderId: OrderId, codes: CollectionCodes): { code?: string } {
