@@ -1,8 +1,13 @@
+import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { AcceptOrder, AcceptOrderHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+
+class LateAnswerError extends DomainError {
+  override readonly name = 'LateAnswerError';
+}
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
@@ -25,5 +30,13 @@ describe('Accept Order', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderAccepted({ acceptedAt: '2026-11-21T11:45:00.000Z' }) }),
     ]);
+  });
+
+  it('refuses an acceptance after the order’s answerBy, recording nothing', async () => {
+    given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    await expect(acceptAt('2026-11-21T11:53:00.000Z')).rejects.toThrow(LateAnswerError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
