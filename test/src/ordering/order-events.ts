@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { OrderAccepted, OrderCancelled, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentTaken } from '@market-miam/ordering';
+import { OrderAccepted, OrderCancelled, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, PaymentTaken } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -76,6 +76,21 @@ export const orderCancelled = (overrides: Partial<OrderCancelled['payload']> = {
     paymentId: order.paymentId,
     accountId,
     cancelledAt: new Instant(receivedAt).plusMinutes(2).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const orderExpired = (overrides: Partial<OrderExpired['payload']> = {}): OrderExpired => ({
+  type: 'OrderExpired',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    accountId,
+    expiredAt: new Instant(receivedAt).plusMinutes(11).value(),
     ...overrides,
   },
   version: 1,
