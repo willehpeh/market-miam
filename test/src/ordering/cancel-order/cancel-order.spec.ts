@@ -1,8 +1,17 @@
+import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { CancelOrder, CancelOrderHandler, LateAnswerError, OrderAlreadyAcceptedError, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderPlaced, orderRefused } from '../order-events';
+
+class OrderClosedError extends DomainError {
+  override readonly name = 'OrderClosedError';
+
+  constructor(readonly reason: string) {
+    super(`The order is ${reason}`);
+  }
+}
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
@@ -47,6 +56,17 @@ describe('Cancel Order', () => {
     given(orderPlaced(), orderCancelled());
 
     await cancelAt('2026-11-21T11:46:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to cancel an order the vendor refused, recording nothing', async () => {
+    given(orderPlaced(), orderRefused());
+
+    const cancellation = cancelAt('2026-11-21T11:46:00.000Z');
+
+    await expect(cancellation).rejects.toThrow(OrderClosedError);
+    await expect(cancellation).rejects.toMatchObject({ reason: 'refused' });
 
     expect(store.newEvents()).toEqual([]);
   });
