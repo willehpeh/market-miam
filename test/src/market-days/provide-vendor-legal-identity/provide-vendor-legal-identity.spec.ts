@@ -44,6 +44,18 @@ describe('Provide Vendor Legal Identity', () => {
     ]);
   });
 
+  it('records the business address as its street, postcode and town', async () => {
+    registerVendor();
+
+    await handler.execute(TestProvideVendorLegalIdentity.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({ street: '12 rue des Halles', postcode: '92330', town: 'Sceaux' }),
+      }),
+    ]);
+  });
+
   it('records no TVA number for a vendor under the franchise en base', async () => {
     registerVendor();
 

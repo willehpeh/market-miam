@@ -2,7 +2,7 @@ import { ProvideVendorLegalIdentity } from '@market-miam/market-days';
 
 export class TestProvideVendorLegalIdentity {
   static valid(): ProvideVendorLegalIdentity {
-    return new ProvideVendorLegalIdentity(
+    return Object.assign(new ProvideVendorLegalIdentity(
       'vendor-id',
       '73282932000074',
       'Marie Dupont',
@@ -16,7 +16,7 @@ export class TestProvideVendorLegalIdentity {
       null,
       null,
       null,
-    );
+    ), { street: '12 rue des Halles', postcode: '92330', town: 'Sceaux' });
   }
 
   static with(overrides: Partial<ProvideVendorLegalIdentity>): ProvideVendorLegalIdentity {
