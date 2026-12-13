@@ -42,4 +42,12 @@ describe('Cancel Order', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing when the customer cancels again', async () => {
+    given(orderPlaced(), orderCancelled());
+
+    await cancelAt('2026-11-21T11:46:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
