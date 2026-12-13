@@ -74,25 +74,27 @@ import { Spinner } from '../core/spinner';
                     <p id="street-error" role="alert" class="mt-1 text-xs text-danger">Le numéro et la voie sont requis.</p>
                   }
                 </div>
-                <div>
-                  <label for="codePostal" class="field-label">Code postal</label>
-                  <input id="codePostal" type="text" inputmode="numeric" class="mt-1" [formField]="fields.codePostal"
-                    [attr.aria-invalid]="flagged('codePostal')"
-                    [attr.aria-describedby]="flagged('codePostal') ? 'codePostal-error' : null"
-                  />
-                  @if (flagged('codePostal')) {
-                    <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Le code postal est requis.</p>
-                  }
-                </div>
-                <div>
-                  <label for="town" class="field-label">Ville</label>
-                  <input id="town" type="text" class="mt-1" [formField]="fields.town"
-                    [attr.aria-invalid]="flagged('town')"
-                    [attr.aria-describedby]="flagged('town') ? 'town-error' : null"
-                  />
-                  @if (flagged('town')) {
-                    <p id="town-error" role="alert" class="mt-1 text-xs text-danger">La ville est requise.</p>
-                  }
+                <div class="grid grid-cols-3 gap-3">
+                  <div>
+                    <label for="codePostal" class="field-label">Code postal</label>
+                    <input id="codePostal" type="text" inputmode="numeric" class="mt-1" [formField]="fields.codePostal"
+                      [attr.aria-invalid]="flagged('codePostal')"
+                      [attr.aria-describedby]="flagged('codePostal') ? 'codePostal-error' : null"
+                    />
+                    @if (flagged('codePostal')) {
+                      <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Le code postal est requis.</p>
+                    }
+                  </div>
+                  <div class="col-span-2">
+                    <label for="town" class="field-label">Ville</label>
+                    <input id="town" type="text" class="mt-1" [formField]="fields.town"
+                      [attr.aria-invalid]="flagged('town')"
+                      [attr.aria-describedby]="flagged('town') ? 'town-error' : null"
+                    />
+                    @if (flagged('town')) {
+                      <p id="town-error" role="alert" class="mt-1 text-xs text-danger">La ville est requise.</p>
+                    }
+                  </div>
                 </div>
               </div>
             </fieldset>
