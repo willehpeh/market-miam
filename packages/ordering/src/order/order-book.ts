@@ -78,12 +78,8 @@ export class OrderBook extends Aggregate {
     if (this._paidOrders.has(orderId.value())) {
       return;
     }
-    const hold = this._holds.get(orderId.value());
-    if (!hold) {
-      throw new UnknownOrderError();
-    }
     if (!this._acceptedOrders.has(orderId.value())) {
-      this.raise(this.paymentCapturedByHand(orderId, hold, takenAt));
+      this.raise(this.paymentCapturedByHand(orderId, this.holdOf(orderId), takenAt));
       return;
     }
     this.raise(this.paymentTaken(orderId, this.codeFor(orderId, codes), takenAt));
@@ -206,6 +202,14 @@ export class OrderBook extends Aggregate {
     if (closure) {
       throw new OrderClosedError(closure);
     }
+  }
+
+  private holdOf(orderId: OrderId): Hold {
+    const hold = this._holds.get(orderId.value());
+    if (!hold) {
+      throw new UnknownOrderError();
+    }
+    return hold;
   }
 
   private placedOrder(orderId: OrderId): PlacedOrder {
