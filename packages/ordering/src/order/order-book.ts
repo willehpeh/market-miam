@@ -15,11 +15,10 @@ type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string };
 
 export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
-  private _ordersPlaced = 0;
+  private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersAccepted = new Set<string>();
   private readonly _codesGiven = new Set<string>();
   private readonly _ordersPaid = new Set<string>();
-  private readonly _placed = new Map<string, PlacedOrder>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -39,7 +38,7 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       return;
     }
-    const placed = this._placed.get(orderId.value());
+    const placed = this._placedOrders.get(orderId.value());
     if (!placed) {
       throw new UnknownOrderError();
     }
@@ -64,8 +63,7 @@ export class OrderBook extends Aggregate {
     switch (event.type) {
       case 'OrderPlaced':
         this._holdsRecorded.add(event.payload.orderId);
-        this._ordersPlaced++;
-        this._placed.set(event.payload.orderId, {
+        this._placedOrders.set(event.payload.orderId, {
           answerBy: new Instant(event.payload.answerBy),
           paymentId: event.payload.paymentId,
           accountId: event.payload.accountId,
@@ -91,7 +89,7 @@ export class OrderBook extends Aggregate {
         ...this._day.value(),
         orderId: held.orderId.value(),
         lines: held.lines.map((line) => line.snapshot()),
-        number: this._ordersPlaced + 1,
+        number: this._placedOrders.size + 1,
         paymentId: held.paymentId.value(),
         accountId: held.accountId.value(),
         acceptedTermsOfSale: held.acceptedTermsOfSale.value(),
