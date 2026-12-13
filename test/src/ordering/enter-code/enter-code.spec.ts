@@ -41,4 +41,13 @@ describe('Enter Code', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
   });
+
+  it('answers that the code’s order was already collected, recording nothing', async () => {
+    given(...paidOrder('order-id', 1, '123456'), orderCollected());
+
+    const entry = await enterAt('2026-11-21T11:55:00.000Z', '123456');
+
+    expect(entry).toEqual({ outcome: 'already-collected', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([]);
+  });
 });
