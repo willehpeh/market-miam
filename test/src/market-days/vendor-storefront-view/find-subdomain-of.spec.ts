@@ -17,4 +17,11 @@ describe('FindSubdomainOf', () => {
 
     expect(await handler.execute(new FindSubdomainOf('vendor-id'))).toBe('acme-bakery');
   });
+
+  it('answers no subdomain for a storefront opened but not yet published', async () => {
+    await registry.register('acme-bakery', 'vendor-id');
+    await views.open('vendor-id');
+
+    expect(await handler.execute(new FindSubdomainOf('vendor-id'))).toBeUndefined();
+  });
 });
