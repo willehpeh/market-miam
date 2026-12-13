@@ -1,17 +1,8 @@
-import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { CancelOrder, CancelOrderHandler, LateAnswerError, OrderAlreadyAcceptedError, OrderBooks } from '@market-miam/ordering';
+import { CancelOrder, CancelOrderHandler, LateAnswerError, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCancelled, orderPlaced, orderRefused } from '../order-events';
-
-class OrderClosedError extends DomainError {
-  override readonly name = 'OrderClosedError';
-
-  constructor(readonly reason: string) {
-    super(`The order is ${reason}`);
-  }
-}
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;

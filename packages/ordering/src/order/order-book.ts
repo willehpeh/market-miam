@@ -10,6 +10,7 @@ import { CollectionCodes } from './collection-codes';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
+import { OrderClosedError } from './order-closed.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 
@@ -66,6 +67,9 @@ export class OrderBook extends Aggregate {
     }
     if (this._ordersAccepted.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
+    }
+    if (this._ordersRefused.has(orderId.value())) {
+      throw new OrderClosedError('refused');
     }
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(cancelledAt)) {
