@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindReceipt, FindReceiptHandler, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderNotPlaced, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentTaken } from '../order-events';
 
 describe('Find Receipt', () => {
   let store: InMemoryEventStore;
@@ -12,13 +12,15 @@ describe('Find Receipt', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
+  const givenPaid = (placed: DomainEvent): void => given(placed, orderAccepted(), paymentTaken());
+
   const findReceipt = (orderId = 'order-id') =>
     new FindReceiptHandler(new OrderBooks(new VendorScopedEvents(store))).execute(
       new FindReceipt('vendor-id', 'market-id', '2026-11-21', orderId),
     );
 
   it('answers the order’s lines with their TTC totals, its number and the time it was placed', async () => {
-    given(orderPlaced({ number: 3, placedAt: '2026-11-21T11:42:00.000Z' }));
+    givenPaid(orderPlaced({ number: 3, placedAt: '2026-11-21T11:42:00.000Z' }));
 
     expect(await findReceipt()).toMatchObject({
       number: 3,
@@ -32,7 +34,7 @@ describe('Find Receipt', () => {
   });
 
   it('gives the VAT once per rate, on that rate’s TTC total, HT the difference', async () => {
-    given(orderPlaced({
+    givenPaid(orderPlaced({
       lines: [
         { dishId: 'dish-a', name: 'A', quantity: 1, unitPrice: 100, vatBasisPoints: 550 },
         { dishId: 'dish-b', name: 'B', quantity: 1, unitPrice: 100, vatBasisPoints: 550 },
@@ -53,7 +55,7 @@ describe('Find Receipt', () => {
   });
 
   it('rounds a rate’s VAT to the nearest cent, half a cent up', async () => {
-    given(orderPlaced({ lines: [{ dishId: 'dish-a', name: 'A', quantity: 1, unitPrice: 903, vatBasisPoints: 2000 }] }));
+    givenPaid(orderPlaced({ lines: [{ dishId: 'dish-a', name: 'A', quantity: 1, unitPrice: 903, vatBasisPoints: 2000 }] }));
 
     expect(await findReceipt()).toMatchObject({
       vat: { kind: 'by-rate', rates: [{ vatBasisPoints: 2000, ttc: 903, vat: 151, ht: 752 }] },
@@ -61,7 +63,7 @@ describe('Find Receipt', () => {
   });
 
   it('answers a receipt without VAT, carrying the art. 293 B mention, for an order whose lines carry no rate', async () => {
-    given(orderPlaced());
+    givenPaid(orderPlaced());
 
     expect(await findReceipt()).toMatchObject({ vat: { kind: 'not-applicable', article: '293 B du CGI' } });
   });
