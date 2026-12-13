@@ -1,8 +1,13 @@
+import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { CancelOrder, CancelOrderHandler, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderBookStream, orderCancelled, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderPlaced } from '../order-events';
+
+class OrderAlreadyAcceptedError extends DomainError {
+  override readonly name = 'OrderAlreadyAcceptedError';
+}
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
@@ -25,5 +30,13 @@ describe('Cancel Order', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCancelled({ cancelledAt: '2026-11-21T11:45:00.000Z' }) }),
     ]);
+  });
+
+  it('refuses a cancellation once the vendor’s acceptance has reached us, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    await expect(cancelAt('2026-11-21T11:46:00.000Z')).rejects.toThrow(OrderAlreadyAcceptedError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
