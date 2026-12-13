@@ -82,7 +82,7 @@ import { Spinner } from '../core/spinner';
                       [attr.aria-describedby]="flagged('codePostal') ? 'codePostal-error' : null"
                     />
                     @if (flagged('codePostal')) {
-                      <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Le code postal est requis.</p>
+                      <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Saisissez les cinq chiffres du code postal.</p>
                     }
                   </div>
                   <div class="col-span-2">
@@ -269,7 +269,7 @@ export class LegalIdentityForm {
 
   protected readonly fields = form(this.model, (path) => {
     // Trimmed, not `required`: the value objects reject a value of spaces.
-    for (const field of [path.legalName, path.street, path.codePostal, path.town, path.contactEmail, path.phone, path.vatRegime, path.mediatorName, path.mediatorUrl]) {
+    for (const field of [path.legalName, path.street, path.town, path.contactEmail, path.phone, path.vatRegime, path.mediatorName, path.mediatorUrl]) {
       validate(field, ({ value }) => (value().trim() === '' ? { kind: 'required' } : undefined));
     }
     // An EI has no capital and is its own directeur de la publication (ADR 0054).
@@ -283,6 +283,7 @@ export class LegalIdentityForm {
       },
     );
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
+    validate(path.codePostal, ({ value }) => (/^\d{5}$/.test(value().trim()) ? undefined : { kind: 'codePostal' }));
   });
 
   private readonly attempt = new Attempt<IdentityModel>();
