@@ -23,6 +23,7 @@ export class OrderBook extends Aggregate {
   private readonly _closures = new Map<string, OrderClosure>();
   private readonly _codesGiven = new Set<string>();
   private readonly _paidOrders = new Set<string>();
+  private readonly _releasedHolds = new Set<string>();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -82,7 +83,7 @@ export class OrderBook extends Aggregate {
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
     const paymentId = this._holds.get(orderId.value());
-    if (!paymentId) {
+    if (!paymentId || this._releasedHolds.has(orderId.value())) {
       return;
     }
     this.raise(this.holdReleased(orderId, paymentId, releasedAt));
@@ -133,6 +134,7 @@ export class OrderBook extends Aggregate {
         this._paidOrders.add(event.payload.orderId);
         break;
       case 'HoldReleased':
+        this._releasedHolds.add(event.payload.orderId);
         break;
     }
   }
