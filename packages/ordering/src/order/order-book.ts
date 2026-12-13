@@ -110,6 +110,9 @@ export class OrderBook extends Aggregate {
   }
 
   handOverWithoutCode(orderId: OrderId, collectedAt: Instant) {
+    if (this._collectedOrders.has(orderId.value())) {
+      return;
+    }
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
