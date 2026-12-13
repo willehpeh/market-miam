@@ -56,7 +56,11 @@ describe('StripeAccountTokens', () => {
       display_name: 'Le Comptoir de Marie',
       identity: {
         entity_type: 'individual',
-        individual: { email: 'contact@chez-marie.fr', phone: '+33612345678' },
+        individual: {
+          email: 'contact@chez-marie.fr',
+          address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' },
+          phone: '+33612345678',
+        },
         business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
       },
     });
