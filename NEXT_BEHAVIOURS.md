@@ -69,8 +69,10 @@ Domain and use cases:
    2026-12-13, after the review of what is built: `RecordPaymentTaken` refuses a payment for an order the book didn't
    place (`UnknownOrderError`) and records one taken on an order not accepted, without a code; expiry leaves an order
    whose `answerBy` hasn't passed, whatever the view says, the book judging it; `FindReceipt` refuses an order not
-   paid, awaiting payment, refused, cancelled or expired (`OrderNotPaidError`), its specs seeding `PaymentTaken`; the
-   book's `_acceptedOrders` and `_paidOrders` renamed. Then `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and
+   paid, awaiting payment, refused, cancelled or expired (`OrderNotPaidError`), its specs seeding `PaymentTaken`; an
+   answer after `answerBy` refused as `OrderClosedError` with the reason `expired`, `LateAnswerError` deleted;
+   `OrderNotPlaced`'s `refusedAt` renamed `notPlacedAt`, no order having been placed in production; the book's
+   `_acceptedOrders` and `_paidOrders` renamed. Then `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and
    `OrderExpired`, releases the hold (`InMemoryPayments` learning release first, `StripePayments.release` throwing
    until item 14) and tries again when Stripe gives no answer
 2. *hold released*, recorded from Stripe's `v1.payment_intent.canceled`, Stripe's own 7-day expiry included (step 3b;
@@ -108,9 +110,9 @@ Then the outer layers, each after its domain:
     `v1.payment_intent.succeeded` recording `RecordPaymentTaken`; the refund and dispute webhooks; a refused
     onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError` does; production's swap to
     live keys once no gate below holds live payments back (decided 2026-12-11)
-15. the api: accepting (`LateAnswerError`, `UnknownOrderError`, `OrderAlreadyAcceptedError` and `OrderClosedError`
-    with its reason as statuses), refusing, handing over, closing and pausing for the vendor; `FindReceipt` for the
-    status page and the email; `CapturesPayments` and `ReleasesHolds` registered; the `UnansweredOrdersSweep`
+15. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
+    `OrderNotPaidError` as statuses), refusing, handing over, closing and pausing for the vendor; `FindReceipt` for
+    the status page and the email; `CapturesPayments` and `ReleasesHolds` registered; the `UnansweredOrdersSweep`
     dispatching `ExpireUnansweredOrders` each minute; the view of orders awaiting an answer in Postgres; the code's
     random source, 6 digits, behind `CollectionCodes`; cancelling and the status page for the customer
 16. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
