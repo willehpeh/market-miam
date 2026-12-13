@@ -14,10 +14,11 @@ import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 
-type PlacedOrder = { answerBy: Instant; paymentId: string; accountId: string; receipt: Receipt };
+type Hold = { paymentId: string; accountId: string };
+type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
 
 export class OrderBook extends Aggregate {
-  private readonly _holds = new Map<string, string>();
+  private readonly _holds = new Map<string, Hold>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
@@ -77,20 +78,23 @@ export class OrderBook extends Aggregate {
     if (this._paidOrders.has(orderId.value())) {
       return;
     }
-    this.refuseIfUnknown(orderId);
+    const hold = this._holds.get(orderId.value());
+    if (!hold) {
+      throw new UnknownOrderError();
+    }
     if (!this._acceptedOrders.has(orderId.value())) {
-      this.raise(this.paymentCapturedByHand(orderId, this.placedOrder(orderId), takenAt));
+      this.raise(this.paymentCapturedByHand(orderId, hold, takenAt));
       return;
     }
     this.raise(this.paymentTaken(orderId, this.codeFor(orderId, codes), takenAt));
   }
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
-    const paymentId = this._holds.get(orderId.value());
-    if (!paymentId || this._releasedHolds.has(orderId.value())) {
+    const hold = this._holds.get(orderId.value());
+    if (!hold || this._releasedHolds.has(orderId.value())) {
       return;
     }
-    this.raise(this.holdReleased(orderId, paymentId, releasedAt));
+    this.raise(this.holdReleased(orderId, hold, releasedAt));
   }
 
   receiptFor(orderId: OrderId): Receipt {
@@ -108,7 +112,7 @@ export class OrderBook extends Aggregate {
   apply(event: OrderEvent): void {
     switch (event.type) {
       case 'OrderPlaced':
-        this._holds.set(event.payload.orderId, event.payload.paymentId);
+        this._holds.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
         this._placedOrders.set(event.payload.orderId, {
           answerBy: new Instant(event.payload.answerBy),
           paymentId: event.payload.paymentId,
@@ -117,7 +121,7 @@ export class OrderBook extends Aggregate {
         });
         break;
       case 'OrderNotPlaced':
-        this._holds.set(event.payload.orderId, event.payload.paymentId);
+        this._holds.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
         break;
       case 'OrderAccepted':
         this._acceptedOrders.add(event.payload.orderId);
@@ -204,12 +208,6 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private refuseIfUnknown(orderId: OrderId) {
-    if (!this._placedOrders.has(orderId.value())) {
-      throw new UnknownOrderError();
-    }
-  }
-
   private placedOrder(orderId: OrderId): PlacedOrder {
     const placed = this._placedOrders.get(orderId.value());
     if (!placed) {
@@ -259,7 +257,7 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: PlacedOrder, capturedAt: Instant): PaymentCapturedByHand {
+  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, capturedAt: Instant): PaymentCapturedByHand {
     return {
       type: 'PaymentCapturedByHand',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, capturedAt: capturedAt.value() },
@@ -267,7 +265,7 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private holdReleased(orderId: OrderId, paymentId: string, releasedAt: Instant): HoldReleased {
+  private holdReleased(orderId: OrderId, { paymentId }: Hold, releasedAt: Instant): HoldReleased {
     return {
       type: 'HoldReleased',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
