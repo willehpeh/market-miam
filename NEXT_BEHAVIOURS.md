@@ -78,7 +78,10 @@ Domain and use cases:
 4. a payment account disabled: its held orders refused, its storefront taking no orders until it can take payments
    (step 3b, R4, Q11)
 5. an order handed over with its code, matched against the day's open orders; a paid order handed over without
-   it, as its own event, the customer emailed at once (step 4, Q7)
+   it, as its own event, the customer emailed at once (step 4, Q7). Decided 2026-12-13: a code matching no paid
+   order is recorded on the book, never capped, so an honest vendor is never locked out; the api answers at most
+   20 attempts a minute per vendor, against a script; the alarm on a vendor's repeated failures is the admin
+   app's, the owner to design, Honeycomb having no trigger to spare
 6. the market day ends: holds released; paid orders not collected become no-shows, unless the vendor closed by hand
    and didn't reopen, which refunds them; closing by hand refuses orders awaiting an answer; the day's totals by
    VAT rate (step 5); `Payments` learns refund
