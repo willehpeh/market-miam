@@ -11,6 +11,6 @@ export class FindSubdomainOfHandler implements IQueryHandler<FindSubdomainOf> {
   ) {}
 
   async execute({ vendorId }: FindSubdomainOf): Promise<string | undefined> {
-    return this.registry.subdomainFor(vendorId);
+    return (await this.storefronts.findByVendor(vendorId))?.published ? this.registry.subdomainFor(vendorId) : undefined;
   }
 }
