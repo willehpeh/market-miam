@@ -11,6 +11,7 @@ import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
+import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 
@@ -81,7 +82,11 @@ export class OrderBook extends Aggregate {
   }
 
   receiptFor(orderId: OrderId): Receipt {
-    return this.placedOrder(orderId).receipt;
+    const placed = this.placedOrder(orderId);
+    if (!this._paidOrders.has(orderId.value())) {
+      throw new OrderNotPaidError();
+    }
+    return placed.receipt;
   }
 
   streamId(): string {

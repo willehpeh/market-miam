@@ -1,12 +1,7 @@
-import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindReceipt, FindReceiptHandler, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
+import { FindReceipt, FindReceiptHandler, OrderBooks, OrderNotPaidError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentTaken } from '../order-events';
-
-class OrderNotPaidError extends DomainError {
-  override readonly name = 'OrderNotPaidError';
-}
 
 describe('Find Receipt', () => {
   let store: InMemoryEventStore;

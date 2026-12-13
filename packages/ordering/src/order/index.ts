@@ -29,6 +29,7 @@ export * from './late-answer.error';
 export * from './unknown-order.error';
 export * from './order-already-accepted.error';
 export * from './order-closed.error';
+export * from './order-not-paid.error';
 export * from './dish-id';
 export * from './variant';
 export * from './payment-id';
