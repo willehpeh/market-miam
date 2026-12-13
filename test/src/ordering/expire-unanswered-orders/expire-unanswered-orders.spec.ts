@@ -32,4 +32,12 @@ describe('Expire Unanswered Orders', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...orderExpired({ expiredAt: '2026-11-21T11:53:00.000Z' }) }),
     ]);
   });
+
+  it('leaves an order whose answerBy hasn’t passed', async () => {
+    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    await expireAt('2026-11-21T11:52:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
