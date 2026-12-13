@@ -2,6 +2,7 @@ import { Email, Url } from '@market-miam/common';
 import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
+import { PaymentsUnreachableError } from './payments-unreachable.error';
 import { Checkout, CompletedCheckout, Payments } from './payments';
 
 type StartedCheckout = {
@@ -36,6 +37,15 @@ export class InMemoryPayments implements Payments {
   private readonly completedPages = new Map<string, CompletedPage>();
   private readonly startedCheckouts = new Map<string, StartedCheckout>();
   private readonly captured: { accountId: string; paymentId: string }[] = [];
+  private reachable = true;
+
+  goUnreachable(): void {
+    this.reachable = false;
+  }
+
+  comeBack(): void {
+    this.reachable = true;
+  }
 
   complete(checkoutId: string, page: CompletedPage): void {
     this.completedPages.set(checkoutId, page);
@@ -71,6 +81,9 @@ export class InMemoryPayments implements Payments {
   }
 
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    if (!this.reachable) {
+      throw new PaymentsUnreachableError();
+    }
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 
