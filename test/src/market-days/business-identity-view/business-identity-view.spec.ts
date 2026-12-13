@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews, VendorLegalIdentityProvided } from '@market-miam/market-days';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
+import { storefrontInformationEdited, storefrontOpened, storefrontStream } from '../storefront-events';
 
 describe('BusinessIdentityView', () => {
   let store: InMemoryEventStore;
@@ -9,6 +10,9 @@ describe('BusinessIdentityView', () => {
 
   const given = (...history: DomainEvent[]): void =>
     store.seedWith(vendorStream('vendor-id'), history, { vendorId: 'vendor-id' });
+
+  const givenTheStorefront = (...history: DomainEvent[]): void =>
+    store.seedWith(storefrontStream('vendor-id'), history, { vendorId: 'vendor-id' });
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -56,5 +60,14 @@ describe('BusinessIdentityView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-11-12T09:00:00.000Z' });
+  });
+
+  it('records the time the storefront was renamed', async () => {
+    given(legalIdentityProvided('vendor-id', { providedAt: '2026-11-12T09:00:00.000Z' }));
+    givenTheStorefront(storefrontOpened(), storefrontInformationEdited({ name: 'Le Comptoir de Marie', editedAt: '2026-12-13T10:00:00.000Z' }));
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-12-13T10:00:00.000Z' });
   });
 });
