@@ -1,7 +1,7 @@
 import { Command } from '@nestjs/cqrs';
-import { CodeEntryOutcome } from '../order';
+import { CodeEntry } from '../order';
 
-export class EnterCode extends Command<CodeEntryOutcome> {
+export class EnterCode extends Command<CodeEntry> {
   constructor(
     readonly vendorId: string,
     readonly marketId: string,

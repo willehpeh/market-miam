@@ -1,6 +1,6 @@
 import { OrderId } from './order-id';
 
-export type CodeEntryOutcome =
+export type CodeEntry =
   | { outcome: 'collected'; orderId: OrderId }
   | { outcome: 'already-collected'; orderId: OrderId }
   | { outcome: 'unmatched' };

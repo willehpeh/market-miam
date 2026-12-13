@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
-import { CodeEntryOutcome, CollectionCode, OrderBooks, VendorMarketDay } from '../order';
+import { CodeEntry, CollectionCode, OrderBooks, VendorMarketDay } from '../order';
 import { EnterCode } from './enter-code';
 
 @CommandHandler(EnterCode)
@@ -10,7 +10,7 @@ export class EnterCodeHandler implements ICommandHandler<EnterCode> {
     private readonly clock: Clock,
   ) {}
 
-  async execute({ vendorId, marketId, date, code }: EnterCode): Promise<CodeEntryOutcome> {
+  async execute({ vendorId, marketId, date, code }: EnterCode): Promise<CodeEntry> {
     const day = VendorMarketDay.from({ vendorId, marketId, date });
     const book = await this.orderBooks.forDay(day);
     const entry = book.enterCode(new CollectionCode(code), this.clock.now());

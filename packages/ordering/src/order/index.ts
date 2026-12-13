@@ -26,7 +26,7 @@ export * from './order-id';
 export * from './collection-code';
 export * from './malformed-collection-code.error';
 export * from './collection-codes';
-export * from './code-entry-outcome';
+export * from './code-entry';
 export * from './receipt';
 export * from './unknown-order.error';
 export * from './order-already-accepted.error';

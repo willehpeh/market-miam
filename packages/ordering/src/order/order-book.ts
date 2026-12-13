@@ -13,7 +13,7 @@ import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
-import { CodeEntryOutcome } from './code-entry-outcome';
+import { CodeEntry } from './code-entry';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -95,7 +95,7 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
-  enterCode(code: CollectionCode, enteredAt: Instant): CodeEntryOutcome {
+  enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
     const orderId = this._paidOrdersByCode.get(code.value());
     if (!orderId) {
       this.raise(this.unmatchedCodeEntered(enteredAt));
