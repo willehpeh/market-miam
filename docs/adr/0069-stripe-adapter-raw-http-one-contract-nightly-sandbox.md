@@ -115,7 +115,11 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
   inactive Product per line (2026-11-22). A page completed with a held card reads `complete` and `unpaid`, its
   PaymentIntent `requires_capture`; on a connected account it completes through the confirm endpoint with
   `Stripe-Account`, needing a billing name (`billing_details_name_blank`), and reads back with `Stripe-Context`
-  (2026-11-25, 2026-12-10).
+  (2026-11-25, 2026-12-10). A page's `payment_intent_data[metadata]` lands on its PaymentIntent, apart from the
+  page's own, and stays there through capture (2026-12-13).
+- **Capture.** Capturing a held PaymentIntent answers `succeeded` at once, and emits `charge.captured` then
+  `payment_intent.succeeded`; as thin events, `v1.payment_intent.succeeded` names the PaymentIntent in
+  `related_object` and the account in `context` (2026-12-13).
 - **Thin events.** A completed page emits `v1.checkout.session.completed`, its `related_object` naming the
   session and its `snapshot_event` the v1 event. An event about a connected account's object names the account
   in `context`; Stripe lists it, and fetches the object, only as that account (`Stripe-Context` or

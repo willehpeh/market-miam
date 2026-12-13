@@ -64,14 +64,15 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 Domain and use cases:
 
 1. the order's lifecycle designed, one question at a time: where it lives, its events, its states, its rules
-2. the vendor accepts an order within 10 minutes, capped at the day's end; the hold captured on acceptance, the
-   payment recorded, the customer's code made as the book records the payment, from a random source behind a port, 6
-   digits shown and typed in three pairs, *12 34 56* (step 3a, Q5); the receipt's VAT by rate goes with the email and
-   the status page. Specs agreed 2026-12-13, in `test/src/ordering`: `CapturesPayments`, on `OrderAccepted`,
-   captures the whole hold (`capture(accountId, paymentId)`, no amount: no partial acceptance, decided 2026-12-13) and tries again when Stripe gives no answer (`InMemoryPayments` learning capture first);
-   `RecordPaymentTaken`, from Stripe's `v1.payment_intent.succeeded` (decided 2026-12-13), records `PaymentTaken` with the code (`StubCollectionCodes`), makes
-   another when an open order holds it, and records nothing when sent again; the code sealed under the day's key
-   (`order-personal-data.spec`)
+2. the vendor accepts an order within 10 minutes, capped at the day's end; the hold captured on acceptance, the payment
+   recorded, the customer's code made as the book records the payment, from a random source behind a port, 6 digits
+   shown and typed in three pairs, *12 34 56* (step 3a, Q5); the receipt's VAT by rate goes with the email and the
+   status page. Specs agreed 2026-12-13, in `test/src/ordering`: `CapturesPayments`, on `OrderAccepted`, captures the
+   whole hold, `capture(accountId, paymentId)` with no amount (no partial acceptance), and tries again when Stripe gives
+   no answer (`InMemoryPayments` learning capture first); `RecordPaymentTaken`, from Stripe's
+   `v1.payment_intent.succeeded`, finds the order through `Payments`, which answers a succeeded payment's order from the
+   PaymentIntent's metadata, records `PaymentTaken` with the code (`StubCollectionCodes`), makes another when an open
+   order holds it, and records nothing when sent again; the code sealed under the day's key (`order-personal-data.spec`)
 3. an order refused by the vendor, cancelled by the customer before the acceptance reaches us, or unanswered for 10
    minutes: its hold released (step 3b); `Payments` learns release. Decided 2026-12-13: the lifecycle lives on the
    day's `OrderBook` (ADR 0067); `OrderPlaced` records `answerBy`, 10 minutes on, capped at the day's end, which the
@@ -104,10 +105,10 @@ Domain and use cases:
 
 Then the outer layers, each after its domain:
 
-14. Stripe: capture, release and refund on `StripePayments`, held to the `Payments` contract on `FakeStripe` and in
-    the sandbox; the payment, refund and dispute webhooks; a refused onboarding link throwing an error of its own,
-    as `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no gate below holds live
-    payments back (decided 2026-12-11)
+14. Stripe: capture, release and refund on `StripePayments`, held to the `Payments` contract on `FakeStripe` and in the
+    sandbox; the order's IDs set on the PaymentIntent at checkout (`payment_intent_data[metadata]`); the payment, refund
+    and dispute webhooks; a refused onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError`
+    does; production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
 15. the api: accepting, refusing, handing over, closing and pausing for the vendor; cancelling and the status page
     for the customer
 16. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*,
