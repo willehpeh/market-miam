@@ -1,3 +1,4 @@
+import { Instant } from '@market-miam/common';
 import { Availability } from './availability';
 import { Basket } from './basket';
 import { BasketLine } from './basket-line';
@@ -14,9 +15,12 @@ export type Stand = {
   opened: boolean;
   ended: boolean;
   takingOrders: boolean;
+  endsAt: Instant;
 };
 
 export class ScheduledTradingDay implements TradingDay {
+  private static readonly MINUTES_TO_ANSWER = 10;
+
   constructor(private readonly stand: Stand) {}
 
   availabilityOf(lines: BasketLine[]): Availability {
@@ -42,6 +46,11 @@ export class ScheduledTradingDay implements TradingDay {
       throw new BasketRefusedError(availability);
     }
     return new Quote(lines.map(line => this.dishFor(line).lineFor(line)));
+  }
+
+  answerBy(heldAt: Instant): Instant {
+    const answerWindowEnd = heldAt.plusMinutes(ScheduledTradingDay.MINUTES_TO_ANSWER);
+    return this.stand.endsAt.isBefore(answerWindowEnd) ? this.stand.endsAt : answerWindowEnd;
   }
 
   private dishFor(line: BasketLine): DishOnMenu {

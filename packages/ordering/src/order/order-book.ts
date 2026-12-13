@@ -7,8 +7,6 @@ import { HeldOrder } from './held-order';
 import { VendorMarketDay } from './vendor-market-day';
 
 export class OrderBook extends Aggregate {
-  private static readonly MINUTES_TO_ANSWER = 10;
-
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
 
@@ -22,7 +20,7 @@ export class OrderBook extends Aggregate {
     }
     const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
     this.raise(availability === 'available'
-      ? this.orderPlaced(held, receivedAt)
+      ? this.orderPlaced(held, receivedAt, day.answerBy(receivedAt))
       : this.orderNotPlaced(held, availability, receivedAt));
   }
 
@@ -42,7 +40,7 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  private orderPlaced(held: HeldOrder, placedAt: Instant): OrderPlaced {
+  private orderPlaced(held: HeldOrder, placedAt: Instant, answerBy: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
       payload: {
@@ -56,7 +54,7 @@ export class OrderBook extends Aggregate {
         customerName: held.customerName.value(),
         customerEmail: held.customerEmail.value(),
         placedAt: placedAt.value(),
-        answerBy: placedAt.plusMinutes(OrderBook.MINUTES_TO_ANSWER).value(),
+        answerBy: answerBy.value(),
       },
       version: 1,
     };

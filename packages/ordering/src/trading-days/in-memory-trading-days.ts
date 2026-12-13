@@ -1,10 +1,10 @@
-import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing } from '../order';
+import { DishOnSale, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
 import { Instant } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Stand = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true };
+  private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true };
   private scheduled = true;
   private endsAt?: Instant;
 
@@ -48,10 +48,14 @@ export class InMemoryTradingDays implements TradingDays {
     this.scheduled = false;
   }
 
-  async on(): Promise<TradingDay> {
+  async on(day: VendorMarketDay): Promise<TradingDay> {
     if (!this.scheduled) {
       return new NoTradingDay();
     }
-    return new ScheduledTradingDay({ ...this.stand, menu: new Map(this.stand.menu) });
+    return new ScheduledTradingDay({
+      ...this.stand,
+      menu: new Map(this.stand.menu),
+      endsAt: this.endsAt ?? new Instant(`${day.value().date}T23:59:00.000Z`),
+    });
   }
 }

@@ -1,3 +1,4 @@
+import { Instant } from '@market-miam/common';
 import { Availability } from './availability';
 import { BasketRefusedError } from './basket-refused.error';
 import { Quote } from './quote';
@@ -10,5 +11,9 @@ export class NoTradingDay implements TradingDay {
 
   quote(): Quote {
     throw new BasketRefusedError('closed');
+  }
+
+  answerBy(heldAt: Instant): Instant {
+    return heldAt;
   }
 }

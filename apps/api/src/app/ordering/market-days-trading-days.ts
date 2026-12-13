@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { Instant } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish } from '@market-miam/market-days';
 import {
@@ -34,6 +35,7 @@ export class MarketDaysTradingDays implements TradingDays {
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),
       takingOrders: liveDay.takesOrders,
+      endsAt: new Instant(liveDay.endsAt),
       menu: new Map(liveDay.dishes.map(dish => [dish.itemId, this.dishOnMenu(dish)])),
     });
   }
