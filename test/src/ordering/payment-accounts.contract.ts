@@ -15,12 +15,13 @@ import {
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 
-const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
+const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.fr/');
 
 export type PaymentAccountsUnderTest = {
   accounts: PaymentAccounts;
   newAccountToken(): Promise<string>;
   accountsMadeFor(registrationId: string): Promise<string[]>;
+  businessUrlOf(accountId: string): Promise<string | undefined>;
   anOnboardedAccount(): Promise<OnboardedAccount>;
 };
 

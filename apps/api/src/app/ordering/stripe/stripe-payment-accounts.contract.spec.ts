@@ -26,6 +26,7 @@ paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => {
     accounts,
     newAccountToken: async () => stripe.newAccountToken(),
     accountsMadeFor: async (registrationId) => stripe.accountsMadeFor(registrationId),
+    businessUrlOf: async (accountId) => stripe.businessUrlOf(accountId),
     anOnboardedAccount: async () => {
       const registrationId = `registration-${randomUUID()}`;
       await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });

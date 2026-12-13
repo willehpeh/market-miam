@@ -9,6 +9,7 @@ export interface FakeStripeAccount {
   metadata: Record<string, string>;
   onboarded?: boolean;
   informationDueBy?: string;
+  businessUrl?: string;
 }
 
 async function bodyOf(req: IncomingMessage): Promise<string> {
@@ -154,6 +155,10 @@ export class FakeStripe {
     this.delayMs = ms;
   }
 
+  businessUrlOf(accountId: string): string | undefined {
+    return this.accounts.find((account) => account.id === accountId)?.businessUrl;
+  }
+
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
@@ -210,13 +215,13 @@ export class FakeStripe {
       if (req.headers['stripe-version'] !== '2026-10-28.preview') {
         return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
       }
-      const { account_token, metadata } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string> };
+      const { account_token, metadata, defaults } = JSON.parse(await bodyOf(req)) as { account_token: string; metadata: Record<string, string>; defaults?: { profile?: { business_url?: string } } };
       if (this.usedTokens.has(account_token)) {
         return send(res, 400, { error: { code: 'token_already_used', message: `The token ${account_token} has already been used. Each account token can only be used once.` } });
       }
       this.usedTokens.add(account_token);
       const account = { id: `acct_fake_${this.accounts.length + 1}`, metadata };
-      this.accounts.push(account);
+      this.accounts.push({ ...account, businessUrl: defaults?.profile?.business_url });
       const reply = { status: 200, body: { ...account, object: 'v2.core.account' } };
       if (typeof key === 'string') {
         this.replies.set(key, reply);

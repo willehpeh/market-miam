@@ -25,6 +25,7 @@ if (!/^(sk|rk)_test_/.test(key)) {
 
 type ListedAccount = { id: string; metadata: Record<string, string> | null };
 type AccountPage = { data: ListedAccount[]; next_page_url: string | null };
+type AccountDefaults = { defaults: { profile: { business_url: string | null } | null } | null };
 
 const stripe = new StripeApi(new Url('https://api.stripe.com/'), new SecretKey(key), () => new PaymentAccountsUnreachableError(), 30_000);
 
@@ -72,5 +73,9 @@ paymentAccountsContract("StripePaymentAccounts on Stripe's sandbox", () => ({
   },
   accountsMadeFor: async (registrationId) =>
     (await openAccounts()).filter(({ metadata }) => metadata?.['registrationId'] === registrationId).map(({ id }) => id),
+  businessUrlOf: async (accountId) => {
+    const { defaults }: AccountDefaults = await (await stripe.get(`v2/core/accounts/${accountId}?include=defaults`)).json();
+    return defaults?.profile?.business_url ?? undefined;
+  },
   anOnboardedAccount: async () => ({ vendorId: 'payments-contract', registrationId: 'payments-contract', accountId: onboarded }),
 }));

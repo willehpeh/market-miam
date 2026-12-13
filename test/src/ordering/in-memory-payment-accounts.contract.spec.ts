@@ -10,6 +10,7 @@ paymentAccountsContract('InMemoryPaymentAccounts', () => {
     accounts,
     newAccountToken: async () => `ct_${++tokens}`,
     accountsMadeFor: async (registrationId) => accounts.accountsMadeFor(registrationId),
+    businessUrlOf: async (accountId) => accounts.businessUrlOf(accountId),
     anOnboardedAccount: async () => {
       const registrationId = `registration-${randomUUID()}`;
       await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(`ct_${++tokens}`), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
