@@ -88,7 +88,7 @@ refuses an acceptance made on the vendor's behalf (`tos_acceptance_on_behalf_not
 the vendor accepts them on Stripe's onboarding page. The account itself is created with the storefront's home as its
 business URL, so Stripe checks the storefront rather than a site the vendor might type, one product description for
 every vendor and the activity code 5811 (caterers), none of them personal data; the support phone is left to
-Stripe's form (decided 2026-12-13). Sending the prefill to Stripe is a line for the vendor-space
+Stripe's form (decided 2026-12-13); whether Stripe's live review takes a storefront on Market Miam's domain as the business URL, as the sandbox does, is unverified. The token carries the mentions légales' address in parts, a company's as its business address and an individual's as their own, so Stripe asks for none of it (found in the sandbox 2026-12-13), and the Connect Stripe screen names it, with the storefront's link, among what we send. Sending the prefill to Stripe is a line for the vendor-space
 privacy policy (brief C2). Read
 [Account tokens](https://docs.stripe.com/connect/account-tokens).
 
