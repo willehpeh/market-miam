@@ -4,7 +4,9 @@ import { UnansweredOrdersStore } from './unanswered-orders.store';
 
 @CheckpointedProjection('unanswered-orders')
 export class UnansweredOrdersProjection implements Projection {
-  private readonly handlers = new EventHandlers<OrderPlaced | OrderAccepted | OrderRefused | OrderCancelled | OrderExpired | HoldReleased | PaymentCapturedByHand>({
+  private readonly handlers = new EventHandlers<
+    OrderPlaced | OrderAccepted | OrderRefused | OrderCancelled | OrderExpired | HoldReleased | PaymentCapturedByHand
+  >({
     OrderPlaced: ({ payload: { vendorId, marketId, date, orderId, answerBy } }) =>
       this.store.add({ vendorId, marketId, date, orderId, answerBy }),
     OrderAccepted: ({ payload }) => this.store.remove(payload.orderId),

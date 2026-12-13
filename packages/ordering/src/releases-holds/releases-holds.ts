@@ -7,7 +7,9 @@ import { Payments } from '../payments';
 export class ReleasesHolds implements Processor {
   constructor(private readonly payments: Payments) {}
 
-  async handle({ payload: { accountId, paymentId } }: StoredEvent<OrderNotPlaced | OrderRefused | OrderCancelled | OrderExpired>): Promise<void> {
+  async handle({
+    payload: { accountId, paymentId },
+  }: StoredEvent<OrderNotPlaced | OrderRefused | OrderCancelled | OrderExpired>): Promise<void> {
     await this.payments.release(new PaymentAccountId(accountId), new PaymentId(paymentId));
   }
 
