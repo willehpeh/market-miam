@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews, VendorLegalIdentityProvided } from '@market-miam/market-days';
+import { BusinessIdentityViewProjection, InMemoryBusinessIdentityViews, StorefrontInformationEdited, VendorLegalIdentityProvided } from '@market-miam/market-days';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
 import { storefrontInformationEdited, storefrontOpened, storefrontStream } from '../storefront-events';
 
@@ -69,5 +69,18 @@ describe('BusinessIdentityView', () => {
     await subscription.poll();
 
     expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-12-13T10:00:00.000Z' });
+  });
+
+  it.each<[string, Partial<StorefrontInformationEdited['payload']>]>([
+    ['description', { description: 'Cuisine de saison' }],
+    ['phone', { phone: '01 98 76 54 32' }],
+  ])('keeps the earlier time when only the storefront’s %s changes', async (_, change) => {
+    givenTheStorefront(storefrontOpened(), storefrontInformationEdited({ editedAt: '2026-11-10T09:00:00.000Z' }));
+    given(legalIdentityProvided('vendor-id', { providedAt: '2026-11-12T09:00:00.000Z' }));
+    givenTheStorefront(storefrontInformationEdited({ ...change, editedAt: '2026-12-13T10:00:00.000Z' }));
+
+    await subscription.poll();
+
+    expect(await views.findByVendor('vendor-id')).toEqual({ changedAt: '2026-11-12T09:00:00.000Z' });
   });
 });
