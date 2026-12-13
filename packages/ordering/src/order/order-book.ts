@@ -10,7 +10,7 @@ import { CollectionCodes } from './collection-codes';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
-import { OrderClosedError } from './order-closed.error';
+import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 
@@ -20,8 +20,7 @@ export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersAccepted = new Set<string>();
-  private readonly _ordersRefused = new Set<string>();
-  private readonly _ordersCancelled = new Set<string>();
+  private readonly _closures = new Map<string, OrderClosure>();
   private readonly _codesGiven = new Set<string>();
   private readonly _ordersPaid = new Set<string>();
 
@@ -43,12 +42,7 @@ export class OrderBook extends Aggregate {
     if (this._ordersAccepted.has(orderId.value())) {
       return;
     }
-    if (this._ordersRefused.has(orderId.value())) {
-      throw new OrderClosedError('refused');
-    }
-    if (this._ordersCancelled.has(orderId.value())) {
-      throw new OrderClosedError('cancelled');
-    }
+    this.refuseIfClosed(orderId);
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(acceptedAt)) {
       throw new LateAnswerError();
@@ -57,7 +51,7 @@ export class OrderBook extends Aggregate {
   }
 
   refuse(orderId: OrderId, refusedAt: Instant) {
-    if (this._ordersRefused.has(orderId.value())) {
+    if (this._closures.get(orderId.value()) === 'refused') {
       return;
     }
     const placed = this.placedOrder(orderId);
@@ -68,15 +62,13 @@ export class OrderBook extends Aggregate {
   }
 
   cancel(orderId: OrderId, cancelledAt: Instant) {
-    if (this._ordersCancelled.has(orderId.value())) {
+    if (this._closures.get(orderId.value()) === 'cancelled') {
       return;
     }
     if (this._ordersAccepted.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
     }
-    if (this._ordersRefused.has(orderId.value())) {
-      throw new OrderClosedError('refused');
-    }
+    this.refuseIfClosed(orderId);
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(cancelledAt)) {
       throw new LateAnswerError();
@@ -117,10 +109,10 @@ export class OrderBook extends Aggregate {
         this._ordersAccepted.add(event.payload.orderId);
         break;
       case 'OrderRefused':
-        this._ordersRefused.add(event.payload.orderId);
+        this._closures.set(event.payload.orderId, 'refused');
         break;
       case 'OrderCancelled':
-        this._ordersCancelled.add(event.payload.orderId);
+        this._closures.set(event.payload.orderId, 'cancelled');
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
@@ -161,6 +153,13 @@ export class OrderBook extends Aggregate {
       },
       version: 1,
     };
+  }
+
+  private refuseIfClosed(orderId: OrderId) {
+    const closure = this._closures.get(orderId.value());
+    if (closure) {
+      throw new OrderClosedError(closure);
+    }
   }
 
   private placedOrder(orderId: OrderId): PlacedOrder {
