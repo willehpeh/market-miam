@@ -54,4 +54,12 @@ describe('Withdraws Held Orders', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing for an order already withdrawn', async () => {
+    await given(orderPlaced(), orderWithdrawn());
+
+    await disabledAt('2026-11-21T11:47:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
