@@ -66,15 +66,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 Domain and use cases:
 
 1. an order refused, cancelled or unanswered: its hold released (step 3b); `Payments` learns release. Specs agreed
-   2026-12-13, after the review of what is built: `RecordPaymentTaken` refuses a payment for an order the book didn't
-   place (`UnknownOrderError`) and records one taken on an order not accepted, without a code; expiry leaves an order
-   whose `answerBy` hasn't passed, whatever the view says, the book judging it; `FindReceipt` refuses an order not
-   paid, awaiting payment, refused, cancelled or expired (`OrderNotPaidError`), its specs seeding `PaymentTaken`; an
-   answer after `answerBy` refused as `OrderClosedError` with the reason `expired`, `LateAnswerError` deleted;
-   `OrderNotPlaced`'s `refusedAt` renamed `notPlacedAt`, no order having been placed in production; the book's
-   `_acceptedOrders` and `_paidOrders` renamed. Then `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and
-   `OrderExpired`, releases the hold (`InMemoryPayments` learning release first, `StripePayments.release` throwing
-   until item 14) and tries again when Stripe gives no answer
+   2026-12-13: `ReleasesHolds`, on `OrderRefused`, `OrderCancelled` and `OrderExpired`, releases the hold
+   (`InMemoryPayments` learning release first, `StripePayments.release` throwing until item 14) and tries again when
+   Stripe gives no answer
 2. *hold released*, recorded from Stripe's `v1.payment_intent.canceled`, Stripe's own 7-day expiry included (step 3b;
    decided 2026-12-13, apart from ending the order)
 3. a payment taken on an order never accepted, captured by hand: refunded, the vendor alerted (found 2026-12-13);

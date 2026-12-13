@@ -27,7 +27,7 @@ change, and a float rounds.
 ## Amendment (2026-12-13): the receipt's VAT
 
 - **A receipt is worked out from `OrderPlaced`'s lines**, nothing more recorded: `FindReceipt` answers it from the
-  day's book. The VAT is taken once per rate, on that rate's TTC total, rounded to the nearest cent, half a cent up
+  day's book, once the payment is taken. The VAT is taken once per rate, on that rate's TTC total, rounded to the nearest cent, half a cent up
   (`VatRate.includedIn`); HT is the difference. An order whose lines carry no rate gets a receipt without VAT,
   carrying the art. 293 B du CGI mention.
 - **The seller's identity is not on it**: wherever a receipt is shown, it comes from Market Days' history as it

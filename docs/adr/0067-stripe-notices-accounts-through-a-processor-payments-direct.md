@@ -101,16 +101,21 @@ Honeycomb, split it by account.
 
 - **The book holds the order's lifecycle.** `OrderPlaced` records `answerBy`: 10 minutes after the hold, or the
   market's end time when sooner, which the trading day answers from the end Market Days' live day gives as an
-  instant. The book enforces it: an acceptance after it is refused (`LateAnswerError`), one for an order it never
-  placed is refused (`UnknownOrderError`), and a second acceptance records nothing.
+  instant. The book enforces it: any answer after it, the vendor's or the customer's, is refused as an expired
+  order (`OrderClosedError`, reason `expired`), even before `OrderExpired` is recorded; an order it never placed is
+  refused (`UnknownOrderError`); a second acceptance records nothing.
 - **The whole hold is captured.** `OrderAccepted` names the order's payment and account, so `CapturesPayments`
   captures from the event alone; the vendor accepts the whole order or refuses it.
 - **Payment taken, with the code.** `PaymentTaken` is recorded from Stripe's `v1.payment_intent.succeeded`, the
   order found from the PaymentIntent's metadata. The book draws the customer's code from `CollectionCodes` until it
-  holds one it hasn't given that day, paid or collected; the code is encrypted under the day's key.
+  holds one it hasn't given that day, paid or collected; the code is encrypted under the day's key. A payment for
+  an order the book never placed is refused; one taken on an order not accepted, which only a capture by hand can
+  cause, is recorded as the fact it is, without a code. A receipt is answered only once the payment is taken
+  (`OrderNotPaidError`).
 - **How an order ends unanswered.** The vendor refuses it (`OrderRefused`), the customer cancels it before the
   acceptance reaches us (`OrderCancelled`), or `ExpireUnansweredOrders` expires it past its `answerBy`
-  (`OrderExpired`), finding it in a view of orders awaiting an answer. Each names the payment and account, for the
+  (`OrderExpired`), finding it in a view of orders awaiting an answer, the book judging the deadline against its own
+  `answerBy` whatever the view says. Each names the payment and account, for the
   hold's release. An order already accepted refuses a refusal or cancellation (`OrderAlreadyAcceptedError`); one
   refused, cancelled or expired refuses any answer (`OrderClosedError`, its reason the way it ended); a repeated
   answer records nothing.
