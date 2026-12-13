@@ -132,6 +132,13 @@ Honeycomb, split it by account.
   (`OrderClosedError`, reason `released`), and the view of orders awaiting an answer drops it. A hold released on
   an order the book never placed, as a page abandoned after a declined card is, records nothing and refuses
   nothing; a repeated release records nothing.
+- **An account disabled.** On `PaymentAccountDisabled`, `WithdrawsHeldOrders` finds the vendor's orders awaiting an
+  answer in their view and withdraws each (`OrderWithdrawn`, at the event's `disabledAt`; `OrderClosedError`, reason
+  `withdrawn`), the book recording nothing for one answered since; `ReleasesHolds` releases the hold. An order an
+  acceptance already reached is left to its capture. A Checkout completing once the account takes no card payments
+  is not placed (`OrderNotPlaced`, reason `not-taking-orders`): the merchant's account names the trading day an order
+  meets. Rejected: letting the orders expire, which keeps a customer waiting up to 10 minutes; reading the vendor's
+  books for the day, which needs Market Days to name the vendor's markets, for a view behind by seconds at most.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.
