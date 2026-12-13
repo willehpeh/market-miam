@@ -47,7 +47,11 @@ export class OrderBook extends Aggregate {
   }
 
   refuse(orderId: OrderId, refusedAt: Instant) {
-    this.raise(this.orderRefused(orderId, this.placedOrder(orderId), refusedAt));
+    const placed = this.placedOrder(orderId);
+    if (placed.answerBy.isBefore(refusedAt)) {
+      throw new LateAnswerError();
+    }
+    this.raise(this.orderRefused(orderId, placed, refusedAt));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
