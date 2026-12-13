@@ -65,7 +65,11 @@ export class OrderBook extends Aggregate {
     if (this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value())) {
       return;
     }
-    this.raise(this.orderExpired(orderId, this.placedOrder(orderId), expiredAt));
+    const placed = this.placedOrder(orderId);
+    if (!placed.answerBy.isBefore(expiredAt)) {
+      return;
+    }
+    this.raise(this.orderExpired(orderId, placed, expiredAt));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
