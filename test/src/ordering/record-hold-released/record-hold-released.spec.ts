@@ -1,13 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { HoldReleased, InMemoryPayments, OrderBooks, RecordHoldReleased, RecordHoldReleasedHandler } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordHoldReleased, RecordHoldReleasedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { holdReleased, orderBookStream, orderPlaced, orderRefused } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-const holdReleased = (releasedAt: string): HoldReleased => {
-  const { vendorId, orderId, marketId, date, paymentId } = orderPlaced().payload;
-  return { type: 'HoldReleased', payload: { vendorId, orderId, marketId, date, paymentId, releasedAt }, version: 1 };
-};
 
 describe('Record Hold Released', () => {
   let store: InMemoryEventStore;
@@ -31,7 +26,7 @@ describe('Record Hold Released', () => {
     await recordHoldReleased();
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...holdReleased('2026-11-21T11:45:07.000Z') }),
+      expect.objectContaining({ streamId: orderBookStream(), ...holdReleased({ releasedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
 });
