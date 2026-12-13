@@ -16,6 +16,7 @@ export * from './refuse-order';
 export * from './cancel-order';
 export * from './expire-unanswered-orders';
 export * from './captures-payments';
+export * from './releases-holds';
 export * from './record-payment-taken';
 export * from './receipt';
 export * from './unanswered-orders';

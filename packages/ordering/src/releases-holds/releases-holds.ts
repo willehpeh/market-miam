@@ -1,0 +1,17 @@
+import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { OrderRefused, PaymentId } from '../order';
+import { PaymentAccountId } from '../payment-accounts';
+import { Payments } from '../payments';
+
+@CheckpointedProcessor('releases-holds')
+export class ReleasesHolds implements Processor {
+  constructor(private readonly payments: Payments) {}
+
+  async handle({ payload: { accountId, paymentId } }: StoredEvent<OrderRefused>): Promise<void> {
+    await this.payments.release(new PaymentAccountId(accountId), new PaymentId(paymentId));
+  }
+
+  eventTypes(): string[] {
+    return ['OrderRefused'];
+  }
+}
