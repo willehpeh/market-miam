@@ -119,6 +119,12 @@ Honeycomb, split it by account.
   the event alone, as it does an order not placed (`OrderNotPlaced`), trying again while Stripe gives no answer. An order already accepted refuses a refusal or cancellation (`OrderAlreadyAcceptedError`); one
   refused, cancelled or expired refuses any answer (`OrderClosedError`, its reason the way it ended); a repeated
   answer records nothing.
+- **Hold released.** `HoldReleased`, recorded from Stripe's `v1.payment_intent.canceled` (`RecordHoldReleased`),
+  names the order, its payment and when, never Stripe's reason. It confirms the release of an order already ended
+  or never placed; on an order still open, Stripe's 7-day expiry or a release we didn't ask for, it ends the order
+  (`OrderClosedError`, reason `released`), and the view of orders awaiting an answer drops it. A hold released on
+  an order the book never placed, as a page abandoned after a declined card is, records nothing and refuses
+  nothing; a repeated release records nothing.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.

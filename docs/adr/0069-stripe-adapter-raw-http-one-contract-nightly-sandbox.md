@@ -117,6 +117,10 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
   `Stripe-Account`, needing a billing name (`billing_details_name_blank`), and reads back with `Stripe-Context`
   (2026-11-25, 2026-12-10). A page's `payment_intent_data[metadata]` lands on its PaymentIntent, apart from the
   page's own, and stays there through capture (2026-12-13).
+- **Abandoned pages.** A page has no PaymentIntent until the customer tries to pay: one abandoned before any
+  attempt sends only `checkout.session.expired`. One abandoned after a declined card sends
+  `payment_intent.payment_failed`, then, when the page expires, `payment_intent.canceled` with
+  `cancellation_reason` `automatic`, its metadata intact: a hold released for an order never placed (2026-12-13).
 - **Capture.** Capturing a held PaymentIntent answers `succeeded` at once, and emits `charge.captured` then
   `payment_intent.succeeded`; as thin events, `v1.payment_intent.succeeded` names the PaymentIntent in
   `related_object` and the account in `context` (2026-12-13).
