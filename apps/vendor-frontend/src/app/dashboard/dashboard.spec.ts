@@ -55,7 +55,9 @@ const aSchedule: MarketScheduleView = {
 const anIdentity: LegalIdentityView = {
   siret: '73282932000074',
   legalName: 'Acme SARL',
-  address: '1 rue du Pain, 69004 Lyon',
+  street: '1 rue du Pain',
+  codePostal: '69004',
+  town: 'Lyon',
   contactEmail: 'contact@acme.fr',
   phone: '04 78 00 00 00',
   vatRegime: 'assujetti',

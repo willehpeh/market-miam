@@ -8,7 +8,7 @@ import { StorefrontFacade } from '../storefront/storefront.facade';
 import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
 
 // What every vendor types in, entrepreneur individuel or société, before the TVA regime.
-export type VendorDetails = Pick<LegalIdentityView, 'siret' | 'legalName' | 'address' | 'contactEmail' | 'phone'>;
+export type VendorDetails = Pick<LegalIdentityView, 'siret' | 'legalName' | 'street' | 'codePostal' | 'town' | 'contactEmail' | 'phone'>;
 
 // The legal-identity screen as the vendor meets it: the fields they fill in, found by the
 // labels they read, and what they do with them (ADR 0062).
@@ -63,8 +63,16 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return screen.getByLabelText(/dénomination/i) as HTMLInputElement;
   }
 
-  addressField(): HTMLInputElement {
-    return screen.getByLabelText(/adresse/i) as HTMLInputElement;
+  streetField(): HTMLInputElement {
+    return screen.getByLabelText(/numéro et voie/i) as HTMLInputElement;
+  }
+
+  codePostalField(): HTMLInputElement {
+    return screen.getByLabelText(/code postal/i) as HTMLInputElement;
+  }
+
+  townField(): HTMLInputElement {
+    return screen.getByLabelText(/^ville$/i) as HTMLInputElement;
   }
 
   queryStreetField(): HTMLElement | null {
@@ -100,8 +108,8 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
     return this.type(this.legalNameField(), legalName);
   }
 
-  private enterAddress(address: string): this {
-    return this.type(this.addressField(), address);
+  private enterAddress(street: string, codePostal: string, town: string): this {
+    return this.type(this.streetField(), street).type(this.codePostalField(), codePostal).type(this.townField(), town);
   }
 
   enterContactEmail(contactEmail: string): this {
@@ -113,10 +121,10 @@ export class LegalIdentityFormPageObject extends PageObject<LegalIdentityForm> {
   }
 
   // The five, in the order the vendor meets them.
-  fillIn({ siret, legalName, address, contactEmail, phone }: VendorDetails): this {
+  fillIn({ siret, legalName, street, codePostal, town, contactEmail, phone }: VendorDetails): this {
     return this.enterSiret(siret)
       .enterLegalName(legalName)
-      .enterAddress(address)
+      .enterAddress(street, codePostal, town)
       .enterContactEmail(contactEmail)
       .enterPhone(phone);
   }

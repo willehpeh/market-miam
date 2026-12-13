@@ -9,7 +9,9 @@ const SIRET = '73282932000074';
 const individual: VendorDetails = {
   siret: SIRET,
   legalName: 'Margaux Dupont',
-  address: '12 rue des Halles, 69004 Lyon',
+  street: '12 rue des Halles',
+  codePostal: '69004',
+  town: 'Lyon',
   contactEmail: 'contact@margaux.fr',
   phone: '06 12 34 56 78',
 };
@@ -36,7 +38,9 @@ describe('LegalIdentityForm', () => {
     expect(legalIdentity.savedIdentity).toEqual({
       siret: SIRET,
       legalName: 'Margaux Dupont',
-      address: '12 rue des Halles, 69004 Lyon',
+      street: '12 rue des Halles',
+      codePostal: '69004',
+      town: 'Lyon',
       contactEmail: 'contact@margaux.fr',
       phone: '06 12 34 56 78',
       vatRegime: 'franchise',
@@ -120,7 +124,9 @@ describe('LegalIdentityForm', () => {
     legalIdentity.identity.set({
       siret: SIRET,
       legalName: 'Margaux SARL',
-      address: '12 rue des Halles, 69004 Lyon',
+      street: '12 rue des Halles',
+      codePostal: '69004',
+      town: 'Lyon',
       contactEmail: 'contact@margaux.fr',
       phone: '04 78 00 00 00',
       vatRegime: 'assujetti',
@@ -135,7 +141,9 @@ describe('LegalIdentityForm', () => {
 
     expect(page.siretField()).toHaveValue(SIRET);
     expect(page.legalNameField()).toHaveValue('Margaux SARL');
-    expect(page.addressField()).toHaveValue('12 rue des Halles, 69004 Lyon');
+    expect(page.streetField()).toHaveValue('12 rue des Halles');
+    expect(page.codePostalField()).toHaveValue('69004');
+    expect(page.townField()).toHaveValue('Lyon');
     expect(page.contactEmailField()).toHaveValue('contact@margaux.fr');
     expect(page.phoneField()).toHaveValue('04 78 00 00 00');
     expect(page.assujettiRadio()).toBeChecked();
@@ -208,7 +216,7 @@ describe('LegalIdentityForm', () => {
 
     expect(page.siretField()).toHaveValue(SIRET);
     expect(page.legalNameField()).toHaveValue('MARGAUX SARL');
-    expect(page.addressField()).toHaveValue('12 RUE DES HALLES 69004 LYON');
+    expect(page.streetField()).toHaveValue('12 RUE DES HALLES 69004 LYON');
     expect(page.contactEmailField()).toHaveValue('contact@margaux.fr');
     expect(page.companyRadio()).toBeChecked();
   });
@@ -322,7 +330,7 @@ describe('LegalIdentityForm', () => {
     });
   });
 
-  it.each([/siret/i, /dénomination/i, /adresse/i, /email de contact/i, /téléphone/i])(
+  it.each([/siret/i, /dénomination/i, /numéro et voie/i, /code postal/i, /^ville$/i, /email de contact/i, /téléphone/i])(
     'will not save without %s',
     async (label) => {
       const legalIdentity = new FakeLegalIdentityFacade();
@@ -377,7 +385,9 @@ describe('LegalIdentityForm', () => {
 
   it.each([
     [/dénomination/i, 'La dénomination légale est requise.'],
-    [/adresse/i, "L'adresse professionnelle est requise."],
+    [/numéro et voie/i, 'Le numéro et la voie sont requis.'],
+    [/code postal/i, 'Le code postal est requis.'],
+    [/^ville$/i, 'La ville est requise.'],
     [/email de contact/i, "L'email de contact est requis."],
     [/téléphone/i, 'Le téléphone est requis.'],
     [/forme juridique/i, 'La forme juridique est requise.'],

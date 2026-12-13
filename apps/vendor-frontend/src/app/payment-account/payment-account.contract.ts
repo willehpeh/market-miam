@@ -18,7 +18,9 @@ export interface PaymentAccountUnderTest {
 export const someLegalIdentity: LegalIdentityView = {
   siret: '73282932000074',
   legalName: 'Chez Marie SARL',
-  address: '12 rue des Halles, 92330 Sceaux',
+  street: '12 rue des Halles',
+  codePostal: '92330',
+  town: 'Sceaux',
   contactEmail: 'contact@chez-marie.fr',
   phone: '06 12 34 56 78',
   vatRegime: 'assujetti',

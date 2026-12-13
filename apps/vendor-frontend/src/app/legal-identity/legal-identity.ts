@@ -4,7 +4,9 @@ import { Observable } from 'rxjs';
 export interface LegalIdentityView {
   siret: string;
   legalName: string;
-  address: string;
+  street: string;
+  codePostal: string;
+  town: string;
   contactEmail: string;
   phone: string;
   vatRegime: string;

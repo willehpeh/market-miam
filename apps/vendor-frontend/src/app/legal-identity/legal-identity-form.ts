@@ -61,16 +61,41 @@ import { Spinner } from '../core/spinner';
                 <p id="legalName-error" role="alert" class="mt-1 text-xs text-danger">La dénomination légale est requise.</p>
               }
             </div>
-            <div>
-              <label for="address" class="field-label">Adresse professionnelle</label>
-              <input id="address" type="text" class="mt-1" [formField]="fields.address"
-                [attr.aria-invalid]="flagged('address')"
-                [attr.aria-describedby]="flagged('address') ? 'address-error' : null"
-              />
-              @if (flagged('address')) {
-                <p id="address-error" role="alert" class="mt-1 text-xs text-danger">L'adresse professionnelle est requise.</p>
-              }
-            </div>
+            <fieldset>
+              <legend class="field-label">Adresse professionnelle</legend>
+              <div class="mt-1 space-y-2">
+                <div>
+                  <label for="street" class="field-label">Numéro et voie</label>
+                  <input id="street" type="text" class="mt-1" [formField]="fields.street"
+                    [attr.aria-invalid]="flagged('street')"
+                    [attr.aria-describedby]="flagged('street') ? 'street-error' : null"
+                  />
+                  @if (flagged('street')) {
+                    <p id="street-error" role="alert" class="mt-1 text-xs text-danger">Le numéro et la voie sont requis.</p>
+                  }
+                </div>
+                <div>
+                  <label for="codePostal" class="field-label">Code postal</label>
+                  <input id="codePostal" type="text" inputmode="numeric" class="mt-1" [formField]="fields.codePostal"
+                    [attr.aria-invalid]="flagged('codePostal')"
+                    [attr.aria-describedby]="flagged('codePostal') ? 'codePostal-error' : null"
+                  />
+                  @if (flagged('codePostal')) {
+                    <p id="codePostal-error" role="alert" class="mt-1 text-xs text-danger">Le code postal est requis.</p>
+                  }
+                </div>
+                <div>
+                  <label for="town" class="field-label">Ville</label>
+                  <input id="town" type="text" class="mt-1" [formField]="fields.town"
+                    [attr.aria-invalid]="flagged('town')"
+                    [attr.aria-describedby]="flagged('town') ? 'town-error' : null"
+                  />
+                  @if (flagged('town')) {
+                    <p id="town-error" role="alert" class="mt-1 text-xs text-danger">La ville est requise.</p>
+                  }
+                </div>
+              </div>
+            </fieldset>
             <div>
               <label for="contactEmail" class="field-label">Email de contact</label>
               <input id="contactEmail" type="email" class="mt-1" [formField]="fields.contactEmail"
@@ -233,7 +258,7 @@ export class LegalIdentityForm {
         ? {
             ...previous.value,
             legalName: company.legalName,
-            address: company.address,
+            street: company.address,
             structure: company.individual ? 'individual' : 'company',
           }
         : previous.value;
@@ -242,7 +267,7 @@ export class LegalIdentityForm {
 
   protected readonly fields = form(this.model, (path) => {
     // Trimmed, not `required`: the value objects reject a value of spaces.
-    for (const field of [path.legalName, path.address, path.contactEmail, path.phone, path.vatRegime, path.mediatorName, path.mediatorUrl]) {
+    for (const field of [path.legalName, path.street, path.codePostal, path.town, path.contactEmail, path.phone, path.vatRegime, path.mediatorName, path.mediatorUrl]) {
       validate(field, ({ value }) => (value().trim() === '' ? { kind: 'required' } : undefined));
     }
     // An EI has no capital and is its own directeur de la publication (ADR 0054).
@@ -297,7 +322,9 @@ export class LegalIdentityForm {
     this.legalIdentity.save({
       siret: value.siret,
       legalName: value.legalName,
-      address: value.address,
+      street: value.street,
+      codePostal: value.codePostal,
+      town: value.town,
       contactEmail: value.contactEmail,
       phone: value.phone,
       vatRegime: value.vatRegime,
@@ -317,7 +344,9 @@ function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone
   return {
     siret: identity?.siret ?? '',
     legalName: identity?.legalName ?? '',
-    address: identity?.address ?? '',
+    street: identity?.street ?? '',
+    codePostal: identity?.codePostal ?? '',
+    town: identity?.town ?? '',
     contactEmail: identity?.contactEmail ?? '',
     phone: identity?.phone ?? storefrontPhone,
     vatRegime: identity?.vatRegime ?? '',

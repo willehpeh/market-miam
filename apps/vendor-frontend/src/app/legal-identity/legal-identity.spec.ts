@@ -14,7 +14,9 @@ import { SAVED_REDIRECT_DELAY } from '../onboarding/onboarding.effects';
 const IDENTITY: LegalIdentityView = {
   siret: '73282932000074',
   legalName: 'Margaux Dupont',
-  address: '12 rue des Halles, 69004 Lyon',
+  street: '12 rue des Halles',
+  codePostal: '69004',
+  town: 'Lyon',
   contactEmail: 'contact@margaux.fr',
   phone: '06 12 34 56 78',
   vatRegime: 'franchise',
