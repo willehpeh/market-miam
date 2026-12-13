@@ -54,6 +54,9 @@ export class OrderBook extends Aggregate {
     if (this._closures.get(orderId.value()) === 'refused') {
       return;
     }
+    if (this._ordersAccepted.has(orderId.value())) {
+      throw new OrderAlreadyAcceptedError();
+    }
     const placed = this.placedOrder(orderId);
     if (placed.answerBy.isBefore(refusedAt)) {
       throw new LateAnswerError();
