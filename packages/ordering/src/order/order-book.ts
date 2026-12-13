@@ -140,6 +140,9 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentCapturedByHand':
         this._paymentsCapturedByHand.add(event.payload.orderId);
+        if (!this._closures.has(event.payload.orderId)) {
+          this._closures.set(event.payload.orderId, 'captured-by-hand');
+        }
         break;
       case 'HoldReleased':
         this._releasedHolds.add(event.payload.orderId);
