@@ -1,12 +1,14 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Instant } from '@market-miam/common';
-import { InMemoryUnansweredOrders } from '@market-miam/ordering';
+import { UnansweredOrders, UnansweredOrdersStore } from '@market-miam/ordering';
+
+type Store = UnansweredOrders & UnansweredOrdersStore;
 
 const unanswered = (orderId: string, answerBy: string) => ({ vendorId: 'v1', marketId: 'market-1', date: '2026-11-21', orderId, answerBy });
 
-export function unansweredOrdersContract(name: string, create: () => InMemoryUnansweredOrders): void {
+export function unansweredOrdersContract(name: string, create: () => Store): void {
   describe(`UnansweredOrders contract: ${name}`, () => {
-    let orders: InMemoryUnansweredOrders;
+    let orders: Store;
 
     beforeEach(() => {
       orders = create();

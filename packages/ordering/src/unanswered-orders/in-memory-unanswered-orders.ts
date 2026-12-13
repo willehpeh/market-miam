@@ -1,8 +1,9 @@
 import { Instant } from '@market-miam/common';
+import { UnansweredOrder } from './unanswered-order';
+import { UnansweredOrders } from './unanswered-orders';
+import { UnansweredOrdersStore } from './unanswered-orders.store';
 
-type UnansweredOrder = { vendorId: string; marketId: string; date: string; orderId: string; answerBy: string };
-
-export class InMemoryUnansweredOrders {
+export class InMemoryUnansweredOrders implements UnansweredOrders, UnansweredOrdersStore {
   private orders: UnansweredOrder[] = [];
 
   async add(order: UnansweredOrder): Promise<void> {

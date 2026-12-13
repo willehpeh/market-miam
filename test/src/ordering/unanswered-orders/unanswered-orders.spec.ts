@@ -1,31 +1,7 @@
 import { Instant } from '@market-miam/common';
-import {
-  CheckpointedProjection,
-  DomainEvent,
-  InMemoryCheckpoint,
-  InMemoryEventStore,
-  PollingSubscription,
-  Projection,
-} from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryUnansweredOrders, UnansweredOrdersProjection } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-@CheckpointedProjection('unanswered-orders')
-class UnansweredOrdersProjection implements Projection {
-  constructor(private readonly orders: InMemoryUnansweredOrders) {}
-
-  eventTypes(): string[] {
-    return ['OrderPlaced'];
-  }
-
-  handle(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  reset(): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Unanswered orders', () => {
   let store: InMemoryEventStore;
