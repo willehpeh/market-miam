@@ -84,7 +84,7 @@ describe('StripeAccountTokens', () => {
       null,
       {
         entity_type: 'individual',
-        individual: { email: 'contact@chez-marie.fr' },
+        individual: { email: 'contact@chez-marie.fr', address: { line1: '12 rue des Halles', postal_code: '92330', city: 'Sceaux', country: 'fr' } },
         business_details: { id_numbers: [{ type: 'fr_siren', value: '732829320' }] },
       },
     ],

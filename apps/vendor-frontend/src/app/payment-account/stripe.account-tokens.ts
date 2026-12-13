@@ -33,7 +33,7 @@ export class StripeAccountTokens implements AccountTokens {
       case 'individual':
         return {
           entity_type: 'individual',
-          individual: { email: details.contactEmail, phone },
+          individual: { email: details.contactEmail, address: this.addressOf(details), phone },
           business_details: { id_numbers: idNumbers },
         };
       default:
