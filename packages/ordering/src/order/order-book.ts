@@ -76,6 +76,9 @@ export class OrderBook extends Aggregate {
   }
 
   withdraw(orderId: OrderId, withdrawnAt: Instant) {
+    if (this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value())) {
+      return;
+    }
     this.raise(this.orderWithdrawn(orderId, this.placedOrder(orderId), withdrawnAt));
   }
 
