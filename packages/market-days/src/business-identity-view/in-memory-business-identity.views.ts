@@ -24,6 +24,10 @@ export class InMemoryBusinessIdentityViews implements BusinessIdentityViews, Bus
     }
   }
 
+  async remove(vendorId: string): Promise<void> {
+    this.identities.delete(vendorId);
+  }
+
   async clear(): Promise<void> {
     this.identities.clear();
   }
