@@ -1,8 +1,13 @@
+import { DomainError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { AcceptOrder, AcceptOrderHandler, LateAnswerError, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+
+class UnknownOrderError extends DomainError {
+  override readonly name = 'UnknownOrderError';
+}
 
 describe('Accept Order', () => {
   let store: InMemoryEventStore;
@@ -31,6 +36,14 @@ describe('Accept Order', () => {
     given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
 
     await expect(acceptAt('2026-11-21T11:53:00.000Z')).rejects.toThrow(LateAnswerError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to accept an order the book doesn’t hold, recording nothing', async () => {
+    given(orderPlaced());
+
+    await expect(acceptAt('2026-11-21T11:45:00.000Z', 'another-order-id')).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
   });
