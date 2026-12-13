@@ -28,6 +28,21 @@ class StubCollectionCodes implements CollectionCodes {
   }
 }
 
+type PaymentCapturedByHand = DomainEvent<'PaymentCapturedByHand', {
+  vendorId: string;
+  orderId: string;
+  marketId: string;
+  date: string;
+  paymentId: string;
+  accountId: string;
+  capturedAt: string;
+}>;
+
+const paymentCapturedByHand = ({ capturedAt }: { capturedAt: string }): PaymentCapturedByHand => {
+  const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
+  return { type: 'PaymentCapturedByHand', payload: { vendorId, orderId, marketId, date, paymentId, accountId, capturedAt }, version: 1 };
+};
+
 describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -93,14 +108,13 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('records a payment taken on an order the vendor hasn’t accepted, without a code', async () => {
+  it('records a payment captured by hand on an order awaiting an answer', async () => {
     given(orderPlaced());
-    const { code: _code, ...withoutCode } = paymentTaken({ takenAt: '2026-11-21T11:45:07.000Z' }).payload;
 
     await recordPayment(new StubCollectionCodes('123456'));
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), type: 'PaymentTaken', payload: withoutCode }),
+      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ capturedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
 });
