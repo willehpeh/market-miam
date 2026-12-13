@@ -4,6 +4,18 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
 
+type UnmatchedCodeEntered = DomainEvent<'UnmatchedCodeEntered', {
+  vendorId: string;
+  marketId: string;
+  date: string;
+  enteredAt: string;
+}>;
+
+const unmatchedCodeEntered = (enteredAt: string): UnmatchedCodeEntered => {
+  const { vendorId, marketId, date } = orderPlaced().payload;
+  return { type: 'UnmatchedCodeEntered', payload: { vendorId, marketId, date, enteredAt }, version: 1 };
+};
+
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
 
@@ -28,6 +40,17 @@ describe('Enter Code', () => {
     expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('another-order-id') });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ orderId: 'another-order-id', collectedAt: '2026-11-21T11:50:00.000Z' }) }),
+    ]);
+  });
+
+  it('records a code matching no paid order, answering that it matched none', async () => {
+    given(...paidOrder('order-id', 1, '123456'));
+
+    const entry = enterAt('2026-11-21T11:50:00.000Z', '654321');
+
+    await expect(entry).resolves.toEqual({ outcome: 'unmatched' });
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered('2026-11-21T11:50:00.000Z') }),
     ]);
   });
 });
