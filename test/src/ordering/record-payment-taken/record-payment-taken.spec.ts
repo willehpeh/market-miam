@@ -8,7 +8,7 @@ import {
   RecordPaymentTakenHandler,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 class StubCollectionCodes implements CollectionCodes {
@@ -51,15 +51,7 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        type: 'PaymentTaken',
-        payload: {
-          vendorId: 'vendor-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          orderId: 'order-id',
-          code: '123456',
-          takenAt: '2026-11-21T11:45:07.000Z',
-        },
+        ...paymentTaken({ code: '123456', takenAt: '2026-11-21T11:45:07.000Z' }),
       }),
     ]);
   });
