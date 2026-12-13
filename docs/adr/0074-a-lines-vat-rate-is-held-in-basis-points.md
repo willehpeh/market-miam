@@ -23,3 +23,16 @@ change, and a float rounds.
 - Rates with two decimals need no change to any event.
 - Market Days will need the same notion once the vendor sets rates; `VatRate` moves to
   `shared-kernel` then.
+
+## Amendment (2026-12-13): the receipt's VAT
+
+- **A receipt is worked out from `OrderPlaced`'s lines**, nothing more recorded: `FindReceipt` answers it from the
+  day's book. The VAT is taken once per rate, on that rate's TTC total, rounded to the nearest cent, half a cent up
+  (`VatRate.includedIn`); HT is the difference. An order whose lines carry no rate gets a receipt without VAT,
+  carrying the art. 293 B du CGI mention.
+- **The seller's identity is not on it**: wherever a receipt is shown, it comes from Market Days' history as it
+  stood on the day of the sale, so a vendor's later corrections don't rewrite past receipts. How long that identity
+  must outlive the vendor, against ADR 0056's five years, waits on the accountant's K3; the rounding on K8.
+- **Rejected:** a receipt recorded at payment, duplicating what the lines already hold; VAT rounded per line, which
+  drifts from the closings' totals by rate; a 0 % rate for the *franchise en base*; the seller's identity copied
+  onto every order.
