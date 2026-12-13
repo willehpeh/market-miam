@@ -60,7 +60,7 @@ import { Spinner } from '../core/spinner';
               @if (flagged('legalName')) {
                 <p id="legalName-error" role="alert" class="mt-1 text-xs text-danger">La dénomination est requise.</p>
               }
-              <p id="legalName-hint" class="mt-1 text-xs text-muted">Société : sa dénomination sociale. Entrepreneur individuel : votre nom suivi de « EI », par exemple « Margaux Dupont EI ».</p>
+              <p id="legalName-hint" class="mt-1 text-xs text-muted">Société&nbsp;: sa dénomination sociale. Entrepreneur individuel&nbsp;: votre nom suivi de «&nbsp;EI&nbsp;», par exemple «&nbsp;Margaux Dupont EI&nbsp;».</p>
             </div>
             <fieldset>
               <legend class="field-label">Adresse professionnelle</legend>
