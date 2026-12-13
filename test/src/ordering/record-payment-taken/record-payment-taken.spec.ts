@@ -92,4 +92,15 @@ describe('Record Payment Taken', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records a payment taken on an order the vendor hasn’t accepted, without a code', async () => {
+    given(orderPlaced());
+    const { code: _code, ...withoutCode } = paymentTaken({ takenAt: '2026-11-21T11:45:07.000Z' }).payload;
+
+    await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), type: 'PaymentTaken', payload: withoutCode }),
+    ]);
+  });
 });
