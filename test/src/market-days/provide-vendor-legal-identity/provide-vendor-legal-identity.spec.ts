@@ -177,12 +177,14 @@ describe('Provide Vendor Legal Identity', () => {
     ]);
   });
 
-  it('trims the dénomination, street and phone', async () => {
+  it('trims the dénomination, each part of the address and the phone', async () => {
     registerVendor();
 
     await handler.execute(TestProvideVendorLegalIdentity.with({
       legalName: '  Marie Dupont ',
       street: ' 12 rue des Halles  ',
+      postcode: ' 92330 ',
+      town: ' Sceaux ',
       phone: ' 06 12 34 56 78 ',
     }));
 
@@ -191,6 +193,8 @@ describe('Provide Vendor Legal Identity', () => {
         payload: expect.objectContaining({
           legalName: 'Marie Dupont',
           street: '12 rue des Halles',
+          postcode: '92330',
+          town: 'Sceaux',
           phone: '06 12 34 56 78',
         }),
       }),
