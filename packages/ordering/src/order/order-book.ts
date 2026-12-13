@@ -6,6 +6,7 @@ import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
 import { CollectionCode } from './collection-code';
+import { CollectionCodes } from './collection-codes';
 import { LateAnswerError } from './late-answer.error';
 import { UnknownOrderError } from './unknown-order.error';
 import { VendorMarketDay } from './vendor-market-day';
@@ -16,6 +17,7 @@ export class OrderBook extends Aggregate {
   private readonly _holdsRecorded = new Set<string>();
   private _ordersPlaced = 0;
   private readonly _ordersAccepted = new Set<string>();
+  private readonly _codesGiven = new Set<string>();
   private readonly _placed = new Map<string, PlacedOrder>();
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -46,8 +48,8 @@ export class OrderBook extends Aggregate {
     this.raise(this.orderAccepted(orderId, placed, acceptedAt));
   }
 
-  recordPayment(orderId: OrderId, code: CollectionCode, takenAt: Instant) {
-    this.raise(this.paymentTaken(orderId, code, takenAt));
+  recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
+    this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
   }
 
   streamId(): string {
@@ -72,6 +74,7 @@ export class OrderBook extends Aggregate {
         this._ordersAccepted.add(event.payload.orderId);
         break;
       case 'PaymentTaken':
+        this._codesGiven.add(event.payload.code);
         break;
     }
   }
@@ -108,6 +111,11 @@ export class OrderBook extends Aggregate {
       },
       version: 1,
     };
+  }
+
+  private unusedCodeFrom(codes: CollectionCodes): CollectionCode {
+    const code = codes.next();
+    return this._codesGiven.has(code.value()) ? this.unusedCodeFrom(codes) : code;
   }
 
   private paymentTaken(orderId: OrderId, code: CollectionCode, takenAt: Instant): PaymentTaken {
