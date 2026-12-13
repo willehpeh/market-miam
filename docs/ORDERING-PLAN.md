@@ -85,7 +85,10 @@ French platforms must use account tokens. The vendor app sends the prefill from 
 Stripe's API with the publishable key, and only the single-use token reaches our API; the account is created from it.
 Stripe.js is left out: it makes only v1 tokens, which a v2 account refuses (found and decided 2026-12-12). The token carries no acceptance of Stripe's terms: Stripe collects the requirements on our setup, so it
 refuses an acceptance made on the vendor's behalf (`tos_acceptance_on_behalf_not_allowed`, found running Q14), and
-the vendor accepts them on Stripe's onboarding page. Sending the prefill to Stripe is a line for the vendor-space
+the vendor accepts them on Stripe's onboarding page. The account itself is created with the storefront's home as its
+business URL, so Stripe checks the storefront rather than a site the vendor might type, one product description for
+every vendor and the activity code 5811 (caterers), none of them personal data; the support phone is left to
+Stripe's form (decided 2026-12-13). Sending the prefill to Stripe is a line for the vendor-space
 privacy policy (brief C2). Read
 [Account tokens](https://docs.stripe.com/connect/account-tokens).
 
