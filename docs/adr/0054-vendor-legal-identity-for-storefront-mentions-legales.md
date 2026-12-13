@@ -164,6 +164,10 @@ duty and move onto the page only if a sale is ever concluded there.
   part is sealed under the legal key, as every other field.
 - **The storefront's mentions légales show one line**, *12 rue des Halles, 92330 Sceaux*, joined by
   `FindCustomerStorefront`.
+- **The form asks for each part**, *Numéro et voie*, then *Code postal* and *Ville* side by side, a
+  code postal of five digits. The company registry fills all three: recherche-entreprises' `adresse`
+  ends with the establishment's `code_postal` and `libelle_commune`, so the street is `adresse`
+  without them, and the whole `adresse` when it ends otherwise.
 - **No event held a one-line address**, the live client not having given their mentions légales,
   so no reader handles the old shape.
 
