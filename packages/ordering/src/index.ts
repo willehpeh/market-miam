@@ -18,6 +18,7 @@ export * from './expire-unanswered-orders';
 export * from './captures-payments';
 export * from './releases-holds';
 export * from './record-payment-taken';
+export * from './record-hold-released';
 export * from './receipt';
 export * from './unanswered-orders';
 export * from './trading-days';

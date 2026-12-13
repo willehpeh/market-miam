@@ -1,37 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, Payments } from '@market-miam/ordering';
+import { HoldReleased, InMemoryPayments, OrderBooks, RecordHoldReleased, RecordHoldReleasedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { Command } from '@nestjs/cqrs';
 import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-type HoldReleased = DomainEvent<'HoldReleased', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  paymentId: string;
-  releasedAt: string;
-}>;
-
-class RecordHoldReleased extends Command<void> {
-  constructor(
-    readonly accountId: string,
-    readonly paymentId: string,
-    readonly releasedAt: string,
-  ) { super(); }
-}
-
-class RecordHoldReleasedHandler {
-  constructor(
-    private readonly payments: Payments,
-    private readonly orderBooks: OrderBooks,
-  ) {}
-
-  execute(_command: RecordHoldReleased): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 const holdReleased = (releasedAt: string): HoldReleased => {
   const { vendorId, orderId, marketId, date, paymentId } = orderPlaced().payload;
