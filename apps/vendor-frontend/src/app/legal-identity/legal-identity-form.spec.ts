@@ -234,6 +234,17 @@ describe('LegalIdentityForm', () => {
     expect(page.companyRadio()).toBeChecked();
   });
 
+  it('follows the name of an entrepreneur individuel the registry knows with EI', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+    page.enterSiret(SIRET);
+
+    legalIdentity.company.set({ legalName: 'MARGAUX DUPONT', street: '12 RUE DES HALLES', codePostal: '69004', town: 'LYON', individual: true });
+    page.detectChanges();
+
+    expect(page.legalNameField()).toHaveValue('MARGAUX DUPONT EI');
+  });
+
   it('asks the vendor to type it themselves when the registry finds nothing', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
