@@ -31,7 +31,8 @@ describe('Edit Storefront Information', () => {
         payload: {
           name: command.name,
           description: command.description,
-          phone: command.phone
+          phone: command.phone,
+          editedAt: '2026-12-13T10:00:00.000Z',
         }
       })
     ]);
@@ -72,7 +73,8 @@ describe('Edit Storefront Information', () => {
         payload: {
           name: command.name,
           description: command.description,
-          phone: ''
+          phone: '',
+          editedAt: '2026-12-13T10:00:00.000Z',
         }
       })
     ]);
@@ -97,7 +99,8 @@ describe('Edit Storefront Information', () => {
         payload: {
           name: 'Thai Fried Chicken',
           description: 'Better than KFC',
-          phone: command.phone
+          phone: command.phone,
+          editedAt: '2026-12-13T10:00:00.000Z',
         }
       })
     ]);

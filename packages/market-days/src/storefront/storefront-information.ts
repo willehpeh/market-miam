@@ -1,6 +1,6 @@
 import { StorefrontInformationEdited } from './events';
 
-type Recorded = StorefrontInformationEdited['payload'];
+type Recorded = Omit<StorefrontInformationEdited['payload'], 'editedAt'>;
 
 // What the storefront last said about itself.
 export interface StorefrontInformation {

@@ -1,5 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { ImageReference, PhoneNumber } from '@market-miam/common';
+import { ImageReference, Instant, PhoneNumber } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { CartePricesHidden, CartePricesShown, StorefrontCoverPhotoSet, StorefrontEvent, StorefrontInformationEdited, StorefrontOpened, StorefrontPublished } from './events';
 import { CoverPhoto, NoCoverPhoto, SetCoverPhoto } from './cover-photo';
@@ -25,9 +25,11 @@ export class Storefront extends Aggregate {
       case 'StorefrontCoverPhotoSet':
         this._coverPhoto = new SetCoverPhoto(new ImageReference(event.payload.imageReference));
         break;
-      case 'StorefrontInformationEdited':
-        this._information = new ProvidedStorefrontInformation(event.payload);
+      case 'StorefrontInformationEdited': {
+        const { editedAt: _, ...information } = event.payload;
+        this._information = new ProvidedStorefrontInformation(information);
         break;
+      }
       case 'StorefrontPublished':
         this._published = true;
         break;
@@ -67,15 +69,15 @@ export class Storefront extends Aggregate {
 
   // An edit that changes nothing appends nothing — the same stance as setCoverPhoto and the
   // carte-price toggles, and worth more here: this is the one storefront event carrying PII.
-  editInformation(name: StorefrontName, description: StorefrontDescription, phone: PhoneNumber) {
+  editInformation(name: StorefrontName, description: StorefrontDescription, phone: PhoneNumber, editedAt: Instant) {
     this.assertOpen();
-    const payload = { name: name.value(), description: description.value(), phone: phone.value() };
-    if (this._information.sameAs(payload)) {
+    const information = { name: name.value(), description: description.value(), phone: phone.value() };
+    if (this._information.sameAs(information)) {
       return;
     }
     const event: StorefrontInformationEdited = {
       type: 'StorefrontInformationEdited',
-      payload,
+      payload: { ...information, editedAt: editedAt.value() },
       version: 1
     };
     this.raise(event);

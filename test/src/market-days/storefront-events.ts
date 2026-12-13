@@ -18,7 +18,7 @@ export const storefrontOpened = (vendorId = 'vendor-id'): StorefrontOpened =>
 
 export const storefrontInformationEdited = (overrides: Partial<StorefrontInformationEdited['payload']> = {}): StorefrontInformationEdited => ({
   type: 'StorefrontInformationEdited',
-  payload: { name: 'Jimmy\'s Sandwiches', description: 'The best you ever had', phone: '01234 567890', ...overrides },
+  payload: { name: 'Jimmy\'s Sandwiches', description: 'The best you ever had', phone: '01234 567890', editedAt: '2026-11-12T09:00:00.000Z', ...overrides },
   version: 1,
 });
 
