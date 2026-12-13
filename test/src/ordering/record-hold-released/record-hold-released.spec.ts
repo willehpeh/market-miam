@@ -55,4 +55,14 @@ describe('Record Hold Released', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records the release of the hold of an order awaiting an answer', async () => {
+    given(orderPlaced());
+
+    await recordHoldReleased();
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...holdReleased({ releasedAt: '2026-11-21T11:45:07.000Z' }) }),
+    ]);
+  });
 });
