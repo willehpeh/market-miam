@@ -1,13 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EnterCode, EnterCodeHandler, OrderBooks, OrderId, UnmatchedCodeEntered } from '@market-miam/ordering';
+import { EnterCode, EnterCodeHandler, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
-
-const unmatchedCodeEntered = (enteredAt: string): UnmatchedCodeEntered => {
-  const { vendorId, marketId, date } = orderPlaced().payload;
-  return { type: 'UnmatchedCodeEntered', payload: { vendorId, marketId, date, enteredAt }, version: 1 };
-};
+import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -43,7 +38,7 @@ describe('Enter Code', () => {
 
     await expect(entry).resolves.toEqual({ outcome: 'unmatched' });
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered('2026-11-21T11:50:00.000Z') }),
+      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
   });
 });
