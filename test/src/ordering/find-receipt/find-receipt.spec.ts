@@ -59,4 +59,10 @@ describe('Find Receipt', () => {
       vat: { kind: 'by-rate', rates: [{ vatBasisPoints: 2000, ttc: 903, vat: 151, ht: 752 }] },
     });
   });
+
+  it('answers a receipt without VAT, carrying the art. 293 B mention, for an order whose lines carry no rate', async () => {
+    given(orderPlaced());
+
+    expect(await findReceipt()).toMatchObject({ vat: { kind: 'not-applicable', article: '293 B du CGI' } });
+  });
 });
