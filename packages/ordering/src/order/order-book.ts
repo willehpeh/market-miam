@@ -140,6 +140,7 @@ export class OrderBook extends Aggregate {
         this._closures.set(event.payload.orderId, 'expired');
         break;
       case 'OrderWithdrawn':
+        this._closures.set(event.payload.orderId, 'withdrawn');
         break;
       case 'PaymentTaken':
         this._codesGiven.add(event.payload.code);
