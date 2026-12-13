@@ -10,7 +10,7 @@ export class BusinessIdentityViewProjection implements Projection {
 
   private readonly handlers = new EventHandlers<VendorLegalIdentityProvided | StorefrontInformationEdited | VendorErased>({
     VendorLegalIdentityProvided: e => this.handleProvided(e),
-    StorefrontInformationEdited: e => this.store.recordName(vendorIdFrom(e), new Fingerprint([e.payload.name]).value(), e.payload.editedAt ?? null),
+    StorefrontInformationEdited: e => this.handleEdited(e),
     VendorErased: e => this.store.remove(vendorIdFrom(e)),
   });
 
@@ -32,5 +32,10 @@ export class BusinessIdentityViewProjection implements Projection {
     const { legalName, siret, address, contactEmail, phone, providedAt } = event.payload;
     const fingerprint = new Fingerprint([legalName, siret, address, contactEmail, phone]);
     return this.store.recordIdentity(vendorIdFrom(event), fingerprint.value(), providedAt ?? null);
+  }
+
+  private handleEdited(event: StoredEvent<StorefrontInformationEdited>): Promise<void> {
+    const { name, editedAt } = event.payload;
+    return this.store.recordName(vendorIdFrom(event), new Fingerprint([name]).value(), editedAt ?? null);
   }
 }
