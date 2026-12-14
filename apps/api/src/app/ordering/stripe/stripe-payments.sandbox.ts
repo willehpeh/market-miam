@@ -9,15 +9,11 @@ import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
 import { StripePayments } from './stripe-payments';
 
-// The Payments contract against Stripe's sandbox, on an Express account onboarded by hand and
-// kept open for it (STRIPE_SANDBOX_PAYMENTS_ACCOUNT). Each page's card is held through the confirm
-// endpoint Stripe's CLI uses, and every hold left on the account is released once it has run.
-
 const key = process.env['STRIPE_SANDBOX_KEY'];
 const account = process.env['STRIPE_SANDBOX_PAYMENTS_ACCOUNT'];
 
 if (!key || !account) {
-  throw new Error('Set STRIPE_SANDBOX_KEY to a sandbox key and STRIPE_SANDBOX_PAYMENTS_ACCOUNT to the onboarded account.');
+  throw new Error('Set STRIPE_SANDBOX_KEY to a sandbox key and STRIPE_SANDBOX_PAYMENTS_ACCOUNT to the Express account onboarded by hand for it.');
 }
 if (!/^(sk|rk)_test_/.test(key)) {
   throw new Error('The sandbox contract takes payments: give it a sandbox key, never a live one.');
