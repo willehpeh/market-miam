@@ -18,7 +18,9 @@ export class DishAvailability {
   }
 
   markedVariantSoldOut(variantId: VariantId): DishAvailability {
-    return new DishAvailability(this._itemId, this._soldOutWhole, [...this._soldOutVariants, variantId]);
+    return this.isVariantMarkedSoldOut(variantId)
+      ? this
+      : new DishAvailability(this._itemId, this._soldOutWhole, [...this._soldOutVariants, variantId]);
   }
 
   markedVariantAvailable(variantId: VariantId): DishAvailability {
