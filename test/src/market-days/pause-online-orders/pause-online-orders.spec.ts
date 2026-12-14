@@ -1,8 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
+import { InvalidPauseDurationError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { TODAY } from '../set-market-day-menu/test-data';
-
-class InvalidPauseDurationError extends Error {}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
