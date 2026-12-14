@@ -21,7 +21,7 @@ class StubQueryGateway implements QueryGateway {
 
 const lines: BasketLineSnapshot[] = [
   { dishId: 'dish-1', quantity: 2 },
-  { dishId: 'dish-2', variantId: 'Small', quantity: 1 },
+  { dishId: 'dish-2', variantId: 'small-id', quantity: 1 },
 ];
 
 const dishOne: LiveDish = { itemId: 'dish-1', name: 'Dish one', price: 1250, soldOut: false };
@@ -49,17 +49,17 @@ describe('Trading days, from Market Days’ live day', () => {
     expect(answerBy.value()).toBe(`${DATE}T13:00:00.000Z`);
   });
 
-  it('prices a basket from the live day’s dishes, at one price or by variant', async () => {
+  it('prices a basket from the live day’s dishes, at one price or by variant ID, naming each variant as Market Days does', async () => {
     const quote = (await tradingDayFor(trading)).quote(
       new Basket([
         { dishId: 'dish-1', quantity: 2 },
-        { dishId: 'dish-2', variantId: 'Small', quantity: 1 },
+        { dishId: 'dish-2', variantId: 'small-id', quantity: 1 },
       ]),
     );
 
     expect(quote.lines().map((line) => line.snapshot())).toEqual([
       { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250 },
-      { dishId: 'dish-2', variantId: 'Small', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900 },
+      { dishId: 'dish-2', variantId: 'small-id', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900 },
     ]);
   });
 
@@ -70,7 +70,7 @@ describe('Trading days, from Market Days’ live day', () => {
 
     expect(quote.lines().map((line) => line.snapshot())).toEqual([
       { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250, vatBasisPoints: 550 },
-      { dishId: 'dish-2', variantId: 'Small', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
+      { dishId: 'dish-2', variantId: 'small-id', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
     ]);
   });
 
@@ -83,9 +83,9 @@ describe('Trading days, from Market Days’ live day', () => {
     };
     const day = await tradingDayFor({ ...trading, dishes: [pizza] });
 
-    expect(() => day.quote(new Basket([{ dishId: 'dish-2', variantId: 'Small', quantity: 1 }]))).toThrow(new BasketRefusedError('sold-out'));
-    expect(day.quote(new Basket([{ dishId: 'dish-2', variantId: 'Large', quantity: 1 }])).lines().map(line => line.snapshot())).toEqual([
-      { dishId: 'dish-2', variantId: 'Large', name: 'Dish two', variant: 'Large', quantity: 1, unitPrice: 1200 },
+    expect(() => day.quote(new Basket([{ dishId: 'dish-2', variantId: 'small-id', quantity: 1 }]))).toThrow(new BasketRefusedError('sold-out'));
+    expect(day.quote(new Basket([{ dishId: 'dish-2', variantId: 'large-id', quantity: 1 }])).lines().map(line => line.snapshot())).toEqual([
+      { dishId: 'dish-2', variantId: 'large-id', name: 'Dish two', variant: 'Large', quantity: 1, unitPrice: 1200 },
     ]);
   });
 

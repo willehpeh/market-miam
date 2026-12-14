@@ -52,7 +52,7 @@ export class MarketDaysTradingDays implements TradingDays {
 
   private pricingOf({ price, variants = [] }: LiveDish): DishPricing {
     return price === undefined
-      ? new VariantPricing(variants.filter(variant => !variant.soldOut).map(({ name, price }) => ({ id: name, name, unitPrice: price })))
+      ? new VariantPricing(variants.filter(variant => !variant.soldOut).map(({ id, name, price }) => ({ id, name, unitPrice: price })))
       : new FlatPricing(price);
   }
 }
