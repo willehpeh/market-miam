@@ -1,5 +1,5 @@
 import { Email, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Amount, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
@@ -106,6 +106,14 @@ export class InMemoryPayments implements Payments {
     }
     const { orderId, marketId, date } = page.order;
     return { marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }), orderId: new OrderId(orderId) };
+  }
+
+  async amountTaken(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
+    const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
+    if (!page) {
+      throw new Error(`No payment ${paymentId.value()}`);
+    }
+    return new Amount(page.order.lines.map(OrderLine.from).reduce((total, line) => total + line.total(), 0));
   }
 
   capturedPayments(): Hold[] {

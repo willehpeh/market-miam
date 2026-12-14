@@ -1,6 +1,7 @@
 import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
+  Amount,
   Checkout,
   CheckoutId,
   CompletedCheckout,
@@ -59,6 +60,10 @@ export class StripePayments implements Payments {
 
   refund(): Promise<void> {
     throw new Error('StripePayments does not refund yet');
+  }
+
+  amountTaken(): Promise<Amount> {
+    throw new Error('StripePayments does not read the amount taken yet');
   }
 
   async orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {

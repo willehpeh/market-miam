@@ -3,8 +3,9 @@ import {
   CollectionCode,
   CollectionCodes,
   InMemoryPayments,
-  InvalidAmountError,
   OrderBooks,
+  PaymentAccountId,
+  PaymentId,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
   UnknownOrderError,
@@ -33,19 +34,20 @@ describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
+    await payments.capture(new PaymentAccountId('acct_test_1'), new PaymentId('pi_test_1'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordPayment = (codes: CollectionCodes, amount = 1850) =>
+  const recordPayment = (codes: CollectionCodes) =>
     new RecordPaymentTakenHandler(payments, new OrderBooks(new VendorScopedEvents(store)), codes)
-      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', amount, '2026-11-21T11:45:07.000Z'));
+      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', '2026-11-21T11:45:07.000Z'));
 
-  it('records an accepted order’s payment with the customer’s code and the amount Stripe captured', async () => {
+  it('records an accepted order’s payment with the customer’s code and the amount Stripe says it took', async () => {
     given(orderPlaced(), orderAccepted());
 
     await recordPayment(new StubCollectionCodes('123456'));
@@ -53,7 +55,7 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...paymentTaken({ code: '123456', amount: 1850, takenAt: '2026-11-21T11:45:07.000Z' }),
+        ...paymentTaken({ code: '123456', amount: 3400, takenAt: '2026-11-21T11:45:07.000Z' }),
       }),
     ]);
   });
@@ -73,7 +75,7 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...paymentTaken({ code: '654321', takenAt: '2026-11-21T11:45:07.000Z' }),
+        ...paymentTaken({ code: '654321', amount: 3400, takenAt: '2026-11-21T11:45:07.000Z' }),
       }),
     ]);
   });
@@ -94,13 +96,13 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('records a payment captured by hand, with the amount Stripe captured, on an order awaiting an answer', async () => {
+  it('records a payment captured by hand, with the amount Stripe says it took, on an order awaiting an answer', async () => {
     given(orderPlaced());
 
     await recordPayment(new StubCollectionCodes('123456'));
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ amount: 1850, capturedAt: '2026-11-21T11:45:07.000Z' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ amount: 3400, capturedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
 
@@ -110,7 +112,7 @@ describe('Record Payment Taken', () => {
     await recordPayment(new StubCollectionCodes('123456'));
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ capturedAt: '2026-11-21T11:45:07.000Z' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ amount: 3400, capturedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
 
@@ -118,18 +120,6 @@ describe('Record Payment Taken', () => {
     given(orderPlaced(), paymentCapturedByHand());
 
     await recordPayment(new StubCollectionCodes('123456'));
-
-    expect(store.newEvents()).toEqual([]);
-  });
-
-  it.each([
-    ['of nothing', 0],
-    ['below zero', -1850],
-    ['holding a fraction of a cent', 1850.5],
-  ])('refuses an amount %s, recording nothing', async (_, amount) => {
-    given(orderPlaced(), orderAccepted());
-
-    await expect(recordPayment(new StubCollectionCodes('123456'), amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });

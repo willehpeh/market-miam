@@ -1,5 +1,5 @@
 import { Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, CustomerName, HeldOrder, OrderId, OrderLine, PaymentId, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Amount, CustomerName, HeldOrder, OrderId, OrderLine, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
@@ -31,4 +31,5 @@ export abstract class Payments {
   abstract release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder>;
+  abstract amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount>;
 }
