@@ -19,6 +19,7 @@ export class Stand {
     switch (event.type) {
       case 'MarketDayMenuSet':
         this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)));
+        this._soldOut = this._soldOut.keptBy(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
         this._soldOut = this._soldOut.with(new ItemId(event.payload.itemId));
