@@ -109,12 +109,13 @@ export class OrderBook extends Aggregate {
     if (!day.hasEnded()) {
       return;
     }
+    const forfeited = this._closedByHand || day.forfeitsUncollected();
     this._paidOrders.forEach((id) => {
       if (this._collectedOrders.has(id)) {
         return;
       }
       const orderId = new OrderId(id);
-      this.raise(this._closedByHand || day.forfeitsUncollected()
+      this.raise(forfeited
         ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
         : this.orderNotCollected(orderId, endedAt));
     });
