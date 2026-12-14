@@ -1,9 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, NoSuchItemError, UnknownVariantError } from '@market-miam/market-days';
+import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, MarketDayClosedError, MarketDayNotTodayError, ItemNotPlannedError, NoSuchItemError, UnknownVariantError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded, itemRetired } from '../catalogue-events';
-import { menuSet, variantSoldOut } from '../market-day-events';
-import { TODAY } from '../set-market-day-menu/test-data';
+import { closed, menuSet, variantSoldOut } from '../market-day-events';
+import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
   { id: 'petite-id', name: 'Petite', description: '', price: 900 },
@@ -65,6 +65,17 @@ describe('Mark Variant As Sold Out', () => {
     givenCatalogue(itemRetired('pizza'));
 
     await expect(() => markSoldOut(TODAY, 'grande-id')).rejects.toThrow(NoSuchItemError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    { when: "on a dish not on the day's menu", date: TODAY, history: [menuSet(TODAY, 'item-1')], error: ItemNotPlannedError },
+    { when: 'on a day not today', date: SATURDAY, history: [menuSet(SATURDAY, 'pizza')], error: MarketDayNotTodayError },
+    { when: 'once the day is closed', date: TODAY, history: [menuSet(TODAY, 'pizza'), closed(TODAY)], error: MarketDayClosedError },
+  ])('rejects a mark $when, as for a dish', async ({ date, history, error }) => {
+    given(date, ...history);
+
+    await expect(() => markSoldOut(date, 'grande-id')).rejects.toThrow(error);
     expect(store.newEvents()).toEqual([]);
   });
 });
