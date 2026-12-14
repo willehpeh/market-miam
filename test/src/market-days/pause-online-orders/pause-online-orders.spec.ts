@@ -70,4 +70,14 @@ describe('Pause Online Orders', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('pauses a day whose market has not yet opened', async () => {
+    givenCalendar(scheduledOn({ day: 'FRI', startTime: '12:00', endTime: '14:00' }));
+
+    await pause(TODAY, 20);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'OnlineOrdersPaused' }),
+    ]);
+  });
 });
