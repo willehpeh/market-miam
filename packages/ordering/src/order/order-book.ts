@@ -110,6 +110,9 @@ export class OrderBook extends Aggregate {
       return;
     }
     this._paidOrders.forEach((id) => {
+      if (this._collectedOrders.has(id)) {
+        return;
+      }
       const orderId = new OrderId(id);
       this.raise(this._closedByHand
         ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
