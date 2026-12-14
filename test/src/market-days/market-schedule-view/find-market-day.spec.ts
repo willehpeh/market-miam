@@ -155,6 +155,14 @@ describe('FindMarketDay', () => {
 
   // A vendor can hold more than one schedule at the same market — a Saturday morning and a
   // Tuesday evening pitch. The day asked for decides which one describes it.
+  it('says online orders are paused, until when', async () => {
+    await views.recordSchedule(scheduleWith(), 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-02-10', itemIds: [] }, 'vendor-id');
+    await menus.pause({ marketId: 'market-1', date: '2024-02-10', until: '10:20' }, 'vendor-id');
+
+    expect(await findDay('2024-02-10')).toMatchObject({ pause: { until: '10:20' } });
+  });
+
   it('describes the day from whichever of the market\'s schedules covers it', async () => {
     await views.recordSchedule(scheduleWith(), 'vendor-id');
     await views.recordSchedule(scheduleWith({
