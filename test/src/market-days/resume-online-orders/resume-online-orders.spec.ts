@@ -1,7 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
+import { MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { paused, resumed } from '../market-day-events';
-import { TODAY } from '../set-market-day-menu/test-data';
+import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
 describe('Resume Online Orders', () => {
   let store: InMemoryEventStore;
@@ -33,6 +34,17 @@ describe('Resume Online Orders', () => {
     given(TODAY, ...history);
 
     await resume(TODAY);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    SATURDAY,
+    LAST_SATURDAY,
+  ])('refuses resuming a day that is not today: %s', async (date) => {
+    given(date, paused(date));
+
+    await expect(resume(date)).rejects.toThrow(MarketDayNotTodayError);
 
     expect(store.newEvents()).toEqual([]);
   });
