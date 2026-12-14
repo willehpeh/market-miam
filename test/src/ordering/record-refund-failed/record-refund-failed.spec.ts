@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
+import { InMemoryPayments, InvalidAmountError, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentRefunded, paymentTaken, refundFailed } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -51,6 +51,18 @@ describe('Record Refund Failed', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
     await expect(recordFailure('re_test_2', 1350)).rejects.toThrow(UnknownRefundError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['of nothing', 0],
+    ['below zero', -500],
+    ['holding a fraction of a cent', 500.5],
+  ])('refuses a failure of an amount %s, recording nothing', async (_, amount) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
+
+    await expect(recordFailure('re_test_1', amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });
