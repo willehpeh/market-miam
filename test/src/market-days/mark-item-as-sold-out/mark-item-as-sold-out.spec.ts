@@ -1,16 +1,25 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { ItemNotPlannedError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
+import { itemAdded } from '../catalogue-events';
 import { available, closed, menuSet, reopened, soldOut } from '../market-day-events';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
+
+class DishSoldByVariantError extends Error {}
+
+const pizza = itemAdded('pizza', { price: undefined, variants: [
+  { id: 'petite-id', name: 'Petite', description: '', price: 900 },
+  { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
+] });
 
 describe('Mark Item As Sold Out', () => {
   let store: InMemoryEventStore;
   let given: (date: string, ...history: DomainEvent[]) => void;
+  let givenCatalogue: (...history: DomainEvent[]) => void;
   let markSoldOut: (date: string, itemId?: string) => Promise<void>;
 
   beforeEach(() => {
-    ({ store, given, markSoldOut } = marketDayHarness());
+    ({ store, given, givenCatalogue, markSoldOut } = marketDayHarness());
   });
 
   it("marks an item on today's menu as sold out", async () => {
@@ -111,6 +120,14 @@ describe('Mark Item As Sold Out', () => {
     given(TODAY, menuSet(TODAY, 'item-1'), closed(TODAY));
 
     await expect(() => markSoldOut(TODAY)).rejects.toThrow(MarketDayClosedError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish with variants, sold out variant by variant', async () => {
+    givenCatalogue(pizza);
+    given(TODAY, menuSet(TODAY, 'pizza'));
+
+    await expect(() => markSoldOut(TODAY, 'pizza')).rejects.toThrow(DishSoldByVariantError);
     expect(store.newEvents()).toEqual([]);
   });
 });
