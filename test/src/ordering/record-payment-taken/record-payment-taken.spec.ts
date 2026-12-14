@@ -63,6 +63,16 @@ describe('Record Payment Taken', () => {
     ]);
   });
 
+  it('records the amount Stripe captured on the payment taken', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'PaymentTaken', payload: expect.objectContaining({ amount: 1850 }) }),
+    ]);
+  });
+
   it('makes another code when the book already holds the first', async () => {
     const earlier = { orderId: 'earlier-order-id' };
     given(
