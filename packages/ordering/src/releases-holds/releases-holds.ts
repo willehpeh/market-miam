@@ -1,5 +1,5 @@
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { OrderCancelled, OrderExpired, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentId } from '../order';
+import { OrderCancelled, OrderExpired, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 
@@ -9,11 +9,11 @@ export class ReleasesHolds implements Processor {
 
   async handle({
     payload: { accountId, paymentId },
-  }: StoredEvent<OrderNotPlaced | OrderRefused | OrderCancelled | OrderExpired | OrderWithdrawn>): Promise<void> {
+  }: StoredEvent<OrderNotPlaced | OrderRefused | OrderRefusedByClosing | OrderCancelled | OrderExpired | OrderWithdrawn>): Promise<void> {
     await this.payments.release(new PaymentAccountId(accountId), new PaymentId(paymentId));
   }
 
   eventTypes(): string[] {
-    return ['OrderNotPlaced', 'OrderRefused', 'OrderCancelled', 'OrderExpired', 'OrderWithdrawn'];
+    return ['OrderNotPlaced', 'OrderRefused', 'OrderRefusedByClosing', 'OrderCancelled', 'OrderExpired', 'OrderWithdrawn'];
   }
 }
