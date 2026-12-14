@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
+import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
 
 describe('End Uncollected Orders', () => {
   let store: InMemoryEventStore;
@@ -44,6 +44,23 @@ describe('End Uncollected Orders', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderForfeitedByVendor({ forfeitedAt: '2026-11-21T13:05:00.000Z' }) }),
+    ]);
+  });
+
+  it('records it not collected when the day was closed by hand, then reopened', async () => {
+    await given(
+      orderPlaced(),
+      orderAccepted(),
+      paymentTaken(),
+      dayClosedByHand({ closedAt: '2026-11-21T11:50:00.000Z' }),
+      dayReopened({ reopenedAt: '2026-11-21T11:55:00.000Z' }),
+    );
+    tradingDays.end();
+
+    await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotCollected({ notCollectedAt: '2026-11-21T13:05:00.000Z' }) }),
     ]);
   });
 });
