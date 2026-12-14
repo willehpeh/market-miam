@@ -1,6 +1,7 @@
 import { Command } from '@nestjs/cqrs';
 
 export interface VariantInput {
+  readonly id?: string;
   readonly name: string;
   readonly description: string;
   readonly price: number;

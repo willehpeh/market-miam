@@ -7,7 +7,7 @@ export class Variant {
   private readonly _description: ItemDescription;
   private readonly _price: Price;
 
-  constructor(name: string, description: string, price: number) {
+  constructor(name: string, description: string, price: number, private readonly _id?: string) {
     this._name = new ItemName(name);
     this._description = new ItemDescription(description);
     this._price = new Price(price);
@@ -19,7 +19,7 @@ export class Variant {
       && this._price.equals(other._price);
   }
 
-  value(): { name: string; description: string; price: number } {
-    return { name: this._name.value(), description: this._description.value(), price: this._price.value() };
+  value(): { id?: string; name: string; description: string; price: number } {
+    return { id: this._id, name: this._name.value(), description: this._description.value(), price: this._price.value() };
   }
 }

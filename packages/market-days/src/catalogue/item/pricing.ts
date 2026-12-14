@@ -4,9 +4,9 @@ import { InvalidItemPricingError } from '../errors/invalid-item-pricing.error';
 import { DishPrice, FlatPrice } from './dish-price';
 import { DishPrices } from './dish-prices';
 
-type PricingInput = { price?: number; variants?: { name: string; description: string; price: number }[] };
+type PricingInput = { price?: number; variants?: { id?: string; name: string; description: string; price: number }[] };
 
-type PricingSnapshot = { price: number } | { variants: { name: string; description: string; price: number }[] };
+type PricingSnapshot = { price: number } | { variants: { id?: string; name: string; description: string; price: number }[] };
 
 export interface Pricing {
   confirmMatchedBy(override: DishPrice): void;

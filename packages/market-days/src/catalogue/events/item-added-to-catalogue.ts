@@ -6,7 +6,7 @@ export type ItemAddedToCatalogue = DomainEvent<'ItemAddedToCatalogue', {
   description: string;
   price?: number;
   imageReference?: string;
-  variants?: { name: string; description: string; price: number }[];
+  variants?: { id?: string; name: string; description: string; price: number }[];
   // Absent on events from before allergens existed: the item is undeclared, not allergen-free.
   allergens?: string[];
 }>

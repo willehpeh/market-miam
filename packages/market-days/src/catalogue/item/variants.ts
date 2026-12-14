@@ -16,8 +16,8 @@ export class Variants {
     this._variants = variants;
   }
 
-  static fromInputs(inputs: { name: string; description: string; price: number }[]): Variants {
-    return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price)));
+  static fromInputs(inputs: { id?: string; name: string; description: string; price: number }[]): Variants {
+    return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price, input.id)));
   }
 
   // In order: the carte lists variants as the vendor listed them, so swapping two is a change.
@@ -26,7 +26,7 @@ export class Variants {
       && this._variants.every((variant, index) => variant.equals(other._variants[index]));
   }
 
-  value(): { name: string; description: string; price: number }[] {
+  value(): { id?: string; name: string; description: string; price: number }[] {
     return this._variants.map(variant => variant.value());
   }
 }

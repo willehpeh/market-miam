@@ -5,7 +5,7 @@ export type ItemRevised = DomainEvent<'ItemRevised', {
   name: string;
   description: string;
   price?: number;
-  variants?: { name: string; description: string; price: number }[];
+  variants?: { id?: string; name: string; description: string; price: number }[];
   // Absent on events from before allergens existed: the item is undeclared, not allergen-free.
   allergens?: string[];
 }>
