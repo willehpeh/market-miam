@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks, OrderNotPaidError, UnknownOrderError } from '@market-miam/ordering';
+import { HandOverWithoutCode, HandOverWithoutCodeHandler, OrderBooks, OrderClosedError, OrderNotPaidError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import {
@@ -10,6 +10,7 @@ import {
   orderCollected,
   orderCollectedWithoutCode,
   orderExpired,
+  orderForfeitedByVendor,
   orderNotCollected,
   orderNotPlaced,
   orderPlaced,
@@ -94,5 +95,15 @@ describe('Hand Over Without Code', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollectedWithoutCode({ collectedAt: '2026-11-21T13:20:00.000Z' }) }),
     ]);
+  });
+
+  it('refuses a forfeited order, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor());
+
+    const handOver = handOverAt('2026-11-21T13:20:00.000Z');
+
+    await expect(handOver).rejects.toThrow(OrderClosedError);
+    await expect(handOver).rejects.toMatchObject({ reason: 'forfeited' });
+    expect(store.newEvents()).toEqual([]);
   });
 });
