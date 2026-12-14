@@ -20,4 +20,15 @@ describe('Pause Online Orders', () => {
       }),
     ]);
   });
+
+  it('pauses online orders until resumed when given no minutes', async () => {
+    await pause(TODAY);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'OnlineOrdersPaused',
+        payload: { marketId: 'market-1', date: TODAY, time: '11:00' },
+      }),
+    ]);
+  });
 });
