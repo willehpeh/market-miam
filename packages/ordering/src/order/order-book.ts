@@ -190,6 +190,7 @@ export class OrderBook extends Aggregate {
     this.refuseIfNotPaid(orderId);
     this.refuseIfForfeited(orderId);
     this.refuseIfRefundedInFull(orderId);
+    this.refuseIfDisputed(orderId);
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
@@ -362,6 +363,12 @@ export class OrderBook extends Aggregate {
   private refuseIfRefundedInFull(orderId: OrderId) {
     if (this.capturedPaymentOf(orderId).isRefundedInFull()) {
       throw new OrderClosedError('refunded');
+    }
+  }
+
+  private refuseIfDisputed(orderId: OrderId) {
+    if (this.capturedPaymentOf(orderId).isDisputed()) {
+      throw new OrderClosedError('disputed');
     }
   }
 
