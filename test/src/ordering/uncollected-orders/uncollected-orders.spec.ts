@@ -10,6 +10,7 @@ import {
   orderPlaced,
   orderRefundedInFull,
   paymentDisputed,
+  paymentRefunded,
   paymentTaken,
 } from '../order-events';
 
@@ -47,5 +48,13 @@ describe('Uncollected orders', () => {
     await subscription.poll();
 
     expect(await orders.days()).toEqual([]);
+  });
+
+  it('keeps an order refunded in part', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ amount: 500 }));
+
+    await subscription.poll();
+
+    expect(await orders.days()).toEqual([VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' })]);
   });
 });
