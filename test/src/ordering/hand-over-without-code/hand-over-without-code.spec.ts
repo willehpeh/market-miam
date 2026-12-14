@@ -14,6 +14,7 @@ import {
   orderNotCollected,
   orderNotPlaced,
   orderPlaced,
+  orderRefundedInFull,
   orderRefused,
   orderWithdrawn,
   paymentCapturedByHand,
@@ -110,7 +111,7 @@ describe('Hand Over Without Code', () => {
   });
 
   it('refuses an order refunded in full, recording nothing', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded());
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull());
 
     const handOver = handOverAt('2026-11-21T13:20:00.000Z');
 

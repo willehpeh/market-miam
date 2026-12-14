@@ -138,9 +138,8 @@ export class OrderBook extends Aggregate {
     if (payment.hasRefund(refundId)) {
       return;
     }
-    const collectable = this.isCollectable(orderId.value());
     this.raise(this.paymentRefunded(orderId, hold, refundId, amount, refundedAt));
-    if (collectable && payment.isRefundedInFull()) {
+    if (this.isCollectable(orderId.value()) && payment.isRefundedInFull()) {
       this.raise(this.orderRefundedInFull(orderId, hold, refundedAt));
     }
   }
@@ -281,14 +280,12 @@ export class OrderBook extends Aggregate {
       case 'OrderForfeitedByVendor':
         this._endedOrders.set(event.payload.orderId, 'forfeited');
         break;
-      case 'PaymentRefunded': {
-        const payment = this.capturedPaymentOf(new OrderId(event.payload.orderId));
-        payment.refund(new RefundId(event.payload.refundId), event.payload.amount);
-        if (payment.isRefundedInFull()) {
-          this.endIfCollectable(event.payload.orderId, 'refunded');
-        }
+      case 'PaymentRefunded':
+        this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), event.payload.amount);
         break;
-      }
+      case 'OrderRefundedInFull':
+        this._endedOrders.set(event.payload.orderId, 'refunded');
+        break;
       case 'RefundFailed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
         break;
@@ -301,7 +298,6 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
-      case 'OrderRefundedInFull':
         break;
     }
   }

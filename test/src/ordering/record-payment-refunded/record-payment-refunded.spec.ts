@@ -8,7 +8,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentCapturedByHand, paymentRefunded, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Refunded', () => {
@@ -97,18 +97,7 @@ describe('Record Payment Refunded', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ ...paymentRefunded({ refundId, amount, refundedAt: '2026-11-21T12:30:00.000Z' }) }),
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderRefundedInFull',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          refundedAt: '2026-11-21T12:30:00.000Z',
-        },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefundedInFull({ refundedAt: '2026-11-21T12:30:00.000Z' }) }),
     ]);
   });
 
