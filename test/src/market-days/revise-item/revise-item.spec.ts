@@ -42,8 +42,8 @@ describe('Revise Item', () => {
     given(itemAdded());
 
     await handler.execute(TestReviseItem.withVariants('item-id', [
-      { name: 'Small', description: '', price: 800 },
-      { name: 'Large', description: 'extra', price: 1200 },
+      { id: 'small-id', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra', price: 1200 },
     ]));
 
     expect(store.newEvents()).toEqual([
@@ -54,8 +54,8 @@ describe('Revise Item', () => {
           name: 'Revised Name',
           description: 'Revised Description',
           variants: [
-            { name: 'Small', description: '', price: 800 },
-            { name: 'Large', description: 'extra', price: 1200 },
+            { id: 'small-id', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra', price: 1200 },
           ],
           allergens: ['gluten', 'milk'],
         },
@@ -106,7 +106,7 @@ describe('Revise Item', () => {
     {
       scenario: 'a flat item into a variant item',
       added: itemAdded(),
-      pricing: { variants: [{ name: 'Small', description: '', price: 800 }, { name: 'Large', description: 'extra', price: 1200 }] },
+      pricing: { variants: [{ id: 'small-id', name: 'Small', description: '', price: 800 }, { id: 'large-id', name: 'Large', description: 'extra', price: 1200 }] },
     },
     {
       scenario: 'a variant item into a flat item',

@@ -24,7 +24,7 @@ export class TestReviseItem {
     });
   }
 
-  static withVariants(itemId: string, variants: { name: string; description: string; price: number }[]): ReviseItem {
+  static withVariants(itemId: string, variants: { id?: string; name: string; description: string; price: number }[]): ReviseItem {
     return new ReviseItem({
       itemId,
       vendorId: 'vendor-id',
