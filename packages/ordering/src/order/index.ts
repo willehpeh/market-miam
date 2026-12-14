@@ -37,4 +37,5 @@ export * from './dish-id';
 export * from './variant';
 export * from './payment-id';
 export * from './refund-id';
+export * from './dispute-id';
 export * from './unknown-refund.error';

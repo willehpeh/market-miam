@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -17,6 +17,7 @@ import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 import { CodeEntry } from './code-entry';
 import { RefundId } from './refund-id';
+import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 
 type Hold = { paymentId: string; accountId: string };
@@ -152,6 +153,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));
   }
 
+  recordDispute(orderId: OrderId, disputeId: DisputeId, amount: number, disputedAt: Instant) {
+    this.raise(this.paymentDisputed(orderId, this.holdOf(orderId), disputeId, amount, disputedAt));
+  }
+
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
     const orderId = this._paidOrdersByCode.get(code.value());
     if (!orderId) {
@@ -267,6 +272,7 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
         break;
       case 'UnmatchedCodeEntered':
+      case 'PaymentDisputed':
         break;
     }
   }
@@ -525,6 +531,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'RefundFailed',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, failedAt: failedAt.value() },
+      version: 1,
+    };
+  }
+
+  private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: number, disputedAt: Instant): PaymentDisputed {
+    return {
+      type: 'PaymentDisputed',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount, disputedAt: disputedAt.value() },
       version: 1,
     };
   }

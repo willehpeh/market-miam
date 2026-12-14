@@ -18,6 +18,7 @@ import { OrderNotCollected } from './order-not-collected';
 import { OrderForfeitedByVendor } from './order-forfeited-by-vendor';
 import { PaymentRefunded } from './payment-refunded';
 import { RefundFailed } from './refund-failed';
+import { PaymentDisputed } from './payment-disputed';
 
 export type OrderEvent =
   | OrderPlaced
@@ -39,4 +40,5 @@ export type OrderEvent =
   | OrderNotCollected
   | OrderForfeitedByVendor
   | PaymentRefunded
-  | RefundFailed;
+  | RefundFailed
+  | PaymentDisputed;
