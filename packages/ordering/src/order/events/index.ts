@@ -13,4 +13,5 @@ export * from './order-collected-without-code';
 export * from './unmatched-code-entered';
 export * from './day-closed-by-hand';
 export * from './order-refused-by-closing';
+export * from './day-reopened';
 export * from './order-event';

@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
+import { DayReopened, OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   dayClosedByHand,
@@ -17,13 +17,6 @@ import {
   paymentCapturedByHand,
   paymentTaken,
 } from '../order-events';
-
-type DayReopened = DomainEvent<'DayReopened', {
-  vendorId: string;
-  marketId: string;
-  date: string;
-  reopenedAt: string;
-}>;
 
 const dayReopened = (reopenedAt: string): DayReopened => {
   const { vendorId, marketId, date } = orderPlaced().payload;

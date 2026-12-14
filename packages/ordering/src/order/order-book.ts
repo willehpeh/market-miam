@@ -195,8 +195,13 @@ export class OrderBook extends Aggregate {
       case 'DayClosedByHand':
         this._closedByHand = true;
         break;
-      case 'UnmatchedCodeEntered':
       case 'OrderRefusedByClosing':
+        this._closures.set(event.payload.orderId, 'refused-by-closing');
+        break;
+      case 'DayReopened':
+        this._closedByHand = false;
+        break;
+      case 'UnmatchedCodeEntered':
         break;
     }
   }

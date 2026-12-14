@@ -13,6 +13,7 @@ import { OrderCollectedWithoutCode } from './order-collected-without-code';
 import { UnmatchedCodeEntered } from './unmatched-code-entered';
 import { DayClosedByHand } from './day-closed-by-hand';
 import { OrderRefusedByClosing } from './order-refused-by-closing';
+import { DayReopened } from './day-reopened';
 
 export type OrderEvent =
   | OrderPlaced
@@ -29,4 +30,5 @@ export type OrderEvent =
   | OrderCollectedWithoutCode
   | UnmatchedCodeEntered
   | DayClosedByHand
-  | OrderRefusedByClosing;
+  | OrderRefusedByClosing
+  | DayReopened;
