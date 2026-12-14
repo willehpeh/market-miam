@@ -1,4 +1,4 @@
-import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView } from './market-day-view';
+import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, OnlineOrdersPause } from './market-day-view';
 import { MarketDayViews } from './market-day-views';
 import { MarketDayViewStore } from './market-day-view.store';
 
@@ -63,6 +63,13 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     }
   }
 
+  async pause(pause: OnlineOrdersPause, vendorId: string): Promise<void> {
+    const row = this.menus.get(vendorId)?.get(this.keyOf(pause));
+    if (row) {
+      row.pause = { until: pause.until };
+    }
+  }
+
   async clear(): Promise<void> {
     this.menus.clear();
   }
@@ -79,6 +86,6 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
   }
 
   private copyOf(menu: MarketDayView): MarketDayView {
-    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], outcomes: { ...menu.outcomes } };
+    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], outcomes: { ...menu.outcomes }, pause: menu.pause && { ...menu.pause } };
   }
 }

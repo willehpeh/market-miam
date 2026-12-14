@@ -4,8 +4,6 @@ import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 import { marketDayHarness } from '../market-day-harness';
 import { available, bilanRecorded, closed, menuSet, paused, reopened, soldOut } from '../market-day-events';
 
-type PausableMarketDayView = MarketDayView & { pause?: { until?: string } };
-
 describe('MarketDayView', () => {
   let views: InMemoryMarketDayViews;
   let projection: MarketDayViewProjection;
@@ -23,7 +21,7 @@ describe('MarketDayView', () => {
   const menuOnSaturday = () => views.menusFor('vendor-1', SATURDAY, SATURDAY);
 
   // One shape, so a field added to the view lands here rather than in seven literals.
-  const projected = (overrides: Partial<PausableMarketDayView> = {}): PausableMarketDayView =>
+  const projected = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
     ({ marketId: 'market-1', date: TODAY, itemIds: [], soldOutItemIds: [], outcomes: {}, closed: false, ...overrides });
 
   it('should project the menu a vendor set for a market day', async () => {

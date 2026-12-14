@@ -1,4 +1,4 @@
-import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef } from './market-day-view';
+import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, OnlineOrdersPause } from './market-day-view';
 
 export abstract class MarketDayViewStore {
   abstract setMenu(menu: MarketDayMenu, vendorId: string): Promise<void>;
@@ -7,5 +7,6 @@ export abstract class MarketDayViewStore {
   abstract recordBilan(bilan: BilanRecord, vendorId: string): Promise<void>;
   abstract close(closure: MarketDayClosure, vendorId: string): Promise<void>;
   abstract reopen(day: MarketDayRef, vendorId: string): Promise<void>;
+  abstract pause(pause: OnlineOrdersPause, vendorId: string): Promise<void>;
   abstract clear(): Promise<void>;
 }

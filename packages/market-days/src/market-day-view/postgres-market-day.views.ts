@@ -1,10 +1,10 @@
 import { Queryable } from '@market-miam/event-sourcing';
 import { ItemOutcome } from '../market-day/events';
-import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView } from './market-day-view';
+import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, OnlineOrdersPause } from './market-day-view';
 import { MarketDayViews } from './market-day-views';
 import { MarketDayViewStore } from './market-day-view.store';
 
-type Row = { market_id: string; day: string; item_ids: string[]; sold_out: string[]; outcomes: Record<string, ItemOutcome>; closed: boolean; closed_at: string | null };
+type Row = { market_id: string; day: string; item_ids: string[]; sold_out: string[]; outcomes: Record<string, ItemOutcome>; closed: boolean; closed_at: string | null; paused: boolean; paused_until: string | null };
 
 export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStore {
   constructor(private readonly db: Queryable) {}
@@ -14,7 +14,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
   // correctly as text; the ORDER BY is the tail of the same key.
   async menusFor(vendorId: string, from: string, to: string): Promise<MarketDayView[]> {
     const { rows } = await this.db.query<Row>(
-      `SELECT market_id, day, item_ids, sold_out, outcomes, closed, closed_at FROM market_day_views
+      `SELECT market_id, day, item_ids, sold_out, outcomes, closed, closed_at, paused, paused_until FROM market_day_views
        WHERE vendor_id = $1 AND day BETWEEN $2 AND $3
        ORDER BY day, market_id`,
       [vendorId, from, to],
@@ -27,6 +27,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
       outcomes: row.outcomes,
       closed: row.closed,
       closedAt: row.closed_at ?? undefined,
+      pause: row.paused ? { until: row.paused_until ?? undefined } : undefined,
     }));
   }
 
@@ -95,6 +96,14 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
       `UPDATE market_day_views SET closed = false, closed_at = NULL, outcomes = '{}'::jsonb
        WHERE vendor_id = $1 AND market_id = $2 AND day = $3`,
       [vendorId, day.marketId, day.date],
+    );
+  }
+
+  async pause(pause: OnlineOrdersPause, vendorId: string): Promise<void> {
+    await this.db.query(
+      `UPDATE market_day_views SET paused = true, paused_until = $4
+       WHERE vendor_id = $1 AND market_id = $2 AND day = $3`,
+      [vendorId, pause.marketId, pause.date, pause.until ?? null],
     );
   }
 
