@@ -135,6 +135,7 @@ export class MarketDay extends Aggregate {
   }
 
   markVariantAsAvailable(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    this.assertMarkable(itemId);
     if (!this._soldOutVariants.includes(itemId, variantId)) {
       return;
     }
