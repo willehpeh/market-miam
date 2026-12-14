@@ -3,6 +3,7 @@ import { VariantId } from './variant-id';
 import { TooFewVariantsError } from '../errors/too-few-variants.error';
 import { DuplicateVariantNameError } from '../errors/duplicate-variant-name.error';
 import { DuplicateVariantIdError } from '../errors/duplicate-variant-id.error';
+import { UnknownVariantError } from '../errors/unknown-variant.error';
 
 export class Variants {
   private readonly _variants: Variant[];
@@ -24,6 +25,12 @@ export class Variants {
 
   static fromInputs(inputs: { id?: string; name: string; description: string; price: number }[]): Variants {
     return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price, new VariantId(input.id ?? input.name))));
+  }
+
+  confirmOffers(variantId: VariantId): void {
+    if (!this._variants.some(variant => variant.hasId(variantId))) {
+      throw new UnknownVariantError(`No variant ${ variantId.value() } on this dish`);
+    }
   }
 
   // In order: the carte lists variants as the vendor listed them, so swapping two is a change.

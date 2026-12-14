@@ -14,6 +14,10 @@ export class Variant {
     this._price = new Price(price);
   }
 
+  hasId(variantId: VariantId): boolean {
+    return this._id.equals(variantId);
+  }
+
   equals(other: Variant): boolean {
     return this._id.equals(other._id)
       && this._name.value() === other._name.value()

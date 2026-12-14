@@ -1,11 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler } from '@market-miam/market-days';
+import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, UnknownVariantError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded } from '../catalogue-events';
 import { menuSet, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
-
-class UnknownVariantError extends Error {}
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
   { id: 'petite-id', name: 'Petite', description: '', price: 900 },

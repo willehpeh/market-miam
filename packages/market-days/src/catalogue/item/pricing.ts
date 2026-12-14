@@ -54,8 +54,8 @@ export class VariantPricing implements Pricing {
     DishPrices.of({ variants: this._variants.value() }).confirmOverriddenBy(override);
   }
 
-  confirmOffers(): void {
-    return;
+  confirmOffers(variantId: VariantId): void {
+    this._variants.confirmOffers(variantId);
   }
 
   equals(other: Pricing): boolean {
