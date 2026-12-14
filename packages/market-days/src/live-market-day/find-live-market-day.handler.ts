@@ -38,12 +38,13 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     if (!scheduled) {
       return undefined;
     }
-    const { phase } = standingOf(scheduled, this.clock.now().inParis());
+    const now = this.clock.now().inParis();
+    const { phase } = standingOf(scheduled, now);
     const stand = new Stand();
     events.forEach(event => stand.apply(event));
     const pricesAtMarket = marketPrices.find(market => market.marketId === marketId)?.prices ?? {};
     const takesOrders = identity !== undefined && (identity.vatRegime === 'franchise' || usualVatBasisPoints !== undefined);
-    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, takesOrders, Instant.fromParis(endsAt(scheduled)).value());
+    return stand.answer(phase, priced(items, pricesAtMarket), usualVatBasisPoints, takesOrders, Instant.fromParis(endsAt(scheduled)).value(), now.time());
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {

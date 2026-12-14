@@ -1,3 +1,4 @@
+import { LocalTime } from '@market-miam/common';
 import { ItemId } from '../catalogue';
 import { MarketDayEvent, Menu } from '../market-day';
 import { SoldOutItems } from '../market-day/sold-out-items';
@@ -37,7 +38,7 @@ export class Stand {
     }
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean, endsAt: string): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean, endsAt: string, time: LocalTime): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
@@ -53,7 +54,7 @@ export class Stand {
       phase,
       takesOrders,
       endsAt,
-      pause: this._pause,
+      pause: this._pause && (this._pause.until === undefined || new LocalTime(this._pause.until).isAfter(time)) ? this._pause : undefined,
     };
   }
 }
