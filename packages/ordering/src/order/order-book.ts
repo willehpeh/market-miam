@@ -318,7 +318,8 @@ export class OrderBook extends Aggregate {
 
   private awaitsCollection(orderId: OrderId): boolean {
     const id = orderId.value();
-    return this._paidOrders.has(id) && !this._collectedOrders.has(id) && !this._noShows.has(id) && !this._forfeitedOrders.has(id);
+    return this._paidOrders.has(id) && !this._collectedOrders.has(id) && !this._noShows.has(id) && !this._forfeitedOrders.has(id)
+      && !this.capturedPaymentOf(orderId).isRefundedInFull();
   }
 
   private refuseIfForfeited(orderId: OrderId) {
