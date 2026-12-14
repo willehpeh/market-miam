@@ -22,6 +22,8 @@ type StripePage = { url: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
+type StripePayment = { metadata: Record<string, string> };
+
 type StripePaidPage = {
   metadata: Record<string, string>;
   payment_intent: string;
@@ -57,8 +59,10 @@ export class StripePayments implements Payments {
     throw new Error('StripePayments does not refund yet');
   }
 
-  orderOf(): Promise<PaidOrder> {
-    throw new Error('StripePayments does not read a payment’s order yet');
+  async orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
+    const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
+    const { metadata } = (await response.json()) as StripePayment;
+    return { marketDay: this.marketDayFrom(metadata), orderId: new OrderId(metadata['orderId']) };
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
@@ -92,6 +96,7 @@ export class StripePayments implements Payments {
       expires_at: String(Math.floor(Date.parse(checkout.expiresAt.value()) / 1000)),
       'payment_intent_data[capture_method]': 'manual',
       ...this.metadataFor(checkout),
+      ...formFields('payment_intent_data[metadata]', { orderId: checkout.orderId.value(), ...checkout.marketDay.value() }),
     };
     checkout.lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
     return form;

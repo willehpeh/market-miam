@@ -54,6 +54,15 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       });
     });
 
+    it('reads a held payment’s order as the market day and order its checkout was started for', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkout = aCheckout();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, checkout));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+      expect(await payments.orderOf(accountId, order.paymentId)).toStrictEqual({ marketDay: checkout.marketDay, orderId: checkout.orderId });
+    });
+
     it('sends a customer whose card is held to the checkout’s success address', async () => {
       const { payments, accountId, customer } = await create();
       const checkout = aCheckout();

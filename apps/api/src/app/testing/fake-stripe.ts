@@ -291,7 +291,8 @@ export class FakeStripe {
     }
     const paymentId = /^\/v1\/payment_intents\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && paymentId) {
-      const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === req.headers['stripe-account']);
+      const context = req.headers['stripe-context'] ?? req.headers['stripe-account'];
+      const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === context);
       if (!page) {
         return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
       }
