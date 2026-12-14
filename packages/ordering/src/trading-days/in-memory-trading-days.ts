@@ -6,6 +6,7 @@ import { TradingDays } from './trading-days';
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true };
   private scheduled = true;
+  private paused = false;
   private endsAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
@@ -42,6 +43,10 @@ export class InMemoryTradingDays implements TradingDays {
 
   stopTakingOrders(): void {
     this.stand.takingOrders = false;
+  }
+
+  pause(): void {
+    this.paused = true;
   }
 
   unschedule(): void {
