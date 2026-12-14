@@ -15,9 +15,9 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 2, Stripe: capture, release, refund and the webhooks on `StripePayments`
+  next, item 1, Stripe: capture, release, refund and the webhooks on `StripePayments`
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 2); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -63,13 +63,7 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-Domain and use cases:
-
-1. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
-
-Then the outer layers, each after its domain:
-
-2. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
+1. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
    release and refund throw until then; held to the `Payments` contract on `FakeStripe` and in the sandbox; the
    order's IDs set on the PaymentIntent at checkout (`payment_intent_data[metadata]`); the payment webhook,
    `v1.payment_intent.succeeded` recording `RecordPaymentTaken`, `v1.payment_intent.canceled` recording
@@ -85,6 +79,8 @@ Then the outer layers, each after its domain:
    sandbox first (decided 2026-12-14); a refused onboarding link throwing an error of its own, as
    `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no gate below holds live payments
    back (decided 2026-12-11)
+2. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back;
+   behind Stripe, as it holds back no order (decided 2026-12-14)
 3. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
    `OrderNotPaidError` as statuses), refusing and closing for the vendor, and pausing and resuming online orders
    (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); marking a variant sold out or
