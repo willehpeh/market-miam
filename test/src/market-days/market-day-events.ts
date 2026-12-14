@@ -8,6 +8,7 @@ import {
   MarketDayReopened,
   OnlineOrdersPaused,
   OnlineOrdersResumed,
+  VariantMarkedAsSoldOut,
 } from '@market-miam/market-days';
 
 // The events a market-day spec seeds as its Given, typed against the domain's own event
@@ -23,6 +24,9 @@ export const soldOut = (date: string, itemId = 'item-1', time = '11:00'): ItemMa
 
 export const available = (date: string, itemId = 'item-1', time = '11:00'): ItemMarkedAsAvailable =>
   ({ type: 'ItemMarkedAsAvailable', payload: { itemId, marketId: 'market-1', date, time }, version: 1 });
+
+export const variantSoldOut = (date: string, itemId: string, variantId: string, time = '11:00'): VariantMarkedAsSoldOut =>
+  ({ type: 'VariantMarkedAsSoldOut', payload: { itemId, variantId, marketId: 'market-1', date, time }, version: 1 });
 
 export const closed = (date: string, time = '11:00'): MarketDayClosed =>
   ({ type: 'MarketDayClosed', payload: { marketId: 'market-1', date, time }, version: 1 });
