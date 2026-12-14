@@ -49,8 +49,8 @@ describe('Add Item To Catalogue', () => {
 
   it('adds an item with variants and no item-level price', async () => {
     const command = TestAddItemToCatalogue.withVariants([
-      { name: 'Small', description: '', price: 800 },
-      { name: 'Large', description: 'extra hungry', price: 1200 },
+      { id: 'small-id', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
     ]);
 
     await handler.execute(command);
@@ -64,8 +64,8 @@ describe('Add Item To Catalogue', () => {
           name: command.name,
           description: command.description,
           variants: [
-            { name: 'Small', description: '', price: 800 },
-            { name: 'Large', description: 'extra hungry', price: 1200 },
+            { id: 'small-id', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
           ],
           imageReference: command.imageReference,
           allergens: ['gluten', 'milk'],
