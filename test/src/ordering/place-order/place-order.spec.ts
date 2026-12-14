@@ -96,14 +96,6 @@ describe('Place Order', () => {
     ]);
   });
 
-  it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
-    tradingDays.offerVariants('another-dish-id', 'Another dish', [LARGE]);
-
-    await handler.execute(TestPlaceOrder.valid());
-
-    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
-  });
-
   it('refuses a hold naming no checkout, recording nothing', async () => {
     await expect(handler.execute(TestPlaceOrder.with({ checkoutId: '' }))).rejects.toThrow(EmptyValueError);
 
@@ -170,6 +162,22 @@ describe('Place Order', () => {
 
   it('does not place the order, as sold out, when the vendor took one of its dishes off the menu while the customer paid', async () => {
     tradingDays.takeOffMenu('another-dish-id');
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced() })]);
+  });
+
+  it('does not place an order, as sold out, whose variant sold out on its own while the customer paid', async () => {
+    tradingDays.markVariantSoldOut('another-dish-id', 'small-id');
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced() })]);
+  });
+
+  it('does not place an order, as sold out, whose variant the dish stopped offering while the customer paid', async () => {
+    tradingDays.offerVariants('another-dish-id', 'Another dish', [LARGE]);
 
     await handler.execute(TestPlaceOrder.valid());
 

@@ -6,14 +6,19 @@ import { OrderLine } from './order-line';
 export type OfferedVariant = { id: string; name: string; unitPrice: number };
 
 export interface DishPricing {
+  offers(line: BasketLine): boolean;
   lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine;
 }
 
 export class FlatPricing implements DishPricing {
   constructor(private readonly unitPrice: number) {}
 
+  offers(line: BasketLine): boolean {
+    return line.variantId() === undefined;
+  }
+
   lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine {
-    if (line.variantId() !== undefined) {
+    if (!this.offers(line)) {
       throw new BasketRefusedError('sold-out');
     }
     return new OrderLine(line, name, this.unitPrice, vatRate);
@@ -27,12 +32,20 @@ export class VariantPricing implements DishPricing {
     this.variants = new Map(variants.map(variant => [variant.id, variant]));
   }
 
+  offers(line: BasketLine): boolean {
+    return this.variantFor(line) !== undefined;
+  }
+
   lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine {
-    const variantId = line.variantId();
-    const variant = variantId === undefined ? undefined : this.variants.get(variantId.value());
+    const variant = this.variantFor(line);
     if (variant === undefined) {
       throw new BasketRefusedError('sold-out');
     }
     return new OrderLine(line, name, variant.unitPrice, vatRate, variant.name);
+  }
+
+  private variantFor(line: BasketLine): OfferedVariant | undefined {
+    const variantId = line.variantId();
+    return variantId === undefined ? undefined : this.variants.get(variantId.value());
   }
 }

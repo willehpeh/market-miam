@@ -41,7 +41,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay {
     if (this.stand.paused) {
       return 'paused';
     }
-    return lines.every(line => this.dishFor(line).isOnSale()) ? 'available' : 'sold-out';
+    return lines.every(line => this.dishFor(line).isOnSale(line)) ? 'available' : 'sold-out';
   }
 
   quote(basket: Basket): Quote {

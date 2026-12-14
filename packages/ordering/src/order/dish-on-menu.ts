@@ -5,7 +5,7 @@ import { OrderLine } from './order-line';
 import { VatRate } from '@market-miam/shared-kernel';
 
 export interface DishOnMenu {
-  isOnSale(): boolean;
+  isOnSale(line: BasketLine): boolean;
   lineFor(line: BasketLine): OrderLine;
 }
 
@@ -16,8 +16,8 @@ export class DishOnSale implements DishOnMenu {
     private readonly vatRate?: VatRate,
   ) {}
 
-  isOnSale(): boolean {
-    return true;
+  isOnSale(line: BasketLine): boolean {
+    return this.pricing.offers(line);
   }
 
   lineFor(line: BasketLine): OrderLine {
