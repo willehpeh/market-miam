@@ -4,6 +4,8 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { disputeWon, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
+class UnknownDisputeError extends Error {}
+
 describe('Record Dispute Won', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -28,5 +30,21 @@ describe('Record Dispute Won', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...disputeWon({ disputeId: 'dp_test_1', wonAt: '2026-12-20T09:00:00.000Z' }) }),
     ]);
+  });
+
+  it('records nothing for a dispute already won', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), disputeWon({ disputeId: 'dp_test_1' }));
+
+    await recordDisputeWon('dp_test_1');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a dispute the book hasn’t recorded opened, so Stripe sends it again, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await expect(recordDisputeWon('dp_test_1')).rejects.toThrow(UnknownDisputeError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
