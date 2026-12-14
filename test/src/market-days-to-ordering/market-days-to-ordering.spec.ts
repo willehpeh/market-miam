@@ -1,22 +1,10 @@
-import { CheckpointedProcessor, CommandGateway, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Processor } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { MarketDayClosed } from '@market-miam/market-days';
+import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
 import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../fake-command-gateway';
 import { dayClosedByHand, orderBookStream, orderPlaced, orderRefusedByClosing } from '../ordering/order-events';
-
-@CheckpointedProcessor('forwards-market-day-closures')
-class ForwardsMarketDayClosures implements Processor {
-  constructor(private readonly commands: CommandGateway) {}
-
-  async handle(): Promise<void> {
-    return;
-  }
-
-  eventTypes(): string[] {
-    return [];
-  }
-}
 
 const marketDayStream = ['market-day', 'vendor-id', 'market-id', '2026-11-21'].join('/');
 
