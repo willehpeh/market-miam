@@ -15,7 +15,8 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, a variant sold out on its own: its specs agreed (`docs/VARIANT-SOLD-OUT-SPECS.md`), built from spec 1
+  next, item 1, a variant sold out on its own: built on `claude/dazzling-noether-9xnz0u` with its refactor sweep,
+  three points open for the owner (`docs/VARIANT-SOLD-OUT-SPECS.md`, *Open*), then landing on the owner's word
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 5); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)

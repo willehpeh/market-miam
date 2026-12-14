@@ -95,6 +95,15 @@ Ordering and the api
 30. `StartCheckout` refuses a basket with a sold-out variant as `sold-out`; another variant of the dish sells
 31. the api's `MarketDaysTradingDays` passes each variant's mark from the live day
 
+## Open, found while building (2026-12-14)
+
+- A revision changing only a variant's ID is recorded, `Variant.equals` comparing IDs; built, between specs 4 and 5,
+  since spec 5 means nothing otherwise. A variant deleted and re-added under its old name gets a new ID.
+- The read models answer `soldOutVariantIds`, each dish's ID to its sold-out variant IDs, beside `soldOutItemIds`,
+  rather than a flag on each variant; `soldOutItemIds` keeps whole-dish marks only, so a dish with every variant
+  sold out is not in it (the live day alone reads it sold out, spec 24).
+- The catalogue listing over HTTP now shows each variant's `id`, its name for one recorded without.
+
 ## When it lands
 
 Amend ADR 0033 (variants take an ID, the name standing in for one recorded without) and the plan's *2, checks* row
