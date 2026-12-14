@@ -57,13 +57,13 @@ export class MarketDay extends Aggregate {
         this._outcomes = this._outcomes.keptBy(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
-        this._availability = this._availability.soldOut(new ItemId(event.payload.itemId));
+        this._availability = this._availability.markedSoldOut(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayBilanRecorded':
         this._outcomes = new ItemOutcomes(event.payload.outcomes);
         break;
       case 'ItemMarkedAsAvailable':
-        this._availability = this._availability.available(new ItemId(event.payload.itemId));
+        this._availability = this._availability.markedAvailable(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayClosed':
         this._closed = true;
@@ -83,10 +83,10 @@ export class MarketDay extends Aggregate {
         this._pause = pauseOf();
         break;
       case 'VariantMarkedAsSoldOut':
-        this._availability = this._availability.variantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        this._availability = this._availability.markedVariantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
       case 'VariantMarkedAsAvailable':
-        this._availability = this._availability.variantAvailable(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        this._availability = this._availability.markedVariantAvailable(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
     }
   }

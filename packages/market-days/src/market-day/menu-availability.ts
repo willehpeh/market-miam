@@ -11,20 +11,20 @@ export class MenuAvailability {
       .map(itemId => this.dish(itemId) ?? new DishAvailability(itemId)));
   }
 
-  soldOut(itemId: ItemId): MenuAvailability {
-    return this.changing(itemId, dish => dish.soldOut());
+  markedSoldOut(itemId: ItemId): MenuAvailability {
+    return this.changing(itemId, dish => dish.markedSoldOut());
   }
 
-  available(itemId: ItemId): MenuAvailability {
-    return this.changing(itemId, dish => dish.available());
+  markedAvailable(itemId: ItemId): MenuAvailability {
+    return this.changing(itemId, dish => dish.markedAvailable());
   }
 
-  variantSoldOut(itemId: ItemId, variantId: VariantId): MenuAvailability {
-    return this.changing(itemId, dish => dish.variantSoldOut(variantId));
+  markedVariantSoldOut(itemId: ItemId, variantId: VariantId): MenuAvailability {
+    return this.changing(itemId, dish => dish.markedVariantSoldOut(variantId));
   }
 
-  variantAvailable(itemId: ItemId, variantId: VariantId): MenuAvailability {
-    return this.changing(itemId, dish => dish.variantAvailable(variantId));
+  markedVariantAvailable(itemId: ItemId, variantId: VariantId): MenuAvailability {
+    return this.changing(itemId, dish => dish.markedVariantAvailable(variantId));
   }
 
   isSoldOut(itemId: ItemId): boolean {

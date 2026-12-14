@@ -9,19 +9,19 @@ export class DishAvailability {
     return this._itemId.equals(itemId);
   }
 
-  soldOut(): DishAvailability {
+  markedSoldOut(): DishAvailability {
     return new DishAvailability(this._itemId, true, this._soldOutVariants);
   }
 
-  available(): DishAvailability {
+  markedAvailable(): DishAvailability {
     return new DishAvailability(this._itemId, false, this._soldOutVariants);
   }
 
-  variantSoldOut(variantId: VariantId): DishAvailability {
+  markedVariantSoldOut(variantId: VariantId): DishAvailability {
     return new DishAvailability(this._itemId, this._soldOutWhole, [...this._soldOutVariants, variantId]);
   }
 
-  variantAvailable(variantId: VariantId): DishAvailability {
+  markedVariantAvailable(variantId: VariantId): DishAvailability {
     return new DishAvailability(this._itemId, this._soldOutWhole, this._soldOutVariants.filter(id => !id.equals(variantId)));
   }
 
