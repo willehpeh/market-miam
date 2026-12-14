@@ -5,6 +5,7 @@ import { Pricing } from './pricing';
 import { DishPrice } from './dish-price';
 import { ImageReference } from '@market-miam/common';
 import { Allergens } from './allergens';
+import { VariantId } from './variant-id';
 
 export class Item {
   constructor(
@@ -38,6 +39,10 @@ export class Item {
 
   confirmPricedBy(price: DishPrice): void {
     this._pricing.confirmMatchedBy(price);
+  }
+
+  confirmOffers(variantId: VariantId): void {
+    this._pricing.confirmOffers(variantId);
   }
 
   changePhoto(imageReference: ImageReference): void {

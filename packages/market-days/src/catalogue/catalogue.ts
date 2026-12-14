@@ -1,7 +1,7 @@
 import { ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, CatalogueEvent, VatRatesSet } from './events';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { ImageReference } from '@market-miam/common';
-import { Allergens, DishPrice, Item, ItemDescription, ItemId, ItemName, Pricing } from './item';
+import { Allergens, DishPrice, Item, ItemDescription, ItemId, ItemName, Pricing, VariantId } from './item';
 import { NoSuchItemError } from './errors/no-such-item.error';
 import { ItemAlreadyInCatalogueError } from './errors/item-already-in-catalogue.error';
 import { IncompleteReorderError } from './errors/incomplete-reorder.error';
@@ -167,6 +167,10 @@ export class Catalogue extends Aggregate {
 
   confirmPricing(prices: Map<ItemId, DishPrice>): void {
     prices.forEach((price, itemId) => this.itemWithId(itemId).confirmPricedBy(price));
+  }
+
+  confirmOffers(itemId: ItemId, variantId: VariantId): void {
+    this.itemWithId(itemId).confirmOffers(variantId);
   }
 
   confirmAll(itemIds: ItemId[]): void {

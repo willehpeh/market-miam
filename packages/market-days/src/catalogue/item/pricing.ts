@@ -3,6 +3,8 @@ import { Variants } from './variants';
 import { InvalidItemPricingError } from '../errors/invalid-item-pricing.error';
 import { DishPrice, FlatPrice } from './dish-price';
 import { DishPrices } from './dish-prices';
+import { VariantId } from './variant-id';
+import { DishWithoutVariantsError } from '../errors/dish-without-variants.error';
 
 type PricingInput = { price?: number; variants?: { id?: string; name: string; description: string; price: number }[] };
 
@@ -10,6 +12,7 @@ type PricingSnapshot = { price: number } | { variants: { id?: string; name: stri
 
 export interface Pricing {
   confirmMatchedBy(override: DishPrice): void;
+  confirmOffers(variantId: VariantId): void;
   equals(other: Pricing): boolean;
   equalsFlat(other: FlatPricing): boolean;
   equalsVariants(other: VariantPricing): boolean;
@@ -21,6 +24,10 @@ export class FlatPricing implements Pricing {
 
   confirmMatchedBy(override: DishPrice): void {
     new FlatPrice(this._price.value()).confirmOverriddenBy(override);
+  }
+
+  confirmOffers(variantId: VariantId): void {
+    throw new DishWithoutVariantsError(`A dish without variants has no variant ${ variantId.value() }`);
   }
 
   equals(other: Pricing): boolean {
@@ -45,6 +52,10 @@ export class VariantPricing implements Pricing {
 
   confirmMatchedBy(override: DishPrice): void {
     DishPrices.of({ variants: this._variants.value() }).confirmOverriddenBy(override);
+  }
+
+  confirmOffers(): void {
+    return;
   }
 
   equals(other: Pricing): boolean {
