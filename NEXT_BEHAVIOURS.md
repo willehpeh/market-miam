@@ -15,7 +15,7 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1a, Stripe's capture: its decisions to grill
+  next, item 1a, Stripe's capture: its specs agreed (`docs/CAPTURE-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -67,7 +67,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    capture, release and refund throw until then, held to the `Payments` contract on `FakeStripe` and in the sandbox;
    each webhook a thin event checked in the sandbox first, its order found through `orderOf` (decided 2026-12-14):
    a. capture: `capture`, and `v1.payment_intent.succeeded` recording `RecordPaymentTaken` with the amount Stripe
-      captured; a capture Stripe refuses (plan, Q5)
+      captured; a capture Stripe refuses (plan, Q5); decisions and specs in `docs/CAPTURE-SPECS.md`
    b. release: `release`, and `v1.payment_intent.canceled` recording `RecordHoldReleased`; a hold already released,
       by Stripe's 7-day expiry or the vendor, released without an error, as is a hold already captured by hand, so
       `ReleasesHolds` doesn't retry forever (found 2026-12-13; Stripe's answer to cancelling one checked in the
