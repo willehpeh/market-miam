@@ -20,4 +20,8 @@ export class NotTakingOrdersDay implements TradingDay {
   hasEnded(): boolean {
     return false;
   }
+
+  forfeitsUncollected(): boolean {
+    return false;
+  }
 }

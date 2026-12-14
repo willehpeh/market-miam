@@ -114,7 +114,7 @@ export class OrderBook extends Aggregate {
         return;
       }
       const orderId = new OrderId(id);
-      this.raise(this._closedByHand
+      this.raise(this._closedByHand || day.forfeitsUncollected()
         ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
         : this.orderNotCollected(orderId, endedAt));
     });

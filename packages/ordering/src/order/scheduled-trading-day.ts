@@ -57,6 +57,10 @@ export class ScheduledTradingDay implements TradingDay {
     return this.stand.ended;
   }
 
+  forfeitsUncollected(): boolean {
+    return false;
+  }
+
   private dishFor(line: BasketLine): DishOnMenu {
     return this.stand.menu.get(line.dishId().value()) ?? OFF_THE_MENU;
   }

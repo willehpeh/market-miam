@@ -9,4 +9,5 @@ export interface TradingDay {
   quote(basket: Basket): Quote;
   answerBy(heldAt: Instant): Instant;
   hasEnded(): boolean;
+  forfeitsUncollected(): boolean;
 }
