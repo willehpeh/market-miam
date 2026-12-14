@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { MarkVariantAsAvailable, MarkVariantAsAvailableHandler } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded } from '../catalogue-events';
-import { menuSet, variantSoldOut } from '../market-day-events';
+import { menuSet, variantAvailable, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
@@ -35,5 +35,16 @@ describe('Mark Variant As Available', () => {
         payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00' },
       }),
     ]);
+  });
+
+  it.each([
+    { when: 'never marked sold out', history: [menuSet(TODAY, 'pizza')] },
+    { when: 'already marked available again', history: [menuSet(TODAY, 'pizza'), variantSoldOut(TODAY, 'pizza', 'grande-id'), variantAvailable(TODAY, 'pizza', 'grande-id')] },
+  ])('takes a mark on a variant $when as a no-op, appending nothing', async ({ history }) => {
+    given(TODAY, ...history);
+
+    await markAvailable(TODAY, 'grande-id');
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
