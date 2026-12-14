@@ -41,8 +41,8 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
           name: 'Pizza',
           description: '',
           variants: [
-            { name: 'Margherita', description: '', price: 900 },
-            { name: 'Pepperoni', description: '', price: 1200 },
+            { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+            { id: 'pepperoni-id', name: 'Pepperoni', description: '', price: 1200 },
           ],
           imageReference: '',
           allergens: null,
@@ -131,7 +131,7 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
     it("prices a format's line at its format's price", () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
-      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+      basket.add({ itemId: 'pizza', quantity: 2, variantId: 'pepperoni-id' });
 
       expect(basket.lines().map((line) => [line.name, line.unitPrice.label(), line.price().label()])).toEqual([
         ['Pizza · Pepperoni', '12,00 €', '24,00 €'],
@@ -152,8 +152,8 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
     it('makes a line of each format of a dish', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
-      basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
-      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+      basket.add({ itemId: 'pizza', quantity: 1, variantId: 'margherita-id' });
+      basket.add({ itemId: 'pizza', quantity: 2, variantId: 'pepperoni-id' });
 
       expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([
         ['Pizza · Margherita', 1],
@@ -174,10 +174,10 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
     it('changes only the line of the format given', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
-      basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
-      basket.add({ itemId: 'pizza', quantity: 2, variant: 'Pepperoni' });
+      basket.add({ itemId: 'pizza', quantity: 1, variantId: 'margherita-id' });
+      basket.add({ itemId: 'pizza', quantity: 2, variantId: 'pepperoni-id' });
 
-      basket.change({ itemId: 'pizza', quantity: 3, variant: 'Pepperoni' });
+      basket.change({ itemId: 'pizza', quantity: 3, variantId: 'pepperoni-id' });
 
       expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([
         ['Pizza · Margherita', 1],

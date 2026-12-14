@@ -4,7 +4,7 @@ import { BasketLine } from './basket-line';
 export class PricedLine {
   readonly itemId: string;
   readonly quantity: number;
-  readonly variant?: string;
+  readonly variantId?: string;
 
   constructor(
     private readonly line: BasketLine,
@@ -14,11 +14,11 @@ export class PricedLine {
   ) {
     this.itemId = line.itemId;
     this.quantity = line.quantity;
-    this.variant = line.variant;
+    this.variantId = line.variantId;
   }
 
   key(): string {
-    return `${this.itemId}/${this.variant ?? ''}`;
+    return `${this.itemId}/${this.variantId ?? ''}`;
   }
 
   basketLine(): BasketLine {

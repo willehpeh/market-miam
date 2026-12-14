@@ -561,9 +561,18 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Pepperoni', 1]]);
   });
 
+  it('puts the format chosen in the basket by its ID', async () => {
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
+
+    await page.openDish('Pizza').chooseFormat('Pepperoni').addToBasket().afterClosing();
+
+    expect(basket.lines().map((line) => line.basketLine())).toEqual([{ itemId: 'pizza', quantity: 1, variantId: 'pepperoni-id' }]);
+  });
+
   it('says how many of a format the basket holds, under its name', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
-    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    basket.add({ itemId: 'pizza', quantity: 2, variantId: 'margherita-id' });
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     const sheet = page.openDish('Pizza');
@@ -573,7 +582,7 @@ describe('StorefrontPage', () => {
 
   it('offers no quantity for a dish by format with a format in the basket, until one is chosen', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
-    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    basket.add({ itemId: 'pizza', quantity: 2, variantId: 'margherita-id' });
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     const sheet = page.openDish('Pizza');
@@ -583,7 +592,7 @@ describe('StorefrontPage', () => {
 
   it("raises the chosen format's line in the basket with +", async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
-    basket.add({ itemId: 'pizza', quantity: 2, variant: 'Margherita' });
+    basket.add({ itemId: 'pizza', quantity: 2, variantId: 'margherita-id' });
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);
 
     page.openDish('Pizza').chooseFormat('Margherita').increaseQuantity();

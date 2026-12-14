@@ -11,18 +11,18 @@ import { FormatSummary } from './format-summary';
     <fieldset class="mt-5 border-t border-line pt-4">
       <legend class="field-label float-left">Formats</legend>
       <div class="clear-left pt-1">
-        @for (format of formats(); track format.name) {
+        @for (format of formats(); track format.id) {
           <label class="flex cursor-pointer items-start gap-3 border-t border-line py-3">
             <input
               type="radio"
               name="item-sheet-format"
               class="mt-1 size-5 shrink-0 accent-brand"
               [attr.aria-labelledby]="'item-sheet-format-' + $index"
-              [checked]="chosen()?.name === format.name"
+              [checked]="chosen()?.id === format.id"
               (change)="chosen.set(format)"
             />
             <span class="min-w-0 flex-1">
-              <app-format-summary [format]="format" [nameId]="'item-sheet-format-' + $index" [held]="held().get(format.name)" />
+              <app-format-summary [format]="format" [nameId]="'item-sheet-format-' + $index" [held]="held().get(format.id)" />
             </span>
           </label>
         }

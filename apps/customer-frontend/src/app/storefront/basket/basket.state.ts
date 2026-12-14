@@ -24,8 +24,8 @@ export const basketFeature = createFeature({
   name: 'basket',
   reducer: createReducer(
     initialState,
-    on(AddToBasket, (state, { itemId, quantity, variant }): BasketState => {
-      const added = { itemId, quantity, variant };
+    on(AddToBasket, (state, { itemId, quantity, variantId }): BasketState => {
+      const added = { itemId, quantity, variantId };
       const held = state.lines.find((line) => sameLine(line, added));
       return {
         ...state,

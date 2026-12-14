@@ -23,7 +23,7 @@ export class FlatPrice implements DishPrice {
   }
 }
 
-type PricedFormat = { name: string; price: Euros };
+type PricedFormat = { id: string; name: string; price: Euros };
 
 export class PricePerVariant implements DishPrice {
   constructor(private readonly formats: PricedFormat[]) {}
@@ -33,7 +33,7 @@ export class PricePerVariant implements DishPrice {
   }
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
-    const format = this.formats.find((each) => each.name === line.variant);
+    const format = this.formats.find((each) => each.id === line.variantId);
     return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, dish.soldOut ?? false) : null;
   }
 }
@@ -53,7 +53,7 @@ export function priceOf(item: CatalogueItem, shown: boolean): { price: DishPrice
     const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price) }));
     return shown
       ? { price: new PricePerVariant(formats), variants: formats }
-      : { price: new HiddenPrice(), variants: formats.map(({ name, description }) => ({ name, description })) };
+      : { price: new HiddenPrice(), variants: formats.map(({ id, name, description }) => ({ id, name, description })) };
   }
   return { price: shown ? new FlatPrice(Euros.ofCents(item.price ?? 0)) : new HiddenPrice() };
 }

@@ -7,7 +7,7 @@ import { DishPrice, priceOf } from './items/dish-price';
 import { Euros } from '../core/euros';
 import { Weekday } from '@market-miam/common';
 
-export type FormatViewModel = { name: string; description: string; price?: Euros };
+export type FormatViewModel = { id: string; name: string; description: string; price?: Euros };
 
 export type ItemViewModel = {
   itemId: string;

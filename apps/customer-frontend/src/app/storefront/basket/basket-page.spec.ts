@@ -9,8 +9,8 @@ import { StorefrontViewModel } from '../storefront-view-model';
 import { BasketPageObject } from './basket-page.page-object';
 
 const PIZZA_FORMATS = [
-  { name: 'Margherita', description: '', price: Euros.ofCents(900) },
-  { name: 'Pepperoni', description: '', price: Euros.ofCents(1200) },
+  { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) },
+  { id: 'pepperoni-id', name: 'Pepperoni', description: '', price: Euros.ofCents(1200) },
 ];
 
 const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
@@ -119,7 +119,7 @@ describe('BasketPage', () => {
 
   it("raises a format's line and its total with +", async () => {
     const basket = basketFor(CHEZ_MARIE);
-    basket.add({ itemId: 'pizza', quantity: 1, variant: 'Margherita' });
+    basket.add({ itemId: 'pizza', quantity: 1, variantId: 'margherita-id' });
     const page = await open(CHEZ_MARIE, basket);
 
     page.increaseQuantityOf('Pizza · Margherita');

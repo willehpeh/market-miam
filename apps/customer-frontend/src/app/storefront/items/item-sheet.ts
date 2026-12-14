@@ -51,7 +51,7 @@ const nothing = (): void => undefined;
             } @else {
               <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
               <ul class="mt-1">
-                @for (variant of variants; track variant.name) {
+                @for (variant of variants; track variant.id) {
                   <li class="border-t border-line py-3">
                     <app-format-summary [format]="variant" />
                   </li>
@@ -119,11 +119,11 @@ export class ItemSheet {
   protected readonly quantity = signal(1);
   protected readonly chosen = signal<FormatViewModel | null>(null);
   private readonly dishLines = computed(() => this.lines().filter((line) => line.itemId === this.item()?.itemId));
-  protected readonly inBasket = computed(() => this.dishLines().find((line) => line.variant === this.chosen()?.name));
-  protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variant, line.quantity])));
+  protected readonly inBasket = computed(() => this.dishLines().find((line) => line.variantId === this.chosen()?.id));
+  protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variantId, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
-    return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variant: this.chosen()?.name });
+    return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variantId: this.chosen()?.id });
   });
   private readonly cap = ORDER_CAP;
   protected readonly capWarning = CAP_WARNING;

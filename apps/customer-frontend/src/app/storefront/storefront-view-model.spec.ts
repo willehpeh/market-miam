@@ -6,7 +6,7 @@ import { CustomerStorefront } from './customer-storefront';
 type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;
 type Market = PublishedStorefront['upcomingMarkets'][number];
 
-const margherita = { name: 'Margherita', description: '', price: Euros.ofCents(900) };
+const margherita = { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) };
 
 const dish = { itemId: 'boeuf', name: 'Bourguignon', description: '', price: 1300, imageReference: '', allergens: ['gluten', 'milk'] };
 
@@ -205,8 +205,8 @@ describe('toViewModel', () => {
           imageReference: '',
           allergens: null,
           variants: [
-            { name: 'Margherita', description: '', price: 900 },
-            { name: 'Pepperoni', description: 'spicy', price: 1200 },
+            { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+            { id: 'pepperoni-id', name: 'Pepperoni', description: 'spicy', price: 1200 },
           ],
         },
       ],
@@ -217,8 +217,8 @@ describe('toViewModel', () => {
 
     expect(item.price.label()).toBe('dès 9,00 €');
     expect(item.variants).toEqual([
-      { name: 'Margherita', description: '', price: Euros.ofCents(900) },
-      { name: 'Pepperoni', description: 'spicy', price: Euros.ofCents(1200) },
+      { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) },
+      { id: 'pepperoni-id', name: 'Pepperoni', description: 'spicy', price: Euros.ofCents(1200) },
     ]);
   });
 
@@ -240,8 +240,8 @@ describe('toViewModel', () => {
           imageReference: '',
           allergens: null,
           variants: [
-            { name: 'Margherita', description: '', price: 900 },
-            { name: 'Pepperoni', description: 'spicy', price: 1200 },
+            { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+            { id: 'pepperoni-id', name: 'Pepperoni', description: 'spicy', price: 1200 },
           ],
         },
       ],
@@ -253,8 +253,8 @@ describe('toViewModel', () => {
     expect(item.price.label()).toBe('');
     expect(item.photo).toBeNull();
     expect(item.variants).toEqual([
-      { name: 'Margherita', description: '' },
-      { name: 'Pepperoni', description: 'spicy' },
+      { id: 'margherita-id', name: 'Margherita', description: '' },
+      { id: 'pepperoni-id', name: 'Pepperoni', description: 'spicy' },
     ]);
   });
 
@@ -287,7 +287,7 @@ describe('toViewModel', () => {
               description: '',
               imageReference: '',
               allergens: null,
-              variants: [{ name: 'Margherita', description: '', price: 900 }],
+              variants: [{ id: 'margherita-id', name: 'Margherita', description: '', price: 900 }],
             },
           ],
           soldOutItemIds: ['pizza'],
