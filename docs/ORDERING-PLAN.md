@@ -44,7 +44,10 @@ the database (finding M6).
 ### R2. Processors call Stripe; webhooks record the outcome
 
 A processor reacts to one of our events, calls Stripe, and writes nothing. Stripe's outcomes enter our log only
-through webhooks: checkout, capture, cancellation, refund. The append lock never waits on Stripe.
+through webhooks: checkout, capture, cancellation, refund. The append lock never waits on Stripe. A payment carries
+its order's ID and market day in its metadata, set at checkout, so each payment webhook finds its order; the
+customer's name and the terms of sale stay on the Checkout Session alone, and the vendor's Express Dashboard shows
+no payment's metadata (checked 2026-12-14).
 
 Each request uses the order or registration ID as its idempotency key, so a retry cannot act twice. Account
 creation is a v2 call: a retry returns the account already made while the account token lives, an hour; after

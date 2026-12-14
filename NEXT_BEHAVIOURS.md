@@ -15,8 +15,7 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1a, Stripe's slice a, a payment's order: its specs agreed (`docs/PAYMENT-ORDER-SPECS.md`), built from
-  spec 1
+  next, item 1a, Stripe's capture: its decisions to grill
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,26 +64,23 @@ reaches it. A decision lives in the item it shapes until it lands, then in the c
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
 1. Stripe, in slices, each grilled, built and landed on its own (decided 2026-12-14), on `StripePayments`, where
-   capture, a payment's order, release and refund throw until then, held to the `Payments` contract on `FakeStripe`
-   and in the sandbox; each webhook a thin event checked in the sandbox first, its order found through the
-   PaymentIntent's metadata (decided 2026-12-14):
-   a. a payment's order: the order's IDs set on the PaymentIntent at checkout (`payment_intent_data[metadata]`), and
-      `orderOf` reading them; decisions and specs in `docs/PAYMENT-ORDER-SPECS.md`
-   b. capture: `capture`, and `v1.payment_intent.succeeded` recording `RecordPaymentTaken` with the amount Stripe
+   capture, release and refund throw until then, held to the `Payments` contract on `FakeStripe` and in the sandbox;
+   each webhook a thin event checked in the sandbox first, its order found through `orderOf` (decided 2026-12-14):
+   a. capture: `capture`, and `v1.payment_intent.succeeded` recording `RecordPaymentTaken` with the amount Stripe
       captured; a capture Stripe refuses (plan, Q5)
-   c. release: `release`, and `v1.payment_intent.canceled` recording `RecordHoldReleased`; a hold already released,
+   b. release: `release`, and `v1.payment_intent.canceled` recording `RecordHoldReleased`; a hold already released,
       by Stripe's 7-day expiry or the vendor, released without an error, as is a hold already captured by hand, so
       `ReleasesHolds` doesn't retry forever (found 2026-12-13; Stripe's answer to cancelling one checked in the
       sandbox first)
-   d. refunds: `refund`, sent with an idempotency key built from the payment, one already refunded counted as done
+   c. refunds: `refund`, sent with an idempotency key built from the payment, one already refunded counted as done
       (decided 2026-12-13); `refund.created`/`refund.updated` recording `RecordPaymentRefunded` once succeeded,
       `refund.failed` `RecordRefundFailed`
-   e. disputes: `charge.dispute.funds_withdrawn` recording `RecordPaymentDisputed`, `charge.dispute.closed`
+   d. disputes: `charge.dispute.funds_withdrawn` recording `RecordPaymentDisputed`, `charge.dispute.closed`
       `RecordDisputeWon` or `RecordDisputeLost`
-   f. loose ends: the hold's own time, from Stripe's event, for `PlaceOrder`, so a webhook retried late doesn't
+   e. loose ends: the hold's own time, from Stripe's event, for `PlaceOrder`, so a webhook retried late doesn't
       lengthen the vendor's 10 minutes (found 2026-12-13); a refused onboarding link throwing an error of its own, as
       `DashboardLinkRefusedByStripeError` does
-   g. production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
+   f. production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
 2. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back;
    behind Stripe, as it holds back no order (decided 2026-12-14)
 3. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
