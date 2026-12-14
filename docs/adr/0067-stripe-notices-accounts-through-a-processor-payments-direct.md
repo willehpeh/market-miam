@@ -174,3 +174,30 @@ Honeycomb, split it by account.
 - **After the end.** A no-show can still be collected, with its code or without. A forfeited order can't: its code
   answers `forfeited` with the order, recording nothing, and `HandOverWithoutCode` refuses it (`OrderClosedError`,
   reason `forfeited`).
+
+## Amendment (2026-12-14): refunds and disputes recorded
+
+- **The amount captured.** `PaymentTaken` and `PaymentCapturedByHand` record `amount`, in cents, from Stripe, so the
+  book's money comes from Stripe at both ends. Every command taking an amount refuses one that isn't a whole number
+  of cents above zero (`Amount`, `InvalidAmountError`). Rejected: the receipt's total, which holds only while Checkout
+  charges exactly the lines.
+- **Every refund Stripe reports**, the vendor's from the Express Dashboard and ours alike: `PaymentRefunded` (the
+  order, payment, refund and amount) once succeeded, `RefundFailed` should it fail later, each keyed by Stripe's
+  refund ID so a repeat records nothing. Where a refund came from is read from the book, never from a marker on it.
+  The failure of a refund the book hasn't recorded is refused (`UnknownRefundError`), so Stripe retries.
+- **A refund in full ends an order not yet collected**, a no-show included: `OrderRefundedInFull` beside the
+  `PaymentRefunded` that completed it, in one append. In full means the refunds that haven't failed reach the amount
+  captured. Its code then answers `refunded`, `HandOverWithoutCode` refuses it (`OrderClosedError`, reason
+  `refunded`), the end skips it and `UncollectedOrders` drops it. A refund in part, or any refund after collection,
+  changes only the money; a refund that later fails leaves the order ended. Rejected: refunds never touching the
+  order's life, which leaves a refunded order collectable and forfeits it later; any refund ending it; a flag on
+  `PaymentRefunded`, or the view summing refunds itself.
+- **Disputes that move money**: `PaymentDisputed` when funds are withdrawn, with Stripe's dispute ID and the amount,
+  then `DisputeWon` or `DisputeLost`; inquiries, early fraud warnings, Stripe's reason and the fee are not recorded.
+  A dispute opened before collection ends the order as a refund in full does (`disputed`), and winning doesn't
+  reopen it: a disputed charge can't be refunded. Closing a dispute the book hasn't recorded opened is refused
+  (`UnknownDisputeError`); a repeated close records nothing.
+- **Only on money captured.** A refund or dispute on an order whose payment isn't recorded is refused
+  (`OrderNotPaidError`), and on one never placed (`UnknownOrderError`), so Stripe retries; one captured by hand or
+  forfeited is recorded, as money only.
+
