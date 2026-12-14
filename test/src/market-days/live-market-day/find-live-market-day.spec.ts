@@ -40,8 +40,8 @@ const pizza: CatalogueViewItem = {
   imageReference: '',
   allergens: null,
   variants: [
-    { name: 'Margherita', description: '', price: 900 },
-    { name: 'Pepperoni', description: '', price: 1200 },
+    { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+    { id: 'Pepperoni', name: 'Pepperoni', description: '', price: 1200 },
   ],
 };
 

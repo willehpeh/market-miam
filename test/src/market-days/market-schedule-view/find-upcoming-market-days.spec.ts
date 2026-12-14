@@ -462,8 +462,8 @@ describe('FindUpcomingMarketDays', () => {
       imageReference: '',
       allergens: null,
       variants: [
-        { name: 'Margherita', description: '', price: 900 },
-        { name: 'Pepperoni', description: 'piquante', price: 1200 },
+        { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+        { id: 'Pepperoni', name: 'Pepperoni', description: 'piquante', price: 1200 },
       ],
     };
     await views.recordSchedule(scheduleWith({}), 'vendor-id');
@@ -476,8 +476,8 @@ describe('FindUpcomingMarketDays', () => {
     expect(marketDays[0].items).toEqual([{
       ...pizza,
       variants: [
-        { name: 'Margherita', description: '', price: 900 },
-        { name: 'Pepperoni', description: 'piquante', price: 1400 },
+        { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+        { id: 'Pepperoni', name: 'Pepperoni', description: 'piquante', price: 1400 },
       ],
     }]);
   });

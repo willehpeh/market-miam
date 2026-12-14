@@ -1,5 +1,5 @@
 import { Queryable } from '@market-miam/event-sourcing';
-import { CatalogueView, CatalogueViewItem } from './catalogue-view';
+import { CatalogueView, CatalogueViewItem, CatalogueViewVariant } from './catalogue-view';
 import { CatalogueViews } from './catalogue-views';
 import { CatalogueViewStore } from './catalogue-view.store';
 
@@ -9,7 +9,7 @@ type Row = {
   description: string;
   price: number | null;
   image_reference: string;
-  variants: { name: string; description: string; price: number }[] | null;
+  variants: CatalogueViewVariant[] | null;
   allergens: string[] | null;
   vat_basis_points: number | null;
 };

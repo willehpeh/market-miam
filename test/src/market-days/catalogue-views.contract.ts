@@ -53,8 +53,8 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
         imageReference: 'v1/dishes/pizza',
         allergens: ['gluten'],
         variants: [
-          { name: 'Margherita', description: '', price: 900 },
-          { name: 'Pepperoni', description: 'spicy', price: 1200 },
+          { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+          { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
         ],
       };
       await store.addItemToCatalogue(variantItem, 'v1');
@@ -155,8 +155,8 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
         name: 'Pizza',
         description: 'Wood-fired',
         variants: [
-          { name: 'Margherita', description: '', price: 900 },
-          { name: 'Pepperoni', description: 'spicy', price: 1200 },
+          { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+          { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
         ],
       }, 'v1');
       expect(await store.forVendor('v1')).toEqual({
@@ -167,8 +167,8 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
           imageReference: 'v1/dishes/item-1',
           allergens: ['gluten', 'milk'],
           variants: [
-            { name: 'Margherita', description: '', price: 900 },
-            { name: 'Pepperoni', description: 'spicy', price: 1200 },
+            { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+            { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
           ],
         }],
       });
@@ -182,8 +182,8 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
         imageReference: 'v1/dishes/pizza',
         allergens: ['gluten'],
         variants: [
-          { name: 'Margherita', description: '', price: 900 },
-          { name: 'Pepperoni', description: 'spicy', price: 1200 },
+          { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+          { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
         ],
       }, 'v1');
       await store.reviseItem('pizza', { allergens: ['gluten', 'milk'], name: 'Calzone', description: 'Folded', price: 1100 }, 'v1');
