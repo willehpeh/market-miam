@@ -2,7 +2,9 @@ import { DomainEvent, InMemoryCheckpoint, PollingSubscription } from '@market-mi
 import { InMemoryMarketDayViews, MarketDayView, MarketDayViewProjection } from '@market-miam/market-days';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 import { marketDayHarness } from '../market-day-harness';
-import { available, bilanRecorded, closed, menuSet, reopened, soldOut } from '../market-day-events';
+import { available, bilanRecorded, closed, menuSet, paused, reopened, soldOut } from '../market-day-events';
+
+type PausableMarketDayView = MarketDayView & { pause?: { until?: string } };
 
 describe('MarketDayView', () => {
   let views: InMemoryMarketDayViews;
@@ -21,7 +23,7 @@ describe('MarketDayView', () => {
   const menuOnSaturday = () => views.menusFor('vendor-1', SATURDAY, SATURDAY);
 
   // One shape, so a field added to the view lands here rather than in seven literals.
-  const projected = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
+  const projected = (overrides: Partial<PausableMarketDayView> = {}): PausableMarketDayView =>
     ({ marketId: 'market-1', date: TODAY, itemIds: [], soldOutItemIds: [], outcomes: {}, closed: false, ...overrides });
 
   it('should project the menu a vendor set for a market day', async () => {
@@ -117,6 +119,14 @@ describe('MarketDayView', () => {
     expect(await menuToday()).toEqual([
       projected({ closed: true, closedAt: '11:00' }),
     ]);
+  });
+
+  it('projects a day paused, until when', async () => {
+    given(TODAY, menuSet(TODAY, 'item-1'), paused(TODAY, '11:20'));
+
+    await subscription.poll();
+
+    expect(await menuToday()).toEqual([projected({ itemIds: ['item-1'], pause: { until: '11:20' } })]);
   });
 
   it('resets by clearing the read model so a replay rebuilds it from zero', async () => {
