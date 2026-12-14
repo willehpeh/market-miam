@@ -1,17 +1,18 @@
+import { Amount } from './amount';
 import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
 import { UnknownRefundError } from './unknown-refund.error';
 import { UnknownDisputeError } from './unknown-dispute.error';
 
 export class CapturedPayment {
-  private readonly _refunds = new Map<string, number>();
+  private readonly _refunds = new Map<string, Amount>();
   private readonly _failedRefunds = new Set<string>();
   private readonly _disputes = new Set<string>();
   private readonly _closedDisputes = new Set<string>();
 
-  constructor(private readonly _amount: number) {}
+  constructor(private readonly _amount: Amount) {}
 
-  refund(refundId: RefundId, amount: number) {
+  refund(refundId: RefundId, amount: Amount) {
     this._refunds.set(refundId.value(), amount);
   }
 
@@ -50,12 +51,10 @@ export class CapturedPayment {
   }
 
   isRefundedInFull(): boolean {
-    return this.refunded() >= this._amount;
+    return this._amount.isCoveredBy(this.refundsStanding());
   }
 
-  private refunded(): number {
-    return [...this._refunds]
-      .filter(([refundId]) => !this._failedRefunds.has(refundId))
-      .reduce((total, [, amount]) => total + amount, 0);
+  private refundsStanding(): Amount[] {
+    return [...this._refunds].filter(([refundId]) => !this._failedRefunds.has(refundId)).map(([, amount]) => amount);
   }
 }

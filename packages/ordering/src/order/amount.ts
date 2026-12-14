@@ -7,6 +7,10 @@ export class Amount {
     }
   }
 
+  isCoveredBy(parts: Amount[]): boolean {
+    return parts.reduce((total, part) => total + part._cents, 0) >= this._cents;
+  }
+
   value(): number {
     return this._cents;
   }

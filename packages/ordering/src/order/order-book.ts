@@ -252,10 +252,10 @@ export class OrderBook extends Aggregate {
       case 'PaymentTaken':
         this._paidOrdersByCode.set(event.payload.code, new OrderId(event.payload.orderId));
         this._paidOrders.add(event.payload.orderId);
-        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(event.payload.amount));
+        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
         break;
       case 'PaymentCapturedByHand':
-        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(event.payload.amount));
+        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
         this.closeIfOpen(event.payload.orderId, 'captured-by-hand');
         break;
       case 'HoldReleased':
@@ -282,7 +282,7 @@ export class OrderBook extends Aggregate {
         this._endedOrders.set(event.payload.orderId, 'forfeited');
         break;
       case 'PaymentRefunded':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), event.payload.amount);
+        this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), new Amount(event.payload.amount));
         break;
       case 'OrderRefundedInFull':
         this._endedOrders.set(event.payload.orderId, 'refunded');
