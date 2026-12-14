@@ -6,6 +6,7 @@ import {
   MarketDayClosed,
   MarketDayMenuSet,
   MarketDayReopened,
+  OnlineOrdersPaused,
 } from '@market-miam/market-days';
 
 // The events a market-day spec seeds as its Given, typed against the domain's own event
@@ -27,6 +28,9 @@ export const closed = (date: string, time = '11:00'): MarketDayClosed =>
 
 export const reopened = (date: string, time = '11:00'): MarketDayReopened =>
   ({ type: 'MarketDayReopened', payload: { marketId: 'market-1', date, time }, version: 1 });
+
+export const paused = (date: string, until?: string, time = '11:00'): OnlineOrdersPaused =>
+  ({ type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date, time, ...(until && { until }) }, version: 1 });
 
 export const bilanRecorded = (date: string, outcomes: Record<string, ItemOutcome>): MarketDayBilanRecorded =>
   ({ type: 'MarketDayBilanRecorded', payload: { outcomes, marketId: 'market-1', date }, version: 1 });
