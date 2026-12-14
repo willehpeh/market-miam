@@ -25,6 +25,7 @@ export * from './resume-online-orders';
 export * from './mark-item-as-available';
 export * from './mark-item-as-sold-out';
 export * from './mark-variant-as-sold-out';
+export * from './mark-variant-as-available';
 export * from './catalogue-view';
 export * from './market-day-view';
 export * from './market-prices-view';

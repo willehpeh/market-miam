@@ -7,6 +7,7 @@ import { MarketDayReopened } from './market-day-reopened';
 import { OnlineOrdersPaused } from './online-orders-paused';
 import { OnlineOrdersResumed } from './online-orders-resumed';
 import { VariantMarkedAsSoldOut } from './variant-marked-as-sold-out';
+import { VariantMarkedAsAvailable } from './variant-marked-as-available';
 
 export type MarketDayEvent = |
   MarketDayMenuSet |
@@ -17,4 +18,5 @@ export type MarketDayEvent = |
   MarketDayReopened |
   OnlineOrdersPaused |
   OnlineOrdersResumed |
-  VariantMarkedAsSoldOut;
+  VariantMarkedAsSoldOut |
+  VariantMarkedAsAvailable;

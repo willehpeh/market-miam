@@ -9,6 +9,7 @@ import {
   MarketDayReopened,
   OnlineOrdersPaused,
   OnlineOrdersResumed,
+  VariantMarkedAsAvailable,
   VariantMarkedAsSoldOut
 } from './events';
 import {
@@ -87,6 +88,8 @@ export class MarketDay extends Aggregate {
       case 'VariantMarkedAsSoldOut':
         this._soldOutVariants = this._soldOutVariants.with(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
+      case 'VariantMarkedAsAvailable':
+        break;
     }
   }
 
@@ -124,6 +127,15 @@ export class MarketDay extends Aggregate {
     }
     const event: VariantMarkedAsSoldOut = {
       type: 'VariantMarkedAsSoldOut',
+      payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
+      version: 1
+    };
+    this.raise(event);
+  }
+
+  markVariantAsAvailable(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    const event: VariantMarkedAsAvailable = {
+      type: 'VariantMarkedAsAvailable',
       payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
       version: 1
     };

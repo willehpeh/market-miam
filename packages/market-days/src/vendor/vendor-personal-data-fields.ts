@@ -45,6 +45,7 @@ export const vendorPersonalDataFields: PersonalDataFieldsOf<MarketDaysEvent> = {
   MarketDayMenuSet: [],
   ItemMarkedAsSoldOut: [],
   VariantMarkedAsSoldOut: [],
+  VariantMarkedAsAvailable: [],
   ItemMarkedAsAvailable: [],
   MarketDayBilanRecorded: [],
   MarketDayClosed: [],

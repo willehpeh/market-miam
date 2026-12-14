@@ -8,3 +8,4 @@ export * from './market-day.event';
 export * from './online-orders-paused';
 export * from './online-orders-resumed';
 export * from './variant-marked-as-sold-out';
+export * from './variant-marked-as-available';

@@ -38,6 +38,7 @@ export class Stand {
         break;
       case 'MarketDayBilanRecorded':
       case 'VariantMarkedAsSoldOut':
+      case 'VariantMarkedAsAvailable':
         break;
     }
   }
