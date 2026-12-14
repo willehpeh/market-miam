@@ -9,6 +9,8 @@ import {
   MarkItemAsAvailableHandler,
   MarkItemAsSoldOut,
   MarkItemAsSoldOutHandler,
+  PauseOnlineOrders,
+  PauseOnlineOrdersHandler,
   AmendMarketSchedule,
   AmendMarketScheduleHandler,
   RegisterMarketSchedule,
@@ -66,11 +68,10 @@ export function marketDayHarness(now?: string) {
   const amendments = new AmendMarketScheduleHandler(calendars);
   const closes = new CloseMarketDayHandler(marketDays, clock);
   const reopens = new ReopenMarketDayHandler(marketDays, clock);
+  const pauses = new PauseOnlineOrdersHandler(marketDays, clock);
   const bilans = new RecordBilanHandler(marketDays, clock);
   return {
     store,
-    clock,
-    marketDays,
     catalogues,
     menus,
     given: (date: string, ...history: DomainEvent[]): void =>
@@ -87,6 +88,8 @@ export function marketDayHarness(now?: string) {
       closes.execute(new CloseMarketDay('vendor-1', 'market-1', date)),
     reopen: (date: string): Promise<void> =>
       reopens.execute(new ReopenMarketDay('vendor-1', 'market-1', date)),
+    pause: (date: string, minutes?: number): Promise<void> =>
+      pauses.execute(new PauseOnlineOrders('vendor-1', 'market-1', date, minutes)),
     recordBilan: (date: string, outcomes: Record<string, ItemOutcome>): Promise<void> =>
       bilans.execute(new RecordBilan('vendor-1', 'market-1', date, outcomes)),
     // The hours the aggregate decides with: registered for market-1, from a start date
