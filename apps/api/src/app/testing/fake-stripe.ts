@@ -33,6 +33,7 @@ interface FakePage {
   paymentMetadata: Record<string, string>;
   lines: FakePageLine[];
   paymentIntent: string | null;
+  captured: boolean;
   customer: { email: string; name: string } | null;
 }
 
@@ -296,7 +297,11 @@ export class FakeStripe {
       if (!page) {
         return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
       }
-      return send(res, 200, { id: paymentId, object: 'payment_intent', status: 'requires_capture', metadata: page.paymentMetadata });
+      return send(res, 200, this.paymentAsReturned(page));
+    }
+    const captured = /^\/v1\/payment_intents\/([^/]+)\/capture$/.exec(url.pathname)?.[1];
+    if (req.method === 'POST' && captured) {
+      return this.capture(captured, req.headers['stripe-account'], res);
     }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
   }
@@ -340,6 +345,7 @@ export class FakeStripe {
       paymentMetadata: form.metadataUnder('payment_intent_data[metadata]'),
       lines: form.lineItems(),
       paymentIntent: null,
+      captured: false,
       customer: null,
     };
     this.pages.set(id, page);
@@ -359,6 +365,27 @@ export class FakeStripe {
     page.customer = paymentMethod;
     send(res, 200, { id: pageId, object: 'payment_page', status: 'complete' });
     void this.delivery?.checkoutCompleted(pageId, page.account);
+  }
+
+  private capture(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
+    const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === account);
+    if (!page) {
+      return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
+    }
+    page.captured = true;
+    send(res, 200, this.paymentAsReturned(page));
+  }
+
+  private paymentAsReturned(page: FakePage): object {
+    const total = page.lines.reduce((sum, line) => sum + line.unitAmount * line.quantity, 0);
+    return {
+      id: page.paymentIntent,
+      object: 'payment_intent',
+      status: page.captured ? 'succeeded' : 'requires_capture',
+      amount: total,
+      amount_received: page.captured ? total : 0,
+      metadata: page.paymentMetadata,
+    };
   }
 
   private pageAsReturned(page: FakePage, expand: string[]): object {
