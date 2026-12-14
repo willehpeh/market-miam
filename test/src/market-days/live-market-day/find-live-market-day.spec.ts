@@ -199,6 +199,12 @@ describe('Find Live Market Day', () => {
     ]);
   });
 
+  it('reads a dish sold out, taken off the menu and put back, as available', async () => {
+    given(menuSet(TODAY, 'item-1'), soldOut(TODAY, 'item-1'), menuSet(TODAY, 'item-3'), menuSet(TODAY, 'item-1'));
+
+    expect((await findLiveDay())?.dishes).toMatchObject([{ itemId: 'item-1', soldOut: false }]);
+  });
+
   it('reports the day closed once the vendor closes it by hand', async () => {
     given(menuSet(TODAY, 'item-1'), closed(TODAY));
 
