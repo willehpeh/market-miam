@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, UnknownVariantError } from '@market-miam/market-days';
+import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, NoSuchItemError, UnknownVariantError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
-import { itemAdded } from '../catalogue-events';
+import { itemAdded, itemRetired } from '../catalogue-events';
 import { menuSet, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
@@ -13,11 +13,12 @@ const pizza = itemAdded('pizza', { price: undefined, variants: [
 describe('Mark Variant As Sold Out', () => {
   let store: InMemoryEventStore;
   let given: (date: string, ...history: DomainEvent[]) => void;
+  let givenCatalogue: (...history: DomainEvent[]) => void;
   let markSoldOut: (date: string, variantId: string, itemId?: string) => Promise<void>;
 
   beforeEach(() => {
-    const { marketDays, catalogues, clock, givenCatalogue, ...harness } = marketDayHarness();
-    ({ store, given } = harness);
+    const { marketDays, catalogues, clock, ...harness } = marketDayHarness();
+    ({ store, given, givenCatalogue } = harness);
     givenCatalogue(pizza);
     markSoldOut = (date, variantId, itemId = 'pizza') =>
       new MarkVariantAsSoldOutHandler(marketDays, catalogues, clock)
@@ -56,6 +57,14 @@ describe('Mark Variant As Sold Out', () => {
     given(TODAY, menuSet(TODAY, 'pizza'));
 
     await expect(() => markSoldOut(TODAY, 'moyenne-id')).rejects.toThrow(UnknownVariantError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish retired while on the menu', async () => {
+    given(TODAY, menuSet(TODAY, 'pizza'));
+    givenCatalogue(itemRetired('pizza'));
+
+    await expect(() => markSoldOut(TODAY, 'grande-id')).rejects.toThrow(NoSuchItemError);
     expect(store.newEvents()).toEqual([]);
   });
 });
