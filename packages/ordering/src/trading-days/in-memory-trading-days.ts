@@ -1,36 +1,39 @@
-import { DishOnSale, EndingDay, FlatPricing, NoTradingDay, OfferedVariant, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
+import { Choice, EndingDay, Menu, NoTradingDay, Offering, ScheduledTradingDay, Stand, TradingDay, VendorMarketDay } from '../order';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
+type OfferedVariant = { id: string; name: string; unitPrice: number };
+
+type OfferedDish = { name: string; unitPrice?: number; variants: OfferedVariant[]; vatRate?: VatRate };
+
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true, paused: false };
-  private readonly variantDishes = new Map<string, { name: string; variants: OfferedVariant[]; vatRate?: VatRate }>();
+  private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { closed: false, opened: true, ended: false, takingOrders: true, paused: false };
+  private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
   private endsAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
-    this.stand.menu.set(dishId, new DishOnSale(name, new FlatPricing(unitPrice), vatRate));
+    this.dishes.set(dishId, { name, unitPrice, variants: [], vatRate });
   }
 
   offerVariants(dishId: string, name: string, variants: OfferedVariant[], vatRate?: VatRate): void {
-    this.variantDishes.set(dishId, { name, variants, vatRate });
-    this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(variants), vatRate));
+    this.dishes.set(dishId, { name, variants, vatRate });
   }
 
   markVariantSoldOut(dishId: string, variantId: string): void {
-    const dish = this.variantDishes.get(dishId);
+    const dish = this.dishes.get(dishId);
     if (dish) {
-      this.offerVariants(dishId, dish.name, dish.variants.filter(({ id }) => id !== variantId), dish.vatRate);
+      this.dishes.set(dishId, { ...dish, variants: dish.variants.filter(({ id }) => id !== variantId) });
     }
   }
 
   takeOffMenu(dishId: string): void {
-    this.stand.menu.delete(dishId);
+    this.dishes.delete(dishId);
   }
 
   markSoldOut(dishId: string): void {
-    this.stand.menu.set(dishId, new SoldOutDish());
+    this.dishes.delete(dishId);
   }
 
   close(): void {
@@ -67,8 +70,14 @@ export class InMemoryTradingDays implements TradingDays {
     }
     return new ScheduledTradingDay({
       ...this.stand,
-      menu: new Map(this.stand.menu),
+      menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => offeringsOf(dishId, dish))),
       endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
   }
+}
+
+function offeringsOf(dishId: string, { name, unitPrice, variants, vatRate }: OfferedDish): Offering[] {
+  return unitPrice === undefined
+    ? variants.map(variant => new Offering(Choice.from({ dishId, variantId: variant.id }), name, variant.name, variant.unitPrice, vatRate))
+    : [new Offering(Choice.from({ dishId }), name, undefined, unitPrice, vatRate)];
 }

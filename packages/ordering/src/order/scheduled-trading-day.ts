@@ -3,15 +3,13 @@ import { Availability } from './availability';
 import { Basket } from './basket';
 import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
-import { DishOnMenu, SoldOutDish } from './dish-on-menu';
+import { Menu } from './menu';
 import { Quote } from './quote';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
 
-const OFF_THE_MENU = new SoldOutDish();
-
 export type Stand = {
-  menu: Map<string, DishOnMenu>;
+  menu: Menu;
   closed: boolean;
   opened: boolean;
   ended: boolean;
@@ -41,7 +39,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay {
     if (this.stand.paused) {
       return 'paused';
     }
-    return lines.every(line => this.dishFor(line).isOnSale(line)) ? 'available' : 'sold-out';
+    return this.stand.menu.offersAll(lines) ? 'available' : 'sold-out';
   }
 
   quote(basket: Basket): Quote {
@@ -50,7 +48,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay {
     if (availability !== 'available') {
       throw new BasketRefusedError(availability);
     }
-    return new Quote(lines.map(line => this.dishFor(line).lineFor(line)));
+    return new Quote(lines.map(line => this.stand.menu.lineFor(line)));
   }
 
   answerBy(heldAt: Instant): Instant {
@@ -64,9 +62,5 @@ export class ScheduledTradingDay implements TradingDay, EndingDay {
 
   forfeitsUncollected(): boolean {
     return false;
-  }
-
-  private dishFor(line: BasketLine): DishOnMenu {
-    return this.stand.menu.get(line.dishId().value()) ?? OFF_THE_MENU;
   }
 }

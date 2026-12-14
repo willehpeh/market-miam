@@ -1,29 +1,21 @@
-import { DishId } from './dish-id';
-import { VariantId } from './variant-id';
+import { Choice, ChoiceSnapshot } from './choice';
 
-export type BasketLineSnapshot = {
-  dishId: string;
-  variantId?: string;
+export type BasketLineSnapshot = ChoiceSnapshot & {
   quantity: number;
 };
 
 export class BasketLine {
   constructor(
-    private readonly dish: DishId,
-    private readonly variant: VariantId | undefined,
+    private readonly chosen: Choice,
     private readonly quantity: number,
   ) {}
 
-  static from({ dishId, variantId, quantity }: BasketLineSnapshot): BasketLine {
-    return new BasketLine(new DishId(dishId), variantId === undefined ? undefined : new VariantId(variantId), quantity);
+  static from({ quantity, ...choice }: BasketLineSnapshot): BasketLine {
+    return new BasketLine(Choice.from(choice), quantity);
   }
 
-  dishId(): DishId {
-    return this.dish;
-  }
-
-  variantId(): VariantId | undefined {
-    return this.variant;
+  isOf(choice: Choice): boolean {
+    return this.chosen.equals(choice);
   }
 
   costAt(unitPrice: number): number {
@@ -31,10 +23,6 @@ export class BasketLine {
   }
 
   snapshot(): BasketLineSnapshot {
-    return {
-      dishId: this.dish.value(),
-      ...(this.variant === undefined ? {} : { variantId: this.variant.value() }),
-      quantity: this.quantity,
-    };
+    return { ...this.chosen.snapshot(), quantity: this.quantity };
   }
 }

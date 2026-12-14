@@ -3,17 +3,14 @@ import { Instant } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish } from '@market-miam/market-days';
 import {
-  DishOnMenu,
-  DishOnSale,
-  DishPricing,
+  Choice,
   EndingDay,
-  FlatPricing,
+  Menu,
   NoTradingDay,
+  Offering,
   ScheduledTradingDay,
-  SoldOutDish,
   TradingDay,
   TradingDays,
-  VariantPricing,
   VendorMarketDay,
 } from '@market-miam/ordering';
 import { VatRate } from '@market-miam/shared-kernel';
@@ -38,21 +35,24 @@ export class MarketDaysTradingDays implements TradingDays {
       takingOrders: liveDay.takesOrders,
       paused: liveDay.pause !== undefined,
       endsAt: new Instant(liveDay.endsAt),
-      menu: new Map(liveDay.dishes.map(dish => [dish.itemId, this.dishOnMenu(dish)])),
+      menu: new Menu(liveDay.dishes.flatMap(dish => this.offeringsOf(dish))),
     });
   }
 
-  private dishOnMenu(dish: LiveDish): DishOnMenu {
-    return dish.soldOut ? new SoldOutDish() : new DishOnSale(dish.name, this.pricingOf(dish), this.vatRateOf(dish));
+  private offeringsOf(dish: LiveDish): Offering[] {
+    if (dish.soldOut) {
+      return [];
+    }
+    const { itemId: dishId, name, price, variants = [] } = dish;
+    const vatRate = this.vatRateOf(dish);
+    return price === undefined
+      ? variants
+          .filter(variant => !variant.soldOut)
+          .map(variant => new Offering(Choice.from({ dishId, variantId: variant.id }), name, variant.name, variant.price, vatRate))
+      : [new Offering(Choice.from({ dishId }), name, undefined, price, vatRate)];
   }
 
   private vatRateOf({ vatBasisPoints }: LiveDish): VatRate | undefined {
     return vatBasisPoints === undefined ? undefined : VatRate.fromBasisPoints(vatBasisPoints);
-  }
-
-  private pricingOf({ price, variants = [] }: LiveDish): DishPricing {
-    return price === undefined
-      ? new VariantPricing(variants.filter(variant => !variant.soldOut).map(({ id, name, price }) => ({ id, name, unitPrice: price })))
-      : new FlatPricing(price);
   }
 }

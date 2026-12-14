@@ -10,4 +10,8 @@ export class DishId {
   value(): string {
     return this._value.value();
   }
+
+  equals(other: DishId): boolean {
+    return this.value() === other.value();
+  }
 }
