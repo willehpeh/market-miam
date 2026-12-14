@@ -140,7 +140,11 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: number, failedAt: Instant) {
-    this.raise(this.refundFailed(orderId, this.holdOf(orderId), refundId, amount, failedAt));
+    const hold = this.holdOf(orderId);
+    if (this.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
+      return;
+    }
+    this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
@@ -254,8 +258,10 @@ export class OrderBook extends Aggregate {
       case 'PaymentRefunded':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), event.payload.amount);
         break;
-      case 'UnmatchedCodeEntered':
       case 'RefundFailed':
+        this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
+        break;
+      case 'UnmatchedCodeEntered':
         break;
     }
   }
