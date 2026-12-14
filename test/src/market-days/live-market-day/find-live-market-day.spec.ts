@@ -103,10 +103,10 @@ describe('Find Live Market Day', () => {
 
   it('names and prices its dishes as the storefront does, each marked sold out or not', async () => {
     await prices.setPrices({ marketId: 'market-1', prices: { 'item-1': 600 } }, 'vendor-1');
-    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-2'));
+    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-1'));
 
     expect((await findLiveDay())?.dishes).toEqual([
-      { itemId: 'item-1', name: 'Bourguignon', price: 600, soldOut: false },
+      { itemId: 'item-1', name: 'Bourguignon', price: 600, soldOut: true },
       {
         itemId: 'item-2',
         name: 'Pizza',
@@ -114,7 +114,7 @@ describe('Find Live Market Day', () => {
           { name: 'Margherita', price: 900 },
           { name: 'Pepperoni', price: 1200 },
         ],
-        soldOut: true,
+        soldOut: false,
       },
     ]);
   });
