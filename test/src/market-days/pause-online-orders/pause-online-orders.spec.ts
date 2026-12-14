@@ -2,6 +2,8 @@ import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { marketDayHarness } from '../market-day-harness';
 import { TODAY } from '../set-market-day-menu/test-data';
 
+class InvalidPauseDurationError extends Error {}
+
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
   let pause: (date: string, minutes?: number) => Promise<void>;
@@ -30,5 +32,15 @@ describe('Pause Online Orders', () => {
         payload: { marketId: 'market-1', date: TODAY, time: '11:00' },
       }),
     ]);
+  });
+
+  it.each([
+    ['of no minutes', 0],
+    ['below zero', -20],
+    ['holding a fraction of a minute', 20.5],
+  ])('refuses a pause %s, recording nothing', async (_, minutes) => {
+    await expect(pause(TODAY, minutes)).rejects.toThrow(InvalidPauseDurationError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
