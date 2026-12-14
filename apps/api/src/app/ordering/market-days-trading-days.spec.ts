@@ -4,7 +4,7 @@ import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { Instant, LocalDate } from '@market-miam/common';
-import { Availability, Basket, BasketLineSnapshot, VendorMarketDay } from '@market-miam/ordering';
+import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
@@ -71,6 +71,21 @@ describe('Trading days, from Market Days’ live day', () => {
     expect(quote.lines().map((line) => line.snapshot())).toEqual([
       { dishId: 'dish-1', name: 'Dish one', quantity: 2, unitPrice: 1250, vatBasisPoints: 550 },
       { dishId: 'dish-2', name: 'Dish two', variant: 'Small', quantity: 1, unitPrice: 900, vatBasisPoints: 1000 },
+    ]);
+  });
+
+  it('refuses a variant Market Days reports sold out, while another variant of the dish sells', async () => {
+    const pizza: LiveDish = {
+      itemId: 'dish-2',
+      name: 'Dish two',
+      variants: [{ name: 'Small', price: 900, soldOut: true }, { name: 'Large', price: 1200, soldOut: false }],
+      soldOut: false,
+    };
+    const day = await tradingDayFor({ ...trading, dishes: [pizza] });
+
+    expect(() => day.quote(new Basket([{ dishId: 'dish-2', variant: 'Small', quantity: 1 }]))).toThrow(new BasketRefusedError('sold-out'));
+    expect(day.quote(new Basket([{ dishId: 'dish-2', variant: 'Large', quantity: 1 }])).lines().map(line => line.snapshot())).toEqual([
+      { dishId: 'dish-2', name: 'Dish two', variant: 'Large', quantity: 1, unitPrice: 1200 },
     ]);
   });
 
