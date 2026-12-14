@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   InMemoryPayments,
+  InvalidAmountError,
   OrderBooks,
   OrderNotPaidError,
   RecordPaymentRefunded,
@@ -109,5 +110,17 @@ describe('Record Payment Refunded', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ ...paymentRefunded({ refundId: 're_test_1', amount: 1850, refundedAt: '2026-11-21T12:30:00.000Z' }) }),
     ]);
+  });
+
+  it.each([
+    ['of nothing', 0],
+    ['below zero', -500],
+    ['holding a fraction of a cent', 500.5],
+  ])('refuses a refund of an amount %s, recording nothing', async (_, amount) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await expect(recordRefund('re_test_1', amount)).rejects.toThrow(InvalidAmountError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
