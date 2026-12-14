@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordPaymentRefunded, RecordPaymentRefundedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentRefunded, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Refunded', () => {
@@ -31,17 +31,7 @@ describe('Record Payment Refunded', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        type: 'PaymentRefunded',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          refundId: 're_test_1',
-          amount: 500,
-          refundedAt: '2026-11-21T12:30:00.000Z',
-        },
+        ...paymentRefunded({ refundId: 're_test_1', amount: 500, refundedAt: '2026-11-21T12:30:00.000Z' }),
       }),
     ]);
   });
