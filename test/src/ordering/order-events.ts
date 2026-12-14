@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -200,6 +200,18 @@ export const orderRefusedByClosing = (overrides: Partial<OrderRefusedByClosing['
     paymentId: order.paymentId,
     accountId,
     refusedAt: new Instant(receivedAt).plusMinutes(3).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const dayReopened = (overrides: Partial<DayReopened['payload']> = {}): DayReopened => ({
+  type: 'DayReopened',
+  payload: {
+    vendorId: order.vendorId,
+    marketId: order.marketId,
+    date: order.date,
+    reopenedAt: new Instant(receivedAt).plusMinutes(5).value(),
     ...overrides,
   },
   version: 1,

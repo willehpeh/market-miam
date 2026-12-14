@@ -1,9 +1,10 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DayReopened, OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
+import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   dayClosedByHand,
+  dayReopened,
   holdReleased,
   orderAccepted,
   orderBookStream,
@@ -17,11 +18,6 @@ import {
   paymentCapturedByHand,
   paymentTaken,
 } from '../order-events';
-
-const dayReopened = (reopenedAt: string): DayReopened => {
-  const { vendorId, marketId, date } = orderPlaced().payload;
-  return { type: 'DayReopened', payload: { vendorId, marketId, date, reopenedAt }, version: 1 };
-};
 
 describe('Record Day Closed By Hand', () => {
   let store: InMemoryEventStore;
@@ -102,7 +98,7 @@ describe('Record Day Closed By Hand', () => {
       orderPlaced(),
       dayClosedByHand({ closedAt: '2026-11-21T11:45:00.000Z' }),
       orderRefusedByClosing({ refusedAt: '2026-11-21T11:45:00.000Z' }),
-      dayReopened('2026-11-21T11:47:00.000Z'),
+      dayReopened({ reopenedAt: '2026-11-21T11:47:00.000Z' }),
       orderPlaced({
         orderId: 'second-order-id',
         paymentId: 'pi_test_2',
