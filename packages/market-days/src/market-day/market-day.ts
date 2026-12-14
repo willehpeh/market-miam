@@ -198,6 +198,9 @@ export class MarketDay extends Aggregate {
     if (this.hasEnded(time)) {
       throw new MarketDayEndedError();
     }
+    if (this._closed) {
+      throw new MarketDayClosedError();
+    }
     const event: OnlineOrdersPaused = {
       type: 'OnlineOrdersPaused',
       payload: { ...this.stampedAt(time), ...(until && { until: until.value() }) },
