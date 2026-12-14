@@ -21,4 +21,5 @@ export * from './refund-failed';
 export * from './payment-disputed';
 export * from './dispute-won';
 export * from './dispute-lost';
+export * from './order-refunded-in-full';
 export * from './order-event';

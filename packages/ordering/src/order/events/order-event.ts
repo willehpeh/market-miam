@@ -21,6 +21,7 @@ import { RefundFailed } from './refund-failed';
 import { PaymentDisputed } from './payment-disputed';
 import { DisputeWon } from './dispute-won';
 import { DisputeLost } from './dispute-lost';
+import { OrderRefundedInFull } from './order-refunded-in-full';
 
 export type OrderEvent =
   | OrderPlaced
@@ -45,4 +46,5 @@ export type OrderEvent =
   | RefundFailed
   | PaymentDisputed
   | DisputeWon
-  | DisputeLost;
+  | DisputeLost
+  | OrderRefundedInFull;
