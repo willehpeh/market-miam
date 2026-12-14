@@ -59,6 +59,7 @@ export class MarketDay extends Aggregate {
       case 'MarketDayMenuSet':
         this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)));
         this._soldOut = this._soldOut.keptBy(this._menu);
+        this._soldOutVariants = this._soldOutVariants.keptBy(this._menu);
         this._outcomes = this._outcomes.keptBy(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
