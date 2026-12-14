@@ -9,7 +9,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
 
 describe('Refuse Order', () => {
   let store: InMemoryEventStore;
@@ -79,6 +79,16 @@ describe('Refuse Order', () => {
 
     await expect(refusal).rejects.toThrow(OrderClosedError);
     await expect(refusal).rejects.toMatchObject({ reason });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to refuse an order refused by closing the day, recording nothing', async () => {
+    given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
+
+    const refusal = refuseAt('2026-11-21T11:46:00.000Z');
+
+    await expect(refusal).rejects.toThrow(OrderClosedError);
+    await expect(refusal).rejects.toMatchObject({ reason: 'refused-by-closing' });
     expect(store.newEvents()).toEqual([]);
   });
 });

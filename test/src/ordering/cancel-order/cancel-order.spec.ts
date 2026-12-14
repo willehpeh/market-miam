@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { CancelOrder, CancelOrderHandler, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
@@ -64,6 +64,16 @@ describe('Cancel Order', () => {
 
     await expect(cancellation).rejects.toThrow(OrderClosedError);
     await expect(cancellation).rejects.toMatchObject({ reason });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to cancel an order refused by closing the day, recording nothing', async () => {
+    given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
+
+    const cancellation = cancelAt('2026-11-21T11:46:00.000Z');
+
+    await expect(cancellation).rejects.toThrow(OrderClosedError);
+    await expect(cancellation).rejects.toMatchObject({ reason: 'refused-by-closing' });
     expect(store.newEvents()).toEqual([]);
   });
 });
