@@ -38,6 +38,7 @@ export const projectedDay = (overrides: Partial<MarketDayView> = {}): MarketDayV
   date: '2026-06-27',
   itemIds: [],
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   outcomes: {},
   closed: false,
   closedAt: undefined,

@@ -6,7 +6,7 @@ export type MarketDayView = {
   date: string;
   itemIds: string[];
   soldOutItemIds: string[];
-  soldOutVariantIds?: Record<string, string[]>;
+  soldOutVariantIds: Record<string, string[]>;
   // The bilan, by item — what the vendor said about how each dish sold (decision 64).
   // Sparse: an item with no answer yet is simply absent, which is what the dashboard
   // prompt reads to know a day is unrated (decision 65).
@@ -21,7 +21,7 @@ export type MarketDayView = {
 
 // What MarketDayMenuSet carries — sold-out is never set with the menu, it survives it
 // through the intersection (mirroring market-day.ts:24), so setMenu never receives it.
-export type MarketDayMenu = Omit<MarketDayView, 'soldOutItemIds' | 'outcomes' | 'closed' | 'closedAt' | 'pause'>;
+export type MarketDayMenu = Omit<MarketDayView, 'soldOutItemIds' | 'soldOutVariantIds' | 'outcomes' | 'closed' | 'closedAt' | 'pause'>;
 
 // Which day an event lands on. MarketDayReopened carries a time too, which the view does
 // not keep — a day that is open again is open, never since when.

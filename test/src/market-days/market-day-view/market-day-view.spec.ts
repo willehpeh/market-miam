@@ -22,7 +22,7 @@ describe('MarketDayView', () => {
 
   // One shape, so a field added to the view lands here rather than in seven literals.
   const projected = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
-    ({ marketId: 'market-1', date: TODAY, itemIds: [], soldOutItemIds: [], outcomes: {}, closed: false, ...overrides });
+    ({ marketId: 'market-1', date: TODAY, itemIds: [], soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false, ...overrides });
 
   it('should project the menu a vendor set for a market day', async () => {
     given(SATURDAY, menuSet(SATURDAY, 'item-1', 'item-2'));

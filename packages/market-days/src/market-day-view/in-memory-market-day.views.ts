@@ -15,7 +15,7 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
       Object.entries(existing?.outcomes ?? {}).filter(([itemId]) => menu.itemIds.includes(itemId)),
     );
     forVendor.set(this.keyOf(menu), this.copyOf(
-      { ...menu, soldOutItemIds: soldOut, outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
+      { ...menu, soldOutItemIds: soldOut, soldOutVariantIds: existing?.soldOutVariantIds ?? {}, outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
     ));
     this.menus.set(vendorId, forVendor);
   }
@@ -37,16 +37,14 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
   async markVariantSoldOut(mark: VariantAvailabilityMark, vendorId: string): Promise<void> {
     const day = this.menus.get(vendorId)?.get(this.keyOf(mark));
     if (day) {
-      const soldOut = day.soldOutVariantIds ?? {};
-      day.soldOutVariantIds = { ...soldOut, [mark.itemId]: [...soldOut[mark.itemId] ?? [], mark.variantId] };
+      day.soldOutVariantIds = { ...day.soldOutVariantIds, [mark.itemId]: [...day.soldOutVariantIds[mark.itemId] ?? [], mark.variantId] };
     }
   }
 
   async markVariantAvailable(mark: VariantAvailabilityMark, vendorId: string): Promise<void> {
     const day = this.menus.get(vendorId)?.get(this.keyOf(mark));
     if (day) {
-      const soldOut = day.soldOutVariantIds ?? {};
-      day.soldOutVariantIds = { ...soldOut, [mark.itemId]: (soldOut[mark.itemId] ?? []).filter(variantId => variantId !== mark.variantId) };
+      day.soldOutVariantIds = { ...day.soldOutVariantIds, [mark.itemId]: (day.soldOutVariantIds[mark.itemId] ?? []).filter(variantId => variantId !== mark.variantId) };
     }
   }
 
@@ -64,7 +62,7 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
   async close(closure: MarketDayClosure, vendorId: string): Promise<void> {
     const forVendor = this.menus.get(vendorId) ?? new Map<string, MarketDayView>();
     const row = forVendor.get(this.keyOf(closure))
-      ?? { marketId: closure.marketId, date: closure.date, itemIds: [], soldOutItemIds: [], outcomes: {}, closed: false };
+      ?? { marketId: closure.marketId, date: closure.date, itemIds: [], soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false };
     forVendor.set(this.keyOf(closure), { ...row, closed: true, closedAt: closure.time });
     this.menus.set(vendorId, forVendor);
   }

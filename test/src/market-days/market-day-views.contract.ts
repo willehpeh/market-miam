@@ -21,7 +21,7 @@ const DAY = '2026-06-20';
 const menu = (overrides: Partial<MarketDayMenu> = {}): MarketDayMenu =>
   ({ marketId: 'market-1', date: DAY, itemIds: ['item-1'], ...overrides });
 const row = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
-  ({ ...menu(), soldOutItemIds: [], outcomes: {}, closed: false, ...overrides });
+  ({ ...menu(), soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false, ...overrides });
 const mark = (itemId: string): AvailabilityMark => ({ marketId: 'market-1', date: DAY, itemId });
 const bilan = (outcomes: Record<string, ItemOutcome>): BilanRecord =>
   ({ marketId: 'market-1', date: DAY, outcomes });

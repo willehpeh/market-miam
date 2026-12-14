@@ -24,6 +24,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
       date: row.day,
       itemIds: row.item_ids,
       soldOutItemIds: row.sold_out,
+      soldOutVariantIds: {},
       outcomes: row.outcomes,
       closed: row.closed,
       closedAt: row.closed_at ?? undefined,
