@@ -22,7 +22,7 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { NoPause, OpenEndedPause, Pause, TimedPause } from './pause';
+import { NoPause, Pause, pauseUntil } from './pause';
 import { SoldOutItems } from './sold-out-items';
 import { ItemId } from '../catalogue';
 
@@ -76,7 +76,7 @@ export class MarketDay extends Aggregate {
         this._outcomes = new ItemOutcomes();
         break;
       case 'OnlineOrdersPaused':
-        this._pause = event.payload.until === undefined ? new OpenEndedPause() : new TimedPause(new LocalTime(event.payload.until));
+        this._pause = pauseUntil(event.payload.until);
         break;
       case 'OnlineOrdersResumed':
         this._pause = new NoPause();
