@@ -15,7 +15,7 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
       Object.entries(existing?.outcomes ?? {}).filter(([itemId]) => menu.itemIds.includes(itemId)),
     );
     forVendor.set(this.keyOf(menu), this.copyOf(
-      { ...menu, soldOutItemIds: soldOut, outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt },
+      { ...menu, soldOutItemIds: soldOut, outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
     ));
     this.menus.set(vendorId, forVendor);
   }
