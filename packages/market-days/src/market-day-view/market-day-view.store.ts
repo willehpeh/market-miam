@@ -8,5 +8,6 @@ export abstract class MarketDayViewStore {
   abstract close(closure: MarketDayClosure, vendorId: string): Promise<void>;
   abstract reopen(day: MarketDayRef, vendorId: string): Promise<void>;
   abstract pause(pause: OnlineOrdersPause, vendorId: string): Promise<void>;
+  abstract resume(day: MarketDayRef, vendorId: string): Promise<void>;
   abstract clear(): Promise<void>;
 }

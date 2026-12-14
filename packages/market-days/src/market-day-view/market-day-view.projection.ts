@@ -7,7 +7,8 @@ import {
   MarketDayClosed,
   MarketDayMenuSet,
   MarketDayReopened,
-  OnlineOrdersPaused
+  OnlineOrdersPaused,
+  OnlineOrdersResumed
 } from '../market-day/events';
 import { MarketDayViewStore } from './market-day-view.store';
 
@@ -18,7 +19,8 @@ type MarketDayViewEvent =
   | MarketDayBilanRecorded
   | MarketDayClosed
   | MarketDayReopened
-  | OnlineOrdersPaused;
+  | OnlineOrdersPaused
+  | OnlineOrdersResumed;
 
 @CheckpointedProjection('market-day-view')
 export class MarketDayViewProjection implements Projection {
@@ -31,6 +33,7 @@ export class MarketDayViewProjection implements Projection {
     MarketDayClosed: e => this.store.close(e.payload, vendorIdFrom(e)),
     MarketDayReopened: e => this.store.reopen(e.payload, vendorIdFrom(e)),
     OnlineOrdersPaused: e => this.store.pause(e.payload, vendorIdFrom(e)),
+    OnlineOrdersResumed: e => this.store.resume(e.payload, vendorIdFrom(e)),
   });
 
   constructor(private readonly store: MarketDayViewStore) {}

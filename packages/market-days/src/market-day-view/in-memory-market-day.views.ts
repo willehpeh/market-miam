@@ -70,6 +70,13 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     }
   }
 
+  async resume(day: MarketDayRef, vendorId: string): Promise<void> {
+    const row = this.menus.get(vendorId)?.get(this.keyOf(day));
+    if (row) {
+      row.pause = undefined;
+    }
+  }
+
   async clear(): Promise<void> {
     this.menus.clear();
   }

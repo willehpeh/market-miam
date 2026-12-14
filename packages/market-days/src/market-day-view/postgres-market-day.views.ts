@@ -107,6 +107,14 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
     );
   }
 
+  async resume(day: MarketDayRef, vendorId: string): Promise<void> {
+    await this.db.query(
+      `UPDATE market_day_views SET paused = false, paused_until = NULL
+       WHERE vendor_id = $1 AND market_id = $2 AND day = $3`,
+      [vendorId, day.marketId, day.date],
+    );
+  }
+
   async clear(): Promise<void> {
     await this.db.query('DELETE FROM market_day_views');
   }
