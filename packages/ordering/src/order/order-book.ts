@@ -86,9 +86,10 @@ export class OrderBook extends Aggregate {
 
   closeByHand(closedAt: Instant) {
     this.raise(this.dayClosedByHand(closedAt));
-    this._placedOrders.forEach((placed, orderId) => {
-      if (this.awaitsAnswerAt(new OrderId(orderId), placed, closedAt)) {
-        this.raise(this.orderRefusedByClosing(new OrderId(orderId), placed, closedAt));
+    this._placedOrders.forEach((placed, id) => {
+      const orderId = new OrderId(id);
+      if (this.awaitsAnswerAt(orderId, placed, closedAt)) {
+        this.raise(this.orderRefusedByClosing(orderId, placed, closedAt));
       }
     });
   }
