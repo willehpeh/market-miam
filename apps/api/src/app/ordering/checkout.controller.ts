@@ -10,7 +10,7 @@ import { TooManyCheckoutAttemptsFilter } from './too-many-checkout-attempts.filt
 
 const CheckoutRequest = z.object({
   marketId: z.string(),
-  basket: z.array(z.object({ dishId: z.string(), variant: z.string().optional(), quantity: z.number().int() })),
+  basket: z.array(z.object({ dishId: z.string(), variantId: z.string().optional(), quantity: z.number().int() })),
   acceptedTermsOfSale: z.string(),
   customerName: z.string().optional(),
 });
@@ -27,6 +27,6 @@ export class CheckoutController {
     @Param('subdomain') subdomain: string,
     @Body(shapeOf(CheckoutRequest)) { marketId, basket, acceptedTermsOfSale, customerName }: z.infer<typeof CheckoutRequest>,
   ): Promise<{ url: string }> {
-    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket.map(({ variant, ...line }) => ({ ...line, variantId: variant })), acceptedTermsOfSale, customerName)) };
+    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket, acceptedTermsOfSale, customerName)) };
   }
 }

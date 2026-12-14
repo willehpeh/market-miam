@@ -25,7 +25,7 @@ describe('Starting a checkout over HTTP', () => {
     await app.close();
   });
 
-  it('answers the address of the checkout started for a visitor’s basket, under the terms of sale they accepted, on the vendor’s account', async () => {
+  it('answers the address of the checkout started for a visitor’s basket, each line naming its variant by variantId, under the terms of sale they accepted, on the vendor’s account', async () => {
     const accountId = await openForOrders(app, vendor, paymentAccounts);
     await planTuesday(app, vendor);
 
@@ -34,7 +34,7 @@ describe('Starting a checkout over HTTP', () => {
         marketId: 'market-1',
         basket: [
           { dishId: 'item-1', quantity: 2 },
-          { dishId: 'item-2', variant: 'Pepperoni', quantity: 1 },
+          { dishId: 'item-2', variantId: 'Pepperoni', quantity: 1 },
         ],
       })
       .expect(200);
