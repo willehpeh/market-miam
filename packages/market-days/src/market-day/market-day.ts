@@ -25,12 +25,14 @@ import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
 import { Pause, pauseOf } from './pause';
 import { SoldOutItems } from './sold-out-items';
+import { SoldOutVariants } from './sold-out-variants';
 import { ItemId, VariantId } from '../catalogue';
 
 export class MarketDay extends Aggregate {
 
   private _menu = new Menu([]);
   private _soldOut = new SoldOutItems();
+  private _soldOutVariants = new SoldOutVariants();
   private _outcomes = new ItemOutcomes();
   private _closed = false;
   // When the stand shut, not just that it did: shutting before the market opened is a
@@ -83,6 +85,7 @@ export class MarketDay extends Aggregate {
         this._pause = pauseOf();
         break;
       case 'VariantMarkedAsSoldOut':
+        this._soldOutVariants = this._soldOutVariants.with(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
     }
   }
@@ -115,6 +118,9 @@ export class MarketDay extends Aggregate {
   }
 
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    if (this._soldOutVariants.includes(itemId, variantId)) {
+      return;
+    }
     const event: VariantMarkedAsSoldOut = {
       type: 'VariantMarkedAsSoldOut',
       payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
