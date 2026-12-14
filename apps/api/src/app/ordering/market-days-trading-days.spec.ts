@@ -25,7 +25,7 @@ const lines: BasketLineSnapshot[] = [
 ];
 
 const dishOne: LiveDish = { itemId: 'dish-1', name: 'Dish one', price: 1250, soldOut: false };
-const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ id: 'Small', name: 'Small', price: 900, soldOut: false }], soldOut: false };
+const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ id: 'small-id', name: 'Small', price: 900, soldOut: false }], soldOut: false };
 
 const trading: LiveMarketDay = {
   dishes: [dishOne, dishTwo],
@@ -78,7 +78,7 @@ describe('Trading days, from Market Days’ live day', () => {
     const pizza: LiveDish = {
       itemId: 'dish-2',
       name: 'Dish two',
-      variants: [{ id: 'Small', name: 'Small', price: 900, soldOut: true }, { id: 'Large', name: 'Large', price: 1200, soldOut: false }],
+      variants: [{ id: 'small-id', name: 'Small', price: 900, soldOut: true }, { id: 'large-id', name: 'Large', price: 1200, soldOut: false }],
       soldOut: false,
     };
     const day = await tradingDayFor({ ...trading, dishes: [pizza] });
