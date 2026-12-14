@@ -1,4 +1,5 @@
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
+import { PauseView } from '../market-day/pause';
 
 export type LiveDish = {
   itemId: string;
@@ -15,5 +16,5 @@ export type LiveMarketDay = {
   phase: MarketDayPhase;
   takesOrders: boolean;
   endsAt: string;
-  pause?: { until?: string };
+  pause?: PauseView;
 };

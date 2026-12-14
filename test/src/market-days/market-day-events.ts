@@ -31,7 +31,7 @@ export const reopened = (date: string, time = '11:00'): MarketDayReopened =>
   ({ type: 'MarketDayReopened', payload: { marketId: 'market-1', date, time }, version: 1 });
 
 export const paused = (date: string, until?: string, time = '11:00'): OnlineOrdersPaused =>
-  ({ type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date, time, ...(until && { until }) }, version: 1 });
+  ({ type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date, time, until }, version: 1 });
 
 export const resumed = (date: string, time = '11:00'): OnlineOrdersResumed =>
   ({ type: 'OnlineOrdersResumed', payload: { marketId: 'market-1', date, time }, version: 1 });

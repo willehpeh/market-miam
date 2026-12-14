@@ -1,6 +1,7 @@
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 import { ItemOutcome } from '../market-day/events';
 import { MarketDayPhase } from './market-day-clock';
+import { PauseView } from '../market-day/pause';
 
 export type MarketDayOccurrence = {
   scheduleId: string;
@@ -38,7 +39,7 @@ export type MarketDayOccurrence = {
   // Which of those items sold out during service. Suppressed with the menu when absent;
   // may name an id the catalogue join dropped (a retired item), which readers ignore.
   soldOutItemIds: string[];
-  pause?: { until?: string };
+  pause?: PauseView;
   market: {
     name: string;
     town: string;

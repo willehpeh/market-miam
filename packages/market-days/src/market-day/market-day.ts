@@ -22,7 +22,7 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { NoPause, Pause, pauseUntil } from './pause';
+import { Pause, pauseOf } from './pause';
 import { SoldOutItems } from './sold-out-items';
 import { ItemId } from '../catalogue';
 
@@ -35,7 +35,7 @@ export class MarketDay extends Aggregate {
   // When the stand shut, not just that it did: shutting before the market opened is a
   // different fact from packing up early (decision 75), and a boolean cannot tell them apart.
   private _closedAt?: LocalTime;
-  private _pause: Pause = new NoPause();
+  private _pause: Pause = pauseOf();
 
   // The hours come from the vendor's calendar, read by the repository — the day is
   // constituted with everything it decides on, without ever importing a schedule (ADR 0051).
@@ -76,10 +76,10 @@ export class MarketDay extends Aggregate {
         this._outcomes = new ItemOutcomes();
         break;
       case 'OnlineOrdersPaused':
-        this._pause = pauseUntil(event.payload.until);
+        this._pause = pauseOf(event.payload);
         break;
       case 'OnlineOrdersResumed':
-        this._pause = new NoPause();
+        this._pause = pauseOf();
         break;
     }
   }
@@ -210,7 +210,7 @@ export class MarketDay extends Aggregate {
     }
     const event: OnlineOrdersPaused = {
       type: 'OnlineOrdersPaused',
-      payload: { ...this.stampedAt(time), ...(until && { until: until.value() }) },
+      payload: { ...this.stampedAt(time), until: until?.value() },
       version: 1
     };
     this.raise(event);

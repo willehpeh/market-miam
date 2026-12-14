@@ -2,7 +2,7 @@ import { LocalTime } from '@market-miam/common';
 import { ItemId } from '../catalogue';
 import { MarketDayEvent, Menu } from '../market-day';
 import { SoldOutItems } from '../market-day/sold-out-items';
-import { NoPause, Pause, pauseUntil } from '../market-day/pause';
+import { Pause, pauseOf } from '../market-day/pause';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 import { LiveMarketDay } from './live-market-day';
@@ -11,7 +11,7 @@ export class Stand {
   private _menu = new Menu([]);
   private _soldOut = new SoldOutItems();
   private _closed = false;
-  private _pause: Pause = new NoPause();
+  private _pause: Pause = pauseOf();
 
   apply(event: MarketDayEvent): void {
     switch (event.type) {
@@ -31,10 +31,10 @@ export class Stand {
         this._closed = false;
         break;
       case 'OnlineOrdersPaused':
-        this._pause = pauseUntil(event.payload.until);
+        this._pause = pauseOf(event.payload);
         break;
       case 'OnlineOrdersResumed':
-        this._pause = new NoPause();
+        this._pause = pauseOf();
         break;
       case 'MarketDayBilanRecorded':
         break;
@@ -57,7 +57,7 @@ export class Stand {
       phase,
       takesOrders,
       endsAt,
-      pause: this._pause.seenAt(time),
+      pause: this._pause.viewAt(time),
     };
   }
 }
