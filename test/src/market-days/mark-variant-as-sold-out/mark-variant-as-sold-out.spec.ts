@@ -5,6 +5,8 @@ import { itemAdded } from '../catalogue-events';
 import { menuSet, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
+class DishWithoutVariantsError extends Error {}
+
 const pizza = itemAdded('pizza', { price: undefined, variants: [
   { id: 'petite-id', name: 'Petite', description: '', price: 900 },
   { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
@@ -42,6 +44,13 @@ describe('Mark Variant As Sold Out', () => {
 
     await markSoldOut(TODAY, 'grande-id');
 
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish without variants', async () => {
+    given(TODAY, menuSet(TODAY, 'item-1'));
+
+    await expect(() => markSoldOut(TODAY, 'grande-id', 'item-1')).rejects.toThrow(DishWithoutVariantsError);
     expect(store.newEvents()).toEqual([]);
   });
 });
