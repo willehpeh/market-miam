@@ -36,36 +36,36 @@ interface FakePage {
   customer: { email: string; name: string } | null;
 }
 
-function lineItemsOf(form: URLSearchParams): FakePageLine[] {
-  const lines: FakePageLine[] = [];
-  for (let index = 0; form.has(`line_items[${index}][quantity]`); index++) {
-    const field = (name: string) => form.get(`line_items[${index}]${name}`) ?? '';
+class ReceivedForm {
+  constructor(private readonly form: URLSearchParams) {}
+
+  field(name: string): string | null {
+    return this.form.get(name);
+  }
+
+  metadataUnder(field: string): Record<string, string> {
     const metadata: Record<string, string> = {};
-    for (const [key, value] of form) {
-      const name = new RegExp(`^line_items\\[${index}\\]\\[metadata\\]\\[(.+)\\]$`).exec(key)?.[1];
-      if (name) {
-        metadata[name] = value;
+    for (const [key, value] of this.form) {
+      if (key.startsWith(`${field}[`)) {
+        metadata[key.slice(field.length + 1, -1)] = value;
       }
     }
-    lines.push({
-      description: field('[price_data][product_data][name]'),
-      quantity: Number(field('[quantity]')),
-      unitAmount: Number(field('[price_data][unit_amount]')),
-      metadata,
-    });
+    return metadata;
   }
-  return lines;
-}
 
-function metadataOf(form: URLSearchParams, field: string): Record<string, string> {
-  const metadata: Record<string, string> = {};
-  for (const [key, value] of form) {
-    const name = key.startsWith(`${field}[`) ? key.slice(field.length + 1, -1) : undefined;
-    if (name) {
-      metadata[name] = value;
+  lineItems(): FakePageLine[] {
+    const lines: FakePageLine[] = [];
+    for (let index = 0; this.form.has(`line_items[${index}][quantity]`); index++) {
+      const item = `line_items[${index}]`;
+      lines.push({
+        description: this.field(`${item}[price_data][product_data][name]`) ?? '',
+        quantity: Number(this.field(`${item}[quantity]`)),
+        unitAmount: Number(this.field(`${item}[price_data][unit_amount]`)),
+        metadata: this.metadataUnder(`${item}[metadata]`),
+      });
     }
+    return lines;
   }
-  return metadata;
 }
 
 function send(res: ServerResponse, status: number, body: unknown): void {
@@ -268,7 +268,7 @@ export class FakeStripe {
       return this.createLoginLink(loginLink[1], res);
     }
     if (req.method === 'POST' && url.pathname === '/v1/checkout/sessions') {
-      return this.createPage(new URLSearchParams(await bodyOf(req)), req.headers['stripe-account'], res);
+      return this.createPage(new ReceivedForm(new URLSearchParams(await bodyOf(req))), req.headers['stripe-account'], res);
     }
     if (req.method === 'POST' && url.pathname === '/v1/payment_methods') {
       const form = new URLSearchParams(await bodyOf(req));
@@ -324,8 +324,8 @@ export class FakeStripe {
     send(res, 200, { object: 'login_link', created: 1797109021, url: `${this.baseUrl}express/${accountId}/${this.loginLinks}` });
   }
 
-  private createPage(form: URLSearchParams, account: string | string[] | undefined, res: ServerResponse): void {
-    if (!form.get('success_url')) {
+  private createPage(form: ReceivedForm, account: string | string[] | undefined, res: ServerResponse): void {
+    if (!form.field('success_url')) {
       return send(res, 400, { error: { code: 'parameter_missing', param: 'success_url', message: 'Missing required param: success_url.' } });
     }
     const id = `cs_test_fake_${this.pages.size + 1}`;
@@ -333,12 +333,12 @@ export class FakeStripe {
       id,
       account: typeof account === 'string' ? account : 'platform',
       url: `${this.baseUrl}g/pay/${id}`,
-      successUrl: form.get('success_url') ?? '',
-      cancelUrl: form.get('cancel_url'),
-      expiresAt: Number(form.get('expires_at')),
-      metadata: metadataOf(form, 'metadata'),
-      paymentMetadata: metadataOf(form, 'payment_intent_data[metadata]'),
-      lines: lineItemsOf(form),
+      successUrl: form.field('success_url') ?? '',
+      cancelUrl: form.field('cancel_url'),
+      expiresAt: Number(form.field('expires_at')),
+      metadata: form.metadataUnder('metadata'),
+      paymentMetadata: form.metadataUnder('payment_intent_data[metadata]'),
+      lines: form.lineItems(),
       paymentIntent: null,
       customer: null,
     };
