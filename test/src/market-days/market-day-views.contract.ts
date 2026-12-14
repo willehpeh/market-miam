@@ -9,7 +9,8 @@ import {
   MarketDayView,
   MarketDayViews,
   MarketDayViewStore,
-  OnlineOrdersPause
+  OnlineOrdersPause,
+  VariantAvailabilityMark
 } from '@market-miam/market-days';
 
 type Store = MarketDayViews & MarketDayViewStore;
@@ -23,6 +24,7 @@ const menu = (overrides: Partial<MarketDayMenu> = {}): MarketDayMenu =>
 const row = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
   ({ ...menu(), soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false, ...overrides });
 const mark = (itemId: string): AvailabilityMark => ({ marketId: 'market-1', date: DAY, itemId });
+const variantMark = (itemId: string, variantId: string): VariantAvailabilityMark => ({ ...mark(itemId), variantId });
 const bilan = (outcomes: Record<string, ItemOutcome>): BilanRecord =>
   ({ marketId: 'market-1', date: DAY, outcomes });
 const day: MarketDayRef = { marketId: 'market-1', date: DAY };
@@ -155,6 +157,40 @@ export function marketDayViewsContract(name: string, create: () => Store): void 
 
       expect(await menusOn('v1', DAY)).toEqual([
         row({ itemIds: ['item-1', 'item-2'], soldOutItemIds: ['item-2'] }),
+      ]);
+    });
+
+    it('records a variant sold-out mark on its dish', async () => {
+      await store.setMenu(menu({ itemIds: ['item-1', 'item-2'] }), 'v1');
+
+      await store.markVariantSoldOut(variantMark('item-1', 'grande-id'), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([
+        row({ itemIds: ['item-1', 'item-2'], soldOutVariantIds: { 'item-1': ['grande-id'] } }),
+      ]);
+    });
+
+    it('removes the variant mark when the variant is marked available again', async () => {
+      await store.setMenu(menu({ itemIds: ['item-1'] }), 'v1');
+      await store.markVariantSoldOut(variantMark('item-1', 'petite-id'), 'v1');
+      await store.markVariantSoldOut(variantMark('item-1', 'grande-id'), 'v1');
+
+      await store.markVariantAvailable(variantMark('item-1', 'petite-id'), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([
+        row({ soldOutVariantIds: { 'item-1': ['grande-id'] } }),
+      ]);
+    });
+
+    it('keeps only the variant marks of dishes a new menu still carries', async () => {
+      await store.setMenu(menu({ itemIds: ['item-1', 'item-2'] }), 'v1');
+      await store.markVariantSoldOut(variantMark('item-1', 'grande-id'), 'v1');
+      await store.markVariantSoldOut(variantMark('item-2', 'grande-id'), 'v1');
+
+      await store.setMenu(menu({ itemIds: ['item-2', 'item-3'] }), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([
+        row({ itemIds: ['item-2', 'item-3'], soldOutVariantIds: { 'item-2': ['grande-id'] } }),
       ]);
     });
 
