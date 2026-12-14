@@ -35,4 +35,12 @@ describe('Record Payment Disputed', () => {
       }),
     ]);
   });
+
+  it('records nothing for a dispute already recorded', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+
+    await recordDispute('dp_test_1');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
