@@ -9,6 +9,7 @@ import { OrderId } from './order-id';
 import { CollectionCode } from './collection-code';
 import { CollectionCodes } from './collection-codes';
 import { UnknownOrderError } from './unknown-order.error';
+import { UnknownRefundError } from './unknown-refund.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -141,7 +142,11 @@ export class OrderBook extends Aggregate {
 
   recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: number, failedAt: Instant) {
     const hold = this.holdOf(orderId);
-    if (this.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
+    const payment = this.capturedPaymentOf(orderId);
+    if (!payment.hasRefund(refundId)) {
+      throw new UnknownRefundError();
+    }
+    if (payment.hasFailedRefund(refundId)) {
       return;
     }
     this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));

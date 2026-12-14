@@ -1,10 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentRefunded, paymentTaken, refundFailed } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-class UnknownRefundError extends Error {}
 
 describe('Record Refund Failed', () => {
   let store: InMemoryEventStore;
