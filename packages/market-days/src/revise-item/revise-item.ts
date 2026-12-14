@@ -1,4 +1,5 @@
 import { Command } from '@nestjs/cqrs';
+import { VariantInput } from '../add-item-to-catalogue';
 
 type ReviseItemParams = {
   itemId: string;
@@ -6,7 +7,7 @@ type ReviseItemParams = {
   name: string;
   description: string;
   price?: number;
-  variants?: { name: string; description: string; price: number }[];
+  variants?: VariantInput[];
   allergens: string[];
 };
 
@@ -16,7 +17,7 @@ export class ReviseItem extends Command<void> {
   readonly name: string;
   readonly description: string;
   readonly price?: number;
-  readonly variants?: { name: string; description: string; price: number }[];
+  readonly variants?: VariantInput[];
   readonly allergens: string[];
 
   constructor(params: ReviseItemParams) {
