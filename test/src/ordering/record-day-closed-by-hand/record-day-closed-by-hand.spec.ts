@@ -1,26 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks, VendorMarketDay } from '@market-miam/ordering';
+import { DayClosedByHand, OrderBooks, OrderRefusedByClosing, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-type DayClosedByHand = DomainEvent<'DayClosedByHand', {
-  vendorId: string;
-  marketId: string;
-  date: string;
-  closedAt: string;
-}>;
-
-type OrderRefusedByClosing = DomainEvent<'OrderRefusedByClosing', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  paymentId: string;
-  accountId: string;
-  refusedAt: string;
-}>;
 
 const dayClosedByHand = (closedAt: string): DayClosedByHand => {
   const { vendorId, marketId, date } = orderPlaced().payload;
@@ -38,22 +20,6 @@ const orderRefusedByClosing = (
     version: 1,
   };
 };
-
-class RecordDayClosedByHand extends Command<void> {
-  constructor(
-    readonly day: VendorMarketDay,
-    readonly closedAt: Instant,
-  ) { super(); }
-}
-
-@CommandHandler(RecordDayClosedByHand)
-class RecordDayClosedByHandHandler implements ICommandHandler<RecordDayClosedByHand> {
-  constructor(private readonly orderBooks: OrderBooks) {}
-
-  execute(_command: RecordDayClosedByHand): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Record Day Closed By Hand', () => {
   let store: InMemoryEventStore;

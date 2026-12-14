@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -82,6 +82,11 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.raise(this.orderWithdrawn(orderId, this.placedOrder(orderId), withdrawnAt));
+  }
+
+  closeByHand(closedAt: Instant) {
+    this.raise(this.dayClosedByHand(closedAt));
+    this._placedOrders.forEach((placed, orderId) => this.raise(this.orderRefusedByClosing(orderId, placed, closedAt)));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
@@ -179,6 +184,8 @@ export class OrderBook extends Aggregate {
         this._collectedOrders.add(event.payload.orderId);
         break;
       case 'UnmatchedCodeEntered':
+      case 'DayClosedByHand':
+      case 'OrderRefusedByClosing':
         break;
     }
   }
@@ -331,6 +338,22 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderCollectedWithoutCode',
       payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      version: 1,
+    };
+  }
+
+  private dayClosedByHand(closedAt: Instant): DayClosedByHand {
+    return {
+      type: 'DayClosedByHand',
+      payload: { ...this._day.value(), closedAt: closedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderRefusedByClosing(orderId: string, { paymentId, accountId }: PlacedOrder, refusedAt: Instant): OrderRefusedByClosing {
+    return {
+      type: 'OrderRefusedByClosing',
+      payload: { ...this._day.value(), orderId, paymentId, accountId, refusedAt: refusedAt.value() },
       version: 1,
     };
   }
