@@ -176,6 +176,9 @@ export class OrderBook extends Aggregate {
     if (this.capturedPaymentOf(orderId).isRefundedInFull()) {
       return { outcome: 'refunded', orderId };
     }
+    if (this.capturedPaymentOf(orderId).isDisputed()) {
+      return { outcome: 'disputed', orderId };
+    }
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', orderId };
   }

@@ -34,6 +34,10 @@ export class CapturedPayment {
     return this._disputes.has(disputeId.value());
   }
 
+  isDisputed(): boolean {
+    return this._disputes.size > 0;
+  }
+
   isRefundedInFull(): boolean {
     return this._refundedInFull;
   }

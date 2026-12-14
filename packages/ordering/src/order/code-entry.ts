@@ -5,4 +5,5 @@ export type CodeEntry =
   | { outcome: 'already-collected'; orderId: OrderId }
   | { outcome: 'forfeited'; orderId: OrderId }
   | { outcome: 'refunded'; orderId: OrderId }
+  | { outcome: 'disputed'; orderId: OrderId }
   | { outcome: 'unmatched' };
