@@ -388,6 +388,20 @@ describe('FindUpcomingMarketDays', () => {
     expect(marketDays[0]).toMatchObject({ date: '2024-02-10', absent: true, phase: 'trading' });
   });
 
+  it("carries the day's sold-out variants onto its occurrence", async () => {
+    await views.recordSchedule(scheduleWith({ startDate: '2024-02-05' }), 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-02-10', itemIds: ['pizza'] }, 'vendor-id');
+    await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-10', itemId: 'pizza', variantId: 'grande-id' }, 'vendor-id');
+
+    const { marketDays } = await upcoming('vendor-id');
+
+    expect(marketDays).toMatchObject([
+      { date: '2024-02-10', soldOutVariantIds: { pizza: ['grande-id'] } },
+      { date: '2024-02-17', soldOutVariantIds: {} },
+      { date: '2024-02-24', soldOutVariantIds: {} },
+    ]);
+  });
+
   it("carries the day's sold-out marks onto its occurrence", async () => {
     await views.recordSchedule(scheduleWith({ startDate: '2024-02-05' }), 'vendor-id');
     await catalogues.addItemToCatalogue(item('item-1', 'Bourguignon'), 'vendor-id');

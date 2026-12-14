@@ -126,6 +126,14 @@ describe('FindMarketDay', () => {
     });
   });
 
+  it("carries the day's sold-out variants", async () => {
+    await views.recordSchedule(scheduleWith(), 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-01-13', itemIds: ['pizza'] }, 'vendor-id');
+    await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-01-13', itemId: 'pizza', variantId: 'grande-id' }, 'vendor-id');
+
+    expect(await findDay('2024-01-13')).toMatchObject({ soldOutVariantIds: { pizza: ['grande-id'] } });
+  });
+
   // Decision 75: the screens ask the server where a day stands, so the difference between a
   // stand packed up early and one called off before it opened is said here rather than
   // re-derived from `closed` and the hours on a phone.
