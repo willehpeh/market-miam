@@ -141,7 +141,7 @@ Numbers are cited elsewhere and are never renumbered or merged. Each row states 
 | 6 | **Sold-out is reversible: `ItemMarkedAsAvailable` mirrors `ItemMarkedAsSoldOut`**, per-item and timestamped, not a whole-set replace. Does not extend ADR 0047: the menu is a plan, availability a stream of moments |
 | 7 | **The undo does not sit next to the action.** Sold-out dishes leave the vendor's active list for an *Épuisé* group at the bottom; restore is a tap inside it, with no toast, timer or confirm dialog. The customer list does not re-sort |
 | 8 | **The customer page polls the storefront endpoint every 60s while live and visible, and re-fetches on `visibilitychange` → visible.** *maj. il y a X min* counts from the last successful fetch; failures leave the page live with a stale timestamp |
-| 9 | **Per-variant sold-out stays deferred.** A variant dish is one row on the live screen and greys whole for the customer; `variantName` on `ItemMarkedAsSoldOut` is additive later (ADR 0033). **Trigger: the first pilot vendor who puts a variant dish on a live menu** |
+| 9 | **A dish with variants is marked variant by variant** (2026-12-14, superseding the deferral): `VariantMarkedAsSoldOut` and `VariantMarkedAsAvailable` by variant ID, and a dish reads sold out once every variant is (ADR 0033, amendment). The live screen's marks per variant and the storefront's display follow in `NEXT_BEHAVIOURS.md` |
 | 10 | **Two vendor routes.** `/dashboard/menus/:marketId/:date` stays the planner; live gets its own route. The card links to the editor while the day has no menu and to live once it does (decision 27). The live screen keeps a discreet *Modifier le menu* link until the market ends (decision 63); Close sits at the bottom, below the épuisés group |
 | 11 | **Close is reversible: `MarketDayClosed` / `MarketDayReopened`**, per-moment and timestamped. The vendor's list keeps a closed day until its `endTime` carrying `closed: true`; the card renders *Stand fermé · Rouvrir* (decision 45); `FindCustomerStorefrontHandler` drops that date+market from *Prochains marchés*. Reopening past `endTime`: decision 50 |
 | 12 | **Live requires a non-empty menu**: `inProgress && !closed && items.length > 0`; otherwise the normal storefront with the *En cours* badge. The vendor's card during a live market with no menu reads *Vous êtes au marché · aucun plat au menu* |
@@ -249,7 +249,7 @@ Accepted; none block a slice.
 - **Overlapping markets.** The schedule model permits two markets whose hours overlap; one stall
   cannot be at both, and first-by-start-time wins (decision 25). A data-entry mistake, not a rule
   to write.
-- **Per-variant sold-out** (decision 9, with its trigger recorded there).
+- **Per-variant sold-out.** Closed by decision 9's amendment (2026-12-14).
 - **Two handlers stamped the same occurrence with different temporal guarantees.** Closed by
   decision 56. It was worse than recorded: the point lookup read every *past* day as in progress.
 - **The point lookup answered with another market's day.** Closed by the occurrence-assembly

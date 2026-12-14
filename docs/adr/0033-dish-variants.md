@@ -78,10 +78,39 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
   Customer `DishViewModel` gains variants + the "from" price label; sheet/card
   render accordingly.
 
-- **Deferred** (clean additive later): per-variant photos, per-variant
-  sold-out, incremental variant editing, drag-drop reorder, ordering/selection.
+- **Deferred** (clean additive later): per-variant photos, incremental variant
+  editing, drag-drop reorder. Per-variant sold-out: see the amendment below.
 
 - Builds on ADR 0007 (VO constructor validation), 0008 (no getters — the flat/
   variant self-queries), 0009 (one event per command / vendor-scoped streams),
   0020 (catalogue naming), 0029 (postgres adapters), and the domain-error → 400
   filter (ADR 0045).
+
+## Amendment (2026-12-14): a variant's ID, and a variant sold out on its own
+
+- **A variant takes a stable ID, minted by the vendor app** as it mints a dish's `itemId`; a revision sends back the
+  ID of each variant it keeps, so a rename keeps it. `VariantId` refuses an empty value, and two variants of one
+  dish with one ID are refused (`DuplicateVariantIdError`). Both events carry `variants[].id`, additively.
+- **A variant without an ID takes its name**: one recorded before IDs, and one sent without, until the vendor app
+  sends IDs. Names are unique within a dish, so the name serves as an ID. The catalogue view, rebuilt by migration
+  0034, and its listing over HTTP give every variant its ID.
+- **The ID is part of what a variant is**: a revision changing only a variant's ID is recorded, so a variant deleted
+  and added back under its old name is a new variant, and a sold-out mark on the old one no longer applies to it.
+- **A dish with variants is marked variant by variant**: `VariantMarkedAsSoldOut` and `VariantMarkedAsAvailable`
+  `{ itemId, variantId, marketId, date, time }`. A flat dish keeps `ItemMarkedAsSoldOut`. Whole-dish marks on a dish
+  with variants are refused (`DishSoldByVariantError`), except that the whole-dish *available* still lifts a
+  whole-dish mark recorded before this, which reads as every variant sold out. A variant mark on a flat dish is
+  refused (`DishWithoutVariantsError`), as is a variant the dish doesn't offer (`UnknownVariantError`) and a dish
+  retired while on the day's menu (`NoSuchItemError`, whole-dish marks included).
+- **The market day checks a mark against the dish as the catalogue holds it then**, read from the catalogue stream:
+  one fold of the catalogue per tap, and a variant removed in between leaves a mark that readers ignore.
+- **The live day reports each variant sold out or not, and a dish sold out once every variant is.** The read models
+  (`MarketDayView` with its Postgres column from migration 0035, `FindMarketDay`, `FindUpcomingMarketDays`, the
+  customer storefront) answer `soldOutVariantIds`, each dish's ID to its sold-out variant IDs, beside
+  `soldOutItemIds`, which keeps whole-dish marks only.
+- **Ordering names a variant by its name**, as before: the api's trading days leave a sold-out variant out of the
+  dish's prices, so Checkout refuses it as `sold-out` while another variant sells.
+- **Rejected:** the server minting variant IDs, which must match revisions by name anyway; an ID derived from the
+  name, which a rename breaks; a one-off event or an upcaster giving recorded variants an ID; two levels of marks,
+  dish and variant; the menu recording each dish's variants when set, stale once one is added or removed; checking
+  against the catalogue's view, a poll behind; basket and order lines by variant ID.
