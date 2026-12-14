@@ -111,4 +111,14 @@ describe('Record Payment Refunded', () => {
       }),
     ]);
   });
+
+  it('records only the refund of a collected order refunded in full', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderCollected());
+
+    await recordRefund('re_test_1', 1850);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ ...paymentRefunded({ refundId: 're_test_1', amount: 1850, refundedAt: '2026-11-21T12:30:00.000Z' }) }),
+    ]);
+  });
 });
