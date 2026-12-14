@@ -40,9 +40,9 @@ describe('Record Payment Taken', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordPayment = (codes: CollectionCodes) =>
+  const recordPayment = (codes: CollectionCodes, amount = 1850) =>
     new RecordPaymentTakenHandler(payments, new OrderBooks(new VendorScopedEvents(store)), codes)
-      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', 1850, '2026-11-21T11:45:07.000Z'));
+      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', amount, '2026-11-21T11:45:07.000Z'));
 
   it('records an accepted order’s payment with the customer’s code and the amount Stripe captured', async () => {
     given(orderPlaced(), orderAccepted());
