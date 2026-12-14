@@ -298,15 +298,15 @@ describe('Start Checkout', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('prices a dish with variants by the variant chosen', async () => {
+  it('prices a variant chosen by its ID, the line carrying the ID and the variant’s name from the trading day', async () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI]);
 
     const address = await handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE),
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variantId: 'pepperoni-id', quantity: 1 }], TERMS_OF_SALE),
     );
 
     expect(payments.checkoutAt(address)).toMatchObject({
-      lines: [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 }],
+      lines: [{ dishId: 'pizza-id', variantId: 'pepperoni-id', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 }],
     });
   });
 
