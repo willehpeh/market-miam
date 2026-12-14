@@ -1,6 +1,6 @@
 import { DomainError } from '@market-miam/common';
 
-export type OrderClosure = 'refused' | 'cancelled' | 'expired' | 'withdrawn' | 'released' | 'captured-by-hand' | 'refused-by-closing';
+export type OrderClosure = 'refused' | 'cancelled' | 'expired' | 'withdrawn' | 'released' | 'captured-by-hand' | 'refused-by-closing' | 'forfeited';
 
 export class OrderClosedError extends DomainError {
   override readonly name = 'OrderClosedError';

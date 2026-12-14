@@ -152,6 +152,9 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.refuseIfNotPaid(orderId);
+    if (this._forfeitedOrders.has(orderId.value())) {
+      throw new OrderClosedError('forfeited');
+    }
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
