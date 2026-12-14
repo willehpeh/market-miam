@@ -1,0 +1,70 @@
+import {
+  CatalogueViewItem,
+  FindCustomerStorefront,
+  FindCustomerStorefrontHandler,
+  FindUpcomingMarketDaysHandler,
+  InMemoryCatalogueViews,
+  InMemoryMarketDayViews,
+  InMemoryMarketPricesViews,
+  InMemoryMarketScheduleViews,
+  InMemorySubdomainRegistry,
+  InMemoryVendorLegalIdentityViews,
+  InMemoryVendorStorefrontViews,
+} from '@market-miam/market-days';
+import { clockAt } from '../../clock-at';
+
+const pizza: CatalogueViewItem = {
+  itemId: 'pizza',
+  name: 'Pizza',
+  description: '',
+  imageReference: '',
+  allergens: null,
+  variants: [
+    { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+    { id: 'pepperoni-id', name: 'Pepperoni', description: '', price: 1200 },
+  ],
+};
+
+describe('FindCustomerStorefront', () => {
+  let registry: InMemorySubdomainRegistry;
+  let storefronts: InMemoryVendorStorefrontViews;
+  let catalogues: InMemoryCatalogueViews;
+  let schedules: InMemoryMarketScheduleViews;
+  let menus: InMemoryMarketDayViews;
+
+  beforeEach(async () => {
+    registry = new InMemorySubdomainRegistry();
+    storefronts = new InMemoryVendorStorefrontViews();
+    catalogues = new InMemoryCatalogueViews();
+    schedules = new InMemoryMarketScheduleViews();
+    menus = new InMemoryMarketDayViews();
+    await registry.register('acme-bakery', 'vendor-id');
+    await storefronts.open('vendor-id');
+    await storefronts.publish('vendor-id');
+  });
+
+  const findStorefront = () => {
+    const upcoming = new FindUpcomingMarketDaysHandler(schedules, menus, catalogues, new InMemoryMarketPricesViews(), clockAt('2024-02-05', '2024-02-05T00:00:00.000Z'));
+    return new FindCustomerStorefrontHandler(registry, storefronts, catalogues, upcoming, new InMemoryVendorLegalIdentityViews())
+      .execute(new FindCustomerStorefront('acme-bakery'));
+  };
+
+  it('gives each variant its ID, on the carte and on a market day’s menu', async () => {
+    await catalogues.addItemToCatalogue(pizza, 'vendor-id');
+    await schedules.recordSchedule({
+      scheduleId: 'schedule-1',
+      marketId: 'market-1',
+      market: { name: 'Marché de Belleville', streetAddress: 'Boulevard de Belleville', codePostal: '75011', town: 'Paris', pitch: 'B12' },
+      startDate: '2024-02-05',
+      days: [{ day: 'SAT', startTime: '08:00', endTime: '14:00' }],
+      frequency: 'once',
+    }, 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-02-10', itemIds: ['pizza'] }, 'vendor-id');
+    const variants = [{ id: 'margherita-id', name: 'Margherita' }, { id: 'pepperoni-id', name: 'Pepperoni' }];
+
+    expect(await findStorefront()).toMatchObject({
+      items: [{ itemId: 'pizza', variants }],
+      upcomingMarkets: [{ date: '2024-02-10', items: [{ itemId: 'pizza', variants }] }],
+    });
+  });
+});

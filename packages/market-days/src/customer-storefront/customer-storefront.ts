@@ -4,7 +4,7 @@ export type CustomerStorefrontItem = {
   description: string;
   price?: number;
   imageReference: string;
-  variants?: { name: string; description: string; price: number }[];
+  variants?: { id: string; name: string; description: string; price: number }[];
   allergens: string[] | null;
 };
 
