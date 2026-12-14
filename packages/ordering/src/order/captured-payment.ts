@@ -1,8 +1,10 @@
 import { RefundId } from './refund-id';
+import { DisputeId } from './dispute-id';
 
 export class CapturedPayment {
   private readonly _refunds = new Map<string, number>();
   private readonly _failedRefunds = new Set<string>();
+  private readonly _disputes = new Set<string>();
   private _refundedInFull = false;
 
   constructor(private readonly _amount: number) {}
@@ -22,6 +24,14 @@ export class CapturedPayment {
 
   hasRefund(refundId: RefundId): boolean {
     return this._refunds.has(refundId.value());
+  }
+
+  dispute(disputeId: DisputeId) {
+    this._disputes.add(disputeId.value());
+  }
+
+  hasDispute(disputeId: DisputeId): boolean {
+    return this._disputes.has(disputeId.value());
   }
 
   isRefundedInFull(): boolean {
