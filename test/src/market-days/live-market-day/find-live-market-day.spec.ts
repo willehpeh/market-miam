@@ -196,6 +196,12 @@ describe('Find Live Market Day', () => {
     expect(await findLiveDay()).toMatchObject({ pause: { until: '11:20' } });
   });
 
+  it('reports online orders paused with no end until the vendor resumes them', async () => {
+    given(menuSet(TODAY, 'item-1'), paused(TODAY, undefined, '10:50'));
+
+    expect((await findLiveDay())?.pause).toEqual({});
+  });
+
   it('gives the instant its market ends', async () => {
     expect(await findLiveDay()).toMatchObject({ endsAt: `${TODAY}T12:00:00.000Z` });
   });
