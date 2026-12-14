@@ -86,7 +86,11 @@ export class OrderBook extends Aggregate {
 
   closeByHand(closedAt: Instant) {
     this.raise(this.dayClosedByHand(closedAt));
-    this._placedOrders.forEach((placed, orderId) => this.raise(this.orderRefusedByClosing(orderId, placed, closedAt)));
+    this._placedOrders.forEach((placed, orderId) => {
+      if (this.awaitsAnswerAt(new OrderId(orderId), placed, closedAt)) {
+        this.raise(this.orderRefusedByClosing(new OrderId(orderId), placed, closedAt));
+      }
+    });
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
@@ -243,6 +247,10 @@ export class OrderBook extends Aggregate {
     return this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value());
   }
 
+  private awaitsAnswerAt(orderId: OrderId, { answerBy }: PlacedOrder, at: Instant): boolean {
+    return !this.noLongerAwaitsAnswer(orderId) && !answerBy.isBefore(at);
+  }
+
   private refuseIfAccepted(orderId: OrderId) {
     if (this._acceptedOrders.has(orderId.value())) {
       throw new OrderAlreadyAcceptedError();
@@ -350,10 +358,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private orderRefusedByClosing(orderId: string, { paymentId, accountId }: PlacedOrder, refusedAt: Instant): OrderRefusedByClosing {
+  private orderRefusedByClosing(orderId: OrderId, { paymentId, accountId }: PlacedOrder, refusedAt: Instant): OrderRefusedByClosing {
     return {
       type: 'OrderRefusedByClosing',
-      payload: { ...this._day.value(), orderId, paymentId, accountId, refusedAt: refusedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, refusedAt: refusedAt.value() },
       version: 1,
     };
   }
