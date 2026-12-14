@@ -15,8 +15,7 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, the live day reporting a sold-out dish put back as available: its specs agreed
-  (`docs/LIVE-DAY-MENU-SPECS.md`), built from spec 1
+  next, item 1, the live day reporting a sold-out dish put back as available: built, waiting to land
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 4); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -164,8 +163,8 @@ storefront takes no orders.
 
 From the review of 2026-12-04. Renames and small sweeps are made when the code is next touched.
 
-1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`, and
-   `market-day-clock.ts` the called-off rule; one source for both
+1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`'s menu, closed flag and
+   pause, sharing only `MenuAvailability`, and `market-day-clock.ts` the called-off rule; one source for both
 2. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
    `market-day`, `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
 3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
