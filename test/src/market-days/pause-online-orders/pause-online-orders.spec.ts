@@ -84,8 +84,8 @@ describe('Pause Online Orders', () => {
   it.each([
     ['a timed pause', paused(TODAY, '11:10', '10:50')],
     ['a pause until resumed', paused(TODAY, undefined, '10:50')],
-  ])('replaces %s with the new one', async (_, pause1) => {
-    given(TODAY, pause1);
+  ])('replaces %s with the new one', async (_, earlier) => {
+    given(TODAY, earlier);
 
     await pause(TODAY, 30);
 
