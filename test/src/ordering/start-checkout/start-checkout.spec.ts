@@ -178,6 +178,8 @@ describe('Start Checkout', () => {
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
     ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
     ['paused', 'while the vendor has paused online orders', days => days.pause()],
+    ['paused', 'while paused, before a dish sold out', days => { days.pause(); days.markSoldOut('another-dish-id'); }],
+    ['not-taking-orders', 'while taking no orders, before a pause', days => { days.pause(); days.stopTakingOrders(); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 
