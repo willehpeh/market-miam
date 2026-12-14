@@ -150,8 +150,9 @@ export class MarketDay extends Aggregate {
     this.raise(event);
   }
 
-  markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+  markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
+    dish.confirmOffers(variantId);
     if (this._soldOutVariants.includes(itemId, variantId)) {
       return;
     }
@@ -163,8 +164,9 @@ export class MarketDay extends Aggregate {
     this.raise(event);
   }
 
-  markVariantAsAvailable(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+  markVariantAsAvailable(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
+    dish.confirmOffers(variantId);
     if (!this._soldOutVariants.includes(itemId, variantId)) {
       return;
     }

@@ -19,9 +19,8 @@ export class MarkVariantAsAvailableHandler implements ICommandHandler<MarkVarian
     const variantId = new VariantId(command.variantId);
 
     const catalogue = await this.catalogues.forVendor(vendorId);
-    catalogue.confirmOffers(itemId, variantId);
     const marketDay = await this.marketDays.forVendorAtMarketOn(vendorId, id);
-    marketDay.markVariantAsAvailable(itemId, variantId, this.clock.now().inParis().time());
+    marketDay.markVariantAsAvailable(itemId, variantId, catalogue.itemWithId(itemId), this.clock.now().inParis().time());
 
     await this.marketDays.save(marketDay, vendorId);
   }
