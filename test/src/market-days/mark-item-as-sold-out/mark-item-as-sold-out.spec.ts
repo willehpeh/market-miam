@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishSoldByVariantError, ItemNotPlannedError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
+import { DishSoldByVariantError, ItemNotPlannedError, NoSuchItemError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
-import { itemAdded } from '../catalogue-events';
+import { itemAdded, itemRetired } from '../catalogue-events';
 import { available, closed, menuSet, reopened, soldOut } from '../market-day-events';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
@@ -126,6 +126,14 @@ describe('Mark Item As Sold Out', () => {
     given(TODAY, menuSet(TODAY, 'pizza'));
 
     await expect(() => markSoldOut(TODAY, 'pizza')).rejects.toThrow(DishSoldByVariantError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish retired while on the menu', async () => {
+    given(TODAY, menuSet(TODAY, 'item-1'));
+    givenCatalogue(itemRetired('item-1'));
+
+    await expect(() => markSoldOut(TODAY)).rejects.toThrow(NoSuchItemError);
     expect(store.newEvents()).toEqual([]);
   });
 });
