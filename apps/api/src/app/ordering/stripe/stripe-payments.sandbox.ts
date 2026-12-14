@@ -2,7 +2,7 @@ import { Url } from '@market-miam/common';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
-import { CustomerName, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { CustomerName, PaymentAccountId, PaymentId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
@@ -43,6 +43,11 @@ paymentsContract("StripePayments on Stripe's sandbox", () => ({
 }));
 
 describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
+  const aHeldPayment = async (): Promise<PaymentId> => {
+    const checkoutId = await new StripeCustomer(STRIPE, key, account, 'marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+    return (await payments.completedCheckout(accountId, checkoutId)).order.paymentId;
+  };
+
   it('holds the card rather than taking the payment', async () => {
     const checkoutId = await new StripeCustomer(STRIPE, key, account, 'marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
     const { order } = await payments.completedCheckout(accountId, checkoutId);
@@ -60,6 +65,20 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     const response = await stripe.get(`v1/payment_intents/${order.paymentId.value()}`, account);
 
     expect(((await response.json()) as { metadata: object }).metadata).toStrictEqual({ orderId: checkout.orderId.value(), ...checkout.marketDay.value() });
+  });
+
+  it('ends the capture of a hold already released without throwing', async () => {
+    const paymentId = await aHeldPayment();
+    await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
+
+    await expect(payments.capture(accountId, paymentId)).resolves.toBeUndefined();
+  });
+
+  it('ends a second capture of a captured hold, under another key, without throwing, as a retry past the key’s 24 hours meets', async () => {
+    const paymentId = await aHeldPayment();
+    await stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
+
+    await expect(payments.capture(accountId, paymentId)).resolves.toBeUndefined();
   });
 
   it('closes the page when the checkout expires', async () => {
