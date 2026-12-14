@@ -30,6 +30,7 @@ interface FakePage {
   cancelUrl: string | null;
   expiresAt: number;
   metadata: Record<string, string>;
+  paymentMetadata: Record<string, string>;
   lines: FakePageLine[];
   paymentIntent: string | null;
   customer: { email: string; name: string } | null;
@@ -56,10 +57,10 @@ function lineItemsOf(form: URLSearchParams): FakePageLine[] {
   return lines;
 }
 
-function metadataOf(form: URLSearchParams): Record<string, string> {
+function metadataOf(form: URLSearchParams, field: string): Record<string, string> {
   const metadata: Record<string, string> = {};
   for (const [key, value] of form) {
-    const name = /^metadata\[(.+)\]$/.exec(key)?.[1];
+    const name = key.startsWith(`${field}[`) ? key.slice(field.length + 1, -1) : undefined;
     if (name) {
       metadata[name] = value;
     }
@@ -288,6 +289,14 @@ export class FakeStripe {
       }
       return send(res, 200, this.pageAsReturned(page, url.searchParams.getAll('expand[]')));
     }
+    const paymentId = /^\/v1\/payment_intents\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (req.method === 'GET' && paymentId) {
+      const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === req.headers['stripe-account']);
+      if (!page) {
+        return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
+      }
+      return send(res, 200, { id: paymentId, object: 'payment_intent', status: 'requires_capture', metadata: page.paymentMetadata });
+    }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
   }
 
@@ -326,7 +335,8 @@ export class FakeStripe {
       successUrl: form.get('success_url') ?? '',
       cancelUrl: form.get('cancel_url'),
       expiresAt: Number(form.get('expires_at')),
-      metadata: metadataOf(form),
+      metadata: metadataOf(form, 'metadata'),
+      paymentMetadata: metadataOf(form, 'payment_intent_data[metadata]'),
       lines: lineItemsOf(form),
       paymentIntent: null,
       customer: null,
