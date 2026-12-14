@@ -138,6 +138,24 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       ]);
     });
 
+    it("names a format's line after the format's current name, found by its ID", () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'pizza', quantity: 1, variantId: 'margherita-id' });
+
+      menuChangesTo({
+        ...CHEZ_MARIE_LIVE_AT_BELLEVILLE,
+        upcomingMarkets: CHEZ_MARIE_LIVE_AT_BELLEVILLE.upcomingMarkets.map((market) => ({
+          ...market,
+          items: market.items.map((item) => ({
+            ...item,
+            variants: item.variants?.map((variant) => (variant.id === 'margherita-id' ? { ...variant, name: 'Napolitaine' } : variant)),
+          })),
+        })),
+      });
+
+      expect(basket.lines().map((line) => [line.name, line.quantity])).toEqual([['Pizza · Napolitaine', 1]]);
+    });
+
     it('makes one line of the same dish added twice', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
