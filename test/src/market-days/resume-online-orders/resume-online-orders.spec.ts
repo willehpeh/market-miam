@@ -28,6 +28,7 @@ describe('Resume Online Orders', () => {
   it.each([
     ['never paused', []],
     ['resumed already', [paused(TODAY, undefined, '10:40'), resumed(TODAY, '10:50')]],
+    ['whose timed pause has run out', [paused(TODAY, '10:55', '10:40')]],
   ])('takes resuming a day %s as a no-op, appending nothing', async (_, history) => {
     given(TODAY, ...history);
 
