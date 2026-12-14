@@ -193,6 +193,26 @@ describe('Ordering', () => {
     );
   });
 
+  it("checks out a format's line by its variantId", async () => {
+    visit();
+    const pizza = {
+      itemId: 'pizza',
+      name: 'Pizza',
+      description: '',
+      imageReference: '',
+      allergens: null,
+      variants: [{ id: 'pepperoni-id', name: 'Pepperoni', description: '', price: 1200 }, { id: 'margherita-id', name: 'Margherita', description: '', price: 900 }],
+    };
+    storefrontAnswers(chezMarieAt(belleville({ items: [pizza] })));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+    TestBed.inject(BasketFacade).add({ itemId: 'pizza', quantity: 1, variantId: 'pepperoni-id' });
+
+    ordering.checkOut();
+
+    const checkout = await checkoutRequest();
+    expect(checkout.request.body).toEqual(expect.objectContaining({ basket: [{ dishId: 'pizza', variantId: 'pepperoni-id', quantity: 1 }] }));
+  });
+
   it('checks out under the name the customer typed', async () => {
     readyToCheckOut();
 
