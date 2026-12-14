@@ -1,8 +1,7 @@
 import { LocalTime } from '@market-miam/common';
 import { ItemId, VariantId } from '../catalogue';
 import { MarketDayEvent, Menu } from '../market-day';
-import { SoldOutItems } from '../market-day/sold-out-items';
-import { SoldOutVariants } from '../market-day/sold-out-variants';
+import { MenuAvailability } from '../market-day/menu-availability';
 import { Pause, pauseOf } from '../market-day/pause';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
@@ -10,8 +9,7 @@ import { LiveDish, LiveMarketDay } from './live-market-day';
 
 export class Stand {
   private _menu = new Menu([]);
-  private _soldOut = new SoldOutItems();
-  private _soldOutVariants = new SoldOutVariants();
+  private _availability = new MenuAvailability();
   private _closed = false;
   private _pause: Pause = pauseOf();
 
@@ -19,14 +17,13 @@ export class Stand {
     switch (event.type) {
       case 'MarketDayMenuSet':
         this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)));
-        this._soldOut = this._soldOut.keptBy(this._menu);
-        this._soldOutVariants = this._soldOutVariants.keptBy(this._menu);
+        this._availability = this._availability.onMenu(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
-        this._soldOut = this._soldOut.with(new ItemId(event.payload.itemId));
+        this._availability = this._availability.soldOut(new ItemId(event.payload.itemId));
         break;
       case 'ItemMarkedAsAvailable':
-        this._soldOut = this._soldOut.without(new ItemId(event.payload.itemId));
+        this._availability = this._availability.available(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayClosed':
         this._closed = true;
@@ -41,10 +38,10 @@ export class Stand {
         this._pause = pauseOf();
         break;
       case 'VariantMarkedAsSoldOut':
-        this._soldOutVariants = this._soldOutVariants.with(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        this._availability = this._availability.variantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
       case 'VariantMarkedAsAvailable':
-        this._soldOutVariants = this._soldOutVariants.without(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        this._availability = this._availability.variantAvailable(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
       case 'MarketDayBilanRecorded':
         break;
@@ -66,11 +63,11 @@ export class Stand {
 
   private dishFrom(item: CatalogueViewItem, usualVatBasisPoints: number | undefined): LiveDish {
     const itemId = new ItemId(item.itemId);
-    const soldOutWhole = this._soldOut.includes(itemId);
+    const soldOutWhole = this._availability.isSoldOut(itemId);
     const variants = item.variants?.map(({ id, name, price }) => ({
       name,
       price,
-      soldOut: soldOutWhole || this._soldOutVariants.includes(itemId, new VariantId(id)),
+      soldOut: soldOutWhole || this._availability.hasSoldOut(itemId, new VariantId(id)),
     }));
     return {
       itemId: item.itemId,
