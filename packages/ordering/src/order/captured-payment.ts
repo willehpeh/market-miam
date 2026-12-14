@@ -51,10 +51,10 @@ export class CapturedPayment {
   }
 
   isRefundedInFull(): boolean {
-    return this._amount.isCoveredBy(this.refundsStanding());
+    return this._amount.isCoveredBy(this.standingRefunds());
   }
 
-  private refundsStanding(): Amount[] {
+  private standingRefunds(): Amount[] {
     return [...this._refunds].filter(([refundId]) => !this._failedRefunds.has(refundId)).map(([, amount]) => amount);
   }
 }
