@@ -12,7 +12,7 @@ import {
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { available, closed, menuSet, paused, reopened, soldOut } from '../market-day-events';
+import { available, closed, menuSet, paused, reopened, resumed, soldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const fridaysAtBelleville: MarketScheduleView = {
@@ -204,6 +204,12 @@ describe('Find Live Market Day', () => {
 
   it('reports no pause once the time it ends has passed', async () => {
     given(menuSet(TODAY, 'item-1'), paused(TODAY, '10:55', '10:40'));
+
+    expect((await findLiveDay())?.pause).toBeUndefined();
+  });
+
+  it('reports no pause once the vendor resumes online orders', async () => {
+    given(menuSet(TODAY, 'item-1'), paused(TODAY, undefined, '10:40'), resumed(TODAY, '10:50'));
 
     expect((await findLiveDay())?.pause).toBeUndefined();
   });
