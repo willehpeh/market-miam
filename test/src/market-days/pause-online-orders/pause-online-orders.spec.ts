@@ -1,7 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InvalidPauseDurationError } from '@market-miam/market-days';
+import { InvalidPauseDurationError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
-import { TODAY } from '../set-market-day-menu/test-data';
+import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -39,6 +39,15 @@ describe('Pause Online Orders', () => {
     ['holding a fraction of a minute', 20.5],
   ])('refuses a pause %s, recording nothing', async (_, minutes) => {
     await expect(pause(TODAY, minutes)).rejects.toThrow(InvalidPauseDurationError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    SATURDAY,
+    LAST_SATURDAY,
+  ])('refuses pausing a day that is not today: %s', async (date) => {
+    await expect(pause(date, 20)).rejects.toThrow(MarketDayNotTodayError);
 
     expect(store.newEvents()).toEqual([]);
   });
