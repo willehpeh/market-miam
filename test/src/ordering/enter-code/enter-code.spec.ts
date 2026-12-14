@@ -98,4 +98,15 @@ describe('Enter Code', () => {
     await expect(entry).resolves.toEqual({ outcome: 'refunded', orderId: new OrderId('order-id') });
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('collects an order refunded in part', async () => {
+    given(...paidOrder('order-id', '123456'), paymentRefunded({ amount: 500 }));
+
+    const entry = await enterAt('2026-11-21T11:50:00.000Z', '123456');
+
+    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
+    ]);
+  });
 });
