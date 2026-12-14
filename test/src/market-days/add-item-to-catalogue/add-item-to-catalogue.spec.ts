@@ -1,6 +1,7 @@
 import {
   AddItemToCatalogue,
   AddItemToCatalogueHandler,
+  DuplicateVariantIdError,
   DuplicateVariantNameError,
   InvalidPriceError,
   InvalidItemPricingError,
@@ -15,8 +16,6 @@ import { EmptyValueError } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { TestAddItemToCatalogue } from './test-data';
-
-class DuplicateVariantIdError extends Error {}
 
 describe('Add Item To Catalogue', () => {
   let store: InMemoryEventStore;

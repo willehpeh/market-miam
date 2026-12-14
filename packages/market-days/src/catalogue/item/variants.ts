@@ -2,6 +2,7 @@ import { Variant } from './variant';
 import { VariantId } from './variant-id';
 import { TooFewVariantsError } from '../errors/too-few-variants.error';
 import { DuplicateVariantNameError } from '../errors/duplicate-variant-name.error';
+import { DuplicateVariantIdError } from '../errors/duplicate-variant-id.error';
 
 export class Variants {
   private readonly _variants: Variant[];
@@ -13,6 +14,10 @@ export class Variants {
     const names = variants.map(variant => variant.value().name);
     if (new Set(names).size !== names.length) {
       throw new DuplicateVariantNameError('Variant names must be unique within an item');
+    }
+    const ids = variants.map(variant => variant.value().id);
+    if (new Set(ids).size !== ids.length) {
+      throw new DuplicateVariantIdError('Variant IDs must be unique within an item');
     }
     this._variants = variants;
   }
