@@ -14,7 +14,8 @@ change, and a float rounds.
   sent to Stripe) the field is named for its unit, `vatBasisPoints`; prices stay in cents, as they
   have always been, under their own names.
 - **Inside Ordering it is a `VatRate`**, made only by `VatRate.fromBasisPoints`, so no call site can
-  read 550 as anything else. `DishOnSale` holds it and puts it on each line it prices.
+  read 550 as anything else. Each `Offering` on the trading day's menu holds it and puts it on
+  the line it prices.
 - **A vendor under the *franchise en base* has no rate**: the field is absent, not zero, since
   "not applicable" is not a zero rate.
 
