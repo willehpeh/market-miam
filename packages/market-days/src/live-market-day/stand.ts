@@ -67,7 +67,7 @@ export class Stand {
       itemId: item.itemId,
       name: item.name,
       price: item.price,
-      variants: item.variants?.map(({ id, name, price }) => ({ name, price, soldOut: availability.isVariantSoldOut(new VariantId(id)) })),
+      variants: item.variants?.map(({ id, name, price }) => ({ id, name, price, soldOut: availability.isVariantSoldOut(new VariantId(id)) })),
       vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
       soldOut: availability.isSoldOutAcross(item.variants?.map(({ id }) => new VariantId(id)) ?? []),
     };

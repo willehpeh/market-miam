@@ -111,11 +111,19 @@ describe('Find Live Market Day', () => {
         itemId: 'item-2',
         name: 'Pizza',
         variants: [
-          { name: 'Margherita', price: 900, soldOut: false },
-          { name: 'Pepperoni', price: 1200, soldOut: true },
+          { id: 'margherita-id', name: 'Margherita', price: 900, soldOut: false },
+          { id: 'pepperoni-id', name: 'Pepperoni', price: 1200, soldOut: true },
         ],
         soldOut: false,
       },
+    ]);
+  });
+
+  it('gives each variant its ID', async () => {
+    given(menuSet(TODAY, 'item-2'));
+
+    expect((await findLiveDay())?.dishes).toMatchObject([
+      { itemId: 'item-2', variants: [{ id: 'margherita-id', name: 'Margherita' }, { id: 'pepperoni-id', name: 'Pepperoni' }] },
     ]);
   });
 
@@ -133,8 +141,8 @@ describe('Find Live Market Day', () => {
     expect((await findLiveDay())?.dishes).toEqual([
       expect.objectContaining({
         variants: [
-          { name: 'Margherita', price: 900, soldOut: true },
-          { name: 'Pepperoni', price: 1200, soldOut: true },
+          { id: 'margherita-id', name: 'Margherita', price: 900, soldOut: true },
+          { id: 'pepperoni-id', name: 'Pepperoni', price: 1200, soldOut: true },
         ],
       }),
     ]);

@@ -5,7 +5,7 @@ export type LiveDish = {
   itemId: string;
   name: string;
   price?: number;
-  variants?: { name: string; price: number; soldOut: boolean }[];
+  variants?: { id: string; name: string; price: number; soldOut: boolean }[];
   vatBasisPoints?: number;
   soldOut: boolean;
 };
