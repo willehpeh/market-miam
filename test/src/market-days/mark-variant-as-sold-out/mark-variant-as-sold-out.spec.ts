@@ -78,4 +78,12 @@ describe('Mark Variant As Sold Out', () => {
     await expect(() => markSoldOut(date, 'grande-id')).rejects.toThrow(error);
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('marks a variant sold out again once its dish returns to the menu', async () => {
+    given(TODAY, menuSet(TODAY, 'pizza'), variantSoldOut(TODAY, 'pizza', 'grande-id'), menuSet(TODAY, 'item-1'), menuSet(TODAY, 'pizza'));
+
+    await markSoldOut(TODAY, 'grande-id');
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ type: 'VariantMarkedAsSoldOut' })]);
+  });
 });
