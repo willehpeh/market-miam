@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -225,6 +225,21 @@ export const orderNotCollected = (overrides: Partial<OrderNotCollected['payload'
     marketId: order.marketId,
     date: order.date,
     notCollectedAt: new Instant(receivedAt).plusMinutes(80).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const orderForfeitedByVendor = (overrides: Partial<OrderForfeitedByVendor['payload']> = {}): OrderForfeitedByVendor => ({
+  type: 'OrderForfeitedByVendor',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    accountId,
+    forfeitedAt: new Instant(receivedAt).plusMinutes(80).value(),
     ...overrides,
   },
   version: 1,
