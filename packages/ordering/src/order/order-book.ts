@@ -133,7 +133,7 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
   }
 
-  recordRefund(orderId: OrderId, refundId: RefundId, amount: number, refundedAt: Instant) {
+  recordRefund(orderId: OrderId, refundId: RefundId, amount: Amount, refundedAt: Instant) {
     const hold = this.holdOf(orderId);
     const payment = this.capturedPaymentOf(orderId);
     if (payment.hasRefund(refundId)) {
@@ -549,10 +549,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentRefunded(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: number, refundedAt: Instant): PaymentRefunded {
+  private paymentRefunded(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, refundedAt: Instant): PaymentRefunded {
     return {
       type: 'PaymentRefunded',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, refundedAt: refundedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), refundedAt: refundedAt.value() },
       version: 1,
     };
   }
