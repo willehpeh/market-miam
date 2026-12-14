@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentRefunded, paymentTaken, unmatchedCodeEntered } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentRefunded, paymentTaken, refundFailed, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -90,6 +90,7 @@ describe('Enter Code', () => {
     ['in one refund', [paymentRefunded()]],
     ['in two parts reaching its amount', [paymentRefunded({ refundId: 're_test_1', amount: 500 }), paymentRefunded({ refundId: 're_test_2', amount: 1350 })]],
     ['after it was not collected', [orderNotCollected(), paymentRefunded()]],
+    ['by a refund that then failed', [paymentRefunded(), refundFailed()]],
   ])('answers that the code’s order was refunded in full %s, recording nothing', async (_, refunds) => {
     given(...paidOrder('order-id', '123456'), ...refunds);
 
