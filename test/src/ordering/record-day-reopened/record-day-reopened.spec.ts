@@ -30,4 +30,16 @@ describe('Record Day Reopened', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...dayReopened({ reopenedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
   });
+
+  it.each([
+    ['that is empty', []],
+    ['never closed', [orderPlaced()]],
+    ['already reopened', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing(), dayReopened()]],
+  ])('records nothing on a book %s', async (_, history) => {
+    given(...history);
+
+    await reopenAt('2026-11-21T11:50:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
