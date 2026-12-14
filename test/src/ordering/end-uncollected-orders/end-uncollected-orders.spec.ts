@@ -2,7 +2,26 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
+
+type OrderForfeitedByVendor = DomainEvent<'OrderForfeitedByVendor', {
+  vendorId: string;
+  orderId: string;
+  marketId: string;
+  date: string;
+  paymentId: string;
+  accountId: string;
+  forfeitedAt: string;
+}>;
+
+const orderForfeitedByVendor = (forfeitedAt: string): OrderForfeitedByVendor => {
+  const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
+  return {
+    type: 'OrderForfeitedByVendor',
+    payload: { vendorId, orderId, marketId, date, paymentId, accountId, forfeitedAt },
+    version: 1,
+  };
+};
 
 describe('End Uncollected Orders', () => {
   let store: InMemoryEventStore;
@@ -33,6 +52,17 @@ describe('End Uncollected Orders', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderNotCollected({ notCollectedAt: '2026-11-21T13:05:00.000Z' }) }),
+    ]);
+  });
+
+  it('records it forfeited by the vendor when the day was closed by hand and not reopened', async () => {
+    await given(orderPlaced(), orderAccepted(), paymentTaken(), dayClosedByHand({ closedAt: '2026-11-21T11:50:00.000Z' }));
+    tradingDays.end();
+
+    await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderForfeitedByVendor('2026-11-21T13:05:00.000Z') }),
     ]);
   });
 });
