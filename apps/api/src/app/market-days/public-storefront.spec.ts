@@ -316,6 +316,25 @@ describe('Public storefront', () => {
     });
   });
 
+  it('answers each variant’s id, on the carte and a market day’s menu', async () => {
+    await seedStorefront([opened, infoEdited, coverSet, published]);
+    await seedSchedule([scheduleRegistered]);
+    await seedCatalogue([
+      { type: 'ItemAddedToCatalogue', payload: { itemId: 'pizza', name: 'Pizza', description: '', variants: [
+        { id: 'petite-id', name: 'Petite', description: '', price: 900 },
+        { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
+      ] }, version: 1 },
+    ]);
+    await seedMarketDay('market-1', '2026-06-23', [
+      { type: 'MarketDayMenuSet', payload: { itemIds: ['pizza'], marketId: 'market-1', date: '2026-06-23' }, version: 1 },
+    ]);
+
+    const res = await request(app.getHttpServer()).get('/public/storefront/acme').expect(200);
+    const variants = [{ id: 'petite-id', name: 'Petite' }, { id: 'grande-id', name: 'Grande' }];
+    expect(res.body.items).toMatchObject([{ itemId: 'pizza', variants }]);
+    expect(res.body.upcomingMarkets[0]).toMatchObject({ date: '2026-06-23', items: [{ itemId: 'pizza', variants }] });
+  });
+
   it('keeps a market day the vendor declared absent from, flagged as cancelled', async () => {
     await seedStorefront([opened, infoEdited, coverSet, published]);
     await seedSchedule([
