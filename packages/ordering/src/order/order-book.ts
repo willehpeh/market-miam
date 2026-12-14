@@ -32,7 +32,6 @@ export class OrderBook extends Aggregate {
   private readonly _paidOrdersByCode = new Map<string, OrderId>();
   private readonly _paidOrders = new Set<string>();
   private readonly _releasedHolds = new Set<string>();
-  private readonly _paymentsCapturedByHand = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
   private readonly _noShows = new Set<string>();
   private readonly _forfeitedOrders = new Set<string>();
@@ -124,7 +123,7 @@ export class OrderBook extends Aggregate {
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, amount: number, takenAt: Instant) {
-    if (this._paidOrders.has(orderId.value()) || this._paymentsCapturedByHand.has(orderId.value())) {
+    if (this._capturedPayments.has(orderId.value())) {
       return;
     }
     if (!this._acceptedOrders.has(orderId.value())) {
@@ -263,7 +262,6 @@ export class OrderBook extends Aggregate {
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(event.payload.amount));
         break;
       case 'PaymentCapturedByHand':
-        this._paymentsCapturedByHand.add(event.payload.orderId);
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(event.payload.amount));
         this.closeIfOpen(event.payload.orderId, 'captured-by-hand');
         break;
