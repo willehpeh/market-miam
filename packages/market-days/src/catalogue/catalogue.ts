@@ -173,10 +173,6 @@ export class Catalogue extends Aggregate {
     this.itemWithId(itemId).confirmOffers(variantId);
   }
 
-  confirmSoldWhole(itemId: ItemId): void {
-    this.itemWithId(itemId).confirmSoldWhole();
-  }
-
   confirmAll(itemIds: ItemId[]): void {
     itemIds.forEach(itemId => this.assertHasItem(itemId));
   }

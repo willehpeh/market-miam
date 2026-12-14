@@ -2,6 +2,8 @@ import { Aggregate } from '@market-miam/event-sourcing';
 import { LocalDate, LocalTime } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import {
+  ItemMarkedAsAvailable,
+  ItemMarkedAsSoldOut,
   MarketDayBilanRecorded,
   MarketDayClosed,
   MarketDayEvent,
@@ -116,9 +118,35 @@ export class MarketDay extends Aggregate {
   }
 
   // Stricter than setMenu's past-only guard: planning ahead is legal, availability is a
-  // claim about right now (LIVE-MODE-PLAN.md decision 16).
-  markItemAsSoldOut(itemId: ItemId, time: LocalTime) {
-    this.markAvailability(itemId, time, true);
+  // claim about right now (LIVE-MODE-PLAN.md decision 16). A re-statement of the current
+  // state appends nothing, or a duplicate event would corrupt the availability timeline
+  // (decision 36; same stance as setMenu unchanged).
+  markItemAsSoldOut(itemId: ItemId, dish: Item, time: LocalTime) {
+    this.assertMarkable(itemId);
+    dish.confirmSoldWhole();
+    if (this._soldOut.includes(itemId)) {
+      return;
+    }
+    const event: ItemMarkedAsSoldOut = {
+      type: 'ItemMarkedAsSoldOut',
+      payload: { itemId: itemId.value(), ...this.stampedAt(time) },
+      version: 1
+    };
+    this.raise(event);
+  }
+
+  markItemAsAvailable(itemId: ItemId, dish: Item, time: LocalTime) {
+    this.assertMarkable(itemId);
+    if (!this._soldOut.includes(itemId)) {
+      dish.confirmSoldWhole();
+      return;
+    }
+    const event: ItemMarkedAsAvailable = {
+      type: 'ItemMarkedAsAvailable',
+      payload: { itemId: itemId.value(), ...this.stampedAt(time) },
+      version: 1
+    };
+    this.raise(event);
   }
 
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, time: LocalTime) {
@@ -147,35 +175,8 @@ export class MarketDay extends Aggregate {
     this.raise(event);
   }
 
-  markItemAsAvailable(itemId: ItemId, dish: Item, time: LocalTime) {
-    if (this.isMarkedSoldOut(itemId)) {
-      this.markAvailability(itemId, time, false);
-      return;
-    }
-    this.assertMarkable(itemId);
-    dish.confirmSoldWhole();
-  }
-
-  private isMarkedSoldOut(itemId: ItemId): boolean {
-    return this._soldOut.includes(itemId);
-  }
-
-  // Both directions, one set of guards: the pair drifted apart once already, when decision
-  // 29's closed guard had to be added to each by hand. The no-op rule is one statement here
-  // rather than two that must stay each other's negation — a re-statement of the current
-  // state appends nothing, or a duplicate event would corrupt the availability timeline
-  // (decision 36; same stance as setMenu unchanged).
-  private markAvailability(itemId: ItemId, time: LocalTime, soldOut: boolean): void {
-    this.assertMarkable(itemId);
-    if (this._soldOut.includes(itemId) === soldOut) {
-      return;
-    }
-    const payload = { itemId: itemId.value(), ...this.stampedAt(time) };
-    this.raise(soldOut
-      ? { type: 'ItemMarkedAsSoldOut', payload, version: 1 }
-      : { type: 'ItemMarkedAsAvailable', payload, version: 1 });
-  }
-
+  // One set of guards for every mark: the pair drifted apart once already, when decision
+  // 29's closed guard had to be added to each by hand.
   private assertMarkable(itemId: ItemId): void {
     if (this.notToday()) {
       throw new MarketDayNotTodayError();
