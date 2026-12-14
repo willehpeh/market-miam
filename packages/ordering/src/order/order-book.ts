@@ -145,7 +145,7 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: number, failedAt: Instant) {
+  recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: Amount, failedAt: Instant) {
     const hold = this.holdOf(orderId);
     if (this.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
       return;
@@ -557,10 +557,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: number, failedAt: Instant): RefundFailed {
+  private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, failedAt: Instant): RefundFailed {
     return {
       type: 'RefundFailed',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, failedAt: failedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
       version: 1,
     };
   }

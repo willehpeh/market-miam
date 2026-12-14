@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
-import { OrderBooks, PaymentId, RefundId } from '../order';
+import { Amount, OrderBooks, PaymentId, RefundId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 import { RecordRefundFailed } from './record-refund-failed';
@@ -15,7 +15,7 @@ export class RecordRefundFailedHandler implements ICommandHandler<RecordRefundFa
   async execute({ accountId, paymentId, refundId, amount, failedAt }: RecordRefundFailed): Promise<void> {
     const { marketDay, orderId } = await this.payments.orderOf(new PaymentAccountId(accountId), new PaymentId(paymentId));
     const book = await this.orderBooks.forDay(marketDay);
-    book.recordRefundFailure(orderId, new RefundId(refundId), amount, new Instant(failedAt));
+    book.recordRefundFailure(orderId, new RefundId(refundId), new Amount(amount), new Instant(failedAt));
     await this.orderBooks.save(book, marketDay.vendorId());
   }
 }
