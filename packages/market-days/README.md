@@ -64,3 +64,10 @@ npx nx test test              # the suite that exercises this package
 npx nx test:container test    # its Postgres read models against a real database
 npx nx typecheck market-days
 ```
+
+A write-side spec builds its commands through `test/src/market-days/market-day-harness.ts`, on a clock fixed at 11:00
+in Paris on `TODAY`, and states its Given with the builders in `market-day-events.ts`, typed against the domain's
+events; a dish in the catalogue comes from `test/src/seed-catalogue.ts`. A view store is held to its in-memory fake by
+a contract (`*.contract.ts`), run in memory by `in-memory-*.contract.spec.ts` and on Postgres by
+`postgres/*.container.spec.ts`. A new event's builder joins `market-day-events.ts` once the event exists, in a
+preparation commit before the first red that seeds it.

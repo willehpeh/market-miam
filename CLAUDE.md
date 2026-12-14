@@ -44,11 +44,13 @@ npx nx run test:test:container
 
 With no Docker at all, as in a Claude Code web or mobile container, which has the Postgres 16
 server installed, run a throwaway cluster as the `postgres` user and hand the harness a database
-whose name ends in `_test`:
+whose name ends in `_test`. `setsid` keeps the server up once the shell that started it exits, which otherwise stops
+it; when `pg_isready -h localhost -p 5433` fails later, run the `pg_ctl` line again, without `initdb`:
 
 ```sh
-su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D ~/lifecycle/data -U postgres --auth=trust \
-  && /usr/lib/postgresql/16/bin/pg_ctl -D ~/lifecycle/data -o '-p 5433 -c listen_addresses=localhost' -l ~/lifecycle/server.log start"
+su postgres -s /bin/bash -c "/usr/lib/postgresql/16/bin/initdb -D ~/lifecycle/data -U postgres --auth=trust"
+su postgres -s /bin/bash -c "setsid /usr/lib/postgresql/16/bin/pg_ctl -D ~/lifecycle/data \
+  -o '-p 5433 -c listen_addresses=localhost' -l ~/lifecycle/server.log start" < /dev/null
 psql postgres://postgres@localhost:5433/postgres -c 'CREATE DATABASE lifecycle_test'
 TEST_POSTGRES_URL=postgres://postgres@localhost:5433/lifecycle_test npx nx scenario api
 ```
@@ -189,8 +191,8 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   with the decisions and what was rejected in a temporary `docs/<ITEM>-SPECS.md` the backlog item points at. Build
   from spec 1, putting back to the owner anything the decisions didn't foresee. After the last spec, a wide refactor
   sweep for naming and object design, above all where a comment or a helper could go through a better design or
-  name. When it lands: amend the ADR it shapes and the plan's rows, delete the specs file and the item, and
-  renumber the rest and their cross-references.
+  name. It lands on `main` only when the owner says so: then amend the ADR it shapes and the plan's rows, delete the
+  specs file and the item, and renumber the rest and their cross-references.
 - **A decision lives in the backlog item it shapes** until the item lands, and in an ADR when it is hard to reverse
   or crosses contexts, written when the code lands; once built, the code and its specs hold it. The ordering plan (`docs/ORDERING-PLAN.md`) holds the rules, the order's flow and the
   questions open with outsiders: what was decided and why, never how. A decision in the plan is a default: when
