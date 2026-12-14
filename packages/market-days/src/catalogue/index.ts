@@ -7,6 +7,7 @@ export * from './errors/duplicate-variant-name.error';
 export * from './errors/duplicate-variant-id.error';
 export * from './errors/dish-without-variants.error';
 export * from './errors/unknown-variant.error';
+export * from './errors/dish-sold-by-variant.error';
 export * from './errors/incomplete-reorder.error';
 export * from './errors/unknown-allergen.error';
 export * from './catalogues';

@@ -65,8 +65,8 @@ export function marketDayHarness(now?: string) {
   seedCatalogue(store, 'vendor-1', 'item-1', 'item-2');
   const catalogues = new Catalogues(events);
   const menus = new SetMarketDayMenuHandler(marketDays, catalogues);
-  const soldOut = new MarkItemAsSoldOutHandler(marketDays, clock);
-  const available = new MarkItemAsAvailableHandler(marketDays, clock);
+  const soldOut = new MarkItemAsSoldOutHandler(marketDays, catalogues, clock);
+  const available = new MarkItemAsAvailableHandler(marketDays, catalogues, clock);
   const schedules = new RegisterMarketScheduleHandler(calendars);
   const amendments = new AmendMarketScheduleHandler(calendars);
   const closes = new CloseMarketDayHandler(marketDays, clock);

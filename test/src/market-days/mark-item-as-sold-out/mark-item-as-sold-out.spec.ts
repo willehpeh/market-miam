@@ -1,11 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { ItemNotPlannedError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
+import { DishSoldByVariantError, ItemNotPlannedError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded } from '../catalogue-events';
 import { available, closed, menuSet, reopened, soldOut } from '../market-day-events';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
-
-class DishSoldByVariantError extends Error {}
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
   { id: 'petite-id', name: 'Petite', description: '', price: 900 },

@@ -45,6 +45,10 @@ export class Item {
     this._pricing.confirmOffers(variantId);
   }
 
+  confirmSoldWhole(): void {
+    this._pricing.confirmSoldWhole();
+  }
+
   changePhoto(imageReference: ImageReference): void {
     this._imageReference = imageReference;
   }
