@@ -25,7 +25,7 @@ type StripePage = { url: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
-type StripePayment = { metadata: Record<string, string> };
+type StripePayment = { metadata: Record<string, string>; amount_received: number };
 
 type StripePaidPage = {
   metadata: Record<string, string>;
@@ -50,8 +50,12 @@ export class StripePayments implements Payments {
     return new Url(url);
   }
 
-  capture(): Promise<void> {
-    throw new Error('StripePayments does not capture yet');
+  async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, {
+      form: new StripeForm(),
+      idempotencyKey: `capture-${paymentId.value()}`,
+      account: accountId.value(),
+    });
   }
 
   release(): Promise<void> {
@@ -62,8 +66,10 @@ export class StripePayments implements Payments {
     throw new Error('StripePayments does not refund yet');
   }
 
-  amountTaken(): Promise<Amount> {
-    throw new Error('StripePayments does not read the amount taken yet');
+  async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
+    const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
+    const { amount_received } = (await response.json()) as StripePayment;
+    return new Amount(amount_received);
   }
 
   async orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {

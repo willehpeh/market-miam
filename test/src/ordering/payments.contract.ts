@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -61,6 +61,16 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       const { order } = await payments.completedCheckout(accountId, checkoutId);
 
       expect(await payments.orderOf(accountId, order.paymentId)).toStrictEqual({ marketDay: checkout.marketDay, orderId: checkout.orderId });
+    });
+
+    it('answers the amount taken from a captured payment as its checkout’s total', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+      await payments.capture(accountId, order.paymentId);
+
+      expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });
 
     it('sends a customer whose card is held to the checkout’s success address', async () => {
