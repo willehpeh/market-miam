@@ -3,6 +3,7 @@ import { BasketLine, BasketLineSnapshot } from './basket-line';
 
 export type OrderLineSnapshot = BasketLineSnapshot & {
   name: string;
+  variant?: string;
   unitPrice: number;
   vatBasisPoints?: number;
 };
@@ -13,14 +14,16 @@ export class OrderLine {
     private readonly name: string,
     private readonly unitPrice: number,
     private readonly vatRate: VatRate | undefined,
+    private readonly variant?: string,
   ) {}
 
-  static from({ name, unitPrice, vatBasisPoints, ...line }: OrderLineSnapshot): OrderLine {
+  static from({ name, variant, unitPrice, vatBasisPoints, ...line }: OrderLineSnapshot): OrderLine {
     return new OrderLine(
       BasketLine.from(line),
       name,
       unitPrice,
       vatBasisPoints === undefined ? undefined : VatRate.fromBasisPoints(vatBasisPoints),
+      variant,
     );
   }
 
@@ -36,6 +39,7 @@ export class OrderLine {
     return {
       ...this.line.snapshot(),
       name: this.name,
+      ...(this.variant === undefined ? {} : { variant: this.variant }),
       unitPrice: this.unitPrice,
       ...(this.vatRate === undefined ? {} : { vatBasisPoints: this.vatRate.basisPoints() }),
     };

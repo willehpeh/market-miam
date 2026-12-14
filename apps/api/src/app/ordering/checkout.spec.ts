@@ -46,7 +46,7 @@ describe('Starting a checkout over HTTP', () => {
       date: TUESDAY,
       lines: [
         { dishId: 'item-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
-        { dishId: 'item-2', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
+        { dishId: 'item-2', variantId: 'Pepperoni', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
       ],
       acceptedTermsOfSale: TERMS_OF_SALE,
     });

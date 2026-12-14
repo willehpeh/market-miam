@@ -1,9 +1,7 @@
-import { DishOnSale, EndingDay, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
+import { DishOnSale, OfferedVariant, EndingDay, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
-
-type OfferedVariant = { id: string; name: string; unitPrice: number };
 
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true, paused: false };
@@ -17,8 +15,7 @@ export class InMemoryTradingDays implements TradingDays {
 
   offerVariants(dishId: string, name: string, variants: OfferedVariant[], vatRate?: VatRate): void {
     this.variantDishes.set(dishId, { name, variants, vatRate });
-    const unitPrices = Object.fromEntries(variants.map(variant => [variant.name, variant.unitPrice]));
-    this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(unitPrices), vatRate));
+    this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(variants), vatRate));
   }
 
   markVariantSoldOut(dishId: string, variantId: string): void {

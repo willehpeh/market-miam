@@ -21,7 +21,7 @@ export function aCheckout(): Checkout {
     marketDay: VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'market-1', date: '2026-12-12' }),
     lines: [
       OrderLine.from({ dishId: 'dish-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1250 }),
-      OrderLine.from({ dishId: 'dish-2', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 }),
+      OrderLine.from({ dishId: 'dish-2', variantId: 'petite-id', name: 'Tarte', variant: 'Petite', quantity: 1, unitPrice: 650 }),
     ],
     expiresAt: new Instant(new Date(Date.now() + 31 * 60_000).toISOString()),
     customerName: new CustomerName(undefined),

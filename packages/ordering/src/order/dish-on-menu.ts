@@ -21,7 +21,7 @@ export class DishOnSale implements DishOnMenu {
   }
 
   lineFor(line: BasketLine): OrderLine {
-    return new OrderLine(line, this.name, this.pricing.unitPriceFor(line), this.vatRate);
+    return this.pricing.lineFor(line, this.name, this.vatRate);
   }
 }
 

@@ -1,34 +1,38 @@
+import { VatRate } from '@market-miam/shared-kernel';
 import { BasketLine } from './basket-line';
 import { BasketRefusedError } from './basket-refused.error';
+import { OrderLine } from './order-line';
+
+export type OfferedVariant = { id: string; name: string; unitPrice: number };
 
 export interface DishPricing {
-  unitPriceFor(line: BasketLine): number;
+  lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine;
 }
 
 export class FlatPricing implements DishPricing {
   constructor(private readonly unitPrice: number) {}
 
-  unitPriceFor(line: BasketLine): number {
-    if (line.variant() !== undefined) {
+  lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine {
+    if (line.variantId() !== undefined) {
       throw new BasketRefusedError('sold-out');
     }
-    return this.unitPrice;
+    return new OrderLine(line, name, this.unitPrice, vatRate);
   }
 }
 
 export class VariantPricing implements DishPricing {
-  private readonly unitPrices: Map<string, number>;
+  private readonly variants: Map<string, OfferedVariant>;
 
-  constructor(unitPrices: Record<string, number>) {
-    this.unitPrices = new Map(Object.entries(unitPrices));
+  constructor(variants: OfferedVariant[]) {
+    this.variants = new Map(variants.map(variant => [variant.id, variant]));
   }
 
-  unitPriceFor(line: BasketLine): number {
-    const variant = line.variant();
-    const unitPrice = variant === undefined ? undefined : this.unitPrices.get(variant.value());
-    if (unitPrice === undefined) {
+  lineFor(line: BasketLine, name: string, vatRate: VatRate | undefined): OrderLine {
+    const variantId = line.variantId();
+    const variant = variantId === undefined ? undefined : this.variants.get(variantId.value());
+    if (variant === undefined) {
       throw new BasketRefusedError('sold-out');
     }
-    return unitPrice;
+    return new OrderLine(line, name, variant.unitPrice, vatRate, variant.name);
   }
 }

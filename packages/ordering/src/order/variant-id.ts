@@ -1,6 +1,6 @@
 import { NonEmptyText } from '@market-miam/common';
 
-export class Variant {
+export class VariantId {
   private readonly _value: NonEmptyText;
 
   constructor(value: string) {

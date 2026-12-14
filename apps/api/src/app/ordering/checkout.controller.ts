@@ -27,6 +27,6 @@ export class CheckoutController {
     @Param('subdomain') subdomain: string,
     @Body(shapeOf(CheckoutRequest)) { marketId, basket, acceptedTermsOfSale, customerName }: z.infer<typeof CheckoutRequest>,
   ): Promise<{ url: string }> {
-    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket, acceptedTermsOfSale, customerName)) };
+    return { url: await this.commands.execute(new StartCheckout(subdomain, marketId, basket.map(({ variant, ...line }) => ({ ...line, variantId: variant })), acceptedTermsOfSale, customerName)) };
   }
 }

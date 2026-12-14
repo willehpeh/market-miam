@@ -111,20 +111,21 @@ export class StripePayments implements Payments {
   }
 
   private lineItemFor(line: OrderLine, index: number): Record<string, string> {
-    const { dishId, variant, quantity, name, unitPrice, vatBasisPoints } = line.snapshot();
+    const { dishId, variantId, variant, quantity, name, unitPrice, vatBasisPoints } = line.snapshot();
     const item = `line_items[${index}]`;
     return {
       ...formFields(item, { quantity: String(quantity) }),
       ...formFields(`${item}[price_data]`, { currency: 'eur', unit_amount: String(unitPrice) }),
       ...formFields(`${item}[price_data][product_data]`, { name }),
-      ...formFields(`${item}[metadata]`, { dishId, variant, vatBasisPoints: vatBasisPoints?.toString() }),
+      ...formFields(`${item}[metadata]`, { dishId, variantId, variant, vatBasisPoints: vatBasisPoints?.toString() }),
     };
   }
 
   private lineFrom({ description, quantity, metadata, price }: StripeLineItem): OrderLine {
-    const { dishId, variant, vatBasisPoints } = metadata;
+    const { dishId, variantId, variant, vatBasisPoints } = metadata;
     return OrderLine.from({
       dishId,
+      variantId,
       variant,
       quantity,
       name: description,

@@ -1,28 +1,28 @@
 import { DishId } from './dish-id';
-import { Variant } from './variant';
+import { VariantId } from './variant-id';
 
 export type BasketLineSnapshot = {
   dishId: string;
-  variant?: string;
+  variantId?: string;
   quantity: number;
 };
 
 export class BasketLine {
   constructor(
     private readonly dish: DishId,
-    private readonly chosenVariant: Variant | undefined,
+    private readonly chosenVariant: VariantId | undefined,
     private readonly quantity: number,
   ) {}
 
-  static from({ dishId, variant, quantity }: BasketLineSnapshot): BasketLine {
-    return new BasketLine(new DishId(dishId), variant === undefined ? undefined : new Variant(variant), quantity);
+  static from({ dishId, variantId, quantity }: BasketLineSnapshot): BasketLine {
+    return new BasketLine(new DishId(dishId), variantId === undefined ? undefined : new VariantId(variantId), quantity);
   }
 
   dishId(): DishId {
     return this.dish;
   }
 
-  variant(): Variant | undefined {
+  variantId(): VariantId | undefined {
     return this.chosenVariant;
   }
 
@@ -33,7 +33,7 @@ export class BasketLine {
   snapshot(): BasketLineSnapshot {
     return {
       dishId: this.dish.value(),
-      ...(this.chosenVariant === undefined ? {} : { variant: this.chosenVariant.value() }),
+      ...(this.chosenVariant === undefined ? {} : { variantId: this.chosenVariant.value() }),
       quantity: this.quantity,
     };
   }

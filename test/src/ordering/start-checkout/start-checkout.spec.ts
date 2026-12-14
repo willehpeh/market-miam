@@ -238,7 +238,7 @@ describe('Start Checkout', () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA]);
 
     await expect(
-      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: '', quantity: 1 }], TERMS_OF_SALE)),
+      handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variantId: '', quantity: 1 }], TERMS_OF_SALE)),
     ).rejects.toThrow(EmptyValueError);
   });
 
@@ -250,8 +250,8 @@ describe('Start Checkout', () => {
 
   it.each<[string, BasketLineSnapshot]>([
     ['a dish with variants and none chosen', { dishId: 'pizza-id', quantity: 1 }],
-    ['a variant the dish doesn’t have', { dishId: 'pizza-id', variant: 'Calzone', quantity: 1 }],
-    ['a variant on a dish without any', { dishId: 'dish-id', variant: 'Large', quantity: 1 }],
+    ['a variant the dish doesn’t have', { dishId: 'pizza-id', variantId: 'calzone-id', quantity: 1 }],
+    ['a variant on a dish without any', { dishId: 'dish-id', variantId: 'large-id', quantity: 1 }],
   ])('refuses as sold-out a basket naming %s', async (_, line) => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA]);
 
@@ -265,13 +265,13 @@ describe('Start Checkout', () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI]);
     tradingDays.markVariantSoldOut('pizza-id', 'pepperoni-id');
 
-    const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE));
+    const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variantId: 'pepperoni-id', quantity: 1 }], TERMS_OF_SALE));
     const address = await handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Margherita', quantity: 1 }], TERMS_OF_SALE),
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variantId: 'margherita-id', quantity: 1 }], TERMS_OF_SALE),
     );
 
     await expect(refusal).rejects.toMatchObject({ reason: 'sold-out' });
-    expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'pizza-id', variant: 'Margherita', unitPrice: 900 }] });
+    expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'pizza-id', variantId: 'margherita-id', variant: 'Margherita', unitPrice: 900 }] });
   });
 
   it.each<[string, string]>([
@@ -326,11 +326,11 @@ describe('Start Checkout', () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI], VatRate.fromBasisPoints(1000));
 
     const address = await handler.execute(
-      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE),
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variantId: 'pepperoni-id', quantity: 1 }], TERMS_OF_SALE),
     );
 
     expect(payments.checkoutAt(address)).toMatchObject({
-      lines: [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1, unitPrice: 1200, vatBasisPoints: 1000 }],
+      lines: [{ dishId: 'pizza-id', variantId: 'pepperoni-id', variant: 'Pepperoni', quantity: 1, unitPrice: 1200, vatBasisPoints: 1000 }],
     });
   });
 });

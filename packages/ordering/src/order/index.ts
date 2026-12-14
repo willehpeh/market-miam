@@ -34,7 +34,7 @@ export * from './order-already-accepted.error';
 export * from './order-closed.error';
 export * from './order-not-paid.error';
 export * from './dish-id';
-export * from './variant';
+export * from './variant-id';
 export * from './payment-id';
 export * from './refund-id';
 export * from './amount';
