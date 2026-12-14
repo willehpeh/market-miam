@@ -2,7 +2,20 @@ import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { dayClosedByHand, orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
+import {
+  dayClosedByHand,
+  holdReleased,
+  orderAccepted,
+  orderBookStream,
+  orderCancelled,
+  orderExpired,
+  orderPlaced,
+  orderRefused,
+  orderRefusedByClosing,
+  orderWithdrawn,
+  paymentCapturedByHand,
+  paymentTaken,
+} from '../order-events';
 
 describe('Record Day Closed By Hand', () => {
   let store: InMemoryEventStore;
@@ -36,6 +49,26 @@ describe('Record Day Closed By Hand', () => {
         streamId: orderBookStream(),
         ...orderRefusedByClosing({ orderId: 'second-order-id', paymentId: 'pi_test_2', refusedAt: '2026-11-21T11:45:00.000Z' }),
       }),
+    ]);
+  });
+
+  it.each([
+    ['accepted', [orderPlaced(), orderAccepted()], '2026-11-21T11:50:00.000Z'],
+    ['paid', [orderPlaced(), orderAccepted(), paymentTaken()], '2026-11-21T11:50:00.000Z'],
+    ['refused', [orderPlaced(), orderRefused()], '2026-11-21T11:50:00.000Z'],
+    ['cancelled', [orderPlaced(), orderCancelled()], '2026-11-21T11:50:00.000Z'],
+    ['expired', [orderPlaced(), orderExpired()], '2026-11-21T11:55:00.000Z'],
+    ['withdrawn', [orderPlaced(), orderWithdrawn()], '2026-11-21T11:50:00.000Z'],
+    ['released', [orderPlaced(), holdReleased()], '2026-11-21T11:50:00.000Z'],
+    ['captured by hand', [orderPlaced(), paymentCapturedByHand()], '2026-11-21T11:50:00.000Z'],
+    ['past its answer time', [orderPlaced()], '2026-11-21T11:53:00.000Z'],
+  ])('records only the day closed by hand when its one order is %s', async (_, history, closedAt) => {
+    given(...history);
+
+    await closeAt(closedAt);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...dayClosedByHand({ closedAt }) }),
     ]);
   });
 });
