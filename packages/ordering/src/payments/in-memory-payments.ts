@@ -101,19 +101,13 @@ export class InMemoryPayments implements Payments {
   }
 
   async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
-    const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
-    if (!page) {
-      throw new Error(`No payment ${paymentId.value()}`);
-    }
+    const page = this.pageOf(paymentId);
     const { orderId, marketId, date } = page.order;
     return { marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }), orderId: new OrderId(orderId) };
   }
 
   async amountTaken(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
-    const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
-    if (!page) {
-      throw new Error(`No payment ${paymentId.value()}`);
-    }
+    const page = this.pageOf(paymentId);
     if (!this.captured.some((hold) => hold.paymentId === paymentId.value())) {
       throw new PaymentNotTakenError(paymentId);
     }
@@ -154,6 +148,14 @@ export class InMemoryPayments implements Payments {
         customerEmail: new Email(customerEmail),
       },
     };
+  }
+
+  private pageOf(paymentId: PaymentId): CompletedPage {
+    const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
+    if (!page) {
+      throw new Error(`No payment ${paymentId.value()}`);
+    }
+    return page;
   }
 
   private refuseIfUnreachable(): void {
