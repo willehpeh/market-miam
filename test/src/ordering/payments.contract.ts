@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -71,6 +71,14 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       await payments.capture(accountId, order.paymentId);
 
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
+    });
+
+    it('refuses the amount taken of a payment only held', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+      await expect(payments.amountTaken(accountId, order.paymentId)).rejects.toThrow(PaymentNotTakenError);
     });
 
     it('sends a customer whose card is held to the checkout’s success address', async () => {

@@ -10,6 +10,7 @@ import {
   PaidOrder,
   PaymentAccountId,
   PaymentId,
+  PaymentNotTakenError,
   Payments,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
@@ -25,7 +26,7 @@ type StripePage = { url: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
-type StripePayment = { metadata: Record<string, string>; amount_received: number };
+type StripePayment = { metadata: Record<string, string>; status: string; amount_received: number };
 
 type StripePaidPage = {
   metadata: Record<string, string>;
@@ -68,7 +69,10 @@ export class StripePayments implements Payments {
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
     const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
-    const { amount_received } = (await response.json()) as StripePayment;
+    const { status, amount_received } = (await response.json()) as StripePayment;
+    if (status !== 'succeeded') {
+      throw new PaymentNotTakenError(paymentId);
+    }
     return new Amount(amount_received);
   }
 
