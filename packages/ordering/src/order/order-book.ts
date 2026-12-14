@@ -111,10 +111,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     const forfeited = this._closedByHand || day.forfeitsUncollected();
-    this._paidOrders.forEach((id) => {
-      if (this._collectedOrders.has(id) || this._endedOrders.has(id)) {
-        return;
-      }
+    [...this._paidOrders].filter((id) => this.awaitsCollection(id)).forEach((id) => {
       const orderId = new OrderId(id);
       this.raise(forfeited
         ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
@@ -289,6 +286,10 @@ export class OrderBook extends Aggregate {
 
   private awaitsAnswerAt(orderId: OrderId, { answerBy }: PlacedOrder, at: Instant): boolean {
     return !this.noLongerAwaitsAnswer(orderId) && !answerBy.isBefore(at);
+  }
+
+  private awaitsCollection(orderId: string): boolean {
+    return !this._collectedOrders.has(orderId) && !this._endedOrders.has(orderId);
   }
 
   private refuseIfAccepted(orderId: OrderId) {
