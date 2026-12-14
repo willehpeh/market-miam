@@ -3,6 +3,7 @@ import { Url } from '@market-miam/common';
 import { CheckoutId, PaymentAccountId, PaymentId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
+import { registerSpanCapture } from '../../testing/span-capture';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -16,6 +17,8 @@ import { StripePayments } from './stripe-payments';
 const ACCOUNT = 'acct_fake_1';
 const ACCOUNT_ID = new PaymentAccountId(ACCOUNT);
 
+const exporter = registerSpanCapture();
+
 describe('StripePayments on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
@@ -23,6 +26,7 @@ describe('StripePayments on FakeStripe', () => {
   let payments: StripePayments;
 
   beforeEach(async () => {
+    exporter.reset();
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
     api = new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError());
@@ -59,6 +63,27 @@ describe('StripePayments on FakeStripe', () => {
     stripe.expireHold(paymentId.value());
 
     await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
+  });
+
+  it('records a capture Stripe refuses on its trace, with Stripe’s answer', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.expireHold(paymentId.value());
+
+    await payments.capture(ACCOUNT_ID, paymentId);
+
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
+      {
+        name: 'capture refused',
+        attributes: {
+          'payment.id': paymentId.value(),
+          'payment.account_id': ACCOUNT,
+          'stripe.status': 400,
+          'stripe.error.code': 'payment_intent_unexpected_state',
+          'stripe.error.message': expect.any(String),
+          'exception.slug': 'capture-refused',
+        },
+      },
+    ]);
   });
 
   it('throws on a held page naming no order, which only a bug could make', async () => {
