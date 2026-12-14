@@ -1,5 +1,5 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
-import { OrderCollected, OrderCollectedWithoutCode, OrderForfeitedByVendor, OrderNotCollected, PaymentTaken } from '../order';
+import { OrderCollected, OrderCollectedWithoutCode, OrderForfeitedByVendor, OrderNotCollected, PaymentDisputed, PaymentTaken } from '../order';
 import { UncollectedOrdersStore } from './uncollected-orders.store';
 
 @CheckpointedProjection('uncollected-orders')
@@ -10,12 +10,14 @@ export class UncollectedOrdersProjection implements Projection {
     | OrderCollectedWithoutCode
     | OrderNotCollected
     | OrderForfeitedByVendor
+    | PaymentDisputed
   >({
     PaymentTaken: ({ payload: { vendorId, marketId, date, orderId } }) => this.store.add({ vendorId, marketId, date, orderId }),
     OrderCollected: ({ payload }) => this.store.remove(payload.orderId),
     OrderCollectedWithoutCode: ({ payload }) => this.store.remove(payload.orderId),
     OrderNotCollected: ({ payload }) => this.store.remove(payload.orderId),
     OrderForfeitedByVendor: ({ payload }) => this.store.remove(payload.orderId),
+    PaymentDisputed: ({ payload }) => this.store.remove(payload.orderId),
   });
 
   constructor(private readonly store: UncollectedOrdersStore) {}
