@@ -6,7 +6,7 @@ import { SoldOutVariants } from '../market-day/sold-out-variants';
 import { Pause, pauseOf } from '../market-day/pause';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
-import { LiveMarketDay } from './live-market-day';
+import { LiveDish, LiveMarketDay } from './live-market-day';
 
 export class Stand {
   private _menu = new Menu([]);
@@ -53,23 +53,29 @@ export class Stand {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
-        .map(item => ({
-          itemId: item.itemId,
-          name: item.name,
-          price: item.price,
-          variants: item.variants?.map(({ id, name, price }) => ({
-            name,
-            price,
-            soldOut: this._soldOutVariants.includes(new ItemId(item.itemId), new VariantId(id)),
-          })),
-          vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
-          soldOut: this._soldOut.includes(new ItemId(item.itemId)),
-        })),
+        .map(item => this.dishFrom(item, usualVatBasisPoints)),
       closed: this._closed,
       phase,
       takesOrders,
       endsAt,
       pause: this._pause.viewAt(time),
+    };
+  }
+
+  private dishFrom(item: CatalogueViewItem, usualVatBasisPoints: number | undefined): LiveDish {
+    const itemId = new ItemId(item.itemId);
+    const variants = item.variants?.map(({ id, name, price }) => ({
+      name,
+      price,
+      soldOut: this._soldOutVariants.includes(itemId, new VariantId(id)),
+    }));
+    return {
+      itemId: item.itemId,
+      name: item.name,
+      price: item.price,
+      variants,
+      vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
+      soldOut: this._soldOut.includes(itemId) || (variants?.every(variant => variant.soldOut) ?? false),
     };
   }
 }
