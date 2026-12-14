@@ -132,7 +132,7 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefund(orderId: OrderId, refundId: RefundId, amount: number, refundedAt: Instant) {
-    const hold = this.capturedHoldOf(orderId);
+    const hold = this.holdOf(orderId);
     if (this.capturedPaymentOf(orderId).hasRefund(refundId)) {
       return;
     }
@@ -346,14 +346,6 @@ export class OrderBook extends Aggregate {
     if (!this._paidOrders.has(orderId.value())) {
       throw new OrderNotPaidError();
     }
-  }
-
-  private capturedHoldOf(orderId: OrderId): Hold {
-    const hold = this.holdOf(orderId);
-    if (!this._capturedPayments.has(orderId.value())) {
-      throw new OrderNotPaidError();
-    }
-    return hold;
   }
 
   private capturedPaymentOf(orderId: OrderId): CapturedPayment {
