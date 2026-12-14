@@ -32,6 +32,7 @@ export class OrderBook extends Aggregate {
   private readonly _collectedOrders = new Set<string>();
   private readonly _noShows = new Set<string>();
   private readonly _forfeitedOrders = new Set<string>();
+  private readonly _refunds = new Set<string>();
   private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -130,6 +131,9 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefund(orderId: OrderId, refundId: RefundId, amount: number, refundedAt: Instant) {
+    if (this._refunds.has(refundId.value())) {
+      return;
+    }
     this.raise(this.paymentRefunded(orderId, this.holdOf(orderId), refundId, amount, refundedAt));
   }
 
@@ -235,8 +239,10 @@ export class OrderBook extends Aggregate {
       case 'OrderForfeitedByVendor':
         this._forfeitedOrders.add(event.payload.orderId);
         break;
-      case 'UnmatchedCodeEntered':
       case 'PaymentRefunded':
+        this._refunds.add(event.payload.refundId);
+        break;
+      case 'UnmatchedCodeEntered':
         break;
     }
   }
