@@ -250,7 +250,8 @@ describe('Start Checkout', () => {
 
   it.each<[string, BasketLineSnapshot]>([
     ['a dish with variants and none chosen', { dishId: 'pizza-id', quantity: 1 }],
-    ['a variant the dish doesn’t have', { dishId: 'pizza-id', variantId: 'calzone-id', quantity: 1 }],
+    ['a variant ID the dish doesn’t offer', { dishId: 'pizza-id', variantId: 'calzone-id', quantity: 1 }],
+    ['a variant by its name rather than its ID', { dishId: 'pizza-id', variantId: 'Margherita', quantity: 1 }],
     ['a variant on a dish without any', { dishId: 'dish-id', variantId: 'large-id', quantity: 1 }],
   ])('refuses as sold-out a basket naming %s', async (_, line) => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA]);
