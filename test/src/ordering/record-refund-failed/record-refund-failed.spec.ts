@@ -32,4 +32,18 @@ describe('Record Refund Failed', () => {
       }),
     ]);
   });
+
+  it('records nothing for a failure already recorded', async () => {
+    given(
+      orderPlaced(),
+      orderAccepted(),
+      paymentTaken(),
+      paymentRefunded({ refundId: 're_test_1', amount: 500 }),
+      refundFailed({ refundId: 're_test_1', amount: 500 }),
+    );
+
+    await recordFailure('re_test_1', 500);
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
