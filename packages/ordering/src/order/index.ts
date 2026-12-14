@@ -39,3 +39,4 @@ export * from './payment-id';
 export * from './refund-id';
 export * from './dispute-id';
 export * from './unknown-refund.error';
+export * from './unknown-dispute.error';

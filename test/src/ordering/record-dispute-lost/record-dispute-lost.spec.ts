@@ -1,10 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler, UnknownDisputeError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { disputeLost, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-class UnknownDisputeError extends Error {}
 
 describe('Record Dispute Lost', () => {
   let store: InMemoryEventStore;

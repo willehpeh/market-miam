@@ -10,6 +10,7 @@ import { CollectionCode } from './collection-code';
 import { CollectionCodes } from './collection-codes';
 import { UnknownOrderError } from './unknown-order.error';
 import { UnknownRefundError } from './unknown-refund.error';
+import { UnknownDisputeError } from './unknown-dispute.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -162,11 +163,19 @@ export class OrderBook extends Aggregate {
   }
 
   recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
-    this.raise(this.disputeWon(orderId, this.holdOf(orderId), disputeId, wonAt));
+    const hold = this.holdOf(orderId);
+    if (this.hasClosedDispute(orderId, disputeId)) {
+      return;
+    }
+    this.raise(this.disputeWon(orderId, hold, disputeId, wonAt));
   }
 
   recordDisputeLost(orderId: OrderId, disputeId: DisputeId, lostAt: Instant) {
-    this.raise(this.disputeLost(orderId, this.holdOf(orderId), disputeId, lostAt));
+    const hold = this.holdOf(orderId);
+    if (this.hasClosedDispute(orderId, disputeId)) {
+      return;
+    }
+    this.raise(this.disputeLost(orderId, hold, disputeId, lostAt));
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
@@ -290,9 +299,11 @@ export class OrderBook extends Aggregate {
       case 'PaymentDisputed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
         break;
-      case 'UnmatchedCodeEntered':
       case 'DisputeWon':
       case 'DisputeLost':
+        this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
+        break;
+      case 'UnmatchedCodeEntered':
         break;
     }
   }
@@ -374,6 +385,14 @@ export class OrderBook extends Aggregate {
     if (this.capturedPaymentOf(orderId).isRefundedInFull()) {
       throw new OrderClosedError('refunded');
     }
+  }
+
+  private hasClosedDispute(orderId: OrderId, disputeId: DisputeId): boolean {
+    const payment = this.capturedPaymentOf(orderId);
+    if (!payment.hasDispute(disputeId)) {
+      throw new UnknownDisputeError();
+    }
+    return payment.hasClosedDispute(disputeId);
   }
 
   private refuseIfDisputed(orderId: OrderId) {

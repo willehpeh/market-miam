@@ -5,6 +5,7 @@ export class CapturedPayment {
   private readonly _refunds = new Map<string, number>();
   private readonly _failedRefunds = new Set<string>();
   private readonly _disputes = new Set<string>();
+  private readonly _closedDisputes = new Set<string>();
   private _refundedInFull = false;
 
   constructor(private readonly _amount: number) {}
@@ -32,6 +33,14 @@ export class CapturedPayment {
 
   hasDispute(disputeId: DisputeId): boolean {
     return this._disputes.has(disputeId.value());
+  }
+
+  closeDispute(disputeId: DisputeId) {
+    this._closedDisputes.add(disputeId.value());
+  }
+
+  hasClosedDispute(disputeId: DisputeId): boolean {
+    return this._closedDisputes.has(disputeId.value());
   }
 
   isDisputed(): boolean {
