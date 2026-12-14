@@ -99,6 +99,9 @@ export class OrderBook extends Aggregate {
   }
 
   reopen(reopenedAt: Instant) {
+    if (!this._closedByHand) {
+      return;
+    }
     this.raise(this.dayReopened(reopenedAt));
   }
 
