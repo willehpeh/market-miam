@@ -184,6 +184,14 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced() })]);
   });
 
+  it('places an order whose variant was renamed while the customer paid', async () => {
+    tradingDays.offerVariants('another-dish-id', 'Another dish', [{ ...SMALL, name: 'Petite' }, LARGE]);
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
+  });
+
   it('does not place the order when the vendor closed the day while the customer paid', async () => {
     tradingDays.close();
 
