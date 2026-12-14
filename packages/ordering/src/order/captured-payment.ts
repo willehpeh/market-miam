@@ -6,13 +6,11 @@ export class CapturedPayment {
   private readonly _failedRefunds = new Set<string>();
   private readonly _disputes = new Set<string>();
   private readonly _closedDisputes = new Set<string>();
-  private _refundedInFull = false;
 
   constructor(private readonly _amount: number) {}
 
   refund(refundId: RefundId, amount: number) {
     this._refunds.set(refundId.value(), amount);
-    this._refundedInFull = this._refundedInFull || this.refunded() >= this._amount;
   }
 
   failRefund(refundId: RefundId) {
@@ -43,12 +41,8 @@ export class CapturedPayment {
     return this._closedDisputes.has(disputeId.value());
   }
 
-  isDisputed(): boolean {
-    return this._disputes.size > 0;
-  }
-
   isRefundedInFull(): boolean {
-    return this._refundedInFull;
+    return this.refunded() >= this._amount;
   }
 
   private refunded(): number {

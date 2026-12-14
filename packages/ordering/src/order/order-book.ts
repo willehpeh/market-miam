@@ -20,6 +20,7 @@ import { CodeEntry } from './code-entry';
 import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
+import { OrderEnding } from './order-ending';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -34,7 +35,7 @@ export class OrderBook extends Aggregate {
   private readonly _releasedHolds = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
   private readonly _noShows = new Set<string>();
-  private readonly _forfeitedOrders = new Set<string>();
+  private readonly _endedOrders = new Map<string, OrderEnding>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
   private _closedByHand = false;
 
@@ -186,14 +187,9 @@ export class OrderBook extends Aggregate {
     if (this._collectedOrders.has(orderId.value())) {
       return { outcome: 'already-collected', orderId };
     }
-    if (this._forfeitedOrders.has(orderId.value())) {
-      return { outcome: 'forfeited', orderId };
-    }
-    if (this.capturedPaymentOf(orderId).isRefundedInFull()) {
-      return { outcome: 'refunded', orderId };
-    }
-    if (this.capturedPaymentOf(orderId).isDisputed()) {
-      return { outcome: 'disputed', orderId };
+    const ending = this._endedOrders.get(orderId.value());
+    if (ending) {
+      return { outcome: ending, orderId };
     }
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', orderId };
@@ -204,9 +200,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.refuseIfNotPaid(orderId);
-    this.refuseIfForfeited(orderId);
-    this.refuseIfRefundedInFull(orderId);
-    this.refuseIfDisputed(orderId);
+    this.refuseIfEnded(orderId);
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
@@ -286,16 +280,22 @@ export class OrderBook extends Aggregate {
         this._noShows.add(event.payload.orderId);
         break;
       case 'OrderForfeitedByVendor':
-        this._forfeitedOrders.add(event.payload.orderId);
+        this._endedOrders.set(event.payload.orderId, 'forfeited');
         break;
-      case 'PaymentRefunded':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), event.payload.amount);
+      case 'PaymentRefunded': {
+        const payment = this.capturedPaymentOf(new OrderId(event.payload.orderId));
+        payment.refund(new RefundId(event.payload.refundId), event.payload.amount);
+        if (payment.isRefundedInFull()) {
+          this.endIfCollectable(event.payload.orderId, 'refunded');
+        }
         break;
+      }
       case 'RefundFailed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
         break;
       case 'PaymentDisputed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
+        this.endIfCollectable(event.payload.orderId, 'disputed');
         break;
       case 'DisputeWon':
       case 'DisputeLost':
@@ -303,6 +303,12 @@ export class OrderBook extends Aggregate {
         break;
       case 'UnmatchedCodeEntered':
         break;
+    }
+  }
+
+  private endIfCollectable(orderId: string, ending: OrderEnding) {
+    if (this.isCollectable(orderId)) {
+      this._endedOrders.set(orderId, ending);
     }
   }
 
@@ -369,19 +375,17 @@ export class OrderBook extends Aggregate {
 
   private awaitsCollection(orderId: OrderId): boolean {
     const id = orderId.value();
-    return this._paidOrders.has(id) && !this._collectedOrders.has(id) && !this._noShows.has(id) && !this._forfeitedOrders.has(id)
-      && !this.capturedPaymentOf(orderId).isRefundedInFull() && !this.capturedPaymentOf(orderId).isDisputed();
+    return this.isCollectable(id) && !this._noShows.has(id);
   }
 
-  private refuseIfForfeited(orderId: OrderId) {
-    if (this._forfeitedOrders.has(orderId.value())) {
-      throw new OrderClosedError('forfeited');
-    }
+  private isCollectable(orderId: string): boolean {
+    return this._paidOrders.has(orderId) && !this._collectedOrders.has(orderId) && !this._endedOrders.has(orderId);
   }
 
-  private refuseIfRefundedInFull(orderId: OrderId) {
-    if (this.capturedPaymentOf(orderId).isRefundedInFull()) {
-      throw new OrderClosedError('refunded');
+  private refuseIfEnded(orderId: OrderId) {
+    const ending = this._endedOrders.get(orderId.value());
+    if (ending) {
+      throw new OrderClosedError(ending);
     }
   }
 
@@ -391,12 +395,6 @@ export class OrderBook extends Aggregate {
       throw new UnknownDisputeError();
     }
     return payment.hasClosedDispute(disputeId);
-  }
-
-  private refuseIfDisputed(orderId: OrderId) {
-    if (this.capturedPaymentOf(orderId).isDisputed()) {
-      throw new OrderClosedError('disputed');
-    }
   }
 
   private refuseIfAccepted(orderId: OrderId) {
