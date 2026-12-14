@@ -34,6 +34,7 @@ export class MarketDay extends Aggregate {
   // When the stand shut, not just that it did: shutting before the market opened is a
   // different fact from packing up early (decision 75), and a boolean cannot tell them apart.
   private _closedAt?: LocalTime;
+  private _paused = false;
 
   // The hours come from the vendor's calendar, read by the repository — the day is
   // constituted with everything it decides on, without ever importing a schedule (ADR 0051).
@@ -74,7 +75,10 @@ export class MarketDay extends Aggregate {
         this._outcomes = new ItemOutcomes();
         break;
       case 'OnlineOrdersPaused':
+        this._paused = true;
+        break;
       case 'OnlineOrdersResumed':
+        this._paused = false;
         break;
     }
   }
@@ -212,6 +216,9 @@ export class MarketDay extends Aggregate {
   }
 
   resumeOnlineOrders(time: LocalTime) {
+    if (!this._paused) {
+      return;
+    }
     const event: OnlineOrdersResumed = {
       type: 'OnlineOrdersResumed',
       payload: this.stampedAt(time),
