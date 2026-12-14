@@ -108,9 +108,13 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
   (`MarketDayView` with its Postgres column from migration 0035, `FindMarketDay`, `FindUpcomingMarketDays`, the
   customer storefront) answer `soldOutVariantIds`, each dish's ID to its sold-out variant IDs, beside
   `soldOutItemIds`, which keeps whole-dish marks only.
-- **Ordering names a variant by its name**, as before: the api's trading days leave a sold-out variant out of the
-  dish's prices, so Checkout refuses it as `sold-out` while another variant sells.
+- **Ordering names a variant by its ID**: a basket line carries the variant's ID alone, and the order line takes the
+  variant's name from the trading day, recording `variantId` beside `variant`. The trading day's menu offers a dish,
+  or a dish in one variant, leaving out what is sold out, so Checkout refuses a sold-out variant as `sold-out` while
+  another sells, and after the hold one sold out or no longer offered refuses the order. A renamed variant still
+  sells. The storefront's variants answer their `id`, which its basket and checkout request carry.
 - **Rejected:** the server minting variant IDs, which must match revisions by name anyway; an ID derived from the
   name, which a rename breaks; a one-off event or an upcaster giving recorded variants an ID; two levels of marks,
   dish and variant; the menu recording each dish's variants when set, stale once one is added or removed; checking
-  against the catalogue's view, a poll behind; basket and order lines by variant ID.
+  against the catalogue's view, a poll behind; the basket sending the variant's name beside its ID, which would put
+  the customer's text on the receipt unchecked; a nested `variant: { id, name }` on the order line.

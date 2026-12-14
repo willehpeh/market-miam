@@ -15,10 +15,10 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, a variant named by its ID from the live day to the order line: its specs agreed
-  (`docs/VARIANT-ID-SPECS.md`), built from spec 1
+  next, item 1, a storefront unpublished between a payment account's registration and its creation: its decision
+  to grill
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 4); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 3); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -66,17 +66,13 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. a variant named by its ID, not its name, from the live day to the order line: the live day's and the storefront's
-   variants answering their `id`, the basket, `StartCheckout`, the trading days' prices and `OrderPlaced`'s lines,
-   which keep the name, and a variant checked after the hold; cheapest while no order is stored (decided 2026-12-14,
-   amending ADR 0033); decisions and specs in `docs/VARIANT-ID-SPECS.md`
-2. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
+1. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
-3. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
+2. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
 
 Then the outer layers, each after its domain:
 
-4. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
+3. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
    release and refund throw until then; held to the `Payments` contract on `FakeStripe` and in the sandbox; the
    order's IDs set on the PaymentIntent at checkout (`payment_intent_data[metadata]`); the payment webhook,
    `v1.payment_intent.succeeded` recording `RecordPaymentTaken`, `v1.payment_intent.canceled` recording
@@ -92,7 +88,7 @@ Then the outer layers, each after its domain:
    sandbox first (decided 2026-12-14); a refused onboarding link throwing an error of its own, as
    `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no gate below holds live payments
    back (decided 2026-12-11)
-5. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
+4. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
    `OrderNotPaidError` as statuses), refusing and closing for the vendor, and pausing and resuming online orders
    (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); marking a variant sold out or
    available, and an optional `id` on each variant of the catalogue's requests; `EnterCode` answering 200 with its
@@ -105,7 +101,7 @@ Then the outer layers, each after its domain:
    uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each
    minute (decided 2026-12-13); the code's random source, 6 digits, behind `CollectionCodes`; cancelling and the
    status page for the customer
-6. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
+5. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
    whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking
@@ -117,18 +113,19 @@ Then the outer layers, each after its domain:
    closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-7. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity as
-   it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
-   released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from `soldOutVariantIds`, and a dish with every variant sold out greyed whole; the
+6. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
+   as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
+   released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
+   `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
    basket refused as `paused`, saying until when from the live day's `pause`
-8. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+7. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the refund email worded from the book, a refund in full before
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
    (decided 2026-12-14)
-9. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
+8. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
    a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
    week's market, once production's wiring can fake the clock; the erasure releasing what is in flight
