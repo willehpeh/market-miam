@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryPayments, PaymentsUnreachableError, ReleasesHolds } from '@market-miam/ordering';
-import { orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
 
 describe('Releases Holds', () => {
   let store: InMemoryEventStore;
@@ -49,6 +49,14 @@ describe('Releases Holds', () => {
 
   it('releases the hold of a withdrawn order', async () => {
     given(orderPlaced(), orderWithdrawn());
+
+    await subscription.poll();
+
+    expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
+  it('releases the hold of an order refused by closing the day', async () => {
+    given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
 
     await subscription.poll();
 
