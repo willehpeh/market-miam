@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InvalidPauseDurationError, MarketDayClosedError, MarketDayEndedError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
-import { closed } from '../market-day-events';
+import { closed, paused } from '../market-day-events';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
 describe('Pause Online Orders', () => {
@@ -78,6 +78,22 @@ describe('Pause Online Orders', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ type: 'OnlineOrdersPaused' }),
+    ]);
+  });
+
+  it.each([
+    ['a timed pause', paused(TODAY, '11:10', '10:50')],
+    ['a pause until resumed', paused(TODAY, undefined, '10:50')],
+  ])('replaces %s with the new one', async (_, pause1) => {
+    given(TODAY, pause1);
+
+    await pause(TODAY, 30);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'OnlineOrdersPaused',
+        payload: { marketId: 'market-1', date: TODAY, time: '11:00', until: '11:30' },
+      }),
     ]);
   });
 });
