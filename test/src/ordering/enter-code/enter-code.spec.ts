@@ -128,9 +128,9 @@ describe('Enter Code', () => {
   });
 
   it.each([
-    ['', [paymentDisputed()]],
-    [', even once the dispute was won', [paymentDisputed(), disputeWon()]],
-  ])('answers that the code’s order was disputed before collection%s, recording nothing', async (_, dispute) => {
+    ['still open', [paymentDisputed()]],
+    ['since won', [paymentDisputed(), disputeWon()]],
+  ])('answers that the code’s order was disputed before collection, the dispute %s, recording nothing', async (_, dispute) => {
     given(...paidOrder('order-id', '123456'), ...dispute);
 
     const entry = enterAt('2026-11-21T11:50:00.000Z', '123456');
