@@ -17,6 +17,10 @@ export class Menu {
       && this._itemIds.every(itemId => other.includes(itemId));
   }
 
+  itemIds(): ItemId[] {
+    return [...this._itemIds];
+  }
+
   value(): string[] {
     return this._itemIds.map(itemId => itemId.value());
   }

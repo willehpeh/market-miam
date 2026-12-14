@@ -6,7 +6,7 @@ export class MenuAvailability {
   constructor(private readonly _dishes: DishAvailability[] = []) {}
 
   onMenu(menu: Menu): MenuAvailability {
-    return new MenuAvailability(menu.value().map(itemId => this.ofDish(new ItemId(itemId))));
+    return new MenuAvailability(menu.itemIds().map(itemId => this.ofDish(itemId)));
   }
 
   markedSoldOut(itemId: ItemId): MenuAvailability {
