@@ -18,6 +18,18 @@ import {
   paymentTaken,
 } from '../order-events';
 
+type DayReopened = DomainEvent<'DayReopened', {
+  vendorId: string;
+  marketId: string;
+  date: string;
+  reopenedAt: string;
+}>;
+
+const dayReopened = (reopenedAt: string): DayReopened => {
+  const { vendorId, marketId, date } = orderPlaced().payload;
+  return { type: 'DayReopened', payload: { vendorId, marketId, date, reopenedAt }, version: 1 };
+};
+
 describe('Record Day Closed By Hand', () => {
   let store: InMemoryEventStore;
 
@@ -90,5 +102,31 @@ describe('Record Day Closed By Hand', () => {
     await closeAt('2026-11-21T11:47:00.000Z');
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('closes again after a reopen, refusing the orders then awaiting an answer', async () => {
+    given(
+      orderPlaced(),
+      dayClosedByHand({ closedAt: '2026-11-21T11:45:00.000Z' }),
+      orderRefusedByClosing({ refusedAt: '2026-11-21T11:45:00.000Z' }),
+      dayReopened('2026-11-21T11:47:00.000Z'),
+      orderPlaced({
+        orderId: 'second-order-id',
+        paymentId: 'pi_test_2',
+        number: 2,
+        placedAt: '2026-11-21T11:48:00.000Z',
+        answerBy: '2026-11-21T11:58:00.000Z',
+      }),
+    );
+
+    await closeAt('2026-11-21T11:50:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...dayClosedByHand({ closedAt: '2026-11-21T11:50:00.000Z' }) }),
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...orderRefusedByClosing({ orderId: 'second-order-id', paymentId: 'pi_test_2', refusedAt: '2026-11-21T11:50:00.000Z' }),
+      }),
+    ]);
   });
 });
