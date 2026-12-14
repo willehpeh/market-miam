@@ -53,6 +53,10 @@ export class ScheduledTradingDay implements TradingDay {
     return this.stand.endsAt.isBefore(answerWindowEnd) ? this.stand.endsAt : answerWindowEnd;
   }
 
+  hasEnded(): boolean {
+    return this.stand.ended;
+  }
+
   private dishFor(line: BasketLine): DishOnMenu {
     return this.stand.menu.get(line.dishId().value()) ?? OFF_THE_MENU;
   }

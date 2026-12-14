@@ -18,7 +18,7 @@ export class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollect
     const now = this.clock.now();
     for (const day of await this.uncollected.days()) {
       const book = await this.orderBooks.forDay(day);
-      book.end(now);
+      book.end(await this.tradingDays.on(day), now);
       await this.orderBooks.save(book, day.vendorId());
     }
   }

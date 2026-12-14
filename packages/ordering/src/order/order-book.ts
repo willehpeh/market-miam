@@ -105,7 +105,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.dayReopened(reopenedAt));
   }
 
-  end(endedAt: Instant) {
+  end(day: TradingDay, endedAt: Instant) {
+    if (!day.hasEnded()) {
+      return;
+    }
     this._paidOrders.forEach((id) => {
       const orderId = new OrderId(id);
       this.raise(this._closedByHand

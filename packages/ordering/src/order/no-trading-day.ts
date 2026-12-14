@@ -16,4 +16,8 @@ export class NoTradingDay implements TradingDay {
   answerBy(heldAt: Instant): Instant {
     return heldAt;
   }
+
+  hasEnded(): boolean {
+    return true;
+  }
 }
