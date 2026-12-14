@@ -9,6 +9,7 @@ import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { dayMenus, menuFor } from './day-menus';
 import { scheduledDayAt } from './scheduled-days';
 import { calledOff, standingOf } from './market-day-clock';
+import { pauseUntil } from '../market-day/pause';
 
 @QueryHandler(FindMarketDay)
 export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
@@ -50,7 +51,7 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       calledOff: calledOff(occurrence, day?.closedAt),
       soldOutItemIds: menu?.soldOutItemIds ?? [],
       outcomes: menu?.outcomes ?? {},
-      pause: day?.pause,
+      pause: day?.pause && pauseUntil(day.pause.until).seenAt(now.time()),
       market: scheduled.market,
     };
   }
