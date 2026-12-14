@@ -5,20 +5,20 @@ import {
   CheckoutId,
   CompletedCheckout,
   CustomerName,
-  OrderId,
   OrderLine,
   PaidOrder,
   PaymentAccountId,
   PaymentId,
   Payments,
-  VendorMarketDay,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
+import { OrderMetadata } from './order-metadata';
 import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
 import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
 import { StripeApi } from './stripe-api';
+import { StripeForm } from './stripe-form';
 
 type StripePage = { url: string };
 
@@ -67,10 +67,7 @@ export class StripePayments implements Payments {
       throw new PaymentNotFoundAtStripeError(accountId, paymentId, response.status);
     }
     const { metadata } = (await response.json()) as StripePayment;
-    if (metadata['orderId'] === undefined) {
-      throw new PaymentWithoutOrderIdError(paymentId);
-    }
-    return { marketDay: this.marketDayFrom(metadata), orderId: new OrderId(metadata['orderId']) };
+    return OrderMetadata.readFrom(metadata, () => new PaymentWithoutOrderIdError(paymentId)).paidOrder();
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
@@ -79,13 +76,11 @@ export class StripePayments implements Payments {
       throw new CheckoutNotFoundAtStripeError(accountId, checkoutId, response.status);
     }
     const page = (await response.json()) as StripePaidPage;
-    if (page.metadata['orderId'] === undefined) {
-      throw new CheckoutWithoutOrderIdError(checkoutId);
-    }
+    const { marketDay, orderId } = OrderMetadata.readFrom(page.metadata, () => new CheckoutWithoutOrderIdError(checkoutId)).paidOrder();
     return {
-      marketDay: this.marketDayFrom(page.metadata),
+      marketDay,
       order: {
-        orderId: new OrderId(page.metadata['orderId']),
+        orderId,
         lines: page.line_items.data.map((item) => this.lineFrom(item)),
         paymentId: new PaymentId(page.payment_intent),
         accountId,
@@ -96,42 +91,32 @@ export class StripePayments implements Payments {
     };
   }
 
-  private pageFor(checkout: Checkout): Record<string, string> {
-    const form: Record<string, string> = {
-      mode: 'payment',
-      success_url: checkout.successAddress.value(),
-      cancel_url: checkout.cancelAddress.value(),
-      expires_at: String(Math.floor(Date.parse(checkout.expiresAt.value()) / 1000)),
-      'payment_intent_data[capture_method]': 'manual',
-      ...this.metadataFor(checkout),
-      ...formFields('payment_intent_data[metadata]', { orderId: checkout.orderId.value(), ...checkout.marketDay.value() }),
-    };
-    checkout.lines.forEach((line, index) => Object.assign(form, this.lineItemFor(line, index)));
-    return form;
+  private pageFor(checkout: Checkout): StripeForm {
+    const order = new OrderMetadata(checkout.orderId, checkout.marketDay);
+    return new StripeForm()
+      .with({
+        mode: 'payment',
+        success_url: checkout.successAddress.value(),
+        cancel_url: checkout.cancelAddress.value(),
+        expires_at: String(Math.floor(Date.parse(checkout.expiresAt.value()) / 1000)),
+      })
+      .within('payment_intent_data', new StripeForm().with({ capture_method: 'manual' }).within('metadata', order.form()))
+      .within(
+        'metadata',
+        order.form().with({ acceptedTermsOfSale: checkout.acceptedTermsOfSale.value(), customerName: checkout.customerName.value() }),
+      )
+      .within('line_items', StripeForm.listing(checkout.lines.map(line => this.lineItemFor(line))));
   }
 
-  private metadataFor({ orderId, marketDay, acceptedTermsOfSale, customerName }: Checkout): Record<string, string> {
-    return formFields('metadata', {
-      orderId: orderId.value(),
-      ...marketDay.value(),
-      acceptedTermsOfSale: acceptedTermsOfSale.value(),
-      customerName: customerName.value(),
-    });
-  }
-
-  private marketDayFrom({ vendorId, marketId, date }: Record<string, string>): VendorMarketDay {
-    return VendorMarketDay.from({ vendorId, marketId, date });
-  }
-
-  private lineItemFor(line: OrderLine, index: number): Record<string, string> {
+  private lineItemFor(line: OrderLine): StripeForm {
     const { dishId, variantId, variant, quantity, name, unitPrice, vatBasisPoints } = line.snapshot();
-    const item = `line_items[${index}]`;
-    return {
-      ...formFields(item, { quantity: String(quantity) }),
-      ...formFields(`${item}[price_data]`, { currency: 'eur', unit_amount: String(unitPrice) }),
-      ...formFields(`${item}[price_data][product_data]`, { name }),
-      ...formFields(`${item}[metadata]`, { dishId, variantId, variant, vatBasisPoints: vatBasisPoints?.toString() }),
-    };
+    return new StripeForm()
+      .with({ quantity: String(quantity) })
+      .within(
+        'price_data',
+        new StripeForm().with({ currency: 'eur', unit_amount: String(unitPrice) }).within('product_data', new StripeForm().with({ name })),
+      )
+      .within('metadata', new StripeForm().with({ dishId, variantId, variant, vatBasisPoints: vatBasisPoints?.toString() }));
   }
 
   private lineFrom({ description, quantity, metadata, price }: StripeLineItem): OrderLine {
@@ -146,8 +131,4 @@ export class StripePayments implements Payments {
       vatBasisPoints: vatBasisPoints === undefined ? undefined : Number(vatBasisPoints),
     });
   }
-}
-
-function formFields(prefix: string, fields: Record<string, string | undefined>): Record<string, string> {
-  return Object.fromEntries(Object.entries(fields).flatMap(([key, value]) => (value === undefined ? [] : [[`${prefix}[${key}]`, value]])));
 }

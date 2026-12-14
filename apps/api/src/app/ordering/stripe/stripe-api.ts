@@ -1,8 +1,9 @@
 import { Url } from '@market-miam/common';
 import { SecretKey } from './secret-key';
+import { StripeForm } from './stripe-form';
 
 type Post = { body: object; idempotencyKey: string; version?: string };
-type FormPost = { form: Record<string, string>; idempotencyKey: string; account: string };
+type FormPost = { form: StripeForm; idempotencyKey: string; account: string };
 
 const GENERAL_RELEASE = '2026-10-28.endive';
 
@@ -26,7 +27,7 @@ export class StripeApi {
     return this.call(path, GENERAL_RELEASE, {
       method: 'POST',
       headers: { 'content-type': 'application/x-www-form-urlencoded', 'idempotency-key': idempotencyKey, 'stripe-account': account },
-      body: new URLSearchParams(form),
+      body: form.encoded(),
     });
   }
 

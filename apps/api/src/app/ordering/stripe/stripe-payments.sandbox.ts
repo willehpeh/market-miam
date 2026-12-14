@@ -6,6 +6,7 @@ import { CustomerName, PaymentAccountId, PaymentsUnreachableError } from '@marke
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
+import { StripeForm } from './stripe-form';
 import { StripePayments } from './stripe-payments';
 
 // The Payments contract against Stripe's sandbox, on an Express account onboarded by hand and
@@ -29,7 +30,7 @@ afterAll(async () => {
   const response = await stripe.get('v1/payment_intents?limit=100', account);
   const { data } = (await response.json()) as { data: { id: string; status: string }[] };
   for (const { id } of data.filter(({ status }) => status === 'requires_capture')) {
-    const cancelled = await stripe.postForm(`v1/payment_intents/${id}/cancel`, { form: {}, idempotencyKey: randomUUID(), account });
+    const cancelled = await stripe.postForm(`v1/payment_intents/${id}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
     if (!cancelled.ok) {
       throw new Error(`Stripe would not release ${id}: ${cancelled.status} ${await cancelled.text()}`);
     }
