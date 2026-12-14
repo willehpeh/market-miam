@@ -27,6 +27,12 @@ lands, once its decisions are in the code, its specs and the ADR amendment liste
   as money only). On an order whose payment isn't recorded yet it is refused (`OrderNotPaidError`), and on one never
   placed (`UnknownOrderError`), so Stripe retries; a failure or a dispute's close the book hasn't seen opened is
   refused the same way. Rejected: recording a refund before its payment, an order holding money back before money in.
+- **A refund in full that ends an order is recorded as such** (`OrderRefundedInFull`, beside the `PaymentRefunded` that
+  completed it, in one append), as the other endings are: the uncollected orders drop it on that event, and item 12's
+  email keys on it. Decided while building spec 11. Rejected: a flag on `PaymentRefunded`, a money event carrying the
+  order's state; the view summing refunds itself, repeating the book's arithmetic.
+- **An amount is a value object** (`Amount`, a whole number of cents above zero, else `InvalidAmountError`), in each
+  command handler that takes one; events keep the number.
 - **A failed refund changes only the money**: an order it ended stays ended, the customer owed what only the vendor
   can resend from the Dashboard.
 - **Only disputes that move money are recorded**: `PaymentDisputed` when funds are withdrawn, with Stripe's dispute
