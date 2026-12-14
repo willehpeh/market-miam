@@ -70,4 +70,15 @@ describe('Mark Item As Available', () => {
     await expect(() => markAvailable(TODAY, 'pizza')).rejects.toThrow(DishSoldByVariantError);
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('lifts a whole-dish mark standing on a dish with variants', async () => {
+    givenCatalogue(pizza);
+    given(TODAY, menuSet(TODAY, 'pizza'), soldOut(TODAY, 'pizza'));
+
+    await markAvailable(TODAY, 'pizza');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'ItemMarkedAsAvailable', payload: expect.objectContaining({ itemId: 'pizza' }) }),
+    ]);
+  });
 });
