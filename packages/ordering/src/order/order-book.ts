@@ -28,6 +28,7 @@ export class OrderBook extends Aggregate {
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
+  private readonly _endedOrders = new Set<string>();
   private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -111,7 +112,7 @@ export class OrderBook extends Aggregate {
     }
     const forfeited = this._closedByHand || day.forfeitsUncollected();
     this._paidOrders.forEach((id) => {
-      if (this._collectedOrders.has(id)) {
+      if (this._collectedOrders.has(id) || this._endedOrders.has(id)) {
         return;
       }
       const orderId = new OrderId(id);
@@ -224,9 +225,11 @@ export class OrderBook extends Aggregate {
       case 'DayReopened':
         this._closedByHand = false;
         break;
-      case 'UnmatchedCodeEntered':
       case 'OrderNotCollected':
       case 'OrderForfeitedByVendor':
+        this._endedOrders.add(event.payload.orderId);
+        break;
+      case 'UnmatchedCodeEntered':
         break;
     }
   }
