@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryCheckpoint, PollingSubscription } from '@market-mi
 import { InMemoryMarketDayViews, MarketDayView, MarketDayViewProjection } from '@market-miam/market-days';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 import { marketDayHarness } from '../market-day-harness';
-import { available, bilanRecorded, closed, menuSet, paused, reopened, resumed, soldOut } from '../market-day-events';
+import { available, bilanRecorded, closed, menuSet, paused, reopened, resumed, soldOut, variantSoldOut } from '../market-day-events';
 
 describe('MarketDayView', () => {
   let views: InMemoryMarketDayViews;
@@ -53,6 +53,16 @@ describe('MarketDayView', () => {
 
     expect(await menuToday()).toEqual([
       projected({ itemIds: ['item-1', 'item-2'], soldOutItemIds: ['item-1'] }),
+    ]);
+  });
+
+  it("projects a variant's sold-out mark onto its dish", async () => {
+    given(TODAY, menuSet(TODAY, 'item-1', 'item-2'), variantSoldOut(TODAY, 'item-2', 'grande-id'));
+
+    await subscription.poll();
+
+    expect(await menuToday()).toEqual([
+      expect.objectContaining({ soldOutVariantIds: { 'item-2': ['grande-id'] } }),
     ]);
   });
 
