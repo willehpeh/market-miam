@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderNotCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -64,5 +64,16 @@ describe('Enter Code', () => {
     await expect(enterAt('2026-11-21T11:50:00.000Z', code)).rejects.toThrow(MalformedCollectionCodeError);
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('collects a no-show whose code the vendor enters late', async () => {
+    given(...paidOrder('order-id', '123456'), orderNotCollected());
+
+    const entry = await enterAt('2026-11-21T13:20:00.000Z', '123456');
+
+    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T13:20:00.000Z' }) }),
+    ]);
   });
 });
