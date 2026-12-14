@@ -40,8 +40,8 @@ const pizza: CatalogueViewItem = {
   imageReference: '',
   allergens: null,
   variants: [
-    { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
-    { id: 'Pepperoni', name: 'Pepperoni', description: '', price: 1200 },
+    { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+    { id: 'pepperoni-id', name: 'Pepperoni', description: '', price: 1200 },
   ],
 };
 
@@ -103,7 +103,7 @@ describe('Find Live Market Day', () => {
 
   it('names and prices its dishes as the storefront does, each marked sold out or not', async () => {
     await prices.setPrices({ marketId: 'market-1', prices: { 'item-1': 600 } }, 'vendor-1');
-    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-1'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'));
+    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-1'), variantSoldOut(TODAY, 'item-2', 'pepperoni-id'));
 
     expect((await findLiveDay())?.dishes).toEqual([
       { itemId: 'item-1', name: 'Bourguignon', price: 600, soldOut: true },
@@ -120,7 +120,7 @@ describe('Find Live Market Day', () => {
   });
 
   it('reads a dish sold out once every variant is', async () => {
-    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'Margherita'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'));
+    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'margherita-id'), variantSoldOut(TODAY, 'item-2', 'pepperoni-id'));
 
     expect((await findLiveDay())?.dishes).toEqual([
       expect.objectContaining({ itemId: 'item-2', soldOut: true }),
@@ -206,7 +206,7 @@ describe('Find Live Market Day', () => {
   });
 
   it('reads a variant sold out, its dish taken off the menu and put back, as available', async () => {
-    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'), menuSet(TODAY, 'item-1'), menuSet(TODAY, 'item-2'));
+    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'pepperoni-id'), menuSet(TODAY, 'item-1'), menuSet(TODAY, 'item-2'));
 
     expect((await findLiveDay())?.dishes).toMatchObject([
       { itemId: 'item-2', variants: [{ name: 'Margherita', soldOut: false }, { name: 'Pepperoni', soldOut: false }] },
@@ -217,7 +217,7 @@ describe('Find Live Market Day', () => {
     given(
       menuSet(TODAY, 'item-1', 'item-2'),
       soldOut(TODAY, 'item-1'),
-      variantSoldOut(TODAY, 'item-2', 'Pepperoni'),
+      variantSoldOut(TODAY, 'item-2', 'pepperoni-id'),
       menuSet(TODAY, 'item-1', 'item-2', 'item-3'),
     );
 
