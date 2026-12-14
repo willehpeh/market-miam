@@ -9,6 +9,7 @@ import {
   orderBookStream,
   orderCancelled,
   orderExpired,
+  orderNotPlaced,
   orderPlaced,
   orderRefused,
   orderRefusedByClosing,
@@ -70,5 +71,16 @@ describe('Record Day Closed By Hand', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...dayClosedByHand({ closedAt }) }),
     ]);
+  });
+
+  it.each([
+    ['that is empty', []],
+    ['holding only an order not placed', [orderNotPlaced()]],
+  ])('records nothing for a book %s', async (_, history) => {
+    given(...history);
+
+    await closeAt('2026-11-21T11:45:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
