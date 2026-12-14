@@ -192,6 +192,9 @@ export class MarketDay extends Aggregate {
   }
 
   pauseOnlineOrders(time: LocalTime, until?: LocalTime) {
+    if (this.notToday()) {
+      throw new MarketDayNotTodayError();
+    }
     const event: OnlineOrdersPaused = {
       type: 'OnlineOrdersPaused',
       payload: { ...this.stampedAt(time), ...(until && { until: until.value() }) },
