@@ -16,6 +16,8 @@ import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { TestAddItemToCatalogue } from './test-data';
 
+class DuplicateVariantIdError extends Error {}
+
 describe('Add Item To Catalogue', () => {
   let store: InMemoryEventStore;
   let handler: AddItemToCatalogueHandler;
@@ -150,6 +152,16 @@ describe('Add Item To Catalogue', () => {
     ]);
 
     await expect(handler.execute(command)).rejects.toThrow(DuplicateVariantNameError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a variant item with two variants of one ID', async () => {
+    const command = TestAddItemToCatalogue.withVariants([
+      { id: 'one-id', name: 'Small', description: '', price: 800 },
+      { id: 'one-id', name: 'Large', description: '', price: 1200 },
+    ]);
+
+    await expect(handler.execute(command)).rejects.toThrow(DuplicateVariantIdError);
     expect(store.newEvents()).toEqual([]);
   });
 
