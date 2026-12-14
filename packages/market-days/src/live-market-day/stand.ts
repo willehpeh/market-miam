@@ -64,10 +64,11 @@ export class Stand {
 
   private dishFrom(item: CatalogueViewItem, usualVatBasisPoints: number | undefined): LiveDish {
     const itemId = new ItemId(item.itemId);
+    const soldOutWhole = this._soldOut.includes(itemId);
     const variants = item.variants?.map(({ id, name, price }) => ({
       name,
       price,
-      soldOut: this._soldOutVariants.includes(itemId, new VariantId(id)),
+      soldOut: soldOutWhole || this._soldOutVariants.includes(itemId, new VariantId(id)),
     }));
     return {
       itemId: item.itemId,
@@ -75,7 +76,7 @@ export class Stand {
       price: item.price,
       variants,
       vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
-      soldOut: this._soldOut.includes(itemId) || (variants?.every(variant => variant.soldOut) ?? false),
+      soldOut: soldOutWhole || (variants?.every(variant => variant.soldOut) ?? false),
     };
   }
 }
