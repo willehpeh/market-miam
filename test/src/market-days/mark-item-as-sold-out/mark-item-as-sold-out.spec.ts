@@ -1,14 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { DishSoldByVariantError, ItemNotPlannedError, NoSuchItemError, MarketDayClosedError, MarketDayNotTodayError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
-import { itemAdded, itemRetired } from '../catalogue-events';
+import { dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 import { available, closed, menuSet, reopened, soldOut } from '../market-day-events';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
-
-const pizza = itemAdded('pizza', { price: undefined, variants: [
-  { id: 'petite-id', name: 'Petite', description: '', price: 900 },
-  { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
-] });
 
 describe('Mark Item As Sold Out', () => {
   let store: InMemoryEventStore;
@@ -122,7 +117,7 @@ describe('Mark Item As Sold Out', () => {
   });
 
   it('rejects a dish with variants, sold out variant by variant', async () => {
-    givenCatalogue(pizza);
+    givenCatalogue(dishWithVariantsAdded());
     given(TODAY, menuSet(TODAY, 'pizza'));
 
     await expect(() => markSoldOut(TODAY, 'pizza')).rejects.toThrow(DishSoldByVariantError);

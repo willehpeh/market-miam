@@ -21,6 +21,12 @@ export const itemAdded = (itemId = 'item-id', overrides: Partial<Item> = {}): It
   version: 1,
 });
 
+// A dish sold variant by variant, Petite and Grande, each with its ID.
+export const dishWithVariantsAdded = (itemId = 'pizza'): ItemAddedToCatalogue => itemAdded(itemId, { price: undefined, variants: [
+  { id: 'petite-id', name: 'Petite', description: '', price: 900 },
+  { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
+] });
+
 export const itemRevised = (itemId = 'item-id', overrides: Partial<ItemRevised['payload']> = {}): ItemRevised => ({
   type: 'ItemRevised',
   payload: { itemId, name: 'Item Name', description: 'Item Description', price: 500, allergens: ['gluten', 'milk'], ...overrides },

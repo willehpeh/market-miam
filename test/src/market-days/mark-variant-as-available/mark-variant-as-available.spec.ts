@@ -10,14 +10,9 @@ import {
   UnknownVariantError,
 } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
-import { itemAdded, itemRetired } from '../catalogue-events';
+import { dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 import { closed, menuSet, variantAvailable, variantSoldOut } from '../market-day-events';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
-
-const pizza = itemAdded('pizza', { price: undefined, variants: [
-  { id: 'petite-id', name: 'Petite', description: '', price: 900 },
-  { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
-] });
 
 describe('Mark Variant As Available', () => {
   let store: InMemoryEventStore;
@@ -28,7 +23,7 @@ describe('Mark Variant As Available', () => {
   beforeEach(() => {
     const { marketDays, catalogues, clock, ...harness } = marketDayHarness();
     ({ store, given, givenCatalogue } = harness);
-    givenCatalogue(pizza);
+    givenCatalogue(dishWithVariantsAdded());
     markAvailable = (date, variantId, itemId = 'pizza') =>
       new MarkVariantAsAvailableHandler(marketDays, catalogues, clock)
         .execute(new MarkVariantAsAvailable('vendor-1', itemId, variantId, 'market-1', date));
