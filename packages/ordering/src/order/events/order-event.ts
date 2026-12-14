@@ -14,6 +14,7 @@ import { UnmatchedCodeEntered } from './unmatched-code-entered';
 import { DayClosedByHand } from './day-closed-by-hand';
 import { OrderRefusedByClosing } from './order-refused-by-closing';
 import { DayReopened } from './day-reopened';
+import { OrderNotCollected } from './order-not-collected';
 
 export type OrderEvent =
   | OrderPlaced
@@ -31,4 +32,5 @@ export type OrderEvent =
   | UnmatchedCodeEntered
   | DayClosedByHand
   | OrderRefusedByClosing
-  | DayReopened;
+  | DayReopened
+  | OrderNotCollected;

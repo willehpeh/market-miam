@@ -1,57 +1,13 @@
-import { Clock } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryTradingDays, OrderBooks, OrderPlaced, TradingDays, VendorMarketDay } from '@market-miam/ordering';
+import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderNotCollected, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { clockAt } from '../../clock-at';
 import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
-
-type OrderNotCollected = DomainEvent<'OrderNotCollected', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  notCollectedAt: string;
-}>;
 
 const orderNotCollected = (notCollectedAt: string): OrderNotCollected => {
   const { vendorId, orderId, marketId, date } = orderPlaced().payload;
   return { type: 'OrderNotCollected', payload: { vendorId, orderId, marketId, date, notCollectedAt }, version: 1 };
 };
-
-type UncollectedOrder = { vendorId: string; marketId: string; date: string; orderId: string };
-
-abstract class UncollectedOrders {
-  abstract days(): Promise<VendorMarketDay[]>;
-}
-
-class InMemoryUncollectedOrders implements UncollectedOrders {
-  private orders: UncollectedOrder[] = [];
-
-  async add(order: UncollectedOrder): Promise<void> {
-    this.orders.push(order);
-  }
-
-  async days(): Promise<VendorMarketDay[]> {
-    return this.orders.map(({ vendorId, marketId, date }) => VendorMarketDay.from({ vendorId, marketId, date }));
-  }
-}
-
-class EndUncollectedOrders extends Command<void> {}
-
-@CommandHandler(EndUncollectedOrders)
-class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollectedOrders> {
-  constructor(
-    private readonly uncollected: UncollectedOrders,
-    private readonly tradingDays: TradingDays,
-    private readonly orderBooks: OrderBooks,
-    private readonly clock: Clock,
-  ) {}
-
-  execute(): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('End Uncollected Orders', () => {
   let store: InMemoryEventStore;
