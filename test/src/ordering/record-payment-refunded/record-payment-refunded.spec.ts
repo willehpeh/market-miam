@@ -35,4 +35,12 @@ describe('Record Payment Refunded', () => {
       }),
     ]);
   });
+
+  it('records nothing for a refund already recorded', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
+
+    await recordRefund('re_test_1', 500);
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
