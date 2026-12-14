@@ -177,6 +177,26 @@ describe('Revise Item', () => {
     ]);
   });
 
+  it('a variant revised without an ID takes its name', async () => {
+    given(itemAdded());
+
+    await handler.execute(TestReviseItem.withVariants('item-id', [
+      { name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra', price: 1200 },
+    ]));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          variants: [
+            { id: 'Small', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra', price: 1200 },
+          ],
+        }),
+      }),
+    ]);
+  });
+
   describe('rejects an invalid pricing shape', () => {
     it('rejects revising to both a price and variants', async () => {
       given(itemAdded());
