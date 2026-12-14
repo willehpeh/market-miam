@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscriptio
 import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawsHeldOrders } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, merchantStream } from '../merchant-events';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
 
 describe('Withdraws Held Orders', () => {
   const vendorId = orderPlaced().payload.vendorId;
@@ -57,6 +57,14 @@ describe('Withdraws Held Orders', () => {
 
   it('records nothing for an order already withdrawn', async () => {
     await given(orderPlaced(), orderWithdrawn());
+
+    await disabledAt('2026-11-21T11:47:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('records nothing for an order refused by closing the day since the view listed it', async () => {
+    await given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
 
     await disabledAt('2026-11-21T11:47:00.000Z');
 

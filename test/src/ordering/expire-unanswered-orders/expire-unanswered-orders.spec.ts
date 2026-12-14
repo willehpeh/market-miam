@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
 
 describe('Expire Unanswered Orders', () => {
   let store: InMemoryEventStore;
@@ -50,6 +50,14 @@ describe('Expire Unanswered Orders', () => {
     ['expired', orderExpired()],
   ])('records nothing for an order %s since the view listed it', async (_, answer) => {
     await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }), answer);
+
+    await expireAt('2026-11-21T11:53:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('records nothing for an order refused by closing the day since the view listed it', async () => {
+    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }), dayClosedByHand(), orderRefusedByClosing());
 
     await expireAt('2026-11-21T11:53:00.000Z');
 
