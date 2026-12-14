@@ -217,6 +217,9 @@ export class MarketDay extends Aggregate {
   }
 
   resumeOnlineOrders(time: LocalTime) {
+    if (this.notToday()) {
+      throw new MarketDayNotTodayError();
+    }
     if (!this._pause.holdsAt(time)) {
       return;
     }
