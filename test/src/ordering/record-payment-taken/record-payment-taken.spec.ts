@@ -6,6 +6,7 @@ import {
   OrderBooks,
   PaymentAccountId,
   PaymentId,
+  PaymentNotTakenError,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
   UnknownOrderError,
@@ -43,9 +44,9 @@ describe('Record Payment Taken', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordPayment = (codes: CollectionCodes) =>
+  const recordPayment = (codes: CollectionCodes, paymentId = 'pi_test_1') =>
     new RecordPaymentTakenHandler(payments, new OrderBooks(new VendorScopedEvents(store)), codes)
-      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', '2026-11-21T11:45:07.000Z'));
+      .execute(new RecordPaymentTaken('acct_test_1', paymentId, '2026-11-21T11:45:07.000Z'));
 
   it('records an accepted order’s payment with the customer’s code and the amount Stripe says it took', async () => {
     given(orderPlaced(), orderAccepted());
@@ -58,6 +59,15 @@ describe('Record Payment Taken', () => {
         ...paymentTaken({ code: '123456', amount: 3400, takenAt: '2026-11-21T11:45:07.000Z' }),
       }),
     ]);
+  });
+
+  it('records nothing while Stripe doesn’t yet show the payment taken, for its notice to come again', async () => {
+    given(orderPlaced(), orderAccepted());
+    payments.complete('cs_test_2', TestCompletedCheckout.with({ paymentId: 'pi_test_held' }));
+
+    await expect(recordPayment(new StubCollectionCodes('123456'), 'pi_test_held')).rejects.toThrow(PaymentNotTakenError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('makes another code when the book already holds the first', async () => {

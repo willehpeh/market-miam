@@ -2,6 +2,7 @@ import { Email, Url } from '@market-miam/common';
 import { AcceptedTermsOfSale, Amount, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
+import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
 import { Checkout, CompletedCheckout, PaidOrder, Payments } from './payments';
 
@@ -112,6 +113,9 @@ export class InMemoryPayments implements Payments {
     const page = [...this.completedPages.values()].find(({ order }) => order.paymentId === paymentId.value());
     if (!page) {
       throw new Error(`No payment ${paymentId.value()}`);
+    }
+    if (!this.captured.some((hold) => hold.paymentId === paymentId.value())) {
+      throw new PaymentNotTakenError(paymentId);
     }
     return new Amount(page.order.lines.map(OrderLine.from).reduce((total, line) => total + line.total(), 0));
   }
