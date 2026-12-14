@@ -30,3 +30,7 @@ Its specs live in the `test` project, under `test/src/ordering/`:
 ```sh
 npx nx test test
 ```
+
+Events are written in specs through the builders in `test/src/ordering/order-events.ts`, each defaulting to the same
+order. A new event's builder joins that file in the refactor after its green, the spec until then spelling the event
+out.

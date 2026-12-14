@@ -137,6 +137,8 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   and the red says so. A red whose test needs a type that doesn't exist yet to compile, as an abstract facade in an Angular app,
   whose test builder type-checks the whole app, declares it in the spec file itself, with only the members the test
   touches; it moves into production code with the green. No speculative code: nothing a test has not asked for.
+- **Check a commit's exit status, not its output.** A single spec's run doesn't typecheck, so run `typecheck` and `lint`
+  on the touched projects before each commit; a check piped through `grep` hides a failure. Don't run Prettier.
 - **Specs assert behaviour**, such as recorded events, never which commands were sent. A frontend spec finds a
   message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
   break; the words are checked by hand.
@@ -151,6 +153,13 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   outer loop, and behaviour it would imply, such as a controller calling a port, belongs in a use case first.
 - **Object design and clear names over helpers**, no comments in new code, and no get or set accessors (ADR 0008,
   enforced by lint). The owner questions names: offer alternatives with a recommendation.
+- **Value objects wherever possible**, at ports and command handlers above all: an ID or a domain value taken as a
+  string or number becomes its own class, validated in its constructor (an ID refusing an empty value), each refusal
+  with its own red; event payloads and fakes' seed shapes stay plain, translated at their edge.
+- **A command answers its outcome** when it has more than one legitimate outcome and one of them is recorded, rather
+  than throwing after the record (`EnterCode` answers `CodeEntry`).
+- **Events are named in the past tense, for what happened** (`OrderRefundedInFull`, not `RefundOrder`). Say
+  encrypt/decrypt, never seal, in code, docs and replies.
 - **Test doubles say what they are.** A fake, which works, is `InMemory…` in a package or `Fake…` in an app, and
   may offer read-back methods for what it holds; a stub, which only answers, is `Stub…` named for the type it stands
   in for, as `StubEvents` is. A spy, which records how it was called, is the exception: only where the requirement
@@ -176,6 +185,12 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   unverified. The sandbox key is a network secret for `api.stripe.com` on the cloud environment, and the nightly contract's
   is the `STRIPE_SANDBOX_KEY` GitHub secret; neither is ever committed;
   tag sandbox objects with a `purpose` in their metadata.
+- **An item runs in one order.** Grill its decisions, one question at a time; list its specs; once agreed, write them
+  with the decisions and what was rejected in a temporary `docs/<ITEM>-SPECS.md` the backlog item points at. Build
+  from spec 1, putting back to the owner anything the decisions didn't foresee. After the last spec, a wide refactor
+  sweep for naming and object design, above all where a comment or a helper could go through a better design or
+  name. When it lands: amend the ADR it shapes and the plan's rows, delete the specs file and the item, and
+  renumber the rest and their cross-references.
 - **A decision lives in the backlog item it shapes** until the item lands, and in an ADR when it is hard to reverse
   or crosses contexts, written when the code lands; once built, the code and its specs hold it. The ordering plan (`docs/ORDERING-PLAN.md`) holds the rules, the order's flow and the
   questions open with outsiders: what was decided and why, never how. A decision in the plan is a default: when
