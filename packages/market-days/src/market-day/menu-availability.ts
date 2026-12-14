@@ -6,9 +6,7 @@ export class MenuAvailability {
   constructor(private readonly _dishes: DishAvailability[] = []) {}
 
   onMenu(menu: Menu): MenuAvailability {
-    return new MenuAvailability(menu.value()
-      .map(itemId => new ItemId(itemId))
-      .map(itemId => this.dish(itemId) ?? new DishAvailability(itemId)));
+    return new MenuAvailability(menu.value().map(itemId => this.ofDish(new ItemId(itemId))));
   }
 
   markedSoldOut(itemId: ItemId): MenuAvailability {
@@ -27,19 +25,11 @@ export class MenuAvailability {
     return this.changing(itemId, dish => dish.markedVariantAvailable(variantId));
   }
 
-  isMarkedSoldOut(itemId: ItemId): boolean {
-    return this.dish(itemId)?.isMarkedSoldOut() ?? false;
-  }
-
-  isVariantMarkedSoldOut(itemId: ItemId, variantId: VariantId): boolean {
-    return this.dish(itemId)?.isVariantMarkedSoldOut(variantId) ?? false;
+  ofDish(itemId: ItemId): DishAvailability {
+    return this._dishes.find(dish => dish.isOf(itemId)) ?? new DishAvailability(itemId);
   }
 
   private changing(itemId: ItemId, change: (dish: DishAvailability) => DishAvailability): MenuAvailability {
     return new MenuAvailability(this._dishes.map(dish => dish.isOf(itemId) ? change(dish) : dish));
-  }
-
-  private dish(itemId: ItemId): DishAvailability | undefined {
-    return this._dishes.find(dish => dish.isOf(itemId));
   }
 }

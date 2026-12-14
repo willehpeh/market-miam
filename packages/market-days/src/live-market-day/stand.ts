@@ -62,20 +62,14 @@ export class Stand {
   }
 
   private dishFrom(item: CatalogueViewItem, usualVatBasisPoints: number | undefined): LiveDish {
-    const itemId = new ItemId(item.itemId);
-    const soldOutWhole = this._availability.isMarkedSoldOut(itemId);
-    const variants = item.variants?.map(({ id, name, price }) => ({
-      name,
-      price,
-      soldOut: soldOutWhole || this._availability.isVariantMarkedSoldOut(itemId, new VariantId(id)),
-    }));
+    const availability = this._availability.ofDish(new ItemId(item.itemId));
     return {
       itemId: item.itemId,
       name: item.name,
       price: item.price,
-      variants,
+      variants: item.variants?.map(({ id, name, price }) => ({ name, price, soldOut: availability.isVariantSoldOut(new VariantId(id)) })),
       vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
-      soldOut: soldOutWhole || (variants?.every(variant => variant.soldOut) ?? false),
+      soldOut: availability.isSoldOutAcross(item.variants?.map(({ id }) => new VariantId(id)) ?? []),
     };
   }
 }
