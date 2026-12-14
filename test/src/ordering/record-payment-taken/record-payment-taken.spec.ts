@@ -28,6 +28,8 @@ class StubCollectionCodes implements CollectionCodes {
   }
 }
 
+class InvalidAmountError extends Error {}
+
 describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -117,6 +119,18 @@ describe('Record Payment Taken', () => {
     given(orderPlaced(), paymentCapturedByHand());
 
     await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['of nothing', 0],
+    ['below zero', -1850],
+    ['holding a fraction of a cent', 1850.5],
+  ])('refuses an amount %s, recording nothing', async (_, amount) => {
+    given(orderPlaced(), orderAccepted());
+
+    await expect(recordPayment(new StubCollectionCodes('123456'), amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });
