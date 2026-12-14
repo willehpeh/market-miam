@@ -6,5 +6,6 @@ export type PaymentTaken = DomainEvent<'PaymentTaken', {
   marketId: string;
   date: string;
   code: string;
+  amount: number;
   takenAt: string;
 }>

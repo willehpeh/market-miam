@@ -45,6 +45,7 @@ export const paymentTaken = (overrides: Partial<PaymentTaken['payload']> = {}): 
     marketId: order.marketId,
     date: order.date,
     code: '123456',
+    amount: 1850,
     takenAt: new Instant(receivedAt).plusMinutes(4).value(),
     ...overrides,
   },

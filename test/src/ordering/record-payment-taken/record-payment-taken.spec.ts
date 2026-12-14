@@ -28,12 +28,6 @@ class StubCollectionCodes implements CollectionCodes {
   }
 }
 
-class RecordPaymentTakenWithAmount extends RecordPaymentTaken {
-  constructor(accountId: string, paymentId: string, receivedAt: string, readonly amount: number) {
-    super(accountId, paymentId, receivedAt);
-  }
-}
-
 describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -48,7 +42,7 @@ describe('Record Payment Taken', () => {
 
   const recordPayment = (codes: CollectionCodes) =>
     new RecordPaymentTakenHandler(payments, new OrderBooks(new VendorScopedEvents(store)), codes)
-      .execute(new RecordPaymentTakenWithAmount('acct_test_1', 'pi_test_1', '2026-11-21T11:45:07.000Z', 1850));
+      .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', 1850, '2026-11-21T11:45:07.000Z'));
 
   it('records an accepted order’s payment with the customer’s code', async () => {
     given(orderPlaced(), orderAccepted());

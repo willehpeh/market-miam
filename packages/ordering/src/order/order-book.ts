@@ -117,7 +117,7 @@ export class OrderBook extends Aggregate {
         : this.orderNotCollected(orderId, endedAt)));
   }
 
-  recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
+  recordPayment(orderId: OrderId, codes: CollectionCodes, amount: number, takenAt: Instant) {
     if (this._paidOrders.has(orderId.value()) || this._paymentsCapturedByHand.has(orderId.value())) {
       return;
     }
@@ -125,7 +125,7 @@ export class OrderBook extends Aggregate {
       this.raise(this.paymentCapturedByHand(orderId, this.holdOf(orderId), takenAt));
       return;
     }
-    this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), takenAt));
+    this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
@@ -382,10 +382,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentTaken(orderId: OrderId, code: CollectionCode, takenAt: Instant): PaymentTaken {
+  private paymentTaken(orderId: OrderId, code: CollectionCode, amount: number, takenAt: Instant): PaymentTaken {
     return {
       type: 'PaymentTaken',
-      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), takenAt: takenAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), amount, takenAt: takenAt.value() },
       version: 1,
     };
   }
