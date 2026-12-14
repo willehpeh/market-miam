@@ -9,6 +9,7 @@ export class Stand {
   private _menu = new Menu([]);
   private _soldOut = new SoldOutItems();
   private _closed = false;
+  private _pause?: { until?: string };
 
   apply(event: MarketDayEvent): void {
     switch (event.type) {
@@ -27,8 +28,10 @@ export class Stand {
       case 'MarketDayReopened':
         this._closed = false;
         break;
-      case 'MarketDayBilanRecorded':
       case 'OnlineOrdersPaused':
+        this._pause = { until: event.payload.until };
+        break;
+      case 'MarketDayBilanRecorded':
       case 'OnlineOrdersResumed':
         break;
     }
@@ -50,6 +53,7 @@ export class Stand {
       phase,
       takesOrders,
       endsAt,
+      pause: this._pause,
     };
   }
 }
