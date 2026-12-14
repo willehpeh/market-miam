@@ -28,6 +28,7 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../clock-at';
 import { seedCatalogue } from '../seed-catalogue';
 import { calendarStream, scheduleAmended, scheduleRegistered } from './calendar-events';
+import { catalogueStream } from './catalogue-events';
 import { TestSetMarketDayMenu, TODAY } from './set-market-day-menu/test-data';
 
 type MarketDayHours = { day: string; startTime?: string; endTime?: string };
@@ -75,10 +76,14 @@ export function marketDayHarness(now?: string) {
   const bilans = new RecordBilanHandler(marketDays, clock);
   return {
     store,
+    clock,
+    marketDays,
     catalogues,
     menus,
     given: (date: string, ...history: DomainEvent[]): void =>
       store.seedWith(`market-day/vendor-1/market-1/${date}`, history, { vendorId: 'vendor-1' }),
+    givenCatalogue: (...history: DomainEvent[]): void =>
+      store.seedWith(catalogueStream('vendor-1'), history, { vendorId: 'vendor-1' }),
     givenCalendar: (...history: DomainEvent[]): void =>
       store.seedWith(calendarStream('vendor-1'), history, { vendorId: 'vendor-1' }),
     setMenu: (date: string, ...itemIds: string[]): Promise<void> =>
