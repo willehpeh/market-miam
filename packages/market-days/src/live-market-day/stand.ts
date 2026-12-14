@@ -33,8 +33,10 @@ export class Stand {
       case 'OnlineOrdersPaused':
         this._pause = pauseUntil(event.payload.until);
         break;
-      case 'MarketDayBilanRecorded':
       case 'OnlineOrdersResumed':
+        this._pause = new NoPause();
+        break;
+      case 'MarketDayBilanRecorded':
         break;
     }
   }
