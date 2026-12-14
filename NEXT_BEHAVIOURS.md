@@ -15,7 +15,8 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, the vendor pausing new orders
+  next, item 1, the vendor pausing new orders: its specs agreed (`docs/PAUSE-ONLINE-ORDERS-SPECS.md`), built from
+  spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 7); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -66,7 +67,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 Domain and use cases:
 
 1. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out* refusing
-   meanwhile (plan, *2, rush*)
+   meanwhile (plan, *2, rush*): held in Market Days, decisions and specs in `docs/PAUSE-ONLINE-ORDERS-SPECS.md`
 2. a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
    *5, erasure*)
 3. a format sold out on its own (decided 2026-12-05): what is sold out is a format, a flat dish's being its item id,
@@ -112,7 +113,7 @@ Then the outer layers, each after its domain:
    taking payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in three
    pairs, *12 34 56*, a code matching no paid order said above the keypad, its digits kept, and one whose order was
    already collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so;
-   *remis sans code* (frame 8); the pause (frames 9, 10); closing the day after a confirmation counting what awaits
+   *remis sans code* (frame 8); the pause (frames 9, 10), its default duration decided there; closing the day after a confirmation counting what awaits
    an answer and what is uncollected (frame 11) (decided 2026-12-05); unscheduling the open day warning the vendor
    first when it holds paid orders not collected, which Ordering answers; a forfeited order's code said so (decided
    2026-12-13)
