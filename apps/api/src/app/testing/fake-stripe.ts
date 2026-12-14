@@ -33,7 +33,7 @@ interface FakePage {
   paymentMetadata: Record<string, string>;
   lines: FakePageLine[];
   paymentIntent: string | null;
-  captured: boolean;
+  paymentStatus: 'requires_capture' | 'succeeded' | 'canceled';
   customer: { email: string; name: string } | null;
 }
 
@@ -160,6 +160,13 @@ export class FakeStripe {
 
   expireTokens(): void {
     this.tokensExpired = true;
+  }
+
+  expireHold(paymentId: string): void {
+    const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId);
+    if (page) {
+      page.paymentStatus = 'canceled';
+    }
   }
 
   answerAfter(ms: number): void {
@@ -345,7 +352,7 @@ export class FakeStripe {
       paymentMetadata: form.metadataUnder('payment_intent_data[metadata]'),
       lines: form.lineItems(),
       paymentIntent: null,
-      captured: false,
+      paymentStatus: 'requires_capture',
       customer: null,
     };
     this.pages.set(id, page);
@@ -372,7 +379,17 @@ export class FakeStripe {
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
-    page.captured = true;
+    if (page.paymentStatus !== 'requires_capture') {
+      return send(res, 400, {
+        error: {
+          type: 'invalid_request_error',
+          code: 'payment_intent_unexpected_state',
+          message: `This PaymentIntent could not be captured because it has a status of ${page.paymentStatus}. Only a PaymentIntent with one of the following statuses may be captured: requires_capture.`,
+          payment_intent: this.paymentAsReturned(page),
+        },
+      });
+    }
+    page.paymentStatus = 'succeeded';
     send(res, 200, this.paymentAsReturned(page));
   }
 
@@ -381,9 +398,9 @@ export class FakeStripe {
     return {
       id: page.paymentIntent,
       object: 'payment_intent',
-      status: page.captured ? 'succeeded' : 'requires_capture',
+      status: page.paymentStatus,
       amount: total,
-      amount_received: page.captured ? total : 0,
+      amount_received: page.paymentStatus === 'succeeded' ? total : 0,
       metadata: page.paymentMetadata,
     };
   }
