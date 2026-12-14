@@ -8,6 +8,7 @@ import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.er
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
+import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
@@ -18,12 +19,14 @@ const ACCOUNT_ID = new PaymentAccountId(ACCOUNT);
 describe('StripePayments on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
+  let api: StripeApi;
   let payments: StripePayments;
 
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
-    payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
+    api = new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError());
+    payments = new StripePayments(api);
   });
 
   afterEach(async () => {
@@ -58,6 +61,14 @@ describe('StripePayments on FakeStripe', () => {
 
   it('throws on a payment Stripe has no record of on the account, which only a bug could name', async () => {
     await expect(payments.orderOf(ACCOUNT_ID, new PaymentId('pi_test_unknown'))).rejects.toThrow(PaymentNotFoundAtStripeError);
+  });
+
+  it('throws on a payment naming no order, as a hold placed before payments named their order does', async () => {
+    const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await aPageNamingNoOrder());
+    const response = await api.get(`v1/checkout/sessions/${checkoutId.value()}`, ACCOUNT);
+    const { payment_intent } = (await response.json()) as { payment_intent: string };
+
+    await expect(payments.orderOf(ACCOUNT_ID, new PaymentId(payment_intent))).rejects.toThrow(PaymentWithoutOrderIdError);
   });
 
   it.each([500, 503, 429])('leaves a checkout unstarted when Stripe answers %i, for the customer to try again', async (status) => {

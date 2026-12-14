@@ -17,6 +17,7 @@ import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.er
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
+import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
 import { StripeApi } from './stripe-api';
 
 type StripePage = { url: string };
@@ -66,6 +67,9 @@ export class StripePayments implements Payments {
       throw new PaymentNotFoundAtStripeError(accountId, paymentId, response.status);
     }
     const { metadata } = (await response.json()) as StripePayment;
+    if (metadata['orderId'] === undefined) {
+      throw new PaymentWithoutOrderIdError(paymentId);
+    }
     return { marketDay: this.marketDayFrom(metadata), orderId: new OrderId(metadata['orderId']) };
   }
 
