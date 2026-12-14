@@ -19,4 +19,6 @@ export * from './order-forfeited-by-vendor';
 export * from './payment-refunded';
 export * from './refund-failed';
 export * from './payment-disputed';
+export * from './dispute-won';
+export * from './dispute-lost';
 export * from './order-event';

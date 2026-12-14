@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -161,6 +161,14 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
   }
 
+  recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
+    this.raise(this.disputeWon(orderId, this.holdOf(orderId), disputeId, wonAt));
+  }
+
+  recordDisputeLost(orderId: OrderId, disputeId: DisputeId, lostAt: Instant) {
+    this.raise(this.disputeLost(orderId, this.holdOf(orderId), disputeId, lostAt));
+  }
+
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
     const orderId = this._paidOrdersByCode.get(code.value());
     if (!orderId) {
@@ -283,6 +291,8 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
+      case 'DisputeWon':
+      case 'DisputeLost':
         break;
     }
   }
@@ -555,6 +565,22 @@ export class OrderBook extends Aggregate {
     return {
       type: 'PaymentDisputed',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount, disputedAt: disputedAt.value() },
+      version: 1,
+    };
+  }
+
+  private disputeWon(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, wonAt: Instant): DisputeWon {
+    return {
+      type: 'DisputeWon',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
+      version: 1,
+    };
+  }
+
+  private disputeLost(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, lostAt: Instant): DisputeLost {
+    return {
+      type: 'DisputeLost',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), lostAt: lostAt.value() },
       version: 1,
     };
   }

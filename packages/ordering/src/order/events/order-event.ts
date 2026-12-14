@@ -19,6 +19,8 @@ import { OrderForfeitedByVendor } from './order-forfeited-by-vendor';
 import { PaymentRefunded } from './payment-refunded';
 import { RefundFailed } from './refund-failed';
 import { PaymentDisputed } from './payment-disputed';
+import { DisputeWon } from './dispute-won';
+import { DisputeLost } from './dispute-lost';
 
 export type OrderEvent =
   | OrderPlaced
@@ -41,4 +43,6 @@ export type OrderEvent =
   | OrderForfeitedByVendor
   | PaymentRefunded
   | RefundFailed
-  | PaymentDisputed;
+  | PaymentDisputed
+  | DisputeWon
+  | DisputeLost;

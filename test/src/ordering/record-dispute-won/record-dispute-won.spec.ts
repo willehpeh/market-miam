@@ -1,28 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, Payments } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordDisputeWon, RecordDisputeWonHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-class RecordDisputeWon {
-  constructor(
-    readonly accountId: string,
-    readonly paymentId: string,
-    readonly disputeId: string,
-    readonly wonAt: string,
-  ) {}
-}
-
-class RecordDisputeWonHandler {
-  constructor(
-    private readonly payments: Payments,
-    private readonly orderBooks: OrderBooks,
-  ) {}
-
-  async execute(_command: RecordDisputeWon): Promise<void> {
-    return;
-  }
-}
 
 describe('Record Dispute Won', () => {
   let store: InMemoryEventStore;
