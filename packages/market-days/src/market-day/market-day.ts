@@ -118,6 +118,7 @@ export class MarketDay extends Aggregate {
   }
 
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    this.assertMarkable(itemId);
     if (this._soldOutVariants.includes(itemId, variantId)) {
       return;
     }
@@ -139,6 +140,17 @@ export class MarketDay extends Aggregate {
   // state appends nothing, or a duplicate event would corrupt the availability timeline
   // (decision 36; same stance as setMenu unchanged).
   private markAvailability(itemId: ItemId, time: LocalTime, soldOut: boolean): void {
+    this.assertMarkable(itemId);
+    if (this._soldOut.includes(itemId) === soldOut) {
+      return;
+    }
+    const payload = { itemId: itemId.value(), ...this.stampedAt(time) };
+    this.raise(soldOut
+      ? { type: 'ItemMarkedAsSoldOut', payload, version: 1 }
+      : { type: 'ItemMarkedAsAvailable', payload, version: 1 });
+  }
+
+  private assertMarkable(itemId: ItemId): void {
     if (this.notToday()) {
       throw new MarketDayNotTodayError();
     }
@@ -148,13 +160,6 @@ export class MarketDay extends Aggregate {
     if (!this._menu.includes(itemId)) {
       throw new ItemNotPlannedError();
     }
-    if (this._soldOut.includes(itemId) === soldOut) {
-      return;
-    }
-    const payload = { itemId: itemId.value(), ...this.stampedAt(time) };
-    this.raise(soldOut
-      ? { type: 'ItemMarkedAsSoldOut', payload, version: 1 }
-      : { type: 'ItemMarkedAsAvailable', payload, version: 1 });
   }
 
   // The bilan (decisions 72, 73): what the vendor says about how the day sold, once it is
