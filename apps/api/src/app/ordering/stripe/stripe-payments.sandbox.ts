@@ -2,7 +2,7 @@ import { Url } from '@market-miam/common';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
-import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { CustomerName, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
@@ -53,6 +53,16 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     const response = await stripe.get(`v1/payment_intents/${order.paymentId.value()}`, account);
 
     expect(await response.json()).toMatchObject({ status: 'requires_capture' });
+  });
+
+  it('puts on the payment only the order’s ID and its market day, not the customer’s name or the terms of sale', async () => {
+    const checkout = { ...aCheckout(), customerName: new CustomerName('Marie') };
+    const checkoutId = await new StripeCustomer(STRIPE, key, account, 'marie@example.test').pays(await payments.startCheckout(accountId, checkout));
+    const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+    const response = await stripe.get(`v1/payment_intents/${order.paymentId.value()}`, account);
+
+    expect(((await response.json()) as { metadata: object }).metadata).toStrictEqual({ orderId: checkout.orderId.value(), ...checkout.marketDay.value() });
   });
 
   it('closes the page when the checkout expires', async () => {
