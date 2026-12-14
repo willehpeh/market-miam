@@ -1,4 +1,3 @@
-import { trace } from '@opentelemetry/api';
 import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
@@ -14,6 +13,7 @@ import {
   PaymentNotTakenError,
   Payments,
 } from '@market-miam/ordering';
+import { CaptureRefusal } from './capture-refusal';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
@@ -29,16 +29,12 @@ type StripeLineItem = { description: string; quantity: number; metadata: Record<
 
 type StripePayment = { metadata: Record<string, string>; status: string; amount_received: number };
 
-type StripeRefusal = { error: { code: string; message: string } };
-
 type StripePaidPage = {
   metadata: Record<string, string>;
   payment_intent: string;
   customer_details: { email: string };
   line_items: { data: StripeLineItem[] };
 };
-
-const tracer = trace.getTracer('stripe-payments');
 
 export class StripePayments implements Payments {
   constructor(private readonly stripe: StripeApi) {}
@@ -63,19 +59,7 @@ export class StripePayments implements Payments {
       account: accountId.value(),
     });
     if (!response.ok) {
-      const { error } = (await response.json()) as StripeRefusal;
-      tracer
-        .startSpan('capture refused', {
-          attributes: {
-            'payment.id': paymentId.value(),
-            'payment.account_id': accountId.value(),
-            'stripe.status': response.status,
-            'stripe.error.code': error.code,
-            'stripe.error.message': error.message,
-            'exception.slug': 'capture-refused',
-          },
-        })
-        .end();
+      (await CaptureRefusal.readFrom(response, accountId, paymentId)).recordOnTrace();
     }
   }
 
