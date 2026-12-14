@@ -202,6 +202,12 @@ describe('Find Live Market Day', () => {
     expect((await findLiveDay())?.pause).toEqual({});
   });
 
+  it('reports no pause once the time it ends has passed', async () => {
+    given(menuSet(TODAY, 'item-1'), paused(TODAY, '10:55', '10:40'));
+
+    expect((await findLiveDay())?.pause).toBeUndefined();
+  });
+
   it('gives the instant its market ends', async () => {
     expect(await findLiveDay()).toMatchObject({ endsAt: `${TODAY}T12:00:00.000Z` });
   });
