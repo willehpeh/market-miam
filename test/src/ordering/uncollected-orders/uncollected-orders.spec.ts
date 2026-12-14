@@ -1,23 +1,6 @@
-import { CheckpointedProjection, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Projection } from '@market-miam/event-sourcing';
-import { InMemoryUncollectedOrders, UncollectedOrdersStore, VendorMarketDay } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryUncollectedOrders, UncollectedOrdersProjection, VendorMarketDay } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
-
-@CheckpointedProjection('uncollected-orders')
-class UncollectedOrdersProjection implements Projection {
-  constructor(private readonly store: UncollectedOrdersStore) {}
-
-  eventTypes(): string[] {
-    return [];
-  }
-
-  async handle(): Promise<void> {
-    return;
-  }
-
-  async reset(): Promise<void> {
-    return;
-  }
-}
 
 describe('Uncollected orders', () => {
   let store: InMemoryEventStore;
