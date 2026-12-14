@@ -4,6 +4,8 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentRefunded, paymentTaken, refundFailed } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
+class UnknownRefundError extends Error {}
+
 describe('Record Refund Failed', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
@@ -43,6 +45,14 @@ describe('Record Refund Failed', () => {
     );
 
     await recordFailure('re_test_1', 500);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses the failure of a refund the book hasn’t recorded, so Stripe sends it again, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
+
+    await expect(recordFailure('re_test_2', 1350)).rejects.toThrow(UnknownRefundError);
 
     expect(store.newEvents()).toEqual([]);
   });
