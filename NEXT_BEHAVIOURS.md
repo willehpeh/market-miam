@@ -15,7 +15,7 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, a refund recorded from Stripe's webhook, and a dispute
+  next, item 1, refunds and disputes recorded: its specs agreed (`docs/REFUNDS-DISPUTES-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 8); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,8 +65,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. a refund recorded from Stripe's webhook, with its amount, partial ones included; a dispute opened, then won or lost
-   (step 6, Q8, K6)
+1. refunds and disputes recorded: every refund Stripe reports, the vendor's and ours, with its amount, and one that
+   fails; a refund in full or a dispute ending a paid order not yet collected; the amount captured on the payment;
+   disputes that move money, opened then won or lost (step 6; decided 2026-12-14, decisions and 25 specs in
+   `docs/REFUNDS-DISPUTES-SPECS.md`, deleted when the item lands)
 2. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out* refusing
    meanwhile (plan, *2, rush*)
 3. a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
@@ -88,9 +90,14 @@ Then the outer layers, each after its domain:
    doesn't lengthen the vendor's 10 minutes (found 2026-12-13); a hold already released, by Stripe's 7-day expiry or
    the vendor, released without an error, as is a hold already captured by hand, so `ReleasesHolds` doesn't retry
    forever (found 2026-12-13; Stripe's answer to cancelling one checked in the sandbox first); a refund sent with an
-   idempotency key built from the payment, one already refunded counted as done (decided 2026-12-13); the refund and
-   dispute webhooks; a refused onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError`
-   does; production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
+   idempotency key built from the payment, one already refunded counted as done (decided 2026-12-13); the amount
+   Stripe captured on `RecordPaymentTaken`; the refund and dispute webhooks, `refund.created`/`refund.updated`
+   recording `RecordPaymentRefunded` once succeeded, `refund.failed` `RecordRefundFailed`,
+   `charge.dispute.funds_withdrawn` `RecordPaymentDisputed`, `charge.dispute.closed` `RecordDisputeWon` or
+   `RecordDisputeLost`, the order found through the PaymentIntent's metadata, each checked as a thin event in the
+   sandbox first (decided 2026-12-14); a refused onboarding link throwing an error of its own, as
+   `DashboardLinkRefusedByStripeError` does; production's swap to live keys once no gate below holds live payments
+   back (decided 2026-12-11)
 9. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
    `OrderNotPaidError` as statuses), refusing, closing and pausing for the vendor; `EnterCode` answering 200 with its
    outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and `HandOverWithoutCode`
@@ -108,10 +115,11 @@ Then the outer layers, each after its domain:
     and one whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped
     taking payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in three
     pairs, *12 34 56*, a code matching no paid order said above the keypad, its digits kept, and one whose order was
-    already collected said so, showing the order (frames 6, 7); *remis sans code* (frame 8); the pause (frames 9, 10);
-    closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
-    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
-    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
+    already collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so;
+    *remis sans code* (frame 8); the pause (frames 9, 10); closing the day after a confirmation counting what awaits
+    an answer and what is uncollected (frame 11) (decided 2026-12-05); unscheduling the open day warning the vendor
+    first when it holds paid orders not collected, which Ordering answers; a forfeited order's code said so (decided
+    2026-12-13)
 11. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
     as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
     released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*)
@@ -119,7 +127,8 @@ Then the outer layers, each after its domain:
     *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
     the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
     setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
-    installed (decided 2026-12-05; frames 17, 18)
+    installed (decided 2026-12-05; frames 17, 18); the refund email worded from the book, a refund in full before
+    collection as the vendor cancelling and refunding, a partial one as the amount refunded (decided 2026-12-14)
 13. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
     a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
     registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
@@ -139,6 +148,11 @@ Held for a trigger:
   shared — when the api runs a second instance
 * the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing
   a stale hash in words of its own — when the lawyer answers A1
+* refunds started from the vendor app, with a reason from a short list told to the customer — when the pilot shows
+  vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14)
+* an early fraud warning recorded, telling the vendor not to hand over an order not yet collected — when the pilot
+  sees one on the day of the sale
+* the vendor told of a refund that failed — when the pilot sees one
 * the storefront saying before the market opens that it takes orders from its opening — when the pilot shows
   customers coming early
 
