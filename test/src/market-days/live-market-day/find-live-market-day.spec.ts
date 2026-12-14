@@ -12,7 +12,7 @@ import {
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { available, closed, menuSet, paused, reopened, resumed, soldOut } from '../market-day-events';
+import { available, closed, menuSet, paused, reopened, resumed, soldOut, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const fridaysAtBelleville: MarketScheduleView = {
@@ -103,7 +103,7 @@ describe('Find Live Market Day', () => {
 
   it('names and prices its dishes as the storefront does, each marked sold out or not', async () => {
     await prices.setPrices({ marketId: 'market-1', prices: { 'item-1': 600 } }, 'vendor-1');
-    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-1'));
+    given(menuSet(TODAY, 'item-1', 'item-2'), soldOut(TODAY, 'item-1'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'));
 
     expect((await findLiveDay())?.dishes).toEqual([
       { itemId: 'item-1', name: 'Bourguignon', price: 600, soldOut: true },
@@ -111,8 +111,8 @@ describe('Find Live Market Day', () => {
         itemId: 'item-2',
         name: 'Pizza',
         variants: [
-          { name: 'Margherita', price: 900 },
-          { name: 'Pepperoni', price: 1200 },
+          { name: 'Margherita', price: 900, soldOut: false },
+          { name: 'Pepperoni', price: 1200, soldOut: true },
         ],
         soldOut: false,
       },
