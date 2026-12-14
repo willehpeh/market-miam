@@ -1,5 +1,4 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { ResumeOnlineOrders, ResumeOnlineOrdersHandler } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { paused } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
@@ -10,10 +9,7 @@ describe('Resume Online Orders', () => {
   let resume: (date: string) => Promise<void>;
 
   beforeEach(() => {
-    const { marketDays, clock, ...harness } = marketDayHarness();
-    ({ store, given } = harness);
-    resume = (date) =>
-      new ResumeOnlineOrdersHandler(marketDays, clock).execute(new ResumeOnlineOrders('vendor-1', 'market-1', date));
+    ({ store, given, resume } = marketDayHarness());
   });
 
   it('resumes online orders on a paused day', async () => {
