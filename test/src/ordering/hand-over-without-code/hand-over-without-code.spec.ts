@@ -10,6 +10,7 @@ import {
   orderCollected,
   orderCollectedWithoutCode,
   orderExpired,
+  orderNotCollected,
   orderNotPlaced,
   orderPlaced,
   orderRefused,
@@ -83,5 +84,15 @@ describe('Hand Over Without Code', () => {
     await expect(handOverAt('2026-11-21T11:50:00.000Z')).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('records a no-show collected late without its code', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderNotCollected());
+
+    await handOverAt('2026-11-21T13:20:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCollectedWithoutCode({ collectedAt: '2026-11-21T13:20:00.000Z' }) }),
+    ]);
   });
 });
