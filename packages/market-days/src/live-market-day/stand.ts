@@ -1,7 +1,8 @@
 import { LocalTime } from '@market-miam/common';
-import { ItemId } from '../catalogue';
+import { ItemId, VariantId } from '../catalogue';
 import { MarketDayEvent, Menu } from '../market-day';
 import { SoldOutItems } from '../market-day/sold-out-items';
+import { SoldOutVariants } from '../market-day/sold-out-variants';
 import { Pause, pauseOf } from '../market-day/pause';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
@@ -10,6 +11,7 @@ import { LiveMarketDay } from './live-market-day';
 export class Stand {
   private _menu = new Menu([]);
   private _soldOut = new SoldOutItems();
+  private _soldOutVariants = new SoldOutVariants();
   private _closed = false;
   private _pause: Pause = pauseOf();
 
@@ -36,9 +38,13 @@ export class Stand {
       case 'OnlineOrdersResumed':
         this._pause = pauseOf();
         break;
-      case 'MarketDayBilanRecorded':
       case 'VariantMarkedAsSoldOut':
+        this._soldOutVariants = this._soldOutVariants.with(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        break;
       case 'VariantMarkedAsAvailable':
+        this._soldOutVariants = this._soldOutVariants.without(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
+        break;
+      case 'MarketDayBilanRecorded':
         break;
     }
   }
@@ -51,7 +57,11 @@ export class Stand {
           itemId: item.itemId,
           name: item.name,
           price: item.price,
-          variants: item.variants?.map(({ name, price }) => ({ name, price })),
+          variants: item.variants?.map(({ id, name, price }) => ({
+            name,
+            price,
+            soldOut: this._soldOutVariants.includes(new ItemId(item.itemId), new VariantId(id)),
+          })),
           vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
           soldOut: this._soldOut.includes(new ItemId(item.itemId)),
         })),

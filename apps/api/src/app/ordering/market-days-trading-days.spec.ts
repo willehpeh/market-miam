@@ -25,7 +25,7 @@ const lines: BasketLineSnapshot[] = [
 ];
 
 const dishOne: LiveDish = { itemId: 'dish-1', name: 'Dish one', price: 1250, soldOut: false };
-const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ name: 'Small', price: 900 }], soldOut: false };
+const dishTwo: LiveDish = { itemId: 'dish-2', name: 'Dish two', variants: [{ name: 'Small', price: 900, soldOut: false }], soldOut: false };
 
 const trading: LiveMarketDay = {
   dishes: [dishOne, dishTwo],
