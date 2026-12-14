@@ -83,4 +83,15 @@ describe('End Uncollected Orders', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('forfeits paid orders not collected on a day the vendor is no longer scheduled on', async () => {
+    await given(orderPlaced(), orderAccepted(), paymentTaken());
+    tradingDays.unschedule();
+
+    await endAt('2026-11-21T12:30:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderForfeitedByVendor({ forfeitedAt: '2026-11-21T12:30:00.000Z' }) }),
+    ]);
+  });
 });
