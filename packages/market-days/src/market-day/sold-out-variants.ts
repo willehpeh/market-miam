@@ -9,6 +9,10 @@ export class SoldOutVariants {
     return new SoldOutVariants([...this._variants, { itemId, variantId }]);
   }
 
+  without(itemId: ItemId, variantId: VariantId): SoldOutVariants {
+    return new SoldOutVariants(this._variants.filter(variant => !(variant.itemId.equals(itemId) && variant.variantId.equals(variantId))));
+  }
+
   includes(itemId: ItemId, variantId: VariantId): boolean {
     return this._variants.some(variant => variant.itemId.equals(itemId) && variant.variantId.equals(variantId));
   }

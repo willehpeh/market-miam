@@ -89,6 +89,7 @@ export class MarketDay extends Aggregate {
         this._soldOutVariants = this._soldOutVariants.with(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
       case 'VariantMarkedAsAvailable':
+        this._soldOutVariants = this._soldOutVariants.without(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
     }
   }
@@ -134,6 +135,9 @@ export class MarketDay extends Aggregate {
   }
 
   markVariantAsAvailable(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    if (!this._soldOutVariants.includes(itemId, variantId)) {
+      return;
+    }
     const event: VariantMarkedAsAvailable = {
       type: 'VariantMarkedAsAvailable',
       payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
