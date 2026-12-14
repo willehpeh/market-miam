@@ -7,3 +7,4 @@ export * from './market-day-reopened';
 export * from './market-day.event';
 export * from './online-orders-paused';
 export * from './online-orders-resumed';
+export * from './variant-marked-as-sold-out';

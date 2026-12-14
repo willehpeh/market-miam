@@ -37,6 +37,7 @@ export class Stand {
         this._pause = pauseOf();
         break;
       case 'MarketDayBilanRecorded':
+      case 'VariantMarkedAsSoldOut':
         break;
     }
   }

@@ -9,4 +9,5 @@ export { Pricing } from './pricing';
 export type { MarketPrice, DishPrice } from './dish-price';
 export { DishPrices } from './dish-prices';
 export { Variant } from './variant';
+export { VariantId } from './variant-id';
 export { Variants } from './variants';

@@ -8,7 +8,8 @@ import {
   MarketDayMenuSet,
   MarketDayReopened,
   OnlineOrdersPaused,
-  OnlineOrdersResumed
+  OnlineOrdersResumed,
+  VariantMarkedAsSoldOut
 } from './events';
 import {
   ItemNotPlannedError,
@@ -24,7 +25,7 @@ import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
 import { Pause, pauseOf } from './pause';
 import { SoldOutItems } from './sold-out-items';
-import { ItemId } from '../catalogue';
+import { ItemId, VariantId } from '../catalogue';
 
 export class MarketDay extends Aggregate {
 
@@ -81,6 +82,8 @@ export class MarketDay extends Aggregate {
       case 'OnlineOrdersResumed':
         this._pause = pauseOf();
         break;
+      case 'VariantMarkedAsSoldOut':
+        break;
     }
   }
 
@@ -109,6 +112,15 @@ export class MarketDay extends Aggregate {
   // claim about right now (LIVE-MODE-PLAN.md decision 16).
   markItemAsSoldOut(itemId: ItemId, time: LocalTime) {
     this.markAvailability(itemId, time, true);
+  }
+
+  markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, time: LocalTime) {
+    const event: VariantMarkedAsSoldOut = {
+      type: 'VariantMarkedAsSoldOut',
+      payload: { itemId: itemId.value(), variantId: variantId.value(), ...this.stampedAt(time) },
+      version: 1
+    };
+    this.raise(event);
   }
 
   markItemAsAvailable(itemId: ItemId, time: LocalTime) {

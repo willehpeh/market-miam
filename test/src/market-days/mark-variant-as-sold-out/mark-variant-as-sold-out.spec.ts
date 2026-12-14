@@ -1,32 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Catalogues, MarketDays } from '@market-miam/market-days';
-import { Clock } from '@market-miam/common';
+import { MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded } from '../catalogue-events';
 import { menuSet } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
-
-class MarkVariantAsSoldOut {
-  constructor(
-    readonly vendorId: string,
-    readonly itemId: string,
-    readonly variantId: string,
-    readonly marketId: string,
-    readonly date: string,
-  ) {}
-}
-
-class MarkVariantAsSoldOutHandler {
-  constructor(
-    private readonly marketDays: MarketDays,
-    private readonly catalogues: Catalogues,
-    private readonly clock: Clock,
-  ) {}
-
-  async execute(_command: MarkVariantAsSoldOut): Promise<void> {
-    return;
-  }
-}
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
   { id: 'petite-id', name: 'Petite', description: '', price: 900 },
