@@ -27,12 +27,12 @@ export class MenuAvailability {
     return this.changing(itemId, dish => dish.markedVariantAvailable(variantId));
   }
 
-  isSoldOut(itemId: ItemId): boolean {
-    return this.dish(itemId)?.isSoldOut() ?? false;
+  isMarkedSoldOut(itemId: ItemId): boolean {
+    return this.dish(itemId)?.isMarkedSoldOut() ?? false;
   }
 
-  hasSoldOut(itemId: ItemId, variantId: VariantId): boolean {
-    return this.dish(itemId)?.hasSoldOut(variantId) ?? false;
+  isVariantMarkedSoldOut(itemId: ItemId, variantId: VariantId): boolean {
+    return this.dish(itemId)?.isVariantMarkedSoldOut(variantId) ?? false;
   }
 
   private changing(itemId: ItemId, change: (dish: DishAvailability) => DishAvailability): MenuAvailability {

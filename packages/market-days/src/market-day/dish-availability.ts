@@ -25,11 +25,11 @@ export class DishAvailability {
     return new DishAvailability(this._itemId, this._soldOutWhole, this._soldOutVariants.filter(id => !id.equals(variantId)));
   }
 
-  isSoldOut(): boolean {
+  isMarkedSoldOut(): boolean {
     return this._soldOutWhole;
   }
 
-  hasSoldOut(variantId: VariantId): boolean {
+  isVariantMarkedSoldOut(variantId: VariantId): boolean {
     return this._soldOutVariants.some(id => id.equals(variantId));
   }
 }
