@@ -28,7 +28,8 @@ export class OrderBook extends Aggregate {
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
-  private readonly _endedOrders = new Set<string>();
+  private readonly _noShows = new Set<string>();
+  private readonly _forfeitedOrders = new Set<string>();
   private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -139,6 +140,9 @@ export class OrderBook extends Aggregate {
     if (this._collectedOrders.has(orderId.value())) {
       return { outcome: 'already-collected', orderId };
     }
+    if (this._forfeitedOrders.has(orderId.value())) {
+      return { outcome: 'forfeited', orderId };
+    }
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', orderId };
   }
@@ -223,8 +227,10 @@ export class OrderBook extends Aggregate {
         this._closedByHand = false;
         break;
       case 'OrderNotCollected':
+        this._noShows.add(event.payload.orderId);
+        break;
       case 'OrderForfeitedByVendor':
-        this._endedOrders.add(event.payload.orderId);
+        this._forfeitedOrders.add(event.payload.orderId);
         break;
       case 'UnmatchedCodeEntered':
         break;
@@ -289,7 +295,7 @@ export class OrderBook extends Aggregate {
   }
 
   private awaitsCollection(orderId: string): boolean {
-    return !this._collectedOrders.has(orderId) && !this._endedOrders.has(orderId);
+    return !this._collectedOrders.has(orderId) && !this._noShows.has(orderId) && !this._forfeitedOrders.has(orderId);
   }
 
   private refuseIfAccepted(orderId: OrderId) {
