@@ -169,7 +169,7 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(MerchantCannotTakePaymentsError);
   });
 
-  it.each<[RefusalReason, string, (days: InMemoryTradingDays) => void]>([
+  it.each<[RefusalReason | 'paused', string, (days: InMemoryTradingDays) => void]>([
     ['not-yet-open', 'before its market opens', days => days.beforeOpening()],
     ['closed', 'once the vendor has closed it by hand', days => days.close()],
     ['ended', 'once its market has ended', days => days.end()],
@@ -177,6 +177,7 @@ describe('Start Checkout', () => {
     ['sold-out', 'once one of its dishes has sold out', days => days.markSoldOut('another-dish-id')],
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
     ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
+    ['paused', 'while the vendor has paused online orders', days => days.pause()],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 
