@@ -15,7 +15,9 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
       Object.entries(existing?.outcomes ?? {}).filter(([itemId]) => menu.itemIds.includes(itemId)),
     );
     forVendor.set(this.keyOf(menu), this.copyOf(
-      { ...menu, soldOutItemIds: soldOut, soldOutVariantIds: existing?.soldOutVariantIds ?? {}, outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
+      { ...menu, soldOutItemIds: soldOut, soldOutVariantIds: Object.fromEntries(
+        Object.entries(existing?.soldOutVariantIds ?? {}).filter(([itemId]) => menu.itemIds.includes(itemId)),
+      ), outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
     ));
     this.menus.set(vendorId, forVendor);
   }
@@ -107,6 +109,6 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
   }
 
   private copyOf(menu: MarketDayView): MarketDayView {
-    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], outcomes: { ...menu.outcomes }, pause: menu.pause && { ...menu.pause } };
+    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], soldOutVariantIds: { ...menu.soldOutVariantIds }, outcomes: { ...menu.outcomes }, pause: menu.pause && { ...menu.pause } };
   }
 }
