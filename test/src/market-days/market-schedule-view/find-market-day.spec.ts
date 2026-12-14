@@ -163,6 +163,14 @@ describe('FindMarketDay', () => {
     expect(await findDay('2024-02-10')).toMatchObject({ pause: { until: '10:20' } });
   });
 
+  it('says nothing of a pause once the time it ends has passed', async () => {
+    await views.recordSchedule(scheduleWith(), 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-02-10', itemIds: [] }, 'vendor-id');
+    await menus.pause({ marketId: 'market-1', date: '2024-02-10', until: '09:50' }, 'vendor-id');
+
+    expect((await findDay('2024-02-10'))?.pause).toBeUndefined();
+  });
+
   it('describes the day from whichever of the market\'s schedules covers it', async () => {
     await views.recordSchedule(scheduleWith(), 'vendor-id');
     await views.recordSchedule(scheduleWith({
