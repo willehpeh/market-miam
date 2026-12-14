@@ -290,6 +290,15 @@ export function marketDayViewsContract(name: string, create: () => Store): void 
       expect(await menusOn('v1', DAY)).toEqual([]);
     });
 
+    it('keeps the day paused when its menu is set again', async () => {
+      await store.setMenu(menu(), 'v1');
+      await store.pause(pauseUntil('11:20'), 'v1');
+
+      await store.setMenu(menu({ itemIds: ['item-2'] }), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([row({ itemIds: ['item-2'], pause: { until: '11:20' } })]);
+    });
+
     it('clears every menu', async () => {
       await store.setMenu(menu(), 'v1');
 
