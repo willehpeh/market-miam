@@ -5,6 +5,7 @@ import { TradingDays } from './trading-days';
 
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true, paused: false };
+  private readonly variantDishes = new Map<string, { name: string; unitPrices: Record<string, number>; vatRate?: VatRate }>();
   private scheduled = true;
   private endsAt?: Instant;
 
@@ -13,7 +14,16 @@ export class InMemoryTradingDays implements TradingDays {
   }
 
   offerVariants(dishId: string, name: string, unitPrices: Record<string, number>, vatRate?: VatRate): void {
+    this.variantDishes.set(dishId, { name, unitPrices, vatRate });
     this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(unitPrices), vatRate));
+  }
+
+  markVariantSoldOut(dishId: string, variant: string): void {
+    const dish = this.variantDishes.get(dishId);
+    if (dish) {
+      const unitPrices = Object.fromEntries(Object.entries(dish.unitPrices).filter(([name]) => name !== variant));
+      this.offerVariants(dishId, dish.name, unitPrices, dish.vatRate);
+    }
   }
 
   takeOffMenu(dishId: string): void {
