@@ -69,6 +69,10 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
     throw new Error('Not yet kept in Postgres');
   }
 
+  async markVariantAvailable(): Promise<void> {
+    throw new Error('Not yet kept in Postgres');
+  }
+
   // Assigned, not merged: the bilan replaces whatever stood before it (decision 72). UPDATE
   // rather than upsert for the availability marks' reason — the aggregate refuses an outcome
   // for an item the menu never planned, so a bilan with no row is only ever a replay

@@ -42,6 +42,14 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     }
   }
 
+  async markVariantAvailable(mark: VariantAvailabilityMark, vendorId: string): Promise<void> {
+    const day = this.menus.get(vendorId)?.get(this.keyOf(mark));
+    if (day) {
+      const soldOut = day.soldOutVariantIds ?? {};
+      day.soldOutVariantIds = { ...soldOut, [mark.itemId]: (soldOut[mark.itemId] ?? []).filter(variantId => variantId !== mark.variantId) };
+    }
+  }
+
   // Replaces rather than merges: the bilan is set whole (decision 72), so a submit that
   // drops a line drops it here too.
   async recordBilan(bilan: BilanRecord, vendorId: string): Promise<void> {
