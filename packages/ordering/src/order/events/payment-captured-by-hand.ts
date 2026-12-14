@@ -7,5 +7,6 @@ export type PaymentCapturedByHand = DomainEvent<'PaymentCapturedByHand', {
   date: string;
   paymentId: string;
   accountId: string;
+  amount: number;
   capturedAt: string;
 }>

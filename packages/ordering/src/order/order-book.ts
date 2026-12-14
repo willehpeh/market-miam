@@ -122,7 +122,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     if (!this._acceptedOrders.has(orderId.value())) {
-      this.raise(this.paymentCapturedByHand(orderId, this.holdOf(orderId), takenAt));
+      this.raise(this.paymentCapturedByHand(orderId, this.holdOf(orderId), amount, takenAt));
       return;
     }
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
@@ -454,10 +454,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, capturedAt: Instant): PaymentCapturedByHand {
+  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: number, capturedAt: Instant): PaymentCapturedByHand {
     return {
       type: 'PaymentCapturedByHand',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, capturedAt: capturedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, amount, capturedAt: capturedAt.value() },
       version: 1,
     };
   }

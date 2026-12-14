@@ -120,6 +120,7 @@ export const paymentCapturedByHand = (overrides: Partial<PaymentCapturedByHand['
     date: order.date,
     paymentId: order.paymentId,
     accountId,
+    amount: 1850,
     capturedAt: new Instant(receivedAt).plusMinutes(4).value(),
     ...overrides,
   },
