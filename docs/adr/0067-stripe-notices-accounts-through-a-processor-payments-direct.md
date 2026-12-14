@@ -201,3 +201,18 @@ Honeycomb, split it by account.
   (`OrderNotPaidError`), and on one never placed (`UnknownOrderError`), so Stripe retries; one captured by hand or
   forfeited is recorded, as money only.
 
+
+## Amendment (2026-12-14): the pause lives in Market Days, not on the book
+
+- **The pause is a fact of the vendor's market day**, beside the close by hand: `PauseOnlineOrders` records
+  `OnlineOrdersPaused` with the server's time and, for a timed pause, `until` (the duration in minutes, `PauseDuration`,
+  added to the clock); `ResumeOnlineOrders` records `OnlineOrdersResumed`. The 2026-12-05 amendment's *the pause* is
+  no longer a rule over the book: nothing after the hold asks it, so the book's one stream gains nothing from it.
+- **Read, never fired.** The live day and the vendor's `FindMarketDay` answer `pause: { until? }` only while it holds
+  by the server's clock; a timed pause running out records nothing. Checkout refuses with `paused`, after `closed`,
+  `not-yet-open`, `ended` and `not-taking-orders`, before `sold-out`.
+- **Which days.** Refused on a day not today, ended or closed by hand; allowed before opening; a second pause replaces
+  the first. Resuming a day not paused, or after a timed pause ran out, records nothing.
+- **Rejected:** the pause on Ordering's book, which would make Checkout and the storefront read two sources; a view
+  of its own in Ordering; `not-taking-orders` as the reason, which means a vendor not set up and has no end; an end
+  worked out on the phone's clock; `TradingPaused`, the stand still selling over the counter.
