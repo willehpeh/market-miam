@@ -119,6 +119,14 @@ describe('Find Live Market Day', () => {
     ]);
   });
 
+  it('reads a dish sold out once every variant is', async () => {
+    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'Margherita'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'));
+
+    expect((await findLiveDay())?.dishes).toEqual([
+      expect.objectContaining({ itemId: 'item-2', soldOut: true }),
+    ]);
+  });
+
   it('gives a dish sold at its own VAT rate that rate', async () => {
     await catalogues.addItemToCatalogue(chai, 'vendor-1');
     given(menuSet(TODAY, 'item-3'));
