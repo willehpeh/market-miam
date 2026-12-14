@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordPaymentRefunded, RecordPaymentRefundedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentRefunded, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderPlaced, paymentCapturedByHand, paymentRefunded, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Refunded', () => {
@@ -42,5 +42,21 @@ describe('Record Payment Refunded', () => {
     await recordRefund('re_test_1', 500);
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['captured by hand', [orderPlaced(), paymentCapturedByHand()]],
+    ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
+  ])('records a refund of an order %s', async (_, history) => {
+    given(...history);
+
+    await recordRefund('re_test_1', 1850);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...paymentRefunded({ refundId: 're_test_1', amount: 1850, refundedAt: '2026-11-21T12:30:00.000Z' }),
+      }),
+    ]);
   });
 });
