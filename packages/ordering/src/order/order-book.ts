@@ -85,6 +85,9 @@ export class OrderBook extends Aggregate {
   }
 
   closeByHand(closedAt: Instant) {
+    if (this._placedOrders.size === 0) {
+      return;
+    }
     this.raise(this.dayClosedByHand(closedAt));
     this._placedOrders.forEach((placed, id) => {
       const orderId = new OrderId(id);
