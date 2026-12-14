@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   InMemoryPayments,
+  InvalidAmountError,
   OrderBooks,
   OrderNotPaidError,
   RecordPaymentDisputed,
@@ -66,6 +67,18 @@ describe('Record Payment Disputed', () => {
     given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
 
     await expect(recordDispute('dp_test_1')).rejects.toThrow(UnknownOrderError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['of nothing', 0],
+    ['below zero', -1850],
+    ['holding a fraction of a cent', 1850.5],
+  ])('refuses a dispute of an amount %s, recording nothing', async (_, amount) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await expect(recordDispute('dp_test_1', amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });
