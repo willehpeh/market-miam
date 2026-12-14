@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -106,7 +106,12 @@ export class OrderBook extends Aggregate {
   }
 
   end(endedAt: Instant) {
-    this._paidOrders.forEach((orderId) => this.raise(this.orderNotCollected(new OrderId(orderId), endedAt)));
+    this._paidOrders.forEach((id) => {
+      const orderId = new OrderId(id);
+      this.raise(this._closedByHand
+        ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
+        : this.orderNotCollected(orderId, endedAt));
+    });
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
@@ -214,6 +219,7 @@ export class OrderBook extends Aggregate {
         break;
       case 'UnmatchedCodeEntered':
       case 'OrderNotCollected':
+      case 'OrderForfeitedByVendor':
         break;
     }
   }
@@ -402,6 +408,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderNotCollected',
       payload: { ...this._day.value(), orderId: orderId.value(), notCollectedAt: notCollectedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderForfeitedByVendor(orderId: OrderId, { paymentId, accountId }: PlacedOrder, forfeitedAt: Instant): OrderForfeitedByVendor {
+    return {
+      type: 'OrderForfeitedByVendor',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, forfeitedAt: forfeitedAt.value() },
       version: 1,
     };
   }

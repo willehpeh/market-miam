@@ -1,18 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
+import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderForfeitedByVendor, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
-
-type OrderForfeitedByVendor = DomainEvent<'OrderForfeitedByVendor', {
-  vendorId: string;
-  orderId: string;
-  marketId: string;
-  date: string;
-  paymentId: string;
-  accountId: string;
-  forfeitedAt: string;
-}>;
 
 const orderForfeitedByVendor = (forfeitedAt: string): OrderForfeitedByVendor => {
   const { vendorId, orderId, marketId, date, paymentId, accountId } = orderPlaced().payload;
