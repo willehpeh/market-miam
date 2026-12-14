@@ -28,6 +28,7 @@ export class OrderBook extends Aggregate {
   private readonly _releasedHolds = new Set<string>();
   private readonly _paymentsCapturedByHand = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
+  private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -85,7 +86,7 @@ export class OrderBook extends Aggregate {
   }
 
   closeByHand(closedAt: Instant) {
-    if (this._placedOrders.size === 0) {
+    if (this._placedOrders.size === 0 || this._closedByHand) {
       return;
     }
     this.raise(this.dayClosedByHand(closedAt));
@@ -191,8 +192,10 @@ export class OrderBook extends Aggregate {
       case 'OrderCollectedWithoutCode':
         this._collectedOrders.add(event.payload.orderId);
         break;
-      case 'UnmatchedCodeEntered':
       case 'DayClosedByHand':
+        this._closedByHand = true;
+        break;
+      case 'UnmatchedCodeEntered':
       case 'OrderRefusedByClosing':
         break;
     }
