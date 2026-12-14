@@ -3,6 +3,7 @@ import {
   CollectionCode,
   CollectionCodes,
   InMemoryPayments,
+  InvalidAmountError,
   OrderBooks,
   RecordPaymentTaken,
   RecordPaymentTakenHandler,
@@ -27,8 +28,6 @@ class StubCollectionCodes implements CollectionCodes {
     return code;
   }
 }
-
-class InvalidAmountError extends Error {}
 
 describe('Record Payment Taken', () => {
   let store: InMemoryEventStore;

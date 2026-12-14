@@ -19,6 +19,7 @@ import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 import { OrderEnding } from './order-ending';
+import { Amount } from './amount';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -121,7 +122,7 @@ export class OrderBook extends Aggregate {
         : this.orderNotCollected(orderId, endedAt)));
   }
 
-  recordPayment(orderId: OrderId, codes: CollectionCodes, amount: number, takenAt: Instant) {
+  recordPayment(orderId: OrderId, codes: CollectionCodes, amount: Amount, takenAt: Instant) {
     if (this._capturedPayments.has(orderId.value())) {
       return;
     }
@@ -468,10 +469,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentTaken(orderId: OrderId, code: CollectionCode, amount: number, takenAt: Instant): PaymentTaken {
+  private paymentTaken(orderId: OrderId, code: CollectionCode, amount: Amount, takenAt: Instant): PaymentTaken {
     return {
       type: 'PaymentTaken',
-      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), amount, takenAt: takenAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
       version: 1,
     };
   }
@@ -540,10 +541,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: number, capturedAt: Instant): PaymentCapturedByHand {
+  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: Amount, capturedAt: Instant): PaymentCapturedByHand {
     return {
       type: 'PaymentCapturedByHand',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, amount, capturedAt: capturedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
       version: 1,
     };
   }
