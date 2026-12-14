@@ -8,6 +8,4 @@ export interface TradingDay {
   availabilityOf(lines: BasketLine[]): Availability;
   quote(basket: Basket): Quote;
   answerBy(heldAt: Instant): Instant;
-  hasEnded(): boolean;
-  forfeitsUncollected(): boolean;
 }

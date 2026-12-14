@@ -15,6 +15,7 @@ export * from './customer-name';
 export * from './customer-name-too-long.error';
 export * from './quote';
 export * from './trading-day';
+export * from './ending-day';
 export * from './scheduled-trading-day';
 export * from './no-trading-day';
 export * from './not-taking-orders-day';

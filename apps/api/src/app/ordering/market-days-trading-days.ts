@@ -6,6 +6,7 @@ import {
   DishOnMenu,
   DishOnSale,
   DishPricing,
+  EndingDay,
   FlatPricing,
   NoTradingDay,
   ScheduledTradingDay,
@@ -24,7 +25,7 @@ const ENDED_PHASES = ['over', 'past'];
 export class MarketDaysTradingDays implements TradingDays {
   constructor(private readonly queries: QueryGateway) {}
 
-  async on(day: VendorMarketDay): Promise<TradingDay> {
+  async on(day: VendorMarketDay): Promise<TradingDay & EndingDay> {
     const { vendorId, marketId, date } = day.value();
     const liveDay = await this.queries.execute(new FindLiveMarketDay(vendorId, marketId, date));
     if (!liveDay) {

@@ -6,6 +6,7 @@ import { BasketRefusedError } from './basket-refused.error';
 import { DishOnMenu, SoldOutDish } from './dish-on-menu';
 import { Quote } from './quote';
 import { TradingDay } from './trading-day';
+import { EndingDay } from './ending-day';
 
 const OFF_THE_MENU = new SoldOutDish();
 
@@ -18,7 +19,7 @@ export type Stand = {
   endsAt: Instant;
 };
 
-export class ScheduledTradingDay implements TradingDay {
+export class ScheduledTradingDay implements TradingDay, EndingDay {
   private static readonly MINUTES_TO_ANSWER = 10;
 
   constructor(private readonly stand: Stand) {}

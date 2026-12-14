@@ -3,6 +3,7 @@ import { Instant } from '@market-miam/common';
 import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
+import { EndingDay } from './ending-day';
 import { HeldOrder } from './held-order';
 import { OrderId } from './order-id';
 import { CollectionCode } from './collection-code';
@@ -104,7 +105,7 @@ export class OrderBook extends Aggregate {
     this.raise(this.dayReopened(reopenedAt));
   }
 
-  end(day: TradingDay, endedAt: Instant) {
+  end(day: EndingDay, endedAt: Instant) {
     if (!day.hasEnded()) {
       return;
     }

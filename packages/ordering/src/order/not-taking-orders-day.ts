@@ -16,12 +16,4 @@ export class NotTakingOrdersDay implements TradingDay {
   answerBy(heldAt: Instant): Instant {
     return heldAt;
   }
-
-  hasEnded(): boolean {
-    return false;
-  }
-
-  forfeitsUncollected(): boolean {
-    return false;
-  }
 }

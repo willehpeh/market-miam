@@ -1,5 +1,5 @@
-import { TradingDay, VendorMarketDay } from '../order';
+import { EndingDay, TradingDay, VendorMarketDay } from '../order';
 
 export abstract class TradingDays {
-  abstract on(day: VendorMarketDay): Promise<TradingDay>;
+  abstract on(day: VendorMarketDay): Promise<TradingDay & EndingDay>;
 }
