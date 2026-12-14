@@ -48,12 +48,12 @@ describe('CatalogueView', () => {
 
   it('should project a variant item with its variants and no price', async () => {
     const command = TestAddItemToCatalogue.withVariants([
-      { name: 'Small', description: '', price: 800 },
-      { name: 'Large', description: 'extra hungry', price: 1200 },
+      { id: 'small-id', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
     ]);
     given(itemAdded('item-id', { price: undefined, variants: [
-      { name: 'Small', description: '', price: 800 },
-      { name: 'Large', description: 'extra hungry', price: 1200 },
+      { id: 'small-id', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
     ] }));
 
     await subscription.poll();
@@ -66,8 +66,8 @@ describe('CatalogueView', () => {
           name: command.name,
           description: command.description,
           variants: [
-            { name: 'Small', description: '', price: 800 },
-            { name: 'Large', description: 'extra hungry', price: 1200 },
+            { id: 'small-id', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
           ],
           imageReference: command.imageReference,
           allergens: ['gluten', 'milk'],
@@ -92,8 +92,8 @@ describe('CatalogueView', () => {
   it('should revise a flat item into a variant item', async () => {
     const added = TestAddItemToCatalogue.simple();
     given(itemAdded(), itemRevised('item-id', { name: 'Pizza', description: 'Wood-fired', price: undefined, allergens: ['gluten', 'milk'], variants: [
-      { name: 'Small', description: '', price: 800 },
-      { name: 'Large', description: 'extra hungry', price: 1200 },
+      { id: 'small-id', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
     ] }));
 
     await subscription.poll();
@@ -105,8 +105,8 @@ describe('CatalogueView', () => {
           name: 'Pizza',
           description: 'Wood-fired',
           variants: [
-            { name: 'Small', description: '', price: 800 },
-            { name: 'Large', description: 'extra hungry', price: 1200 },
+            { id: 'small-id', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
           ],
           imageReference: added.imageReference,
           allergens: ['gluten', 'milk'],
