@@ -44,7 +44,7 @@ describe('Record Payment Taken', () => {
     new RecordPaymentTakenHandler(payments, new OrderBooks(new VendorScopedEvents(store)), codes)
       .execute(new RecordPaymentTaken('acct_test_1', 'pi_test_1', 1850, '2026-11-21T11:45:07.000Z'));
 
-  it('records an accepted order’s payment with the customer’s code', async () => {
+  it('records an accepted order’s payment with the customer’s code and the amount Stripe captured', async () => {
     given(orderPlaced(), orderAccepted());
 
     await recordPayment(new StubCollectionCodes('123456'));
@@ -52,18 +52,8 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...paymentTaken({ code: '123456', takenAt: '2026-11-21T11:45:07.000Z' }),
+        ...paymentTaken({ code: '123456', amount: 1850, takenAt: '2026-11-21T11:45:07.000Z' }),
       }),
-    ]);
-  });
-
-  it('records the amount Stripe captured on the payment taken', async () => {
-    given(orderPlaced(), orderAccepted());
-
-    await recordPayment(new StubCollectionCodes('123456'));
-
-    expect(store.newEvents()).toEqual([
-      expect.objectContaining({ type: 'PaymentTaken', payload: expect.objectContaining({ amount: 1850 }) }),
     ]);
   });
 
