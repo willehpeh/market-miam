@@ -27,7 +27,7 @@ import { Menu } from './menu';
 import { Pause, pauseOf } from './pause';
 import { SoldOutItems } from './sold-out-items';
 import { SoldOutVariants } from './sold-out-variants';
-import { ItemId, VariantId } from '../catalogue';
+import { Item, ItemId, VariantId } from '../catalogue';
 
 export class MarketDay extends Aggregate {
 
@@ -147,8 +147,17 @@ export class MarketDay extends Aggregate {
     this.raise(event);
   }
 
-  markItemAsAvailable(itemId: ItemId, time: LocalTime) {
-    this.markAvailability(itemId, time, false);
+  markItemAsAvailable(itemId: ItemId, dish: Item, time: LocalTime) {
+    if (this.isMarkedSoldOut(itemId)) {
+      this.markAvailability(itemId, time, false);
+      return;
+    }
+    this.assertMarkable(itemId);
+    dish.confirmSoldWhole();
+  }
+
+  private isMarkedSoldOut(itemId: ItemId): boolean {
+    return this._soldOut.includes(itemId);
   }
 
   // Both directions, one set of guards: the pair drifted apart once already, when decision
