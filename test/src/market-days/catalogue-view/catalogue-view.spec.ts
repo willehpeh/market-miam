@@ -76,6 +76,27 @@ describe('CatalogueView', () => {
     });
   });
 
+  it.each([
+    { when: 'added', history: [itemAdded('item-id', { price: undefined, variants: [
+      { name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: '', price: 1200 },
+    ] })] },
+    { when: 'revised', history: [itemAdded(), itemRevised('item-id', { price: undefined, variants: [
+      { name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: '', price: 1200 },
+    ] })] },
+  ])('gives each variant of a dish $when its ID, its name for one recorded without', async ({ history }) => {
+    given(...history);
+
+    await subscription.poll();
+
+    const view = await views.forVendor('vendor-id');
+    expect(view.items[0].variants).toEqual([
+      { id: 'Small', name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: '', price: 1200 },
+    ]);
+  });
+
   it('should revise the item name, description and price, keeping its image', async () => {
     const newItemCommand = TestAddItemToCatalogue.simple();
     given(itemAdded(), itemRevised('item-id', { name: 'Revised Name', description: 'Revised Description', price: 999, allergens: ['gluten', 'milk'] }));
