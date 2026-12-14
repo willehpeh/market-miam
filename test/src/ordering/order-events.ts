@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -258,6 +258,22 @@ export const paymentRefunded = (overrides: Partial<PaymentRefunded['payload']> =
     refundId: 're_test_1',
     amount: 1850,
     refundedAt: new Instant(receivedAt).plusMinutes(45).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const refundFailed = (overrides: Partial<RefundFailed['payload']> = {}): RefundFailed => ({
+  type: 'RefundFailed',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    refundId: 're_test_1',
+    amount: 1850,
+    failedAt: new Instant(receivedAt).plusMinutes(60).value(),
     ...overrides,
   },
   version: 1,
