@@ -169,7 +169,7 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(MerchantCannotTakePaymentsError);
   });
 
-  it.each<[RefusalReason | 'paused', string, (days: InMemoryTradingDays) => void]>([
+  it.each<[RefusalReason, string, (days: InMemoryTradingDays) => void]>([
     ['not-yet-open', 'before its market opens', days => days.beforeOpening()],
     ['closed', 'once the vendor has closed it by hand', days => days.close()],
     ['ended', 'once its market has ended', days => days.end()],

@@ -36,6 +36,7 @@ export class MarketDaysTradingDays implements TradingDays {
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),
       takingOrders: liveDay.takesOrders,
+      paused: false,
       endsAt: new Instant(liveDay.endsAt),
       menu: new Map(liveDay.dishes.map(dish => [dish.itemId, this.dishOnMenu(dish)])),
     });
