@@ -67,8 +67,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 Domain and use cases:
 
 1. a variant named by its ID, not its name, from the live day to the order line: the live day's and the storefront's
-   variants answering their `id`, the basket, `StartCheckout`, the trading days' prices and `OrderPlaced`'s lines, which keep the name, and a variant checked after the hold; cheapest
-   while no order is stored (decided 2026-12-14, amending ADR 0033); decisions and specs in `docs/VARIANT-ID-SPECS.md`
+   variants answering their `id`, the basket, `StartCheckout`, the trading days' prices and `OrderPlaced`'s lines,
+   which keep the name, and a variant checked after the hold; cheapest while no order is stored (decided 2026-12-14,
+   amending ADR 0033); decisions and specs in `docs/VARIANT-ID-SPECS.md`
 2. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
 3. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
