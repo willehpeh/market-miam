@@ -19,9 +19,9 @@ confirms each order, and the customer collects with a code. Here the vendor is t
 
 It depends on `event-sourcing`, `shared-kernel` and `common` only, never on Market Days (ADR 0070
 enforces it): what it needs from Market Days it asks through ports of its own,
-`PublishedStorefronts` and `TradingDays`. The api implements `PublishedStorefronts` over Market
-Days' published query; `TradingDays` has only its in-memory fake so far, as no route places an
-order yet.
+`PublishedStorefronts` and `TradingDays`, which the api implements over Market Days' published
+queries. A close or a reopen by hand reaches it as a command, sent by the `market-days-to-ordering`
+bridge (ADR 0066).
 
 ## Testing
 

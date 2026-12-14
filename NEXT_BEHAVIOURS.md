@@ -10,14 +10,14 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-13.
+As of 2026-12-14.
 
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, the market day ends: its specs agreed (`docs/MARKET-DAY-ENDS-SPECS.md`), built from spec 1
+  next, item 1, a refund recorded from Stripe's webhook, and a dispute
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 9); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 8); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -65,26 +65,22 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. the market day ends: closing by hand refuses orders awaiting an answer; paid orders not collected become no-shows
-   at the end time, or are forfeited by the vendor and refunded if the day was closed by hand and not reopened, or
-   is no longer scheduled; a close reaches Ordering through a new bridge package, `market-days-to-ordering` (step 5;
-   decided 2026-12-13, decisions and 25 specs in `docs/MARKET-DAY-ENDS-SPECS.md`, deleted when the item lands)
-2. a refund recorded from Stripe's webhook, with its amount, partial ones included; a dispute opened, then won or lost
+1. a refund recorded from Stripe's webhook, with its amount, partial ones included; a dispute opened, then won or lost
    (step 6, Q8, K6)
-3. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out* refusing
+2. the vendor pausing new orders without closing the day, for a set time or until they resume, *Check out* refusing
    meanwhile (plan, *2, rush*)
-4. a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
+3. a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
    *5, erasure*)
-5. a format sold out on its own (decided 2026-12-05): what is sold out is a format, a flat dish's being its item id,
+4. a format sold out on its own (decided 2026-12-05): what is sold out is a format, a flat dish's being its item id,
    so `ItemMarkedAsSoldOut` stands and new events name a format; formats take a stable id first
-6. the live day reporting a sold-out dish put back as available, as the storefront does (`SoldOutItems.keptBy`)
-7. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
+5. the live day reporting a sold-out dish put back as available, as the storefront does (`SoldOutItems.keptBy`)
+6. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
-8. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
+7. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
 
 Then the outer layers, each after its domain:
 
-9. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
+8. Stripe: capture, a payment's order, release and refund on `StripePayments`, where capture, a payment's order,
    release and refund throw until then; held to the `Payments` contract on `FakeStripe` and in the sandbox; the
    order's IDs set on the PaymentIntent at checkout (`payment_intent_data[metadata]`); the payment webhook,
    `v1.payment_intent.succeeded` recording `RecordPaymentTaken`, `v1.payment_intent.canceled` recording
@@ -95,17 +91,18 @@ Then the outer layers, each after its domain:
    idempotency key built from the payment, one already refunded counted as done (decided 2026-12-13); the refund and
    dispute webhooks; a refused onboarding link throwing an error of its own, as `DashboardLinkRefusedByStripeError`
    does; production's swap to live keys once no gate below holds live payments back (decided 2026-12-11)
-10. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
-    `OrderNotPaidError` as statuses), refusing, closing and pausing for the vendor; `EnterCode` answering 200 with its
-    outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and `HandOverWithoutCode`
-    (decided 2026-12-13); the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment
-    captured by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the status page and
-    the email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and `WithdrawsHeldOrders`
-    registered; the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders
-    awaiting an answer in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders`
-    registered, and a sweep dispatching `EndUncollectedOrders` each minute (decided 2026-12-13); the code's random source, 6 digits, behind
-    `CollectionCodes`; cancelling and the status page for the customer
-11. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
+9. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
+   `OrderNotPaidError` as statuses), refusing, closing and pausing for the vendor; `EnterCode` answering 200 with its
+   outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and `HandOverWithoutCode`
+   (decided 2026-12-13); the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment
+   captured by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the status page and
+   the email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and `WithdrawsHeldOrders`
+   registered; the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders
+   awaiting an answer in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders`
+   registered, the uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching
+   `EndUncollectedOrders` each minute (decided 2026-12-13); the code's random source, 6 digits, behind
+   `CollectionCodes`; cancelling and the status page for the customer
+10. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
     *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris*
     (frame 5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*,
     and one whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped
@@ -115,15 +112,15 @@ Then the outer layers, each after its domain:
     closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
     2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
     Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-12. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
+11. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
     as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
     released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*)
-13. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+12. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
     *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
     the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
     setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
     installed (decided 2026-12-05; frames 17, 18)
-14. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
+13. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
     a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
     registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
     week's market, once production's wiring can fake the clock; the erasure releasing what is in flight
@@ -176,7 +173,7 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 ## Product
 
 * a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
-  prices), the scenario asserting each empty; Ordering's two views with item 4; her events stay readable, against
+  prices), the scenario asserting each empty; Ordering's views with item 3; her events stay readable, against
   the vendor policy's « définitivement illisible »: the lawyer's C5
 * the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
   enters theirs (decided 2026-12-12)

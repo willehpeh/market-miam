@@ -152,3 +152,25 @@ Honeycomb, split it by account.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.
+
+## Amendment (2026-12-14): the day closed by hand, and its end
+
+- **Closing by hand.** `RecordDayClosedByHand` records `DayClosedByHand`, then `OrderRefusedByClosing` for each
+  order awaiting an answer, with its payment and account, in the book's one append: one decision on one aggregate,
+  one event per ending. An order past its `answerBy` is left to expire. `ReleasesHolds` releases the hold, the view
+  of orders awaiting an answer drops it, and any later answer is refused (`OrderClosedError`, reason
+  `refused-by-closing`). A book holding no placed order records nothing, so a vendor not taking orders gets no
+  stream; a book already closed records nothing. Known race, accepted: an order placed in the instant of a close on
+  an empty book, appended after the close, awaits an answer on a closed day. `RecordDayReopened` records
+  `DayReopened` only on a book closed by hand; orders refused by closing don't come back, and a second close refuses
+  the orders then awaiting an answer. Rejected: `OrderRefused`, which says the vendor looked at the order; one day
+  event carrying the orders' IDs, which widens every processor's retry.
+- **The end.** `EndUncollectedOrders`, a sweep each minute, reads the days holding paid orders not collected from
+  `UncollectedOrders` and asks each day whether it has ended. Each paid order not collected becomes
+  `OrderNotCollected`, a no-show, the vendor keeping the money; or `OrderForfeitedByVendor`, with its payment and
+  account, when the book stands closed by hand or the vendor is no longer scheduled on the day, refunded by
+  `RefundsForfeitedOrders`. No `DayEnded` until something reads it. Rejected: `endsAt` recorded on `OrderPlaced`,
+  which an end time amended during the day would make wrong; ending at midnight.
+- **After the end.** A no-show can still be collected, with its code or without. A forfeited order can't: its code
+  answers `forfeited` with the order, recording nothing, and `HandOverWithoutCode` refuses it (`OrderClosedError`,
+  reason `forfeited`).

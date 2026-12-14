@@ -84,3 +84,20 @@ outbox, which is the log again. The question reopens with the first of:
 which `CreatesPaymentAccounts` turns into the account's business URL. The api's lint names every query Ordering may
 import (`apps/api/eslint.config.mjs`).
 
+
+## Amendment (2026-12-14): a close by hand reaches Ordering through a bridge
+
+- **Translations between contexts live in a bridge package, which translates and never decides.**
+  `market-days-to-ordering` may depend on both contexts; the api depends on it (ADR 0070). Its processor,
+  `ForwardsMarketDayClosures`, follows `MarketDayClosed` and `MarketDayReopened` on the log and sends Ordering
+  `RecordDayClosedByHand` and `RecordDayReopened` in Ordering's words: the vendor's market day, the vendor from the
+  event's metadata, and the instant of the payload's local `time` on its `date`, read in Paris (ADR 0072). Those two
+  events' shapes become a promise to the bridge, as the erasure's is to Ordering.
+- **The end is asked, not followed.** Market Days' phase is clock-only and a close by hand doesn't move it, so the
+  end's sweep asks `TradingDays` whether each day holding paid orders not collected has ended. The day answers as an
+  `EndingDay`, apart from the `TradingDay` an order is placed on; a day no longer scheduled has ended and forfeits.
+- **Rejected:** Ordering reading Market Days' events, which makes their shapes Ordering's contract; the api's close
+  also commanding Ordering, two writes that aren't atomic; polling the published query for the close; a broker or an
+  in-process bus, ADR 0066's triggers not having fired and an in-process bus losing events; a processor in the api,
+  tested only through HTTP; integration events published by Market Days, worth it once a second consumer appears or
+  `MarketDayClosed` must change shape. `MarketDaysTradingDays` may move into the bridge, as a refactor of its own.

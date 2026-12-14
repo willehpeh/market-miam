@@ -74,3 +74,11 @@ an Nx project, and stays on the rule's `allow` list.
 | One dimension, the type alone | Apps may use almost everything, so nothing would stop a frontend importing `market-days` |
 | A tag per context (`context:market-days`) and a rule per pair | `type:context` already forbids every context from depending on any other; per-pair rules grow with each context and say nothing more |
 | Leaving enforcement to review | It was, and ADR 0001's promise went unkept for six months |
+
+## Amendment (2026-12-14): bridges between contexts
+
+A bridge package translates one context's events into another's commands (ADR 0066), so it may depend on both.
+`market-days-to-ordering` is tagged `scope:server` and `type:bridge`, which may depend on `type:util`,
+`type:platform`, `type:kernel` and `type:context`; apps and the test project may depend on a bridge. No context may
+depend on one, so the contexts still never meet but there. Rejected: the bridge's processor in the api, where only
+HTTP would test it; a bridge tagged `type:app`, which would let it import other apps' code.
