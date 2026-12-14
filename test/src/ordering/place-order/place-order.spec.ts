@@ -6,6 +6,9 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 import { orderPlaced, orderNotPlaced, orderBookStream } from '../order-events';
 import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 
+const SMALL = { id: 'small-id', name: 'Small', unitPrice: 900 };
+const LARGE = { id: 'large-id', name: 'Large', unitPrice: 1400 };
+
 describe('Place Order', () => {
   let store: InMemoryEventStore;
   let tradingDays: InMemoryTradingDays;
@@ -16,7 +19,7 @@ describe('Place Order', () => {
     store = new InMemoryEventStore();
     tradingDays = new InMemoryTradingDays();
     tradingDays.offer('dish-id', 'Dish', 1250);
-    tradingDays.offer('another-dish-id', 'Another dish', 900);
+    tradingDays.offerVariants('another-dish-id', 'Another dish', [SMALL, LARGE]);
     store.seedWith(merchantStream(), [registrationStarted(), registrationConfirmed(), accountEnabled()], { vendorId: 'vendor-id' });
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
@@ -94,7 +97,7 @@ describe('Place Order', () => {
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
-    tradingDays.offerVariants('another-dish-id', 'Another dish', [{ id: 'large-id', name: 'Large', unitPrice: 1400 }]);
+    tradingDays.offerVariants('another-dish-id', 'Another dish', [LARGE]);
 
     await handler.execute(TestPlaceOrder.valid());
 
