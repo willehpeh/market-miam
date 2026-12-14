@@ -1,25 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DayClosedByHand, OrderBooks, OrderRefusedByClosing, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
+import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced } from '../order-events';
-
-const dayClosedByHand = (closedAt: string): DayClosedByHand => {
-  const { vendorId, marketId, date } = orderPlaced().payload;
-  return { type: 'DayClosedByHand', payload: { vendorId, marketId, date, closedAt }, version: 1 };
-};
-
-const orderRefusedByClosing = (
-  { orderId, paymentId }: { orderId: string; paymentId: string },
-  refusedAt: string,
-): OrderRefusedByClosing => {
-  const { vendorId, marketId, date, accountId } = orderPlaced().payload;
-  return {
-    type: 'OrderRefusedByClosing',
-    payload: { vendorId, orderId, marketId, date, paymentId, accountId, refusedAt },
-    version: 1,
-  };
-};
+import { dayClosedByHand, orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
 
 describe('Record Day Closed By Hand', () => {
   let store: InMemoryEventStore;
@@ -47,14 +30,11 @@ describe('Record Day Closed By Hand', () => {
     await closeAt('2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...dayClosedByHand('2026-11-21T11:45:00.000Z') }),
+      expect.objectContaining({ streamId: orderBookStream(), ...dayClosedByHand({ closedAt: '2026-11-21T11:45:00.000Z' }) }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderRefusedByClosing({ refusedAt: '2026-11-21T11:45:00.000Z' }) }),
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...orderRefusedByClosing({ orderId: 'order-id', paymentId: 'pi_test_1' }, '2026-11-21T11:45:00.000Z'),
-      }),
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        ...orderRefusedByClosing({ orderId: 'second-order-id', paymentId: 'pi_test_2' }, '2026-11-21T11:45:00.000Z'),
+        ...orderRefusedByClosing({ orderId: 'second-order-id', paymentId: 'pi_test_2', refusedAt: '2026-11-21T11:45:00.000Z' }),
       }),
     ]);
   });
