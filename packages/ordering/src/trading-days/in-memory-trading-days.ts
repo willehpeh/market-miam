@@ -3,9 +3,11 @@ import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/commo
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
 
+type OfferedVariant = { id: string; name: string; unitPrice: number };
+
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt'> = { menu: new Map(), closed: false, opened: true, ended: false, takingOrders: true, paused: false };
-  private readonly variantDishes = new Map<string, { name: string; unitPrices: Record<string, number>; vatRate?: VatRate }>();
+  private readonly variantDishes = new Map<string, { name: string; variants: OfferedVariant[]; vatRate?: VatRate }>();
   private scheduled = true;
   private endsAt?: Instant;
 
@@ -13,16 +15,16 @@ export class InMemoryTradingDays implements TradingDays {
     this.stand.menu.set(dishId, new DishOnSale(name, new FlatPricing(unitPrice), vatRate));
   }
 
-  offerVariants(dishId: string, name: string, unitPrices: Record<string, number>, vatRate?: VatRate): void {
-    this.variantDishes.set(dishId, { name, unitPrices, vatRate });
+  offerVariants(dishId: string, name: string, variants: OfferedVariant[], vatRate?: VatRate): void {
+    this.variantDishes.set(dishId, { name, variants, vatRate });
+    const unitPrices = Object.fromEntries(variants.map(variant => [variant.name, variant.unitPrice]));
     this.stand.menu.set(dishId, new DishOnSale(name, new VariantPricing(unitPrices), vatRate));
   }
 
-  markVariantSoldOut(dishId: string, variant: string): void {
+  markVariantSoldOut(dishId: string, variantId: string): void {
     const dish = this.variantDishes.get(dishId);
     if (dish) {
-      const unitPrices = Object.fromEntries(Object.entries(dish.unitPrices).filter(([name]) => name !== variant));
-      this.offerVariants(dishId, dish.name, unitPrices, dish.vatRate);
+      this.offerVariants(dishId, dish.name, dish.variants.filter(({ id }) => id !== variantId), dish.vatRate);
     }
   }
 

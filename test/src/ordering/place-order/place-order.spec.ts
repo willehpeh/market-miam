@@ -94,7 +94,7 @@ describe('Place Order', () => {
   });
 
   it('places an order whose variant the dish no longer offers, leaving it to the vendor to refuse', async () => {
-    tradingDays.offerVariants('another-dish-id', 'Another dish', { Large: 1400 });
+    tradingDays.offerVariants('another-dish-id', 'Another dish', [{ id: 'large-id', name: 'Large', unitPrice: 1400 }]);
 
     await handler.execute(TestPlaceOrder.valid());
 

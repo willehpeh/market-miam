@@ -26,6 +26,8 @@ import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed,
 const TODAY = '2026-11-21';
 const NOW = `${TODAY}T10:12:00.000Z`;
 const TERMS_OF_SALE = createHash('sha256').update('Chez Marie’s terms of sale').digest('hex');
+const MARGHERITA = { id: 'margherita-id', name: 'Margherita', unitPrice: 900 };
+const PEPPERONI = { id: 'pepperoni-id', name: 'Pepperoni', unitPrice: 1200 };
 
 describe('Start Checkout', () => {
   let store: InMemoryEventStore;
@@ -233,7 +235,7 @@ describe('Start Checkout', () => {
   });
 
   it('refuses a basket line naming an empty variant as malformed', async () => {
-    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900 });
+    tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA]);
 
     await expect(
       handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: '', quantity: 1 }], TERMS_OF_SALE)),
@@ -251,7 +253,7 @@ describe('Start Checkout', () => {
     ['a variant the dish doesn’t have', { dishId: 'pizza-id', variant: 'Calzone', quantity: 1 }],
     ['a variant on a dish without any', { dishId: 'dish-id', variant: 'Large', quantity: 1 }],
   ])('refuses as sold-out a basket naming %s', async (_, line) => {
-    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900 });
+    tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA]);
 
     const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [line], TERMS_OF_SALE));
 
@@ -260,8 +262,8 @@ describe('Start Checkout', () => {
   });
 
   it('refuses as sold-out a basket naming a variant sold out, while another variant of the dish sells', async () => {
-    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900, Pepperoni: 1200 });
-    tradingDays.markVariantSoldOut('pizza-id', 'Pepperoni');
+    tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI]);
+    tradingDays.markVariantSoldOut('pizza-id', 'pepperoni-id');
 
     const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE));
     const address = await handler.execute(
@@ -297,7 +299,7 @@ describe('Start Checkout', () => {
   });
 
   it('prices a dish with variants by the variant chosen', async () => {
-    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900, Pepperoni: 1200 });
+    tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI]);
 
     const address = await handler.execute(
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE),
@@ -321,7 +323,7 @@ describe('Start Checkout', () => {
   });
 
   it('prices each line of a dish with variants with the dish’s VAT rate', async () => {
-    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900, Pepperoni: 1200 }, VatRate.fromBasisPoints(1000));
+    tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI], VatRate.fromBasisPoints(1000));
 
     const address = await handler.execute(
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE),
