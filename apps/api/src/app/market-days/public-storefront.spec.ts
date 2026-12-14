@@ -168,7 +168,7 @@ describe('Public storefront', () => {
       marketId: 'market-1', date: '2026-06-23', weekday: 'TUE', marketName: 'Marché de Belleville',
       startTime: '07:00', endTime: '14:30',
       street: 'Boulevard de Belleville', town: 'Paris', pitch: 'B12',
-      cancelled: false, inProgress: true, items: [], soldOutItemIds: [],
+      cancelled: false, inProgress: true, items: [], soldOutItemIds: [], soldOutVariantIds: {},
     });
   });
 

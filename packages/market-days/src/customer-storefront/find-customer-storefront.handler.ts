@@ -84,6 +84,7 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       inProgress: !day.absent && day.phase === 'trading',
       items: day.items.map(item => this.asCustomerItem(item)),
       soldOutItemIds: day.soldOutItemIds,
+      soldOutVariantIds: day.soldOutVariantIds,
     };
   }
 }
