@@ -50,6 +50,7 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       calledOff: calledOff(occurrence, day?.closedAt),
       soldOutItemIds: menu?.soldOutItemIds ?? [],
       outcomes: menu?.outcomes ?? {},
+      pause: day?.pause,
       market: scheduled.market,
     };
   }

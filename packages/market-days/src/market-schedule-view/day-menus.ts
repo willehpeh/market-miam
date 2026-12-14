@@ -16,6 +16,7 @@ export type DayMenu = {
   outcomes: Record<string, ItemOutcome>;
   closed: boolean;
   closedAt?: string;
+  pause?: { until?: string };
 };
 
 export type DayMenus = ReadonlyMap<string, DayMenu>;
@@ -57,6 +58,7 @@ export async function dayMenus(
       outcomes: menu.outcomes,
       closed: menu.closed,
       closedAt: menu.closedAt,
+      pause: menu.pause,
     },
   ]));
 }

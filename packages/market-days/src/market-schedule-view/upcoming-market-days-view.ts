@@ -38,6 +38,7 @@ export type MarketDayOccurrence = {
   // Which of those items sold out during service. Suppressed with the menu when absent;
   // may name an id the catalogue join dropped (a retired item), which readers ignore.
   soldOutItemIds: string[];
+  pause?: { until?: string };
   market: {
     name: string;
     town: string;
