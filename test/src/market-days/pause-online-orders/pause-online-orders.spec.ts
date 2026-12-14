@@ -1,14 +1,15 @@
-import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InvalidPauseDurationError, MarketDayNotTodayError } from '@market-miam/market-days';
-import { marketDayHarness } from '../market-day-harness';
+import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
+import { InvalidPauseDurationError, MarketDayEndedError, MarketDayNotTodayError } from '@market-miam/market-days';
+import { marketDayHarness, scheduledOn } from '../market-day-harness';
 import { LAST_SATURDAY, SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
+  let givenCalendar: (...history: DomainEvent[]) => void;
   let pause: (date: string, minutes?: number) => Promise<void>;
 
   beforeEach(() => {
-    ({ store, pause } = marketDayHarness());
+    ({ store, givenCalendar, pause } = marketDayHarness());
   });
 
   it('pauses online orders for the minutes given, recording when the pause ends', async () => {
@@ -48,6 +49,14 @@ describe('Pause Online Orders', () => {
     LAST_SATURDAY,
   ])('refuses pausing a day that is not today: %s', async (date) => {
     await expect(pause(date, 20)).rejects.toThrow(MarketDayNotTodayError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses pausing a day whose market has ended', async () => {
+    givenCalendar(scheduledOn({ day: 'FRI', startTime: '07:00', endTime: '10:00' }));
+
+    await expect(pause(TODAY, 20)).rejects.toThrow(MarketDayEndedError);
 
     expect(store.newEvents()).toEqual([]);
   });
