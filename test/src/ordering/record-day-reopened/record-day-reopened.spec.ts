@@ -1,25 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OrderBooks, VendorMarketDay } from '@market-miam/ordering';
+import { OrderBooks, RecordDayReopened, RecordDayReopenedHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { Command, CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { dayClosedByHand, dayReopened, orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
-
-class RecordDayReopened extends Command<void> {
-  constructor(
-    readonly day: VendorMarketDay,
-    readonly reopenedAt: Instant,
-  ) { super(); }
-}
-
-@CommandHandler(RecordDayReopened)
-class RecordDayReopenedHandler implements ICommandHandler<RecordDayReopened> {
-  constructor(private readonly orderBooks: OrderBooks) {}
-
-  execute(_command: RecordDayReopened): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Record Day Reopened', () => {
   let store: InMemoryEventStore;

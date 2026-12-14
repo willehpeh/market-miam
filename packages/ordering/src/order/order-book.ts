@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderPlaced, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { HeldOrder } from './held-order';
@@ -96,6 +96,10 @@ export class OrderBook extends Aggregate {
         this.raise(this.orderRefusedByClosing(orderId, placed, closedAt));
       }
     });
+  }
+
+  reopen(reopenedAt: Instant) {
+    this.raise(this.dayReopened(reopenedAt));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
@@ -366,6 +370,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'DayClosedByHand',
       payload: { ...this._day.value(), closedAt: closedAt.value() },
+      version: 1,
+    };
+  }
+
+  private dayReopened(reopenedAt: Instant): DayReopened {
+    return {
+      type: 'DayReopened',
+      payload: { ...this._day.value(), reopenedAt: reopenedAt.value() },
       version: 1,
     };
   }

@@ -22,6 +22,7 @@ export * from './refunds-payments-captured-by-hand';
 export * from './enter-code';
 export * from './hand-over-without-code';
 export * from './record-day-closed-by-hand';
+export * from './record-day-reopened';
 export * from './record-payment-taken';
 export * from './record-hold-released';
 export * from './receipt';
