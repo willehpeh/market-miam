@@ -213,6 +213,20 @@ describe('Revise Item', () => {
     ]);
   });
 
+  it('raises nothing when a revision repeats a dish recorded without variant IDs, naming each by its name', async () => {
+    given(itemAdded('item-id', { name: 'Revised Name', description: 'Revised Description', price: undefined, variants: [
+      { name: 'Small', description: '', price: 800 },
+      { name: 'Large', description: 'extra', price: 1200 },
+    ] }));
+
+    await handler.execute(TestReviseItem.withVariants('item-id', [
+      { id: 'Small', name: 'Small', description: '', price: 800 },
+      { id: 'Large', name: 'Large', description: 'extra', price: 1200 },
+    ]));
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
   describe('rejects an invalid pricing shape', () => {
     it('rejects revising to both a price and variants', async () => {
       given(itemAdded());
