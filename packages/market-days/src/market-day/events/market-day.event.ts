@@ -5,6 +5,7 @@ import { MarketDayClosed } from './market-day-closed';
 import { MarketDayMenuSet } from './market-day-menu-set';
 import { MarketDayReopened } from './market-day-reopened';
 import { OnlineOrdersPaused } from './online-orders-paused';
+import { OnlineOrdersResumed } from './online-orders-resumed';
 
 export type MarketDayEvent = |
   MarketDayMenuSet |
@@ -13,4 +14,5 @@ export type MarketDayEvent = |
   MarketDayBilanRecorded |
   MarketDayClosed |
   MarketDayReopened |
-  OnlineOrdersPaused;
+  OnlineOrdersPaused |
+  OnlineOrdersResumed;

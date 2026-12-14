@@ -7,7 +7,8 @@ import {
   MarketDayEvent,
   MarketDayMenuSet,
   MarketDayReopened,
-  OnlineOrdersPaused
+  OnlineOrdersPaused,
+  OnlineOrdersResumed
 } from './events';
 import {
   ItemNotPlannedError,
@@ -73,6 +74,7 @@ export class MarketDay extends Aggregate {
         this._outcomes = new ItemOutcomes();
         break;
       case 'OnlineOrdersPaused':
+      case 'OnlineOrdersResumed':
         break;
     }
   }
@@ -204,6 +206,15 @@ export class MarketDay extends Aggregate {
     const event: OnlineOrdersPaused = {
       type: 'OnlineOrdersPaused',
       payload: { ...this.stampedAt(time), ...(until && { until: until.value() }) },
+      version: 1
+    };
+    this.raise(event);
+  }
+
+  resumeOnlineOrders(time: LocalTime) {
+    const event: OnlineOrdersResumed = {
+      type: 'OnlineOrdersResumed',
+      payload: this.stampedAt(time),
       version: 1
     };
     this.raise(event);
