@@ -92,12 +92,9 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.raise(this.dayClosedByHand(closedAt));
-    this._placedOrders.forEach((placed, id) => {
-      const orderId = new OrderId(id);
-      if (this.awaitsAnswerAt(orderId, placed, closedAt)) {
-        this.raise(this.orderRefusedByClosing(orderId, placed, closedAt));
-      }
-    });
+    this.placedOrderIds()
+      .filter((orderId) => this.awaitsAnswerAt(orderId, closedAt))
+      .forEach((orderId) => this.raise(this.orderRefusedByClosing(orderId, this.placedOrder(orderId), closedAt)));
   }
 
   reopen(reopenedAt: Instant) {
@@ -112,12 +109,11 @@ export class OrderBook extends Aggregate {
       return;
     }
     const forfeited = this._closedByHand || day.forfeitsUncollected();
-    [...this._paidOrders].filter((id) => this.awaitsCollection(id)).forEach((id) => {
-      const orderId = new OrderId(id);
-      this.raise(forfeited
+    this.placedOrderIds()
+      .filter((orderId) => this.awaitsCollection(orderId))
+      .forEach((orderId) => this.raise(forfeited
         ? this.orderForfeitedByVendor(orderId, this.placedOrder(orderId), endedAt)
-        : this.orderNotCollected(orderId, endedAt));
-    });
+        : this.orderNotCollected(orderId, endedAt)));
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, takenAt: Instant) {
@@ -152,9 +148,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.refuseIfNotPaid(orderId);
-    if (this._forfeitedOrders.has(orderId.value())) {
-      throw new OrderClosedError('forfeited');
-    }
+    this.refuseIfForfeited(orderId);
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
@@ -293,12 +287,23 @@ export class OrderBook extends Aggregate {
     return this._acceptedOrders.has(orderId.value()) || this._closures.has(orderId.value());
   }
 
-  private awaitsAnswerAt(orderId: OrderId, { answerBy }: PlacedOrder, at: Instant): boolean {
-    return !this.noLongerAwaitsAnswer(orderId) && !answerBy.isBefore(at);
+  private placedOrderIds(): OrderId[] {
+    return [...this._placedOrders.keys()].map((id) => new OrderId(id));
   }
 
-  private awaitsCollection(orderId: string): boolean {
-    return !this._collectedOrders.has(orderId) && !this._noShows.has(orderId) && !this._forfeitedOrders.has(orderId);
+  private awaitsAnswerAt(orderId: OrderId, at: Instant): boolean {
+    return !this.noLongerAwaitsAnswer(orderId) && !this.placedOrder(orderId).answerBy.isBefore(at);
+  }
+
+  private awaitsCollection(orderId: OrderId): boolean {
+    const id = orderId.value();
+    return this._paidOrders.has(id) && !this._collectedOrders.has(id) && !this._noShows.has(id) && !this._forfeitedOrders.has(id);
+  }
+
+  private refuseIfForfeited(orderId: OrderId) {
+    if (this._forfeitedOrders.has(orderId.value())) {
+      throw new OrderClosedError('forfeited');
+    }
   }
 
   private refuseIfAccepted(orderId: OrderId) {
