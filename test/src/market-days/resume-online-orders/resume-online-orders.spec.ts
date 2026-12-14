@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { marketDayHarness } from '../market-day-harness';
-import { paused } from '../market-day-events';
+import { paused, resumed } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 describe('Resume Online Orders', () => {
@@ -23,5 +23,16 @@ describe('Resume Online Orders', () => {
         payload: { marketId: 'market-1', date: TODAY, time: '11:00' },
       }),
     ]);
+  });
+
+  it.each([
+    ['never paused', []],
+    ['resumed already', [paused(TODAY, undefined, '10:40'), resumed(TODAY, '10:50')]],
+  ])('takes resuming a day %s as a no-op, appending nothing', async (_, history) => {
+    given(TODAY, ...history);
+
+    await resume(TODAY);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
