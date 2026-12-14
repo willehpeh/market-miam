@@ -15,7 +15,8 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, the live day reporting a sold-out dish put back as available
+  next, item 1, the live day reporting a sold-out dish put back as available: its specs agreed
+  (`docs/LIVE-DAY-MENU-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 4); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,7 +66,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. the live day reporting a sold-out dish put back as available, as the storefront does (`SoldOutItems.keptBy`)
+1. the live day reporting a sold-out dish, or variant, put back on the menu as available, as the storefront does: the
+   day's menu owning each dish's availability, held by `MarketDay` and `Stand` alike (decided 2026-12-14); decisions
+   and specs in `docs/LIVE-DAY-MENU-SPECS.md`
 2. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
 3. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back
