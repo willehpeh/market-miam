@@ -205,6 +205,14 @@ describe('Find Live Market Day', () => {
     expect((await findLiveDay())?.dishes).toMatchObject([{ itemId: 'item-1', soldOut: false }]);
   });
 
+  it('reads a variant sold out, its dish taken off the menu and put back, as available', async () => {
+    given(menuSet(TODAY, 'item-2'), variantSoldOut(TODAY, 'item-2', 'Pepperoni'), menuSet(TODAY, 'item-1'), menuSet(TODAY, 'item-2'));
+
+    expect((await findLiveDay())?.dishes).toMatchObject([
+      { itemId: 'item-2', variants: [{ name: 'Margherita', soldOut: false }, { name: 'Pepperoni', soldOut: false }] },
+    ]);
+  });
+
   it('reports the day closed once the vendor closes it by hand', async () => {
     given(menuSet(TODAY, 'item-1'), closed(TODAY));
 
