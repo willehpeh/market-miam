@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -139,6 +139,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentRefunded(orderId, hold, refundId, amount, refundedAt));
   }
 
+  recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: number, failedAt: Instant) {
+    this.raise(this.refundFailed(orderId, this.holdOf(orderId), refundId, amount, failedAt));
+  }
+
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
     const orderId = this._paidOrdersByCode.get(code.value());
     if (!orderId) {
@@ -251,6 +255,7 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), event.payload.amount);
         break;
       case 'UnmatchedCodeEntered':
+      case 'RefundFailed':
         break;
     }
   }
@@ -501,6 +506,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'PaymentRefunded',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, refundedAt: refundedAt.value() },
+      version: 1,
+    };
+  }
+
+  private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: number, failedAt: Instant): RefundFailed {
+    return {
+      type: 'RefundFailed',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, failedAt: failedAt.value() },
       version: 1,
     };
   }

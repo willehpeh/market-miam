@@ -17,6 +17,7 @@ import { DayReopened } from './day-reopened';
 import { OrderNotCollected } from './order-not-collected';
 import { OrderForfeitedByVendor } from './order-forfeited-by-vendor';
 import { PaymentRefunded } from './payment-refunded';
+import { RefundFailed } from './refund-failed';
 
 export type OrderEvent =
   | OrderPlaced
@@ -37,4 +38,5 @@ export type OrderEvent =
   | DayReopened
   | OrderNotCollected
   | OrderForfeitedByVendor
-  | PaymentRefunded;
+  | PaymentRefunded
+  | RefundFailed;

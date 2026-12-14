@@ -17,4 +17,5 @@ export * from './day-reopened';
 export * from './order-not-collected';
 export * from './order-forfeited-by-vendor';
 export * from './payment-refunded';
+export * from './refund-failed';
 export * from './order-event';
