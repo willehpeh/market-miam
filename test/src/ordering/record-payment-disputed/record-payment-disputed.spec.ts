@@ -23,9 +23,9 @@ describe('Record Payment Disputed', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordDispute = (disputeId: string) =>
+  const recordDispute = (disputeId: string, amount = 1850) =>
     new RecordPaymentDisputedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordPaymentDisputed('acct_test_1', 'pi_test_1', disputeId, 1850, '2026-11-24T09:00:00.000Z'));
+      .execute(new RecordPaymentDisputed('acct_test_1', 'pi_test_1', disputeId, amount, '2026-11-24T09:00:00.000Z'));
 
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
