@@ -87,6 +87,24 @@ describe('Add Item To Catalogue', () => {
     ]);
   });
 
+  it('a variant added without an ID takes its name', async () => {
+    await handler.execute(TestAddItemToCatalogue.withVariants([
+      { name: 'Small', description: '', price: 800 },
+      { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
+    ]));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        payload: expect.objectContaining({
+          variants: [
+            { id: 'Small', name: 'Small', description: '', price: 800 },
+            { id: 'large-id', name: 'Large', description: 'extra hungry', price: 1200 },
+          ],
+        }),
+      }),
+    ]);
+  });
+
   describe('allergens (INCO 1169/2011)', () => {
     it('records an empty declaration as none of the 14', async () => {
       await handler.execute(TestAddItemToCatalogue.with({ allergens: [] }));
