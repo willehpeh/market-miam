@@ -237,6 +237,19 @@ describe('Add Item To Catalogue', () => {
     it.each([
       '',
       '   ',
+    ])('rejects an empty variant ID: "%s"', async (id) => {
+      const command = TestAddItemToCatalogue.withVariants([
+        { id, name: 'Small', description: '', price: 800 },
+        { id: 'large-id', name: 'Large', description: '', price: 1200 },
+      ]);
+
+      await expect(handler.execute(command)).rejects.toThrow(EmptyValueError);
+      expect(store.newEvents()).toEqual([]);
+    });
+
+    it.each([
+      '',
+      '   ',
     ])('should reject an empty item name: "%s"', async (name) => {
       await expect(handler.execute(TestAddItemToCatalogue.with({ name }))).rejects.toThrow(EmptyValueError);
       expect(store.newEvents()).toEqual([]);
