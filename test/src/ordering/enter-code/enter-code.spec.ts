@@ -110,4 +110,20 @@ describe('Enter Code', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
   });
+
+  it('collects an order refunded in part after a refund that failed', async () => {
+    given(
+      ...paidOrder('order-id', '123456'),
+      paymentRefunded({ refundId: 're_test_1', amount: 500 }),
+      refundFailed({ refundId: 're_test_1', amount: 500 }),
+      paymentRefunded({ refundId: 're_test_2', amount: 1350 }),
+    );
+
+    const entry = await enterAt('2026-11-21T11:50:00.000Z', '123456');
+
+    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
+    ]);
+  });
 });
