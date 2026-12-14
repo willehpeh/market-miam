@@ -17,6 +17,7 @@ import {
   orderRefused,
   orderWithdrawn,
   paymentCapturedByHand,
+  paymentRefunded,
   paymentTaken,
 } from '../order-events';
 
@@ -104,6 +105,16 @@ describe('Hand Over Without Code', () => {
 
     await expect(handOver).rejects.toThrow(OrderClosedError);
     await expect(handOver).rejects.toMatchObject({ reason: 'forfeited' });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses an order refunded in full, recording nothing', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded());
+
+    const handOver = handOverAt('2026-11-21T13:20:00.000Z');
+
+    await expect(handOver).rejects.toThrow(OrderClosedError);
+    await expect(handOver).rejects.toMatchObject({ reason: 'refunded' });
     expect(store.newEvents()).toEqual([]);
   });
 });
