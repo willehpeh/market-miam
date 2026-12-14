@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentDisputed, paymentRefunded, paymentTaken, refundFailed, unmatchedCodeEntered } from '../order-events';
+import { disputeWon, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentDisputed, paymentRefunded, paymentTaken, refundFailed, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -127,8 +127,11 @@ describe('Enter Code', () => {
     ]);
   });
 
-  it('answers that the code’s order was disputed before collection, recording nothing', async () => {
-    given(...paidOrder('order-id', '123456'), paymentDisputed());
+  it.each([
+    ['', [paymentDisputed()]],
+    [', even once the dispute was won', [paymentDisputed(), disputeWon()]],
+  ])('answers that the code’s order was disputed before collection%s, recording nothing', async (_, dispute) => {
+    given(...paidOrder('order-id', '123456'), ...dispute);
 
     const entry = enterAt('2026-11-21T11:50:00.000Z', '123456');
 
