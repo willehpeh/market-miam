@@ -1,4 +1,4 @@
-import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, OnlineOrdersPause } from './market-day-view';
+import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, OnlineOrdersPause, VariantAvailabilityMark } from './market-day-view';
 import { MarketDayViews } from './market-day-views';
 import { MarketDayViewStore } from './market-day-view.store';
 
@@ -31,6 +31,14 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     const day = this.menus.get(vendorId)?.get(this.keyOf(mark));
     if (day) {
       day.soldOutItemIds = day.soldOutItemIds.filter(itemId => itemId !== mark.itemId);
+    }
+  }
+
+  async markVariantSoldOut(mark: VariantAvailabilityMark, vendorId: string): Promise<void> {
+    const day = this.menus.get(vendorId)?.get(this.keyOf(mark));
+    if (day) {
+      const soldOut = day.soldOutVariantIds ?? {};
+      day.soldOutVariantIds = { ...soldOut, [mark.itemId]: [...soldOut[mark.itemId] ?? [], mark.variantId] };
     }
   }
 

@@ -6,6 +6,7 @@ export type MarketDayView = {
   date: string;
   itemIds: string[];
   soldOutItemIds: string[];
+  soldOutVariantIds?: Record<string, string[]>;
   // The bilan, by item — what the vendor said about how each dish sold (decision 64).
   // Sparse: an item with no answer yet is simply absent, which is what the dashboard
   // prompt reads to know a day is unrated (decision 65).
@@ -45,6 +46,10 @@ export type BilanRecord = MarketDayRef & {
 // ItemMarkedAsAvailable, minus the time, which the view does not keep.
 export type AvailabilityMark = MarketDayRef & {
   itemId: string;
+};
+
+export type VariantAvailabilityMark = AvailabilityMark & {
+  variantId: string;
 };
 
 export type OnlineOrdersPause = MarketDayRef & PauseView;
