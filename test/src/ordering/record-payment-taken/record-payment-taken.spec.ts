@@ -103,6 +103,16 @@ describe('Record Payment Taken', () => {
     ]);
   });
 
+  it('records the amount Stripe captured on a payment captured by hand', async () => {
+    given(orderPlaced());
+
+    await recordPayment(new StubCollectionCodes('123456'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'PaymentCapturedByHand', payload: expect.objectContaining({ amount: 1850 }) }),
+    ]);
+  });
+
   it('records a payment captured by hand on an order not placed', async () => {
     given(orderNotPlaced());
 
