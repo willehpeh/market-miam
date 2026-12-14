@@ -1,4 +1,5 @@
 import { Variant } from './variant';
+import { VariantId } from './variant-id';
 import { TooFewVariantsError } from '../errors/too-few-variants.error';
 import { DuplicateVariantNameError } from '../errors/duplicate-variant-name.error';
 
@@ -17,7 +18,7 @@ export class Variants {
   }
 
   static fromInputs(inputs: { id?: string; name: string; description: string; price: number }[]): Variants {
-    return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price, input.id ?? input.name)));
+    return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price, new VariantId(input.id ?? input.name))));
   }
 
   // In order: the carte lists variants as the vendor listed them, so swapping two is a change.
