@@ -1,28 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { MarketDays } from '@market-miam/market-days';
-import { Clock } from '@market-miam/common';
+import { PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { TODAY } from '../set-market-day-menu/test-data';
-
-class PauseOnlineOrders {
-  constructor(
-    readonly vendorId: string,
-    readonly marketId: string,
-    readonly date: string,
-    readonly minutes?: number,
-  ) {}
-}
-
-class PauseOnlineOrdersHandler {
-  constructor(
-    private readonly marketDays: MarketDays,
-    private readonly clock: Clock,
-  ) {}
-
-  async execute(_command: PauseOnlineOrders): Promise<void> {
-    return;
-  }
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;

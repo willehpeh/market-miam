@@ -6,7 +6,8 @@ import {
   MarketDayClosed,
   MarketDayEvent,
   MarketDayMenuSet,
-  MarketDayReopened
+  MarketDayReopened,
+  OnlineOrdersPaused
 } from './events';
 import {
   ItemNotPlannedError,
@@ -70,6 +71,8 @@ export class MarketDay extends Aggregate {
         // Decision 30: the day kept going, so every judgment made about it is stale. Same
         // shape as MarketDayMenuSet pruning sold-out above.
         this._outcomes = new ItemOutcomes();
+        break;
+      case 'OnlineOrdersPaused':
         break;
     }
   }
@@ -183,6 +186,15 @@ export class MarketDay extends Aggregate {
     const event: MarketDayReopened = {
       type: 'MarketDayReopened',
       payload: this.stampedAt(time),
+      version: 1
+    };
+    this.raise(event);
+  }
+
+  pauseOnlineOrders(time: LocalTime, until?: LocalTime) {
+    const event: OnlineOrdersPaused = {
+      type: 'OnlineOrdersPaused',
+      payload: { ...this.stampedAt(time), ...(until && { until: until.value() }) },
       version: 1
     };
     this.raise(event);

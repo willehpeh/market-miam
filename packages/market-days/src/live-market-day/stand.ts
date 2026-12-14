@@ -28,6 +28,7 @@ export class Stand {
         this._closed = false;
         break;
       case 'MarketDayBilanRecorded':
+      case 'OnlineOrdersPaused':
         break;
     }
   }
