@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordPaymentDisputed, RecordPaymentDisputedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Disputed', () => {
@@ -31,17 +31,7 @@ describe('Record Payment Disputed', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        type: 'PaymentDisputed',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          disputeId: 'dp_test_1',
-          amount: 1850,
-          disputedAt: '2026-11-24T09:00:00.000Z',
-        },
+        ...paymentDisputed({ disputeId: 'dp_test_1', amount: 1850, disputedAt: '2026-11-24T09:00:00.000Z' }),
       }),
     ]);
   });
