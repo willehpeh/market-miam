@@ -94,4 +94,16 @@ describe('End Uncollected Orders', () => {
       expect.objectContaining({ streamId: orderBookStream(), ...orderForfeitedByVendor({ forfeitedAt: '2026-11-21T12:30:00.000Z' }) }),
     ]);
   });
+
+  it.each([
+    ['not collected', orderNotCollected()],
+    ['forfeited', orderForfeitedByVendor()],
+  ])('records nothing for an order already %s', async (_, ending) => {
+    await given(orderPlaced(), orderAccepted(), paymentTaken(), ending);
+    tradingDays.end();
+
+    await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
