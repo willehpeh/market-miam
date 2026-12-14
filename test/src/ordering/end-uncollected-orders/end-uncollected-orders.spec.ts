@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentRefunded, paymentTaken } from '../order-events';
+import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 describe('End Uncollected Orders', () => {
   let store: InMemoryEventStore;
@@ -99,6 +99,7 @@ describe('End Uncollected Orders', () => {
     ['not collected', orderNotCollected()],
     ['forfeited', orderForfeitedByVendor()],
     ['refunded in full', paymentRefunded()],
+    ['disputed', paymentDisputed()],
   ])('records nothing for an order already %s', async (_, ending) => {
     await given(orderPlaced(), orderAccepted(), paymentTaken(), ending);
     tradingDays.end();

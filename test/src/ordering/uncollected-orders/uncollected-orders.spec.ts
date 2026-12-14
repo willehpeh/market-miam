@@ -8,6 +8,7 @@ import {
   orderForfeitedByVendor,
   orderNotCollected,
   orderPlaced,
+  paymentDisputed,
   paymentTaken,
 } from '../order-events';
 
@@ -37,6 +38,7 @@ describe('Uncollected orders', () => {
     ['collected without its code', orderCollectedWithoutCode()],
     ['not collected', orderNotCollected()],
     ['forfeited by the vendor', orderForfeitedByVendor()],
+    ['disputed', paymentDisputed()],
   ])('drops an order once %s', async (_, ending) => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), ending);
 
