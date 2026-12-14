@@ -66,6 +66,7 @@ describe('FindMarketDay', () => {
       closed: false,
       calledOff: false,
       soldOutItemIds: [],
+      soldOutVariantIds: {},
       market,
     });
   });

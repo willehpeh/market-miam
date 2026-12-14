@@ -81,6 +81,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
         absent,
         items: menu?.items ?? [],
         soldOutItemIds: menu?.soldOutItemIds ?? [],
+        soldOutVariantIds: menu?.soldOutVariantIds ?? {},
         outcomes: menu?.outcomes ?? {},
         closed: day?.closed ?? false,
         calledOff: calledOff(occurrence, day?.closedAt),

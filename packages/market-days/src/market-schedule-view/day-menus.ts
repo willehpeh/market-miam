@@ -14,6 +14,7 @@ import { priced } from '../market-prices-view/priced-items';
 export type DayMenu = {
   items: CatalogueViewItem[];
   soldOutItemIds: string[];
+  soldOutVariantIds: Record<string, string[]>;
   outcomes: Record<string, ItemOutcome>;
   closed: boolean;
   closedAt?: string;
@@ -56,6 +57,7 @@ export async function dayMenus(
     {
       items: priced(items.filter(item => menu.itemIds.includes(item.itemId)), pricesAt.get(menu.marketId) ?? {}),
       soldOutItemIds: menu.soldOutItemIds,
+      soldOutVariantIds: menu.soldOutVariantIds,
       outcomes: menu.outcomes,
       closed: menu.closed,
       closedAt: menu.closedAt,

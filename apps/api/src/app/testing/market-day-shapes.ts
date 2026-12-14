@@ -22,6 +22,7 @@ export const occurrence = (overrides: Partial<MarketDayOccurrence> = {}): Market
   closed: false,
   calledOff: false,
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   outcomes: {},
   market: {
     name: 'Marché de Belleville',

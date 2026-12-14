@@ -75,6 +75,7 @@ describe('FindUpcomingMarketDays', () => {
         closed: false,
         calledOff: false,
         soldOutItemIds: [],
+        soldOutVariantIds: {},
         outcomes: {},
         market,
       })),
