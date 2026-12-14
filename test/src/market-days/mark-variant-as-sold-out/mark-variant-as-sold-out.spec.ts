@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { itemAdded } from '../catalogue-events';
-import { menuSet } from '../market-day-events';
+import { menuSet, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const pizza = itemAdded('pizza', { price: undefined, variants: [
@@ -35,5 +35,13 @@ describe('Mark Variant As Sold Out', () => {
         payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00' },
       }),
     ]);
+  });
+
+  it('takes a second sold-out mark as a no-op, appending nothing', async () => {
+    given(TODAY, menuSet(TODAY, 'pizza'), variantSoldOut(TODAY, 'pizza', 'grande-id'));
+
+    await markSoldOut(TODAY, 'grande-id');
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
