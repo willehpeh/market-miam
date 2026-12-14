@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { disputeLost, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Dispute Lost', () => {
@@ -26,19 +26,7 @@ describe('Record Dispute Lost', () => {
     await recordDisputeLost('dp_test_1');
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'DisputeLost',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          disputeId: 'dp_test_1',
-          lostAt: '2026-12-20T09:00:00.000Z',
-        },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...disputeLost({ disputeId: 'dp_test_1', lostAt: '2026-12-20T09:00:00.000Z' }) }),
     ]);
   });
 });

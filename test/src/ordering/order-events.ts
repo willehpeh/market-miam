@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -290,6 +290,36 @@ export const paymentDisputed = (overrides: Partial<PaymentDisputed['payload']> =
     disputeId: 'dp_test_1',
     amount: 1850,
     disputedAt: new Instant(receivedAt).plusMinutes(4320).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const disputeWon = (overrides: Partial<DisputeWon['payload']> = {}): DisputeWon => ({
+  type: 'DisputeWon',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    disputeId: 'dp_test_1',
+    wonAt: new Instant(receivedAt).plusMinutes(40000).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const disputeLost = (overrides: Partial<DisputeLost['payload']> = {}): DisputeLost => ({
+  type: 'DisputeLost',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    disputeId: 'dp_test_1',
+    lostAt: new Instant(receivedAt).plusMinutes(40000).value(),
     ...overrides,
   },
   version: 1,
