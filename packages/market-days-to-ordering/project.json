@@ -1,0 +1,11 @@
+{
+  "name": "market-days-to-ordering",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/market-days-to-ordering/src",
+  "projectType": "library",
+  "tags": ["scope:server", "type:bridge"],
+  "// targets": "to see all targets run: nx show project market-days-to-ordering --web",
+  "targets": {
+    "typecheck": {}
+  }
+}

@@ -38,6 +38,7 @@ Decisions are recorded in [`docs/adr/`](docs/adr/README.md).
 |---------|------------|
 | `market-days` | The Market Days context — vendors, storefronts, catalogues, schedules and market days: aggregates, commands, events, projections, processors. |
 | `ordering` | The Ordering context — the vendor's payment account with Stripe, and orders. |
+| `market-days-to-ordering` | The bridge between them — Market Days' events sent to Ordering as its commands, translated, never decided. |
 | `event-sourcing` | Event-sourcing kernel — ports, `Aggregate` base, in-memory and Postgres adapters. |
 | `shared-kernel` | What the contexts must agree on — `VendorId`, `MarketId`, vendor-scoped streams. |
 | `common` | Reusable value objects — dates, times, email, phone, URL, image refs. |
