@@ -16,6 +16,7 @@ import {
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
+import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
 import { StripeApi } from './stripe-api';
 
 type StripePage = { url: string };
@@ -61,6 +62,9 @@ export class StripePayments implements Payments {
 
   async orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
     const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
+    if (!response.ok) {
+      throw new PaymentNotFoundAtStripeError(accountId, paymentId, response.status);
+    }
     const { metadata } = (await response.json()) as StripePayment;
     return { marketDay: this.marketDayFrom(metadata), orderId: new OrderId(metadata['orderId']) };
   }

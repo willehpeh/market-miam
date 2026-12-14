@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { CheckoutId, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { CheckoutId, PaymentAccountId, PaymentId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
+import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
@@ -53,6 +54,10 @@ describe('StripePayments on FakeStripe', () => {
 
   it('throws on a held page Stripe has no record of on the account, which only a bug could name', async () => {
     await expect(payments.completedCheckout(ACCOUNT_ID, new CheckoutId('cs_test_unknown'))).rejects.toThrow(CheckoutNotFoundAtStripeError);
+  });
+
+  it('throws on a payment Stripe has no record of on the account, which only a bug could name', async () => {
+    await expect(payments.orderOf(ACCOUNT_ID, new PaymentId('pi_test_unknown'))).rejects.toThrow(PaymentNotFoundAtStripeError);
   });
 
   it.each([500, 503, 429])('leaves a checkout unstarted when Stripe answers %i, for the customer to try again', async (status) => {
