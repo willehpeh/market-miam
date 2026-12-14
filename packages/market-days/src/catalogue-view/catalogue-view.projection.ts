@@ -1,5 +1,5 @@
 import { CatalogueViewStore } from './catalogue-view.store';
-import { CatalogueViewVariant } from './catalogue-view';
+import { Variants } from '../catalogue/item';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { CatalogueEvent, ItemAddedToCatalogue, ItemRetired, ItemRevised, ItemPhotoChanged, ItemsReordered, VatRatesSet } from '../catalogue/events';
@@ -38,7 +38,7 @@ export class CatalogueViewProjection implements Projection {
       description: payload.description,
       imageReference: payload.imageReference ?? '',
       allergens: payload.allergens ?? null,
-      ...(payload.variants ? { variants: identified(payload.variants) } : { price: payload.price })
+      ...(payload.variants ? { variants: Variants.fromInputs(payload.variants).value() } : { price: payload.price })
     }, vendorIdFrom(event));
   }
 
@@ -50,7 +50,7 @@ export class CatalogueViewProjection implements Projection {
     const payload = event.payload;
     return this.store.reviseItem(
       payload.itemId,
-      { name: payload.name, description: payload.description, price: payload.price, variants: payload.variants && identified(payload.variants), allergens: payload.allergens ?? null },
+      { name: payload.name, description: payload.description, price: payload.price, variants: payload.variants && Variants.fromInputs(payload.variants).value(), allergens: payload.allergens ?? null },
       vendorIdFrom(event),
     );
   }
@@ -68,8 +68,4 @@ export class CatalogueViewProjection implements Projection {
     const { usualVatBasisPoints, dishVatBasisPoints } = event.payload;
     return this.store.setVatRates(usualVatBasisPoints, dishVatBasisPoints, vendorIdFrom(event));
   }
-}
-
-function identified(variants: { id?: string; name: string; description: string; price: number }[]): CatalogueViewVariant[] {
-  return variants.map(variant => ({ ...variant, id: variant.id ?? variant.name }));
 }
