@@ -153,7 +153,7 @@ export class OrderBook extends Aggregate {
     this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));
   }
 
-  recordDispute(orderId: OrderId, disputeId: DisputeId, amount: number, disputedAt: Instant) {
+  recordDispute(orderId: OrderId, disputeId: DisputeId, amount: Amount, disputedAt: Instant) {
     const hold = this.holdOf(orderId);
     if (this.capturedPaymentOf(orderId).hasDispute(disputeId)) {
       return;
@@ -565,10 +565,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: number, disputedAt: Instant): PaymentDisputed {
+  private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: Amount, disputedAt: Instant): PaymentDisputed {
     return {
       type: 'PaymentDisputed',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount, disputedAt: disputedAt.value() },
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
       version: 1,
     };
   }
