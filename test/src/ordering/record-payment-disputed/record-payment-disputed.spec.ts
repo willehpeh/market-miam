@@ -1,5 +1,12 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordPaymentDisputed, RecordPaymentDisputedHandler } from '@market-miam/ordering';
+import {
+  InMemoryPayments,
+  OrderBooks,
+  OrderNotPaidError,
+  RecordPaymentDisputed,
+  RecordPaymentDisputedHandler,
+  UnknownOrderError,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -40,6 +47,25 @@ describe('Record Payment Disputed', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
 
     await recordDispute('dp_test_1');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['awaiting an answer', [orderPlaced()]],
+    ['accepted', [orderPlaced(), orderAccepted()]],
+  ])('refuses a dispute on an order %s, not yet paid, recording nothing', async (_, history) => {
+    given(...history);
+
+    await expect(recordDispute('dp_test_1')).rejects.toThrow(OrderNotPaidError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a dispute on an order the book never placed, recording nothing', async () => {
+    given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
+
+    await expect(recordDispute('dp_test_1')).rejects.toThrow(UnknownOrderError);
 
     expect(store.newEvents()).toEqual([]);
   });
