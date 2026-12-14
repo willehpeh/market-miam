@@ -69,7 +69,15 @@ describe('Managing a catalogue over HTTP', () => {
       .set('Authorization', 'Bearer any-token')
       .expect(200);
 
-    expect(response.body).toEqual({ items: [variantItem] });
+    expect(response.body).toEqual({
+      items: [{
+        ...variantItem,
+        variants: [
+          { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+          { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
+        ],
+      }],
+    });
   });
 
   it('revises a flat item into a variant item over HTTP', async () => {
@@ -102,8 +110,8 @@ describe('Managing a catalogue over HTTP', () => {
         imageReference: item.imageReference,
         allergens: ['gluten'],
         variants: [
-          { name: 'Margherita', description: '', price: 900 },
-          { name: 'Pepperoni', description: 'spicy', price: 1200 },
+          { id: 'Margherita', name: 'Margherita', description: '', price: 900 },
+          { id: 'Pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
         ],
       }],
     });
