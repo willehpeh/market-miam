@@ -15,7 +15,7 @@ As of 2026-12-14.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0075), inner layers first:
-  next, item 1, a format sold out on its own
+  next, item 1, a variant sold out on its own: its specs agreed (`docs/VARIANT-SOLD-OUT-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 5); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,8 +65,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Domain and use cases:
 
-1. a format sold out on its own (decided 2026-12-05): what is sold out is a format, a flat dish's being its item id,
-   so `ItemMarkedAsSoldOut` stands and new events name a format; formats take a stable id first
+1. a variant sold out on its own, *Grande* gone while *Petite* sells (decided 2026-12-05): variants take a stable ID
+   first, and a dish with variants is marked variant by variant; decisions and specs in
+   `docs/VARIANT-SOLD-OUT-SPECS.md` (2026-12-14)
 2. the live day reporting a sold-out dish put back as available, as the storefront does (`SoldOutItems.keptBy`)
 3. a storefront unpublished between a payment account's registration and its creation: `CreatesPaymentAccounts`
    throws `StorefrontNotPublishedError` and retries forever; fail the registration or skip it (found 2026-12-13)
@@ -92,16 +93,17 @@ Then the outer layers, each after its domain:
    back (decided 2026-12-11)
 6. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
    `OrderNotPaidError` as statuses), refusing and closing for the vendor, and pausing and resuming online orders
-   (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); `EnterCode` answering 200 with
-   its outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and
-   `HandOverWithoutCode` (decided 2026-12-13); the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and
-   on a payment captured by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the
-   status page and the email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and
-   `WithdrawsHeldOrders` registered; the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the
-   view of orders awaiting an answer in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and
-   `RefundsForfeitedOrders` registered, the uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep
-   dispatching `EndUncollectedOrders` each minute (decided 2026-12-13); the code's random source, 6 digits, behind
-   `CollectionCodes`; cancelling and the status page for the customer
+   (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); marking a variant sold out or
+   available, and an optional `id` on each variant of the catalogue's requests; `EnterCode` answering 200 with its
+   outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and `HandOverWithoutCode`
+   (decided 2026-12-13); the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured
+   by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the status page and the
+   email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and `WithdrawsHeldOrders` registered;
+   the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders awaiting an answer
+   in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders` registered, the
+   uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each
+   minute (decided 2026-12-13); the code's random source, 6 digits, behind `CollectionCodes`; cancelling and the
+   status page for the customer
 7. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
@@ -109,14 +111,15 @@ Then the outer layers, each after its domain:
    payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in three pairs,
    *12 34 56*, a code matching no paid order said above the keypad, its digits kept, and one whose order was already
    collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so; *remis sans code*
-   (frame 8); the pause (frames 9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; closing
-   the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
+   (frame 8); the pause (frames 9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; a dish
+   with variants marked variant by variant, and the forms minting each variant's ID and sending it back on a revision;
+   closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-8. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
-   as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
-   released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); the basket refused as `paused`, saying
-   until when from the live day's `pause`
+8. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity as
+   it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
+   released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such; the
+   basket refused as `paused`, saying until when from the live day's `pause`
 9. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
@@ -184,8 +187,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 ## Product
 
 * a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
-  prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a trigger; her events stay readable, against
-  the vendor policy's « définitivement illisible »: the lawyer's C5
+  prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
+  trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
 * the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
   enters theirs (decided 2026-12-12)
 * live mode's slice 3, the query split and the full-page *en direct* (`docs/LIVE-MODE-PLAN.md`)
