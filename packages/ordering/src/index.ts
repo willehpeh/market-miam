@@ -20,6 +20,7 @@ export * from './withdraws-held-orders';
 export * from './captures-payments';
 export * from './releases-holds';
 export * from './refunds-payments-captured-by-hand';
+export * from './refunds-forfeited-orders';
 export * from './enter-code';
 export * from './hand-over-without-code';
 export * from './record-day-closed-by-hand';
