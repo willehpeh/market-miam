@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderNotCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentTaken, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -75,5 +75,14 @@ describe('Enter Code', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T13:20:00.000Z' }) }),
     ]);
+  });
+
+  it('answers that a forfeited order’s code is forfeited, recording nothing', async () => {
+    given(...paidOrder('order-id', '123456'), orderForfeitedByVendor());
+
+    const entry = enterAt('2026-11-21T13:20:00.000Z', '123456');
+
+    await expect(entry).resolves.toEqual({ outcome: 'forfeited', orderId: new OrderId('order-id') });
+    expect(store.newEvents()).toEqual([]);
   });
 });
