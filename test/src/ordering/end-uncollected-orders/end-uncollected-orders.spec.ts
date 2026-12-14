@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
+import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderForfeitedByVendor, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
 
 describe('End Uncollected Orders', () => {
   let store: InMemoryEventStore;
@@ -68,6 +68,18 @@ describe('End Uncollected Orders', () => {
     await given(orderPlaced(), orderAccepted(), paymentTaken());
 
     await endAt('2026-11-21T12:30:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it.each([
+    ['with its code', orderCollected()],
+    ['without its code', orderCollectedWithoutCode()],
+  ])('records nothing for an order collected %s', async (_, collection) => {
+    await given(orderPlaced(), orderAccepted(), paymentTaken(), collection);
+    tradingDays.end();
+
+    await endAt('2026-11-21T13:05:00.000Z');
 
     expect(store.newEvents()).toEqual([]);
   });
