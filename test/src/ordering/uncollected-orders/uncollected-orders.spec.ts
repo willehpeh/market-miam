@@ -1,6 +1,15 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUncollectedOrders, UncollectedOrdersProjection, VendorMarketDay } from '@market-miam/ordering';
-import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
+import {
+  orderAccepted,
+  orderBookStream,
+  orderCollected,
+  orderCollectedWithoutCode,
+  orderForfeitedByVendor,
+  orderNotCollected,
+  orderPlaced,
+  paymentTaken,
+} from '../order-events';
 
 describe('Uncollected orders', () => {
   let store: InMemoryEventStore;
@@ -21,5 +30,18 @@ describe('Uncollected orders', () => {
     await subscription.poll();
 
     expect(await orders.days()).toEqual([VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' })]);
+  });
+
+  it.each([
+    ['collected with its code', orderCollected()],
+    ['collected without its code', orderCollectedWithoutCode()],
+    ['not collected', orderNotCollected()],
+    ['forfeited by the vendor', orderForfeitedByVendor()],
+  ])('drops an order once %s', async (_, ending) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), ending);
+
+    await subscription.poll();
+
+    expect(await orders.days()).toEqual([]);
   });
 });
