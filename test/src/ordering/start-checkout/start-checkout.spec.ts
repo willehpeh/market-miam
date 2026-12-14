@@ -259,6 +259,19 @@ describe('Start Checkout', () => {
     await expect(refusal).rejects.toMatchObject({ reason: 'sold-out' });
   });
 
+  it('refuses as sold-out a basket naming a variant sold out, while another variant of the dish sells', async () => {
+    tradingDays.offerVariants('pizza-id', 'Pizza', { Margherita: 900, Pepperoni: 1200 });
+    tradingDays.markVariantSoldOut('pizza-id', 'Pepperoni');
+
+    const refusal = handler.execute(new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Pepperoni', quantity: 1 }], TERMS_OF_SALE));
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'pizza-id', variant: 'Margherita', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    await expect(refusal).rejects.toMatchObject({ reason: 'sold-out' });
+    expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'pizza-id', variant: 'Margherita', unitPrice: 900 }] });
+  });
+
   it.each<[string, string]>([
     ['nothing', ''],
     ['a yes rather than the hash of their text', 'yes'],
