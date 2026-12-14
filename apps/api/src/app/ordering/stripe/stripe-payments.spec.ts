@@ -49,6 +49,18 @@ describe('StripePayments on FakeStripe', () => {
     return new Url(((await response.json()) as { url: string }).url);
   }
 
+  async function aHeldPayment(): Promise<PaymentId> {
+    const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
+    return (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order.paymentId;
+  }
+
+  it('ends a capture Stripe refuses without throwing, so the captures behind it go on', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.expireHold(paymentId.value());
+
+    await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
+  });
+
   it('throws on a held page naming no order, which only a bug could make', async () => {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await aPageNamingNoOrder());
 
