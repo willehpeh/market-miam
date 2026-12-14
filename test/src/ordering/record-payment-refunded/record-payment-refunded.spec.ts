@@ -1,5 +1,12 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordPaymentRefunded, RecordPaymentRefundedHandler } from '@market-miam/ordering';
+import {
+  InMemoryPayments,
+  OrderBooks,
+  OrderNotPaidError,
+  RecordPaymentRefunded,
+  RecordPaymentRefundedHandler,
+  UnknownOrderError,
+} from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderPlaced, paymentCapturedByHand, paymentRefunded, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -58,5 +65,24 @@ describe('Record Payment Refunded', () => {
         ...paymentRefunded({ refundId: 're_test_1', amount: 1850, refundedAt: '2026-11-21T12:30:00.000Z' }),
       }),
     ]);
+  });
+
+  it.each([
+    ['awaiting an answer', [orderPlaced()]],
+    ['accepted', [orderPlaced(), orderAccepted()]],
+  ])('refuses a refund on an order %s, not yet paid, recording nothing', async (_, history) => {
+    given(...history);
+
+    await expect(recordRefund('re_test_1', 1850)).rejects.toThrow(OrderNotPaidError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a refund on an order the book never placed, recording nothing', async () => {
+    given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
+
+    await expect(recordRefund('re_test_1', 1850)).rejects.toThrow(UnknownOrderError);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
