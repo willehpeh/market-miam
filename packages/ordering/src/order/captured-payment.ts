@@ -1,5 +1,7 @@
 import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
+import { UnknownRefundError } from './unknown-refund.error';
+import { UnknownDisputeError } from './unknown-dispute.error';
 
 export class CapturedPayment {
   private readonly _refunds = new Map<string, number>();
@@ -18,6 +20,9 @@ export class CapturedPayment {
   }
 
   hasFailedRefund(refundId: RefundId): boolean {
+    if (!this.hasRefund(refundId)) {
+      throw new UnknownRefundError();
+    }
     return this._failedRefunds.has(refundId.value());
   }
 
@@ -38,6 +43,9 @@ export class CapturedPayment {
   }
 
   hasClosedDispute(disputeId: DisputeId): boolean {
+    if (!this.hasDispute(disputeId)) {
+      throw new UnknownDisputeError();
+    }
     return this._closedDisputes.has(disputeId.value());
   }
 
