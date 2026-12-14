@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentTaken, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -15,6 +15,7 @@ import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 import { CodeEntry } from './code-entry';
+import { RefundId } from './refund-id';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -128,6 +129,10 @@ export class OrderBook extends Aggregate {
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
   }
 
+  recordRefund(orderId: OrderId, refundId: RefundId, amount: number, refundedAt: Instant) {
+    this.raise(this.paymentRefunded(orderId, this.holdOf(orderId), refundId, amount, refundedAt));
+  }
+
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
     const orderId = this._paidOrdersByCode.get(code.value());
     if (!orderId) {
@@ -231,6 +236,7 @@ export class OrderBook extends Aggregate {
         this._forfeitedOrders.add(event.payload.orderId);
         break;
       case 'UnmatchedCodeEntered':
+      case 'PaymentRefunded':
         break;
     }
   }
@@ -458,6 +464,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'PaymentCapturedByHand',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, amount, capturedAt: capturedAt.value() },
+      version: 1,
+    };
+  }
+
+  private paymentRefunded(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: number, refundedAt: Instant): PaymentRefunded {
+    return {
+      type: 'PaymentRefunded',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount, refundedAt: refundedAt.value() },
       version: 1,
     };
   }

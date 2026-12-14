@@ -1,29 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, Payments } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordPaymentRefunded, RecordPaymentRefundedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
-
-class RecordPaymentRefunded {
-  constructor(
-    readonly accountId: string,
-    readonly paymentId: string,
-    readonly refundId: string,
-    readonly amount: number,
-    readonly refundedAt: string,
-  ) {}
-}
-
-class RecordPaymentRefundedHandler {
-  constructor(
-    private readonly payments: Payments,
-    private readonly orderBooks: OrderBooks,
-  ) {}
-
-  async execute(_command: RecordPaymentRefunded): Promise<void> {
-    return;
-  }
-}
 
 describe('Record Payment Refunded', () => {
   let store: InMemoryEventStore;

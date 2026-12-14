@@ -16,6 +16,7 @@ import { OrderRefusedByClosing } from './order-refused-by-closing';
 import { DayReopened } from './day-reopened';
 import { OrderNotCollected } from './order-not-collected';
 import { OrderForfeitedByVendor } from './order-forfeited-by-vendor';
+import { PaymentRefunded } from './payment-refunded';
 
 export type OrderEvent =
   | OrderPlaced
@@ -35,4 +36,5 @@ export type OrderEvent =
   | OrderRefusedByClosing
   | DayReopened
   | OrderNotCollected
-  | OrderForfeitedByVendor;
+  | OrderForfeitedByVendor
+  | PaymentRefunded;

@@ -27,6 +27,7 @@ export * from './record-day-closed-by-hand';
 export * from './record-day-reopened';
 export * from './record-payment-taken';
 export * from './record-hold-released';
+export * from './record-payment-refunded';
 export * from './receipt';
 export * from './unanswered-orders';
 export * from './uncollected-orders';

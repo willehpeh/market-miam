@@ -36,3 +36,4 @@ export * from './order-not-paid.error';
 export * from './dish-id';
 export * from './variant';
 export * from './payment-id';
+export * from './refund-id';
