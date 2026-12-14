@@ -8,6 +8,7 @@ import {
   MarketDayReopened,
   OnlineOrdersPaused,
   OnlineOrdersResumed,
+  VariantMarkedAsAvailable,
   VariantMarkedAsSoldOut,
 } from '@market-miam/market-days';
 
@@ -27,6 +28,9 @@ export const available = (date: string, itemId = 'item-1', time = '11:00'): Item
 
 export const variantSoldOut = (date: string, itemId: string, variantId: string, time = '11:00'): VariantMarkedAsSoldOut =>
   ({ type: 'VariantMarkedAsSoldOut', payload: { itemId, variantId, marketId: 'market-1', date, time }, version: 1 });
+
+export const variantAvailable = (date: string, itemId: string, variantId: string, time = '11:00'): VariantMarkedAsAvailable =>
+  ({ type: 'VariantMarkedAsAvailable', payload: { itemId, variantId, marketId: 'market-1', date, time }, version: 1 });
 
 export const closed = (date: string, time = '11:00'): MarketDayClosed =>
   ({ type: 'MarketDayClosed', payload: { marketId: 'market-1', date, time }, version: 1 });
