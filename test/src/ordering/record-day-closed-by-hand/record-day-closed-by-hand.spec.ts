@@ -83,4 +83,12 @@ describe('Record Day Closed By Hand', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('records nothing for a day already closed by hand', async () => {
+    given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
+
+    await closeAt('2026-11-21T11:47:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
