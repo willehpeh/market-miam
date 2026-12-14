@@ -9,8 +9,8 @@ import { StorefrontViewModel } from './storefront-view-model';
 import { StorefrontPageObject } from './storefront-page.page-object';
 
 const PIZZA_FORMATS = [
-  { name: 'Margherita', description: '', price: Euros.ofCents(900) },
-  { name: 'Pepperoni', description: 'épicée', price: Euros.ofCents(1200) },
+  { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) },
+  { id: 'pepperoni-id', name: 'Pepperoni', description: 'épicée', price: Euros.ofCents(1200) },
 ];
 
 const ACME: StorefrontViewModel = {
