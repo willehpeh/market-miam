@@ -21,7 +21,7 @@ export class FlatPricing implements DishPricing {
     if (!this.offers(line)) {
       throw new BasketRefusedError('sold-out');
     }
-    return new OrderLine(line, name, this.unitPrice, vatRate);
+    return new OrderLine(line, name, undefined, this.unitPrice, vatRate);
   }
 }
 
@@ -41,7 +41,7 @@ export class VariantPricing implements DishPricing {
     if (variant === undefined) {
       throw new BasketRefusedError('sold-out');
     }
-    return new OrderLine(line, name, variant.unitPrice, vatRate, variant.name);
+    return new OrderLine(line, name, variant.name, variant.unitPrice, vatRate);
   }
 
   private variantFor(line: BasketLine): OfferedVariant | undefined {

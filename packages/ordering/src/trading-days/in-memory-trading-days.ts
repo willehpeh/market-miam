@@ -1,4 +1,4 @@
-import { DishOnSale, OfferedVariant, EndingDay, FlatPricing, NoTradingDay, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
+import { DishOnSale, EndingDay, FlatPricing, NoTradingDay, OfferedVariant, ScheduledTradingDay, SoldOutDish, Stand, TradingDay, VariantPricing, VendorMarketDay } from '../order';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';

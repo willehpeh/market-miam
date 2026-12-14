@@ -12,18 +12,18 @@ export class OrderLine {
   constructor(
     private readonly line: BasketLine,
     private readonly name: string,
+    private readonly variant: string | undefined,
     private readonly unitPrice: number,
     private readonly vatRate: VatRate | undefined,
-    private readonly variant?: string,
   ) {}
 
   static from({ name, variant, unitPrice, vatBasisPoints, ...line }: OrderLineSnapshot): OrderLine {
     return new OrderLine(
       BasketLine.from(line),
       name,
+      variant,
       unitPrice,
       vatBasisPoints === undefined ? undefined : VatRate.fromBasisPoints(vatBasisPoints),
-      variant,
     );
   }
 

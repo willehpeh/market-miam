@@ -10,7 +10,7 @@ export type BasketLineSnapshot = {
 export class BasketLine {
   constructor(
     private readonly dish: DishId,
-    private readonly chosenVariant: VariantId | undefined,
+    private readonly variant: VariantId | undefined,
     private readonly quantity: number,
   ) {}
 
@@ -23,7 +23,7 @@ export class BasketLine {
   }
 
   variantId(): VariantId | undefined {
-    return this.chosenVariant;
+    return this.variant;
   }
 
   costAt(unitPrice: number): number {
@@ -33,7 +33,7 @@ export class BasketLine {
   snapshot(): BasketLineSnapshot {
     return {
       dishId: this.dish.value(),
-      ...(this.chosenVariant === undefined ? {} : { variantId: this.chosenVariant.value() }),
+      ...(this.variant === undefined ? {} : { variantId: this.variant.value() }),
       quantity: this.quantity,
     };
   }
