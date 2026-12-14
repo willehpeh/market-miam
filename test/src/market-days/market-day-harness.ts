@@ -69,6 +69,8 @@ export function marketDayHarness(now?: string) {
   const bilans = new RecordBilanHandler(marketDays, clock);
   return {
     store,
+    clock,
+    marketDays,
     catalogues,
     menus,
     given: (date: string, ...history: DomainEvent[]): void =>
