@@ -15,7 +15,7 @@ As of 2026-12-15.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 1a, Stripe's release, to grill
+  next, item 1a, Stripe's release: its specs agreed (`docs/RELEASE-SPECS.md`), built from spec 1
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -67,8 +67,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    each webhook a thin event checked in the sandbox first, its order found through `orderOf` (decided 2026-12-14):
    a. release: `release`, and `v1.payment_intent.canceled` recording `RecordHoldReleased`; a hold already released,
       by Stripe's 7-day expiry or the vendor, released without an error, as is a hold already captured by hand, so
-      `ReleasesHolds` doesn't retry forever (found 2026-12-13; Stripe's answer to cancelling one checked in the
-      sandbox first)
+      `ReleasesHolds` doesn't retry forever (found 2026-12-13); a payment event naming no order answered 200;
+      decisions and specs in `docs/RELEASE-SPECS.md`
    b. refunds: `refund`, sent with an idempotency key built from the payment, one already refunded counted as done
       (decided 2026-12-13); `refund.created`/`refund.updated` recording `RecordPaymentRefunded` once succeeded,
       `refund.failed` `RecordRefundFailed`
