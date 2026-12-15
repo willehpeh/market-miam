@@ -1,5 +1,6 @@
 import { VendorLegalIdentityProvided } from './events';
 import { VatRegime } from './vat-regime';
+import { VatRegimeNotDeclaredError } from './vat-regime-not-declared.error';
 
 type Recorded = VendorLegalIdentityProvided['payload'];
 
@@ -40,6 +41,6 @@ export class NoLegalIdentity implements VendorLegalIdentity {
   }
 
   vatRegime(): VatRegime {
-    throw new Error('A vendor with no legal identity has declared no VAT regime');
+    throw new VatRegimeNotDeclaredError();
   }
 }

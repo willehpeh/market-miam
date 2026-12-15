@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler, VendorUnderFranchiseError, Vendors } from '@market-miam/market-days';
+import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler, VatRegimeNotDeclaredError, VendorUnderFranchiseError, Vendors } from '@market-miam/market-days';
 import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
 import { catalogueStream, itemRetired, vatRatesSet } from '../catalogue-events';
@@ -55,6 +55,13 @@ describe('Set VAT rates', () => {
     store.seedWith(vendorStream('vendor-1'), [legalIdentityProvided('vendor-1', { vatRegime: 'franchise', vatNumber: null })], { vendorId: 'vendor-1' });
 
     await expect(handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: {} }))).rejects.toThrow(VendorUnderFranchiseError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a vendor yet to declare their VAT regime, recording nothing', async () => {
+    seedCatalogue(store, 'vendor-2', 'curry');
+
+    await expect(handler.execute(new SetVatRates({ vendorId: 'vendor-2', usualVatBasisPoints: 550, dishVatBasisPoints: {} }))).rejects.toThrow(VatRegimeNotDeclaredError);
     expect(store.newEvents()).toEqual([]);
   });
 

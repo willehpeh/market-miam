@@ -14,3 +14,4 @@ export * from './vendor-not-erased.error';
 export * from './vendor-not-invited.error';
 export * from './vat-regime';
 export * from './vendor-under-franchise.error';
+export * from './vat-regime-not-declared.error';
