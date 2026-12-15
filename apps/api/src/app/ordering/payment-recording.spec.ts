@@ -47,4 +47,11 @@ describe('Recording a payment over HTTP', () => {
       }),
     ]);
   });
+
+  it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+
+    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(503);
+  });
 });

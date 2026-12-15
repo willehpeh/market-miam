@@ -1,10 +1,11 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, UseFilters, UseGuards } from '@nestjs/common';
 import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { DetectPaymentAccountUpdate, PlaceOrder, RecordPaymentTaken } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
+import { PaymentNotTakenFilter } from './payment-not-taken.filter';
 import { DeliveredTo, StripeSignatureGuard } from './stripe-signature.guard';
 
 const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string() }) });
@@ -38,6 +39,7 @@ export class StripeWebhooksController {
 
   @Post('payments')
   @DeliveredTo('payments')
+  @UseFilters(PaymentNotTakenFilter)
   @HttpCode(HttpStatus.OK)
   async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
     await this.commands.execute(commandFor[event.type](event.related_object.id, event.context, this.clock.now().value()));
