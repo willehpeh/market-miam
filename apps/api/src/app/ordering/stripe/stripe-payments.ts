@@ -7,6 +7,7 @@ import {
   CompletedCheckout,
   CustomerName,
   DisputeId,
+  DisputeState,
   IssuedRefund,
   OrderLine,
   PaidOrder,
@@ -41,6 +42,8 @@ const REFUND_STATE: Record<StripeRefundStatus, RefundState> = {
 };
 
 type StripeDispute = { payment_intent: string; amount: number; status: string };
+
+const CLOSED_DISPUTE_STATE: Record<string, DisputeState> = { won: 'won', lost: 'lost', warning_closed: 'inquiryClosed' };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
@@ -118,7 +121,7 @@ export class StripePayments implements Payments {
   async raisedDispute(accountId: PaymentAccountId, disputeId: DisputeId): Promise<RaisedDispute> {
     const response = await this.stripe.get(`v1/disputes/${disputeId.value()}`, accountId.value());
     const dispute = (await response.json()) as StripeDispute;
-    return { payment: new PaymentId(dispute.payment_intent), amount: new Amount(dispute.amount), state: 'open' };
+    return { payment: new PaymentId(dispute.payment_intent), amount: new Amount(dispute.amount), state: CLOSED_DISPUTE_STATE[dispute.status] ?? 'open' };
   }
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {

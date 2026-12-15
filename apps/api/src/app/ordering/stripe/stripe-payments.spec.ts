@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { CheckoutId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
+import { CheckoutId, DisputeId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { registerSpanCapture } from '../../testing/span-capture';
@@ -57,6 +57,13 @@ describe('StripePayments on FakeStripe', () => {
   async function aHeldPayment(): Promise<PaymentId> {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
     return (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order.paymentId;
+  }
+
+  async function aDispute(): Promise<DisputeId> {
+    const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').paysThenDisputes(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
+    const { paymentId } = (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order;
+    await payments.capture(ACCOUNT_ID, paymentId);
+    return new DisputeId(stripe.disputeOf(paymentId.value()));
   }
 
   async function aRefund(): Promise<RefundId> {
@@ -147,6 +154,21 @@ describe('StripePayments on FakeStripe', () => {
     stripe.moveRefundTo(refundId.value(), status);
 
     expect(await payments.issuedRefund(ACCOUNT_ID, refundId)).toMatchObject({ state });
+  });
+
+  it.each([
+    ['won', 'won'],
+    ['lost', 'lost'],
+    ['warning_closed', 'inquiryClosed'],
+    ['warning_needs_response', 'open'],
+    ['warning_under_review', 'open'],
+    ['needs_response', 'open'],
+    ['under_review', 'open'],
+  ])('reads a dispute Stripe shows %s as %s', async (status, state) => {
+    const disputeId = await aDispute();
+    stripe.moveDisputeTo(disputeId.value(), status);
+
+    expect(await payments.raisedDispute(ACCOUNT_ID, disputeId)).toMatchObject({ state });
   });
 
   it('throws on a held page naming no order, which only a bug could make', async () => {
