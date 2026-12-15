@@ -32,4 +32,10 @@ describe('VAT rates over HTTP', () => {
 
     expect(body).toMatchObject({ usualVatBasisPoints: 550, items: [{ itemId: 'curry' }, { itemId: 'chai', vatBasisPoints: 1000 }] });
   });
+
+  it('answers 400 to rates from a vendor under the franchise en base', async () => {
+    await vendor.provideLegalIdentity(legalIdentity('franchise')).expect(200);
+
+    await vendor.setVatRates({ usualVatBasisPoints: 550, dishVatBasisPoints: {} }).expect(400);
+  });
 });
