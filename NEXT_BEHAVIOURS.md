@@ -15,8 +15,7 @@ As of 2026-12-15.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2, whether `SetVatRates` refuses a vendor under the *franchise en base*, to grill; item 1, the swap to
-  live keys, waits on the gates below it
+  next, item 2, the api; item 1, the swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -65,9 +64,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
-2. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back;
-   behind Stripe, as it holds back no order (decided 2026-12-14)
-3. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
+2. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
    `OrderNotPaidError` as statuses), refusing and closing for the vendor, and pausing and resuming online orders
    (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); marking a variant sold out or
    available, and an optional `id` on each variant of the catalogue's requests; `EnterCode` answering 200 with its
@@ -79,7 +76,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders` registered, the
    uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each
    minute (decided 2026-12-13); cancelling and the status page for the customer
-4. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
+3. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
    whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking
@@ -91,19 +88,19 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-5. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
+4. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
    as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
    released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
    `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
    basket refused as `paused`, saying until when from the live day's `pause`
-6. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+5. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the refund email worded from the book, a refund in full before
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
    (decided 2026-12-14)
-7. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
+6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
    a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
    week's market, once production's wiring can fake the clock; the erasure releasing what is in flight, a

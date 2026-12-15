@@ -24,3 +24,16 @@ one screen, saved whole.
 
 - Seeing when one dish's rate changed means comparing two `VatRatesSet`s.
 - Ordering's lines keep the rate they were placed at, so a later change never rewrites an order.
+
+## Amendment (2026-12-15): rates only from a vendor who charges VAT
+
+- **`SetVatRates` asks the vendor's regime**, from their legal identity on the vendor's stream: the handler loads the
+  vendor and hands the catalogue its `VatRegime`, which refuses rates under the *franchise en base*
+  (`VendorUnderFranchiseError`). A vendor yet to give their legal identity has declared no regime and is refused too
+  (`VatRegimeNotDeclaredError`). Both answer 400, and the screen sends either vendor back to the dashboard.
+- **Under franchise, the live day gives no rate**, neither the default nor a dish's own, so rates saved before a
+  vendor declared the franchise stay on the catalogue, unused, and come back if they charge VAT again.
+- **Rejected:** the regime read from the legal identity's view, a command deciding from a read model; the regime
+  copied onto the catalogue's stream; a vendor with no identity allowed, which needs a third, undeclared regime;
+  declaring the franchise clearing the rates, a new event and a processor for a change made once in years; refusing
+  the declaration while rates are set, which leaves the vendor no way out.
