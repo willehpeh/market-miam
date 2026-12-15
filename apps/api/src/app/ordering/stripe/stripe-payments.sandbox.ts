@@ -80,6 +80,13 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     await expect(payments.capture(accountId, paymentId)).resolves.toBeUndefined();
   });
 
+  it('ends the release of a hold already released, under another key, without throwing, as Stripe’s 7-day expiry or the vendor leaves it', async () => {
+    const paymentId = await aHeldPayment();
+    await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
+
+    await expect(payments.release(accountId, paymentId)).resolves.toBeUndefined();
+  });
+
   it('closes the page when the checkout expires', async () => {
     const checkout = aCheckout();
     const address = await payments.startCheckout(accountId, checkout);
