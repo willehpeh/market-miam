@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler, UnknownDisputeError } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler, ShownDispute, UnknownDisputeError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { disputeLost, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -16,8 +16,8 @@ describe('Record Dispute Lost', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordDisputeLost = (disputeId: string) => {
-    payments.showDispute({ disputeId, paymentId: 'pi_test_1', amount: 1850, state: 'lost' });
+  const recordDisputeLost = (disputeId: string, state: ShownDispute['state'] = 'lost') => {
+    payments.showDispute({ disputeId, paymentId: 'pi_test_1', amount: 1850, state });
     return new RecordDisputeLostHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
       .execute(new RecordDisputeLost('acct_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
   };
@@ -30,6 +30,18 @@ describe('Record Dispute Lost', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...disputeLost({ disputeId: 'dp_test_1', lostAt: '2026-12-20T09:00:00.000Z' }) }),
     ]);
+  });
+
+  it.each([
+    ['open', 'open'],
+    ['won', 'won'],
+    ['closed as an inquiry', 'inquiryClosed'],
+  ] as const)('records nothing while Stripe shows the dispute %s', async (_, state) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+
+    await recordDisputeLost('dp_test_1', state);
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('records nothing for a dispute already lost', async () => {

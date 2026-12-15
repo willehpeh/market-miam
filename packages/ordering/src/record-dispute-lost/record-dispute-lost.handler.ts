@@ -15,7 +15,10 @@ export class RecordDisputeLostHandler implements ICommandHandler<RecordDisputeLo
   async execute({ accountId, disputeId, lostAt }: RecordDisputeLost): Promise<void> {
     const account = new PaymentAccountId(accountId);
     const dispute = new DisputeId(disputeId);
-    const { payment } = await this.payments.raisedDispute(account, dispute);
+    const { payment, state } = await this.payments.raisedDispute(account, dispute);
+    if (state !== 'lost') {
+      return;
+    }
     const { marketDay, orderId } = await this.payments.orderOf(account, payment);
     const book = await this.orderBooks.forDay(marketDay);
     book.recordDisputeLost(orderId, dispute, new Instant(lostAt));
