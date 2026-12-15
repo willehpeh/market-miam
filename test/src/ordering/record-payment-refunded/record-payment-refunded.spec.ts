@@ -5,6 +5,7 @@ import {
   OrderNotPaidError,
   RecordPaymentRefunded,
   RecordPaymentRefundedHandler,
+  ShownRefund,
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -23,8 +24,8 @@ describe('Record Payment Refunded', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordRefund = (refundId: string, amount: number) => {
-    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state: 'refunded' });
+  const recordRefund = (refundId: string, amount: number, state: ShownRefund['state'] = 'refunded') => {
+    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state });
     return new RecordPaymentRefundedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
       .execute(new RecordPaymentRefunded('acct_test_1', refundId, '2026-11-21T12:30:00.000Z'));
   };
@@ -43,6 +44,14 @@ describe('Record Payment Refunded', () => {
         ...paymentRefunded({ refundId: 're_test_1', amount: 500, refundedAt: '2026-11-21T12:30:00.000Z' }),
       }),
     ]);
+  });
+
+  it.each(['pending', 'cancelled'] as const)('records nothing while Stripe shows the refund %s', async (state) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await recordRefund('re_test_1', 500, state);
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('records nothing for a refund already recorded', async () => {

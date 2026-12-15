@@ -4,7 +4,7 @@ import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
-import { Checkout, CompletedCheckout, IssuedRefund, PaidOrder, Payments } from './payments';
+import { Checkout, CompletedCheckout, IssuedRefund, PaidOrder, Payments, RefundState } from './payments';
 
 type StartedCheckout = {
   accountId: string;
@@ -22,7 +22,7 @@ type StartedCheckout = {
 
 type Hold = { accountId: string; paymentId: string };
 
-export type ShownRefund = { refundId: string; paymentId: string; amount: number; state: 'pending' | 'refunded' | 'failed' | 'cancelled' };
+export type ShownRefund = { refundId: string; paymentId: string; amount: number; state: RefundState };
 
 export type ShownDispute = { disputeId: string; paymentId: string; amount: number; state: 'open' | 'won' | 'lost' | 'inquiryClosed' };
 
@@ -166,7 +166,7 @@ export class InMemoryPayments implements Payments {
     if (!refund) {
       throw new Error(`No refund ${refundId.value()}`);
     }
-    return { payment: new PaymentId(refund.paymentId), amount: new Amount(refund.amount) };
+    return { payment: new PaymentId(refund.paymentId), amount: new Amount(refund.amount), state: refund.state };
   }
 
   capturedPayments(): Hold[] {

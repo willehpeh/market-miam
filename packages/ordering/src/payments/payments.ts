@@ -13,9 +13,12 @@ export type PaidOrder = {
   orderId: OrderId;
 };
 
+export type RefundState = 'pending' | 'refunded' | 'failed' | 'cancelled';
+
 export type IssuedRefund = {
   payment: PaymentId;
   amount: Amount;
+  state: RefundState;
 };
 
 export type Checkout = {

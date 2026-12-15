@@ -15,7 +15,10 @@ export class RecordPaymentRefundedHandler implements ICommandHandler<RecordPayme
   async execute({ accountId, refundId, refundedAt }: RecordPaymentRefunded): Promise<void> {
     const account = new PaymentAccountId(accountId);
     const refund = new RefundId(refundId);
-    const { payment, amount } = await this.payments.issuedRefund(account, refund);
+    const { payment, amount, state } = await this.payments.issuedRefund(account, refund);
+    if (state !== 'refunded') {
+      return;
+    }
     const { marketDay, orderId } = await this.payments.orderOf(account, payment);
     const book = await this.orderBooks.forDay(marketDay);
     book.recordRefund(orderId, refund, amount, new Instant(refundedAt));
