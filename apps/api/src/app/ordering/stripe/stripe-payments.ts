@@ -12,6 +12,7 @@ import {
   PaymentAccountId,
   PaymentId,
   Payments,
+  RaisedDispute,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -83,6 +84,10 @@ export class StripePayments implements Payments {
 
   issuedRefund(): Promise<IssuedRefund> {
     throw new Error('StripePayments does not read a refund yet');
+  }
+
+  raisedDispute(): Promise<RaisedDispute> {
+    throw new Error('StripePayments does not read a dispute yet');
   }
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {

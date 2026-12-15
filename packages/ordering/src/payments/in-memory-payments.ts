@@ -4,7 +4,7 @@ import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
-import { Checkout, CompletedCheckout, IssuedRefund, PaidOrder, Payments, RefundState } from './payments';
+import { Checkout, CompletedCheckout, IssuedRefund, PaidOrder, Payments, RaisedDispute, RefundState } from './payments';
 
 type StartedCheckout = {
   accountId: string;
@@ -167,6 +167,14 @@ export class InMemoryPayments implements Payments {
       throw new Error(`No refund ${refundId.value()}`);
     }
     return { payment: new PaymentId(refund.paymentId), amount: new Amount(refund.amount), state: refund.state };
+  }
+
+  async raisedDispute(_accountId: PaymentAccountId, disputeId: DisputeId): Promise<RaisedDispute> {
+    const dispute = this.disputes.get(disputeId.value());
+    if (!dispute) {
+      throw new Error(`No dispute ${disputeId.value()}`);
+    }
+    return { payment: new PaymentId(dispute.paymentId), amount: new Amount(dispute.amount) };
   }
 
   capturedPayments(): Hold[] {

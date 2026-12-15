@@ -1,7 +1,6 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   InMemoryPayments,
-  InvalidAmountError,
   OrderBooks,
   OrderNotPaidError,
   RecordPaymentDisputed,
@@ -24,14 +23,16 @@ describe('Record Payment Disputed', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordDispute = (disputeId: string, amount = 1850) =>
-    new RecordPaymentDisputedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordPaymentDisputed('acct_test_1', 'pi_test_1', disputeId, amount, '2026-11-24T09:00:00.000Z'));
+  const recordDispute = (disputeId: string) => {
+    payments.showDispute({ disputeId, paymentId: 'pi_test_1', amount: 1850, state: 'open' });
+    return new RecordPaymentDisputedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
+      .execute(new RecordPaymentDisputed('acct_test_1', disputeId, '2026-11-24T09:00:00.000Z'));
+  };
 
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
-  ])('records a dispute on a paid order %s, with its amount', async (_, history) => {
+  ])('records a dispute on a paid order %s from its ID, its payment and amount as Stripe shows them', async (_, history) => {
     given(...history);
 
     await recordDispute('dp_test_1');
@@ -67,18 +68,6 @@ describe('Record Payment Disputed', () => {
     given(orderPlaced({ orderId: 'another-order-id', paymentId: 'pi_test_another' }));
 
     await expect(recordDispute('dp_test_1')).rejects.toThrow(UnknownOrderError);
-
-    expect(store.newEvents()).toEqual([]);
-  });
-
-  it.each([
-    ['of nothing', 0],
-    ['below zero', -1850],
-    ['holding a fraction of a cent', 1850.5],
-  ])('refuses a dispute of an amount %s, recording nothing', async (_, amount) => {
-    given(orderPlaced(), orderAccepted(), paymentTaken());
-
-    await expect(recordDispute('dp_test_1', amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });
