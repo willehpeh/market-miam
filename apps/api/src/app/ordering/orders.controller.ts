@@ -4,7 +4,7 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { AcceptOrder, FindTodaysOrders, ListedOrder } from '@market-miam/ordering';
+import { AcceptOrder, FindTodaysOrders, ListedOrder, RefuseOrder } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
 
 const TodaysOrdersQuery = z.object({ market: z.string() });
@@ -35,5 +35,16 @@ export class OrdersController {
     @Param('orderId') orderId: string,
   ): Promise<void> {
     return this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
+  }
+
+  @Post('today/:marketId/:orderId/refusal')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  refuse(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Param('marketId') marketId: string,
+    @Param('orderId') orderId: string,
+  ): Promise<void> {
+    return this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
   }
 }

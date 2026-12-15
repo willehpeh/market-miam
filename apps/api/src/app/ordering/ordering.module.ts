@@ -31,6 +31,7 @@ import {
   PublishedStorefronts,
   RecordHoldReleasedHandler,
   RecordPaymentRefundedHandler,
+  RefuseOrderHandler,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
   RecordDisputeLostHandler,
@@ -127,6 +128,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     PlaceOrderHandler,
     AcceptOrderHandler,
+    RefuseOrderHandler,
     {
       provide: SubscribesToPaymentEvents,
       useFactory: (destinations: EventDestinations, config: ConfigService) =>
