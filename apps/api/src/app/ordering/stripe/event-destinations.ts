@@ -1,8 +1,14 @@
+import { NonEmptyText } from '@market-miam/common';
+
 export class EventDestinationId {
-  constructor(private readonly _value: string) {}
+  private readonly _value: NonEmptyText;
+
+  constructor(value: string) {
+    this._value = new NonEmptyText(value);
+  }
 
   value(): string {
-    return this._value;
+    return this._value.value();
   }
 }
 
