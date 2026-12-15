@@ -3,6 +3,7 @@ import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler } from '@m
 import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
 import { catalogueStream, itemRetired, vatRatesSet } from '../catalogue-events';
+import { legalIdentityProvided, vendorStream } from '../vendor-events';
 
 describe('Set VAT rates', () => {
   let store: InMemoryEventStore;
@@ -11,6 +12,7 @@ describe('Set VAT rates', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     seedCatalogue(store, 'vendor-1', 'curry', 'chai');
+    store.seedWith(vendorStream('vendor-1'), [legalIdentityProvided('vendor-1', { vatRegime: 'assujetti' })], { vendorId: 'vendor-1' });
     handler = new SetVatRatesHandler(new Catalogues(new VendorScopedEvents(store)));
   });
 

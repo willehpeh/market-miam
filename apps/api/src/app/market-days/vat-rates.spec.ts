@@ -3,6 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { bootApiTestApp, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
+import { legalIdentity } from '../ordering/open-for-orders';
 
 const dish = (itemId: string, name: string) => ({ itemId, name, description: '', price: 500, allergens: [] });
 
@@ -13,6 +14,8 @@ describe('VAT rates over HTTP', () => {
   beforeEach(async () => {
     app = await bootApiTestApp();
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    await vendor.register().expect(201);
+    await vendor.provideLegalIdentity(legalIdentity('assujetti')).expect(200);
     await vendor.addItem(dish('curry', 'Curry de légumes')).expect(201);
     await vendor.addItem(dish('chai', 'Chaï maison')).expect(201);
   });
