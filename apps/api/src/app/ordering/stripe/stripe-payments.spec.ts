@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
-import { CheckoutId, PaymentAccountId, PaymentId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { CheckoutId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { registerSpanCapture } from '../../testing/span-capture';
@@ -57,6 +57,13 @@ describe('StripePayments on FakeStripe', () => {
   async function aHeldPayment(): Promise<PaymentId> {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
     return (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order.paymentId;
+  }
+
+  async function aRefund(): Promise<RefundId> {
+    const paymentId = await aHeldPayment();
+    await payments.capture(ACCOUNT_ID, paymentId);
+    await payments.refund(ACCOUNT_ID, paymentId);
+    return new RefundId(stripe.refundOf(paymentId.value()));
   }
 
   it('ends a capture Stripe refuses without throwing, so the captures behind it go on', async () => {
@@ -128,6 +135,18 @@ describe('StripePayments on FakeStripe', () => {
         },
       },
     ]);
+  });
+
+  it.each([
+    ['failed', 'failed'],
+    ['pending', 'pending'],
+    ['requires_action', 'pending'],
+    ['canceled', 'cancelled'],
+  ])('reads a refund Stripe shows %s as %s', async (status, state) => {
+    const refundId = await aRefund();
+    stripe.moveRefundTo(refundId.value(), status);
+
+    expect(await payments.issuedRefund(ACCOUNT_ID, refundId)).toMatchObject({ state });
   });
 
   it('throws on a held page naming no order, which only a bug could make', async () => {

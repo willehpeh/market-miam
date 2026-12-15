@@ -15,6 +15,7 @@ import {
   Payments,
   RaisedDispute,
   RefundId,
+  RefundState,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -27,7 +28,17 @@ import { StripeRefusal } from './stripe-refusal';
 
 type StripePage = { url: string };
 
-type StripeRefund = { payment_intent: string; amount: number; status: string };
+type StripeRefundStatus = 'pending' | 'requires_action' | 'succeeded' | 'failed' | 'canceled';
+
+type StripeRefund = { payment_intent: string; amount: number; status: StripeRefundStatus };
+
+const REFUND_STATE: Record<StripeRefundStatus, RefundState> = {
+  pending: 'pending',
+  requires_action: 'pending',
+  succeeded: 'refunded',
+  failed: 'failed',
+  canceled: 'cancelled',
+};
 
 type StripeDispute = { payment_intent: string; amount: number; status: string };
 
@@ -101,7 +112,7 @@ export class StripePayments implements Payments {
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
     const response = await this.stripe.get(`v1/refunds/${refundId.value()}`, accountId.value());
     const refund = (await response.json()) as StripeRefund;
-    return { payment: new PaymentId(refund.payment_intent), amount: new Amount(refund.amount), state: 'refunded' };
+    return { payment: new PaymentId(refund.payment_intent), amount: new Amount(refund.amount), state: REFUND_STATE[refund.status] };
   }
 
   async raisedDispute(accountId: PaymentAccountId, disputeId: DisputeId): Promise<RaisedDispute> {
