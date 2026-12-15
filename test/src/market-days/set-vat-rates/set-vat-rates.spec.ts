@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler } from '@market-miam/market-days';
+import { Catalogues, NoSuchItemError, SetVatRates, SetVatRatesHandler, VendorUnderFranchiseError, Vendors } from '@market-miam/market-days';
 import { InvalidVatRateError, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { seedCatalogue } from '../../seed-catalogue';
 import { catalogueStream, itemRetired, vatRatesSet } from '../catalogue-events';
@@ -13,7 +13,7 @@ describe('Set VAT rates', () => {
     store = new InMemoryEventStore();
     seedCatalogue(store, 'vendor-1', 'curry', 'chai');
     store.seedWith(vendorStream('vendor-1'), [legalIdentityProvided('vendor-1', { vatRegime: 'assujetti' })], { vendorId: 'vendor-1' });
-    handler = new SetVatRatesHandler(new Catalogues(new VendorScopedEvents(store)));
+    handler = new SetVatRatesHandler(new Catalogues(new VendorScopedEvents(store)), new Vendors(new VendorScopedEvents(store)));
   });
 
   it('records the usual rate, and the rate of each dish that differs from it', async () => {
@@ -48,6 +48,13 @@ describe('Set VAT rates', () => {
     const command = new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: { lassi: 1000 } });
 
     await expect(handler.execute(command)).rejects.toThrow(NoSuchItemError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a vendor under the franchise en base, recording nothing', async () => {
+    store.seedWith(vendorStream('vendor-1'), [legalIdentityProvided('vendor-1', { vatRegime: 'franchise', vatNumber: null })], { vendorId: 'vendor-1' });
+
+    await expect(handler.execute(new SetVatRates({ vendorId: 'vendor-1', usualVatBasisPoints: 550, dishVatBasisPoints: {} }))).rejects.toThrow(VendorUnderFranchiseError);
     expect(store.newEvents()).toEqual([]);
   });
 

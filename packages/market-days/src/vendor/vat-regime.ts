@@ -1,5 +1,6 @@
 import { DomainError } from '@market-miam/common';
 import { Siret } from './siret';
+import { VendorUnderFranchiseError } from './vendor-under-franchise.error';
 
 export class InvalidVatRegimeError extends DomainError {
   override readonly name = 'InvalidVatRegimeError';
@@ -24,6 +25,12 @@ export class VatRegime {
 
   value(): string {
     return this._regime;
+  }
+
+  allowRates(): void {
+    if (this._regime === 'franchise') {
+      throw new VendorUnderFranchiseError();
+    }
   }
 
   // Under the franchise en base (art. 293 B du CGI) there is no TVA number to publish.

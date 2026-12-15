@@ -4,6 +4,7 @@ import { Email, Instant, SignInAddress } from '@market-miam/common';
 import { VendorAccountClosed, VendorAccountOpened, VendorErased, VendorSubdomainAssigned, VendorEvent, VendorInvited, VendorLegalIdentityProvided, VendorRegistered } from './events';
 import { ErasedVendor, InvitedVendor, RegisteredVendor, UnknownVendor, VendorState } from './vendor-state';
 import { LegalIdentity } from './legal-identity';
+import { VatRegime } from './vat-regime';
 import { Subdomain } from '../subdomain-registry/subdomain';
 import { NoLegalIdentity, ProvidedLegalIdentity, VendorLegalIdentity } from './vendor-legal-identity';
 import { AccountState, ClosedAccount, OpenAccount, UnknownAccount } from './account-state';
@@ -64,6 +65,10 @@ export class Vendor extends Aggregate {
   // Complete once provided: the value objects checked every field when it was recorded.
   hasCompleteLegalIdentity(): boolean {
     return this._legalIdentity.isProvided();
+  }
+
+  vatRegime(): VatRegime {
+    return this._legalIdentity.vatRegime();
   }
 
   private invited(invitedAt: Instant, address: SignInAddress): VendorInvited {

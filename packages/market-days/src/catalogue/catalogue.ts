@@ -6,6 +6,7 @@ import { NoSuchItemError } from './errors/no-such-item.error';
 import { ItemAlreadyInCatalogueError } from './errors/item-already-in-catalogue.error';
 import { IncompleteReorderError } from './errors/incomplete-reorder.error';
 import { VatRates } from './vat-rates';
+import { VatRegime } from '../vendor/vat-regime';
 
 export class Catalogue extends Aggregate {
 
@@ -132,7 +133,8 @@ export class Catalogue extends Aggregate {
     this.raise(event);
   }
 
-  setVatRates(rates: VatRates) {
+  setVatRates(rates: VatRates, regime: VatRegime) {
+    regime.allowRates();
     rates.itemIds().forEach(itemId => this.assertHasItem(itemId));
     if (this._vatRates?.equals(rates)) {
       return;
