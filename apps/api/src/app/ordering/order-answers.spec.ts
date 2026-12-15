@@ -75,4 +75,10 @@ describe('The vendor’s answer over HTTP', () => {
   it('answers 404 to an answer on another vendor’s order', async () => {
     await new VendorApi(app, 'another-vendor', 'owner@another.test').acceptOrder('market-1', 'order-1').expect(404);
   });
+
+  it('answers 409 to refusing an order already accepted', async () => {
+    await vendor.acceptOrder('market-1', 'order-1').expect(204);
+
+    await vendor.refuseOrder('market-1', 'order-1').expect(409, { refused: 'already-accepted' });
+  });
 });
