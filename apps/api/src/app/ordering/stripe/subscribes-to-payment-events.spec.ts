@@ -1,0 +1,22 @@
+import { timer } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { FakeEventDestinations } from '../../testing/fake-event-destinations';
+import { EventDestinationId } from './event-destinations';
+import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
+
+const DESTINATION = new EventDestinationId('ed_test_payments');
+
+describe('SubscribesToPaymentEvents', () => {
+  const destinations = new FakeEventDestinations();
+  const subscribes = new SubscribesToPaymentEvents(destinations, DESTINATION, () => timer(0));
+
+  afterEach(() => {
+    subscribes.onApplicationShutdown();
+  });
+
+  it('sets the payments destination’s events at boot', async () => {
+    subscribes.onApplicationBootstrap();
+
+    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded']));
+  });
+});
