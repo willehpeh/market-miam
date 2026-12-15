@@ -1,5 +1,5 @@
 import { OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { defer, Observable, Subscription } from 'rxjs';
+import { defer, Observable, retry, Subscription } from 'rxjs';
 import { EventDestinationId, EventDestinations } from './event-destinations';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 
@@ -11,11 +11,13 @@ export class SubscribesToPaymentEvents implements OnApplicationBootstrap, OnAppl
   constructor(
     private readonly destinations: EventDestinations,
     private readonly destination: EventDestinationId,
-    _retryDelay: RetryDelay,
+    private readonly retryDelay: RetryDelay,
   ) {}
 
   onApplicationBootstrap(): void {
-    this.subscription = defer(() => this.destinations.setEvents(this.destination, [...PAYMENT_EVENT_TYPES])).subscribe();
+    this.subscription = defer(() => this.destinations.setEvents(this.destination, [...PAYMENT_EVENT_TYPES]))
+      .pipe(retry({ delay: (_, failures) => this.retryDelay(failures) }))
+      .subscribe();
   }
 
   onApplicationShutdown(): void {
