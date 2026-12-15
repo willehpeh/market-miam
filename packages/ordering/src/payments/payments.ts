@@ -21,9 +21,12 @@ export type IssuedRefund = {
   state: RefundState;
 };
 
+export type DisputeState = 'open' | 'won' | 'lost' | 'inquiryClosed';
+
 export type RaisedDispute = {
   payment: PaymentId;
   amount: Amount;
+  state: DisputeState;
 };
 
 export type Checkout = {
