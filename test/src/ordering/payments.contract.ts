@@ -106,6 +106,21 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });
 
+    it('answers a refund issued as its payment, its amount, refunded', async () => {
+      const { payments, accountId, customer, refundOf } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await payments.capture(accountId, order.paymentId);
+
+      await payments.refund(accountId, order.paymentId);
+
+      expect(await payments.issuedRefund(accountId, await refundOf(order.paymentId))).toStrictEqual({
+        payment: order.paymentId,
+        amount: new Amount(3150),
+        state: 'refunded',
+      });
+    });
+
     it('sends a customer whose card is held to the checkout’s success address', async () => {
       const { payments, accountId, customer } = await create();
       const checkout = aCheckout();

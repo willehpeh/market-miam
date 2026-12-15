@@ -13,6 +13,7 @@ import {
   PaymentId,
   Payments,
   RaisedDispute,
+  RefundId,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -24,6 +25,8 @@ import { StripeForm } from './stripe-form';
 import { StripeRefusal } from './stripe-refusal';
 
 type StripePage = { url: string };
+
+type StripeRefund = { payment_intent: string; amount: number; status: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
@@ -78,12 +81,18 @@ export class StripePayments implements Payments {
     }
   }
 
-  refund(): Promise<void> {
-    throw new Error('StripePayments does not refund yet');
+  async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    await this.stripe.postForm('v1/refunds', {
+      form: new StripeForm().with({ payment_intent: paymentId.value() }),
+      idempotencyKey: `refund-${paymentId.value()}`,
+      account: accountId.value(),
+    });
   }
 
-  issuedRefund(): Promise<IssuedRefund> {
-    throw new Error('StripePayments does not read a refund yet');
+  async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
+    const response = await this.stripe.get(`v1/refunds/${refundId.value()}`, accountId.value());
+    const refund = (await response.json()) as StripeRefund;
+    return { payment: new PaymentId(refund.payment_intent), amount: new Amount(refund.amount), state: 'refunded' };
   }
 
   raisedDispute(): Promise<RaisedDispute> {
