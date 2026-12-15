@@ -30,6 +30,14 @@ describe('Recording a payment over HTTP', () => {
     await app.close();
   });
 
+  async function aPaymentTakenByHand(): Promise<string> {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    return accountId;
+  }
+
   it('records a payment Stripe says it took, from its thin v1.payment_intent.succeeded, as captured by hand on an order awaiting an answer', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
@@ -68,10 +76,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it.each(['v1.refund.created', 'v1.refund.updated'])('records a payment refunded from Stripe’s thin %s', async (type) => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
-    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
-    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    const accountId = await aPaymentTakenByHand();
     await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
 
     await new StripeEvents(app).refundChanged('evt_test_4', type, payments.refundOf(new PaymentId('pi_test_1')).value(), accountId);
@@ -93,10 +98,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it('records a refund failed from Stripe’s thin v1.refund.failed', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
-    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
-    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    const accountId = await aPaymentTakenByHand();
     await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
     await new StripeEvents(app).refundChanged('evt_test_4', 'v1.refund.created', 're_1', accountId).expect(200);
     payments.showRefund({ refundId: 're_1', paymentId: 'pi_test_1', amount: 3800, state: 'failed' });
@@ -120,10 +122,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it('records a payment disputed from Stripe’s thin v1.charge.dispute.funds_withdrawn', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
-    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
-    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    const accountId = await aPaymentTakenByHand();
     payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state: 'open' });
 
     await new StripeEvents(app).disputeChanged('evt_test_4', 'v1.charge.dispute.funds_withdrawn', 'du_test_1', accountId);
@@ -148,10 +147,7 @@ describe('Recording a payment over HTTP', () => {
     ['won', 'DisputeWon', 'wonAt'],
     ['lost', 'DisputeLost', 'lostAt'],
   ] as const)('records a dispute %s from Stripe’s thin v1.charge.dispute.closed', async (state, type, time) => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
-    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
-    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    const accountId = await aPaymentTakenByHand();
     payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state: 'open' });
     await new StripeEvents(app).disputeChanged('evt_test_4', 'v1.charge.dispute.funds_withdrawn', 'du_test_1', accountId).expect(200);
     payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state });
