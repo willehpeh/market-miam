@@ -15,7 +15,8 @@ As of 2026-12-15.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2, the api; item 1, the swap to live keys, waits on the gates below it
+  next, item 2a, the vendor's answer: its specs agreed (`docs/VENDOR-ANSWER-SPECS.md`), built from spec 1; item 1, the
+  swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -64,18 +65,21 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
-2. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and
-   `OrderNotPaidError` as statuses), refusing and closing for the vendor, and pausing and resuming online orders
-   (`PauseOnlineOrders`, `ResumeOnlineOrders`, an `InvalidPauseDurationError` a 400); marking a variant sold out or
-   available, and an optional `id` on each variant of the catalogue's requests; `EnterCode` answering 200 with its
-   outcome, `MalformedCollectionCodeError` a 400, at most 20 attempts a minute per vendor, and `HandOverWithoutCode`
-   (decided 2026-12-13); the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured
-   by hand, the owner to design, Honeycomb having no trigger to spare; `FindReceipt` for the status page and the
-   email; `CapturesPayments`, `ReleasesHolds`, `RefundsPaymentsCapturedByHand` and `WithdrawsHeldOrders` registered;
-   the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders awaiting an answer
-   in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders` registered, the
-   uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each
-   minute (decided 2026-12-13); cancelling and the status page for the customer
+2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
+   (decided 2026-12-15):
+   a. the vendor's answer: accepting and refusing, the four processors registered, the expiry sweep and the view of
+      orders awaiting an answer in Postgres; decisions and specs in `docs/VENDOR-ANSWER-SPECS.md`
+   b. the customer: cancelling, and `FindReceipt` for the status page and the email
+   c. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
+      attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
+   d. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
+      an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
+      variant of the catalogue's requests
+   e. the day's end: `ForwardsMarketDayClosures` and `RefundsForfeitedOrders` registered, the uncollected orders'
+      projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each minute (decided
+      2026-12-13)
+   f. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
+      to design, Honeycomb having no trigger to spare
 3. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
