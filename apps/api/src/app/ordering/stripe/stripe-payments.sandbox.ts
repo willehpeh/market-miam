@@ -49,10 +49,9 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
   };
 
   it('holds the card rather than taking the payment', async () => {
-    const checkoutId = await new StripeCustomer(STRIPE, key, account, 'marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
-    const { order } = await payments.completedCheckout(accountId, checkoutId);
+    const paymentId = await aHeldPayment();
 
-    const response = await stripe.get(`v1/payment_intents/${order.paymentId.value()}`, account);
+    const response = await stripe.get(`v1/payment_intents/${paymentId.value()}`, account);
 
     expect(await response.json()).toMatchObject({ status: 'requires_capture' });
   });
