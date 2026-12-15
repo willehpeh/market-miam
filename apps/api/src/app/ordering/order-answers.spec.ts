@@ -67,4 +67,12 @@ describe('The vendor’s answer over HTTP', () => {
       }),
     ]);
   });
+
+  it('answers 404 to an answer on an order the book never placed', async () => {
+    await vendor.acceptOrder('market-1', 'order-2').expect(404);
+  });
+
+  it('answers 404 to an answer on another vendor’s order', async () => {
+    await new VendorApi(app, 'another-vendor', 'owner@another.test').acceptOrder('market-1', 'order-1').expect(404);
+  });
 });
