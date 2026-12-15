@@ -7,12 +7,13 @@ import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AcceptOrder, FindTodaysOrders, ListedOrder, RefuseOrder } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
+import { OrderClosedFilter } from './order-closed.filter';
 import { UnknownOrderFilter } from './unknown-order.filter';
 
 const TodaysOrdersQuery = z.object({ market: z.string() });
 
 @Controller('orders')
-@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter)
+@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter)
 export class OrdersController {
   constructor(
     private readonly queries: QueryGateway,
