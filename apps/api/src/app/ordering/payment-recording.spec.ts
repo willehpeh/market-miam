@@ -6,7 +6,12 @@ import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { holdAnOrderToday } from './an-order-held-today';
+import { registerSpanCapture } from '../testing/span-capture';
+import { StubPayments } from '../testing/stub-payments';
+import { PaymentWithoutOrderIdError } from './stripe/payment-without-order-id.error';
 import { TUESDAY } from './tuesday-at-belleville';
+
+const exporter = registerSpanCapture();
 
 describe('Recording a payment over HTTP', () => {
   let app: INestApplication;
@@ -67,5 +72,27 @@ describe('Recording a payment over HTTP', () => {
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
 
     await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(503);
+  });
+});
+
+describe('Recording a payment naming no order over HTTP', () => {
+  let app: INestApplication;
+
+  beforeEach(async () => {
+    exporter.reset();
+    app = await bootApiTestApp({ clock: fixedClock, payments: new StubPayments(new PaymentWithoutOrderIdError(new PaymentId('pi_test_old'))) });
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('answers 200 to a payment event naming no order, the payment’s ID on its trace, as Stripe would otherwise deliver it again for days', async () => {
+    await new StripeEvents(app).paymentCanceled('evt_test_1', 'pi_test_old', 'acct_test_1').expect(200);
+
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toContainEqual({
+      name: 'payment without order',
+      attributes: { 'payment.id': 'pi_test_old', 'exception.slug': 'payment-without-order' },
+    });
   });
 });

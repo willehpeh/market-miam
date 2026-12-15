@@ -7,6 +7,7 @@ import { DetectPaymentAccountUpdate, PlaceOrder, RecordHoldReleased, RecordPayme
 import { shapeOf } from '../../shape-of.pipe';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
+import { PaymentWithoutOrderIdFilter } from './payment-without-order-id.filter';
 import { DeliveredTo, StripeSignatureGuard } from './stripe-signature.guard';
 
 const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string() }) });
@@ -41,7 +42,7 @@ export class StripeWebhooksController {
 
   @Post('payments')
   @DeliveredTo('payments')
-  @UseFilters(PaymentNotTakenFilter)
+  @UseFilters(PaymentNotTakenFilter, PaymentWithoutOrderIdFilter)
   @HttpCode(HttpStatus.OK)
   async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
     await this.commands.execute(commandFor[event.type](event.related_object.id, event.context, this.clock.now().value()));
