@@ -3,7 +3,7 @@ import { Url } from '@market-miam/common';
 import { PaymentsUnreachableError } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { registerSpanCapture } from '../../testing/span-capture';
-import { EventDestinationId } from './event-destinations';
+import { EventDestinationId } from './event-destination-id';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeEventDestinations } from './stripe-event-destinations';

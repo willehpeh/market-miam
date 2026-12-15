@@ -1,4 +1,5 @@
-import { EventDestinationId, EventDestinations } from './event-destinations';
+import { EventDestinationId } from './event-destination-id';
+import { EventDestinations } from './event-destinations';
 import { StripeApi } from './stripe-api';
 import { StripeRefusal } from './stripe-refusal';
 

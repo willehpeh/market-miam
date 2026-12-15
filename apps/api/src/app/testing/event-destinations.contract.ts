@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { EventDestinationId, EventDestinations } from '../ordering/stripe/event-destinations';
+import { EventDestinationId } from '../ordering/stripe/event-destination-id';
+import { EventDestinations } from '../ordering/stripe/event-destinations';
 
 export type EventDestinationsUnderTest = {
   destinations: EventDestinations;

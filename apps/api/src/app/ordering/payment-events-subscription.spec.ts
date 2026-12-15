@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { bootApiTestApp } from '../testing/api-test-app';
 import { PAYMENTS_EVENT_DESTINATION } from '../testing/stripe-events';
-import { EventDestinationId } from './stripe/event-destinations';
+import { EventDestinationId } from './stripe/event-destination-id';
 import { FakeEventDestinations } from './stripe/fake-event-destinations';
 
 describe('Subscribing to payment events at boot', () => {

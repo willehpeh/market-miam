@@ -1,4 +1,4 @@
-import { EventDestinationId } from './event-destinations';
+import { EventDestinationId } from './event-destination-id';
 import { eventDestinationsContract } from '../../testing/event-destinations.contract';
 import { FakeEventDestinations } from './fake-event-destinations';
 

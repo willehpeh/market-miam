@@ -1,7 +1,8 @@
 import { OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
 import { defer, Observable, retry, Subscription } from 'rxjs';
-import { EventDestinationId, EventDestinations } from './event-destinations';
+import { EventDestinationId } from './event-destination-id';
+import { EventDestinations } from './event-destinations';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 
 const tracer = trace.getTracer('subscribes-to-payment-events');

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpanStatusCode } from '@opentelemetry/api';
 import { FakeEventDestinations } from './fake-event-destinations';
 import { registerSpanCapture } from '../../testing/span-capture';
-import { EventDestinationId } from './event-destinations';
+import { EventDestinationId } from './event-destination-id';
 import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
 
 const DESTINATION = new EventDestinationId('ed_test_payments');
