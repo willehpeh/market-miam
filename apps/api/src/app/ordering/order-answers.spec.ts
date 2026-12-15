@@ -1,0 +1,48 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INestApplication } from '@nestjs/common';
+import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { EventLog } from '../testing/event-log';
+import { StripeEvents } from '../testing/stripe-events';
+import { VendorApi } from '../testing/vendor-api';
+import { holdAnOrderToday } from './an-order-held-today';
+import { TUESDAY } from './tuesday-at-belleville';
+
+describe('The vendor’s answer over HTTP', () => {
+  let app: INestApplication;
+  let vendor: VendorApi;
+  let payments: InMemoryPayments;
+  let paymentAccounts: InMemoryPaymentAccounts;
+  let accountId: string;
+
+  beforeEach(async () => {
+    payments = new InMemoryPayments();
+    paymentAccounts = new InMemoryPaymentAccounts();
+    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('records an order accepted, answering 204', async () => {
+    await vendor.acceptOrder('market-1', 'order-1').expect(204);
+
+    expect(await new EventLog(app).ofType('OrderAccepted')).toEqual([
+      expect.objectContaining({
+        payload: {
+          vendorId: 'acme-bakery',
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: TUESDAY,
+          paymentId: 'pi_test_1',
+          accountId,
+          acceptedAt: FIXED_NOW,
+        },
+      }),
+    ]);
+  });
+});
