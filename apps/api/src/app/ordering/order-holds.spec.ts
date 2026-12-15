@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { Clock, Instant, StubClock } from '@market-miam/common';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
-import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, FIXED_NOW, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -15,11 +16,14 @@ describe('What becomes of an order’s hold', () => {
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
+  let now: string;
+  const clock: Clock = new StubClock(() => new Instant(now));
 
   beforeEach(async () => {
+    now = FIXED_NOW;
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
-    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
+    app = await bootApiTestApp({ clock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
