@@ -24,6 +24,14 @@ export class ThinEvent {
     return ThinEvent.onPayment(id, 'v1.payment_intent.canceled', paymentId, accountId, created);
   }
 
+  static refundChanged(id: string, type: string, refundId: string, accountId: string, created: string): ThinEvent {
+    return ThinEvent.onAccount(id, type, accountId, created, { id: refundId, type: 'refund', url: `/v1/refunds/${refundId}` });
+  }
+
+  static disputeChanged(id: string, type: string, disputeId: string, accountId: string, created: string): ThinEvent {
+    return ThinEvent.onAccount(id, type, accountId, created, { id: disputeId, type: 'dispute', url: `/v1/disputes/${disputeId}` });
+  }
+
   private static onPayment(id: string, type: string, paymentId: string, accountId: string, created: string): ThinEvent {
     return ThinEvent.onAccount(id, type, accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
   }

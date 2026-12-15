@@ -46,6 +46,22 @@ export class StripeEvents {
     );
   }
 
+  refundChanged(eventId: string, type: string, refundId: string, accountId: string): Test {
+    return this.deliver(
+      '/webhooks/stripe/payments',
+      STRIPE_PAYMENTS_SIGNING_SECRET,
+      ThinEvent.refundChanged(eventId, type, refundId, accountId, this.now()),
+    );
+  }
+
+  disputeChanged(eventId: string, type: string, disputeId: string, accountId: string): Test {
+    return this.deliver(
+      '/webhooks/stripe/payments',
+      STRIPE_PAYMENTS_SIGNING_SECRET,
+      ThinEvent.disputeChanged(eventId, type, disputeId, accountId, this.now()),
+    );
+  }
+
   private deliver(path: string, destinationSecret: string, event: ThinEvent): Test {
     const body = event.body();
     return request(this.app.getHttpServer())
