@@ -12,6 +12,7 @@ import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.erro
 import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
+import { StripeForm } from './stripe-form';
 import { StripePayments } from './stripe-payments';
 
 const ACCOUNT = 'acct_fake_1';
@@ -102,6 +103,28 @@ describe('StripePayments on FakeStripe', () => {
           'stripe.error.code': 'payment_intent_unexpected_state',
           'stripe.error.message': expect.any(String),
           'exception.slug': 'release-refused',
+        },
+      },
+    ]);
+  });
+
+  it('records a refund Stripe refuses on its trace, with Stripe’s answer', async () => {
+    const paymentId = await aHeldPayment();
+    await payments.capture(ACCOUNT_ID, paymentId);
+    await api.postForm('v1/refunds', { form: new StripeForm().with({ payment_intent: paymentId.value() }), idempotencyKey: 'by-hand', account: ACCOUNT });
+
+    await payments.refund(ACCOUNT_ID, paymentId);
+
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
+      {
+        name: 'refund refused',
+        attributes: {
+          'payment.id': paymentId.value(),
+          'payment.account_id': ACCOUNT,
+          'stripe.status': 400,
+          'stripe.error.code': 'charge_already_refunded',
+          'stripe.error.message': expect.any(String),
+          'exception.slug': 'refund-refused',
         },
       },
     ]);

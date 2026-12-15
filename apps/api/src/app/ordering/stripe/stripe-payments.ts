@@ -85,11 +85,17 @@ export class StripePayments implements Payments {
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
-    await this.stripe.postForm('v1/refunds', {
+    const response = await this.stripe.postForm('v1/refunds', {
       form: new StripeForm().with({ payment_intent: paymentId.value() }),
       idempotencyKey: `refund-${paymentId.value()}`,
       account: accountId.value(),
     });
+    if (!response.ok) {
+      (await StripeRefusal.readFrom(response)).recordAs('refund refused', 'refund-refused', {
+        'payment.id': paymentId.value(),
+        'payment.account_id': accountId.value(),
+      });
+    }
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
