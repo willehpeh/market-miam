@@ -10,7 +10,6 @@ import {
   PaidOrder,
   PaymentAccountId,
   PaymentId,
-  PaymentNotTakenError,
   Payments,
 } from '@market-miam/ordering';
 import { CaptureRefusal } from './capture-refusal';
@@ -18,16 +17,13 @@ import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.er
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { OrderMetadata } from './order-metadata';
-import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
-import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
+import { PaymentIntent } from './payment-intent';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
 
 type StripePage = { url: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
-
-type StripePayment = { metadata: Record<string, string>; status: string; amount_received: number };
 
 type StripePaidPage = {
   metadata: Record<string, string>;
@@ -72,21 +68,11 @@ export class StripePayments implements Payments {
   }
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
-    const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
-    const { status, amount_received } = (await response.json()) as StripePayment;
-    if (status !== 'succeeded') {
-      throw new PaymentNotTakenError(paymentId);
-    }
-    return new Amount(amount_received);
+    return (await this.paymentIntent(accountId, paymentId)).amountTaken();
   }
 
   async orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
-    const response = await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value());
-    if (!response.ok) {
-      throw new PaymentNotFoundAtStripeError(accountId, paymentId, response.status);
-    }
-    const { metadata } = (await response.json()) as StripePayment;
-    return OrderMetadata.readFrom(metadata, () => new PaymentWithoutOrderIdError(paymentId)).paidOrder();
+    return (await this.paymentIntent(accountId, paymentId)).paidOrder();
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
@@ -108,6 +94,10 @@ export class StripePayments implements Payments {
         customerEmail: new Email(page.customer_details.email),
       },
     };
+  }
+
+  private async paymentIntent(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaymentIntent> {
+    return PaymentIntent.readFrom(await this.stripe.get(`v1/payment_intents/${paymentId.value()}`, accountId.value()), accountId, paymentId);
   }
 
   private pageFor(checkout: Checkout): StripeForm {
