@@ -2,8 +2,10 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
 import { OrderBooks, RefundId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
-import { Payments } from '../payments';
+import { Payments, RefundState } from '../payments';
 import { RecordPaymentRefunded } from './record-payment-refunded';
+
+const WENT_THROUGH: RefundState[] = ['refunded', 'failed'];
 
 @CommandHandler(RecordPaymentRefunded)
 export class RecordPaymentRefundedHandler implements ICommandHandler<RecordPaymentRefunded> {
@@ -16,7 +18,7 @@ export class RecordPaymentRefundedHandler implements ICommandHandler<RecordPayme
     const account = new PaymentAccountId(accountId);
     const refund = new RefundId(refundId);
     const { payment, amount, state } = await this.payments.issuedRefund(account, refund);
-    if (state !== 'refunded') {
+    if (!WENT_THROUGH.includes(state)) {
       return;
     }
     const { marketDay, orderId } = await this.payments.orderOf(account, payment);

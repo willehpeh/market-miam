@@ -54,6 +54,16 @@ describe('Record Payment Refunded', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
+  it('records a refund Stripe shows already failed, which went through first', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await recordRefund('re_test_1', 500, 'failed');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ ...paymentRefunded({ refundId: 're_test_1', amount: 500, refundedAt: '2026-11-21T12:30:00.000Z' }) }),
+    ]);
+  });
+
   it('records nothing for a refund already recorded', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
