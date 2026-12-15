@@ -166,6 +166,18 @@ describe('Find Live Market Day', () => {
     ]);
   });
 
+  it('gives no VAT rate, usual or a dish’s own, to a vendor under the franchise en base who saved rates before declaring it', async () => {
+    await catalogues.addItemToCatalogue(chai, 'vendor-1');
+    await catalogues.setVatRates(550, {}, 'vendor-1');
+    await legalIdentities.provide('vendor-1', identityView('franchise'));
+    given(menuSet(TODAY, 'item-1', 'item-3'));
+
+    expect((await findLiveDay())?.dishes).toEqual([
+      { itemId: 'item-1', name: 'Bourguignon', price: 500, soldOut: false },
+      { itemId: 'item-3', name: 'Chaï', price: 350, soldOut: false },
+    ]);
+  });
+
   it('takes no orders for a vendor who charges VAT and has saved no rates', async () => {
     await legalIdentities.provide('vendor-1', identityView('assujetti'));
     given(menuSet(TODAY, 'item-1'));
