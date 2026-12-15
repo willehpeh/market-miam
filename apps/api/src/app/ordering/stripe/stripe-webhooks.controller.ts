@@ -3,7 +3,7 @@ import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { DetectPaymentAccountUpdate, PlaceOrder, RecordPaymentTaken } from '@market-miam/ordering';
+import { DetectPaymentAccountUpdate, PlaceOrder, RecordHoldReleased, RecordPaymentTaken } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
@@ -21,6 +21,7 @@ type PaymentEvent = z.infer<typeof PaymentEvent>;
 const commandFor: Record<PaymentEvent['type'], (objectId: string, accountId: string, receivedAt: string) => Command<void>> = {
   'v1.checkout.session.completed': (checkoutId, accountId, receivedAt) => new PlaceOrder(checkoutId, accountId, receivedAt),
   'v1.payment_intent.succeeded': (paymentId, accountId, receivedAt) => new RecordPaymentTaken(accountId, paymentId, receivedAt),
+  'v1.payment_intent.canceled': (paymentId, accountId, receivedAt) => new RecordHoldReleased(accountId, paymentId, receivedAt),
 };
 
 @Controller('webhooks/stripe')

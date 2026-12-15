@@ -48,6 +48,20 @@ describe('Recording a payment over HTTP', () => {
     ]);
   });
 
+  it('records a hold released from Stripe’s thin v1.payment_intent.canceled, on an order awaiting an answer', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await payments.release(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+
+    await new StripeEvents(app).paymentCanceled('evt_test_3', 'pi_test_1', accountId);
+
+    expect(await new EventLog(app).ofType('HoldReleased')).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', releasedAt: FIXED_NOW },
+      }),
+    ]);
+  });
+
   it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);

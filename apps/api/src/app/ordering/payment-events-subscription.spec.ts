@@ -21,6 +21,7 @@ describe('Subscribing to payment events at boot', () => {
       expect(eventDestinations.enabledEventsOf(new EventDestinationId(PAYMENTS_EVENT_DESTINATION))).toEqual([
         'v1.checkout.session.completed',
         'v1.payment_intent.succeeded',
+        'v1.payment_intent.canceled',
       ]),
     );
   });
