@@ -17,11 +17,15 @@ export class ThinEvent {
   }
 
   static paymentSucceeded(id: string, paymentId: string, accountId: string, created: string): ThinEvent {
-    return ThinEvent.onAccount(id, 'v1.payment_intent.succeeded', accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
+    return ThinEvent.onPayment(id, 'v1.payment_intent.succeeded', paymentId, accountId, created);
   }
 
   static paymentCanceled(id: string, paymentId: string, accountId: string, created: string): ThinEvent {
-    return ThinEvent.onAccount(id, 'v1.payment_intent.canceled', accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
+    return ThinEvent.onPayment(id, 'v1.payment_intent.canceled', paymentId, accountId, created);
+  }
+
+  private static onPayment(id: string, type: string, paymentId: string, accountId: string, created: string): ThinEvent {
+    return ThinEvent.onAccount(id, type, accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
   }
 
   private static onAccount(id: string, type: string, accountId: string, created: string, relatedObject: object): ThinEvent {
