@@ -86,6 +86,27 @@ describe('StripePayments on FakeStripe', () => {
     ]);
   });
 
+  it('records a release Stripe refuses on its trace, with Stripe’s answer', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.expireHold(paymentId.value());
+
+    await payments.release(ACCOUNT_ID, paymentId);
+
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
+      {
+        name: 'release refused',
+        attributes: {
+          'payment.id': paymentId.value(),
+          'payment.account_id': ACCOUNT,
+          'stripe.status': 400,
+          'stripe.error.code': 'payment_intent_unexpected_state',
+          'stripe.error.message': expect.any(String),
+          'exception.slug': 'release-refused',
+        },
+      },
+    ]);
+  });
+
   it('throws on a held page naming no order, which only a bug could make', async () => {
     const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').pays(await aPageNamingNoOrder());
 

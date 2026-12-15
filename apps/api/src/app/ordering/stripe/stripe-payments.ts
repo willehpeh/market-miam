@@ -63,11 +63,17 @@ export class StripePayments implements Payments {
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
-    await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, {
+    const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, {
       form: new StripeForm(),
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
+    if (!response.ok) {
+      (await StripeRefusal.readFrom(response)).recordAs('release refused', 'release-refused', {
+        'payment.id': paymentId.value(),
+        'payment.account_id': accountId.value(),
+      });
+    }
   }
 
   refund(): Promise<void> {
