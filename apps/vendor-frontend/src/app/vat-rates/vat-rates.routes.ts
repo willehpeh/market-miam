@@ -11,7 +11,7 @@ const chargingVat: CanActivateFn = () => {
   return toObservable(legalIdentity.loading).pipe(
     filter(loading => !loading),
     take(1),
-    map(() => legalIdentity.identity()?.vatRegime === 'franchise' ? dashboard : true),
+    map(() => legalIdentity.identity()?.vatRegime === 'assujetti' ? true : dashboard),
   );
 };
 

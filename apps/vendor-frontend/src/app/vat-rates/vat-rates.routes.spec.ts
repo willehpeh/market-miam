@@ -26,9 +26,9 @@ const identity = (vatRegime: string): LegalIdentityView => ({
   legalRepresentative: null,
 });
 
-async function arriveAs(vatRegime: string): Promise<string> {
+async function arriveWith(declared: LegalIdentityView | null): Promise<string> {
   const legalIdentity = new FakeLegalIdentityFacade();
-  legalIdentity.identity.set(identity(vatRegime));
+  legalIdentity.identity.set(declared);
   TestBed.configureTestingModule({
     providers: [
       provideRouter([{ path: 'dashboard', children: [] }, { path: 'dashboard/vat-rates', children: vatRatesRoutes }]),
@@ -43,10 +43,14 @@ async function arriveAs(vatRegime: string): Promise<string> {
 
 describe('VAT rates routes', () => {
   it('sends a vendor under the franchise en base back to the dashboard', async () => {
-    expect(await arriveAs('franchise')).toBe('/dashboard');
+    expect(await arriveWith(identity('franchise'))).toBe('/dashboard');
+  });
+
+  it('sends a vendor yet to give their legal identity back to the dashboard', async () => {
+    expect(await arriveWith(null)).toBe('/dashboard');
   });
 
   it('lets a vendor who charges VAT in', async () => {
-    expect(await arriveAs('assujetti')).toBe('/dashboard/vat-rates');
+    expect(await arriveWith(identity('assujetti'))).toBe('/dashboard/vat-rates');
   });
 });
