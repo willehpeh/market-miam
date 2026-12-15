@@ -4,6 +4,6 @@ export class PlaceOrder extends Command<void> {
   constructor(
     readonly checkoutId: string,
     readonly accountId: string,
-    readonly receivedAt: string,
+    readonly placedAt: string,
   ) { super(); }
 }

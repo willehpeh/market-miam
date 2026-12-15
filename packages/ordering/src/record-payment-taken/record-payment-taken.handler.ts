@@ -13,13 +13,13 @@ export class RecordPaymentTakenHandler implements ICommandHandler<RecordPaymentT
     private readonly codes: CollectionCodes,
   ) {}
 
-  async execute({ accountId, paymentId, receivedAt }: RecordPaymentTaken): Promise<void> {
+  async execute({ accountId, paymentId, takenAt }: RecordPaymentTaken): Promise<void> {
     const account = new PaymentAccountId(accountId);
     const payment = new PaymentId(paymentId);
     const { marketDay, orderId } = await this.payments.orderOf(account, payment);
     const amount = await this.payments.amountTaken(account, payment);
     const book = await this.orderBooks.forDay(marketDay);
-    book.recordPayment(orderId, this.codes, amount, new Instant(receivedAt));
+    book.recordPayment(orderId, this.codes, amount, new Instant(takenAt));
     await this.orderBooks.save(book, marketDay.vendorId());
   }
 }

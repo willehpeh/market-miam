@@ -1,11 +1,11 @@
 import { CompletedPage, PlaceOrder } from '@market-miam/ordering';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 
-const RECEIVED_AT = '2026-11-21T11:42:00.000Z';
+const PLACED_AT = '2026-11-21T11:42:00.000Z';
 
 export class TestPlaceOrder {
   static valid(): PlaceOrder {
-    return new PlaceOrder('cs_test_1', TestDetectPaymentAccountUpdate.valid().accountId, RECEIVED_AT);
+    return new PlaceOrder('cs_test_1', TestDetectPaymentAccountUpdate.valid().accountId, PLACED_AT);
   }
 
   static with(overrides: Partial<PlaceOrder>): PlaceOrder {
@@ -13,7 +13,7 @@ export class TestPlaceOrder {
     return new PlaceOrder(
       overrides.checkoutId ?? defaults.checkoutId,
       overrides.accountId ?? defaults.accountId,
-      overrides.receivedAt ?? defaults.receivedAt,
+      overrides.placedAt ?? defaults.placedAt,
     );
   }
 }

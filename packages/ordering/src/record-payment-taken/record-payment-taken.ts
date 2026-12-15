@@ -4,6 +4,6 @@ export class RecordPaymentTaken extends Command<void> {
   constructor(
     readonly accountId: string,
     readonly paymentId: string,
-    readonly receivedAt: string,
+    readonly takenAt: string,
   ) { super(); }
 }

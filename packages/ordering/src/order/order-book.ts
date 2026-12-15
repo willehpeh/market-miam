@@ -42,14 +42,14 @@ export class OrderBook extends Aggregate {
     super();
   }
 
-  place(held: HeldOrder, day: TradingDay, receivedAt: Instant) {
+  place(held: HeldOrder, day: TradingDay, placedAt: Instant) {
     if (this._holds.has(held.orderId.value())) {
       return;
     }
     const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
     this.raise(availability === 'available'
-      ? this.orderPlaced(held, receivedAt, day.answerBy(receivedAt))
-      : this.orderNotPlaced(held, availability, receivedAt));
+      ? this.orderPlaced(held, placedAt, day.answerBy(placedAt))
+      : this.orderNotPlaced(held, availability, placedAt));
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
