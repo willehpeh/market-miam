@@ -39,7 +39,8 @@ we read, and webhook signatures are checked by Stripe's documented scheme.
 proves the adapter turns timeouts into ambiguous answers and Stripe's 4xx into refusals, and that a
 token error is a refusal only when no account was created for the registration (ADR 0068).
 
-**The nightly run's key is a restricted sandbox key**, kept as a GitHub secret and used for nothing
+**The nightly run's key is a sandbox secret key** (amended 2026-12-15: not a restricted one, as written
+at first; it sets an event destination's events, ADR 0076), kept as a GitHub secret and used for nothing
 else.
 
 **Webhook delivery stays out of CI.** Signatures are checked against vectors the specs build from
@@ -50,7 +51,7 @@ the documented scheme; delivery end to end is Stripe's CLI, run locally.
 - A red night says the preview or Stripe's answers moved, within a day, and blocks no deploy.
 - Stripe's wire format lives in the adapter and its HTTP fake; every other spec speaks the port.
 - The signature check is ours to get right, with its spec as the guard.
-- The owner creates the restricted key before the first nightly run.
+- The owner creates the sandbox key before the first nightly run.
 
 ## Rejected
 

@@ -86,3 +86,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0073](0073-a-market-days-customer-details-live-under-its-key-until-midnight.md) | A market day's customer details live under its own key until midnight, Paris time | 2026-12-08 |
 | [0074](0074-a-lines-vat-rate-is-held-in-basis-points.md) | A line's VAT rate is held in basis points | 2026-12-08 |
 | [0075](0075-a-vendors-vat-rates-live-on-their-catalogue.md) | A vendor's VAT rates live on their catalogue | 2026-12-09 |
+| [0076](0076-the-api-sets-its-stripe-destinations-events-at-boot.md) | The api sets its Stripe destination's events at boot | 2026-12-15 |
