@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
+  AcceptOrderHandler,
   CanTakePaymentsHandler,
   ContinueOnboardingHandler,
   ChecksPaymentAccounts,
@@ -125,6 +126,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [OrderListViewStore],
     },
     PlaceOrderHandler,
+    AcceptOrderHandler,
     {
       provide: SubscribesToPaymentEvents,
       useFactory: (destinations: EventDestinations, config: ConfigService) =>
