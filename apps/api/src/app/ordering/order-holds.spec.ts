@@ -10,8 +10,7 @@ import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { holdAnOrderToday } from './an-order-held-today';
 import { TUESDAY } from './tuesday-at-belleville';
-
-const UNANSWERED_ORDERS_SWEEP_TICKS = 'UNANSWERED_ORDERS_SWEEP_TICKS';
+import { UNANSWERED_ORDERS_SWEEP_TICKS } from './unanswered-orders-sweep';
 
 describe('What becomes of an order’s hold', () => {
   let app: INestApplication;

@@ -22,6 +22,7 @@ import { OpsModule } from '../ops/ops.module';
 import { OrderingModule } from '../ordering/ordering.module';
 import { orderPersonalData } from '../ordering/order-personal-data';
 import { CUSTOMER_DETAILS_SWEEP_TICKS } from '../ordering/customer-details-sweep';
+import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
@@ -109,6 +110,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     builder.overrideProvider(PollSchedule).useValue(PollSchedule.never());
   }
   builder.overrideProvider(CUSTOMER_DETAILS_SWEEP_TICKS).useValue(NEVER);
+  builder.overrideProvider(UNANSWERED_ORDERS_SWEEP_TICKS).useValue(NEVER);
   builder.overrideProvider(SignedUploads).useValue(signer);
   builder.overrideProvider(Accounts).useValue(new FakeAccounts(accounts));
   builder.overrideProvider(VendorAccounts).useValue(vendorAccounts);

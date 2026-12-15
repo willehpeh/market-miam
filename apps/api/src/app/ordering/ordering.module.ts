@@ -17,6 +17,7 @@ import {
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
   EraseCustomerDetailsHandler,
+  ExpireUnansweredOrdersHandler,
   FindPaymentAccountHandler,
   FindTodaysOrdersHandler,
   FailPaymentAccountRegistrationHandler,
@@ -62,6 +63,7 @@ import { CheckoutController } from './checkout.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
 import { RandomCollectionCodes } from './random-collection-codes';
+import { minutelyUnansweredOrdersSweep, UnansweredOrdersSweep } from './unanswered-orders-sweep';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { PublishableKey } from './stripe/publishable-key';
 import { EventDestinationId } from './stripe/event-destination-id';
@@ -142,6 +144,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     PlaceOrderHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
+    ExpireUnansweredOrdersHandler,
+    minutelyUnansweredOrdersSweep,
+    UnansweredOrdersSweep,
     { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
     { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
