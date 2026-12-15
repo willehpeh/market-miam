@@ -29,6 +29,12 @@ holding back every capture behind it.
 - **Defaults**: the capture's idempotency key is built from the payment's ID; `PaymentTaken`'s time is when the
   webhook arrives, as for `PlaceOrder`, until slice e moves both to Stripe's event time; the webhook answers 503
   to `PaymentNotTakenError`, through a `@Catch` filter, so Stripe delivers it again.
+- **The webhook is wired here, ahead of item 3** (2026-12-15): the api registers `RecordPaymentTakenHandler` and
+  `RandomCollectionCodes`, the code's random source, with a spec of its own. No route accepts an order yet and
+  `CapturesPayments` isn't registered, so until item 3 every payment the webhook records is one a vendor captured
+  by hand, recorded as `PaymentCapturedByHand`, which spec 10 asserts. Rejected: moving specs 10 and 11 to item 3,
+  leaving a capture by hand unrecorded until then; accepting through `CommandGateway` in the spec, registering
+  `AcceptOrderHandler` with no route.
 - **Rejected:** recording a refused capture ourselves, `RecordCaptureRefused`, for a case not known to exist,
   repeating `HoldReleased` for a hold gone; throwing on a refusal until Stripe support answers, which stops every
   vendor's later captures; one port read answering the order and the amount, a second `orderOf`; the controller
@@ -66,8 +72,8 @@ The `Payments` contract (`test/src/ordering/payments.contract.ts`), on `InMemory
 
 api, the wiring
 
-10. records the payment taken from Stripe's thin `v1.payment_intent.succeeded` (`ThinEvent`, beside
-    `order-placement.spec.ts`)
+10. records a payment Stripe says it took, from its thin `v1.payment_intent.succeeded`, as captured by hand on an
+    order awaiting an answer (`ThinEvent`, beside `order-placement.spec.ts`)
 11. answers 503 while Stripe doesn't yet show the payment taken, for Stripe to deliver it again
 
 Before spec 1, in this session's sandbox: the shape of a thin `v1.payment_intent.succeeded` delivered to an event

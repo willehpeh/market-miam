@@ -94,8 +94,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    the `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` each minute; the view of orders awaiting an answer
    in Postgres, by deadline and by vendor; `ForwardsMarketDayClosures` and `RefundsForfeitedOrders` registered, the
    uncollected orders' projection on `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each
-   minute (decided 2026-12-13); the code's random source, 6 digits, behind `CollectionCodes`; cancelling and the
-   status page for the customer
+   minute (decided 2026-12-13); cancelling and the status page for the customer
 4. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
