@@ -92,6 +92,17 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       await expect(payments.amountTaken(accountId, order.paymentId)).rejects.toThrow(PaymentNotTakenError);
     });
 
+    it('keeps a payment taken when asked to release it', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await payments.capture(accountId, order.paymentId);
+
+      await payments.release(accountId, order.paymentId);
+
+      expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
+    });
+
     it('sends a customer whose card is held to the checkout’s success address', async () => {
       const { payments, accountId, customer } = await create();
       const checkout = aCheckout();
