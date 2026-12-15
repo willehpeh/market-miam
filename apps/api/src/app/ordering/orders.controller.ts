@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseFilters, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
@@ -6,10 +6,12 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AcceptOrder, FindTodaysOrders, ListedOrder, RefuseOrder } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
+import { UnknownOrderFilter } from './unknown-order.filter';
 
 const TodaysOrdersQuery = z.object({ market: z.string() });
 
 @Controller('orders')
+@UseFilters(UnknownOrderFilter)
 export class OrdersController {
   constructor(
     private readonly queries: QueryGateway,
