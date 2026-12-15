@@ -163,7 +163,7 @@ export class FakeStripe {
   }
 
   expireHold(paymentId: string): void {
-    const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId);
+    const page = this.pageWithPayment(paymentId);
     if (page) {
       page.paymentStatus = 'canceled';
     }
@@ -300,7 +300,7 @@ export class FakeStripe {
     const paymentId = /^\/v1\/payment_intents\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && paymentId) {
       const context = req.headers['stripe-context'] ?? req.headers['stripe-account'];
-      const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === context);
+      const page = this.pageWithPayment(paymentId, context);
       if (!page) {
         return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
       }
@@ -375,7 +375,7 @@ export class FakeStripe {
   }
 
   private capture(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
-    const page = [...this.pages.values()].find((held) => held.paymentIntent === paymentId && held.account === account);
+    const page = this.pageWithPayment(paymentId, account);
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
@@ -391,6 +391,10 @@ export class FakeStripe {
     }
     page.paymentStatus = 'succeeded';
     send(res, 200, this.paymentAsReturned(page));
+  }
+
+  private pageWithPayment(paymentId: string, account?: string | string[]): FakePage | undefined {
+    return [...this.pages.values()].find((held) => held.paymentIntent === paymentId && (account === undefined || held.account === account));
   }
 
   private paymentAsReturned(page: FakePage): object {
