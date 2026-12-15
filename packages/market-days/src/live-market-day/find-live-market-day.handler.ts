@@ -45,8 +45,11 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     const pricesAtMarket = marketPrices.find(market => market.marketId === marketId)?.prices ?? {};
     const underFranchise = identity?.vatRegime === 'franchise';
     const takesOrders = identity !== undefined && (underFranchise || usualVatBasisPoints !== undefined);
-    const dishes = priced(items, pricesAtMarket).map(item => (underFranchise ? { ...item, vatBasisPoints: undefined } : item));
-    return stand.answer(phase, dishes, underFranchise ? undefined : usualVatBasisPoints, takesOrders, Instant.fromParis(endsAt(scheduled)).value(), now.time());
+    const pricedItems = priced(items, pricesAtMarket);
+    const vatRated = underFranchise
+      ? { dishes: pricedItems.map(dish => ({ ...dish, vatBasisPoints: undefined })), usualRate: undefined }
+      : { dishes: pricedItems, usualRate: usualVatBasisPoints };
+    return stand.answer(phase, vatRated.dishes, vatRated.usualRate, takesOrders, Instant.fromParis(endsAt(scheduled)).value(), now.time());
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {
