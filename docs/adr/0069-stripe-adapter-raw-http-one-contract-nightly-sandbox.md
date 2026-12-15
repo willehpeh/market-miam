@@ -125,7 +125,12 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
 - **Capture.** Capturing a held PaymentIntent answers `succeeded` at once, and emits `charge.captured` then
   `payment_intent.succeeded`; as thin events, `v1.payment_intent.succeeded` names the PaymentIntent in
   `related_object` and the account in `context` (2026-12-13). A vendor can capture a hold by hand from the Express
-  Dashboard; it sends the same two events, their `request.id` empty (2026-12-13).
+  Dashboard; it sends the same two events, their `request.id` empty (2026-12-13). Capturing a hold already
+  released, or captured under another key, answers 400 `payment_intent_unexpected_state` (2026-12-15).
+- **Release.** Cancelling a held PaymentIntent answers `canceled`, and the same again under the same key; under
+  another key, a hold already released or captured answers 400 `payment_intent_unexpected_state`. As a thin event,
+  `v1.payment_intent.canceled` names the PaymentIntent in `related_object` and the account in `context`
+  (2026-12-15).
 - **Thin events.** A completed page emits `v1.checkout.session.completed`, its `related_object` naming the
   session and its `snapshot_event` the v1 event. An event about a connected account's object names the account
   in `context`; Stripe lists it, and fetches the object, only as that account (`Stripe-Context` or

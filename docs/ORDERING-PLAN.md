@@ -47,15 +47,17 @@ A processor reacts to one of our events, calls Stripe, and writes nothing. Strip
 through webhooks: checkout, capture, cancellation, refund. The append lock never waits on Stripe. A payment carries
 its order's ID and market day in its metadata, set at checkout, so each payment webhook finds its order; the
 customer's name and the terms of sale stay on the Checkout Session alone, and the vendor's Express Dashboard shows
-no payment's metadata (checked 2026-12-14).
+no payment's metadata (checked 2026-12-14). A payment event naming no order, as the sandbox's payments from before
+payments carried their order do, is answered and recorded on its trace, recording nothing in the log.
 
 Each request uses the order or registration ID as its idempotency key, so a retry cannot act twice. Account
 creation is a v2 call: a retry returns the account already made while the account token lives, an hour; after
 that it answers `token_expired`, so on a token error the Stripe adapter looks for the account by its registration
 ID before answering that Stripe refused. Failed work is finished, not repeated. Captures, cancellations and refunds
 are v1 calls: keys last 24 hours, and a retry gets the first answer again, even an error (ADR 0068). A refused
-account creation is recorded through a command (*Step 1: the payment account*); a refused capture ends the attempt,
-recorded on its trace, the hold's fate reaching the log by its own webhook (Q5).
+account creation is recorded through a command (*Step 1: the payment account*); a refused capture or cancellation
+ends the attempt, recorded on its trace, the hold's fate reaching the log by its own webhook (Q5): a hold Stripe let
+expire, or the vendor released or captured by hand, is never asked again.
 
 Account webhooks carry no state. Each records a notice, and a processor fetches the account before dispatching a
 command: that command's write waits on Stripe, the append lock does not (*Step 1: the payment account*; ADR 0067).
