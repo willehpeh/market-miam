@@ -231,6 +231,18 @@ describe('StripePayments on FakeStripe', () => {
     await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
   });
 
+  it.each([500, 503, 429])('leaves a refund unread when Stripe answers %i, for its notice to come again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(payments.issuedRefund(ACCOUNT_ID, new RefundId('re_test_1'))).rejects.toThrow(PaymentsUnreachableError);
+  });
+
+  it.each([500, 503, 429])('leaves a dispute unread when Stripe answers %i, for its notice to come again', async (status) => {
+    stripe.answerEveryCallWith(status);
+
+    await expect(payments.raisedDispute(ACCOUNT_ID, new DisputeId('du_test_1'))).rejects.toThrow(PaymentsUnreachableError);
+  });
+
   it('throws when Stripe refuses to make a page, which only a bug could cause', async () => {
     stripe.answerEveryCallWith(400);
 
