@@ -393,19 +393,11 @@ export class FakeStripe {
     }
     const refundId = /^\/v1\/refunds\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && refundId) {
-      const refund = this.refunds.get(refundId);
-      if (!refund || refund.account !== (req.headers['stripe-context'] ?? req.headers['stripe-account'])) {
-        return send(res, 404, { error: { code: 'resource_missing', param: 'refund', message: `No such refund: '${refundId}'` } });
-      }
-      return send(res, 200, this.refundAsReturned(refund));
+      return this.readRefund(refundId, req.headers['stripe-context'] ?? req.headers['stripe-account'], res);
     }
     const disputeId = /^\/v1\/disputes\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && disputeId) {
-      const dispute = this.disputes.get(disputeId);
-      if (!dispute || dispute.account !== (req.headers['stripe-context'] ?? req.headers['stripe-account'])) {
-        return send(res, 404, { error: { code: 'resource_missing', param: 'dispute', message: `No such dispute: '${disputeId}'` } });
-      }
-      return send(res, 200, { id: dispute.id, object: 'dispute', amount: dispute.amount, currency: 'eur', payment_intent: dispute.paymentIntent, status: dispute.status });
+      return this.readDispute(disputeId, req.headers['stripe-context'] ?? req.headers['stripe-account'], res);
     }
     const destinationId = /^\/v2\/core\/event_destinations\/([^/]+)$/.exec(url.pathname)?.[1];
     if (destinationId) {
@@ -541,6 +533,22 @@ export class FakeStripe {
       this.refundsByKey.set(key, refund);
     }
     send(res, 200, this.refundAsReturned(refund));
+  }
+
+  private readRefund(refundId: string, account: string | string[] | undefined, res: ServerResponse): void {
+    const refund = this.refunds.get(refundId);
+    if (!refund || refund.account !== account) {
+      return send(res, 404, { error: { code: 'resource_missing', param: 'refund', message: `No such refund: '${refundId}'` } });
+    }
+    send(res, 200, this.refundAsReturned(refund));
+  }
+
+  private readDispute(disputeId: string, account: string | string[] | undefined, res: ServerResponse): void {
+    const dispute = this.disputes.get(disputeId);
+    if (!dispute || dispute.account !== account) {
+      return send(res, 404, { error: { code: 'resource_missing', param: 'dispute', message: `No such dispute: '${disputeId}'` } });
+    }
+    send(res, 200, { id: dispute.id, object: 'dispute', amount: dispute.amount, currency: 'eur', payment_intent: dispute.paymentIntent, status: dispute.status });
   }
 
   private refundAsReturned(refund: FakeRefund): object {

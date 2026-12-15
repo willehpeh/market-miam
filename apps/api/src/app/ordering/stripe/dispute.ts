@@ -3,7 +3,7 @@ import { DisputeNotFoundAtStripeError } from './dispute-not-found-at-stripe.erro
 
 type StripeDispute = { payment_intent: string; amount: number; status: string };
 
-const CLOSED_STATE: Record<string, DisputeState> = { won: 'won', lost: 'lost', warning_closed: 'inquiryClosed' };
+const CLOSED_STATE: Partial<Record<string, DisputeState>> = { won: 'won', lost: 'lost', warning_closed: 'inquiryClosed' };
 
 export class Dispute {
   private constructor(private readonly read: StripeDispute) {}
