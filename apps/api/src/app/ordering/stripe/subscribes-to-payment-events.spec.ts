@@ -1,5 +1,5 @@
 import { timer } from 'rxjs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FakeEventDestinations } from '../../testing/fake-event-destinations';
 import { EventDestinationId } from './event-destinations';
 import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
@@ -7,8 +7,13 @@ import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
 const DESTINATION = new EventDestinationId('ed_test_payments');
 
 describe('SubscribesToPaymentEvents', () => {
-  const destinations = new FakeEventDestinations();
-  const subscribes = new SubscribesToPaymentEvents(destinations, DESTINATION, () => timer(0));
+  let destinations: FakeEventDestinations;
+  let subscribes: SubscribesToPaymentEvents;
+
+  beforeEach(() => {
+    destinations = new FakeEventDestinations();
+    subscribes = new SubscribesToPaymentEvents(destinations, DESTINATION, () => timer(0));
+  });
 
   afterEach(() => {
     subscribes.onApplicationShutdown();
