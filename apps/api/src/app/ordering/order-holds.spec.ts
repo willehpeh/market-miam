@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -41,5 +41,14 @@ describe('What becomes of an order’s hold', () => {
     await app.get(Subscriptions).drain();
 
     expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
+  });
+
+  it('refunds a payment captured by hand', async () => {
+    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+
+    await app.get(Subscriptions).drain();
+
+    expect(payments.refundedPayments()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
 });
