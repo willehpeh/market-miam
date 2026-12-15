@@ -4,4 +4,5 @@ export const PAYMENT_EVENT_TYPES = [
   'v1.payment_intent.canceled',
   'v1.refund.created',
   'v1.refund.updated',
+  'v1.refund.failed',
 ] as const;

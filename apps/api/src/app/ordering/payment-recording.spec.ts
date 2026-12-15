@@ -92,6 +92,33 @@ describe('Recording a payment over HTTP', () => {
     ]);
   });
 
+  it('records a refund failed from Stripe’s thin v1.refund.failed', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).refundChanged('evt_test_4', 'v1.refund.created', 're_1', accountId).expect(200);
+    payments.showRefund({ refundId: 're_1', paymentId: 'pi_test_1', amount: 3800, state: 'failed' });
+
+    await new StripeEvents(app).refundChanged('evt_test_5', 'v1.refund.failed', 're_1', accountId);
+
+    expect(await new EventLog(app).ofType('RefundFailed')).toEqual([
+      expect.objectContaining({
+        payload: {
+          vendorId: 'acme-bakery',
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: TUESDAY,
+          paymentId: 'pi_test_1',
+          refundId: 're_1',
+          amount: 3800,
+          failedAt: FIXED_NOW,
+        },
+      }),
+    ]);
+  });
+
   it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);

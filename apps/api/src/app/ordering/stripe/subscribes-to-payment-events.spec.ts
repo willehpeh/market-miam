@@ -27,7 +27,7 @@ describe('SubscribesToPaymentEvents', () => {
   it('sets the payments destination’s events at boot', async () => {
     subscribes.onApplicationBootstrap();
 
-    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled', 'v1.refund.created', 'v1.refund.updated']));
+    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled', 'v1.refund.created', 'v1.refund.updated', 'v1.refund.failed']));
   });
 
   it('sets them once Stripe answers again, after it couldn’t be reached', async () => {
@@ -37,7 +37,7 @@ describe('SubscribesToPaymentEvents', () => {
 
     destinations.comeBack();
 
-    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled', 'v1.refund.created', 'v1.refund.updated']));
+    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled', 'v1.refund.created', 'v1.refund.updated', 'v1.refund.failed']));
   });
 
   it('records on its trace each time Stripe couldn’t be reached', async () => {
