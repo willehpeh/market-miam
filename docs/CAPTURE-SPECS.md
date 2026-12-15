@@ -31,8 +31,10 @@ holding back every capture behind it.
   keys in slice f. The api never creates or deletes a destination. A port, `EventDestinations.setEvents`, has
   `StripeEventDestinations` and a fake for the test app and development. The update doesn't hold boot back: an
   `Injectable` on Nest's lifecycle hooks tries it with rxjs `retry` while Stripe is unreachable, waiting as
-  `RetryBackoff` says, its delays injected as `CustomerDetailsSweep` takes its ticks, each failure on a span; a
-  refusal (a wrong ID, a type Stripe doesn't know) is recorded and not tried again; shutdown stops it. Rejected:
+  `RetryBackoff` says, its delays injected as `CustomerDetailsSweep` takes its ticks, each failure on a span;
+  shutdown stops it. A refusal (a wrong ID, a type Stripe doesn't know) is `StripeEventDestinations`' to record on
+  its trace, resolving as a refused capture does, so the update tries again whatever throws and never tells one
+  error from another by its class. Rejected:
   adding the type by hand, which Workbench can't; a script run by hand, which a deploy or a rollback doesn't
   follow; the ID found by the destination's URL, which the API answers `null` unless asked and the api doesn't
   know, or by its name, which anyone can change in Workbench; refusing to start, which a Stripe outage or a wrong
@@ -95,19 +97,18 @@ fake, `StripeEventDestinations` on `FakeStripe` and the sandbox, whose destinati
 `StripeEventDestinations` on `FakeStripe`
 
 13. leaves a destination's events unset when Stripe answers 500, 503 or 429, for them to be set again
-14. throws when Stripe refuses to set a destination's events, as a wrong ID or a type Stripe doesn't know makes it
+14. records a refusal on its trace without throwing, as a wrong ID or a type Stripe doesn't know makes it
 
 The boot update, on the fake port, its delays injected and its spans captured
 
 15. sets the payments destination's events at boot
 16. sets them once Stripe answers again, after it couldn't be reached
 17. records each time Stripe couldn't be reached on its trace
-18. records a refusal on its trace and doesn't try again
-19. stops trying at shutdown
+18. stops trying at shutdown
 
 api, the wiring
 
-20. sets the payments destination's events to exactly the types the payments webhook takes
+19. sets the payments destination's events to exactly the types the payments webhook takes
 
 Before spec 1, in this session's sandbox: the shape of a thin `v1.payment_intent.succeeded` delivered to an event
 destination there, and that it names the connected account in `context`, as `v1.checkout.session.completed` does;
@@ -118,6 +119,7 @@ anything unforeseen goes back to the owner. `FakeStripe` learns captures, a Paym
 
 Set `STRIPE_PAYMENTS_EVENT_DESTINATION` in `render.yaml`, and in development's config; say in NEXT_BEHAVIOURS.md's
 line on the payments destination under *Waiting on someone else* that the api sets its events, and in slice f that
-the live destination's ID replaces the sandbox's. Write an ADR: the api sets its destinations' events at boot. Reword
+the live destination's ID replaces the sandbox's. Write an ADR: the api sets its destinations' events at boot. Correct ADR 0069: the nightly run's sandbox key is a
+secret key, not a restricted one; the owner checks on deployment that the nightly run sets a destination's events. Reword
 `docs/ORDERING-PLAN.md`'s R2 (a refused capture needs no path of its own) and Q5 (a refusal ends the attempt,
 recorded on its trace, until Stripe support answers). Delete this file and slice a from item 1.
