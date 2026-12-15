@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
-import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { holdAnOrderToday } from './an-order-held-today';
+import { TUESDAY } from './tuesday-at-belleville';
 
 describe('What becomes of an order’s hold', () => {
   let app: INestApplication;
@@ -50,5 +52,26 @@ describe('What becomes of an order’s hold', () => {
     await app.get(Subscriptions).drain();
 
     expect(payments.refundedPayments()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
+  });
+
+  it('withdraws a vendor’s orders awaiting an answer once their account stops taking payments', async () => {
+    paymentAccounts.disableCardPayments(accountId);
+
+    await new StripeEvents(app).accountUpdated('evt_test_3', accountId).expect(200);
+    await app.get(Subscriptions).drain();
+
+    expect(await new EventLog(app).ofType('OrderWithdrawn')).toEqual([
+      expect.objectContaining({
+        payload: {
+          vendorId: 'acme-bakery',
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: TUESDAY,
+          paymentId: 'pi_test_1',
+          accountId,
+          withdrawnAt: FIXED_NOW,
+        },
+      }),
+    ]);
   });
 });
