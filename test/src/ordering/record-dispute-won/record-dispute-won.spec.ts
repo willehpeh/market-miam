@@ -16,11 +16,13 @@ describe('Record Dispute Won', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordDisputeWon = (disputeId: string) =>
-    new RecordDisputeWonHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordDisputeWon('acct_test_1', 'pi_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
+  const recordDisputeWon = (disputeId: string) => {
+    payments.showDispute({ disputeId, paymentId: 'pi_test_1', amount: 1850, state: 'won' });
+    return new RecordDisputeWonHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
+      .execute(new RecordDisputeWon('acct_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
+  };
 
-  it('records a dispute won', async () => {
+  it('records a dispute Stripe shows won, from its ID', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
 
     await recordDisputeWon('dp_test_1');
