@@ -57,4 +57,16 @@ describe('SubscribesToPaymentEvents', () => {
       }),
     );
   });
+
+  it('stops trying at shutdown', async () => {
+    destinations.goUnreachable();
+    subscribes.onApplicationBootstrap();
+    await vi.waitFor(() => expect(destinations.attempts()).toBeGreaterThan(0));
+
+    subscribes.onApplicationShutdown();
+    const attemptsAtShutdown = destinations.attempts();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(destinations.attempts()).toBe(attemptsAtShutdown);
+  });
 });
