@@ -102,6 +102,18 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     await expect(payments.release(accountId, paymentId)).resolves.toBeUndefined();
   });
 
+  it('ends a second refund of a payment, under another key, without throwing, as a refund made by hand or past the key’s 24 hours meets', async () => {
+    const paymentId = await aHeldPayment();
+    await payments.capture(accountId, paymentId);
+    await stripe.postForm('v1/refunds', {
+      form: new StripeForm().with({ payment_intent: paymentId.value() }).within('metadata', new StripeForm().with({ purpose: 'refunded by hand' })),
+      idempotencyKey: randomUUID(),
+      account,
+    });
+
+    await expect(payments.refund(accountId, paymentId)).resolves.toBeUndefined();
+  });
+
   it('closes the page when the checkout expires', async () => {
     const checkout = aCheckout();
     const address = await payments.startCheckout(accountId, checkout);
