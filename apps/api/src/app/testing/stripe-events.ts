@@ -29,6 +29,14 @@ export class StripeEvents {
     );
   }
 
+  paymentSucceeded(eventId: string, paymentId: string, accountId: string): Test {
+    return this.deliver(
+      '/webhooks/stripe/payments',
+      STRIPE_PAYMENTS_SIGNING_SECRET,
+      ThinEvent.paymentSucceeded(eventId, paymentId, accountId, this.now()),
+    );
+  }
+
   private deliver(path: string, destinationSecret: string, event: ThinEvent): Test {
     const body = event.body();
     return request(this.app.getHttpServer())

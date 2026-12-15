@@ -24,6 +24,18 @@ export class ThinEvent {
     });
   }
 
+  static paymentSucceeded(id: string, paymentId: string, accountId: string, created: string): ThinEvent {
+    return new ThinEvent({
+      id,
+      object: 'v2.core.event',
+      type: 'v1.payment_intent.succeeded',
+      livemode: false,
+      created,
+      context: accountId,
+      related_object: { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` },
+    });
+  }
+
   with(changes: object): ThinEvent {
     return new ThinEvent({ ...this.fields, ...changes });
   }
