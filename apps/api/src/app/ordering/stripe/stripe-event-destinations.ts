@@ -1,8 +1,6 @@
-import { trace } from '@opentelemetry/api';
 import { EventDestinationId, EventDestinations } from './event-destinations';
 import { StripeApi } from './stripe-api';
-
-const tracer = trace.getTracer('stripe-event-destinations');
+import { StripeRefusal } from './stripe-refusal';
 
 export class StripeEventDestinations implements EventDestinations {
   constructor(private readonly stripe: StripeApi) {}
@@ -13,17 +11,9 @@ export class StripeEventDestinations implements EventDestinations {
       idempotencyKey: `${destination.value()}:${types.join(',')}`,
     });
     if (!response.ok) {
-      const { error } = (await response.json()) as { error: { message: string } };
-      tracer
-        .startSpan('event destination update refused', {
-          attributes: {
-            'event_destination.id': destination.value(),
-            'stripe.status': response.status,
-            'stripe.error.message': error.message,
-            'exception.slug': 'event-destination-update-refused',
-          },
-        })
-        .end();
+      (await StripeRefusal.readFrom(response)).recordAs('event destination update refused', 'event-destination-update-refused', {
+        'event_destination.id': destination.value(),
+      });
     }
   }
 }

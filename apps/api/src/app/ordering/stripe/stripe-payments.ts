@@ -12,7 +12,6 @@ import {
   PaymentId,
   Payments,
 } from '@market-miam/ordering';
-import { CaptureRefusal } from './capture-refusal';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
@@ -20,6 +19,7 @@ import { OrderMetadata } from './order-metadata';
 import { PaymentIntent } from './payment-intent';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
+import { StripeRefusal } from './stripe-refusal';
 
 type StripePage = { url: string };
 
@@ -55,7 +55,10 @@ export class StripePayments implements Payments {
       account: accountId.value(),
     });
     if (!response.ok) {
-      (await CaptureRefusal.readFrom(response, accountId, paymentId)).recordOnTrace();
+      (await StripeRefusal.readFrom(response)).recordAs('capture refused', 'capture-refused', {
+        'payment.id': paymentId.value(),
+        'payment.account_id': accountId.value(),
+      });
     }
   }
 
