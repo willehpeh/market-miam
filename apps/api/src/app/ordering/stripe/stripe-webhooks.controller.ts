@@ -3,7 +3,7 @@ import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { DetectPaymentAccountUpdate, PlaceOrder, RecordHoldReleased, RecordPaymentDisputed, RecordPaymentRefunded, RecordPaymentTaken, RecordRefundFailed } from '@market-miam/ordering';
+import { DetectPaymentAccountUpdate, PlaceOrder, RecordDisputeLost, RecordDisputeWon, RecordHoldReleased, RecordPaymentDisputed, RecordPaymentRefunded, RecordPaymentTaken, RecordRefundFailed } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
@@ -19,14 +19,15 @@ const PaymentEvent = z.object({
 
 type PaymentEvent = z.infer<typeof PaymentEvent>;
 
-const commandFor: Record<PaymentEvent['type'], (objectId: string, accountId: string, receivedAt: string) => Command<void>> = {
-  'v1.checkout.session.completed': (checkoutId, accountId, receivedAt) => new PlaceOrder(checkoutId, accountId, receivedAt),
-  'v1.payment_intent.succeeded': (paymentId, accountId, receivedAt) => new RecordPaymentTaken(accountId, paymentId, receivedAt),
-  'v1.payment_intent.canceled': (paymentId, accountId, receivedAt) => new RecordHoldReleased(accountId, paymentId, receivedAt),
-  'v1.refund.created': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
-  'v1.refund.updated': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
-  'v1.refund.failed': (refundId, accountId, receivedAt) => new RecordRefundFailed(accountId, refundId, receivedAt),
-  'v1.charge.dispute.funds_withdrawn': (disputeId, accountId, receivedAt) => new RecordPaymentDisputed(accountId, disputeId, receivedAt),
+const commandsFor: Record<PaymentEvent['type'], (objectId: string, accountId: string, receivedAt: string) => Command<void>[]> = {
+  'v1.checkout.session.completed': (checkoutId, accountId, receivedAt) => [new PlaceOrder(checkoutId, accountId, receivedAt)],
+  'v1.payment_intent.succeeded': (paymentId, accountId, receivedAt) => [new RecordPaymentTaken(accountId, paymentId, receivedAt)],
+  'v1.payment_intent.canceled': (paymentId, accountId, receivedAt) => [new RecordHoldReleased(accountId, paymentId, receivedAt)],
+  'v1.refund.created': (refundId, accountId, receivedAt) => [new RecordPaymentRefunded(accountId, refundId, receivedAt)],
+  'v1.refund.updated': (refundId, accountId, receivedAt) => [new RecordPaymentRefunded(accountId, refundId, receivedAt)],
+  'v1.refund.failed': (refundId, accountId, receivedAt) => [new RecordRefundFailed(accountId, refundId, receivedAt)],
+  'v1.charge.dispute.funds_withdrawn': (disputeId, accountId, receivedAt) => [new RecordPaymentDisputed(accountId, disputeId, receivedAt)],
+  'v1.charge.dispute.closed': (disputeId, accountId, receivedAt) => [new RecordDisputeWon(accountId, disputeId, receivedAt), new RecordDisputeLost(accountId, disputeId, receivedAt)],
 };
 
 @Controller('webhooks/stripe')
@@ -49,6 +50,8 @@ export class StripeWebhooksController {
   @UseFilters(PaymentNotTakenFilter, PaymentWithoutOrderIdFilter)
   @HttpCode(HttpStatus.OK)
   async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
-    await this.commands.execute(commandFor[event.type](event.related_object.id, event.context, this.clock.now().value()));
+    for (const command of commandsFor[event.type](event.related_object.id, event.context, this.clock.now().value())) {
+      await this.commands.execute(command);
+    }
   }
 }

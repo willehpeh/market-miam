@@ -144,6 +144,27 @@ describe('Recording a payment over HTTP', () => {
     ]);
   });
 
+  it.each([
+    ['won', 'DisputeWon', 'wonAt'],
+    ['lost', 'DisputeLost', 'lostAt'],
+  ] as const)('records a dispute %s from Stripe’s thin v1.charge.dispute.closed', async (state, type, time) => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state: 'open' });
+    await new StripeEvents(app).disputeChanged('evt_test_4', 'v1.charge.dispute.funds_withdrawn', 'du_test_1', accountId).expect(200);
+    payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state });
+
+    await new StripeEvents(app).disputeChanged('evt_test_5', 'v1.charge.dispute.closed', 'du_test_1', accountId);
+
+    expect(await new EventLog(app).ofType(type)).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', disputeId: 'du_test_1', [time]: FIXED_NOW },
+      }),
+    ]);
+  });
+
   it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
