@@ -51,6 +51,13 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     }
   }
 
+  disableCardPayments(accountId: string): void {
+    const held = this.held.get(accountId);
+    if (held) {
+      this.held.set(accountId, { ...held, cardPayments: new CardPaymentsDisabled() });
+    }
+  }
+
   read(accountId: PaymentAccountId): Promise<PaymentAccount> {
     return this.whenReachable(() => {
       const held = this.held.get(accountId.value());
