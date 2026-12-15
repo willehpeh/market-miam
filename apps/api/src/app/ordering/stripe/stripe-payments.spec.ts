@@ -142,6 +142,13 @@ describe('StripePayments on FakeStripe', () => {
     await expect(payments.capture(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
   });
 
+  it.each([500, 503, 429])('leaves a hold held when Stripe answers %i, for it to be tried again', async (status) => {
+    const paymentId = await aHeldPayment();
+    stripe.answerEveryCallWith(status);
+
+    await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+  });
+
   it('throws when Stripe refuses to make a page, which only a bug could cause', async () => {
     stripe.answerEveryCallWith(400);
 
