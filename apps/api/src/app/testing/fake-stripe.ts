@@ -4,6 +4,8 @@ import { StripeDelivery } from './stripe-delivery';
 
 export const FAKE_STRIPE_KEY = 'sk_test_fake';
 
+const KNOWN_EVENT_TYPES = ['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled'];
+
 export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
@@ -94,6 +96,7 @@ export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private readonly pages = new Map<string, FakePage>();
   private readonly paymentMethods = new Map<string, { email: string; name: string }>();
+  private readonly eventDestinations = new Map<string, string[]>();
   private baseUrl = '';
   private accountLinks = 0;
   private loginLinks = 0;
@@ -167,6 +170,10 @@ export class FakeStripe {
     if (page) {
       page.paymentStatus = 'canceled';
     }
+  }
+
+  holdsEventDestination(destinationId: string, enabledEvents: string[] = []): void {
+    this.eventDestinations.set(destinationId, enabledEvents);
   }
 
   answerAfter(ms: number): void {
@@ -310,7 +317,25 @@ export class FakeStripe {
     if (req.method === 'POST' && captured) {
       return this.capture(captured, req.headers['stripe-account'], res);
     }
+    const destinationId = /^\/v2\/core\/event_destinations\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (destinationId) {
+      return this.eventDestination(destinationId, req.method === 'POST' ? (JSON.parse(await bodyOf(req)) as { enabled_events?: string[] }) : {}, res);
+    }
     send(res, 404, { error: { code: 'not_found', message: `No such route: ${req.method} ${url.pathname}` } });
+  }
+
+  private eventDestination(destinationId: string, { enabled_events }: { enabled_events?: string[] }, res: ServerResponse): void {
+    if (!this.eventDestinations.has(destinationId)) {
+      return send(res, 404, { error: { code: 'not_found', message: `No such event_destination: '${destinationId}'` } });
+    }
+    const unknown = (enabled_events ?? []).filter((type) => !KNOWN_EVENT_TYPES.includes(type));
+    if (unknown.length > 0) {
+      return send(res, 400, { error: { message: `You passed invalid Event type(s) in the \`enabled_events\` parameter: \`${unknown.join('`, `')}\`.`, event_type: unknown } });
+    }
+    if (enabled_events) {
+      this.eventDestinations.set(destinationId, enabled_events);
+    }
+    send(res, 200, { id: destinationId, object: 'v2.core.event_destination', enabled_events: this.eventDestinations.get(destinationId), event_payload: 'thin' });
   }
 
   private createAccountLink({ account, use_case }: AccountLinkRequest, res: ServerResponse): void {
