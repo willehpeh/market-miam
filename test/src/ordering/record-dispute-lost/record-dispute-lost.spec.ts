@@ -16,11 +16,13 @@ describe('Record Dispute Lost', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordDisputeLost = (disputeId: string) =>
-    new RecordDisputeLostHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordDisputeLost('acct_test_1', 'pi_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
+  const recordDisputeLost = (disputeId: string) => {
+    payments.showDispute({ disputeId, paymentId: 'pi_test_1', amount: 1850, state: 'lost' });
+    return new RecordDisputeLostHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
+      .execute(new RecordDisputeLost('acct_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
+  };
 
-  it('records a dispute lost', async () => {
+  it('records a dispute Stripe shows lost, from its ID', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
 
     await recordDisputeLost('dp_test_1');
