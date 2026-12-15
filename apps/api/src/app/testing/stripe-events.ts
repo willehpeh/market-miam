@@ -38,6 +38,14 @@ export class StripeEvents {
     );
   }
 
+  paymentCanceled(eventId: string, paymentId: string, accountId: string): Test {
+    return this.deliver(
+      '/webhooks/stripe/payments',
+      STRIPE_PAYMENTS_SIGNING_SECRET,
+      ThinEvent.paymentCanceled(eventId, paymentId, accountId, this.now()),
+    );
+  }
+
   private deliver(path: string, destinationSecret: string, event: ThinEvent): Test {
     const body = event.body();
     return request(this.app.getHttpServer())

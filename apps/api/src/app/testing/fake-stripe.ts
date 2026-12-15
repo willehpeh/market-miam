@@ -317,6 +317,10 @@ export class FakeStripe {
     if (req.method === 'POST' && captured) {
       return this.capture(captured, req.headers['stripe-account'], res);
     }
+    const cancelled = /^\/v1\/payment_intents\/([^/]+)\/cancel$/.exec(url.pathname)?.[1];
+    if (req.method === 'POST' && cancelled) {
+      return this.cancel(cancelled, req.headers['stripe-account'], res);
+    }
     const destinationId = /^\/v2\/core\/event_destinations\/([^/]+)$/.exec(url.pathname)?.[1];
     if (destinationId) {
       return this.eventDestination(destinationId, req.method === 'POST' ? (JSON.parse(await bodyOf(req)) as { enabled_events?: string[] }) : {}, res);
@@ -415,6 +419,25 @@ export class FakeStripe {
       });
     }
     page.paymentStatus = 'succeeded';
+    send(res, 200, this.paymentAsReturned(page));
+  }
+
+  private cancel(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
+    const page = this.pageWithPayment(paymentId, account);
+    if (!page) {
+      return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
+    }
+    if (page.paymentStatus !== 'requires_capture') {
+      return send(res, 400, {
+        error: {
+          type: 'invalid_request_error',
+          code: 'payment_intent_unexpected_state',
+          message: `You cannot cancel this PaymentIntent because it has a status of ${page.paymentStatus}. Only a PaymentIntent with one of the following statuses may be canceled: requires_payment_method, requires_capture, requires_reauthorization, requires_confirmation, requires_action, expired, processing.`,
+          payment_intent: this.paymentAsReturned(page),
+        },
+      });
+    }
+    page.paymentStatus = 'canceled';
     send(res, 200, this.paymentAsReturned(page));
   }
 

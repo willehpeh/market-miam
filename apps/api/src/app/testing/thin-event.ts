@@ -20,6 +20,10 @@ export class ThinEvent {
     return ThinEvent.onAccount(id, 'v1.payment_intent.succeeded', accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
   }
 
+  static paymentCanceled(id: string, paymentId: string, accountId: string, created: string): ThinEvent {
+    return ThinEvent.onAccount(id, 'v1.payment_intent.canceled', accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
+  }
+
   private static onAccount(id: string, type: string, accountId: string, created: string, relatedObject: object): ThinEvent {
     return new ThinEvent({ id, object: 'v2.core.event', type, livemode: false, created, context: accountId, related_object: relatedObject });
   }
