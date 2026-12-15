@@ -41,6 +41,9 @@ import {
   PostgresMarketDayKeyStore,
   PostgresMerchantViews,
   PostgresOrderListViews,
+  PostgresUnansweredOrders,
+  UnansweredOrders,
+  UnansweredOrdersStore,
 } from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
 import { CHECKPOINT_FACTORY } from '../event-sourcing/subscriptions';
@@ -168,6 +171,13 @@ const views = [
   },
   { provide: OrderListViews, useExisting: PostgresOrderListViews },
   { provide: OrderListViewStore, useExisting: PostgresOrderListViews },
+  {
+    provide: PostgresUnansweredOrders,
+    useFactory: (uow: PostgresUnitOfWork) => new PostgresUnansweredOrders(uow),
+    inject: [PostgresUnitOfWork],
+  },
+  { provide: UnansweredOrders, useExisting: PostgresUnansweredOrders },
+  { provide: UnansweredOrdersStore, useExisting: PostgresUnansweredOrders },
 ];
 
 
@@ -232,6 +242,8 @@ const views = [
     MerchantViewStore,
     OrderListViews,
     OrderListViewStore,
+    UnansweredOrders,
+    UnansweredOrdersStore,
   ],
 })
 export class PostgresPersistenceModule implements OnApplicationShutdown {

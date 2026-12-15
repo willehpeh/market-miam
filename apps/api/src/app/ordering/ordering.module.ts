@@ -45,7 +45,11 @@ import {
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
   TradingDays,
+  UnansweredOrders,
+  UnansweredOrdersProjection,
+  UnansweredOrdersStore,
   VendorAppAddresses,
+  WithdrawsHeldOrders,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
@@ -130,6 +134,11 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (store: OrderListViewStore) => new OrderListProjection(store),
       inject: [OrderListViewStore],
     },
+    {
+      provide: UnansweredOrdersProjection,
+      useFactory: (store: UnansweredOrdersStore) => new UnansweredOrdersProjection(store),
+      inject: [UnansweredOrdersStore],
+    },
     PlaceOrderHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
@@ -139,6 +148,11 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       provide: RefundsPaymentsCapturedByHand,
       useFactory: (payments: Payments) => new RefundsPaymentsCapturedByHand(payments),
       inject: [Payments],
+    },
+    {
+      provide: WithdrawsHeldOrders,
+      useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawsHeldOrders(unanswered, orderBooks),
+      inject: [UnansweredOrders, OrderBooks],
     },
     {
       provide: SubscribesToPaymentEvents,
