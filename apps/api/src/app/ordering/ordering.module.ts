@@ -34,6 +34,7 @@ import {
   RecordHoldReleasedHandler,
   RecordPaymentRefundedHandler,
   RefuseOrderHandler,
+  ReleasesHolds,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
   RecordDisputeLostHandler,
@@ -132,6 +133,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     AcceptOrderHandler,
     RefuseOrderHandler,
     { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
+    { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
       provide: SubscribesToPaymentEvents,
       useFactory: (destinations: EventDestinations, config: ConfigService) =>
