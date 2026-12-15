@@ -1,16 +1,21 @@
 import { timer } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SpanStatusCode } from '@opentelemetry/api';
 import { FakeEventDestinations } from '../../testing/fake-event-destinations';
+import { registerSpanCapture } from '../../testing/span-capture';
 import { EventDestinationId } from './event-destinations';
 import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
 
 const DESTINATION = new EventDestinationId('ed_test_payments');
+
+const exporter = registerSpanCapture();
 
 describe('SubscribesToPaymentEvents', () => {
   let destinations: FakeEventDestinations;
   let subscribes: SubscribesToPaymentEvents;
 
   beforeEach(() => {
+    exporter.reset();
     destinations = new FakeEventDestinations();
     subscribes = new SubscribesToPaymentEvents(destinations, DESTINATION, () => timer(0));
   });
@@ -33,5 +38,23 @@ describe('SubscribesToPaymentEvents', () => {
     destinations.comeBack();
 
     await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).toEqual(['v1.checkout.session.completed', 'v1.payment_intent.succeeded']));
+  });
+
+  it('records on its trace each time Stripe couldn’t be reached', async () => {
+    destinations.goUnreachable();
+    subscribes.onApplicationBootstrap();
+    await vi.waitFor(() => expect(destinations.attempts()).toBeGreaterThan(1));
+    destinations.comeBack();
+    await vi.waitFor(() => expect(destinations.enabledEventsOf(DESTINATION)).not.toEqual([]));
+
+    const failures = exporter.getFinishedSpans().map(({ name, attributes, status }) => ({ name, attributes, status: status.code }));
+
+    expect(failures).toEqual(
+      Array(destinations.attempts() - 1).fill({
+        name: 'payment events not set',
+        attributes: { 'event_destination.id': DESTINATION.value(), 'exception.slug': 'payment-events-not-set' },
+        status: SpanStatusCode.ERROR,
+      }),
+    );
   });
 });
