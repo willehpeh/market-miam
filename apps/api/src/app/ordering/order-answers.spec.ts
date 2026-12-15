@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { TokenVerifier } from '@market-miam/auth';
-import { Clock, Instant, StubClock } from '@market-miam/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
+import { FakeClock } from '../testing/fake-clock';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -17,11 +17,10 @@ describe('The vendor’s answer over HTTP', () => {
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
-  let now: string;
-  const clock: Clock = new StubClock(() => new Instant(now));
+  let clock: FakeClock;
 
   beforeEach(async () => {
-    now = FIXED_NOW;
+    clock = new FakeClock(FIXED_NOW);
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
@@ -87,7 +86,7 @@ describe('The vendor’s answer over HTTP', () => {
   });
 
   it('answers 409 with the order’s reason to an answer on an order closed', async () => {
-    now = '2026-06-23T09:11:00.000Z';
+    clock.moveTo('2026-06-23T09:11:00.000Z');
 
     await vendor.acceptOrder('market-1', 'order-1').expect(409, { refused: 'expired' });
   });

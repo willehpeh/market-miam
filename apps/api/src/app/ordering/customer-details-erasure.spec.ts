@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { Clock, Instant, StubClock } from '@market-miam/common';
 import { SHREDDED } from '@market-miam/event-sourcing';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
+import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { holdAnOrderToday } from './an-order-held-today';
@@ -13,19 +13,13 @@ import { CUSTOMER_DETAILS_SWEEP_TICKS } from './customer-details-sweep';
 
 describe('Erasing the day’s customer details', () => {
   let app: INestApplication;
-  let now: string;
   let sweepTicks: Subject<void>;
-  const clock: Clock = new StubClock(() => new Instant(now));
-
-  const sweepAt = (instant: string) => {
-    now = instant;
-    sweepTicks.next();
-  };
+  let clock: FakeClock;
 
   const customerEmail = async (): Promise<unknown> => (await new EventLog(app).ofType('OrderPlaced'))[0].payload['customerEmail'];
 
   beforeEach(async () => {
-    now = FIXED_NOW;
+    clock = new FakeClock(FIXED_NOW);
     sweepTicks = new Subject<void>();
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
@@ -42,7 +36,8 @@ describe('Erasing the day’s customer details', () => {
   });
 
   it('erases the customer’s email at midnight, Paris time, at the end of the market day', async () => {
-    sweepAt('2026-06-23T22:00:00.000Z');
+    clock.moveTo('2026-06-23T22:00:00.000Z');
+    sweepTicks.next();
 
     expect(await customerEmail()).toBe(SHREDDED);
   });

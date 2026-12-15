@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { Clock, Instant, StubClock } from '@market-miam/common';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
+import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
@@ -18,12 +18,11 @@ describe('What becomes of an order’s hold', () => {
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
-  let now: string;
   let sweepTicks: Subject<void>;
-  const clock: Clock = new StubClock(() => new Instant(now));
+  let clock: FakeClock;
 
   beforeEach(async () => {
-    now = FIXED_NOW;
+    clock = new FakeClock(FIXED_NOW);
     sweepTicks = new Subject<void>();
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
@@ -87,7 +86,7 @@ describe('What becomes of an order’s hold', () => {
 
   it('expires an order past its deadline within a minute, its hold then released', async () => {
     await app.get(Subscriptions).drain();
-    now = '2026-06-23T09:11:00.000Z';
+    clock.moveTo('2026-06-23T09:11:00.000Z');
 
     sweepTicks.next();
     await app.get(Subscriptions).drain();
