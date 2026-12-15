@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { Amount, CompletedCheckout, PaidOrder, Payments } from '@market-miam/ordering';
+import { Amount, CompletedCheckout, IssuedRefund, PaidOrder, Payments } from '@market-miam/ordering';
 
 export class StubPayments implements Payments {
   constructor(private readonly refusal: Error) {}
@@ -29,6 +29,10 @@ export class StubPayments implements Payments {
   }
 
   amountTaken(): Promise<Amount> {
+    return Promise.reject(this.refusal);
+  }
+
+  issuedRefund(): Promise<IssuedRefund> {
     return Promise.reject(this.refusal);
   }
 }

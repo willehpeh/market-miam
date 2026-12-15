@@ -6,6 +6,7 @@ import {
   CheckoutId,
   CompletedCheckout,
   CustomerName,
+  IssuedRefund,
   OrderLine,
   PaidOrder,
   PaymentAccountId,
@@ -78,6 +79,10 @@ export class StripePayments implements Payments {
 
   refund(): Promise<void> {
     throw new Error('StripePayments does not refund yet');
+  }
+
+  issuedRefund(): Promise<IssuedRefund> {
+    throw new Error('StripePayments does not read a refund yet');
   }
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {

@@ -1,7 +1,6 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   InMemoryPayments,
-  InvalidAmountError,
   OrderBooks,
   OrderNotPaidError,
   RecordPaymentRefunded,
@@ -24,14 +23,16 @@ describe('Record Payment Refunded', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordRefund = (refundId: string, amount: number) =>
-    new RecordPaymentRefundedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordPaymentRefunded('acct_test_1', 'pi_test_1', refundId, amount, '2026-11-21T12:30:00.000Z'));
+  const recordRefund = (refundId: string, amount: number) => {
+    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state: 'refunded' });
+    return new RecordPaymentRefundedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
+      .execute(new RecordPaymentRefunded('acct_test_1', refundId, '2026-11-21T12:30:00.000Z'));
+  };
 
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
-  ])('records a refund of a paid order %s, with its amount', async (_, history) => {
+  ])('records a refund of a paid order %s from its ID, its payment and amount as Stripe shows them', async (_, history) => {
     given(...history);
 
     await recordRefund('re_test_1', 500);
@@ -110,17 +111,5 @@ describe('Record Payment Refunded', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ ...paymentRefunded({ refundId: 're_test_1', amount: 1850, refundedAt: '2026-11-21T12:30:00.000Z' }) }),
     ]);
-  });
-
-  it.each([
-    ['of nothing', 0],
-    ['below zero', -500],
-    ['holding a fraction of a cent', 500.5],
-  ])('refuses a refund of an amount %s, recording nothing', async (_, amount) => {
-    given(orderPlaced(), orderAccepted(), paymentTaken());
-
-    await expect(recordRefund('re_test_1', amount)).rejects.toThrow(InvalidAmountError);
-
-    expect(store.newEvents()).toEqual([]);
   });
 });

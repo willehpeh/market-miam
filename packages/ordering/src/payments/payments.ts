@@ -1,5 +1,5 @@
 import { Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, CustomerName, HeldOrder, OrderId, OrderLine, PaymentId, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Amount, CustomerName, HeldOrder, OrderId, OrderLine, PaymentId, RefundId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 
@@ -11,6 +11,11 @@ export type CompletedCheckout = {
 export type PaidOrder = {
   marketDay: VendorMarketDay;
   orderId: OrderId;
+};
+
+export type IssuedRefund = {
+  payment: PaymentId;
+  amount: Amount;
 };
 
 export type Checkout = {
@@ -32,4 +37,5 @@ export abstract class Payments {
   abstract refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void>;
   abstract orderOf(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder>;
   abstract amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount>;
+  abstract issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund>;
 }
