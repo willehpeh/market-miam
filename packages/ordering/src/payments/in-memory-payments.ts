@@ -87,6 +87,9 @@ export class InMemoryPayments implements Payments {
 
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     this.refuseIfUnreachable();
+    if (this.released.some((hold) => hold.paymentId === paymentId.value())) {
+      return;
+    }
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 

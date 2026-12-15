@@ -62,8 +62,12 @@ export class StripePayments implements Payments {
     }
   }
 
-  release(): Promise<void> {
-    throw new Error('StripePayments does not release a hold yet');
+  async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, {
+      form: new StripeForm(),
+      idempotencyKey: `release-${paymentId.value()}`,
+      account: accountId.value(),
+    });
   }
 
   refund(): Promise<void> {
