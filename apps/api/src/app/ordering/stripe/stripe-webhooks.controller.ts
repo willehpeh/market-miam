@@ -1,17 +1,25 @@
 import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { DetectPaymentAccountUpdate, PlaceOrder } from '@market-miam/ordering';
+import { DetectPaymentAccountUpdate, PlaceOrder, RecordPaymentTaken } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
 import { DeliveredTo, StripeSignatureGuard } from './stripe-signature.guard';
 
 const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string() }) });
 const PaymentEvent = z.object({
-  type: z.literal('v1.checkout.session.completed'),
+  type: z.enum(['v1.checkout.session.completed', 'v1.payment_intent.succeeded']),
   context: z.string(),
   related_object: z.object({ id: z.string() }),
 });
+
+type PaymentEvent = z.infer<typeof PaymentEvent>;
+
+const commandFor: Record<PaymentEvent['type'], (objectId: string, accountId: string, receivedAt: string) => Command<void>> = {
+  'v1.checkout.session.completed': (checkoutId, accountId, receivedAt) => new PlaceOrder(checkoutId, accountId, receivedAt),
+  'v1.payment_intent.succeeded': (paymentId, accountId, receivedAt) => new RecordPaymentTaken(accountId, paymentId, receivedAt),
+};
 
 @Controller('webhooks/stripe')
 @UseGuards(StripeSignatureGuard)
@@ -31,7 +39,7 @@ export class StripeWebhooksController {
   @Post('payments')
   @DeliveredTo('payments')
   @HttpCode(HttpStatus.OK)
-  async paymentEvent(@Body(shapeOf(PaymentEvent)) event: z.infer<typeof PaymentEvent>): Promise<void> {
-    await this.commands.execute(new PlaceOrder(event.related_object.id, event.context, this.clock.now().value()));
+  async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
+    await this.commands.execute(commandFor[event.type](event.related_object.id, event.context, this.clock.now().value()));
   }
 }

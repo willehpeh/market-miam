@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Clock } from '@market-miam/common';
@@ -6,6 +7,7 @@ import {
   CanTakePaymentsHandler,
   ContinueOnboardingHandler,
   ChecksPaymentAccounts,
+  CollectionCodes,
   OpenPaymentDashboardHandler,
   CustomerDetailsErasures,
   CreatesPaymentAccounts,
@@ -25,6 +27,7 @@ import {
   PaymentAccounts,
   PlaceOrderHandler,
   PublishedStorefronts,
+  RecordPaymentTakenHandler,
   StartCheckoutHandler,
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
@@ -40,6 +43,7 @@ import { CheckoutAttempts } from './checkout-attempts';
 import { CheckoutController } from './checkout.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
+import { RandomCollectionCodes } from './random-collection-codes';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { PublishableKey } from './stripe/publishable-key';
 import { SigningSecret } from './stripe/signing-secret';
@@ -110,6 +114,8 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
       inject: [OrderListViewStore],
     },
     PlaceOrderHandler,
+    { provide: CollectionCodes, useValue: new RandomCollectionCodes(randomInt) },
+    RecordPaymentTakenHandler,
     StartCheckoutHandler,
     CanTakePaymentsHandler,
     ContinueOnboardingHandler,
