@@ -67,14 +67,14 @@ describe('Recording a payment over HTTP', () => {
     ]);
   });
 
-  it('records a payment refunded from Stripe’s thin v1.refund.created', async () => {
+  it.each(['v1.refund.created', 'v1.refund.updated'])('records a payment refunded from Stripe’s thin %s', async (type) => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
     await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
     await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
 
-    await new StripeEvents(app).refundChanged('evt_test_4', 'v1.refund.created', payments.refundOf(new PaymentId('pi_test_1')).value(), accountId);
+    await new StripeEvents(app).refundChanged('evt_test_4', type, payments.refundOf(new PaymentId('pi_test_1')).value(), accountId);
 
     expect(await new EventLog(app).ofType('PaymentRefunded')).toEqual([
       expect.objectContaining({

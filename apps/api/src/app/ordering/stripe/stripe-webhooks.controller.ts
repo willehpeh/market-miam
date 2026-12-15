@@ -24,6 +24,7 @@ const commandFor: Record<PaymentEvent['type'], (objectId: string, accountId: str
   'v1.payment_intent.succeeded': (paymentId, accountId, receivedAt) => new RecordPaymentTaken(accountId, paymentId, receivedAt),
   'v1.payment_intent.canceled': (paymentId, accountId, receivedAt) => new RecordHoldReleased(accountId, paymentId, receivedAt),
   'v1.refund.created': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
+  'v1.refund.updated': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
 };
 
 @Controller('webhooks/stripe')

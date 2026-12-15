@@ -23,6 +23,7 @@ describe('Subscribing to payment events at boot', () => {
         'v1.payment_intent.succeeded',
         'v1.payment_intent.canceled',
         'v1.refund.created',
+        'v1.refund.updated',
       ]),
     );
   });
