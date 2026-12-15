@@ -21,8 +21,10 @@ import {
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
+import { DisputeNotFoundAtStripeError } from './dispute-not-found-at-stripe.error';
 import { OrderMetadata } from './order-metadata';
 import { PaymentIntent } from './payment-intent';
+import { RefundNotFoundAtStripeError } from './refund-not-found-at-stripe.error';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
 import { StripeRefusal } from './stripe-refusal';
@@ -114,12 +116,18 @@ export class StripePayments implements Payments {
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
     const response = await this.stripe.get(`v1/refunds/${refundId.value()}`, accountId.value());
+    if (!response.ok) {
+      throw new RefundNotFoundAtStripeError(accountId, refundId, response.status);
+    }
     const refund = (await response.json()) as StripeRefund;
     return { payment: new PaymentId(refund.payment_intent), amount: new Amount(refund.amount), state: REFUND_STATE[refund.status] };
   }
 
   async raisedDispute(accountId: PaymentAccountId, disputeId: DisputeId): Promise<RaisedDispute> {
     const response = await this.stripe.get(`v1/disputes/${disputeId.value()}`, accountId.value());
+    if (!response.ok) {
+      throw new DisputeNotFoundAtStripeError(accountId, disputeId, response.status);
+    }
     const dispute = (await response.json()) as StripeDispute;
     return { payment: new PaymentId(dispute.payment_intent), amount: new Amount(dispute.amount), state: CLOSED_DISPUTE_STATE[dispute.status] ?? 'open' };
   }

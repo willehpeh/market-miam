@@ -10,6 +10,8 @@ import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error
 import { CheckoutWithoutOrderIdError } from './checkout-without-order-id.error';
 import { PaymentNotFoundAtStripeError } from './payment-not-found-at-stripe.error';
 import { PaymentWithoutOrderIdError } from './payment-without-order-id.error';
+import { DisputeNotFoundAtStripeError } from './dispute-not-found-at-stripe.error';
+import { RefundNotFoundAtStripeError } from './refund-not-found-at-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
@@ -183,6 +185,14 @@ describe('StripePayments on FakeStripe', () => {
 
   it('throws on a payment Stripe has no record of on the account, which only a bug could name', async () => {
     await expect(payments.orderOf(ACCOUNT_ID, new PaymentId('pi_test_unknown'))).rejects.toThrow(PaymentNotFoundAtStripeError);
+  });
+
+  it('throws on a refund Stripe has no record of on the account, which only a bug could name', async () => {
+    await expect(payments.issuedRefund(ACCOUNT_ID, new RefundId('re_test_unknown'))).rejects.toThrow(RefundNotFoundAtStripeError);
+  });
+
+  it('throws on a dispute Stripe has no record of on the account, which only a bug could name', async () => {
+    await expect(payments.raisedDispute(ACCOUNT_ID, new DisputeId('du_test_unknown'))).rejects.toThrow(DisputeNotFoundAtStripeError);
   });
 
   it('throws on a payment naming no order, as a hold placed before payments named their order does', async () => {
