@@ -50,6 +50,10 @@ projects:
                 sync: false
               - key: STRIPE_PAYMENTS_WEBHOOK_SECRET
                 sync: false
+              # The payments event destination, whose events the api sets at boot to those its
+              # webhook takes; its signing secret is the one above. Production's sandbox's.
+              - key: STRIPE_PAYMENTS_EVENT_DESTINATION
+                value: ed_test_61Vuzx8GGlkwgBpJ216Vuz2pK5DPZcidKX9TrkPtA4FE
               # Where Stripe's page sends a customer back to: each storefront's own address.
               - key: STOREFRONT_ADDRESS_PATTERN
                 value: https://{subdomain}.marketmiam.fr

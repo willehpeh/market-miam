@@ -2,8 +2,10 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Url } from '@market-miam/common';
 import { PaymentAccounts, PaymentAccountsUnreachableError, Payments, PaymentsUnreachableError } from '@market-miam/ordering';
+import { EventDestinations } from './event-destinations';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
+import { StripeEventDestinations } from './stripe-event-destinations';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 import { StripePayments } from './stripe-payments';
 
@@ -27,7 +29,12 @@ const stripeFor = (config: ConfigService, unreachable: () => Error) =>
       useFactory: (config: ConfigService) => new StripePayments(stripeFor(config, () => new PaymentsUnreachableError())),
       inject: [ConfigService],
     },
+    {
+      provide: EventDestinations,
+      useFactory: (config: ConfigService) => new StripeEventDestinations(stripeFor(config, () => new PaymentsUnreachableError())),
+      inject: [ConfigService],
+    },
   ],
-  exports: [PaymentAccounts, Payments],
+  exports: [PaymentAccounts, Payments, EventDestinations],
 })
 export class StripeModule {}

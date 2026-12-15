@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { Module } from '@nestjs/common';
+import { timer } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
@@ -36,6 +37,7 @@ import {
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
+import { RetryBackoff } from '../event-sourcing/retry-backoff';
 import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
@@ -46,10 +48,12 @@ import { OrdersController } from './orders.controller';
 import { RandomCollectionCodes } from './random-collection-codes';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { PublishableKey } from './stripe/publishable-key';
+import { EventDestinationId, EventDestinations } from './stripe/event-destinations';
 import { SigningSecret } from './stripe/signing-secret';
 import { StripeEventDestination } from './stripe/stripe-event-destination';
 import { STRIPE_EVENT_DESTINATIONS } from './stripe/stripe-signature.guard';
 import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
+import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events';
 
 @Module({
   imports: [ClockModule],
@@ -114,6 +118,16 @@ import { StripeWebhooksController } from './stripe/stripe-webhooks.controller';
       inject: [OrderListViewStore],
     },
     PlaceOrderHandler,
+    {
+      provide: SubscribesToPaymentEvents,
+      useFactory: (destinations: EventDestinations, config: ConfigService) =>
+        new SubscribesToPaymentEvents(
+          destinations,
+          new EventDestinationId(config.getOrThrow<string>('STRIPE_PAYMENTS_EVENT_DESTINATION')),
+          (failures) => timer(new RetryBackoff().after(failures)),
+        ),
+      inject: [EventDestinations, ConfigService],
+    },
     { provide: CollectionCodes, useValue: new RandomCollectionCodes(randomInt) },
     RecordPaymentTakenHandler,
     StartCheckoutHandler,

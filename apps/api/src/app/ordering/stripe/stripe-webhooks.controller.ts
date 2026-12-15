@@ -5,12 +5,13 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { DetectPaymentAccountUpdate, PlaceOrder, RecordPaymentTaken } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
+import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
 import { DeliveredTo, StripeSignatureGuard } from './stripe-signature.guard';
 
 const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string() }) });
 const PaymentEvent = z.object({
-  type: z.enum(['v1.checkout.session.completed', 'v1.payment_intent.succeeded']),
+  type: z.enum(PAYMENT_EVENT_TYPES),
   context: z.string(),
   related_object: z.object({ id: z.string() }),
 });
