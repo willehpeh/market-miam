@@ -14,17 +14,12 @@ export class StripeCustomer implements Customer {
     private readonly email: string,
   ) {}
 
-  async pays(address: Url): Promise<CheckoutId> {
-    const checkoutId = checkoutIdAt(address);
-    const card = await this.post('v1/payment_methods', {
-      type: 'card',
-      'card[token]': 'tok_visa',
-      'billing_details[email]': this.email,
-      'billing_details[name]': 'Test customer',
-    });
-    const { id } = (await card.json()) as { id: string };
-    await this.post(`v1/payment_pages/${checkoutId.value()}/confirm`, { payment_method: id });
-    return checkoutId;
+  pays(address: Url): Promise<CheckoutId> {
+    return this.paysWith(address, 'tok_visa');
+  }
+
+  paysThenDisputes(address: Url): Promise<CheckoutId> {
+    return this.paysWith(address, 'tok_createDispute');
   }
 
   async landsAfterPaying(address: Url): Promise<string> {
@@ -33,6 +28,19 @@ export class StripeCustomer implements Customer {
 
   async goesBackFrom(address: Url): Promise<string | undefined> {
     return (await this.pageAt(address)).cancel_url ?? undefined;
+  }
+
+  private async paysWith(address: Url, cardToken: string): Promise<CheckoutId> {
+    const checkoutId = checkoutIdAt(address);
+    const card = await this.post('v1/payment_methods', {
+      type: 'card',
+      'card[token]': cardToken,
+      'billing_details[email]': this.email,
+      'billing_details[name]': 'Test customer',
+    });
+    const { id } = (await card.json()) as { id: string };
+    await this.post(`v1/payment_pages/${checkoutId.value()}/confirm`, { payment_method: id });
+    return checkoutId;
   }
 
   private async pageAt(address: Url): Promise<{ success_url: string; cancel_url: string | null }> {

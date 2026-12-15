@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryPayments, RefundsForfeitedOrders } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderForfeitedByVendor, orderPlaced, paymentTaken } from '../order-events';
+import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Refunds Forfeited Orders', () => {
   let store: InMemoryEventStore;
@@ -10,6 +11,7 @@ describe('Refunds Forfeited Orders', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
+    payments.complete('cs_test_1', TestCompletedCheckout.valid());
     subscription = new PollingSubscription(store, new RefundsForfeitedOrders(payments), new InMemoryCheckpoint('refunds-forfeited-orders'));
   });
 

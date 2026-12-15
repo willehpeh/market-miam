@@ -4,7 +4,23 @@ import { StripeDelivery } from './stripe-delivery';
 
 export const FAKE_STRIPE_KEY = 'sk_test_fake';
 
-const KNOWN_EVENT_TYPES = ['v1.checkout.session.completed', 'v1.payment_intent.succeeded', 'v1.payment_intent.canceled'];
+const KNOWN_EVENT_TYPES = [
+  'v1.checkout.session.completed',
+  'v1.payment_intent.succeeded',
+  'v1.payment_intent.canceled',
+  'v1.refund.created',
+  'v1.refund.updated',
+  'v1.refund.failed',
+  'v1.charge.refunded',
+  'v1.charge.refund.updated',
+  'v1.charge.dispute.created',
+  'v1.charge.dispute.updated',
+  'v1.charge.dispute.funds_withdrawn',
+  'v1.charge.dispute.funds_reinstated',
+  'v1.charge.dispute.closed',
+];
+
+const DISPUTE_CARD = 'tok_createDispute';
 
 export interface FakeStripeAccount {
   id: string;
@@ -36,7 +52,25 @@ interface FakePage {
   lines: FakePageLine[];
   paymentIntent: string | null;
   paymentStatus: 'requires_capture' | 'succeeded' | 'canceled';
-  customer: { email: string; name: string } | null;
+  customer: FakePaymentMethod | null;
+}
+
+type FakePaymentMethod = { email: string; name: string; token: string };
+
+interface FakeRefund {
+  id: string;
+  account: string;
+  paymentIntent: string;
+  amount: number;
+  status: string;
+}
+
+interface FakeDispute {
+  id: string;
+  account: string;
+  paymentIntent: string;
+  amount: number;
+  status: string;
 }
 
 class ReceivedForm {
@@ -95,7 +129,10 @@ type AccountLinkRequest = {
 export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private readonly pages = new Map<string, FakePage>();
-  private readonly paymentMethods = new Map<string, { email: string; name: string }>();
+  private readonly paymentMethods = new Map<string, FakePaymentMethod>();
+  private readonly refunds = new Map<string, FakeRefund>();
+  private readonly refundsByKey = new Map<string, FakeRefund>();
+  private readonly disputes = new Map<string, FakeDispute>();
   private readonly eventDestinations = new Map<string, string[]>();
   private baseUrl = '';
   private accountLinks = 0;
@@ -172,6 +209,28 @@ export class FakeStripe {
     }
   }
 
+  moveRefundTo(refundId: string, status: string): void {
+    const refund = this.refunds.get(refundId);
+    if (refund) {
+      refund.status = status;
+    }
+  }
+
+  moveDisputeTo(disputeId: string, status: string): void {
+    const dispute = this.disputes.get(disputeId);
+    if (dispute) {
+      dispute.status = status;
+    }
+  }
+
+  refundOf(paymentId: string): string {
+    return this.heldFor(paymentId, this.refunds, 'refund');
+  }
+
+  disputeOf(paymentId: string): string {
+    return this.heldFor(paymentId, this.disputes, 'dispute');
+  }
+
   holdsEventDestination(destinationId: string, enabledEvents: string[] = []): void {
     this.eventDestinations.set(destinationId, enabledEvents);
   }
@@ -191,6 +250,14 @@ export class FakeStripe {
 
   accountsMadeFor(registrationId: string): string[] {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
+  }
+
+  private heldFor(paymentId: string, held: Map<string, { id: string; paymentIntent: string }>, kind: string): string {
+    const found = [...held.values()].find((each) => each.paymentIntent === paymentId);
+    if (!found) {
+      throw new Error(`FakeStripe holds no ${kind} of ${paymentId}`);
+    }
+    return found.id;
   }
 
   private asReturned(account: FakeStripeAccount, include: string[]): object {
@@ -288,7 +355,7 @@ export class FakeStripe {
     if (req.method === 'POST' && url.pathname === '/v1/payment_methods') {
       const form = new URLSearchParams(await bodyOf(req));
       const id = `pm_fake_${this.paymentMethods.size + 1}`;
-      this.paymentMethods.set(id, { email: form.get('billing_details[email]') ?? '', name: form.get('billing_details[name]') ?? '' });
+      this.paymentMethods.set(id, { email: form.get('billing_details[email]') ?? '', name: form.get('billing_details[name]') ?? '', token: form.get('card[token]') ?? '' });
       return send(res, 200, { id, object: 'payment_method' });
     }
     const confirmed = /^\/v1\/payment_pages\/([^/]+)\/confirm$/.exec(url.pathname)?.[1];
@@ -320,6 +387,25 @@ export class FakeStripe {
     const cancelled = /^\/v1\/payment_intents\/([^/]+)\/cancel$/.exec(url.pathname)?.[1];
     if (req.method === 'POST' && cancelled) {
       return this.cancel(cancelled, req.headers['stripe-account'], res);
+    }
+    if (req.method === 'POST' && url.pathname === '/v1/refunds') {
+      return this.refund(new URLSearchParams(await bodyOf(req)).get('payment_intent') ?? '', req.headers['idempotency-key'], req.headers['stripe-account'], res);
+    }
+    const refundId = /^\/v1\/refunds\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (req.method === 'GET' && refundId) {
+      const refund = this.refunds.get(refundId);
+      if (!refund || refund.account !== (req.headers['stripe-context'] ?? req.headers['stripe-account'])) {
+        return send(res, 404, { error: { code: 'resource_missing', param: 'refund', message: `No such refund: '${refundId}'` } });
+      }
+      return send(res, 200, this.refundAsReturned(refund));
+    }
+    const disputeId = /^\/v1\/disputes\/([^/]+)$/.exec(url.pathname)?.[1];
+    if (req.method === 'GET' && disputeId) {
+      const dispute = this.disputes.get(disputeId);
+      if (!dispute || dispute.account !== (req.headers['stripe-context'] ?? req.headers['stripe-account'])) {
+        return send(res, 404, { error: { code: 'resource_missing', param: 'dispute', message: `No such dispute: '${disputeId}'` } });
+      }
+      return send(res, 200, { id: dispute.id, object: 'dispute', amount: dispute.amount, currency: 'eur', payment_intent: dispute.paymentIntent, status: dispute.status });
     }
     const destinationId = /^\/v2\/core\/event_destinations\/([^/]+)$/.exec(url.pathname)?.[1];
     if (destinationId) {
@@ -420,6 +506,45 @@ export class FakeStripe {
     }
     page.paymentStatus = 'succeeded';
     send(res, 200, this.paymentAsReturned(page));
+    if (page.customer?.token === DISPUTE_CARD) {
+      const id = `du_fake_${this.disputes.size + 1}`;
+      this.disputes.set(id, { id, account: page.account, paymentIntent: paymentId, amount: this.totalOf(page), status: 'needs_response' });
+    }
+  }
+
+  private refund(paymentId: string, key: string | string[] | undefined, account: string | string[] | undefined, res: ServerResponse): void {
+    const replayed = typeof key === 'string' ? this.refundsByKey.get(key) : undefined;
+    if (replayed) {
+      return send(res, 200, this.refundAsReturned(replayed));
+    }
+    const page = this.pageWithPayment(paymentId, account);
+    if (!page) {
+      return send(res, 404, { error: { code: 'resource_missing', param: 'payment_intent', message: `No such payment_intent: '${paymentId}'` } });
+    }
+    if (page.paymentStatus !== 'succeeded') {
+      return send(res, 400, {
+        error: {
+          type: 'invalid_request_error',
+          message: `This uncaptured Charge was created by a PaymentIntent (${paymentId}). You must cancel the PaymentIntent to reverse the authorization instead of refunding the Charge directly.`,
+        },
+      });
+    }
+    if ([...this.disputes.values()].some((dispute) => dispute.paymentIntent === paymentId)) {
+      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_disputed', message: `Charge ch_fake_${page.id} has been charged back; cannot issue a refund.` } });
+    }
+    if ([...this.refunds.values()].some((refund) => refund.paymentIntent === paymentId)) {
+      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_already_refunded', message: `Charge ch_fake_${page.id} has already been refunded.` } });
+    }
+    const refund = { id: `re_fake_${this.refunds.size + 1}`, account: page.account, paymentIntent: paymentId, amount: this.totalOf(page), status: 'succeeded' };
+    this.refunds.set(refund.id, refund);
+    if (typeof key === 'string') {
+      this.refundsByKey.set(key, refund);
+    }
+    send(res, 200, this.refundAsReturned(refund));
+  }
+
+  private refundAsReturned(refund: FakeRefund): object {
+    return { id: refund.id, object: 'refund', amount: refund.amount, currency: 'eur', payment_intent: refund.paymentIntent, status: refund.status };
   }
 
   private cancel(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
@@ -445,8 +570,12 @@ export class FakeStripe {
     return [...this.pages.values()].find((held) => held.paymentIntent === paymentId && (account === undefined || held.account === account));
   }
 
+  private totalOf(page: FakePage): number {
+    return page.lines.reduce((sum, line) => sum + line.unitAmount * line.quantity, 0);
+  }
+
   private paymentAsReturned(page: FakePage): object {
-    const total = page.lines.reduce((sum, line) => sum + line.unitAmount * line.quantity, 0);
+    const total = this.totalOf(page);
     return {
       id: page.paymentIntent,
       object: 'payment_intent',
@@ -469,7 +598,7 @@ export class FakeStripe {
       status: page.paymentIntent ? 'complete' : 'open',
       payment_status: 'unpaid',
       payment_intent: page.paymentIntent,
-      customer_details: page.customer,
+      customer_details: page.customer ? { email: page.customer.email, name: page.customer.name } : null,
       line_items: expand.includes('line_items')
         ? {
             object: 'list',

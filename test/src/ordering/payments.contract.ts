@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, VendorMarketDay } from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, DisputeId, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, RefundId, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
+  paysThenDisputes(address: Url): Promise<CheckoutId>;
   landsAfterPaying(address: Url): Promise<string | undefined>;
   goesBackFrom(address: Url): Promise<string | undefined>;
 }
@@ -13,6 +14,8 @@ export type PaymentsUnderTest = {
   payments: Payments;
   accountId: PaymentAccountId;
   customer(email: string): Customer;
+  refundOf(paymentId: PaymentId): Promise<RefundId>;
+  disputeOf(paymentId: PaymentId): Promise<DisputeId>;
 };
 
 export function aCheckout(): Checkout {

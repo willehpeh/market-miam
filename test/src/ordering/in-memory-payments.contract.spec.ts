@@ -12,6 +12,10 @@ class InMemoryCustomer implements Customer {
     return this.payments.payAt(address, this.email);
   }
 
+  async paysThenDisputes(address: Url): Promise<CheckoutId> {
+    return this.payments.payDisputingAt(address, this.email);
+  }
+
   async landsAfterPaying(address: Url): Promise<string | undefined> {
     return this.payments.checkoutAt(address.value())?.successAddress;
   }
@@ -27,5 +31,7 @@ paymentsContract('InMemoryPayments', () => {
     payments,
     accountId: new PaymentAccountId('acct_1'),
     customer: (email) => new InMemoryCustomer(payments, email),
+    refundOf: async (paymentId) => payments.refundOf(paymentId),
+    disputeOf: async (paymentId) => payments.disputeOf(paymentId),
   };
 });

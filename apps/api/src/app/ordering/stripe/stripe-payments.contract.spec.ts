@@ -1,7 +1,7 @@
 import { Url } from '@market-miam/common';
 import { afterEach, beforeEach } from 'vitest';
 import { paymentsContract } from '@market-miam/testing';
-import { PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { DisputeId, PaymentAccountId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
@@ -26,4 +26,6 @@ paymentsContract('StripePayments on FakeStripe', () => ({
   payments: new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError())),
   accountId: new PaymentAccountId(ACCOUNT),
   customer: (email) => new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, email),
+  refundOf: async (paymentId) => new RefundId(stripe.refundOf(paymentId.value())),
+  disputeOf: async (paymentId) => new DisputeId(stripe.disputeOf(paymentId.value())),
 }));

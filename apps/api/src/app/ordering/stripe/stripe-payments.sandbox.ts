@@ -2,7 +2,7 @@ import { Url } from '@market-miam/common';
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
-import { CustomerName, PaymentAccountId, PaymentId, PaymentsUnreachableError } from '@market-miam/ordering';
+import { CustomerName, DisputeId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
@@ -36,10 +36,25 @@ afterAll(async () => {
 const payments = new StripePayments(stripe);
 const accountId = new PaymentAccountId(account);
 
+async function firstOf(list: string, paymentId: PaymentId, withinMs = 30_000): Promise<string> {
+  const deadline = Date.now() + withinMs;
+  while (Date.now() < deadline) {
+    const response = await stripe.get(`v1/${list}?payment_intent=${paymentId.value()}`, account);
+    const { data } = (await response.json()) as { data: { id: string }[] };
+    if (data.length > 0) {
+      return data[0].id;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new Error(`Stripe showed none of ${list} on ${paymentId.value()} within ${withinMs} ms`);
+}
+
 paymentsContract("StripePayments on Stripe's sandbox", () => ({
   payments,
   accountId,
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
+  refundOf: async (paymentId) => new RefundId(await firstOf('refunds', paymentId)),
+  disputeOf: async (paymentId) => new DisputeId(await firstOf('disputes', paymentId)),
 }));
 
 describe("StripePayments on Stripe's sandbox, what the port can't show", () => {

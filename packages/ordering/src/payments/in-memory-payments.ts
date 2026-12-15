@@ -1,5 +1,5 @@
 import { Email, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, CustomerName, OrderId, OrderLine, OrderLineSnapshot, PaymentId, VendorMarketDay } from '../order';
+import { AcceptedTermsOfSale, Amount, CustomerName, DisputeId, OrderId, OrderLine, OrderLineSnapshot, PaymentId, RefundId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { CheckoutId } from './checkout-id';
 import { PaymentNotTakenError } from './payment-not-taken.error';
@@ -22,6 +22,10 @@ type StartedCheckout = {
 
 type Hold = { accountId: string; paymentId: string };
 
+export type ShownRefund = { refundId: string; paymentId: string; amount: number; state: 'pending' | 'refunded' | 'failed' | 'cancelled' };
+
+export type ShownDispute = { disputeId: string; paymentId: string; amount: number; state: 'open' | 'won' | 'lost' | 'inquiryClosed' };
+
 export type CompletedPage = {
   vendorId: string;
   order: {
@@ -42,6 +46,9 @@ export class InMemoryPayments implements Payments {
   private readonly captured: Hold[] = [];
   private readonly released: Hold[] = [];
   private readonly refunded: Hold[] = [];
+  private readonly refunds = new Map<string, ShownRefund>();
+  private readonly disputes = new Map<string, ShownDispute>();
+  private readonly disputing = new Set<string>();
   private reachable = true;
 
   goUnreachable(): void {
@@ -79,6 +86,36 @@ export class InMemoryPayments implements Payments {
     return new CheckoutId(checkoutId);
   }
 
+  payDisputingAt(address: Url, customerEmail: string): CheckoutId {
+    const checkoutId = this.payAt(address, customerEmail);
+    this.disputing.add(this.pageAt(checkoutId).order.paymentId);
+    return checkoutId;
+  }
+
+  showRefund(refund: ShownRefund): void {
+    this.refunds.set(refund.refundId, refund);
+  }
+
+  showDispute(dispute: ShownDispute): void {
+    this.disputes.set(dispute.disputeId, dispute);
+  }
+
+  refundOf(paymentId: PaymentId): RefundId {
+    const refund = [...this.refunds.values()].find((shown) => shown.paymentId === paymentId.value());
+    if (!refund) {
+      throw new Error(`No refund of ${paymentId.value()}`);
+    }
+    return new RefundId(refund.refundId);
+  }
+
+  disputeOf(paymentId: PaymentId): DisputeId {
+    const dispute = [...this.disputes.values()].find((shown) => shown.paymentId === paymentId.value());
+    if (!dispute) {
+      throw new Error(`No dispute of ${paymentId.value()}`);
+    }
+    return new DisputeId(dispute.disputeId);
+  }
+
   async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName, successAddress, cancelAddress }: Checkout): Promise<Url> {
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
     this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()), successAddress: successAddress.value(), cancelAddress: cancelAddress.value() });
@@ -91,6 +128,9 @@ export class InMemoryPayments implements Payments {
       return;
     }
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
+    if (this.disputing.has(paymentId.value())) {
+      this.showDispute({ disputeId: `du_${this.disputes.size + 1}`, paymentId: paymentId.value(), amount: this.totalOf(paymentId), state: 'open' });
+    }
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -100,7 +140,11 @@ export class InMemoryPayments implements Payments {
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     this.refuseIfUnreachable();
+    if (this.refunded.some((hold) => hold.paymentId === paymentId.value())) {
+      return;
+    }
     this.refunded.push({ accountId: accountId.value(), paymentId: paymentId.value() });
+    this.showRefund({ refundId: `re_${this.refunds.size + 1}`, paymentId: paymentId.value(), amount: this.totalOf(paymentId), state: 'refunded' });
   }
 
   async orderOf(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaidOrder> {
@@ -110,11 +154,11 @@ export class InMemoryPayments implements Payments {
   }
 
   async amountTaken(_accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
-    const page = this.pageOf(paymentId);
+    const total = this.totalOf(paymentId);
     if (!this.captured.some((hold) => hold.paymentId === paymentId.value())) {
       throw new PaymentNotTakenError(paymentId);
     }
-    return new Amount(page.order.lines.map(OrderLine.from).reduce((total, line) => total + line.total(), 0));
+    return new Amount(total);
   }
 
   capturedPayments(): Hold[] {
@@ -134,10 +178,7 @@ export class InMemoryPayments implements Payments {
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
-    const page = this.completedPages.get(checkoutId.value());
-    if (!page) {
-      throw new Error(`No completed checkout ${checkoutId.value()}`);
-    }
+    const page = this.pageAt(checkoutId);
     const { orderId, marketId, date, lines, paymentId, acceptedTermsOfSale, customerName, customerEmail } = page.order;
     return {
       marketDay: VendorMarketDay.from({ vendorId: page.vendorId, marketId, date }),
@@ -151,6 +192,18 @@ export class InMemoryPayments implements Payments {
         customerEmail: new Email(customerEmail),
       },
     };
+  }
+
+  private pageAt(checkoutId: CheckoutId): CompletedPage {
+    const page = this.completedPages.get(checkoutId.value());
+    if (!page) {
+      throw new Error(`No completed checkout ${checkoutId.value()}`);
+    }
+    return page;
+  }
+
+  private totalOf(paymentId: PaymentId): number {
+    return this.pageOf(paymentId).order.lines.map(OrderLine.from).reduce((total, line) => total + line.total(), 0);
   }
 
   private pageOf(paymentId: PaymentId): CompletedPage {
