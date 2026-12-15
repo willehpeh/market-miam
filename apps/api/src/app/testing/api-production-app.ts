@@ -7,7 +7,7 @@ import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
 import { FAKE_STRIPE_KEY } from './fake-stripe';
-import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
+import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
@@ -30,6 +30,7 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
     STRIPE_PUBLISHABLE_KEY: 'pk_test_fake',
     STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
+    STRIPE_PAYMENTS_EVENT_DESTINATION: PAYMENTS_EVENT_DESTINATION,
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
     VENDOR_APP_URL: 'https://vendor.marketmiam.test',
   });

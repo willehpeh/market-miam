@@ -1,5 +1,5 @@
 import { PaymentsUnreachableError } from '@market-miam/ordering';
-import { EventDestinationId, EventDestinations } from '../ordering/stripe/event-destinations';
+import { EventDestinationId, EventDestinations } from './event-destinations';
 
 export class FakeEventDestinations implements EventDestinations {
   private readonly enabledEvents = new Map<string, string[]>();

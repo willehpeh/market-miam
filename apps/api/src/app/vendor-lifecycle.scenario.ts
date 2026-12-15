@@ -8,6 +8,7 @@ import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { StripeDelivery } from './testing/stripe-delivery';
+import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
 import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
@@ -69,6 +70,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     auth0 = new FakeAuth0();
     stripe = new FakeStripe();
     stripeUrl = await stripe.start();
+    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
     app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl });
     stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`));
   });

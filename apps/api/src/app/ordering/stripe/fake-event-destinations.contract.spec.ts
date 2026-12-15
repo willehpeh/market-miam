@@ -1,5 +1,5 @@
-import { EventDestinationId } from '../ordering/stripe/event-destinations';
-import { eventDestinationsContract } from './event-destinations.contract';
+import { EventDestinationId } from './event-destinations';
+import { eventDestinationsContract } from '../../testing/event-destinations.contract';
 import { FakeEventDestinations } from './fake-event-destinations';
 
 eventDestinationsContract('FakeEventDestinations', () => {

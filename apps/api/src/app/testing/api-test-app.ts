@@ -33,7 +33,9 @@ import { globalFilters } from '../global-filters';
 import { applicationOptions } from '../application-options';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
-import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
+import { EventDestinations } from '../ordering/stripe/event-destinations';
+import { FakeEventDestinations } from '../ordering/stripe/fake-event-destinations';
+import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
 export const testVendor: VerifiedVendor = {
   vendorId: new VendorId('acme-bakery'),
@@ -58,6 +60,7 @@ export interface ApiTestOptions {
   // Vendors' sign-in accounts, as the invitation processor opens them.
   vendorAccounts?: InMemoryVendorAccounts;
   paymentAccounts?: PaymentAccounts;
+  eventDestinations?: FakeEventDestinations;
   payments?: InMemoryPayments;
 }
 
@@ -71,6 +74,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     vendorAccounts = new InMemoryVendorAccounts(),
     paymentAccounts = new InMemoryPaymentAccounts(),
     payments = new InMemoryPayments(),
+    eventDestinations = new FakeEventDestinations(),
   } = options;
   const builder = Test.createTestingModule({
     imports: [
@@ -82,6 +86,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
           () => ({
             STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
             STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
+            STRIPE_PAYMENTS_EVENT_DESTINATION: PAYMENTS_EVENT_DESTINATION,
             STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
             STRIPE_PUBLISHABLE_KEY: FAKE_PUBLISHABLE_KEY,
             VENDOR_APP_URL: 'https://vendor.marketmiam.test',
@@ -109,6 +114,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
   builder.overrideProvider(VendorAccounts).useValue(vendorAccounts);
   builder.overrideProvider(PaymentAccounts).useValue(paymentAccounts);
   builder.overrideProvider(Payments).useValue(payments);
+  builder.overrideProvider(EventDestinations).useValue(eventDestinations);
   if (clock) {
     builder.overrideProvider(Clock).useValue(clock);
   }

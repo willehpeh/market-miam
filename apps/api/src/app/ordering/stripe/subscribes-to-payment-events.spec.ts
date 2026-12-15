@@ -1,7 +1,7 @@
 import { timer } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpanStatusCode } from '@opentelemetry/api';
-import { FakeEventDestinations } from '../../testing/fake-event-destinations';
+import { FakeEventDestinations } from './fake-event-destinations';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { EventDestinationId } from './event-destinations';
 import { SubscribesToPaymentEvents } from './subscribes-to-payment-events';
