@@ -165,6 +165,16 @@ describe('Recording a payment over HTTP', () => {
     ]);
   });
 
+  it('dates a payment event by when Stripe sent it, not when it arrived', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId, { created: '2026-06-23T08:58:30.000Z' });
+
+    expect(await new EventLog(app).ofType('OrderPlaced')).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ placedAt: '2026-06-23T08:58:30.000Z' }) }),
+    ]);
+  });
+
   it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
