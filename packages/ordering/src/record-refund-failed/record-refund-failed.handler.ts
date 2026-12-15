@@ -15,7 +15,10 @@ export class RecordRefundFailedHandler implements ICommandHandler<RecordRefundFa
   async execute({ accountId, refundId, failedAt }: RecordRefundFailed): Promise<void> {
     const account = new PaymentAccountId(accountId);
     const refund = new RefundId(refundId);
-    const { payment, amount } = await this.payments.issuedRefund(account, refund);
+    const { payment, amount, state } = await this.payments.issuedRefund(account, refund);
+    if (state !== 'failed') {
+      return;
+    }
     const { marketDay, orderId } = await this.payments.orderOf(account, payment);
     const book = await this.orderBooks.forDay(marketDay);
     book.recordRefundFailure(orderId, refund, amount, new Instant(failedAt));

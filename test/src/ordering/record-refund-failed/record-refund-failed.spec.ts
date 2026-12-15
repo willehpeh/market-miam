@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, ShownRefund, UnknownRefundError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentRefunded, paymentTaken, refundFailed } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -16,8 +16,8 @@ describe('Record Refund Failed', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordFailure = (refundId: string, amount: number) => {
-    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state: 'failed' });
+  const recordFailure = (refundId: string, amount: number, state: ShownRefund['state'] = 'failed') => {
+    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state });
     return new RecordRefundFailedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
       .execute(new RecordRefundFailed('acct_test_1', refundId, '2026-11-21T14:00:00.000Z'));
   };
@@ -33,6 +33,14 @@ describe('Record Refund Failed', () => {
         ...refundFailed({ refundId: 're_test_1', amount: 500, failedAt: '2026-11-21T14:00:00.000Z' }),
       }),
     ]);
+  });
+
+  it('records nothing while Stripe shows the refund refunded', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
+
+    await recordFailure('re_test_1', 500, 'refunded');
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('records nothing for a failure already recorded', async () => {
