@@ -38,8 +38,9 @@ projection is wired, nothing dispatches the expiry, and the view has no Postgres
    ordering. Rejected: seeding a new processor's checkpoint at the head of the log, machinery the subscriptions don't
    have, for a deploy with nothing to replay.
 
-Defaults: one refusal filter on the orders controller, not global, so a payment webhook's `UnknownOrderError` still
-goes unanswered for Stripe to retry; `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` every minute from
+Defaults: one filter per refusal on the orders controller, not global, so a payment webhook's `UnknownOrderError`
+still goes unanswered for Stripe to retry; one filter for all three would choose the status by the error's class, and
+one error answering its own status puts HTTP in Ordering (decided 2026-12-15, as `CheckoutController`'s filters); `UnansweredOrdersSweep` dispatching `ExpireUnansweredOrders` every minute from
 boot, its ticks injected as `CustomerDetailsSweep`'s are; `PostgresUnansweredOrders`, table `unanswered_orders`
 (`order_id` the key, `vendor_id`, `market_id`, `day`, `answer_by`), indexed by `answer_by` and by `vendor_id`, in
 migration `0036`, wired in the Postgres persistence module, the in-memory view in the in-memory one; `VendorApi`
