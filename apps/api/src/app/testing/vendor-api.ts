@@ -112,6 +112,14 @@ export class VendorApi {
     return this.call('get', '/orders/today').query({ market: marketId });
   }
 
+  acceptOrder(marketId: string, orderId: string): Test {
+    return this.call('post', `/orders/today/${marketId}/${orderId}/acceptance`);
+  }
+
+  refuseOrder(marketId: string, orderId: string): Test {
+    return this.call('post', `/orders/today/${marketId}/${orderId}/refusal`);
+  }
+
   private call(verb: Verb, path: string): Test {
     return request(this.app.getHttpServer())[verb](path).set('Authorization', `Bearer ${this.token}`);
   }
