@@ -61,7 +61,7 @@ export interface ApiTestOptions {
   vendorAccounts?: InMemoryVendorAccounts;
   paymentAccounts?: PaymentAccounts;
   eventDestinations?: FakeEventDestinations;
-  payments?: InMemoryPayments;
+  payments?: Payments;
 }
 
 export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilder {
