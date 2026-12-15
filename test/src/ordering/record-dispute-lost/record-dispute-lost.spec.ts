@@ -22,7 +22,7 @@ describe('Record Dispute Lost', () => {
       .execute(new RecordDisputeLost('acct_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
   };
 
-  it('records a dispute Stripe shows lost, from its ID', async () => {
+  it('records a dispute Stripe shows lost', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
 
     await recordDisputeLost('dp_test_1');

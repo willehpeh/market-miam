@@ -22,7 +22,7 @@ describe('Record Refund Failed', () => {
       .execute(new RecordRefundFailed('acct_test_1', refundId, '2026-11-21T14:00:00.000Z'));
   };
 
-  it('records the failure once Stripe shows the refund failed, with its payment and amount', async () => {
+  it('records a refund’s failure once Stripe shows it failed, with its amount', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
     await recordFailure('re_test_1', 500);
@@ -35,7 +35,7 @@ describe('Record Refund Failed', () => {
     ]);
   });
 
-  it('records nothing while Stripe shows the refund refunded', async () => {
+  it('records nothing while Stripe shows the refund made, not failed', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
     await recordFailure('re_test_1', 500, 'refunded');

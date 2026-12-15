@@ -32,7 +32,7 @@ describe('Record Payment Disputed', () => {
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
-  ])('records a dispute on a paid order %s from its ID, its payment and amount as Stripe shows them', async (_, history) => {
+  ])('records the dispute Stripe shows on a paid order %s, with its amount', async (_, history) => {
     given(...history);
 
     await recordDispute('dp_test_1');

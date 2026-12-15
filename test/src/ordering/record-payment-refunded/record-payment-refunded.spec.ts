@@ -33,7 +33,7 @@ describe('Record Payment Refunded', () => {
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
-  ])('records a refund of a paid order %s from its ID, its payment and amount as Stripe shows them', async (_, history) => {
+  ])('records the refund Stripe shows on a paid order %s, with its amount', async (_, history) => {
     given(...history);
 
     await recordRefund('re_test_1', 500);

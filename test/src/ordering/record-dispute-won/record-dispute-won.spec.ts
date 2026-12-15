@@ -22,7 +22,7 @@ describe('Record Dispute Won', () => {
       .execute(new RecordDisputeWon('acct_test_1', disputeId, '2026-12-20T09:00:00.000Z'));
   };
 
-  it('records a dispute Stripe shows won, from its ID', async () => {
+  it('records a dispute Stripe shows won', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
 
     await recordDisputeWon('dp_test_1');
