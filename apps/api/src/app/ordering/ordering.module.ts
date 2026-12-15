@@ -7,6 +7,7 @@ import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
   CanTakePaymentsHandler,
+  CapturesPayments,
   ContinueOnboardingHandler,
   ChecksPaymentAccounts,
   CollectionCodes,
@@ -27,6 +28,7 @@ import {
   OrderListViewStore,
   PaymentAccountNotices,
   PaymentAccounts,
+  Payments,
   PlaceOrderHandler,
   PublishedStorefronts,
   RecordHoldReleasedHandler,
@@ -129,6 +131,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     PlaceOrderHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
+    { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
     {
       provide: SubscribesToPaymentEvents,
       useFactory: (destinations: EventDestinations, config: ConfigService) =>
