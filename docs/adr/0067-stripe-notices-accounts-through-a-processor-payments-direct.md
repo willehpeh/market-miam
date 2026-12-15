@@ -149,6 +149,18 @@ Honeycomb, split it by account.
   refused (`OrderNotPaidError`), closed or not, and one never placed is unknown. Rejected: a mismatch thrown after its
   record, which reads as a failed request; a projection read back in the same transaction, which answers what the
   book already knows; the typed digits recorded, which serve no decision.
+- **In the api (2026-12-15).** The vendor answers at `POST /orders/today/:marketId/:orderId/acceptance` and
+  `…/refusal`, the vendor from the login and the date today in Paris by the server's clock, as the list reads today's
+  orders; the market stays, a vendor trading at two markets on one date. A success answers 204, a repeat included;
+  `UnknownOrderError` 404, another vendor's order included; `OrderAlreadyAcceptedError` 409
+  `{ refused: 'already-accepted' }`; `OrderClosedError` 409 `{ refused: <its reason> }`. One filter per refusal, on
+  that controller only, so a payment webhook's unknown order still fails for Stripe to retry: one filter for all
+  three would choose the status by the error's class, and an error answering its own status puts HTTP in Ordering.
+  `UnansweredOrdersSweep` dispatches `ExpireUnansweredOrders` each minute and a run stops at its first failure, an
+  error span, the next minute starting again. The four processors replayed production's log from position 0, which
+  held no `OrderAccepted` and no order awaiting an answer. Rejected: the market and date in full in the path; finding
+  the book from the order's ID through a view; 410 for an order closed; each order expired on its own with a
+  catch-all; a dead-letter queue; seeding a new processor's checkpoint at the head of the log.
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.

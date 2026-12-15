@@ -291,7 +291,7 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
 - Code: checked server-side; never in vendor read model or API; unique across the day's book, paid or collected; a code matching no paid order recorded, never capped, the api answering at most 20 attempts a minute per vendor (2026-12-13).
 - Only the email processor decrypts the email → no plaintext projection to clean.
 - Cash-register closings (daily per market day, monthly, annual) + publisher attestation, for VAT-registered vendors (see Legal → Cash register).
-- Sweeps in the API, on its `Sweep`: the day's keys shredded hourly (built); unanswered orders expired each minute, through a view of orders awaiting an answer (2026-12-13).
+- Sweeps in the API, on its `Sweep`: the day's keys shredded hourly (built); unanswered orders expired each minute, through a view of orders awaiting an answer (2026-12-13, built).
 - Shred at midnight, Paris time, on the market's date, **not at close** or `endTime`: close is by hand (ADR 0049), vendor can reopen until `endTime` (decision 50), and the end-of-market emails need the key (*Flow*, *5, the day's key*, 2026-11-22).
 
 ### Calls with no login
