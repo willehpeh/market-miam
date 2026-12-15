@@ -85,4 +85,10 @@ describe('The vendor’s answer over HTTP', () => {
 
     await vendor.refuseOrder('market-1', 'order-1').expect(409, { refused: 'already-accepted' });
   });
+
+  it('answers 409 with the order’s reason to an answer on an order closed', async () => {
+    now = '2026-06-23T09:11:00.000Z';
+
+    await vendor.acceptOrder('market-1', 'order-1').expect(409, { refused: 'expired' });
+  });
 });
