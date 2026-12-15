@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, InvalidAmountError, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
+import { InMemoryPayments, OrderBooks, RecordRefundFailed, RecordRefundFailedHandler, UnknownRefundError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderPlaced, paymentRefunded, paymentTaken, refundFailed } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
@@ -16,11 +16,13 @@ describe('Record Refund Failed', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const recordFailure = (refundId: string, amount: number) =>
-    new RecordRefundFailedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
-      .execute(new RecordRefundFailed('acct_test_1', 'pi_test_1', refundId, amount, '2026-11-21T14:00:00.000Z'));
+  const recordFailure = (refundId: string, amount: number) => {
+    payments.showRefund({ refundId, paymentId: 'pi_test_1', amount, state: 'failed' });
+    return new RecordRefundFailedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
+      .execute(new RecordRefundFailed('acct_test_1', refundId, '2026-11-21T14:00:00.000Z'));
+  };
 
-  it('records a failed refund, with its amount', async () => {
+  it('records the failure once Stripe shows the refund failed, with its payment and amount', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
     await recordFailure('re_test_1', 500);
@@ -51,18 +53,6 @@ describe('Record Refund Failed', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
 
     await expect(recordFailure('re_test_2', 1350)).rejects.toThrow(UnknownRefundError);
-
-    expect(store.newEvents()).toEqual([]);
-  });
-
-  it.each([
-    ['of nothing', 0],
-    ['below zero', -500],
-    ['holding a fraction of a cent', 500.5],
-  ])('refuses a failure of an amount %s, recording nothing', async (_, amount) => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_test_1', amount: 500 }));
-
-    await expect(recordFailure('re_test_1', amount)).rejects.toThrow(InvalidAmountError);
 
     expect(store.newEvents()).toEqual([]);
   });
