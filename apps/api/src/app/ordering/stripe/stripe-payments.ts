@@ -6,6 +6,7 @@ import {
   CheckoutId,
   CompletedCheckout,
   CustomerName,
+  DisputeId,
   IssuedRefund,
   OrderLine,
   PaidOrder,
@@ -27,6 +28,8 @@ import { StripeRefusal } from './stripe-refusal';
 type StripePage = { url: string };
 
 type StripeRefund = { payment_intent: string; amount: number; status: string };
+
+type StripeDispute = { payment_intent: string; amount: number; status: string };
 
 type StripeLineItem = { description: string; quantity: number; metadata: Record<string, string>; price: { unit_amount: number } };
 
@@ -95,8 +98,10 @@ export class StripePayments implements Payments {
     return { payment: new PaymentId(refund.payment_intent), amount: new Amount(refund.amount), state: 'refunded' };
   }
 
-  raisedDispute(): Promise<RaisedDispute> {
-    throw new Error('StripePayments does not read a dispute yet');
+  async raisedDispute(accountId: PaymentAccountId, disputeId: DisputeId): Promise<RaisedDispute> {
+    const response = await this.stripe.get(`v1/disputes/${disputeId.value()}`, accountId.value());
+    const dispute = (await response.json()) as StripeDispute;
+    return { payment: new PaymentId(dispute.payment_intent), amount: new Amount(dispute.amount), state: 'open' };
   }
 
   async amountTaken(accountId: PaymentAccountId, paymentId: PaymentId): Promise<Amount> {
