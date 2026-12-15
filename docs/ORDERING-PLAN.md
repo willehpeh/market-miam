@@ -48,16 +48,19 @@ through webhooks: checkout, capture, cancellation, refund. The append lock never
 its order's ID and market day in its metadata, set at checkout, so each payment webhook finds its order; the
 customer's name and the terms of sale stay on the Checkout Session alone, and the vendor's Express Dashboard shows
 no payment's metadata (checked 2026-12-14). A payment event naming no order, as the sandbox's payments from before
-payments carried their order do, is answered and recorded on its trace, recording nothing in the log.
+payments carried their order do, is answered and recorded on its trace, recording nothing in the log. Every
+payment webhook's record is dated by the event's `created`, when Stripe sent it, so a webhook delivered late doesn't lengthen the vendor's 10
+minutes (2026-12-15).
 
 Each request uses the order or registration ID as its idempotency key, so a retry cannot act twice. Account
 creation is a v2 call: a retry returns the account already made while the account token lives, an hour; after
 that it answers `token_expired`, so on a token error the Stripe adapter looks for the account by its registration
 ID before answering that Stripe refused. Failed work is finished, not repeated. Captures, cancellations and refunds
 are v1 calls: keys last 24 hours, and a retry gets the first answer again, even an error (ADR 0068). A refused
-account creation is recorded through a command (*Step 1: the payment account*); a refused capture or cancellation
-ends the attempt, recorded on its trace, the hold's fate reaching the log by its own webhook (Q5): a hold Stripe let
-expire, or the vendor released or captured by hand, is never asked again.
+account creation is recorded through a command (*Step 1: the payment account*); a refused capture, cancellation or
+refund ends the attempt, recorded on its trace, the payment's fate reaching the log by its own webhook (Q5): a hold
+Stripe let expire, or the vendor released or captured by hand, and a payment already refunded or disputed, is never
+asked again.
 
 Account webhooks carry no state. Each records a notice, and a processor fetches the account before dispatching a
 command: that command's write waits on Stripe, the append lock does not (*Step 1: the payment account*; ADR 0067).
@@ -218,7 +221,7 @@ Stormed on 2026-10-31, at sticky-note level, and added to while building. The ba
 | 5 | Closing by hand with paid orders not collected asks the vendor to confirm. If the day then ends without reopening, those orders are refunded at the end time instead of becoming no-shows: the vendor chose to leave early. Orders awaiting an answer are refused when the vendor closes, their holds released, and reopening doesn't bring them back; closing asks for confirmation when any await an answer too (2026-12-05) |
 | 5, erasure | A vendor erased with orders in flight: their holds are released, paid orders not yet collected refunded at once, and customers emailed as usual, their day's key living until the day ends. The admin app may warn the operator, never block (2026-11-15) |
 | 5, the day's key | The customer’s email is encrypted under the day’s key, which lives until midnight, Paris time, on the market's date, so every end-of-market email goes out while it does; policy B says midnight. A hold recorded after midnight is refused without its email, and the customer learns it from the status page. A refund made on a later day sends no email of ours: Stripe's receipt, if it sends one, is the customer's (to check) (2026-11-22) |
-| 6 | Refunds go only to the card, never in cash, and start from the Express Dashboard for now (Q8). Each is recorded from Stripe's webhook with its amount, partial ones included, and a failed one too; the amount captured is recorded on the payment. A refund in full of an order not yet collected ends it: the vendor cancelled the sale. A dispute is not a refund: it gets its own events, opened then won or lost, only when money moves; one opened before collection ends the order for good. Built on the day's book (2026-12-14, ADR 0067). How both enter the closings and VAT is the accountant's K6 |
+| 6 | Refunds go only to the card, never in cash, and start from the Express Dashboard for now (Q8). Each is recorded from Stripe's webhook with its amount, partial ones included, and a failed one too; the amount captured is recorded on the payment. A refund in full of an order not yet collected ends it: the vendor cancelled the sale. A dispute is not a refund: it gets its own events, opened then won or lost, only when money moves; one opened before collection ends the order for good. Built on the day's book (2026-12-14, ADR 0067). A refund is recorded once Stripe shows it gone through, one failed since included, and its failure once Stripe shows it failed; a dispute when its funds are withdrawn, then won or lost when it closes, an inquiry closed recording nothing (2026-12-15). How both enter the closings and VAT is the accountant's K6 |
 | Payouts | Nothing of ours reacts to a payout, so it left the timeline; the vendor follows payouts in the Express Dashboard |
 | Customer emails | Order received, with the status link · refused or no answer in time · cancelled by them · paid, with the code · handed over, with or without the code · no-show, sent before the day's details are erased · refunded, on the market's date. Disputes send nothing: the customer's bank handles them |
 | Vendor pushes | A new order · a customer's cancel · a refused capture, which also marks the order *payment refused, don't hand over* · a disabled payment account, which also shows a banner. A push needs the vendor app installed on the Home Screen |

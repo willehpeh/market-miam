@@ -8,7 +8,8 @@ Builds on ADR 0067 (Stripe's notices, payments direct) and ADR 0069 (the Stripe 
 
 Each Ordering slice that records a payment's outcome adds an event type to the payments event
 destination: `v1.payment_intent.succeeded` for capture, `v1.payment_intent.canceled` for a hold
-released, then refunds and disputes.
+released, `v1.refund.created`, `.updated` and `.failed` for refunds, and
+`v1.charge.dispute.funds_withdrawn` and `.closed` for disputes.
 Workbench can't add a v1 event to a thin destination; Stripe's API can, `POST
 v2/core/event_destinations/:id` with `enabled_events`, with the secret key the api already holds. A
 destination's signing secret is shown once, when it is created, and the api needs it in its config

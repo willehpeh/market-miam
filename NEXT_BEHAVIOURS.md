@@ -15,8 +15,8 @@ As of 2026-12-15.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 1a, Stripe's refunds, disputes and loose ends: their specs agreed (`docs/STRIPE-SPECS.md`), built from
-  spec 1
+  next, item 2, whether `SetVatRates` refuses a vendor under the *franchise en base*, to grill; item 1, the swap to
+  live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -63,15 +63,8 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-1. Stripe, in slices, each grilled, built and landed on its own (decided 2026-12-14), refunds, disputes and loose
-   ends as one (decided 2026-12-15), on `StripePayments`, where refund throws until then, held to the `Payments`
-   contract on `FakeStripe` and in the sandbox; each webhook a thin event checked in the sandbox first, its order
-   found through `orderOf` (decided 2026-12-14):
-   a. refunds, disputes and loose ends: `refund`, the refund and dispute webhooks recording their use cases, each
-      payment command dated by Stripe's event, a refused onboarding link throwing an error of its own; decisions
-      and specs in `docs/STRIPE-SPECS.md`
-   b. production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the live
-      payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
+1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
+   live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. open: whether `SetVatRates` refuses a vendor under the *franchise en base*, whom the screen already sends back;
    behind Stripe, as it holds back no order (decided 2026-12-14)
 3. the api: accepting (`UnknownOrderError`, `OrderAlreadyAcceptedError`, `OrderClosedError` with its reason and

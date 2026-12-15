@@ -200,6 +200,21 @@ Honeycomb, split it by account.
 - **Only on money captured.** A refund or dispute on an order whose payment isn't recorded is refused
   (`OrderNotPaidError`), and on one never placed (`UnknownOrderError`), so Stripe retries; one captured by hand or
   forfeited is recorded, as money only.
+- **Recorded from Stripe's thin events** (2026-12-15). Each command carries what the event gives, the account, the
+  refund's or dispute's ID and the event's time, and asks `Payments` for the rest: `issuedRefund` answers the
+  refund's payment, amount and state (`pending`, `refunded`, `failed` or `cancelled`), `raisedDispute` the
+  dispute's (`open`, `won`, `lost` or `inquiryClosed`); the order is found through `orderOf`. `v1.refund.created` and
+  `.updated` record `PaymentRefunded` once Stripe shows the refund refunded, or failed, which went through first;
+  `v1.refund.failed` records `RefundFailed` once Stripe shows it failed, a failure arriving first refused, so Stripe
+  retries. `v1.charge.dispute.funds_withdrawn` records `PaymentDisputed`; `v1.charge.dispute.closed` sends both
+  `RecordDisputeWon` and `RecordDisputeLost`, each recording only the state it names, so an inquiry closed records
+  nothing. Rejected: the api reading the refund and sending the commands, behaviour outside a use case; one
+  `RecordRefund` or `RecordDisputeClosed` matching Stripe's state; Stripe's undocumented `v1.charge.dispute.won` and
+  `.lost`; `v1.charge.refunded` and `v1.charge.refund.updated`, not subscribed.
+- **Every payment command is dated by the thin event's `created`** (2026-12-15), when Stripe sent it, from the signed
+  body: `PlaceOrder`'s `placedAt`, `RecordPaymentTaken`'s `takenAt`, the hold's release, refunds and disputes alike,
+  so a webhook delivered late doesn't lengthen the vendor's 10 minutes. Rejected: each object's own time, which
+  Stripe gives under no common field and for some facts not at all; the time the webhook arrived.
 
 
 ## Amendment (2026-12-14): the pause lives in Market Days, not on the book

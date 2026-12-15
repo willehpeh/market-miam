@@ -80,7 +80,8 @@ the documented scheme; delivery end to end is Stripe's CLI, run locally.
 - **Any refusal from Stripe when making or reading a page is a bug of Market Miam's**, thrown loudly: Stripe makes a
   page even on an account that can't take payments, and a held page always carries an email, since Stripe won't
   complete one without it. A held page naming no order, a page Stripe has no record of, and a refused page each
-  throw an error of their own, answered 500.
+  throw an error of their own, answered 500. So do a refused onboarding or dashboard link, and a refund or dispute
+  Stripe has no record of on the account (2026-12-15).
 - **Rejected:** the contract's held-page rows run against `InMemoryPayments` and `FakeStripe` only, since the shape
   of the held page is what moves most under the adapter; a page paid by hand once and kept as a fixture, which would
   check a page from one moment.
@@ -131,9 +132,23 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
   another key, a hold already released or captured answers 400 `payment_intent_unexpected_state`. As a thin event,
   `v1.payment_intent.canceled` names the PaymentIntent in `related_object` and the account in `context`
   (2026-12-15).
+- **Refund.** A card refund answers `succeeded` at once, its `amount` and `payment_intent` on it, and the same again
+  under the same key; under another key, a payment already refunded answers 400 `charge_already_refunded`, a
+  disputed one 400 `charge_disputed`, and a hold not yet captured 400, Stripe asking for the hold to be cancelled
+  instead. The failing test card's refund reads `succeeded`, then fails about two minutes later
+  (`expired_or_canceled_card`): `v1.refund.updated`, then `v1.refund.failed`. A refund or a dispute Stripe has no
+  record of on the account reads 404 `resource_missing`, which only a bug names, so the adapter throws (2026-12-15).
+- **Dispute.** A payment held from the dispute card (`tok_createDispute`, here through a checkout page) is disputed
+  seconds after capture: `v1.charge.dispute.created`, then `.funds_withdrawn`, status `needs_response`, its `amount`
+  and `payment_intent` on it. Evidence submitted, a won dispute sends `updated`, `under_review`, `funds_reinstated`,
+  `closed`, `won`, a lost one `updated`, `under_review`, `closed`, `lost`, within seconds; `.won` and `.lost` aren't
+  in Stripe's list of event types. Statuses read `won`, `lost`, `warning_closed` for an inquiry closed, and open for
+  any other (2026-12-15).
 - **Thin events.** A completed page emits `v1.checkout.session.completed`, its `related_object` naming the
   session and its `snapshot_event` the v1 event. An event about a connected account's object names the account
   in `context`; Stripe lists it, and fetches the object, only as that account (`Stripe-Context` or
   `Stripe-Account`), `resource_missing` otherwise. A thin destination from `@accounts` is accepted by the API,
-  though the Dashboard's picker doesn't offer it (2026-11-24, 2026-12-11).
+  though the Dashboard's picker doesn't offer it (2026-11-24, 2026-12-11). A refund's and a dispute's events name
+  the refund (`re_…`) or the dispute (`du_…`) in `related_object`, never the payment, `data` null; an event's
+  `created` is an instant to the millisecond, as `2026-12-15T17:25:37.041Z` (2026-12-15).
 
