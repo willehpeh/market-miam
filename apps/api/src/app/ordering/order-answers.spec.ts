@@ -45,4 +45,22 @@ describe('The vendor’s answer over HTTP', () => {
       }),
     ]);
   });
+
+  it('records an order refused, answering 204', async () => {
+    await vendor.refuseOrder('market-1', 'order-1').expect(204);
+
+    expect(await new EventLog(app).ofType('OrderRefused')).toEqual([
+      expect.objectContaining({
+        payload: {
+          vendorId: 'acme-bakery',
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: TUESDAY,
+          paymentId: 'pi_test_1',
+          accountId,
+          refusedAt: FIXED_NOW,
+        },
+      }),
+    ]);
+  });
 });
