@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { TokenVerifier } from '@market-miam/auth';
+import { Clock, Instant, StubClock } from '@market-miam/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { apiTestModule, FIXED_NOW, fixedClock, startApp, testVendor } from '../testing/api-test-app';
+import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { StripeEvents } from '../testing/stripe-events';
@@ -16,12 +17,15 @@ describe('The vendor’s answer over HTTP', () => {
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
+  let now: string;
+  const clock: Clock = new StubClock(() => new Instant(now));
 
   beforeEach(async () => {
+    now = FIXED_NOW;
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
-      apiTestModule({ clock: fixedClock, payments, paymentAccounts }).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier()),
+      apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier()),
     );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
