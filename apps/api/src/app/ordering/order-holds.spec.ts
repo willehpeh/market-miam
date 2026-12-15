@@ -1,14 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { Subject } from 'rxjs';
 import { Clock, Instant, StubClock } from '@market-miam/common';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
-import { bootApiTestApp, FIXED_NOW, testVendor } from '../testing/api-test-app';
+import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { holdAnOrderToday } from './an-order-held-today';
 import { TUESDAY } from './tuesday-at-belleville';
+
+const UNANSWERED_ORDERS_SWEEP_TICKS = 'UNANSWERED_ORDERS_SWEEP_TICKS';
 
 describe('What becomes of an order’s hold', () => {
   let app: INestApplication;
@@ -17,13 +20,17 @@ describe('What becomes of an order’s hold', () => {
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
   let now: string;
+  let sweepTicks: Subject<void>;
   const clock: Clock = new StubClock(() => new Instant(now));
 
   beforeEach(async () => {
     now = FIXED_NOW;
+    sweepTicks = new Subject<void>();
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
-    app = await bootApiTestApp({ clock, payments, paymentAccounts });
+    app = await startApp(
+      apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(UNANSWERED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
+    );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
@@ -77,5 +84,18 @@ describe('What becomes of an order’s hold', () => {
         },
       }),
     ]);
+  });
+
+  it('expires an order past its deadline within a minute, its hold then released', async () => {
+    await app.get(Subscriptions).drain();
+    now = '2026-06-23T09:11:00.000Z';
+
+    sweepTicks.next();
+    await app.get(Subscriptions).drain();
+
+    expect(await new EventLog(app).ofType('OrderExpired')).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ orderId: 'order-1', expiredAt: '2026-06-23T09:11:00.000Z' }) }),
+    ]);
+    expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
 });
