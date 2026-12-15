@@ -5,4 +5,5 @@ export const PAYMENT_EVENT_TYPES = [
   'v1.refund.created',
   'v1.refund.updated',
   'v1.refund.failed',
+  'v1.charge.dispute.funds_withdrawn',
 ] as const;

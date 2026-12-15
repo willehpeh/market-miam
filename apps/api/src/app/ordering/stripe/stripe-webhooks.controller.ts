@@ -3,7 +3,7 @@ import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { DetectPaymentAccountUpdate, PlaceOrder, RecordHoldReleased, RecordPaymentRefunded, RecordPaymentTaken, RecordRefundFailed } from '@market-miam/ordering';
+import { DetectPaymentAccountUpdate, PlaceOrder, RecordHoldReleased, RecordPaymentDisputed, RecordPaymentRefunded, RecordPaymentTaken, RecordRefundFailed } from '@market-miam/ordering';
 import { shapeOf } from '../../shape-of.pipe';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
@@ -26,6 +26,7 @@ const commandFor: Record<PaymentEvent['type'], (objectId: string, accountId: str
   'v1.refund.created': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
   'v1.refund.updated': (refundId, accountId, receivedAt) => new RecordPaymentRefunded(accountId, refundId, receivedAt),
   'v1.refund.failed': (refundId, accountId, receivedAt) => new RecordRefundFailed(accountId, refundId, receivedAt),
+  'v1.charge.dispute.funds_withdrawn': (disputeId, accountId, receivedAt) => new RecordPaymentDisputed(accountId, disputeId, receivedAt),
 };
 
 @Controller('webhooks/stripe')
