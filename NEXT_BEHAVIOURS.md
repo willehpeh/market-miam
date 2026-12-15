@@ -37,12 +37,10 @@ As of 2026-12-15.
 * the owner, outside the repo — the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
-  --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`, and,
-  after deploying, the nightly run setting an event destination's events (ADR 0069); on Render, the api's
+  --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on Render, the api's
   `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
   `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
-  `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076), and `render.yaml`'s
-  `STRIPE_PAYMENTS_EVENT_DESTINATION` reaching the api
+  `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
 
 **Next**
 
