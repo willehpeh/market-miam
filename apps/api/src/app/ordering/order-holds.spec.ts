@@ -34,4 +34,12 @@ describe('What becomes of an order’s hold', () => {
 
     expect(payments.capturedPayments()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
+
+  it('releases the hold of an order refused', async () => {
+    await vendor.refuseOrder('market-1', 'order-1').expect(204);
+
+    await app.get(Subscriptions).drain();
+
+    expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
+  });
 });
