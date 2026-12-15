@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { bootApiTestApp, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { legalIdentity } from '../ordering/open-for-orders';
+import { legalIdentity } from '../testing/legal-identity';
 
 const dish = (itemId: string, name: string) => ({ itemId, name, description: '', price: 500, allergens: [] });
 

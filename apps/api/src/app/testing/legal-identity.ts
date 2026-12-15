@@ -1,0 +1,16 @@
+export const legalIdentity = (vatRegime: 'franchise' | 'assujetti') => ({
+  siret: '73282932000074',
+  legalName: 'Chez Marie SARL',
+  street: '12 rue des Halles',
+  codePostal: '92330',
+  town: 'Sceaux',
+  contactEmail: 'contact@chez-marie.fr',
+  phone: '06 12 34 56 78',
+  vatRegime,
+  mediatorName: 'CM2C',
+  mediatorUrl: 'https://www.cm2c.net',
+  legalForm: 'SARL',
+  shareCapital: '5000',
+  registryCity: 'Nanterre',
+  legalRepresentative: 'Marie Dupont',
+});

@@ -5,7 +5,8 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { VendorApi } from '../testing/vendor-api';
 import { TERMS_OF_SALE, Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { legalIdentity, openForOrders } from './open-for-orders';
+import { openForOrders } from './open-for-orders';
+import { legalIdentity } from '../testing/legal-identity';
 import { planTuesday, TUESDAY } from './tuesday-at-belleville';
 
 describe('Starting a checkout over HTTP', () => {

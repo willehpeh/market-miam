@@ -3,26 +3,10 @@ import { InMemoryPaymentAccounts } from '@market-miam/ordering';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { assignSubdomainFor, publishStorefrontFor } from '../testing/api-test-app';
 import { StripeEvents } from '../testing/stripe-events';
+import { legalIdentity } from '../testing/legal-identity';
 import { VendorApi } from '../testing/vendor-api';
 
 const registration = { registrationId: 'registration-1', accountToken: 'accttok_test_1' };
-
-export const legalIdentity = (vatRegime: 'franchise' | 'assujetti') => ({
-  siret: '73282932000074',
-  legalName: 'Chez Marie SARL',
-  street: '12 rue des Halles',
-  codePostal: '92330',
-  town: 'Sceaux',
-  contactEmail: 'contact@chez-marie.fr',
-  phone: '06 12 34 56 78',
-  vatRegime,
-  mediatorName: 'CM2C',
-  mediatorUrl: 'https://www.cm2c.net',
-  legalForm: 'SARL',
-  shareCapital: '5000',
-  registryCity: 'Nanterre',
-  legalRepresentative: 'Marie Dupont',
-});
 
 export async function openForOrders(
   app: INestApplication,
