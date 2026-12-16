@@ -99,7 +99,7 @@ export class PollingSubscription implements Subscription {
           ...this.spanMetadata.attributesFrom(event.metadata),
           // The same names the dispatch spans carry, so one correlation-id
           // query follows a request across the commit boundary.
-          ...LineageIds.carriedBy(event).spanAttributes(),
+          ...LineageIds.spanAttributesCarriedBy(event),
         });
         return this.handler.handle(event);
       },
