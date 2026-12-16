@@ -11,14 +11,11 @@ import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-acc
 import { OrdersFacade } from '../../orders/orders.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 
-// The live screen as the vendor runs it on the morning: the rows they tap, the épuisé group
-// the rows move into, and the doors at the foot (ADR 0062).
 export class LiveScreenPageObject extends PageObject<LiveScreen> {
   private constructor(view: RenderResult<LiveScreen>) {
     super(view);
   }
 
-  // Stands on the Saturday the market-day builder stages.
   static async render({
     marketDays = new FakeMarketDayFacade(),
     catalogue = new FakeCatalogueFacade(),
@@ -123,8 +120,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('status', { name: /chargement/i });
   }
 
-  // The rows, found by the dish they name. `dish` finds the row in either group.
-
   dish(name: string): HTMLElement {
     return screen.getByRole('button', { name });
   }
@@ -153,8 +148,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.soldOutDish(dish));
   }
 
-  // The links
-
   editMenuLink(): HTMLElement {
     return screen.getByRole('link', { name: 'Modifier le menu' });
   }
@@ -170,9 +163,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   queryBilanLink(): HTMLElement | null {
     return screen.queryByRole('link', { name: 'Faire le bilan' });
   }
-
-  // The door at the foot: one verb before the market starts, another once it runs, Rouvrir
-  // in their place once the stand is shut.
 
   callOffButton(): HTMLElement {
     return screen.getByRole('button', { name: "Je ne peux pas venir aujourd'hui" });
@@ -210,7 +200,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.reopenStandButton());
   }
 
-  // The phone coming out of the apron: the tab is shown again.
   leaveTab(): this {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
