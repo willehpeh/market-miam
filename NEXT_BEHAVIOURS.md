@@ -73,7 +73,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       one indexed read; the book records an ending event beside a hold released on an order still open, a capture by
       hand on one not accepted and a dispute before collection, in the same append, as `OrderRefundedInFull`, so the
       list copies no rule and item 5's emails have the facts; no new processor; rejected: the list reading the book on
-      each poll; the projection copying the book's three rules (decided 2026-12-16)
+      each poll; the projection copying the book's three rules; the endings named `OrderReleased`,
+      `OrderCapturedByHand` and `OrderDisputed`, one word per ending across events, 409s and states; rejected:
+      `OrderEndedBy…`, a second naming family (decided 2026-12-16)
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
       `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
