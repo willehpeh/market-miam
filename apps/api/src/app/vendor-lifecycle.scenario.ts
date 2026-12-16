@@ -72,7 +72,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     stripeUrl = await stripe.start();
     stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
     app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl });
-    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`));
+    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
   });
 
   afterAll(async () => {
