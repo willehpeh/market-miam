@@ -166,6 +166,16 @@ describe('LiveScreen', () => {
     expect(page.queryTakeBackButton(order)).toBeNull();
   });
 
+  it.each(['cancelled', 'expired'])('keeps an order %s under Nouvelles, with no answer to give, until the vendor says they understood', async (state) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeNull();
+    expect(page.queryRefuseButton(order)).toBeNull();
+  });
+
   it.each(['accepted', 'paid'])('puts an order %s under À remettre, with no answer to give', async (state) => {
     const page = await openOnATradingDay(todaysOrders({ number: 13, state }));
 
