@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderNotCollected, orderPlaced, paymentTaken } from '../order-events';
+import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCollected, orderCollectedWithoutCode, orderExpired, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
@@ -48,6 +48,23 @@ describe('Find Order For Customer', () => {
     ['collected-without-code', orderCollectedWithoutCode()],
   ])('answers an order %s, and no code', async (state, collection) => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), collection);
+
+    expect(await find()).toEqual({ state });
+  });
+
+  it.each([
+    ['refused', [orderPlaced(), orderRefused()]],
+    ['cancelled', [orderPlaced(), orderCancelled()]],
+    ['expired', [orderPlaced(), orderExpired()]],
+    ['withdrawn', [orderPlaced(), orderWithdrawn()]],
+    ['released', [orderPlaced(), holdReleased()]],
+    ['captured-by-hand', [orderPlaced(), paymentCapturedByHand()]],
+    ['refused-by-closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
+    ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
+    ['refunded', [orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
+    ['disputed', [orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed()]],
+  ])('answers an order ended as %s, and no code', async (state, history) => {
+    given(...history);
 
     expect(await find()).toEqual({ state });
   });
