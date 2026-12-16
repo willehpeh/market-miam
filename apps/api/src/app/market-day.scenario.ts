@@ -219,4 +219,13 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(atPaul.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ lines: [{ name: 'Quiche lorraine', quantity: 1 }] }) });
     expect(atLina.body).toEqual({ outcome: 'unmatched' });
   });
+
+  it('hands over without its code the order of a customer who lost it', async () => {
+    const { stall } = customer('Hugo');
+
+    await vendors[stall].api.handOverWithoutCode(sceaux.id, orderIds.get('Hugo') ?? '').expect(204);
+
+    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Hugo' && state === 'collected-without-code'));
+    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Hugo', state: 'collected-without-code' }));
+  });
 });
