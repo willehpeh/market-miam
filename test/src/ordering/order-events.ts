@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -334,6 +334,20 @@ export const orderRefundedInFull = (overrides: Partial<OrderRefundedInFull['payl
     date: order.date,
     paymentId: order.paymentId,
     refundedAt: new Instant(placedAt).plusMinutes(45).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const orderReleased = (overrides: Partial<OrderReleased['payload']> = {}): OrderReleased => ({
+  type: 'OrderReleased',
+  payload: {
+    vendorId: order.vendorId,
+    orderId: order.orderId,
+    marketId: order.marketId,
+    date: order.date,
+    paymentId: order.paymentId,
+    releasedAt: new Instant(placedAt).plusMinutes(5).value(),
     ...overrides,
   },
   version: 1,

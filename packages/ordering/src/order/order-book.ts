@@ -210,9 +210,8 @@ export class OrderBook extends Aggregate {
     if (!hold || this._releasedHolds.has(orderId.value())) {
       return;
     }
-    const open = !this._closures.has(orderId.value()) && this._placedOrders.has(orderId.value());
     this.raise(this.holdReleased(orderId, hold, releasedAt));
-    if (open) {
+    if (this.isOpen(orderId)) {
       this.raise(this.orderReleased(orderId, hold, releasedAt));
     }
   }
@@ -294,7 +293,9 @@ export class OrderBook extends Aggregate {
         break;
       case 'HoldReleased':
         this._releasedHolds.add(event.payload.orderId);
-        this.closeIfOpen(event.payload.orderId, 'released');
+        break;
+      case 'OrderReleased':
+        this._closures.set(event.payload.orderId, 'released');
         break;
       case 'OrderCollected':
         this._collectedOrders.set(event.payload.orderId, 'collected');
@@ -335,7 +336,6 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
-      case 'OrderReleased':
         break;
     }
   }
@@ -393,6 +393,10 @@ export class OrderBook extends Aggregate {
       throw new OrderClosedError('expired');
     }
     return placed;
+  }
+
+  private isOpen(orderId: OrderId): boolean {
+    return this._placedOrders.has(orderId.value()) && !this._closures.has(orderId.value());
   }
 
   private noLongerAwaitsAnswer(orderId: OrderId): boolean {

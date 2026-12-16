@@ -14,6 +14,7 @@ import {
   orderPlaced,
   orderRefused,
   orderRefusedByClosing,
+  orderReleased,
   orderWithdrawn,
   paymentCapturedByHand,
   paymentTaken,
@@ -61,7 +62,7 @@ describe('Record Day Closed By Hand', () => {
     ['cancelled', [orderPlaced(), orderCancelled()], '2026-11-21T11:50:00.000Z'],
     ['expired', [orderPlaced(), orderExpired()], '2026-11-21T11:55:00.000Z'],
     ['withdrawn', [orderPlaced(), orderWithdrawn()], '2026-11-21T11:50:00.000Z'],
-    ['released', [orderPlaced(), holdReleased()], '2026-11-21T11:50:00.000Z'],
+    ['released', [orderPlaced(), holdReleased(), orderReleased()], '2026-11-21T11:50:00.000Z'],
     ['captured by hand', [orderPlaced(), paymentCapturedByHand()], '2026-11-21T11:50:00.000Z'],
     ['past its answer time', [orderPlaced()], '2026-11-21T11:53:00.000Z'],
   ])('records only the day closed by hand when its one order is %s', async (_, history, closedAt) => {
