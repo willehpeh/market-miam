@@ -12,4 +12,8 @@ export class HttpOrders implements Orders {
   today(marketId: string): Observable<ListedOrderView[]> {
     return this.http.get<ListedOrderView[]>(`${environment.apiBaseUrl}/api/orders/today`, { params: { market: marketId } });
   }
+
+  accept(marketId: string, orderId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/accept`, null);
+  }
 }
