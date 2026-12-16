@@ -11,6 +11,8 @@ export const LoadTodaysOrdersSuccess = createAction(
 
 export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure', props<{ marketId: string }>());
 
+export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketId: string; orderId: string }>());
+
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
@@ -30,6 +32,13 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
+    on(AcceptOrder, (state, { marketId, orderId }) => ({
+      ...state,
+      listedAt: {
+        ...state.listedAt,
+        [marketId]: (state.listedAt[marketId] ?? []).map((order) => (order.orderId === orderId ? { ...order, held: 'accept' as const } : order)),
+      },
+    })),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt }) => ({
     selectTodayOf: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
