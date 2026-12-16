@@ -19,6 +19,18 @@ export class StripeDelivery {
     await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.checkoutCompleted(this.nextId(), checkoutId, accountId, this.now()));
   }
 
+  async paymentSucceeded(paymentId: string, accountId: string): Promise<void> {
+    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.paymentSucceeded(this.nextId(), paymentId, accountId, this.now()));
+  }
+
+  async paymentCanceled(paymentId: string, accountId: string): Promise<void> {
+    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.paymentCanceled(this.nextId(), paymentId, accountId, this.now()));
+  }
+
+  async refundChanged(type: string, refundId: string, accountId: string): Promise<void> {
+    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.refundChanged(this.nextId(), type, refundId, accountId, this.now()));
+  }
+
   private async deliver(path: string, secret: string, event: ThinEvent): Promise<void> {
     const body = event.body();
     await fetch(new URL(path, this.appUrl), {
