@@ -1,4 +1,5 @@
-import { AccountToken, RegistrationId } from '../payment-accounts';
+import { AccountToken } from './account-token';
+import { RegistrationId } from './registration-id';
 
 export type StartedRegistration = {
   vendorId: string;
