@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { Clock, Url } from '@market-miam/common';
+import { EventStore, SHREDDED } from '@market-miam/event-sourcing';
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
@@ -237,5 +238,21 @@ describe('A market day at Sceaux, three vendors at once', () => {
 
     const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Sami' && state === 'not-collected'));
     expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Sami', state: 'not-collected' }));
+  });
+
+  it('erases the day’s customer details on the customer details’ sweep after midnight, Paris time', async () => {
+    clock.moveTo(`${TUESDAY}T23:05:00.000Z`);
+
+    sweeps.eraseCustomerDetails();
+
+    const placed = await eventually(
+      async () => (await Promise.all(vendors.map(({ id }) => app.get(EventStore).load(`ordering-order-book/${id}/${sceaux.id}/${TUESDAY}`)))).flat().filter(({ type }) => type === 'OrderPlaced'),
+      (events) => events.every(({ payload }) => payload['customerEmail'] === SHREDDED),
+    );
+    expect(placed).toHaveLength(customers.length);
+    placed.forEach(({ payload }) => {
+      expect(payload['customerEmail']).toBe(SHREDDED);
+      expect(payload['customerName']).toBe(SHREDDED);
+    });
   });
 });
