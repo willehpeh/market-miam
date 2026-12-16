@@ -31,4 +31,8 @@ export class StoreOrdersFacade implements OrdersFacade {
   refuse(marketId: string, orderId: string): void {
     this.store.dispatch(RefuseOrder({ marketId, orderId }));
   }
+
+  takeBack(): void {
+    return;
+  }
 }
