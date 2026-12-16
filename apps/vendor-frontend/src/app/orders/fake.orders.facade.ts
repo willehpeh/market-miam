@@ -8,14 +8,14 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
-  private readonly heldAnswersAt = signal<Record<string, Record<string, HeldAnswer>>>({});
-  private readonly takenStatesAt = signal<Record<string, Record<string, string>>>({});
+  private readonly heldAnswers = signal<Record<string, HeldAnswer>>({});
+  private readonly takenStates = signal<Record<string, string>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() =>
       (this.listedAt()[marketId] ?? []).map((order) => {
-        const held = this.heldAnswersAt()[marketId]?.[order.orderId];
-        const shown = { ...order, state: this.takenStatesAt()[marketId]?.[order.orderId] ?? order.state };
+        const held = this.heldAnswers()[order.orderId];
+        const shown = { ...order, state: this.takenStates()[order.orderId] ?? order.state };
         return held ? { ...shown, held } : shown;
       }),
     );
@@ -41,40 +41,26 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.servedAt.set(marketId, orders);
   }
 
-  accept(marketId: string, orderId: string): void {
-    this.hold(marketId, orderId, 'accept');
+  accept(_marketId: string, orderId: string): void {
+    this.hold(orderId, 'accept');
   }
 
-  refuse(marketId: string, orderId: string): void {
-    this.hold(marketId, orderId, 'refuse');
+  refuse(_marketId: string, orderId: string): void {
+    this.hold(orderId, 'refuse');
   }
 
   sendHeldAnswers(): void {
-    const heldAnswersAt = this.heldAnswersAt();
-    this.takenStatesAt.update((takenStatesAt) =>
-      Object.entries(heldAnswersAt).reduce(
-        (taken, [marketId, held]) => ({
-          ...taken,
-          [marketId]: {
-            ...taken[marketId],
-            ...Object.fromEntries(Object.entries(held).map(([orderId, answer]) => [orderId, STATE_ONCE_TAKEN[answer]])),
-          },
-        }),
-        takenStatesAt,
-      ),
-    );
-    this.heldAnswersAt.set({});
+    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, STATE_ONCE_TAKEN[answer]]);
+    this.takenStates.update((takenStates) => ({ ...takenStates, ...Object.fromEntries(taken) }));
+    this.heldAnswers.set({});
   }
 
-  takeBack(marketId: string, orderId: string): void {
-    this.heldAnswersAt.update((heldAnswersAt) => {
-      const { [orderId]: _takenBack, ...held } = heldAnswersAt[marketId] ?? {};
-      return { ...heldAnswersAt, [marketId]: held };
-    });
+  takeBack(_marketId: string, orderId: string): void {
+    this.heldAnswers.update(({ [orderId]: _takenBack, ...heldAnswers }) => heldAnswers);
   }
 
-  private hold(marketId: string, orderId: string, answer: HeldAnswer): void {
-    this.heldAnswersAt.update((heldAnswersAt) => ({ ...heldAnswersAt, [marketId]: { ...heldAnswersAt[marketId], [orderId]: answer } }));
+  private hold(orderId: string, answer: HeldAnswer): void {
+    this.heldAnswers.update((heldAnswers) => ({ ...heldAnswers, [orderId]: answer }));
   }
 
   load(marketId: string): void {

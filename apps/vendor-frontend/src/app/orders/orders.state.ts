@@ -19,19 +19,19 @@ export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketI
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
-  heldAnswersAt: Record<string, Record<string, HeldAnswer>>;
-  takenStatesAt: Record<string, Record<string, string>>;
+  heldAnswers: Record<string, HeldAnswer>;
+  takenStates: Record<string, string>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
-  heldAnswersAt: {},
-  takenStatesAt: {},
+  heldAnswers: {},
+  takenStates: {},
 };
 
-function holding(state: OrdersState, marketId: string, orderId: string, answer: HeldAnswer): OrdersState {
-  return { ...state, heldAnswersAt: { ...state.heldAnswersAt, [marketId]: { ...state.heldAnswersAt[marketId], [orderId]: answer } } };
+function holding(state: OrdersState, orderId: string, answer: HeldAnswer): OrdersState {
+  return { ...state, heldAnswers: { ...state.heldAnswers, [orderId]: answer } };
 }
 
 export const ordersFeature = createFeature({
@@ -44,27 +44,23 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(AcceptOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'accept')),
-    on(RefuseOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'refuse')),
-    on(TakeBackAnswer, (state, { marketId, orderId }) => {
-      const { [orderId]: _takenBack, ...held } = state.heldAnswersAt[marketId] ?? {};
-      return { ...state, heldAnswersAt: { ...state.heldAnswersAt, [marketId]: held } };
+    on(AcceptOrder, (state, { orderId }) => holding(state, orderId, 'accept')),
+    on(RefuseOrder, (state, { orderId }) => holding(state, orderId, 'refuse')),
+    on(TakeBackAnswer, (state, { orderId }) => {
+      const { [orderId]: _takenBack, ...heldAnswers } = state.heldAnswers;
+      return { ...state, heldAnswers };
     }),
-    on(AnswerTaken, (state, { marketId, orderId }) => {
-      const { [orderId]: taken, ...held } = state.heldAnswersAt[marketId] ?? {};
-      return {
-        ...state,
-        heldAnswersAt: { ...state.heldAnswersAt, [marketId]: held },
-        takenStatesAt: { ...state.takenStatesAt, [marketId]: { ...state.takenStatesAt[marketId], [orderId]: STATE_ONCE_TAKEN[taken] } },
-      };
+    on(AnswerTaken, (state, { orderId }) => {
+      const { [orderId]: taken, ...heldAnswers } = state.heldAnswers;
+      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: STATE_ONCE_TAKEN[taken] } };
     }),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt, selectTakenStatesAt }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectHeldAnswersAt, selectTakenStatesAt, (listedAt, heldAnswersAt, takenStatesAt) =>
+      createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, (listedAt, heldAnswers, takenStates) =>
         (listedAt[marketId] ?? []).map((order) => {
-          const held = heldAnswersAt[marketId]?.[order.orderId];
-          const shown = { ...order, state: takenStatesAt[marketId]?.[order.orderId] ?? order.state };
+          const held = heldAnswers[order.orderId];
+          const shown = { ...order, state: takenStates[order.orderId] ?? order.state };
           return held ? { ...shown, held } : shown;
         }),
       ),
