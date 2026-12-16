@@ -5,6 +5,7 @@ import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, HandOverWithoutCode, ListedOrder, RefuseOrder } from '@market-miam/ordering';
+import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
@@ -16,6 +17,8 @@ import { TooManyAttemptsFilter } from './too-many-attempts.filter';
 const TodaysOrdersQuery = z.object({ market: z.string() });
 
 const CodeEntryRequest = z.object({ code: z.string() });
+
+const CONFLICT_RETRIES = new ConflictRetries(5);
 
 @Controller('orders')
 @UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, OrderNotPaidFilter, TooManyAttemptsFilter)
@@ -43,7 +46,9 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
+    return CONFLICT_RETRIES.run(() =>
+      this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
+    );
   }
 
   @Post('today/:marketId/:orderId/refuse')
