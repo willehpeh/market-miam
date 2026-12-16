@@ -1,3 +1,5 @@
+import { EventMetadata } from '../domain/event-metadata';
+
 export class SpanMetadata {
   static none(): SpanMetadata {
     return new SpanMetadata({});
@@ -5,9 +7,10 @@ export class SpanMetadata {
 
   constructor(private readonly attributeByMetadataKey: Readonly<Record<string, string>>) {}
 
-  attributesFrom(metadata: Record<string, unknown> | undefined): Record<string, string> {
+  attributesFrom(metadata: Record<string, unknown> | undefined): Record<string, string | undefined> {
+    const carried = new EventMetadata(metadata);
     return Object.fromEntries(
-      Object.entries(this.attributeByMetadataKey).map(([key, attribute]) => [attribute, metadata?.[key] as string]),
+      Object.entries(this.attributeByMetadataKey).map(([key, attribute]) => [attribute, carried.text(key)]),
     );
   }
 }

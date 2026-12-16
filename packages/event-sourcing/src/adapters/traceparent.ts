@@ -1,4 +1,5 @@
 import { isSpanContextValid, Link, Span, SpanContext } from '@opentelemetry/api';
+import { EventMetadata } from '../domain/event-metadata';
 
 // The one place that knows the W3C traceparent format. Serialize and parse are
 // deliberately asymmetric: parse is tell-shaped (producerLinks returns the links
@@ -23,11 +24,7 @@ export function producerLinks(metadata?: Record<string, unknown>): Link[] {
 }
 
 function producerContextOf(metadata?: Record<string, unknown>): SpanContext | undefined {
-  const traceparent = metadata?.['traceparent'];
-  if (typeof traceparent !== 'string') {
-    return undefined;
-  }
-  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(traceparent);
+  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(new EventMetadata(metadata).text('traceparent') ?? '');
   if (!match) {
     return undefined;
   }

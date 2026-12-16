@@ -1,5 +1,6 @@
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DomainEvent } from '../../domain/domain-event';
+import { EventMetadata } from '../../domain/event-metadata';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
 import { DataKey } from './data-key';
@@ -39,8 +40,7 @@ export class SubjectKeys implements DataEncryptionKeys {
   // the log is append-only, so a throw here would brick the stream forever.
   // Write-path strictness is unchanged: toEncrypt still throws via subjectOf.
   private subjectIn(metadata?: Record<string, unknown>): string | undefined {
-    const subjectId = metadata?.[this.subjectKey];
-    return typeof subjectId === 'string' && subjectId.length > 0 ? subjectId : undefined;
+    return new EventMetadata(metadata).text(this.subjectKey);
   }
 
   private nameOf(event: StoredEvent): string | undefined {
