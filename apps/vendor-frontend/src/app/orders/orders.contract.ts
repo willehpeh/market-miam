@@ -167,6 +167,16 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([]);
     });
 
+    it('lists an order whose answer could not be sent as awaiting one, unsent', () => {
+      const { orders, loadAnswered, answerFailed } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      answerFailed('market-1', BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsent: true }]);
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
