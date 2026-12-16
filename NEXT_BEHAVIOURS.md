@@ -75,7 +75,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       list copies no rule and item 5's emails have the facts; no new processor; rejected: the list reading the book on
       each poll; the projection copying the book's three rules; the endings named `OrderReleased`,
       `OrderCapturedByHand` and `OrderDisputed`, one word per ending across events, 409s and states; rejected:
-      `OrderEndedBy…`, a second naming family (decided 2026-12-16)
+      `OrderEndedBy…`, a second naming family; production's log holds no order event, so the book reads those
+      endings from the new events alone; the list answers `state` in the customer's query's words, the vendor app
+      wording them; rejected: keeping `status`; words of the vendor's own (decided 2026-12-16)
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
       `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
