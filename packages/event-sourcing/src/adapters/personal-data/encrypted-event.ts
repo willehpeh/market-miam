@@ -2,6 +2,7 @@ import { StoredEvent } from '../../domain/stored-event';
 import { DecryptionKey } from './decryption-key';
 import { Envelope } from './envelope';
 import { FieldAddress } from './field-address';
+import { PersonalDataAuthenticationError } from './personal-data-authentication.error';
 
 export class EncryptedEvent {
   constructor(
@@ -30,11 +31,7 @@ export class EncryptedEvent {
     try {
       return envelope.decryptedWith(key, address);
     } catch (error) {
-      throw new Error(
-        `PersonalDataEncryption: authentication failed for ${address.described()} — the ciphertext was ` +
-          'tampered with, or its AAD no longer matches the stored position',
-        { cause: error },
-      );
+      throw new PersonalDataAuthenticationError(address, error);
     }
   }
 

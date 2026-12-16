@@ -6,6 +6,7 @@ import {
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   PersonalDataEncryption,
+  PersonalDataAuthenticationError,
   PersonalDataFields,
   PersonalDataNotTextError,
   SHREDDED,
@@ -15,8 +16,6 @@ import {
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
-
-class PersonalDataAuthenticationError extends Error {}
 
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
@@ -392,7 +391,7 @@ describe('ShreddingEventStore', () => {
     first.payload['email'] = second.payload['email'];
     second.payload['email'] = swapped;
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('detects a ciphertext moved to a same-position event in another stream', async () => {
@@ -406,7 +405,7 @@ describe('ShreddingEventStore', () => {
     const [theirs] = await inner.load('vendor-v1-other');
     ours.payload['email'] = theirs.payload['email'];
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('still decrypts values encrypted under the enc:v1 envelope', async () => {

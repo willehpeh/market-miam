@@ -32,6 +32,7 @@ export { ShreddingEventStore } from './adapters/shredding.event-store';
 export { PersonalDataEncryption } from './adapters/personal-data/personal-data-encryption';
 export { PersonalDataFields } from './adapters/personal-data/personal-data-registry';
 export { PersonalDataNotTextError } from './adapters/personal-data/personal-data-not-text.error';
+export { PersonalDataAuthenticationError } from './adapters/personal-data/personal-data-authentication.error';
 export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-keys';
 export { SubjectKeys, KeyScopes } from './adapters/personal-data/subject-keys';
 export { DataKey } from './adapters/personal-data/data-key';
