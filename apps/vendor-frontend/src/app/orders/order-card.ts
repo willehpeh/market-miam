@@ -26,7 +26,7 @@ import { ListedOrder } from './listed-order';
     @if (order().isHeld()) {
       <div class="undo">
         <span>{{ order().holdsAnAccept() ? 'Acceptée' : 'Refusée' }}</span>
-        <button type="button" class="quiet">Annuler</button>
+        <button type="button" class="quiet" (click)="takeBack.emit()">Annuler</button>
         <div class="drain running" aria-hidden="true"><span></span></div>
       </div>
     } @else if (order().awaitsAnswer()) {
@@ -41,4 +41,5 @@ export class OrderCard {
   readonly order = input.required<ListedOrder>();
   readonly accept = output();
   readonly refuse = output();
+  readonly takeBack = output();
 }
