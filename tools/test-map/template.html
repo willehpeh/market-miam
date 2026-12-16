@@ -405,7 +405,8 @@
       adapters — in the packages suite these are sociable, driven through use cases. <b>Component</b>:
       a frontend component rendered and driven through its page object. <b>Integration</b>: across real
       I/O — Postgres in Docker (<span class="mono">.container.spec.ts</span>), a local server, or the Auth0
-      test tenant (<span class="mono">.tenant.ts</span>, run by hand). <b>API</b>: the api booted in memory
+      test tenant (<span class="mono">.tenant.ts</span>, run by hand), or Stripe's sandbox
+      (<span class="mono">.sandbox.ts</span>, nightly). <b>API</b>: the api booted in memory
       and called over HTTP. <b>E2E</b>: the production app on real Postgres through a whole lifecycle
       (<span class="mono">.scenario.ts</span>, nightly).</p>
     <p>Colour marks the app's layer: <b>backend APIs</b> (NestJS apps), <b>frontends</b> (Angular apps),

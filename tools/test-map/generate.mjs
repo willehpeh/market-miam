@@ -21,8 +21,9 @@ const gitFiles = (...patterns) => execSync(
 ).trim().split('\n').filter(Boolean).map(f => resolve(ROOT, f)).filter(existsSync).sort();
 
 // Specs, plus the api's suites run by hand or nightly rather than in CI: the
-// scenarios (`nx scenario api`) and the Auth0 test tenant (`nx run api:test:tenant`).
-const files = gitFiles('*.spec.ts', '*.scenario.ts', '*.tenant.ts');
+// scenarios (`nx scenario api`), the Auth0 test tenant (`nx run api:test:tenant`)
+// and Stripe's sandbox (`nx run api:test:sandbox`).
+const files = gitFiles('*.spec.ts', '*.scenario.ts', '*.tenant.ts', '*.sandbox.ts');
 
 // Each test links to its lines on GitHub at the commit the page was built from.
 const REPO_URL = 'https://github.com/willehpeh/market-miam';
@@ -278,7 +279,7 @@ function contextFor(relPath) {
 //   API          the api booted in memory, called over HTTP
 //   Integration  across real I/O: Postgres in Docker (*.container.spec.ts), a local
 //                server (*.integration.spec.ts, the fake Auth0), the Auth0 test tenant
-//                (*.tenant.ts)
+//                (*.tenant.ts), Stripe's sandbox (*.sandbox.ts)
 //   Component    a frontend component rendered and driven through its page object
 //   Unit         in-process against fakes or in-memory adapters; in the packages
 //                suite these are sociable, driven through use cases (test/README.md)
@@ -299,7 +300,7 @@ function reachedImports(absPath, src) {
 }
 function kindFor(relPath, absPath, src) {
   if (/\.scenario\.ts$/.test(relPath)) return 'E2E';
-  if (/\.(tenant|container\.spec|integration\.spec)\.ts$/.test(relPath)) return 'Integration';
+  if (/\.(tenant|sandbox|container\.spec|integration\.spec)\.ts$/.test(relPath)) return 'Integration';
   if (relPath.startsWith('apps/api/')) {
     const reached = reachedImports(absPath, src);
     if (reached.includes('supertest')) return 'API';
