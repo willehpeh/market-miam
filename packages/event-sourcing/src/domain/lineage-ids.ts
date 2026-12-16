@@ -1,3 +1,4 @@
+import { EventMetadata } from './event-metadata';
 import { StoredEvent } from './stored-event';
 import { LineageNotOpenError } from './lineage-not-open.error';
 
@@ -65,9 +66,10 @@ export const LineageIds = {
   },
 
   carriedBy(event: StoredEvent): LineageIds {
-    const correlationId = event.metadata?.['correlationId'] as string | undefined;
+    const metadata = EventMetadata.of(event);
+    const correlationId = metadata.text('correlationId');
     return correlationId
-      ? new OpenLineage(correlationId, event.metadata?.['causationId'] as string)
+      ? new OpenLineage(correlationId, metadata.text('causationId') as string)
       : NO_LINEAGE;
   },
 

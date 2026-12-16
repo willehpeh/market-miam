@@ -1,5 +1,6 @@
 export * from './ports/event-store';
 export { StoredEvent } from './domain/stored-event';
+export { EventMetadata } from './domain/event-metadata';
 export { DomainEvent, EventOfType } from './domain/domain-event';
 export type { HandlerFor } from './domain/event-handler-map';
 export { Aggregate } from './domain/aggregate';
