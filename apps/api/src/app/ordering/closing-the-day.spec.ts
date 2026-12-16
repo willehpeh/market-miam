@@ -48,4 +48,18 @@ describe('Closing the day over HTTP, for Ordering', () => {
     ]);
     await vendor.acceptOrder('market-1', 'order-1').expect(409, { refused: 'refused-by-closing' });
   });
+
+  it('records the day reopened on its book when the vendor reopens it', async () => {
+    await vendor.closeDay('market-1', TUESDAY).expect(200);
+    await drain();
+
+    await vendor.reopenDay('market-1', TUESDAY).expect(200);
+    await drain();
+
+    expect(await new EventLog(app).ofType('DayReopened')).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, reopenedAt: FIXED_NOW },
+      }),
+    ]);
+  });
 });
