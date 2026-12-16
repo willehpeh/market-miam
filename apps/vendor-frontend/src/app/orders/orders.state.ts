@@ -16,13 +16,13 @@ export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketI
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
-  heldAt: Record<string, Record<string, 'accept'>>;
+  heldAnswersAt: Record<string, Record<string, 'accept'>>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
-  heldAt: {},
+  heldAnswersAt: {},
 };
 
 export const ordersFeature = createFeature({
@@ -37,14 +37,14 @@ export const ordersFeature = createFeature({
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
     on(AcceptOrder, (state, { marketId, orderId }) => ({
       ...state,
-      heldAt: { ...state.heldAt, [marketId]: { ...state.heldAt[marketId], [orderId]: 'accept' as const } },
+      heldAnswersAt: { ...state.heldAnswersAt, [marketId]: { ...state.heldAnswersAt[marketId], [orderId]: 'accept' as const } },
     })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAt }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectHeldAt, (listedAt, heldAt) =>
+      createSelector(selectListedAt, selectHeldAnswersAt, (listedAt, heldAnswersAt) =>
         (listedAt[marketId] ?? []).map((order) => {
-          const held = heldAt[marketId]?.[order.orderId];
+          const held = heldAnswersAt[marketId]?.[order.orderId];
           return held ? { ...order, held } : order;
         }),
       ),
