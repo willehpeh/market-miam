@@ -1,3 +1,3 @@
 export type OrderForCustomer =
   | { state: 'awaiting-answer' | 'accepted' }
-  | { state: 'paid'; code: string };
+  | { state: 'paid' | 'not-collected'; code: string };
