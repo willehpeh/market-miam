@@ -192,4 +192,16 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Zoé', state: 'expired' }));
     expect(await eventually(async () => stripe.releasedHoldsOn(vendors[stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
+
+  it('refuses the next customer a dish its vendor marked sold out as its last portion went', async () => {
+    const { api, subdomain } = vendors[customer('Hugo').stall];
+
+    await api.markSoldOut(sceaux.id, TUESDAY, 'tarte').expect(200);
+
+    const day = await eventually(async () => (await api.marketDay(sceaux.id, TUESDAY)).body, (body) => body.soldOutItemIds?.includes('tarte'));
+    expect(day.soldOutItemIds).toEqual(['tarte']);
+    await Visitor.at(app, '203.0.113.7')
+      .startCheckout(subdomain, { marketId: sceaux.id, basket: [{ dishId: 'tarte', quantity: 1 }], customerName: 'Nina' })
+      .expect(409, { refused: 'sold-out' });
+  });
 });
