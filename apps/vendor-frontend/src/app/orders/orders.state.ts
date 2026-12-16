@@ -16,6 +16,7 @@ export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketI
 export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
 export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
+export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ marketId: string; orderId: string }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
 export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ marketId: string; orderId: string; refused: string }>());
 
@@ -25,6 +26,7 @@ export interface OrdersState {
   heldAnswers: Record<string, HeldAnswer>;
   takenStates: Record<string, string>;
   dismissed: string[];
+  unsent: string[];
 }
 
 export const initialState: OrdersState = {
@@ -33,6 +35,7 @@ export const initialState: OrdersState = {
   heldAnswers: {},
   takenStates: {},
   dismissed: [],
+  unsent: [],
 };
 
 function holding(state: OrdersState, orderId: string, answer: HeldAnswer): OrdersState {
@@ -59,16 +62,26 @@ export const ordersFeature = createFeature({
       const { [orderId]: taken, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: STATE_ONCE_TAKEN[taken] } };
     }),
+    on(AnswerUnsent, (state, { orderId }) => {
+      const { [orderId]: _unsent, ...heldAnswers } = state.heldAnswers;
+      return { ...state, heldAnswers, unsent: [...state.unsent, orderId] };
+    }),
     on(DismissOrder, (state, { orderId }) => ({ ...state, dismissed: [...state.dismissed, orderId] })),
     on(AnswerRefused, (state, { orderId, refused }) => {
       const { [orderId]: _refused, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: stateAsRefused(refused) } };
     }),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates, selectDismissed }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates, selectDismissed, selectUnsent }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, selectDismissed, (listedAt, heldAnswers, takenStates, dismissed) =>
-        new VendorAnswers(heldAnswers, takenStates, dismissed, []).over(listedAt[marketId] ?? []),
+      createSelector(
+        selectListedAt,
+        selectHeldAnswers,
+        selectTakenStates,
+        selectDismissed,
+        selectUnsent,
+        (listedAt, heldAnswers, takenStates, dismissed, unsent) =>
+          new VendorAnswers(heldAnswers, takenStates, dismissed, unsent).over(listedAt[marketId] ?? []),
       ),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
