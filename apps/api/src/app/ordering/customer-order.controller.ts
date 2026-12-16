@@ -2,10 +2,11 @@ import { Controller, Get, HttpCode, HttpStatus, Param, Post, UseFilters } from '
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { CancelOrder, FindOrderForCustomer, OrderForCustomer } from '@market-miam/ordering';
 import { NoStorefrontFilter } from './no-storefront.filter';
+import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { UnknownOrderFilter } from './unknown-order.filter';
 
 @Controller('public/storefront/:subdomain/orders/:marketId/:date/:orderId')
-@UseFilters(UnknownOrderFilter, NoStorefrontFilter)
+@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, NoStorefrontFilter)
 export class CustomerOrderController {
   constructor(
     private readonly queries: QueryGateway,
