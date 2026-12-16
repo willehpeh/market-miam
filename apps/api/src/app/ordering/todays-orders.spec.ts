@@ -46,6 +46,18 @@ describe('Today’s orders over HTTP', () => {
       ]);
   });
 
+  it('lists each order with its ID and the state it moved to', async () => {
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await app.get(Subscriptions).drain();
+    await vendor.acceptOrder('market-1', 'order-1').expect(204);
+    await app.get(Subscriptions).drain();
+
+    const response = await vendor.todaysOrders('market-1').expect(200);
+
+    expect(response.body).toEqual([expect.objectContaining({ orderId: 'order-1', state: 'accepted' })]);
+  });
+
   it('lists each order with the name its customer gave', async () => {
     const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts, customerName: 'Marie' });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
