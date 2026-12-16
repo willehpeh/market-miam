@@ -30,6 +30,18 @@ export class Visitor {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`);
   }
 
+  order(subdomain: string, marketId: string, date: string, orderId: string): Test {
+    return request(this.app.getHttpServer())
+      .get(`/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}`)
+      .set(this.headers);
+  }
+
+  cancelOrder(subdomain: string, marketId: string, date: string, orderId: string): Test {
+    return request(this.app.getHttpServer())
+      .post(`/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}/cancellation`)
+      .set(this.headers);
+  }
+
   startCheckout(subdomain: string, checkout: object): Test {
     return request(this.app.getHttpServer())
       .post(`/public/storefront/${subdomain}/checkout`)
