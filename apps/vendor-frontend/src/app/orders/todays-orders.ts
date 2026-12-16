@@ -61,6 +61,6 @@ export class TodaysOrders {
   }
 
   protected takeBack(order: ListedOrder): void {
-    this.orders.takeBack(this.marketId(), order.orderId());
+    this.orders.takeBack(order.orderId());
   }
 }

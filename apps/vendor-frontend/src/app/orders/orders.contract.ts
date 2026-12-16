@@ -96,7 +96,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       loadAnswered('market-1', [BOURGUIGNON]);
       orders.accept('market-1', BOURGUIGNON.orderId);
 
-      orders.takeBack('market-1', BOURGUIGNON.orderId);
+      orders.takeBack(BOURGUIGNON.orderId);
 
       expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
     });
@@ -184,7 +184,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       answerFailed('market-1', BOURGUIGNON.orderId);
 
       orders.refuse('market-1', BOURGUIGNON.orderId);
-      orders.takeBack('market-1', BOURGUIGNON.orderId);
+      orders.takeBack(BOURGUIGNON.orderId);
 
       expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
     });

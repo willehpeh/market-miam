@@ -49,7 +49,7 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.hold(orderId, 'refuse');
   }
 
-  takeBack(_marketId: string, orderId: string): void {
+  takeBack(orderId: string): void {
     this.toSend.delete(orderId);
     this.answers.update((answers) => new VendorAnswers(answers).takenBack(orderId));
   }
