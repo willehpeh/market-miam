@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { TokenVerifier } from '@market-miam/auth';
 import { apiTestModule, FIXED_NOW, fixedClock, startApp, testVendor } from '../testing/api-test-app';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
@@ -13,9 +13,10 @@ describe('At the stall over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
   let belleville: TuesdayAtBelleville;
+  let payments: InMemoryPayments;
 
   beforeEach(async () => {
-    const payments = new InMemoryPayments();
+    payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
       apiTestModule({ clock: fixedClock, payments, paymentAccounts }).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier()),
@@ -109,5 +110,13 @@ describe('At the stall over HTTP', () => {
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
 
     await vendor.handOverWithoutCode('market-1', 'order-1').expect(409, { refused: 'not-paid' });
+  });
+
+  it('answers 409 with the order’s reason to a codeless hand-over of an order ended, refunded in full through Stripe’s refund events', async () => {
+    const { accountId } = await belleville.payAnOrder();
+    await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+    await new StripeEvents(app).refundChanged('evt_test_4', 'v1.refund.created', payments.refundOf(new PaymentId('pi_test_1')).value(), accountId).expect(200);
+
+    await vendor.handOverWithoutCode('market-1', 'order-1').expect(409, { refused: 'refunded' });
   });
 });
