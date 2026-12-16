@@ -13,6 +13,7 @@ export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Ord
 
 export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketId: string; orderId: string }>());
 export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
+export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
@@ -42,6 +43,10 @@ export const ordersFeature = createFeature({
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
     on(AcceptOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'accept')),
     on(RefuseOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'refuse')),
+    on(TakeBackAnswer, (state, { marketId, orderId }) => {
+      const { [orderId]: _takenBack, ...held } = state.heldAnswersAt[marketId] ?? {};
+      return { ...state, heldAnswersAt: { ...state.heldAnswersAt, [marketId]: held } };
+    }),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt }) => ({
     selectTodayOf: (marketId: string) =>
