@@ -54,6 +54,8 @@ As of 2026-12-16.
   *Check out*'s rate limit
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
+* the test map's metrics: tests and time per kind, each file's average run time, production against test lines of
+  code: decisions and specs in `docs/TEST-MAP-METRICS-SPECS.md`
 * *Code quality, by priority*, below: the first three are behaviours, the rest refactors
 
 ## Ordering, by importance and urgency
