@@ -4,13 +4,13 @@ import { AttemptWindow } from './attempt-window';
 import { AttemptWindows } from './attempt-windows';
 
 describe('Attempt windows', () => {
-  it('drop a visitor’s window once it has closed', () => {
+  it('drop a caller’s window once it has closed', () => {
     const opening = new Instant('2026-12-09T10:00:00.000Z');
     const held = new Map<string, AttemptWindow>();
     const windows = new AttemptWindows(60, 10, held);
-    windows.of('203.0.113.7', opening);
+    windows.count('203.0.113.7', opening);
 
-    windows.of('198.51.100.4', opening.plusMinutes(10));
+    windows.count('198.51.100.4', opening.plusMinutes(10));
 
     expect([...held.keys()]).toEqual(['198.51.100.4']);
   });

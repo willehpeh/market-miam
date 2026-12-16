@@ -7,7 +7,6 @@ export class CustomerOrderAttempts {
   constructor(private readonly clock: Clock) {}
 
   count(visitor: string): void {
-    const now = this.clock.now();
-    this.windows.of(visitor, now).admitAt(now);
+    this.windows.count(visitor, this.clock.now());
   }
 }
