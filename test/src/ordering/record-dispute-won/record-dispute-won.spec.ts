@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordDisputeWon, RecordDisputeWonHandler, ShownDispute, UnknownDisputeError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { disputeWon, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { disputeWon, orderAccepted, orderBookStream, orderDisputed, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Dispute Won', () => {
@@ -23,7 +23,7 @@ describe('Record Dispute Won', () => {
   };
 
   it('records a dispute Stripe shows won', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed());
 
     await recordDisputeWon('dp_test_1');
 
@@ -37,7 +37,7 @@ describe('Record Dispute Won', () => {
     ['lost', 'lost'],
     ['closed as an inquiry', 'inquiryClosed'],
   ] as const)('records nothing while Stripe shows the dispute %s', async (_, state) => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed());
 
     await recordDisputeWon('dp_test_1', state);
 
@@ -45,7 +45,7 @@ describe('Record Dispute Won', () => {
   });
 
   it('records nothing for a dispute already won', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), disputeWon({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed(), disputeWon({ disputeId: 'dp_test_1' }));
 
     await recordDisputeWon('dp_test_1');
 

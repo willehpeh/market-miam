@@ -164,9 +164,8 @@ export class OrderBook extends Aggregate {
     if (this.capturedPaymentOf(orderId).hasDispute(disputeId)) {
       return;
     }
-    const collectable = this.isCollectable(orderId.value());
     this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
-    if (collectable) {
+    if (this.isCollectable(orderId.value())) {
       this.raise(this.orderDisputed(orderId, hold, disputedAt));
     }
   }
@@ -339,21 +338,16 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentDisputed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
-        this.endIfCollectable(event.payload.orderId, 'disputed');
+        break;
+      case 'OrderDisputed':
+        this._endedOrders.set(event.payload.orderId, 'disputed');
         break;
       case 'DisputeWon':
       case 'DisputeLost':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
-      case 'OrderDisputed':
         break;
-    }
-  }
-
-  private endIfCollectable(orderId: string, ending: OrderEnding) {
-    if (this.isCollectable(orderId)) {
-      this._endedOrders.set(orderId, ending);
     }
   }
 

@@ -8,7 +8,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderNotCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderDisputed, orderNotCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Disputed', () => {
@@ -42,18 +42,7 @@ describe('Record Payment Disputed', () => {
         streamId: orderBookStream(),
         ...paymentDisputed({ disputeId: 'dp_test_1', amount: 1850, disputedAt: '2026-11-24T09:00:00.000Z' }),
       }),
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderDisputed',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          disputedAt: '2026-11-24T09:00:00.000Z',
-        },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderDisputed({ disputedAt: '2026-11-24T09:00:00.000Z' }) }),
     ]);
   });
 
@@ -73,7 +62,7 @@ describe('Record Payment Disputed', () => {
   });
 
   it('records nothing for a dispute already recorded', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed());
 
     await recordDispute('dp_test_1');
 

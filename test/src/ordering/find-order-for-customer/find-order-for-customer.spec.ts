@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCollected, orderCollectedWithoutCode, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken, orderReleased, orderCapturedByHand } from '../order-events';
+import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
@@ -65,7 +65,7 @@ describe('Find Order For Customer', () => {
     ['refused-by-closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
     ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
     ['refunded', [orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
-    ['disputed', [orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed()]],
+    ['disputed', [orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed(), orderDisputed()]],
   ])('answers an order ended as %s, and no code', async (state, history) => {
     given(...history);
 

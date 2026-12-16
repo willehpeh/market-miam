@@ -10,6 +10,7 @@ import {
   orderCapturedByHand,
   orderCollected,
   orderCollectedWithoutCode,
+  orderDisputed,
   orderExpired,
   orderForfeitedByVendor,
   orderNotCollected,
@@ -123,7 +124,7 @@ describe('Hand Over Without Code', () => {
   });
 
   it('refuses an order disputed before collection, recording nothing', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed());
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed(), orderDisputed());
 
     const handOver = handOverAt('2026-11-21T13:20:00.000Z');
 

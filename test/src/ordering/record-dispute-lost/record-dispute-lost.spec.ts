@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordDisputeLost, RecordDisputeLostHandler, ShownDispute, UnknownDisputeError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { disputeLost, orderAccepted, orderBookStream, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { disputeLost, orderAccepted, orderBookStream, orderDisputed, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Dispute Lost', () => {
@@ -23,7 +23,7 @@ describe('Record Dispute Lost', () => {
   };
 
   it('records a dispute Stripe shows lost', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed());
 
     await recordDisputeLost('dp_test_1');
 
@@ -37,7 +37,7 @@ describe('Record Dispute Lost', () => {
     ['won', 'won'],
     ['closed as an inquiry', 'inquiryClosed'],
   ] as const)('records nothing while Stripe shows the dispute %s', async (_, state) => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed());
 
     await recordDisputeLost('dp_test_1', state);
 
@@ -45,7 +45,7 @@ describe('Record Dispute Lost', () => {
   });
 
   it('records nothing for a dispute already lost', async () => {
-    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), disputeLost({ disputeId: 'dp_test_1' }));
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentDisputed({ disputeId: 'dp_test_1' }), orderDisputed(), disputeLost({ disputeId: 'dp_test_1' }));
 
     await recordDisputeLost('dp_test_1');
 
