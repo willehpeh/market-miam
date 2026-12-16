@@ -12,6 +12,7 @@ import { TUESDAY } from './tuesday-at-belleville';
 
 describe('The customer’s order over HTTP', () => {
   let app: INestApplication;
+  let vendor: VendorApi;
   let customer: Visitor;
   let accountId: string;
 
@@ -19,7 +20,7 @@ describe('The customer’s order over HTTP', () => {
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(apiTestModule({ clock: new FakeClock(FIXED_NOW), payments, paymentAccounts }));
-    const vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     customer = Visitor.at(app, '203.0.113.7');
@@ -56,5 +57,11 @@ describe('The customer’s order over HTTP', () => {
         },
       }),
     ]);
+  });
+
+  it('answers 409 to cancelling an order accepted', async () => {
+    await vendor.acceptOrder('market-1', 'order-1').expect(204);
+
+    await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(409, { refused: 'already-accepted' });
   });
 });
