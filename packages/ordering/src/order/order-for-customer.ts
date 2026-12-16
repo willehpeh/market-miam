@@ -1,1 +1,1 @@
-export type OrderForCustomer = { state: 'awaiting-answer' };
+export type OrderForCustomer = { state: 'awaiting-answer' | 'accepted' };

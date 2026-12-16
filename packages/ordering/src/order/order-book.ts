@@ -217,7 +217,10 @@ export class OrderBook extends Aggregate {
     return this.placedOrder(orderId).receipt;
   }
 
-  orderForCustomer(_orderId: OrderId): OrderForCustomer {
+  orderForCustomer(orderId: OrderId): OrderForCustomer {
+    if (this._acceptedOrders.has(orderId.value())) {
+      return { state: 'accepted' };
+    }
     return { state: 'awaiting-answer' };
   }
 
