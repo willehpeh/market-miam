@@ -9,7 +9,7 @@ import { FakeClock } from '../testing/fake-clock';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { acceptedTermsOfSale, customerEmail, lines, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
 import { TUESDAY } from '../testing/planned-tuesday';
 
 describe('The vendor’s answer over HTTP', () => {
@@ -74,38 +74,32 @@ describe('The vendor’s answer over HTTP', () => {
     ]);
   });
 
-  it('records two orders accepted at once, answering both 204', async () => {
-    payments.complete('cs_test_2', {
-      vendorId: 'acme-bakery',
-      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
+  describe('when two orders are answered at once', () => {
+    beforeEach(async () => {
+      belleville.holdASecondOrder();
+      await new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200);
+      app.get(InMemoryEventStore).answerLoadsTogether(2);
     });
-    await new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200);
-    app.get(InMemoryEventStore).answerLoadsTogether(2);
 
-    await Promise.all([
-      vendor.acceptOrder('market-1', 'order-1').expect(204),
-      vendor.acceptOrder('market-1', 'order-2').expect(204),
-    ]);
+    it('records both accepted, answering 204', async () => {
+      await Promise.all([
+        vendor.acceptOrder('market-1', 'order-1').expect(204),
+        vendor.acceptOrder('market-1', 'order-2').expect(204),
+      ]);
 
-    const accepted = await new EventLog(app).ofType('OrderAccepted');
-    expect(accepted.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
-  });
-
-  it('records two orders refused at once, answering both 204', async () => {
-    payments.complete('cs_test_2', {
-      vendorId: 'acme-bakery',
-      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
+      const accepted = await new EventLog(app).ofType('OrderAccepted');
+      expect(accepted.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
     });
-    await new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200);
-    app.get(InMemoryEventStore).answerLoadsTogether(2);
 
-    await Promise.all([
-      vendor.refuseOrder('market-1', 'order-1').expect(204),
-      vendor.refuseOrder('market-1', 'order-2').expect(204),
-    ]);
+    it('records both refused, answering 204', async () => {
+      await Promise.all([
+        vendor.refuseOrder('market-1', 'order-1').expect(204),
+        vendor.refuseOrder('market-1', 'order-2').expect(204),
+      ]);
 
-    const refused = await new EventLog(app).ofType('OrderRefused');
-    expect(refused.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
+      const refused = await new EventLog(app).ofType('OrderRefused');
+      expect(refused.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
+    });
   });
 
   it('answers 404 to an answer on an order the book never placed', async () => {
