@@ -27,6 +27,19 @@ export function orderListViewsContract(name: string, create: () => Store): void 
       expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([listedOrder(1), listedOrder(2)]);
     });
 
+    it('keeps an order’s latest state, by its ID', async () => {
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(1));
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(2));
+
+      await store.changeState('order-1', 'accepted');
+      await store.changeState('order-1', 'paid');
+
+      expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([
+        { ...listedOrder(1), state: 'paid' },
+        listedOrder(2),
+      ]);
+    });
+
     it('lists an order with the name its customer gave', async () => {
       await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), { ...listedOrder(1), customerName: 'Marie' });
 
