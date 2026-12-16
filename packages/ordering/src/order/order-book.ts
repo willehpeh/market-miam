@@ -13,6 +13,7 @@ import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 import { CodeEntry } from './code-entry';
+import { OrderAtTheStall } from './order-at-the-stall';
 import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
@@ -188,7 +189,7 @@ export class OrderBook extends Aggregate {
       return { outcome: ending, orderId };
     }
     this.raise(this.orderCollected(orderId, enteredAt));
-    return { outcome: 'collected', orderId };
+    return { outcome: 'collected', order: order.atTheStall };
   }
 
   handOverWithoutCode(orderId: OrderId, collectedAt: Instant) {
@@ -233,7 +234,7 @@ export class OrderBook extends Aggregate {
         const { orderId, paymentId, accountId, answerBy } = event.payload;
         const hold = { paymentId, accountId };
         this._holds.set(orderId, hold);
-        this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload)));
+        this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload)));
         break;
       }
       case 'OrderNotPlaced':
