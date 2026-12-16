@@ -5,7 +5,24 @@ import { TradingDays } from './trading-days';
 
 type OfferedVariant = { id: string; name: string; unitPrice: number };
 
-type OfferedDish = { name: string; unitPrice?: number; variants: OfferedVariant[]; vatRate?: VatRate };
+class OfferedDish {
+  constructor(
+    private readonly name: string,
+    private readonly unitPrice: number | undefined,
+    private readonly variants: OfferedVariant[],
+    private readonly vatRate?: VatRate,
+  ) {}
+
+  withoutVariant(variantId: string): OfferedDish {
+    return new OfferedDish(this.name, this.unitPrice, this.variants.filter(({ id }) => id !== variantId), this.vatRate);
+  }
+
+  offeringsAs(dishId: string): Offering[] {
+    return this.unitPrice === undefined
+      ? this.variants.map(variant => new Offering(Choice.from({ dishId, variantId: variant.id }), this.name, variant.name, variant.unitPrice, this.vatRate))
+      : [new Offering(Choice.from({ dishId }), this.name, undefined, this.unitPrice, this.vatRate)];
+  }
+}
 
 export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { closed: false, opened: true, ended: false, takingOrders: true, paused: false };
@@ -14,17 +31,17 @@ export class InMemoryTradingDays implements TradingDays {
   private endsAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
-    this.dishes.set(dishId, { name, unitPrice, variants: [], vatRate });
+    this.dishes.set(dishId, new OfferedDish(name, unitPrice, [], vatRate));
   }
 
   offerVariants(dishId: string, name: string, variants: OfferedVariant[], vatRate?: VatRate): void {
-    this.dishes.set(dishId, { name, variants, vatRate });
+    this.dishes.set(dishId, new OfferedDish(name, undefined, variants, vatRate));
   }
 
   markVariantSoldOut(dishId: string, variantId: string): void {
     const dish = this.dishes.get(dishId);
     if (dish) {
-      this.dishes.set(dishId, { ...dish, variants: dish.variants.filter(({ id }) => id !== variantId) });
+      this.dishes.set(dishId, dish.withoutVariant(variantId));
     }
   }
 
@@ -70,14 +87,8 @@ export class InMemoryTradingDays implements TradingDays {
     }
     return new ScheduledTradingDay({
       ...this.stand,
-      menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => offeringsOf(dishId, dish))),
+      menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => dish.offeringsAs(dishId))),
       endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
   }
-}
-
-function offeringsOf(dishId: string, { name, unitPrice, variants, vatRate }: OfferedDish): Offering[] {
-  return unitPrice === undefined
-    ? variants.map(variant => new Offering(Choice.from({ dishId, variantId: variant.id }), name, variant.name, variant.unitPrice, vatRate))
-    : [new Offering(Choice.from({ dishId }), name, undefined, unitPrice, vatRate)];
 }

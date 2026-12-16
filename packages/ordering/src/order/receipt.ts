@@ -2,7 +2,15 @@ import { VatRate } from '@market-miam/shared-kernel';
 import { OrderLineSnapshot } from './order-line';
 import { OrderPlaced } from './events';
 
-export type VatAtRate = { vatBasisPoints: number; ttc: number; vat: number; ht: number };
+export class VatAtRate {
+  readonly vat: number;
+  readonly ht: number;
+
+  constructor(readonly vatBasisPoints: number, readonly ttc: number) {
+    this.vat = VatRate.fromBasisPoints(vatBasisPoints).includedIn(ttc);
+    this.ht = ttc - this.vat;
+  }
+}
 
 export type ReceiptVat = { kind: 'by-rate'; rates: VatAtRate[] } | { kind: 'not-applicable'; article: '293 B du CGI' };
 
@@ -36,21 +44,19 @@ export class Receipt {
     this.total = this.lines.reduce((total, line) => total + line.total, 0);
     this.vat = lines.every((line) => line.vatBasisPoints === undefined)
       ? { kind: 'not-applicable', article: '293 B du CGI' }
-      : { kind: 'by-rate', rates: vatByRate(lines) };
+      : { kind: 'by-rate', rates: this.vatByRate(lines) };
   }
-}
 
-function vatByRate(lines: OrderLineSnapshot[]): VatAtRate[] {
-  const ttcByRate = new Map<number, number>();
-  lines.forEach(({ vatBasisPoints, quantity, unitPrice }) => {
-    if (vatBasisPoints !== undefined) {
-      ttcByRate.set(vatBasisPoints, (ttcByRate.get(vatBasisPoints) ?? 0) + quantity * unitPrice);
-    }
-  });
-  return [...ttcByRate.entries()]
-    .sort(([a], [b]) => a - b)
-    .map(([vatBasisPoints, ttc]) => {
-      const vat = VatRate.fromBasisPoints(vatBasisPoints).includedIn(ttc);
-      return { vatBasisPoints, ttc, vat, ht: ttc - vat };
+
+  private vatByRate(lines: OrderLineSnapshot[]): VatAtRate[] {
+    const ttcByRate = new Map<number, number>();
+    lines.forEach(({ vatBasisPoints, quantity, unitPrice }) => {
+      if (vatBasisPoints !== undefined) {
+        ttcByRate.set(vatBasisPoints, (ttcByRate.get(vatBasisPoints) ?? 0) + quantity * unitPrice);
+      }
     });
+    return [...ttcByRate.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([vatBasisPoints, ttc]) => new VatAtRate(vatBasisPoints, ttc));
+  }
 }
