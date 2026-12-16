@@ -72,6 +72,7 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   private hold(orderId: string, answer: HeldAnswer): void {
     this.heldAnswers.update((heldAnswers) => ({ ...heldAnswers, [orderId]: answer }));
+    this.unsent.update((unsent) => unsent.filter((unsentId) => unsentId !== orderId));
   }
 
   load(marketId: string): void {
