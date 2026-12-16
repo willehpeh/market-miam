@@ -31,6 +31,9 @@ jobs:
 
       - run: npm ci
 
+      # The tools' own specs: Node's test runner, no project of their own.
+      - run: node --test 'tools/**/*.test.mjs'
+
       # Sets NX_BASE and NX_HEAD for the affected commands below. A PR still
       # compares against the commit it originated from, exactly as the range
       # this replaces did; a push to main now compares against the last
