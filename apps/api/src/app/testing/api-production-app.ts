@@ -7,16 +7,18 @@ import { applicationOptions } from '../application-options';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
+import { SweepsByHand } from './sweeps-by-hand';
 import { FAKE_STRIPE_KEY } from './fake-stripe';
 import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
 // Cloudinary, which the api only signs for; Stripe, as the server at `stripeUrl`; time, as
-// `clock`. Configuration arrives as production's does, through the environment.
-export type ProductionEdges = { connectionString: string; auth0Issuer: string; stripeUrl: string; clock: Clock };
+// `clock`, and the sweeps' timers, as `sweeps`. Configuration arrives as production's does, through
+// the environment.
+export type ProductionEdges = { connectionString: string; auth0Issuer: string; stripeUrl: string; clock: Clock; sweeps: SweepsByHand };
 
-export async function bootProductionApp({ connectionString, auth0Issuer, stripeUrl, clock }: ProductionEdges): Promise<INestApplication> {
+export async function bootProductionApp({ connectionString, auth0Issuer, stripeUrl, clock, sweeps }: ProductionEdges): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.
@@ -37,7 +39,8 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
   });
   // Imported once the environment is set: the module reads it as it loads.
   const { AppModule } = await import('../app.module');
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+  const moduleRef = await sweeps
+    .driveIn(Test.createTestingModule({ imports: [AppModule] }))
     .overrideProvider(TokenVerifier)
     .useValue(new FakeTokenVerifier())
     .overrideProvider(OperatorTokenVerifier)
