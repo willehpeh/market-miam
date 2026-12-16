@@ -1,7 +1,7 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { VendorAnswers } from './vendor-answers';
-import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN, stateAsRefused } from './listed-order';
+import { OrderAnswer, VendorAnswers } from './vendor-answers';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -10,13 +10,11 @@ export class FakeOrdersFacade implements OrdersFacade {
   private unreachable = false;
   private refusedAs?: string;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
-  private readonly heldAnswers = signal<Record<string, HeldAnswer>>({});
-  private readonly takenStates = signal<Record<string, string>>({});
-  private readonly dismissed = signal<string[]>([]);
-  private readonly unsent = signal<string[]>([]);
+  private readonly answers = signal<Record<string, OrderAnswer>>({});
+  private readonly toSend = new Map<string, HeldAnswer>();
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates(), this.dismissed(), this.unsent()).over(this.listedAt()[marketId] ?? []));
+    return computed(() => new VendorAnswers(this.answers()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
@@ -39,6 +37,10 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.servedAt.set(marketId, orders);
   }
 
+  refusingAnswers(refused: string): void {
+    this.refusedAs = refused;
+  }
+
   accept(_marketId: string, orderId: string): void {
     this.hold(orderId, 'accept');
   }
@@ -47,32 +49,18 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.hold(orderId, 'refuse');
   }
 
-  refusingAnswers(refused: string): void {
-    this.refusedAs = refused;
+  takeBack(_marketId: string, orderId: string): void {
+    this.toSend.delete(orderId);
+    this.answers.update((answers) => new VendorAnswers(answers).takenBack(orderId));
   }
 
   sendHeldAnswers(): void {
-    if (this.unreachable) {
-      this.unsent.update((unsent) => [...unsent, ...Object.keys(this.heldAnswers())]);
-      this.heldAnswers.set({});
-      return;
-    }
-    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, this.refusedAs ? stateAsRefused(this.refusedAs) : STATE_ONCE_TAKEN[answer]]);
-    this.takenStates.update((takenStates) => ({ ...takenStates, ...Object.fromEntries(taken) }));
-    this.heldAnswers.set({});
-  }
-
-  takeBack(_marketId: string, orderId: string): void {
-    this.heldAnswers.update(({ [orderId]: _takenBack, ...heldAnswers }) => heldAnswers);
+    this.toSend.forEach((answer, orderId) => this.answers.update((answers) => this.sent(new VendorAnswers(answers), orderId, answer)));
+    this.toSend.clear();
   }
 
   dismiss(orderId: string): void {
-    this.dismissed.update((dismissed) => [...dismissed, orderId]);
-  }
-
-  private hold(orderId: string, answer: HeldAnswer): void {
-    this.heldAnswers.update((heldAnswers) => ({ ...heldAnswers, [orderId]: answer }));
-    this.unsent.update((unsent) => unsent.filter((unsentId) => unsentId !== orderId));
+    this.answers.update((answers) => new VendorAnswers(answers).dismissed(orderId));
   }
 
   load(marketId: string): void {
@@ -80,5 +68,17 @@ export class FakeOrdersFacade implements OrdersFacade {
     if (!this.unreachable) {
       this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
+  }
+
+  private hold(orderId: string, answer: HeldAnswer): void {
+    this.toSend.set(orderId, answer);
+    this.answers.update((answers) => new VendorAnswers(answers).held(orderId, answer));
+  }
+
+  private sent(answers: VendorAnswers, orderId: string, answer: HeldAnswer): Record<string, OrderAnswer> {
+    if (this.unreachable) {
+      return answers.unsent(orderId);
+    }
+    return this.refusedAs ? answers.refused(orderId, this.refusedAs) : answers.taken(orderId, answer);
   }
 }

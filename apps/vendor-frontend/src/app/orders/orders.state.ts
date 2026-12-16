@@ -1,6 +1,6 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN, stateAsRefused } from './listed-order';
-import { VendorAnswers } from './vendor-answers';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { OrderAnswer, VendorAnswers } from './vendor-answers';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -14,27 +14,21 @@ export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Ord
 
 export const HoldAnswer = createAction('[Orders] Hold Answer', props<{ marketId: string; orderId: string; answer: HeldAnswer }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
-export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
+export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string; answer: HeldAnswer }>());
+export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ marketId: string; orderId: string; refused: string }>());
 export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ marketId: string; orderId: string }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
-export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ marketId: string; orderId: string; refused: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
-  heldAnswers: Record<string, HeldAnswer>;
-  takenStates: Record<string, string>;
-  dismissed: string[];
-  unsent: string[];
+  answers: Record<string, OrderAnswer>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
-  heldAnswers: {},
-  takenStates: {},
-  dismissed: [],
-  unsent: [],
+  answers: {},
 };
 
 export const ordersFeature = createFeature({
@@ -47,40 +41,16 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(HoldAnswer, (state, { orderId, answer }) => ({
-      ...state,
-      heldAnswers: { ...state.heldAnswers, [orderId]: answer },
-      unsent: state.unsent.filter((unsentId) => unsentId !== orderId),
-    })),
-    on(TakeBackAnswer, (state, { orderId }) => {
-      const { [orderId]: _takenBack, ...heldAnswers } = state.heldAnswers;
-      return { ...state, heldAnswers };
-    }),
-    on(AnswerTaken, (state, { orderId }) => {
-      const { [orderId]: taken, ...heldAnswers } = state.heldAnswers;
-      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: STATE_ONCE_TAKEN[taken] } };
-    }),
-    on(AnswerUnsent, (state, { orderId }) => {
-      const { [orderId]: _unsent, ...heldAnswers } = state.heldAnswers;
-      return { ...state, heldAnswers, unsent: [...state.unsent, orderId] };
-    }),
-    on(DismissOrder, (state, { orderId }) => ({ ...state, dismissed: [...state.dismissed, orderId] })),
-    on(AnswerRefused, (state, { orderId, refused }) => {
-      const { [orderId]: _refused, ...heldAnswers } = state.heldAnswers;
-      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: stateAsRefused(refused) } };
-    }),
+    on(HoldAnswer, (state, { orderId, answer }) => ({ ...state, answers: new VendorAnswers(state.answers).held(orderId, answer) })),
+    on(TakeBackAnswer, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).takenBack(orderId) })),
+    on(AnswerTaken, (state, { orderId, answer }) => ({ ...state, answers: new VendorAnswers(state.answers).taken(orderId, answer) })),
+    on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, answers: new VendorAnswers(state.answers).refused(orderId, refused) })),
+    on(AnswerUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
+    on(DismissOrder, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).dismissed(orderId) })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates, selectDismissed, selectUnsent }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectAnswers }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(
-        selectListedAt,
-        selectHeldAnswers,
-        selectTakenStates,
-        selectDismissed,
-        selectUnsent,
-        (listedAt, heldAnswers, takenStates, dismissed, unsent) =>
-          new VendorAnswers(heldAnswers, takenStates, dismissed, unsent).over(listedAt[marketId] ?? []),
-      ),
+      createSelector(selectListedAt, selectAnswers, (listedAt, answers) => new VendorAnswers(answers).over(listedAt[marketId] ?? [])),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
