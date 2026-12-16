@@ -140,6 +140,24 @@ describe('LiveScreen', () => {
     expect(within(page.ordersToHandOver()).queryAllByRole('button')).toEqual([]);
   });
 
+  it.each([
+    'not-collected',
+    'collected',
+    'collected-without-code',
+    'refused',
+    'withdrawn',
+    'released',
+    'captured-by-hand',
+    'refused-by-closing',
+    'forfeited',
+    'refunded',
+    'disputed',
+  ])('shows no order %s', async (state) => {
+    const page = await openOnATradingDay(todaysOrders({ state }));
+
+    expect(page.orders()).toEqual([]);
+  });
+
   it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await openOnATradingDay(todaysOrders());
 
