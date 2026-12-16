@@ -264,3 +264,20 @@ Honeycomb, split it by account.
   carries; states grouped for the customer in Ordering, a second vocabulary; a 200 with a state the book doesn't have;
   one window shared with *Check out*; `DELETE` or `PUT …/cancelled` for the cancel; the code until the key's shredding
   whatever the order's state; the book recognising event-sourcing's shredded placeholder.
+
+## Amendment (2026-12-16): the vendor's list, every ending its own event
+
+- **Three endings of the book's own**, each in the same append as its payment fact, as `OrderRefundedInFull` beside
+  `PaymentRefunded`: `OrderReleased` beside `HoldReleased` on an order still open, accepted included;
+  `OrderCapturedByHand` beside `PaymentCapturedByHand` on one still open and not accepted; `OrderDisputed` beside
+  `PaymentDisputed` before collection, a no-show included. The book reads those endings from the new events alone, the
+  payment facts changing only the money; production's log held no order event. Processors keep following the payment
+  facts; the views of unanswered and uncollected orders follow the endings.
+- **The list follows every order event**: `OrderListProjection` keeps a row per placed order, by its `orderId`, its
+  `state` in the customer's query's words (`awaiting-answer`, `accepted`, `paid`, `not-collected`, `collected`,
+  `collected-without-code`, or an ending by its reason), one event mapped to one state. An order not placed is left
+  off; one past its deadline stays `awaiting-answer` until the sweep expires it. Migration `0037` rebuilt the view,
+  clearing it and rewinding its checkpoint.
+- **Rejected:** `FindTodaysOrders` reading the day's book on each poll, a stream loaded and decrypted every 5 seconds
+  per vendor; the projection copying the book's rules to tell an ending from a payment fact; `OrderEndedBy…`, a second
+  naming family; `OrderLapsed`, wrong for a release the vendor made; keeping `status` beside the customer's `state`.

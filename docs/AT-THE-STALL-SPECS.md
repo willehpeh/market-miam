@@ -1,7 +1,7 @@
 # At the stall: specs
 
-Temporary: NEXT_BEHAVIOURS.md's Ordering item 2, slice b, points here until it lands, then the code and its specs
-hold what stays. Built after slice a, the vendor's list (`docs/VENDOR-LIST-SPECS.md`), has landed.
+Temporary: NEXT_BEHAVIOURS.md's Ordering item 2, slice a, points here until it lands, then the code and its specs
+hold what stays.
 
 `EnterCode` and `HandOverWithoutCode` are built in the package on the day's book, taking the vendor's ID. `EnterCode`
 answers its outcome, `collected`, `already-collected`, `forfeited`, `refunded` or `disputed` with the order's ID, or

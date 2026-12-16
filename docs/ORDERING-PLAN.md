@@ -387,7 +387,7 @@ Phone-first, as today: many vendors have no tablet, and the phone lives in a poc
 - Onboarding: today's setup checklist in two phases. Phase 1 unchanged up to publication. Phase 2, *Préparer la prise de commande*, a card above the published home's market days: the VAT rates for a vendor who charges VAT (built), connect Stripe, install the app, allow notifications, wait for Stripe's checks, then ordering opens. No steering from one step to the next, so nobody is pushed towards photos they don't have yet. Vendors already published, the live client among them, see only phase 2.
 - Installable app (manifest + service worker): pushes on an iPhone need it, iOS 16.4+; Chrome on Android doesn't.
 - Stripe onboarding after publication: the storefront goes live with its legal identity and terms, so Stripe's website check has a site to read, and ordering opens once the account can take payments (R4). The live client connects Stripe the same way. The prefill leaves the vendor's browser as a Stripe account token (R3).
-- Live order list: number, dishes, status; confirm / refuse.
+- Live order list: number, dishes, state; confirm / refuse.
 - Code input; *remis sans code* per order.
 - *Open my Stripe*: an Express Dashboard login link, made on each tap (*Connect setup*).
 - Pushes (see Live updates, and *Vendor pushes* under *Flow*). Email backup for new orders.
