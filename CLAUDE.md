@@ -75,6 +75,12 @@ A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own
 `npx nx test test --output-style=static -- <path>`. Playwright, the storefront checks included, needs
 `CHROMIUM_PATH=/opt/pw-browsers/chromium` in a cloud session.
 
+## A second vendor in an api spec
+
+`bootApiTestApp` signs every token in as `testVendor`, whatever vendor `VendorApi` names. A spec that needs a second
+vendor boots with `apiTestModule(...).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier())`, as
+`order-answers.spec.ts` does.
+
 ## Node in Claude Code web and mobile sessions
 
 Those containers ship Node 22 and npm 10, where `package.json` asks for Node 24.15+ (`engines`).
