@@ -43,4 +43,15 @@ describe('At the stall over HTTP', () => {
       }),
     ]);
   });
+
+  it('answers 200 to a code matching no paid order, the mismatch recorded', async () => {
+    await belleville.openForOrders();
+    await belleville.planTuesday();
+
+    await vendor.enterCode('market-1', '123456').expect(200, { outcome: 'unmatched' });
+
+    expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toEqual([
+      expect.objectContaining({ payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, enteredAt: FIXED_NOW } }),
+    ]);
+  });
 });
