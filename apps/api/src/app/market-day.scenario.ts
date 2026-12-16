@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
-import { Clock } from '@market-miam/common';
+import { Clock, Url } from '@market-miam/common';
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
-import { FakeStripe } from './testing/fake-stripe';
+import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
+import { StripeCustomer } from './testing/stripe-customer';
 import { StripeDelivery } from './testing/stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
 import { SweepsByHand } from './testing/sweeps-by-hand';
@@ -52,10 +53,22 @@ const stalls = [
   },
 ];
 
+const customers = [
+  { name: 'Léa', email: 'lea@example.test', address: '203.0.113.1', stall: 0, basket: [{ dishId: 'bourguignon', quantity: 2 }] },
+  { name: 'Hugo', email: 'hugo@example.test', address: '203.0.113.2', stall: 0, basket: [{ dishId: 'tarte', quantity: 1 }] },
+  { name: 'Inès', email: 'ines@example.test', address: '203.0.113.3', stall: 1, basket: [{ dishId: 'quiche', quantity: 1 }] },
+  { name: 'Tom', email: 'tom@example.test', address: '203.0.113.4', stall: 1, basket: [{ dishId: 'flan', quantity: 2 }] },
+  { name: 'Sami', email: 'sami@example.test', address: '203.0.113.5', stall: 2, basket: [{ dishId: 'couscous', quantity: 1 }] },
+  { name: 'Zoé', email: 'zoe@example.test', address: '203.0.113.6', stall: 2, basket: [{ dishId: 'baklava', quantity: 3 }] },
+];
+
+type ListedOrder = { orderId: string; number: number; customerName: string; state: string };
+
 describe('A market day at Sceaux, three vendors at once', () => {
   let postgres: PostgresHarness;
   let auth0: FakeAuth0;
   let stripe: FakeStripe;
+  let stripeUrl: string;
   let app: INestApplication;
   let clock: FakeClock;
   let vendors: VendorTakingOrders[];
@@ -64,7 +77,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
     postgres = await startPostgres();
     auth0 = new FakeAuth0();
     stripe = new FakeStripe();
-    const stripeUrl = await stripe.start();
+    stripeUrl = await stripe.start();
     stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
     clock = new FakeClock(`${TUESDAY}T07:30:00.000Z`);
     app = await bootProductionApp({
@@ -99,6 +112,24 @@ describe('A market day at Sceaux, three vendors at once', () => {
     storefronts.forEach((storefront, stall) => {
       expect(storefront.upcomingMarkets).toContainEqual(expect.objectContaining({ marketId: sceaux.id, date: TUESDAY, inProgress: true }));
       expect(storefront.items.map(({ itemId }: { itemId: string }) => itemId)).toEqual(stalls[stall].dishes.map(({ itemId }) => itemId));
+    });
+  });
+
+  it('takes orders at the three stalls in parallel, each vendor listing only their own, numbered from 1', async () => {
+    await Promise.all(
+      customers.map(async ({ name, email, address, stall, basket }) => {
+        const { subdomain, accountId } = vendors[stall];
+        const checkout = await Visitor.at(app, address).startCheckout(subdomain, { marketId: sceaux.id, basket, customerName: name }).expect(200);
+        await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, email).pays(new Url(checkout.body.url));
+      }),
+    );
+
+    const lists = await Promise.all(
+      vendors.map(({ api }) => eventually(async () => (await api.todaysOrders(sceaux.id)).body as ListedOrder[], (orders) => orders.length === 2)),
+    );
+    lists.forEach((orders, stall) => {
+      expect(orders.map(({ customerName }) => customerName).sort()).toEqual(customers.filter((customer) => customer.stall === stall).map(({ name }) => name).sort());
+      expect(orders.map(({ number }) => number).sort()).toEqual([1, 2]);
     });
   });
 });
