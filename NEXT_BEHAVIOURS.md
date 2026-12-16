@@ -101,8 +101,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
    week's market, once production's wiring can fake the clock; the erasure releasing what is in flight, a
    registration among it: one whose storefront the erasure took away before `CreatesPaymentAccounts` created its
-   account throws `StorefrontNotPublishedError` and retries forever, holding back every registration behind it; fail
-   the registration or skip it (found 2026-12-13)
+   account throws `StorefrontNotPublishedError` and retries forever, holding back every registration behind it (found
+   2026-12-13): failed, `PaymentAccountRegistrationFailed` appending to the erased vendor's merchant stream as to any
+   other, with no personal data to encrypt (decided 2026-12-16)
 
 Held for a trigger:
 * a day's key living until midnight after the market ends — when a market may end after midnight
