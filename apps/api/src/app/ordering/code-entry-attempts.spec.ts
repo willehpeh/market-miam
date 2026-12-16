@@ -21,4 +21,10 @@ describe('Code entry attempts, once a vendor has made 20 in a minute', () => {
     expect(() => attempts.count(vendor)).toThrow(TooManyAttemptsError);
     expect(() => attempts.count(vendor)).toThrow(expect.objectContaining({ secondsToWait: 45 }));
   });
+
+  it('lets them in again a minute after their first', () => {
+    now = new Instant('2026-12-09T10:01:00.000Z');
+
+    expect(() => attempts.count(vendor)).not.toThrow();
+  });
 });
