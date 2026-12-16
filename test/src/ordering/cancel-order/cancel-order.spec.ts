@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { CancelOrder, CancelOrderHandler, InMemoryPublishedStorefronts, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
+import { CancelOrder, CancelOrderHandler, InMemoryPublishedStorefronts, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
@@ -13,11 +13,11 @@ describe('Cancel Order', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const cancelAt = (now: string) => {
+  const cancelAt = (now: string, subdomain = 'acme-bakery') => {
     const storefronts = new InMemoryPublishedStorefronts();
     storefronts.publishAt('acme-bakery', 'vendor-id');
     return new CancelOrderHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now), storefronts)
-      .execute(new CancelOrder('acme-bakery', 'market-id', '2026-11-21', 'order-id'));
+      .execute(new CancelOrder(subdomain, 'market-id', '2026-11-21', 'order-id'));
   };
 
   it('cancels an order at its storefront’s subdomain', async () => {
@@ -77,6 +77,13 @@ describe('Cancel Order', () => {
 
     await expect(cancellation).rejects.toThrow(OrderClosedError);
     await expect(cancellation).rejects.toMatchObject({ reason: 'refused-by-closing' });
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses a cancel at a storefront not published, recording nothing', async () => {
+    given(orderPlaced());
+
+    await expect(cancelAt('2026-11-21T11:45:00.000Z', 'nobody')).rejects.toThrow(StorefrontNotPublishedError);
     expect(store.newEvents()).toEqual([]);
   });
 });
