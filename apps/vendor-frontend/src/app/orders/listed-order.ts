@@ -41,4 +41,8 @@ export class ListedOrder {
   awaitsAnswer(): boolean {
     return this.view.state === 'awaiting-answer';
   }
+
+  awaitsHandOver(): boolean {
+    return ['accepted', 'paid'].includes(this.view.state);
+  }
 }

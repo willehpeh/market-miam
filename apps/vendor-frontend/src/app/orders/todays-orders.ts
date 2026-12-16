@@ -41,5 +41,5 @@ export class TodaysOrders {
 
   protected readonly listedOrders = computed(() => this.orders().map((order) => new ListedOrder(order)));
   protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()));
-  protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => !order.awaitsAnswer()));
+  protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
 }
