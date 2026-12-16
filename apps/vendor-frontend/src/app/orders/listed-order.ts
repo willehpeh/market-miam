@@ -12,6 +12,7 @@ export interface ListedOrderView {
   total: number;
   receivedAt: string;
   customerName?: string;
+  state: string;
 }
 
 export class ListedOrder {
@@ -35,5 +36,9 @@ export class ListedOrder {
 
   customerName(): string | undefined {
     return this.view.customerName;
+  }
+
+  awaitsAnswer(): boolean {
+    return this.view.state === 'awaiting-answer';
   }
 }

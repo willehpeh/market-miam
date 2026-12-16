@@ -23,10 +23,12 @@ import { ListedOrder } from './listed-order';
         <li class="text-ink">{{ line.quantity }} × {{ line.name }}</li>
       }
     </ul>
-    <div class="grid grid-cols-[1fr_2fr] gap-2">
-      <button type="button" class="quiet">Refuser</button>
-      <button type="button">Accepter</button>
-    </div>
+    @if (order().awaitsAnswer()) {
+      <div class="grid grid-cols-[1fr_2fr] gap-2">
+        <button type="button" class="quiet">Refuser</button>
+        <button type="button">Accepter</button>
+      </div>
+    }
   `,
 })
 export class OrderCard {

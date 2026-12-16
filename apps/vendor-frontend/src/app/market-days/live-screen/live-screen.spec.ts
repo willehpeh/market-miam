@@ -26,9 +26,7 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
-type ListedOrderInItsState = ListedOrderView & { state: string };
-
-function todaysOrders(...orders: Partial<ListedOrderInItsState>[]): FakeOrdersFacade {
+function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
   facade.holding('market-1', orders.map(listedOrder));
   return facade;

@@ -5,5 +5,6 @@ export const listedOrder = (overrides: Partial<ListedOrderView> = {}): ListedOrd
   lines: [{ name: 'Bourguignon', quantity: 1 }],
   total: 1300,
   receivedAt: '11:42',
+  state: 'awaiting-answer',
   ...overrides,
 });
