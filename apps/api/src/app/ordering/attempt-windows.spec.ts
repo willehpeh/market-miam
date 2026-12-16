@@ -7,7 +7,7 @@ describe('Attempt windows', () => {
   it('drop a visitor’s window once it has closed', () => {
     const opening = new Instant('2026-12-09T10:00:00.000Z');
     const held = new Map<string, AttemptWindow>();
-    const windows = new AttemptWindows(held);
+    const windows = new AttemptWindows(60, held);
     windows.of('203.0.113.7', opening);
 
     windows.of('198.51.100.4', opening.plusMinutes(10));

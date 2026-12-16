@@ -62,6 +62,7 @@ import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutAttempts } from './checkout-attempts';
 import { CheckoutController } from './checkout.controller';
+import { CustomerOrderAttempts } from './customer-order-attempts';
 import { CustomerOrderController } from './customer-order.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
@@ -94,6 +95,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [ConfigService, Clock],
     },
     { provide: CheckoutAttempts, useFactory: (clock: Clock) => new CheckoutAttempts(clock), inject: [Clock] },
+    { provide: CustomerOrderAttempts, useFactory: (clock: Clock) => new CustomerOrderAttempts(clock), inject: [Clock] },
     { provide: OrderBooks, useFactory: (events: VendorScopedEvents) => new OrderBooks(events), inject: [VendorScopedEvents] },
     { provide: PaymentAccountNotices, useFactory: (store: EventStore) => new PaymentAccountNotices(store), inject: [EventStore] },
     { provide: PublishedStorefronts, useClass: MarketDaysPublishedStorefronts },

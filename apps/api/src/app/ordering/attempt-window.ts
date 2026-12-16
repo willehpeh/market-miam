@@ -2,10 +2,12 @@ import { Instant } from '@market-miam/common';
 import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
 
 export class AttemptWindow {
-  private readonly budget = 60;
   private attempts = 0;
 
-  constructor(private readonly closes: Instant) {}
+  constructor(
+    private readonly closes: Instant,
+    private readonly budget: number,
+  ) {}
 
   isOpenAt(instant: Instant): boolean {
     return instant.isBefore(this.closes);

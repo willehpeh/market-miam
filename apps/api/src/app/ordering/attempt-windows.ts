@@ -4,7 +4,10 @@ import { AttemptWindow } from './attempt-window';
 export class AttemptWindows {
   private readonly minutesOpen = 10;
 
-  constructor(private readonly held = new Map<string, AttemptWindow>()) {}
+  constructor(
+    private readonly budget: number,
+    private readonly held = new Map<string, AttemptWindow>(),
+  ) {}
 
   of(visitor: string, now: Instant): AttemptWindow {
     this.dropOldestClosedAt(now);
@@ -12,7 +15,7 @@ export class AttemptWindows {
     if (open) {
       return open;
     }
-    const opened = new AttemptWindow(now.plusMinutes(this.minutesOpen));
+    const opened = new AttemptWindow(now.plusMinutes(this.minutesOpen), this.budget);
     this.held.set(visitor, opened);
     return opened;
   }
