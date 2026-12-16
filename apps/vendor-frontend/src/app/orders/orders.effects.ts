@@ -5,7 +5,7 @@ import { Action, Store } from '@ngrx/store';
 import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, map, merge, mergeMap, Observable, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AcceptOrder, AnswerRefused, AnswerTaken, RefuseOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AcceptOrder, AnswerRefused, AnswerTaken, AnswerUnsent, RefuseOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -50,7 +50,9 @@ export class OrdersEffects {
       takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.marketId === marketId && takenBack.orderId === orderId))),
       switchMap(send),
       map(() => AnswerTaken({ marketId, orderId })),
-      catchError((error: HttpErrorResponse) => of(AnswerRefused({ marketId, orderId, refused: error.error.refused }))),
+      catchError((error: HttpErrorResponse) =>
+        of(error.status === 409 ? AnswerRefused({ marketId, orderId, refused: error.error.refused }) : AnswerUnsent({ marketId, orderId })),
+      ),
     );
   }
 
