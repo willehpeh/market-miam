@@ -7,7 +7,7 @@ import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 import { StripeNotices } from '../../testing/stripe-notices';
-import { stripeAccountNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripeAccountNoticesContract } from '../../testing/stripe-account-notices.contract';
 
 const key = process.env['STRIPE_SANDBOX_KEY'];
 const onboarded = process.env['STRIPE_SANDBOX_PAYMENTS_ACCOUNT'];
