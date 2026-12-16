@@ -16,6 +16,8 @@ import {
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
 
+class PersonalDataAuthenticationError extends Error {}
+
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
   return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPersonalData, new SubjectKeys(keys, 'vendorId'))), inner, keys };
@@ -367,7 +369,7 @@ describe('ShreddingEventStore', () => {
     expect(fromCatchUp.map((e) => e.payload['email'])).toEqual([SHREDDED, 'other@example.com']);
   });
 
-  it('throws on load when a ciphertext has been tampered with', async () => {
+  it('refuses to load a ciphertext that has been tampered with', async () => {
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
@@ -377,7 +379,7 @@ describe('ShreddingEventStore', () => {
     bytes[0] ^= 0xff;
     stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('detects a ciphertext swapped between two same-type events in one stream', async () => {
