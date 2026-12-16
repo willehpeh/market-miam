@@ -4,6 +4,7 @@ import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering
 import { TokenVerifier } from '@market-miam/auth';
 import { apiTestModule, FIXED_NOW, fixedClock, startApp, testVendor } from '../testing/api-test-app';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
+import { StripeEvents } from '../testing/stripe-events';
 import { EventLog } from '../testing/event-log';
 import { VendorApi } from '../testing/vendor-api';
 import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
@@ -101,5 +102,12 @@ describe('At the stall over HTTP', () => {
 
     await vendor.handOverWithoutCode('market-1', 'order-2').expect(404);
     await new VendorApi(app, 'another-vendor', 'owner@another.test').handOverWithoutCode('market-1', 'order-1').expect(404);
+  });
+
+  it('answers 409 to a codeless hand-over of an order not paid, saying so', async () => {
+    const accountId = await belleville.holdAnOrder();
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+
+    await vendor.handOverWithoutCode('market-1', 'order-1').expect(409, { refused: 'not-paid' });
   });
 });
