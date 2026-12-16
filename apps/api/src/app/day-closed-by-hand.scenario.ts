@@ -1,13 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Url } from '@market-miam/common';
 import { eventually } from './testing/api-postgres-app';
 import { FakeClock } from './testing/fake-clock';
-import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
-import { StripeCustomer } from './testing/stripe-customer';
+import { FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
+import { Shopper } from './testing/shopper';
 import { SweepsByHand } from './testing/sweeps-by-hand';
-import { VendorTakingOrders } from './testing/vendor-taking-orders';
+import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
 const SATURDAY = '2026-12-19';
@@ -22,27 +21,27 @@ const rose = {
   dishes: [{ itemId: 'gratin', name: 'Gratin dauphinois', description: 'À la crème', price: 900, allergens: ['milk'] }],
 };
 
-type ListedOrder = { orderId: string; customerName: string; state: string };
-
 describe('A day its vendor closed by hand', () => {
   let production: Production;
   let stripe: FakeStripe;
-  let stripeUrl: string;
   let app: INestApplication;
   let clock: FakeClock;
   const sweeps = new SweepsByHand();
   let vendor: VendorTakingOrders;
-  const orderIds = new Map<string, string>();
+  let lea: Shopper;
+  let hugo: Shopper;
   const paymentIds = new Map<string, string>();
   let code: string;
 
-  const listed = async () => (await vendor.api.todaysOrders(bourgLaReine.id)).body as ListedOrder[];
+  const listed = () => vendor.todaysOrders(bourgLaReine.id);
   const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
   beforeAll(async () => {
     clock = new FakeClock(`${SATURDAY}T08:30:00.000Z`);
     production = await Production.boot({ clock, sweeps });
-    ({ app, stripe, stripeUrl } = production);
+    ({ app, stripe } = production);
+    lea = new Shopper(production, 'Léa', 'lea@example.test', '203.0.113.1');
+    hugo = new Shopper(production, 'Hugo', 'hugo@example.test', '203.0.113.2');
     vendor = await VendorTakingOrders.onboard(app, stripe, rose);
     await vendor.api.setMenu(bourgLaReine.id, SATURDAY, ['gratin']).expect(200);
   });
@@ -52,21 +51,16 @@ describe('A day its vendor closed by hand', () => {
   });
 
   it('takes two orders, one paid and the other awaiting an answer', async () => {
-    for (const [name, address] of [['Léa', '203.0.113.1'], ['Hugo', '203.0.113.2']]) {
-      const checkout = await Visitor.at(app, address)
-        .startCheckout(vendor.subdomain, { marketId: bourgLaReine.id, basket: [{ dishId: 'gratin', quantity: 1 }], customerName: name })
-        .expect(200);
-      const checkoutId = await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, vendor.accountId, `${name.toLowerCase()}@example.test`).pays(new Url(checkout.body.url));
-      paymentIds.set(name, `pi_fake_${checkoutId.value()}`);
-      const orders = await eventually(listed, (all) => all.some(({ customerName }) => customerName === name));
-      orderIds.set(name, orders.find(({ customerName }) => customerName === name)?.orderId ?? '');
+    for (const shopper of [lea, hugo]) {
+      const checkoutId = await shopper.checksOut(vendor, bourgLaReine.id, [{ dishId: 'gratin', quantity: 1 }]);
+      paymentIds.set(shopper.name, `pi_fake_${checkoutId.value()}`);
+      await eventually(listed, (orders) => orders.some(({ customerName }) => customerName === shopper.name));
     }
 
-    await vendor.api.acceptOrder(bourgLaReine.id, orderIds.get('Léa') ?? '').expect(204);
+    await vendor.api.acceptOrder(bourgLaReine.id, await vendor.orderIdOf(bourgLaReine.id, 'Léa')).expect(204);
 
     expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Léa'] === 'paid'))).toEqual({ Léa: 'paid', Hugo: 'awaiting-answer' });
-    code = (await Visitor.at(app, '203.0.113.1').order(vendor.subdomain, bourgLaReine.id, SATURDAY, orderIds.get('Léa') ?? '').expect(200)).body.code;
-    expect(code).toMatch(/^\d{6}$/);
+    code = await lea.codeFrom(vendor, bourgLaReine.id, SATURDAY, await vendor.orderIdOf(bourgLaReine.id, 'Léa'));
   });
 
   it('refuses the order awaiting an answer when the vendor closes the day, releasing its hold, and checkout refuses the day as closed', async () => {
