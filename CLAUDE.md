@@ -127,6 +127,20 @@ included. A Checkout page filled in from this container is refused at *Pay* with
 directly to the Stripe API is generally unsafe*: Stripe sees raw card data sent with a secret key. Create the page by
 API here, and have the owner pay it in their own browser with `4242 4242 4242 4242`.
 
+## The test map's timings
+
+`tools/test-map/timings.json` holds each test file's last five run times, which the test map averages. Refresh it
+only when asked: download the last nightly's logs, for the scenarios' and the sandbox's times, then let the recorder
+time every other suite here, the container specs on the throwaway Postgres above. It takes about two minutes; commit
+the file it rewrites.
+
+```sh
+D=$(mktemp -d) && R=$(gh api "repos/willehpeh/market-miam/actions/workflows/nightly.yml/runs?per_page=1&status=success" \
+  --jq '.workflow_runs[0].id') && gh api "repos/willehpeh/market-miam/actions/runs/$R/logs" > $D/logs.zip && unzip -q $D/logs.zip -d $D
+TEST_POSTGRES_URL=postgres://postgres@localhost:5433/lifecycle_test \
+  node tools/test-map/record-timings.mjs $D/*_scenarios.txt $D/*_stripe-sandbox.txt
+```
+
 ## Working with the owner in agent sessions
 
 The owner builds test-first with an agent, one step at a time, and reviews each step:
