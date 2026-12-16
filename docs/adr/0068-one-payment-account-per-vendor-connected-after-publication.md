@@ -98,3 +98,16 @@ and for how long.
 | One observation holding the account's whole state | Every reader would diff states to find what changed, and the vendor app pushes on payments stopping |
 | Closing the Stripe account at erasure | Money and disputes outlive the vendor's time with us, and Stripe refuses an account with a balance |
 | Sealing the account ID under the vendor's key | Orders keep it in clear, so sealing it here would protect nothing |
+
+## Amendment (2026-12-16): a registration whose storefront an erasure took away
+
+- **Failed, not retried**: a vendor erased between `PaymentAccountRegistrationStarted` and its account's creation
+  has no storefront to give Stripe as a business address, so the registration is recorded failed
+  (`PaymentAccountRegistrationFailed`), as on Stripe's refusal. The vendor's merchant stream takes the append, the
+  event carrying no personal data. Before, `CreatesPaymentAccounts` threw, retried the event forever and held back
+  every registration behind it. Rejected: skipping it, the registration left started for good.
+- **A prepared request**: `PaymentAccountRequests.prepare` answers a request the processor sends without asking its
+  kind: deliverable, creating the account at the storefront's home, or undeliverable, failing the registration
+  without asking Stripe. The kind is chosen once, where the request is prepared from Market Days' answer. Rejected:
+  `subdomainOf` answering `'not-published'` or `null`, the processor choosing by the kind of answer; checking
+  publication first, a throw left on purpose; the storefront opening the account with collaborators passed in.

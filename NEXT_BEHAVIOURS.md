@@ -99,12 +99,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
    a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
-   week's market, once production's wiring can fake the clock; the erasure releasing what is in flight, a
-   registration among it: one whose storefront the erasure took away before `CreatesPaymentAccounts` created its
-   account throws `StorefrontNotPublishedError` and retries forever, holding back every registration behind it (found
-   2026-12-13): failed, `PaymentAccountRegistrationFailed` appending to the erased vendor's merchant stream as to any
-   other, with no personal data to encrypt (decided 2026-12-16): decisions and specs in
-   `docs/REGISTRATION-ERASED-SPECS.md`
+   week's market, the production app booted on a `FakeClock`, the sweeps' ticks driven by hand and `StripeDelivery`
+   signing on that clock, `FakeStripe` sending the payment's, the hold's and the refund's notices as Stripe would
+   (found 2026-12-16); an erasure catching a registration in flight, failed; orders in flight wait on the held item
+   below
 
 Held for a trigger:
 * a day's key living until midnight after the market ends — when a market may end after midnight
@@ -158,6 +156,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its runs head-sampled as the polls
     are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time indexed, a day's
     end re-armed when Market Days moves it (decided 2026-12-16)
+11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
+    chosen in the adapter (found 2026-12-16)
 
 ## Product
 
