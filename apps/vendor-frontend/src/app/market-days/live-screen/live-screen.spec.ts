@@ -176,6 +176,14 @@ describe('LiveScreen', () => {
     expect(page.queryRefuseButton(order)).toBeNull();
   });
 
+  it('takes an order cancelled away once the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'cancelled' }));
+
+    page.dismiss(within(page.newOrders()).getByRole('article'));
+
+    expect(page.orders()).toEqual([]);
+  });
+
   it.each(['accepted', 'paid'])('puts an order %s under À remettre, with no answer to give', async (state) => {
     const page = await openOnATradingDay(todaysOrders({ number: 13, state }));
 
