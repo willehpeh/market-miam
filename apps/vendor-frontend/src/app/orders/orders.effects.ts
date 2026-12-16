@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, map, merge, mergeMap, Observable, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AcceptOrder, RefuseOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AcceptOrder, AnswerTaken, RefuseOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -30,28 +30,25 @@ export class OrdersEffects {
     ),
   );
 
-  sendAccept$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AcceptOrder),
-        mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.accept(marketId, orderId))),
-      ),
-    { dispatch: false },
+  sendAccept$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AcceptOrder),
+      mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.accept(marketId, orderId))),
+    ),
   );
 
-  sendRefuse$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(RefuseOrder),
-        mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.refuse(marketId, orderId))),
-      ),
-    { dispatch: false },
+  sendRefuse$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RefuseOrder),
+      mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.refuse(marketId, orderId))),
+    ),
   );
 
-  private unlessTakenBack(marketId: string, orderId: string, send: () => Observable<void>): Observable<void> {
+  private unlessTakenBack(marketId: string, orderId: string, send: () => Observable<void>): Observable<Action> {
     return timer(5000).pipe(
       takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.marketId === marketId && takenBack.orderId === orderId))),
       switchMap(send),
+      map(() => AnswerTaken({ marketId, orderId })),
     );
   }
 
