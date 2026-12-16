@@ -25,7 +25,7 @@ Decided 2026-12-16:
 
 ## Specs
 
-`tools/test-map/*.test.mjs`, run by `node --test tools/`
+`tools/test-map/*.test.mjs`, run by `node --test 'tools/**/*.test.mjs'`
 
 1. `codeLines` counts a source's non-blank lines that aren't only comment: line comments, block comments across
    lines, HTML comments; a line of code with a comment after it counts; comment markers inside strings aren't comments
