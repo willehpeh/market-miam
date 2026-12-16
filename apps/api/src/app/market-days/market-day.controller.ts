@@ -14,6 +14,7 @@ import {
   PauseOnlineOrders,
   RecordBilan,
   ReopenMarketDay,
+  ResumeOnlineOrders,
   SetMarketDayMenu,
   UnratedMarketDaysView,
   UpcomingMarketDaysView
@@ -115,6 +116,17 @@ export class MarketDayController {
     @Body(shapeOf(PauseBody)) body: z.infer<typeof PauseBody>,
   ): Promise<void> {
     await this.commands.execute(new PauseOnlineOrders(vendor.vendorId.value(), marketId, date, body.minutes));
+  }
+
+  @Post(':marketId/:date/resume')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async resume(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Param('marketId') marketId: string,
+    @Param('date') date: string,
+  ): Promise<void> {
+    await this.commands.execute(new ResumeOnlineOrders(vendor.vendorId.value(), marketId, date));
   }
 
   // One idempotent route behind both commands — a phone retrying on market wifi must be
