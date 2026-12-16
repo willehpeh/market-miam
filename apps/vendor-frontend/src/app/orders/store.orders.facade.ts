@@ -1,7 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrdersFacade } from './orders.facade';
-import { AcceptOrder, LoadTodaysOrders, ordersFeature } from './orders.state';
+import { AcceptOrder, LoadTodaysOrders, ordersFeature, RefuseOrder } from './orders.state';
 import { ListedOrderView } from './listed-order';
 
 @Injectable()
@@ -28,7 +28,7 @@ export class StoreOrdersFacade implements OrdersFacade {
     this.store.dispatch(AcceptOrder({ marketId, orderId }));
   }
 
-  refuse(): void {
-    return;
+  refuse(marketId: string, orderId: string): void {
+    this.store.dispatch(RefuseOrder({ marketId, orderId }));
   }
 }

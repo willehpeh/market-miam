@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -12,11 +12,12 @@ export const LoadTodaysOrdersSuccess = createAction(
 export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure', props<{ marketId: string }>());
 
 export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketId: string; orderId: string }>());
+export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
-  heldAnswersAt: Record<string, Record<string, 'accept'>>;
+  heldAnswersAt: Record<string, Record<string, HeldAnswer>>;
 }
 
 export const initialState: OrdersState = {
@@ -24,6 +25,10 @@ export const initialState: OrdersState = {
   failedAt: {},
   heldAnswersAt: {},
 };
+
+function holding(state: OrdersState, marketId: string, orderId: string, answer: HeldAnswer): OrdersState {
+  return { ...state, heldAnswersAt: { ...state.heldAnswersAt, [marketId]: { ...state.heldAnswersAt[marketId], [orderId]: answer } } };
+}
 
 export const ordersFeature = createFeature({
   name: 'orders',
@@ -35,10 +40,8 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(AcceptOrder, (state, { marketId, orderId }) => ({
-      ...state,
-      heldAnswersAt: { ...state.heldAnswersAt, [marketId]: { ...state.heldAnswersAt[marketId], [orderId]: 'accept' as const } },
-    })),
+    on(AcceptOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'accept')),
+    on(RefuseOrder, (state, { marketId, orderId }) => holding(state, marketId, orderId, 'refuse')),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt }) => ({
     selectTodayOf: (marketId: string) =>
