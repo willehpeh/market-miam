@@ -78,7 +78,7 @@ import { DayPhaseLabel } from './day-phase-label';
             @if (ordersUnread()) {
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
             }
-            <mm-todays-orders [orders]="todaysOrders()" />
+            <mm-todays-orders [marketId]="marketId" />
           </div>
         }
 
@@ -205,7 +205,6 @@ export class LiveScreen {
   readonly dishesOpen = signal(false);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
-  protected readonly todaysOrders = this.orders.today(this.marketId);
   protected readonly ordersUnread = this.orders.failed(this.marketId);
   readonly date = this.route.snapshot.paramMap.get('date') ?? '';
 
