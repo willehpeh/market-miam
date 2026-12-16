@@ -7,13 +7,13 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
-  private readonly heldAt = new Map<string, ListedOrderView[]>();
-  private readonly answersAt = signal<Record<string, Record<string, 'accept'>>>({});
+  private readonly servedAt = new Map<string, ListedOrderView[]>();
+  private readonly heldAnswersAt = signal<Record<string, Record<string, 'accept'>>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() =>
       (this.listedAt()[marketId] ?? []).map((order) => {
-        const held = this.answersAt()[marketId]?.[order.orderId];
+        const held = this.heldAnswersAt()[marketId]?.[order.orderId];
         return held ? { ...order, held } : order;
       }),
     );
@@ -36,17 +36,17 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   holding(marketId: string, orders: ListedOrderView[]): void {
-    this.heldAt.set(marketId, orders);
+    this.servedAt.set(marketId, orders);
   }
 
   accept(marketId: string, orderId: string): void {
-    this.answersAt.update((answersAt) => ({ ...answersAt, [marketId]: { ...answersAt[marketId], [orderId]: 'accept' } }));
+    this.heldAnswersAt.update((heldAnswersAt) => ({ ...heldAnswersAt, [marketId]: { ...heldAnswersAt[marketId], [orderId]: 'accept' } }));
   }
 
   load(marketId: string): void {
     this.failedAt.update((failedAt) => ({ ...failedAt, [marketId]: this.unreachable }));
     if (!this.unreachable) {
-      this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.heldAt.get(marketId) ?? [] }));
+      this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
   }
 }
