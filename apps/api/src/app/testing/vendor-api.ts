@@ -76,8 +76,20 @@ export class VendorApi {
     return this.call('put', `/market-days/${marketId}/${date}/closed`).send({ closed: true });
   }
 
+  reopenDay(marketId: string, date: string): Test {
+    return this.call('put', `/market-days/${marketId}/${date}/closed`).send({ closed: false });
+  }
+
+  marketDay(marketId: string, date: string): Test {
+    return this.call('get', `/market-days/${marketId}/${date}`);
+  }
+
   markSoldOut(marketId: string, date: string, itemId: string): Test {
     return this.call('put', `/market-days/${marketId}/${date}/items/${itemId}/availability`).send({ soldOut: true });
+  }
+
+  markAvailable(marketId: string, date: string, itemId: string): Test {
+    return this.call('put', `/market-days/${marketId}/${date}/items/${itemId}/availability`).send({ soldOut: false });
   }
 
   provideLegalIdentity(identity: object): Test {
