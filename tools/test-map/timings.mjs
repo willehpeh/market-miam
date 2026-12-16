@@ -7,3 +7,9 @@ export function recordRun(timings, { takenAt, machine, durations }) {
   }
   return recorded;
 }
+
+export function timingOf(timings, file) {
+  const runs = timings[file] ?? [];
+  if (runs.length === 0) return null;
+  return { averageMs: Math.round(runs.reduce((total, { ms }) => total + ms, 0) / runs.length), runs: runs.length };
+}
