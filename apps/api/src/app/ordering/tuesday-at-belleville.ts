@@ -2,6 +2,7 @@ import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { assignSubdomainFor, publishStorefrontFor } from '../testing/api-test-app';
+import { EventLog } from '../testing/event-log';
 import { legalIdentity } from '../testing/legal-identity';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -96,6 +97,17 @@ export class TuesdayAtBelleville {
       order: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_1', acceptedTermsOfSale, customerEmail, customerName },
     });
     return accountId;
+  }
+
+  async payAnOrder(): Promise<{ accountId: string; code: string }> {
+    const accountId = await this.holdAnOrder();
+    await new StripeEvents(this.app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    await this.drain();
+    await this.vendor.acceptOrder('market-1', 'order-1').expect(204);
+    await this.drain();
+    await new StripeEvents(this.app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
+    const [taken] = await new EventLog(this.app).ofType('PaymentTaken');
+    return { accountId, code: String(taken.payload['code']) };
   }
 
   private drain(): Promise<void> {
