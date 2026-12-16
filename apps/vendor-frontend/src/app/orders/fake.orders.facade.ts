@@ -14,7 +14,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   newOrderCount(marketId: string): Signal<number> {
-    return computed(() => (this.listedAt()[marketId] ?? []).length);
+    return computed(() => (this.listedAt()[marketId] ?? []).filter((order) => order.state === 'awaiting-answer').length);
   }
 
   failed(marketId: string): Signal<boolean> {
