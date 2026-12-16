@@ -59,7 +59,9 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
+    return CONFLICT_RETRIES.run(() =>
+      this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
+    );
   }
 
   @Post('today/:marketId/enter-code')
