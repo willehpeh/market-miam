@@ -6,6 +6,8 @@ import { PaymentAccountsUnreachableError } from '@market-miam/ordering';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
+import { StripeNotices } from '../../testing/stripe-notices';
+import { stripeAccountNoticesContract } from '../../testing/stripe-notices.contract';
 
 const key = process.env['STRIPE_SANDBOX_KEY'];
 const onboarded = process.env['STRIPE_SANDBOX_PAYMENTS_ACCOUNT'];
@@ -50,26 +52,38 @@ afterAll(async () => {
   }
 });
 
+async function newAccountToken(): Promise<string> {
+  const response = await stripe.post('v2/core/account_tokens', {
+    body: {
+      identity: { entity_type: 'company', business_details: { registered_name: 'Chez Marie SARL' } },
+      contact_email: 'marie@example.com',
+    },
+    idempotencyKey: randomUUID(),
+  });
+  if (!response.ok) {
+    throw new Error(`Stripe would not make an account token: ${response.status} ${await response.text()}`);
+  }
+  return ((await response.json()) as { id: string }).id;
+}
+
+async function accountsMadeFor(registrationId: string): Promise<string[]> {
+  return (await openAccounts()).filter(({ metadata }) => metadata?.['registrationId'] === registrationId).map(({ id }) => id);
+}
+
 paymentAccountsContract("StripePaymentAccounts on Stripe's sandbox", () => ({
   accounts: new StripePaymentAccounts(stripe),
-  newAccountToken: async () => {
-    const response = await stripe.post('v2/core/account_tokens', {
-      body: {
-        identity: { entity_type: 'company', business_details: { registered_name: 'Chez Marie SARL' } },
-        contact_email: 'marie@example.com',
-      },
-      idempotencyKey: randomUUID(),
-    });
-    if (!response.ok) {
-      throw new Error(`Stripe would not make an account token: ${response.status} ${await response.text()}`);
-    }
-    return ((await response.json()) as { id: string }).id;
-  },
-  accountsMadeFor: async (registrationId) =>
-    (await openAccounts()).filter(({ metadata }) => metadata?.['registrationId'] === registrationId).map(({ id }) => id),
+  newAccountToken,
+  accountsMadeFor,
   businessUrlOf: async (accountId) => {
     const { defaults }: AccountDefaults = await (await stripe.get(`v2/core/accounts/${accountId}?include=defaults`)).json();
     return defaults?.profile?.business_url ?? undefined;
   },
   anOnboardedAccount: async () => ({ vendorId: 'payments-contract', registrationId: 'payments-contract', accountId: onboarded }),
+}));
+
+stripeAccountNoticesContract("StripePaymentAccounts on Stripe's sandbox", () => ({
+  accounts: new StripePaymentAccounts(stripe),
+  newAccountToken,
+  accountsMadeFor,
+  notices: new StripeNotices(stripe, 30_000),
 }));

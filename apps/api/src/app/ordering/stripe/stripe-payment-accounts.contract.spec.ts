@@ -4,6 +4,8 @@ import { afterEach, beforeEach } from 'vitest';
 import { paymentAccountsContract } from '@market-miam/testing';
 import { AccountToken, PaymentAccountsUnreachableError, RegistrationId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
+import { StripeNotices } from '../../testing/stripe-notices';
+import { stripeAccountNoticesContract } from '../../testing/stripe-notices.contract';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
@@ -19,6 +21,8 @@ beforeEach(async () => {
 afterEach(async () => {
   await stripe.stop();
 });
+
+const fakeStripe = () => new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError());
 
 paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => {
   const accounts = new StripePaymentAccounts(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentAccountsUnreachableError()));
@@ -36,3 +40,10 @@ paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => {
     },
   };
 });
+
+stripeAccountNoticesContract('StripePaymentAccounts on FakeStripe', () => ({
+  accounts: new StripePaymentAccounts(fakeStripe()),
+  newAccountToken: async () => stripe.newAccountToken(),
+  accountsMadeFor: async (registrationId) => stripe.accountsMadeFor(registrationId),
+  notices: new StripeNotices(fakeStripe(), 0),
+}));
