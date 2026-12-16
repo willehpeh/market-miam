@@ -88,7 +88,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       reason> }`, 404 for an unknown order. Rejected: `DELETE`, when a cancel removes nothing; `PUT …/cancelled`,
       which reads as a setting to undo. The code shows only while it can collect the order: paid, not collected, not
       ended, a no-show included (decided 2026-12-16). Rejected: the code from payment until midnight's shredding,
-      which shows a collected or refunded order a code that collects nothing; an answer of its own after midnight
+      which shows a collected or refunded order a code that collects nothing; an answer of its own after midnight.
+      Checkout's return address keeps `/commande` until item 4 (decided 2026-12-16). Rejected: changing it here,
+      which returns customers to a path the storefront doesn't serve
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
@@ -112,7 +114,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
 4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
-   (decided 2026-12-16); an order whose hold was
+   (decided 2026-12-16), Checkout returning the customer to `/commande/:marketId/:date/:orderId`, the page asking
+   again every few seconds while the order answers 404 (decided 2026-12-16); an order whose hold was
    released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
    `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
    basket refused as `paused`, saying until when from the live day's `pause`
