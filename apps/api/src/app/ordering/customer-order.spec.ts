@@ -30,4 +30,11 @@ describe('The customer’s order over HTTP', () => {
   it('answers an order’s state, 200', async () => {
     await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, { state: 'awaiting-answer' });
   });
+
+  it.each([
+    ['an order the book never placed', 'acme', 'order-2'],
+    ['a storefront not published', 'nobody', 'order-1'],
+  ])('answers 404 to %s', async (_, subdomain, orderId) => {
+    await customer.order(subdomain, 'market-1', TUESDAY, orderId).expect(404);
+  });
 });
