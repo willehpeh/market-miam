@@ -20,7 +20,7 @@ import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 import { OrderEnding } from './order-ending';
 import { Amount } from './amount';
-import { Collection, OrderForCustomer } from './order-for-customer';
+import { Collected, OrderForCustomer } from './order-for-customer';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -33,7 +33,7 @@ export class OrderBook extends Aggregate {
   private readonly _paidOrdersByCode = new Map<string, OrderId>();
   private readonly _paidOrders = new Map<string, string>();
   private readonly _releasedHolds = new Set<string>();
-  private readonly _collectedOrders = new Map<string, Collection>();
+  private readonly _collectedOrders = new Map<string, Collected>();
   private readonly _noShows = new Set<string>();
   private readonly _endedOrders = new Map<string, OrderEnding>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
@@ -227,14 +227,14 @@ export class OrderBook extends Aggregate {
     if (closure) {
       return { state: closure };
     }
-    const collection = this._collectedOrders.get(orderId.value());
-    if (collection) {
-      return { state: collection };
+    const collected = this._collectedOrders.get(orderId.value());
+    if (collected) {
+      return { state: collected };
     }
     const code = this._paidOrders.get(orderId.value());
     if (code) {
       const state = this._noShows.has(orderId.value()) ? 'not-collected' : 'paid';
-      return this._day.isBefore(at.inParis().date()) ? { state } : { state, code };
+      return this._day.isOverAt(at) ? { state } : { state, code };
     }
     if (this._acceptedOrders.has(orderId.value())) {
       return { state: 'accepted' };

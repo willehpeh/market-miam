@@ -1,4 +1,4 @@
-import { LocalDate } from '@market-miam/common';
+import { Instant, LocalDate } from '@market-miam/common';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 
 export type VendorMarketDaySnapshot = {
@@ -28,6 +28,10 @@ export class VendorMarketDay {
 
   isBefore(date: LocalDate): boolean {
     return this._date.isBefore(date);
+  }
+
+  isOverAt(at: Instant): boolean {
+    return this.isBefore(at.inParis().date());
   }
 
   value(): VendorMarketDaySnapshot {
