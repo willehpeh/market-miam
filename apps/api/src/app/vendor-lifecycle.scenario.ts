@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { Response } from 'supertest';
 import { INestApplication } from '@nestjs/common';
 import { Clock, Url } from '@market-miam/common';
 import { PostgresHarness } from '@market-miam/testing';
@@ -12,6 +13,7 @@ import { SweepsByHand } from './testing/sweeps-by-hand';
 import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
+import { VendorOnRecord } from './testing/vendor-on-record';
 import { Visitor } from './testing/visitor';
 
 const MARIE = 'marie@example.com';
@@ -65,40 +67,49 @@ describe("A vendor's life, from invitation to erasure", () => {
   let stripe: FakeStripe;
   let app: INestApplication;
   let stripeUrl: string;
+  let ops: OperatorApi;
+  let visitor: Visitor;
+  let marie: VendorOnRecord;
+  let vendor: VendorApi;
+  let nextTuesday: MarketDay;
+  let tuesdayOff: MarketDay;
+  let accountId: string;
+  let today: string;
+  let checkout: Response;
 
   beforeAll(async () => {
     production = await Production.boot({ clock: new FakeClock('2026-12-16T09:00:00.000Z'), sweeps: new SweepsByHand() });
     ({ app, postgres, auth0, stripe, stripeUrl } = production);
+    ops = new OperatorApi(app);
+    visitor = new Visitor(app);
   });
 
   afterAll(async () => {
     await production?.stop();
   });
 
-  it('opens her account, lets her set up and publish, and erases her, account and all', async () => {
-    const ops = new OperatorApi(app);
-    const visitor = new Visitor(app);
-
-    // Invited: the processor opens her account in Auth0 and records it.
-    const marie = await ops.inviteVendor(MARIE);
+  it('invites her, opening her account in Auth0', async () => {
+    marie = await ops.inviteVendor(MARIE);
     const opened = await eventually(() => marie.history(), (events) => typesOf(events).includes('VendorAccountOpened'));
     expect(typesOf(opened)).toEqual(['VendorInvited', 'VendorAccountOpened']);
     expect(auth0.users).toEqual([{ connection: 'email', email: MARIE, app_metadata: { vendorId: marie.id } }]);
+  });
 
-    // Given her subdomain: claimed and recorded in one transaction, waiting for her first sign-in.
+  it('gives her a subdomain, held until her first sign-in', async () => {
     await ops.assignSubdomain(marie.id, 'chez-marie').expect(204);
     expect(typesOf(await marie.history())).toEqual(['VendorInvited', 'VendorAccountOpened', 'VendorSubdomainAssigned']);
+  });
 
-    // Signed in: the vendor app registers her, and a processor opens her storefront.
-    const vendor = new VendorApi(app, marie.id, MARIE);
+  it('registers her at her first sign-in, opening her storefront', async () => {
+    vendor = new VendorApi(app, marie.id, MARIE);
     await vendor.register().expect(201);
     await eventually(
       async () => (await vendor.storefront()).status,
       (status) => status === 200,
     );
+  });
 
-    // Her first weeks before going public: a typo put right, a price changed, a dish retired,
-    // a second market, publishing refused until her mentions légales are in.
+  it('sees her through her first weeks’ mistakes and changes, refusing to publish until her mentions légales are in', async () => {
     await vendor.editStorefront({ name: 'Chez Mari', description: 'Cuisine du marché' }).expect(200);
     await vendor.editStorefront({ name: 'Chez Marie', description: 'Cuisine du marché', phone: '0102030405' }).expect(200);
     await vendor.setCoverPhoto(1).expect(200);
@@ -118,17 +129,18 @@ describe("A vendor's life, from invitation to erasure", () => {
     await vendor.publish().expect(400);
     await vendor.provideLegalIdentity(legalIdentity).expect(200);
     await vendor.publish().expect(204);
+  });
 
-    // Published, her storefront takes no orders until her Stripe account can take payments.
+  it('publishes her storefront, taking no orders until she can take payments', async () => {
     const ordering = await eventually(
       async () => await visitor.ordering('chez-marie'),
       (response) => response.status !== 404,
     );
     expect(ordering.status).toBe(200);
     expect(ordering.body).toEqual({ canTakePayments: false });
+  });
 
-    // Published, then phase 2 and the weeks after: her VAT rates set and one put right, her
-    // mentions légales corrected, a Tuesday at Sceaux called off.
+  it('keeps her storefront, catalogue and schedules current as her VAT rates, mentions légales and a Tuesday off change', async () => {
     await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: { 'item-2': 2000 } }).expect(200);
     await vendor.setVatRates({ usualVatBasisPoints: 1000, dishVatBasisPoints: {} }).expect(200);
     await vendor.provideLegalIdentity({ ...legalIdentity, legalRepresentative: 'Marie Dupont' }).expect(200);
@@ -136,7 +148,7 @@ describe("A vendor's life, from invitation to erasure", () => {
       async () => (await vendor.upcomingMarketDays()).body,
       (body) => body.marketDays?.some((day: MarketDay) => day.marketId === 'market-2'),
     );
-    const [nextTuesday, tuesdayOff] = marketDays.filter((day: MarketDay) => day.marketId === 'market-1');
+    [nextTuesday, tuesdayOff] = marketDays.filter((day: MarketDay) => day.marketId === 'market-1');
     await vendor.declareAbsence('schedule-1', { from: tuesdayOff.date, to: tuesdayOff.date }).expect(201);
 
     const storefront = await eventually(
@@ -179,21 +191,21 @@ describe("A vendor's life, from invitation to erasure", () => {
       expect.objectContaining({ marketId: 'market-2', scheduleId: 'schedule-2' }),
     ]);
     expect((await vendor.legalIdentity()).body).toEqual({ ...legalIdentity, legalRepresentative: 'Marie Dupont' });
+  });
 
-    // She connects Stripe from the vendor app, finishes onboarding at Stripe, and Stripe's
-    // notices open her storefront to orders.
+  it('opens her storefront to orders once Stripe has onboarded her', async () => {
     await vendor.startPaymentAccountRegistration({ registrationId: 'registration-1', accountToken: stripe.newAccountToken() }).expect(202);
-    const accountId = await stripe.accountOpenedFor(marie.id);
+    accountId = await stripe.accountOpenedFor(marie.id);
     stripe.completeOnboarding(accountId);
     const takingPayments = await eventually(
       async () => (await visitor.ordering('chez-marie')).body,
       (body) => body.canTakePayments === true,
     );
     expect(takingPayments).toEqual({ canTakePayments: true });
+  });
 
-    // A market she sells at today, open all day, Paris time, with today's menu set; a customer
-    // checks out and is sent to Stripe's page.
-    const today = app.get(Clock).todayInParis().value();
+  it('sends a customer checking out at today’s market to Stripe’s page', async () => {
+    today = app.get(Clock).todayInParis().value();
     const weekday = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][new Date(`${today}T12:00:00Z`).getUTCDay()];
     await vendor
       .registerSchedule({ scheduleId: 'schedule-3', startDate: today, market: chatenay, days: [{ day: weekday, startTime: '00:00', endTime: '23:59' }], frequency: { weeks: 1 } })
@@ -203,12 +215,13 @@ describe("A vendor's life, from invitation to erasure", () => {
       async () => (await visitor.storefront('chez-marie')).body,
       (body) => body.upcomingMarkets?.some((day: { marketId: string; inProgress: boolean }) => day.marketId === 'market-3' && day.inProgress),
     );
-    const checkout = await Visitor.at(app, '203.0.113.7')
+    checkout = await Visitor.at(app, '203.0.113.7')
       .startCheckout('chez-marie', { marketId: 'market-3', basket: [{ dishId: 'item-1', quantity: 2 }], customerName: 'Léa' });
     expect(checkout.status, JSON.stringify(checkout.body)).toBe(200);
     expect(checkout.body.url).toMatch(new RegExp(`^${stripeUrl}g/pay/cs_`));
+  });
 
-    // She pays at Stripe, and Stripe's notice of her held card places the order on Marie's list.
+  it('places the paid order on her list, the customer’s email encrypted', async () => {
     await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, 'lea@example.test').pays(new Url(checkout.body.url));
     const orders = await eventually(
       async () => (await vendor.todaysOrders('market-3')).body,
@@ -222,8 +235,9 @@ describe("A vendor's life, from invitation to erasure", () => {
       [['ordering-order-book', marie.id, 'market-3', today].join('/')],
     );
     expect(rows.map(({ email }) => email)).toEqual([expect.stringMatching(/^enc:v2:/)]);
+  });
 
-    // Erased: her key goes, her storefront, mentions légales and subdomain go, and her account closes.
+  it('erases her: her key, storefront, mentions légales and account go', async () => {
     await ops.erase(marie.id).expect(202);
     const erased = await eventually(() => marie.history(), (events) => typesOf(events).includes('VendorAccountClosed'));
 
@@ -248,9 +262,9 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(gone).toBe(404);
     await vendor.legalIdentity().expect(404);
     await vendor.register().expect(400);
+  });
 
-    // Her subdomain is free as soon as the erasure is carried out, for the next vendor to be
-    // given: her QR codes lead to theirs (ADR 0065).
+  it('frees her subdomain for the next vendor', async () => {
     const rose = await ops.inviteVendor('rose@example.com');
     const reassigned = await eventually(
       async () => (await ops.assignSubdomain(rose.id, 'chez-marie')).status,
@@ -259,4 +273,3 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(reassigned).toBe(204);
   });
 });
-
