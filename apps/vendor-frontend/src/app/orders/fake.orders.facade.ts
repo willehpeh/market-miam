@@ -8,9 +8,15 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
   private readonly heldAt = new Map<string, ListedOrderView[]>();
+  private readonly answersAt = signal<Record<string, Record<string, 'accept'>>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => this.listedAt()[marketId] ?? []);
+    return computed(() =>
+      (this.listedAt()[marketId] ?? []).map((order) => {
+        const held = this.answersAt()[marketId]?.[order.orderId];
+        return held ? { ...order, held } : order;
+      }),
+    );
   }
 
   newOrderCount(marketId: string): Signal<number> {
@@ -34,10 +40,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   accept(marketId: string, orderId: string): void {
-    this.listedAt.update((listedAt) => ({
-      ...listedAt,
-      [marketId]: (listedAt[marketId] ?? []).map((order) => (order.orderId === orderId ? { ...order, held: 'accept' } : order)),
-    }));
+    this.answersAt.update((answersAt) => ({ ...answersAt, [marketId]: { ...answersAt[marketId], [orderId]: 'accept' } }));
   }
 
   load(marketId: string): void {

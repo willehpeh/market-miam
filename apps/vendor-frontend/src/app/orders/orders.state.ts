@@ -16,11 +16,13 @@ export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketI
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
+  heldAt: Record<string, Record<string, 'accept'>>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
+  heldAt: {},
 };
 
 export const ordersFeature = createFeature({
@@ -28,20 +30,24 @@ export const ordersFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(LoadTodaysOrdersSuccess, (state, { marketId, orders }) => ({
+      ...state,
       listedAt: { ...state.listedAt, [marketId]: orders },
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
     on(AcceptOrder, (state, { marketId, orderId }) => ({
       ...state,
-      listedAt: {
-        ...state.listedAt,
-        [marketId]: (state.listedAt[marketId] ?? []).map((order) => (order.orderId === orderId ? { ...order, held: 'accept' as const } : order)),
-      },
+      heldAt: { ...state.heldAt, [marketId]: { ...state.heldAt[marketId], [orderId]: 'accept' as const } },
     })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt }) => ({
-    selectTodayOf: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAt }) => ({
+    selectTodayOf: (marketId: string) =>
+      createSelector(selectListedAt, selectHeldAt, (listedAt, heldAt) =>
+        (listedAt[marketId] ?? []).map((order) => {
+          const held = heldAt[marketId]?.[order.orderId];
+          return held ? { ...order, held } : order;
+        }),
+      ),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
