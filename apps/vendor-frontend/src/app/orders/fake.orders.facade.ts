@@ -1,6 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -8,7 +8,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
-  private readonly heldAnswersAt = signal<Record<string, Record<string, 'accept'>>>({});
+  private readonly heldAnswersAt = signal<Record<string, Record<string, HeldAnswer>>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() =>
@@ -40,7 +40,15 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   accept(marketId: string, orderId: string): void {
-    this.heldAnswersAt.update((heldAnswersAt) => ({ ...heldAnswersAt, [marketId]: { ...heldAnswersAt[marketId], [orderId]: 'accept' } }));
+    this.hold(marketId, orderId, 'accept');
+  }
+
+  refuse(marketId: string, orderId: string): void {
+    this.hold(marketId, orderId, 'refuse');
+  }
+
+  private hold(marketId: string, orderId: string, answer: HeldAnswer): void {
+    this.heldAnswersAt.update((heldAnswersAt) => ({ ...heldAnswersAt, [marketId]: { ...heldAnswersAt[marketId], [orderId]: answer } }));
   }
 
   load(marketId: string): void {
