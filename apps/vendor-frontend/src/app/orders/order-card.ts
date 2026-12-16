@@ -25,13 +25,13 @@ import { ListedOrder } from './listed-order';
     </ul>
     @if (order().isHeld()) {
       <div class="undo">
-        <span>Acceptée</span>
+        <span>{{ order().holdsAnAccept() ? 'Acceptée' : 'Refusée' }}</span>
         <button type="button" class="quiet">Annuler</button>
         <div class="drain running" aria-hidden="true"><span></span></div>
       </div>
     } @else if (order().awaitsAnswer()) {
       <div class="grid grid-cols-[1fr_2fr] gap-2">
-        <button type="button" class="quiet">Refuser</button>
+        <button type="button" class="quiet" (click)="refuse.emit()">Refuser</button>
         <button type="button" (click)="accept.emit()">Accepter</button>
       </div>
     }
@@ -40,4 +40,5 @@ import { ListedOrder } from './listed-order';
 export class OrderCard {
   readonly order = input.required<ListedOrder>();
   readonly accept = output();
+  readonly refuse = output();
 }

@@ -27,4 +27,8 @@ export class StoreOrdersFacade implements OrdersFacade {
   accept(marketId: string, orderId: string): void {
     this.store.dispatch(AcceptOrder({ marketId, orderId }));
   }
+
+  refuse(): void {
+    return;
+  }
 }

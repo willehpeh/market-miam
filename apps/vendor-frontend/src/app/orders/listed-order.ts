@@ -6,6 +6,8 @@ export interface ListedOrderLineView {
   quantity: number;
 }
 
+export type HeldAnswer = 'accept' | 'refuse';
+
 export interface ListedOrderView {
   orderId: string;
   number: number;
@@ -14,7 +16,7 @@ export interface ListedOrderView {
   receivedAt: string;
   customerName?: string;
   state: string;
-  held?: 'accept';
+  held?: HeldAnswer;
 }
 
 export class ListedOrder {
@@ -50,6 +52,10 @@ export class ListedOrder {
 
   isHeld(): boolean {
     return this.view.held !== undefined;
+  }
+
+  holdsAnAccept(): boolean {
+    return this.view.held === 'accept';
   }
 
   awaitsHandOver(): boolean {
