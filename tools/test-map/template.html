@@ -102,6 +102,11 @@
   .stat span { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
 
   .subtitle { color: var(--ink-2); font-size: 14px; margin: 0 0 16px; max-width: 68ch; }
+  .metrics { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 18px; }
+  .metric b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .metric span { font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--ink-3); }
+  .chip .ratio { margin-left: 6px; color: var(--ink-3); font-variant-numeric: tabular-nums; font-size: 11px; }
 
   /* ---- control row ---- */
   .controls {
@@ -198,7 +203,7 @@
     word-break: break-word;
   }
   .tm-cell .f-count {
-    font-size: 10.5px; color: var(--ink-2); font-variant-numeric: tabular-nums;
+    font-size: 10.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   .layer-backend  { background: var(--backend-tint);  --cell-color: var(--backend); }
@@ -375,6 +380,7 @@
   <p class="subtitle">Every automated test in the monorepo, grouped by the bounded context it protects,
     then by kind of test, then by the app it lives in. Blocks are sized by test count. Click a header to
     zoom in, a file to list its tests, and a test to read its code.</p>
+  <div class="metrics" id="metrics"></div>
 
   <div class="controls">
     <div class="search">
@@ -416,6 +422,7 @@
       are expanded once per implementation that runs them. Click a test to read its code, with
       everything else in its file folded away; <b>Real</b>, <b>Through</b> and <b>Stand-ins</b> are read
       from the file's imports by the repo's naming, a reading aid rather than a proof.</p>
+    <p id="metricsNote"></p>
     <p>Snapshot generated from source on __GENERATED__.</p>
   </footer>
 </div>
@@ -467,6 +474,12 @@ DATA.forEach((f, index) => {
 const PROJECTS = [...new Set(DATA.map(f => f.layer))]
   .sort((a, b) => DATA.filter(f => f.layer === b).length - DATA.filter(f => f.layer === a).length);
 const TOTAL_TESTS = DATA.reduce((s, f) => s + f.tests.length, 0);
+const fmtMs = ms => ms >= 60000 ? `${Math.floor(ms / 60000)} min ${Math.round((ms % 60000) / 1000)} s`
+  : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
+const timeOf = files => files.some(f => f.timing) ? fmtMs(files.reduce((s, f) => s + (f.timing ? f.timing.averageMs : 0), 0)) : '';
+const averageOf = f => f.timing ? `${fmtMs(f.timing.averageMs)} average of ${f.timing.runs} run${f.timing.runs === 1 ? '' : 's'}` : '';
+const ratioOf = ({ production, test }) => production ? (test / production).toFixed(2) : '–';
+const LINES = Object.values(MODEL.lines).reduce((all, l) => ({ production: all.production + l.production, test: all.test + l.test }), { production: 0, test: 0 });
 
 // The hierarchy: context › kind › app › files. Contexts keep the generator's
 // order (bounded contexts first), kinds go up the test pyramid, apps by size.
@@ -534,6 +547,17 @@ document.getElementById('stats').innerHTML = [
   [TREE.children.filter(c => !SUPPORTING.has(c.name)).length, 'bounded contexts'], [PROJECTS.length, 'projects'],
 ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
 
+/* ---------- metrics ---------- */
+document.getElementById('metrics').innerHTML = MODEL.kindTotals.map(({ kind, tests }) => {
+  const time = timeOf(DATA.filter(f => f.kind === kind));
+  return `<div class="metric"><b>${tests}</b><span>${kind}${time ? ` · ${time}` : ''}</span></div>`;
+}).join('') + `<div class="metric"><b>${ratioOf(LINES)}</b><span>test lines per line of code</span></div>`;
+document.getElementById('metricsNote').textContent = (MODEL.timingsTaken
+  ? `Run times average each file's last 5 runs, taken from ${MODEL.timingsTaken.from} to ${MODEL.timingsTaken.to} on ${MODEL.timingsTaken.machines.join(' and ')}: `
+    + 'the fast suites in a cloud session, the scenarios and the Stripe sandbox on GitHub\'s runner, so a total mixes the two. '
+  : 'No run times recorded yet. ')
+  + `Lines of code are the .ts and .html lines that are neither blank nor only comment: ${LINES.test} of tests against ${LINES.production} of production, the in-memory fakes counted as production.`;
+
 /* ---------- legend + chips ---------- */
 document.getElementById('legend').innerHTML = Object.entries(GROUPS).map(([k, g]) =>
   `<span class="key"><span class="sw" style="background:var(--${k})"></span>${g.label}</span>`).join('');
@@ -541,7 +565,8 @@ document.getElementById('legend').innerHTML = Object.entries(GROUPS).map(([k, g]
 const chipsEl = document.getElementById('projChips');
 chipsEl.innerHTML = PROJECTS.map(p =>
   `<button class="chip" data-p="${p}" aria-pressed="true">
-     <span class="dot" style="background:var(--${groupOf(p)})"></span>${PROJECT_LABELS[p] || p}</button>`).join('');
+     <span class="dot" style="background:var(--${groupOf(p)})"></span>${PROJECT_LABELS[p] || p}${MODEL.lines[p]
+       ? `<span class="ratio" title="Lines of tests per line of production">${ratioOf(MODEL.lines[p])}</span>` : ''}</button>`).join('');
 chipsEl.addEventListener('click', e => {
   const btn = e.target.closest('.chip'); if (!btn) return;
   const p = btn.dataset.p;
@@ -660,8 +685,9 @@ function renderGroup(parent, node, r) {
     head.style.height = `${hh}px`;
     head.innerHTML = `<span class="t-name">${labels.map(esc).join('<span class="t-sep">·</span>')}</span>` +
       (supporting && bw >= 160 ? '<span class="tag">supporting</span>' : '') +
-      `<span class="t-count">${node.total}</span>`;
-    head.title = `${labels.join(' · ')} — ${node.total} tests in ${nFiles} file${nFiles === 1 ? '' : 's'}. Click to zoom.`;
+      `<span class="t-count">${node.total}${timeOf(filesUnder(inner)) ? ` · ${timeOf(filesUnder(inner))}` : ''}</span>`;
+    head.title = `${labels.join(' · ')} — ${node.total} tests in ${nFiles} file${nFiles === 1 ? '' : 's'}` +
+      `${timeOf(filesUnder(inner)) ? `, ${timeOf(filesUnder(inner))} to run` : ''}. Click to zoom.`;
     head.addEventListener('click', () => { state.zoom = inner.path; refresh(); });
     block.appendChild(head);
   }
@@ -684,8 +710,8 @@ function renderFiles(parent, files, x, y, w, h) {
     const showName = cw >= 52 && chh >= 26;
     const showCount = cw >= 52 && chh >= 44;
     cell.innerHTML = (showName ? `<span class="f-name">${esc(f.short)}</span>` : '') +
-      (showCount ? `<span class="f-count">${f.tests.length}</span>` : '');
-    cell.setAttribute('aria-label', `${f.short}, ${f.tests.length} tests, ${f.kind}, ${f.layer}`);
+      (showCount ? `<span class="f-count">${f.tests.length}${f.timing ? ` · ${fmtMs(f.timing.averageMs)}` : ''}</span>` : '');
+    cell.setAttribute('aria-label', `${f.short}, ${f.tests.length} tests, ${f.kind}, ${f.layer}${f.timing ? `, ${averageOf(f)}` : ''}`);
     cell.addEventListener('click', () => openPanel(f));
     cell.addEventListener('mousemove', e => showTip(e, f));
     cell.addEventListener('mouseleave', hideTip);
@@ -718,6 +744,7 @@ function showTip(e, f) {
   tip.innerHTML = `<div class="tt-file mono">${esc(f.file)}</div>
     <div class="tt-meta"><span class="dot" style="background:var(--${f.group})"></span>
     ${esc(projectLabel(f.layer))} · ${esc(f.kind)} · ${esc(f.context)} · ${f.tests.length} test${f.tests.length === 1 ? '' : 's'}` +
+    (f.timing ? ` · ${averageOf(f)}` : '') +
     (f.container ? ' · Docker Postgres' : '') +
     (f.tests.some(t => t.contract) ? ' · contract suite' : '') + `</div>`;
   tip.style.display = 'block';
@@ -1011,7 +1038,7 @@ function groupHTML(node) {
   return `<details class="lv-group depth-${node.depth}${files.length ? '' : ' lv-hidden'}" ${open ? 'open' : ''}>
     <summary><span class="marker">▶</span><h3>${labels.map(esc).join('<span class="t-sep">·</span>')}</h3>
       ${supporting ? '<span class="tag">supporting</span>' : ''}
-      <span class="lv-count">${nTests} test${nTests === 1 ? '' : 's'} · ${files.length} file${files.length === 1 ? '' : 's'}</span></summary>
+      <span class="lv-count">${nTests} test${nTests === 1 ? '' : 's'} · ${files.length} file${files.length === 1 ? '' : 's'}${timeOf(files) ? ` · ${timeOf(files)}` : ''}</span></summary>
     ${body}
   </details>`;
 }
@@ -1019,7 +1046,7 @@ function fileHTML(f) {
   return `<details class="lv-file" data-fi="${f.index}" ${state.query ? 'open' : ''}>
     <summary><span class="dot" style="background:var(--${f.group})"></span>
       <span>${esc(f.short)}</span><span class="path mono">${esc(f.file)}</span>
-      <span class="lv-count">${f.tests.length}</span></summary>
+      <span class="lv-count">${f.tests.length}${f.timing ? ` · ${averageOf(f)}` : ''}</span></summary>
     <div class="lv-tests">${suiteTreeHTML(f)}</div>
   </details>`;
 }
