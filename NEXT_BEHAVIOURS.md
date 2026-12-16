@@ -69,7 +69,11 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the vendor's list: each order's ID and its state, which accepting and refusing, already live, and the stall's
       codeless hand-over need, and item 3's every frame; grilled before the stall's specs, landing first (found and
-      decided 2026-12-16)
+      decided 2026-12-16); `OrderListProjection` follows every order event, a row per order holding its state, polls
+      one indexed read; the book records an ending event beside a hold released on an order still open, a capture by
+      hand on one not accepted and a dispute before collection, in the same append, as `OrderRefundedInFull`, so the
+      list copies no rule and item 5's emails have the facts; no new processor; rejected: the list reading the book on
+      each poll; the projection copying the book's three rules (decided 2026-12-16)
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
       `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
