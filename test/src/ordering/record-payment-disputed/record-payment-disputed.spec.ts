@@ -8,7 +8,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderDisputed, orderNotCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderNotCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Disputed', () => {
@@ -48,7 +48,8 @@ describe('Record Payment Disputed', () => {
 
   it.each([
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
-  ])('records the dispute Stripe shows on a paid order %s, with its amount', async (_, history) => {
+    ['collected without its code', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollectedWithoutCode()]],
+  ])('records only the dispute Stripe shows on a paid order %s, with its amount', async (_, history) => {
     given(...history);
 
     await recordDispute('dp_test_1');
