@@ -8,9 +8,9 @@ import { CancelOrder } from './cancel-order';
 @CommandHandler(CancelOrder)
 export class CancelOrderHandler implements ICommandHandler<CancelOrder> {
   constructor(
+    private readonly storefronts: PublishedStorefronts,
     private readonly orderBooks: OrderBooks,
     private readonly clock: Clock,
-    private readonly storefronts: PublishedStorefronts,
   ) {}
 
   async execute({ subdomain, marketId, date, orderId }: CancelOrder): Promise<void> {

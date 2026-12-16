@@ -6,19 +6,19 @@ import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderE
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
+  let storefronts: InMemoryPublishedStorefronts;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
+    storefronts = new InMemoryPublishedStorefronts();
+    storefronts.publishAt('acme-bakery', 'vendor-id');
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const cancelAt = (now: string, subdomain = 'acme-bakery') => {
-    const storefronts = new InMemoryPublishedStorefronts();
-    storefronts.publishAt('acme-bakery', 'vendor-id');
-    return new CancelOrderHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now), storefronts)
+  const cancelAt = (now: string, subdomain = 'acme-bakery') =>
+    new CancelOrderHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new CancelOrder(subdomain, 'market-id', '2026-11-21', 'order-id'));
-  };
 
   it('cancels an order at its storefront’s subdomain', async () => {
     given(orderPlaced());
