@@ -11,24 +11,12 @@ export class StripeDelivery {
     private readonly clock: Clock,
   ) {}
 
-  async accountChanged(type: string, accountId: string): Promise<void> {
-    await this.deliver('webhooks/stripe/accounts', STRIPE_ACCOUNTS_SIGNING_SECRET, ThinEvent.accountChanged(this.nextId(), type, accountId, this.now()));
+  async platformNotice(type: string, relatedObject: object): Promise<void> {
+    await this.deliver('webhooks/stripe/accounts', STRIPE_ACCOUNTS_SIGNING_SECRET, ThinEvent.onPlatform(this.nextId(), type, this.now(), relatedObject));
   }
 
-  async checkoutCompleted(checkoutId: string, accountId: string): Promise<void> {
-    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.checkoutCompleted(this.nextId(), checkoutId, accountId, this.now()));
-  }
-
-  async paymentSucceeded(paymentId: string, accountId: string): Promise<void> {
-    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.paymentSucceeded(this.nextId(), paymentId, accountId, this.now()));
-  }
-
-  async paymentCanceled(paymentId: string, accountId: string): Promise<void> {
-    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.paymentCanceled(this.nextId(), paymentId, accountId, this.now()));
-  }
-
-  async refundChanged(type: string, refundId: string, accountId: string): Promise<void> {
-    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.refundChanged(this.nextId(), type, refundId, accountId, this.now()));
+  async accountNotice(type: string, accountId: string, relatedObject: object): Promise<void> {
+    await this.deliver('webhooks/stripe/payments', STRIPE_PAYMENTS_SIGNING_SECRET, ThinEvent.onAccount(this.nextId(), type, accountId, this.now(), relatedObject));
   }
 
   private async deliver(path: string, secret: string, event: ThinEvent): Promise<void> {

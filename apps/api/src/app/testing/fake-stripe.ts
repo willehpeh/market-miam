@@ -186,8 +186,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.onboarded = true;
-      this.raise('v2.core.account[configuration.merchant].capability_status_updated', undefined, this.accountObject(accountId));
-      void this.delivery?.accountChanged('v2.core.account[configuration.merchant].capability_status_updated', accountId);
+      this.raiseOnPlatform('v2.core.account[configuration.merchant].capability_status_updated', this.accountObject(accountId));
     }
   }
 
@@ -195,8 +194,7 @@ export class FakeStripe {
     const account = this.accounts.find((held) => held.id === accountId);
     if (account) {
       account.informationDueBy = time;
-      this.raise('v2.core.account[requirements].updated', undefined, this.accountObject(accountId));
-      void this.delivery?.accountChanged('v2.core.account[requirements].updated', accountId);
+      this.raiseOnPlatform('v2.core.account[requirements].updated', this.accountObject(accountId));
     }
   }
 
@@ -224,8 +222,7 @@ export class FakeStripe {
     const page = this.pageWithPayment(paymentId);
     if (page) {
       page.paymentStatus = 'canceled';
-      this.raise('v1.payment_intent.canceled', page.account, this.paymentObject(paymentId));
-      void this.delivery?.paymentCanceled(paymentId, page.account);
+      this.raiseOnAccount('v1.payment_intent.canceled', page.account, this.paymentObject(paymentId));
     }
   }
 
@@ -233,8 +230,7 @@ export class FakeStripe {
     const refund = this.refunds.get(refundId);
     if (refund) {
       refund.status = status;
-      this.raise(status === 'failed' ? 'v1.refund.failed' : 'v1.refund.updated', refund.account, this.refundObject(refundId));
-      void this.delivery?.refundChanged(status === 'failed' ? 'v1.refund.failed' : 'v1.refund.updated', refundId, refund.account);
+      this.raiseOnAccount(status === 'failed' ? 'v1.refund.failed' : 'v1.refund.updated', refund.account, this.refundObject(refundId));
     }
   }
 
@@ -357,8 +353,8 @@ export class FakeStripe {
         this.replies.set(key, reply);
       }
       send(res, reply.status, reply.body);
-      this.raise('v2.core.account.created', undefined, this.accountObject(account.id));
-      return void this.delivery?.accountChanged('v2.core.account.created', account.id);
+      this.raiseOnPlatform('v2.core.account.created', this.accountObject(account.id));
+      return;
     }
     if (req.method === 'GET' && url.pathname === '/v2/core/accounts') {
       const limit = Number(url.searchParams.get('limit') ?? 10);
@@ -515,8 +511,7 @@ export class FakeStripe {
     page.paymentIntent = `pi_fake_${pageId}`;
     page.customer = paymentMethod;
     send(res, 200, { id: pageId, object: 'payment_page', status: 'complete' });
-    this.raise('v1.checkout.session.completed', page.account, { id: pageId, type: 'checkout.session', url: `/v1/checkout/sessions/${pageId}` });
-    void this.delivery?.checkoutCompleted(pageId, page.account);
+    this.raiseOnAccount('v1.checkout.session.completed', page.account, { id: pageId, type: 'checkout.session', url: `/v1/checkout/sessions/${pageId}` });
   }
 
   private capture(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
@@ -536,8 +531,7 @@ export class FakeStripe {
     }
     page.paymentStatus = 'succeeded';
     send(res, 200, this.paymentAsReturned(page));
-    this.raise('v1.payment_intent.succeeded', page.account, this.paymentObject(paymentId));
-    void this.delivery?.paymentSucceeded(paymentId, page.account);
+    this.raiseOnAccount('v1.payment_intent.succeeded', page.account, this.paymentObject(paymentId));
     if (page.customer?.token === DISPUTE_CARD) {
       const id = `du_fake_${this.disputes.size + 1}`;
       this.disputes.set(id, { id, account: page.account, paymentIntent: paymentId, amount: this.totalOf(page), status: 'needs_response' });
@@ -573,8 +567,7 @@ export class FakeStripe {
       this.refundsByKey.set(key, refund);
     }
     send(res, 200, this.refundAsReturned(refund));
-    this.raise('v1.refund.created', refund.account, this.refundObject(refund.id));
-    void this.delivery?.refundChanged('v1.refund.created', refund.id, refund.account);
+    this.raiseOnAccount('v1.refund.created', refund.account, this.refundObject(refund.id));
   }
 
   private readRefund(refundId: string, account: string | string[] | undefined, res: ServerResponse): void {
@@ -614,12 +607,17 @@ export class FakeStripe {
     }
     page.paymentStatus = 'canceled';
     send(res, 200, this.paymentAsReturned(page));
-    this.raise('v1.payment_intent.canceled', page.account, this.paymentObject(paymentId));
-    void this.delivery?.paymentCanceled(paymentId, page.account);
+    this.raiseOnAccount('v1.payment_intent.canceled', page.account, this.paymentObject(paymentId));
   }
 
-  private raise(type: string, context: string | undefined, object: FakeNotice['object']): void {
-    this.notices.push({ id: `evt_fake_${this.notices.length + 1}`, type, context, object });
+  private raiseOnPlatform(type: string, object: FakeNotice['object']): void {
+    this.notices.push({ id: `evt_fake_${this.notices.length + 1}`, type, object });
+    void this.delivery?.platformNotice(type, object);
+  }
+
+  private raiseOnAccount(type: string, account: string, object: FakeNotice['object']): void {
+    this.notices.push({ id: `evt_fake_${this.notices.length + 1}`, type, context: account, object });
+    void this.delivery?.accountNotice(type, account, object);
   }
 
   private listNotices(objectId: string | null, context: string | string[] | undefined, res: ServerResponse): void {
