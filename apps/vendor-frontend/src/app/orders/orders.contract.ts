@@ -110,6 +110,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'accepted' }]);
     });
 
+    it('lists a refuse the api took as refused while the list still awaits an answer', () => {
+      const { orders, loadAnswered, answerTaken } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.refuse('market-1', BOURGUIGNON.orderId);
+
+      answerTaken('market-1', BOURGUIGNON.orderId);
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'refused' }]);
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
