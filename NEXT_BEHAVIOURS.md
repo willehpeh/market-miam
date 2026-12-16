@@ -76,7 +76,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       { number, lines } }`, the lines worded as the list's, never the code, so the screen draws from the answer
       whatever the list holds; rejected: the order's ID alone, found in a list that carries none; `OrderNotPaidError`
       409 `{ refused: 'not-paid' }` through a filter of its own on `OrdersController`, the webhooks' left for Stripe
-      to retry; rejected: 422, a status no other refusal uses; 400, which reads as our bug (decided 2026-12-16)
+      to retry; rejected: 422, a status no other refusal uses; 400, which reads as our bug; the 20 a minute count
+      every entry to `…/code`, matched, unmatched or malformed, before the command, per vendor from the login, the
+      21st answered 429 with `Retry-After`, the codeless hand-over not counted; rejected: only unmatched entries,
+      counted after their record; a count per market, a stolen session switching markets (decided 2026-12-16)
    b. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
       an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
       variant of the catalogue's requests
