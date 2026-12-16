@@ -15,6 +15,8 @@ import {
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
 
+class PersonalDataNotTextError extends Error {}
+
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
   return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPersonalData, new SubjectKeys(keys, 'vendorId'))), inner, keys };
@@ -313,10 +315,10 @@ describe('ShreddingEventStore', () => {
     expect(loaded).toBe(stored);
   });
 
-  it('rejects encrypting a PII field whose value is not a string', async () => {
+  it('refuses to encrypt a personal data field that is not text', async () => {
     const { store } = shreddingOver();
 
-    await expect(store.append('vendor-v1', [registered(123)], 0, v1)).rejects.toThrow(/must be a string/);
+    await expect(store.append('vendor-v1', [registered(123)], 0, v1)).rejects.toThrow(PersonalDataNotTextError);
   });
 
   it('passes a null PII field through untouched on append and load', async () => {
