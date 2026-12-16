@@ -136,7 +136,7 @@ export class MarketDayController {
   // this breaks the one-route-one-command style knowingly.
   @Put(':marketId/:date/items/:itemId/availability')
   @UseGuards(JwtAuthGuard)
-  async changeAvailability(
+  async changeDishAvailability(
     @CurrentVendor() vendor: VerifiedVendor,
     @Param('marketId') marketId: string,
     @Param('date') date: string,

@@ -55,7 +55,9 @@ The close reaching Ordering (`apps/api/src/app/ordering/closing-the-day.spec.ts`
 
 1. closing the day refuses each order awaiting an answer, `OrderRefusedByClosing` recorded, and accepting it then
    answers 409 `{ refused: 'refused-by-closing' }`
-2. reopening a day closed by hand records `DayReopened` on the day's book
+2. reopening a day closed by hand records `DayReopened` on the day's book; passes early, spec 1's green registering
+   both handlers since the forwarder also sends `RecordDayReopened`, which the close spec's reopen reaches; shown red
+   by skipping the book's reopen in `RecordDayReopenedHandler`
 
 The pause (`apps/api/src/app/market-days/market-day-pause.spec.ts`)
 
@@ -64,8 +66,6 @@ The pause (`apps/api/src/app/market-days/market-day-pause.spec.ts`)
 4. resuming answers 204, the day answering no pause
 5. a pause not a whole number of minutes above zero answers 400; passes early through `DomainErrorFilter`, shown red
    by breaking `PauseDuration`'s check, then restoring it
-6. pausing and resuming require authentication; passes early, spec 3 needing the guard for the vendor, shown red by
-   removing it
 
 Checkout (`apps/api/src/app/ordering/checkout.spec.ts`, its refusal table)
 
@@ -76,7 +76,6 @@ The variant marks (`apps/api/src/app/market-days/market-day-availability.spec.ts
 
 8. marking a variant sold out answers 200, the day answering it in `soldOutVariantIds`
 9. marking it available again answers 200, the day answering none
-10. the variant's route requires authentication
 
 The variants' IDs (`apps/api/src/app/market-days/variant-ids.spec.ts`)
 
@@ -85,7 +84,10 @@ The variants' IDs (`apps/api/src/app/market-days/variant-ids.spec.ts`)
 Not written: an api row for each domain refusal (not today, closed, ended, a flat dish, an unknown variant, a
 duplicate or empty variant ID), each a `DomainError` through the global filter, held by the use cases' specs; a
 Checkout row for a sold-out variant, `sold-out` already reaching HTTP and the variant's path held by the live day's
-specs; the hold released on closing, `ReleasesHolds`' own; a retried variant mark, a domain no-op.
+specs; the hold released on closing, `ReleasesHolds`' own; a retried variant mark, a domain no-op; 6 and 10, the
+new routes requiring authentication, found while building: `@CurrentVendor()` refuses a route without
+`JwtAuthGuard`, so removing the guard fails every spec of the file with a 500, the guard already pinned and the row
+unable to fail alone.
 
 Then a wide refactor sweep.
 

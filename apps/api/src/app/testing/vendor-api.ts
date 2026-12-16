@@ -93,11 +93,11 @@ export class VendorApi {
   }
 
   markSoldOut(marketId: string, date: string, itemId: string): Test {
-    return this.call('put', `/market-days/${marketId}/${date}/items/${itemId}/availability`).send({ soldOut: true });
+    return this.call('put', this.dishAvailability(marketId, date, itemId)).send({ soldOut: true });
   }
 
   markAvailable(marketId: string, date: string, itemId: string): Test {
-    return this.call('put', `/market-days/${marketId}/${date}/items/${itemId}/availability`).send({ soldOut: false });
+    return this.call('put', this.dishAvailability(marketId, date, itemId)).send({ soldOut: false });
   }
 
   markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): Test {
@@ -154,6 +154,10 @@ export class VendorApi {
 
   handOverWithoutCode(marketId: string, orderId: string): Test {
     return this.call('post', `/orders/today/${marketId}/${orderId}/hand-over-without-code`);
+  }
+
+  private dishAvailability(marketId: string, date: string, itemId: string): string {
+    return `/market-days/${marketId}/${date}/items/${itemId}/availability`;
   }
 
   private variantAvailability(marketId: string, date: string, itemId: string, variantId: string): string {

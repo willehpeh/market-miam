@@ -8,7 +8,7 @@ import { BellevilleTuesday, bourguignon, pizza, TUESDAY } from '../testing/belle
 
 const NEXT_TUESDAY = '2026-06-30';
 
-describe("Changing an item's availability over HTTP", () => {
+describe("Changing a dish's or a variant's availability over HTTP", () => {
   let app: INestApplication;
   let vendor: VendorApi;
   let tuesday: BellevilleTuesday;
