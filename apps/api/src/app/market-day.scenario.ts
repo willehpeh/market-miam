@@ -62,6 +62,9 @@ const customers = [
   { name: 'Zoé', email: 'zoe@example.test', address: '203.0.113.6', stall: 2, basket: [{ dishId: 'baklava', quantity: 3 }] },
 ];
 
+const accepted = ['Léa', 'Hugo', 'Inès', 'Sami'];
+const refused = ['Tom'];
+
 type ListedOrder = { orderId: string; number: number; customerName: string; state: string };
 
 describe('A market day at Sceaux, three vendors at once', () => {
@@ -72,6 +75,11 @@ describe('A market day at Sceaux, three vendors at once', () => {
   let app: INestApplication;
   let clock: FakeClock;
   let vendors: VendorTakingOrders[];
+  const orderIds = new Map<string, string>();
+  const codes = new Map<string, string>();
+
+  const customer = (name: string) => customers.find((candidate) => candidate.name === name) ?? customers[0];
+  const listOf = async (stall: number) => (await vendors[stall].api.todaysOrders(sceaux.id)).body as ListedOrder[];
 
   beforeAll(async () => {
     postgres = await startPostgres();
@@ -131,5 +139,45 @@ describe('A market day at Sceaux, three vendors at once', () => {
       expect(orders.map(({ customerName }) => customerName).sort()).toEqual(customers.filter((customer) => customer.stall === stall).map(({ name }) => name).sort());
       expect(orders.map(({ number }) => number).sort()).toEqual([1, 2]);
     });
+    lists.flat().forEach(({ customerName, orderId }) => orderIds.set(customerName, orderId));
+  });
+
+  it('lets the vendors answer in parallel, each accepted order paid with a code, the refused one’s hold released', async () => {
+    await Promise.all(
+      vendors.map(async ({ api }, stall) => {
+        for (const { name } of customers.filter((candidate) => candidate.stall === stall)) {
+          if (accepted.includes(name)) {
+            await api.acceptOrder(sceaux.id, orderIds.get(name) ?? '').expect(204);
+          }
+          if (refused.includes(name)) {
+            await api.refuseOrder(sceaux.id, orderIds.get(name) ?? '').expect(204);
+          }
+        }
+      }),
+    );
+
+    const states = await Promise.all(
+      vendors.map((_, stall) =>
+        eventually(
+          () => listOf(stall),
+          (orders) => orders.every(({ customerName, state }) => !accepted.includes(customerName) || state === 'paid'),
+        ),
+      ),
+    );
+    expect(Object.fromEntries(states.flat().map(({ customerName, state }) => [customerName, state]))).toEqual({
+      Léa: 'paid',
+      Hugo: 'paid',
+      Inès: 'paid',
+      Tom: 'refused',
+      Sami: 'paid',
+      Zoé: 'awaiting-answer',
+    });
+    for (const name of accepted) {
+      const { stall, address } = customer(name);
+      const order = (await Visitor.at(app, address).order(vendors[stall].subdomain, sceaux.id, TUESDAY, orderIds.get(name) ?? '').expect(200)).body;
+      expect(order).toEqual({ state: 'paid', code: expect.stringMatching(/^\d{6}$/) });
+      codes.set(name, order.code);
+    }
+    expect(await eventually(async () => stripe.releasedHoldsOn(vendors[customer('Tom').stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 });
