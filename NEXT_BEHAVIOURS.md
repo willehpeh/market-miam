@@ -96,7 +96,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
    (decided 2026-12-14); the receipt by email only, its seller's identity as it stood on the day of the sale, from
    Market Days' history (decided 2026-12-16)
-6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
+6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11), in four scenarios, a
+   story each, sharing an object for a vendor taking orders (decided 2026-12-16): her life, kept as it is; a market
+   day; a day closed by hand; a registration's troubles. Her market day in use,
    a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
    week's market, the production app booted on a `FakeClock`, the sweeps' ticks driven by hand and `StripeDelivery`
