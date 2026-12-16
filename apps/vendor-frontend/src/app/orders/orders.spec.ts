@@ -32,6 +32,10 @@ class TodaysOrdersOverHttp {
   requestFor(marketId: string): TestRequest {
     return this.api.expectOne(`/api/orders/today?market=${marketId}`);
   }
+
+  answersSent(): string[] {
+    return this.api.match((request) => request.method === 'POST').map((sent) => sent.request.url);
+  }
 }
 
 ordersContract('the store', () => {
@@ -69,5 +73,25 @@ describe('Today’s orders, read over HTTP', () => {
     http.requestFor('market-1').flush([listedOrder({ customerName: 'Marie' })]);
 
     expect(http.orders.today('market-1')()).toEqual([listedOrder({ customerName: 'Marie' })]);
+  });
+});
+
+describe('The vendor’s answers, sent over HTTP', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('sends an accept once it has been held 5 seconds', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.accept('market-1', 'order-1');
+
+    vi.advanceTimersByTime(4999);
+    expect(http.answersSent()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
   });
 });
