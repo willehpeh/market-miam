@@ -58,6 +58,10 @@ ordersContract('the store', () => {
       vi.advanceTimersByTime(5000);
       http.answerTo(marketId, orderId).flush(null, { status: 204, statusText: 'No Content' });
     },
+    answerRefused: (marketId, orderId, refused) => {
+      vi.advanceTimersByTime(5000);
+      http.answerTo(marketId, orderId).flush({ refused }, { status: 409, statusText: 'Conflict' });
+    },
   };
 });
 
