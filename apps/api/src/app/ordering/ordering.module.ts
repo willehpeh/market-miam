@@ -36,6 +36,8 @@ import {
   Payments,
   PlaceOrderHandler,
   PublishedStorefronts,
+  RecordDayClosedByHandHandler,
+  RecordDayReopenedHandler,
   RecordHoldReleasedHandler,
   RecordPaymentRefundedHandler,
   RefundsPaymentsCapturedByHand,
@@ -56,6 +58,7 @@ import {
   VendorAppAddresses,
   WithdrawsHeldOrders,
 } from '@market-miam/ordering';
+import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
@@ -166,6 +169,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (payments: Payments) => new RefundsPaymentsCapturedByHand(payments),
       inject: [Payments],
     },
+    { provide: ForwardsMarketDayClosures, useFactory: (commands: CommandGateway) => new ForwardsMarketDayClosures(commands), inject: [CommandGateway] },
     {
       provide: WithdrawsHeldOrders,
       useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawsHeldOrders(unanswered, orderBooks),
@@ -182,6 +186,8 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [EventDestinations, ConfigService],
     },
     { provide: CollectionCodes, useValue: new RandomCollectionCodes(randomInt) },
+    RecordDayClosedByHandHandler,
+    RecordDayReopenedHandler,
     RecordHoldReleasedHandler,
     RecordPaymentRefundedHandler,
     RecordPaymentTakenHandler,
