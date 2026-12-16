@@ -5,7 +5,7 @@ import { aCheckout, Customer } from '@market-miam/testing';
 import { AccountToken, PaymentAccountId, PaymentAccounts, PaymentId, Payments, RefundId, RegistrationId } from '@market-miam/ordering';
 import { StripeNotices } from './stripe-notices';
 
-export type StripeUnderTest = {
+export type StripePaymentsUnderTest = {
   payments: Payments;
   accountId: PaymentAccountId;
   customer(email: string): Customer;
@@ -20,8 +20,8 @@ export type StripeAccountsUnderTest = {
   notices: StripeNotices;
 };
 
-export function stripeNoticesContract(name: string, create: () => StripeUnderTest | Promise<StripeUnderTest>): void {
-  describe(`Stripe notices contract: ${name}`, () => {
+export function stripePaymentNoticesContract(name: string, create: () => StripePaymentsUnderTest | Promise<StripePaymentsUnderTest>): void {
+  describe(`Stripe payment notices contract: ${name}`, () => {
     it('raises a payment succeeded on the account once a hold is captured', async () => {
       const { payments, accountId, customer, notices } = await create();
       const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
