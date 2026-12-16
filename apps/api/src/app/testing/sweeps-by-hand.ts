@@ -34,8 +34,4 @@ export class SweepsByHand {
   eraseCustomerDetails(): void {
     this.customerDetails.next();
   }
-
-  shredDueKeys(): void {
-    this.dueKeys.next();
-  }
 }
