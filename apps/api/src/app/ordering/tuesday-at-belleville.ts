@@ -6,7 +6,7 @@ import { EventLog } from '../testing/event-log';
 import { legalIdentity } from '../testing/legal-identity';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { BellevilleTuesday, TUESDAY } from '../testing/belleville-tuesday';
+import { PlannedTuesday, TUESDAY } from '../testing/planned-tuesday';
 
 export const lines = [
   { dishId: 'item-1', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
@@ -45,7 +45,7 @@ export class TuesdayAtBelleville {
   }
 
   planTuesday(): Promise<void> {
-    return new BellevilleTuesday(this.app, this.vendor).plan();
+    return new PlannedTuesday(this.app, this.vendor).plan();
   }
 
   async holdAnOrder({ customerName }: { customerName?: string } = {}): Promise<string> {

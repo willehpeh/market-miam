@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { BellevilleTuesday, TUESDAY } from '../testing/belleville-tuesday';
+import { PlannedTuesday, TUESDAY } from '../testing/planned-tuesday';
 
 describe('Pausing online orders over HTTP', () => {
   let app: INestApplication;
@@ -12,7 +12,7 @@ describe('Pausing online orders over HTTP', () => {
   beforeEach(async () => {
     app = await bootApiTestApp({ clock: fixedClock });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    await new BellevilleTuesday(app, vendor).plan();
+    await new PlannedTuesday(app, vendor).plan();
   });
 
   afterEach(async () => {

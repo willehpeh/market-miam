@@ -40,7 +40,7 @@ export const tuesdays = {
   frequency: { weeks: 1 },
 };
 
-export class BellevilleTuesday {
+export class PlannedTuesday {
   constructor(
     private readonly app: INestApplication,
     private readonly vendor: VendorApi,

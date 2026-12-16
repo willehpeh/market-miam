@@ -4,19 +4,19 @@ import request from 'supertest';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { BellevilleTuesday, bourguignon, pizza, TUESDAY } from '../testing/belleville-tuesday';
+import { PlannedTuesday, bourguignon, pizza, TUESDAY } from '../testing/planned-tuesday';
 
 const NEXT_TUESDAY = '2026-06-30';
 
 describe("Changing a dish's or a variant's availability over HTTP", () => {
   let app: INestApplication;
   let vendor: VendorApi;
-  let tuesday: BellevilleTuesday;
+  let tuesday: PlannedTuesday;
 
   beforeEach(async () => {
     app = await bootApiTestApp({ clock: fixedClock });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    tuesday = new BellevilleTuesday(app, vendor);
+    tuesday = new PlannedTuesday(app, vendor);
   });
 
   afterEach(async () => {

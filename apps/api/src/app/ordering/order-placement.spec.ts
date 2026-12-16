@@ -6,7 +6,7 @@ import { EventLog } from '../testing/event-log';
 import { STRIPE_ACCOUNTS_SIGNING_SECRET, StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { acceptedTermsOfSale, customerEmail, lines, TuesdayAtBelleville } from './tuesday-at-belleville';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 
 describe('Placing an order over HTTP', () => {
   let app: INestApplication;

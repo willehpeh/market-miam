@@ -9,7 +9,7 @@ import { registerSpanCapture } from '../testing/span-capture';
 import { StubPayments } from '../testing/stub-payments';
 import { PaymentWithoutOrderIdError } from './stripe/payment-without-order-id.error';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 
 const exporter = registerSpanCapture();
 

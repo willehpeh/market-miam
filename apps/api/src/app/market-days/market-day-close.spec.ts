@@ -5,19 +5,19 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { EventLog } from '../testing/event-log';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { BellevilleTuesday, TUESDAY, tuesdays } from '../testing/belleville-tuesday';
+import { PlannedTuesday, TUESDAY, tuesdays } from '../testing/planned-tuesday';
 
 const NEXT_TUESDAY = '2026-06-30';
 
 describe('Closing the stand over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
-  let tuesday: BellevilleTuesday;
+  let tuesday: PlannedTuesday;
 
   beforeEach(async () => {
     app = await bootApiTestApp({ clock: fixedClock });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    tuesday = new BellevilleTuesday(app, vendor);
+    tuesday = new PlannedTuesday(app, vendor);
   });
 
   afterEach(async () => {

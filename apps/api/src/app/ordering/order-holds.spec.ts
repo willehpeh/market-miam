@@ -10,7 +10,7 @@ import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { UNANSWERED_ORDERS_SWEEP_TICKS } from './unanswered-orders-sweep';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 
 describe('What becomes of an order’s hold', () => {
   let app: INestApplication;
