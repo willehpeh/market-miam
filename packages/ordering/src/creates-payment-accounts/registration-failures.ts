@@ -9,7 +9,7 @@ export class RegistrationFailures {
     private readonly clock: Clock,
   ) {}
 
-  fail({ vendorId, registrationId }: StartedRegistration): Promise<void> {
+  record({ vendorId, registrationId }: StartedRegistration): Promise<void> {
     return this.commands.execute(new FailPaymentAccountRegistration(vendorId, registrationId.value(), this.clock.now().value()));
   }
 }

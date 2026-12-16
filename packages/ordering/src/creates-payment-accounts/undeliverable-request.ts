@@ -9,6 +9,6 @@ export class UndeliverableRequest implements PaymentAccountRequest {
   ) {}
 
   send(): Promise<void> {
-    return this.failures.fail(this.started);
+    return this.failures.record(this.started);
   }
 }
