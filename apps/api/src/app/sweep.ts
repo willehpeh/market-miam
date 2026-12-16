@@ -1,7 +1,7 @@
-import { Logger } from '@nestjs/common';
+import { Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { catchError, EMPTY, exhaustMap, from, Observable, Subject, takeUntil } from 'rxjs';
 
-export class Sweep {
+export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly stopped = new Subject<void>();
   private readonly logger: Logger;
 
@@ -13,7 +13,7 @@ export class Sweep {
     this.logger = new Logger(name);
   }
 
-  start(): void {
+  onApplicationBootstrap(): void {
     this.ticks
       .pipe(
         exhaustMap(() =>
@@ -29,7 +29,7 @@ export class Sweep {
       .subscribe();
   }
 
-  stop(): void {
+  onApplicationShutdown(): void {
     this.stopped.next();
     this.stopped.complete();
   }
