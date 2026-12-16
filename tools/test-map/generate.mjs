@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { KINDS, kindTotals } from './kinds.mjs';
-import { lineCounts } from './line-counts.mjs';
+import { lineCounts, PACKAGES_SUITE } from './line-counts.mjs';
 import { timingOf, timingsTaken } from './timings.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -338,7 +338,7 @@ function kindFor(relPath, absPath, src) {
 function layerFor(relPath) {
   const m = /^apps\/([^/]+)\//.exec(relPath);
   if (m) return m[1];
-  if (relPath.startsWith('test/')) return 'test (packages suite)';
+  if (relPath.startsWith('test/')) return PACKAGES_SUITE;
   const p = /^packages\/([^/]+)\//.exec(relPath);
   if (p) return `packages/${p[1]}`;
   return 'other';
