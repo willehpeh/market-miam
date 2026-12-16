@@ -1,7 +1,9 @@
+import { Injectable } from '@nestjs/common';
 import { ConcurrencyError } from '@market-miam/event-sourcing';
 
+@Injectable()
 export class ConflictRetries {
-  constructor(private readonly attempts: number) {}
+  private readonly attempts = 5;
 
   async run(work: () => Promise<void>): Promise<void> {
     for (let attempt = 1; ; attempt++) {

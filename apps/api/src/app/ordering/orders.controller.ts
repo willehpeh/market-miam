@@ -18,8 +18,6 @@ const TodaysOrdersQuery = z.object({ market: z.string() });
 
 const CodeEntryRequest = z.object({ code: z.string() });
 
-const CONFLICT_RETRIES = new ConflictRetries(5);
-
 @Controller('orders')
 @UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, OrderNotPaidFilter, TooManyAttemptsFilter)
 export class OrdersController {
@@ -27,6 +25,7 @@ export class OrdersController {
     private readonly queries: QueryGateway,
     private readonly commands: CommandGateway,
     private readonly clock: Clock,
+    private readonly conflicts: ConflictRetries,
   ) {}
 
   @Get('today')
@@ -46,7 +45,7 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return CONFLICT_RETRIES.run(() =>
+    return this.conflicts.run(() =>
       this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
     );
   }
@@ -59,7 +58,7 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return CONFLICT_RETRIES.run(() =>
+    return this.conflicts.run(() =>
       this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
     );
   }
