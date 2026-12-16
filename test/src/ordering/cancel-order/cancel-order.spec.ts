@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { CancelOrder, CancelOrderHandler, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
+import { CancelOrder, CancelOrderHandler, InMemoryPublishedStorefronts, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
@@ -16,6 +16,24 @@ describe('Cancel Order', () => {
   const cancelAt = (now: string) =>
     new CancelOrderHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new CancelOrder('vendor-id', 'market-id', '2026-11-21', 'order-id'));
+
+  const cancelAtStorefront = (subdomain: string, now: string) => {
+    const storefronts = new InMemoryPublishedStorefronts();
+    storefronts.publishAt('acme-bakery', 'vendor-id');
+    // @ts-expect-error the handler takes no storefronts until the green
+    return new CancelOrderHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now), storefronts)
+      .execute(new CancelOrder(subdomain, 'market-id', '2026-11-21', 'order-id'));
+  };
+
+  it('cancels an order at its storefront’s subdomain', async () => {
+    given(orderPlaced());
+
+    await cancelAtStorefront('acme-bakery', '2026-11-21T11:45:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCancelled({ cancelledAt: '2026-11-21T11:45:00.000Z' }) }),
+    ]);
+  });
 
   it('cancels an order awaiting the vendor’s answer', async () => {
     given(orderPlaced());
