@@ -69,6 +69,7 @@ describe('Starting a checkout over HTTP', () => {
   it.each<[string, (vendor: VendorApi) => Promise<unknown>, object[]]>([
     ['closed', vendor => vendor.closeDay('market-1', TUESDAY).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
     ['sold-out', vendor => vendor.markSoldOut('market-1', TUESDAY, 'item-1').expect(200), [{ dishId: 'item-1', quantity: 1 }]],
+    ['paused', vendor => vendor.pauseOnlineOrders('market-1', TUESDAY, 20).expect(204), [{ dishId: 'item-1', quantity: 1 }]],
     ['over-cap', async () => undefined, [{ dishId: 'item-1', quantity: 10 }]],
     ['not-taking-orders', vendor => vendor.provideLegalIdentity(legalIdentity('assujetti')).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
   ])('answers 409 refused as %s', async (refused, arrange, basket) => {
