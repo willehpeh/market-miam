@@ -6,6 +6,7 @@ import { PaymentAccountRequest } from './payment-account-request';
 import { PaymentAccountRequests } from './payment-account-requests';
 import { RegistrationFailures } from './registration-failures';
 import { StartedRegistration } from './started-registration';
+import { UndeliverableRequest } from './undeliverable-request';
 
 export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
   constructor(
@@ -16,7 +17,9 @@ export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
-    const subdomain = await this.storefronts.subdomainOf(new VendorId(started.vendorId));
-    return new DeliverableRequest({ ...started, businessUrl: this.addresses.home(subdomain) }, this.accounts, this.failures);
+    const subdomain = this.storefronts.subdomainOf(new VendorId(started.vendorId));
+    return subdomain === undefined
+      ? new UndeliverableRequest(started, this.failures)
+      : new DeliverableRequest({ ...started, businessUrl: this.addresses.home(subdomain) }, this.accounts, this.failures);
   }
 }

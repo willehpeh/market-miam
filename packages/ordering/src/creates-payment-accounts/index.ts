@@ -5,3 +5,4 @@ export * from './payment-account-request';
 export * from './payment-account-requests';
 export * from './registration-failures';
 export * from './started-registration';
+export * from './undeliverable-request';
