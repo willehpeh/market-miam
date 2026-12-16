@@ -1,0 +1,33 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INestApplication } from '@nestjs/common';
+import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
+import { FakeClock } from '../testing/fake-clock';
+import { StripeEvents } from '../testing/stripe-events';
+import { VendorApi } from '../testing/vendor-api';
+import { Visitor } from '../testing/visitor';
+import { holdAnOrderToday } from './an-order-held-today';
+import { TUESDAY } from './tuesday-at-belleville';
+
+describe('The customer’s order over HTTP', () => {
+  let app: INestApplication;
+  let customer: Visitor;
+
+  beforeEach(async () => {
+    const payments = new InMemoryPayments();
+    const paymentAccounts = new InMemoryPaymentAccounts();
+    app = await startApp(apiTestModule({ clock: new FakeClock(FIXED_NOW), payments, paymentAccounts }));
+    const vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+    customer = Visitor.at(app, '203.0.113.7');
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('answers an order’s state, 200', async () => {
+    await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, { state: 'awaiting-answer' });
+  });
+});
