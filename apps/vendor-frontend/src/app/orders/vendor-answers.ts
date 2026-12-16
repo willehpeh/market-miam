@@ -1,23 +1,56 @@
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 
-export class VendorAnswers {
-  constructor(
-    private readonly held: Record<string, HeldAnswer>,
-    private readonly taken: Record<string, string>,
-    private readonly dismissed: string[],
-    private readonly unsent: string[],
-  ) {}
+export interface OrderAnswer {
+  held?: HeldAnswer;
+  state?: string;
+  unsent?: true;
+  dismissed?: true;
+}
 
-  over(orders: ListedOrderView[]): ListedOrderView[] {
-    return orders.filter((order) => !this.dismissed.includes(order.orderId)).map((order) => this.overOne(order));
+const STATE_ONCE_TAKEN: Record<HeldAnswer, string> = { accept: 'accepted', refuse: 'refused' };
+
+const STATE_ONCE_REFUSED: Record<string, string> = { 'already-accepted': 'accepted' };
+
+export class VendorAnswers {
+  constructor(private readonly byOrder: Record<string, OrderAnswer>) {}
+
+  held(orderId: string, answer: HeldAnswer): Record<string, OrderAnswer> {
+    return this.changed(orderId, { held: answer, unsent: undefined });
   }
 
-  private overOne(order: ListedOrderView): ListedOrderView {
-    const held = this.held[order.orderId];
-    const shown = new ListedOrder(order).awaitsAnswer() ? { ...order, state: this.taken[order.orderId] ?? order.state } : order;
+  takenBack(orderId: string): Record<string, OrderAnswer> {
+    return this.changed(orderId, { held: undefined });
+  }
+
+  taken(orderId: string, answer: HeldAnswer): Record<string, OrderAnswer> {
+    return this.changed(orderId, { held: undefined, state: STATE_ONCE_TAKEN[answer] });
+  }
+
+  refused(orderId: string, refused: string): Record<string, OrderAnswer> {
+    return this.changed(orderId, { held: undefined, state: STATE_ONCE_REFUSED[refused] ?? refused });
+  }
+
+  unsent(orderId: string): Record<string, OrderAnswer> {
+    return this.changed(orderId, { held: undefined, unsent: true });
+  }
+
+  dismissed(orderId: string): Record<string, OrderAnswer> {
+    return this.changed(orderId, { dismissed: true });
+  }
+
+  over(orders: ListedOrderView[]): ListedOrderView[] {
+    return orders.filter((order) => !this.byOrder[order.orderId]?.dismissed).map((order) => this.shown(order, this.byOrder[order.orderId] ?? {}));
+  }
+
+  private shown(order: ListedOrderView, { held, state, unsent }: OrderAnswer): ListedOrderView {
+    const listed = state && new ListedOrder(order).awaitsAnswer() ? { ...order, state } : order;
     if (held) {
-      return { ...shown, held };
+      return { ...listed, held };
     }
-    return this.unsent.includes(order.orderId) ? { ...shown, unsent: true } : shown;
+    return unsent ? { ...listed, unsent } : listed;
+  }
+
+  private changed(orderId: string, change: OrderAnswer): Record<string, OrderAnswer> {
+    return { ...this.byOrder, [orderId]: { ...this.byOrder[orderId], ...change } };
   }
 }
