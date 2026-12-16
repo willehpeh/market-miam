@@ -54,4 +54,13 @@ describe('At the stall over HTTP', () => {
       expect.objectContaining({ payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, enteredAt: FIXED_NOW } }),
     ]);
   });
+
+  it('answers 400 to a code not six digits, recording nothing', async () => {
+    await belleville.openForOrders();
+    await belleville.planTuesday();
+
+    await vendor.enterCode('market-1', '12345').expect(400);
+
+    expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toEqual([]);
+  });
 });
