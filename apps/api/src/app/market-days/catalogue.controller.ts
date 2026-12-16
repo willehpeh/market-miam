@@ -9,7 +9,7 @@ import { shapeOf } from '../shape-of.pipe';
 
 // The `dishes` segment is the historical Cloudinary folder; existing uploads live under
 // it, and moving new ones would split the media library across two folders for no reader.
-const VariantBody = z.object({ name: z.string(), description: z.string(), price: z.number() });
+const VariantBody = z.object({ id: z.string().optional(), name: z.string(), description: z.string(), price: z.number() });
 const ItemBody = z.object({
   itemId: z.string(),
   name: z.string(),
