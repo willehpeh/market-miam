@@ -70,7 +70,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    a. the customer: cancelling, and `FindReceipt` for the status page and the email; the customer's link names the
       order by its market, date and ID, the vendor from the storefront's subdomain, so the path names the book
       (decided 2026-12-16). Rejected: a token of its own on `OrderPlaced`, which needs a view choosing the stream a
-      command writes to
+      command writes to. The status page reads one query of the order for its customer, from the book: its state,
+      and its code and receipt once paid, `FindReceipt` staying for the email (decided 2026-12-16). Rejected: a state
+      query beside `FindReceipt`, two calls a view against the rate limit; leaving the state to item 4
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
