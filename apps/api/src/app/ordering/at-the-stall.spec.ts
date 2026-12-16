@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { TokenVerifier } from '@market-miam/auth';
+import { apiTestModule, FIXED_NOW, fixedClock, startApp, testVendor } from '../testing/api-test-app';
+import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { EventLog } from '../testing/event-log';
 import { VendorApi } from '../testing/vendor-api';
 import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
@@ -14,7 +16,9 @@ describe('At the stall over HTTP', () => {
   beforeEach(async () => {
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
-    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
+    app = await startApp(
+      apiTestModule({ clock: fixedClock, payments, paymentAccounts }).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier()),
+    );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });

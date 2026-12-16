@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseFilters, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Query, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
@@ -9,13 +9,15 @@ import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
 import { UnknownOrderFilter } from './unknown-order.filter';
+import { CodeEntryAttemptsInterceptor } from './code-entry-attempts.interceptor';
+import { TooManyAttemptsFilter } from './too-many-attempts.filter';
 
 const TodaysOrdersQuery = z.object({ market: z.string() });
 
 const CodeEntryRequest = z.object({ code: z.string() });
 
 @Controller('orders')
-@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter)
+@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, TooManyAttemptsFilter)
 export class OrdersController {
   constructor(
     private readonly queries: QueryGateway,
@@ -56,6 +58,7 @@ export class OrdersController {
 
   @Post('today/:marketId/code')
   @UseGuards(JwtAuthGuard)
+  @UseInterceptors(CodeEntryAttemptsInterceptor)
   @HttpCode(HttpStatus.OK)
   enterCode(
     @CurrentVendor() vendor: VerifiedVendor,
