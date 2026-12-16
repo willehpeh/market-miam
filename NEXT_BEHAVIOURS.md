@@ -74,7 +74,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       and its code and receipt once paid, `FindReceipt` staying for the email (decided 2026-12-16). Rejected: a state
       query beside `FindReceipt`, two calls a view against the rate limit; leaving the state to item 4. Its state in
       the book's own words, an ended order by the reason the vendor's 409s answer, the storefront grouping them for
-      the customer (decided 2026-12-16). Rejected: states grouped for the customer in Ordering, a second vocabulary
+      the customer (decided 2026-12-16). Rejected: states grouped for the customer in Ordering, a second vocabulary.
+      An order the book hasn't placed yet answers 404, and the storefront asks again every few seconds for a set time
+      (decided 2026-12-16). Rejected: a 200 with a state the book doesn't have, which reads a mistyped link as on its
+      way; the api holding the request until the order appears
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
