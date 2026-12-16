@@ -69,7 +69,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
+3. the vendor app: a tap answered 409 as a webhook appends to the day's book at once, tried again (found 2026-12-16,
+   ADR 0067); accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
    whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking
@@ -96,15 +97,6 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
    (decided 2026-12-14); the receipt by email only, its seller's identity as it stood on the day of the sale, from
    Market Days' history (decided 2026-12-16)
-6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11), in four scenarios, a
-   story each, sharing an object for a vendor taking orders (decided 2026-12-16): her life, kept as it is; a market
-   day; a day closed by hand; a registration's troubles. Her market day in use,
-   a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
-   registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
-   week's market, the production app booted on a `FakeClock`, the sweeps' ticks driven by hand and `StripeDelivery`
-   signing on that clock, `FakeStripe` sending the payment's, the hold's and the refund's notices as Stripe would
-   (found 2026-12-16); an erasure catching a registration in flight, failed; orders in flight wait on the held item
-   below: decisions and specs in `docs/SCENARIOS-SPECS.md`
 
 Held for a trigger:
 * a day's key living until midnight after the market ends — when a market may end after midnight

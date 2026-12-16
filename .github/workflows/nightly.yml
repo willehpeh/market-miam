@@ -8,7 +8,8 @@ name: Nightly
 # The HTML report is uploaded as an artifact for inspection.
 #
 # scenarios: the api's scenarios on a real Postgres, which testcontainers starts on
-# the runner — a vendor's whole life from invitation to erasure, and a burst of
+# the runner — a vendor's whole life from invitation to erasure; a market day, three
+# vendors at once; a day closed by hand; a registration's troubles; and a burst of
 # catalogue commands across two instances. A red run is a real failure.
 #
 # stripe-sandbox: the Stripe adapter's contracts against Stripe's sandbox (ADR 0069), with the

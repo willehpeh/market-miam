@@ -332,3 +332,16 @@ Honeycomb, split it by account.
 - **No sampling and no deadlines view yet**: each run asks every day holding paid orders not collected. Rejected:
   head-sampling the runs now, which drops the runs that end orders or fail with the idle ones; one view of
   deadlines now, speculative at one vendor.
+
+## Amendment (2026-12-16): the payment webhook retries a conflict
+
+- **Retried in the request, before answering 409**: two payments completing at once at one stall both append to the
+  day's book, and the second lost its append. Left to Stripe's retry, an order waited an hour or more in live mode,
+  the card held and the vendor's list missing it; the market day's scenario, three stalls at once, showed it. The
+  payment webhook now runs each command again on a `ConcurrencyError`, up to five times, each try folding the book
+  afresh; each append is its own transaction, so a retry starts clean. `ConflictRetries` tells the conflict by its
+  class, the polymorphism rule's second named exception beside `Subscriptions`' checkpoint conflict (ADR 0036): a
+  conflict is the store's, not a refusal. A vendor's tap meeting a webhook's append still answers 409, the vendor app's
+  to retry. Rejected: keeping Stripe's retry, the hour with it; every command retried in the command gateway, some
+  calling Stripe before they append; the book locked on load, a transaction and a lock per command across the event
+  store; telling the conflict by its name, the same check by another name.
