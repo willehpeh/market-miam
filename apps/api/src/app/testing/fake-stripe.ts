@@ -225,6 +225,10 @@ export class FakeStripe {
     }
   }
 
+  releasedHoldsOn(accountId: string): string[] {
+    return [...this.pages.values()].filter((page) => page.account === accountId && page.paymentStatus === 'canceled').map((page) => page.paymentIntent ?? '');
+  }
+
   refundOf(paymentId: string): string {
     return this.heldFor(paymentId, this.refunds, 'refund');
   }
