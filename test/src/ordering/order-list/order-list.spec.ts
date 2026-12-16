@@ -1,6 +1,15 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced, orderNotPlaced } from '../order-events';
+import {
+  orderAccepted,
+  orderBookStream,
+  orderCollected,
+  orderCollectedWithoutCode,
+  orderNotCollected,
+  orderNotPlaced,
+  orderPlaced,
+  paymentTaken,
+} from '../order-events';
 import { vendorMarketDay } from './test-data';
 
 describe('OrderList', () => {
@@ -34,6 +43,22 @@ describe('OrderList', () => {
         receivedAt: '12:42',
         state: 'awaiting-answer',
       },
+    ]);
+  });
+
+  it.each([
+    ['accepted', [orderAccepted()]],
+    ['paid', [orderAccepted(), paymentTaken()]],
+    ['not-collected', [orderAccepted(), paymentTaken(), orderNotCollected()]],
+    ['collected', [orderAccepted(), paymentTaken(), orderCollected()]],
+    ['collected-without-code', [orderAccepted(), paymentTaken(), orderCollectedWithoutCode()]],
+  ])('follows an order to %s', async (state, events) => {
+    given(orderPlaced(), ...events);
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', state }),
     ]);
   });
 
