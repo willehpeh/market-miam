@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
+import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCollected, orderCollectedWithoutCode, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
@@ -94,5 +94,14 @@ describe('Find Order For Customer', () => {
     given(orderPlaced({ orderId: 'another-order-id' }));
 
     await expect(find()).rejects.toThrow(UnknownOrderError);
+  });
+
+  it('refuses a storefront not published', async () => {
+    given(orderPlaced());
+
+    await expect(
+      new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21'))
+        .execute(new FindOrderForCustomer('nobody', 'market-id', '2026-11-21', 'order-id')),
+    ).rejects.toThrow(StorefrontNotPublishedError);
   });
 });
