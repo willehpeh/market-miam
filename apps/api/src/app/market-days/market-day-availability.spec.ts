@@ -81,6 +81,17 @@ describe("Changing an item's availability over HTTP", () => {
     expect(response.body.soldOutVariantIds).toEqual({ [pizza.itemId]: ['Pepperoni'] });
   });
 
+  it('marks the variant available again, answering 200, the day answering none', async () => {
+    await tuesday.plan();
+    await vendor.markVariantSoldOut('market-1', TUESDAY, pizza.itemId, 'Pepperoni').expect(200);
+
+    await vendor.markVariantAvailable('market-1', TUESDAY, pizza.itemId, 'Pepperoni').expect(200);
+    await drain();
+
+    const response = await vendor.marketDay('market-1', TUESDAY).expect(200);
+    expect(response.body.soldOutVariantIds).toEqual({ [pizza.itemId]: [] });
+  });
+
   it('requires authentication', async () => {
     await request(app.getHttpServer())
       .put(`/market-days/market-1/${TUESDAY}/items/${bourguignon.itemId}/availability`)
