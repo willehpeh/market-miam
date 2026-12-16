@@ -155,6 +155,17 @@ describe('LiveScreen', () => {
     expect(page.queryRefuseButton(order)).toBeNull();
   });
 
+  it('gives the answers back once a held answer is taken back', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.accept(order).takeBack(order);
+
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryTakeBackButton(order)).toBeNull();
+  });
+
   it.each(['accepted', 'paid'])('puts an order %s under À remettre, with no answer to give', async (state) => {
     const page = await openOnATradingDay(todaysOrders({ number: 13, state }));
 
