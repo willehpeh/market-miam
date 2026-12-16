@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
+import { EventLog } from '../testing/event-log';
 import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
@@ -12,13 +13,14 @@ import { TUESDAY } from './tuesday-at-belleville';
 describe('The customer’s order over HTTP', () => {
   let app: INestApplication;
   let customer: Visitor;
+  let accountId: string;
 
   beforeEach(async () => {
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(apiTestModule({ clock: new FakeClock(FIXED_NOW), payments, paymentAccounts }));
     const vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     customer = Visitor.at(app, '203.0.113.7');
   });
@@ -36,5 +38,23 @@ describe('The customer’s order over HTTP', () => {
     ['a storefront not published', 'nobody', 'order-1'],
   ])('answers 404 to %s', async (_, subdomain, orderId) => {
     await customer.order(subdomain, 'market-1', TUESDAY, orderId).expect(404);
+  });
+
+  it('records an order cancelled, answering 204', async () => {
+    await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(204);
+
+    expect(await new EventLog(app).ofType('OrderCancelled')).toEqual([
+      expect.objectContaining({
+        payload: {
+          vendorId: 'acme-bakery',
+          orderId: 'order-1',
+          marketId: 'market-1',
+          date: TUESDAY,
+          paymentId: 'pi_test_1',
+          accountId,
+          cancelledAt: FIXED_NOW,
+        },
+      }),
+    ]);
   });
 });
