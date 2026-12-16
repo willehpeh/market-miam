@@ -86,7 +86,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       :date/:orderId`, 200 with the state, 404 for an unknown order or storefront, 429 past the limit; `POST
       …/:orderId/cancellation`, 204 a repeat included, 409 `{ refused: 'already-accepted' }` or `{ refused: <its
       reason> }`, 404 for an unknown order. Rejected: `DELETE`, when a cancel removes nothing; `PUT …/cancelled`,
-      which reads as a setting to undo
+      which reads as a setting to undo. The code shows only while it can collect the order: paid, not collected, not
+      ended, a no-show included (decided 2026-12-16). Rejected: the code from payment until midnight's shredding,
+      which shows a collected or refunded order a code that collects nothing; an answer of its own after midnight
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
