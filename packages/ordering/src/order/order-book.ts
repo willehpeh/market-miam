@@ -20,7 +20,7 @@ import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 import { OrderEnding } from './order-ending';
 import { Amount } from './amount';
-import { OrderForCustomer } from './order-for-customer';
+import { Collection, OrderForCustomer } from './order-for-customer';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -33,7 +33,7 @@ export class OrderBook extends Aggregate {
   private readonly _paidOrdersByCode = new Map<string, OrderId>();
   private readonly _paidOrders = new Map<string, string>();
   private readonly _releasedHolds = new Set<string>();
-  private readonly _collectedOrders = new Set<string>();
+  private readonly _collectedOrders = new Map<string, Collection>();
   private readonly _noShows = new Set<string>();
   private readonly _endedOrders = new Map<string, OrderEnding>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
@@ -218,6 +218,10 @@ export class OrderBook extends Aggregate {
   }
 
   orderForCustomer(orderId: OrderId): OrderForCustomer {
+    const collection = this._collectedOrders.get(orderId.value());
+    if (collection) {
+      return { state: collection };
+    }
     const code = this._paidOrders.get(orderId.value());
     if (code) {
       return { state: this._noShows.has(orderId.value()) ? 'not-collected' : 'paid', code };
@@ -275,8 +279,10 @@ export class OrderBook extends Aggregate {
         this.closeIfOpen(event.payload.orderId, 'released');
         break;
       case 'OrderCollected':
+        this._collectedOrders.set(event.payload.orderId, 'collected');
+        break;
       case 'OrderCollectedWithoutCode':
-        this._collectedOrders.add(event.payload.orderId);
+        this._collectedOrders.set(event.payload.orderId, 'collected-without-code');
         break;
       case 'DayClosedByHand':
         this._closedByHand = true;
