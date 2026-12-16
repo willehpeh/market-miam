@@ -87,6 +87,28 @@ function closeOf(src, open) {
   return src.length;
 }
 
+// A describe/it/test call starting at `i`: its keyword, its modifiers' names
+// (`.each`, `.skip`…), and the index just past the bracket its title follows.
+// A modifier's arguments, an it.each table among them, are skipped bracket to
+// bracket, so a table holding functions of its own is still read.
+function calledTest(src, i) {
+  const keyword = /^(describe|it|test)\b/.exec(src.slice(i, i + 9));
+  if (!keyword) return null;
+  let j = i + keyword[0].length, mods = '';
+  for (;;) {
+    const mod = /^\.(each|skip|only|todo|concurrent|fails|skipIf|runIf)\b/.exec(src.slice(j, j + 12));
+    if (!mod) break;
+    mods += mod[0];
+    j += mod[0].length;
+    const open = j + /^\s*/.exec(src.slice(j))[0].length;
+    if (src[open] !== '(') continue;
+    const close = closeOf(src, open);
+    if (src[close + /^\s*/.exec(src.slice(close))[0].length] === '(') j = close;
+  }
+  const open = j + /^\s*/.exec(src.slice(j))[0].length;
+  return src[open] === '(' ? { type: keyword[1], mods, titleFrom: open + 1 } : null;
+}
+
 // Tokenizes just enough TypeScript to find describe/it/test calls, their brace
 // depth and where each starts and ends. Depth is what rebuilds the nesting: a
 // call's parent chain is every describe still open at a shallower depth. The
@@ -102,11 +124,9 @@ function parseSpecs(src) {
     if (c === '{') { depth++; prev = c; i++; continue; }
     if (c === '}') { depth--; prev = c; i++; continue; }
     if (/[A-Za-z_$]/.test(c)) {
-      // The 4000-char window must cover the longest it.each table between the
-      // keyword and the test title.
-      const m = /^(describe|it|test)((?:\.(?:each|skip|only|todo|concurrent|fails|skipIf|runIf)(?:\([^)]*\))?)*)\s*\(/.exec(src.slice(i, i + 4000));
+      const m = calledTest(src, i);
       if (m && !/[\w$.]/.test(src[i - 1] ?? '')) {
-        let j = i + m[0].length;
+        let j = m.titleFrom;
         while (j < n && /\s/.test(src[j])) j++;
         const q = src[j];
         if (q === "'" || q === '"' || q === '`') {
@@ -116,8 +136,8 @@ function parseSpecs(src) {
             name += src[k]; k++;
           }
           calls.push({
-            type: m[1], mods: m[2] || '', name, depth,
-            start: i, titleStart: j, titleEnd: k + 1, end: closeOf(src, i + m[0].length - 1),
+            type: m.type, mods: m.mods, name, depth,
+            start: i, titleStart: j, titleEnd: k + 1, end: closeOf(src, m.titleFrom - 1),
           });
           prev = q; i = k + 1; continue;
         }
