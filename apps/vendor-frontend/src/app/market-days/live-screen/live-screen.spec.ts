@@ -176,6 +176,22 @@ describe('LiveScreen', () => {
     expect(page.queryRefuseButton(order)).toBeNull();
   });
 
+  it('gives the answers back, saying so on the card, when a held answer could not be sent', async () => {
+    const orders = todaysOrders({ number: 14 });
+    const page = await openOnATradingDay(orders);
+    page.accept(within(page.newOrders()).getByRole('article'));
+
+    orders.goUnreachable();
+    orders.sendHeldAnswers();
+    page.detectChanges();
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(page.queryAlert(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+  });
+
   it('takes an order cancelled away once the vendor says they understood', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'cancelled' }));
 
