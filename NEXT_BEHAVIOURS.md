@@ -15,8 +15,8 @@ As of 2026-12-15.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2a, the customer: cancelling and `FindReceipt`, to grill; item 1, the swap to live keys, waits on the
-  gates below it
+  next, item 2a, the customer's order: its specs agreed (`docs/CUSTOMER-ORDER-SPECS.md`), built from spec 1; item 1,
+  the swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -67,30 +67,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
-   a. the customer: cancelling, and the order's state and code for the status page; the customer's link names the
-      order by its market, date and ID, the vendor from the storefront's subdomain, so the path names the book
-      (decided 2026-12-16). Rejected: a token of its own on `OrderPlaced`, which needs a view choosing the stream a
-      command writes to. The status page reads one query of the order for its customer, from the book: its state,
-      and its code once paid; the receipt goes by email only, through `FindReceipt` (decided 2026-12-16): it serves
-      the customer's records, not the stall. Rejected: the receipt on the page too, which needs the seller's identity
-      from Market Days' history for a copy the email already carries; a state query beside `FindReceipt`, two calls
-      a view against the rate limit; leaving the state to item 4. Its state in
-      the book's own words, an ended order by the reason the vendor's 409s answer, the storefront grouping them for
-      the customer (decided 2026-12-16). Rejected: states grouped for the customer in Ordering, a second vocabulary.
-      An order the book hasn't placed yet answers 404, and the storefront asks again every few seconds for a set time
-      (decided 2026-12-16). Rejected: a 200 with a state the book doesn't have, which reads a mistyped link as on its
-      way; the api holding the request until the order appears. The status query and the cancel count in a window
-      of their own per visitor, 300 per 10 minutes, apart from *Check out*'s (decided 2026-12-16): customers at a
-      market often share an IP. Rejected: one window shared with *Check out*, which polling eats; no limit. The
-      routes mirror the vendor's answer (decided 2026-12-16): `GET /public/storefront/:subdomain/orders/:marketId/
-      :date/:orderId`, 200 with the state, 404 for an unknown order or storefront, 429 past the limit; `POST
-      …/:orderId/cancellation`, 204 a repeat included, 409 `{ refused: 'already-accepted' }` or `{ refused: <its
-      reason> }`, 404 for an unknown order. Rejected: `DELETE`, when a cancel removes nothing; `PUT …/cancelled`,
-      which reads as a setting to undo. The code shows only while it can collect the order: paid, not collected, not
-      ended, a no-show included (decided 2026-12-16). Rejected: the code from payment until midnight's shredding,
-      which shows a collected or refunded order a code that collects nothing; an answer of its own after midnight.
-      Checkout's return address keeps `/commande` until item 4 (decided 2026-12-16). Rejected: changing it here,
-      which returns customers to a path the storefront doesn't serve
+   a. the customer: cancelling, and the order's state and code for the status page; decisions and specs in
+      `docs/CUSTOMER-ORDER-SPECS.md`
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
