@@ -95,4 +95,17 @@ describe('A day its vendor closed by hand', () => {
     );
     expect(refusal.body).toEqual({ refused: 'closed' });
   });
+
+  it('forfeits the paid order nobody collected at the day’s end, refunding its payment', async () => {
+    clock.moveTo(`${SATURDAY}T12:35:00.000Z`);
+
+    sweeps.endUncollectedOrders();
+
+    expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Léa'] === 'forfeited'))).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing' });
+    const refund = await eventually(
+      async () => stripe.refundsOn(vendor.accountId),
+      (refunds) => refunds.length === 1,
+    );
+    expect(refund).toEqual([paymentIds.get('Léa')]);
+  });
 });
