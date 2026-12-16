@@ -14,13 +14,13 @@ describe('Find Order For Customer', () => {
     storefronts.publishAt('acme-bakery', 'vendor-id');
   });
 
-  const find = () => findAt('2026-11-21T11:45:00.000Z');
-
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const findAt = (now: string) =>
+  const findAt = (now: string, subdomain = 'acme-bakery') =>
     new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
-      .execute(new FindOrderForCustomer('acme-bakery', 'market-id', '2026-11-21', 'order-id'));
+      .execute(new FindOrderForCustomer(subdomain, 'market-id', '2026-11-21', 'order-id'));
+
+  const find = () => findAt('2026-11-21T11:45:00.000Z');
 
   it('answers an order awaiting an answer', async () => {
     given(orderPlaced());
@@ -99,9 +99,6 @@ describe('Find Order For Customer', () => {
   it('refuses a storefront not published', async () => {
     given(orderPlaced());
 
-    await expect(
-      new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21'))
-        .execute(new FindOrderForCustomer('nobody', 'market-id', '2026-11-21', 'order-id')),
-    ).rejects.toThrow(StorefrontNotPublishedError);
+    await expect(findAt('2026-11-21T11:45:00.000Z', 'nobody')).rejects.toThrow(StorefrontNotPublishedError);
   });
 });
