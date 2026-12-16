@@ -4,7 +4,7 @@ import request from 'supertest';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { BellevilleTuesday, bourguignon, TUESDAY } from '../testing/belleville-tuesday';
+import { BellevilleTuesday, bourguignon, pizza, TUESDAY } from '../testing/belleville-tuesday';
 
 const NEXT_TUESDAY = '2026-06-30';
 
@@ -69,6 +69,16 @@ describe("Changing an item's availability over HTTP", () => {
     await tuesday.plan();
 
     await vendor.markSoldOut('market-1', TUESDAY, 'never-planned').expect(400);
+  });
+
+  it('marks a variant sold out, answering 200, the day answering it in soldOutVariantIds', async () => {
+    await tuesday.plan();
+
+    await vendor.markVariantSoldOut('market-1', TUESDAY, pizza.itemId, 'Pepperoni').expect(200);
+    await drain();
+
+    const response = await vendor.marketDay('market-1', TUESDAY).expect(200);
+    expect(response.body.soldOutVariantIds).toEqual({ [pizza.itemId]: ['Pepperoni'] });
   });
 
   it('requires authentication', async () => {
