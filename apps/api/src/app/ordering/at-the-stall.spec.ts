@@ -95,4 +95,11 @@ describe('At the stall over HTTP', () => {
       }),
     ]);
   });
+
+  it('answers 404 to a codeless hand-over of an order the book never placed, and of another vendor’s', async () => {
+    await belleville.payAnOrder();
+
+    await vendor.handOverWithoutCode('market-1', 'order-2').expect(404);
+    await new VendorApi(app, 'another-vendor', 'owner@another.test').handOverWithoutCode('market-1', 'order-1').expect(404);
+  });
 });
