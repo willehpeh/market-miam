@@ -8,7 +8,7 @@ import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Visitor } from '../testing/visitor';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 
 describe('The customer’s order over HTTP', () => {
   let app: INestApplication;

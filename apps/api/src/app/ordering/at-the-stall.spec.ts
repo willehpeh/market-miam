@@ -8,7 +8,7 @@ import { StripeEvents } from '../testing/stripe-events';
 import { EventLog } from '../testing/event-log';
 import { VendorApi } from '../testing/vendor-api';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 
 describe('At the stall over HTTP', () => {
   let app: INestApplication;

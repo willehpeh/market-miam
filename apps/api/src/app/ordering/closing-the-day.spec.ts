@@ -6,7 +6,7 @@ import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { TUESDAY } from '../testing/belleville-tuesday';
+import { TUESDAY } from '../testing/planned-tuesday';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('Closing the day over HTTP, for Ordering', () => {
