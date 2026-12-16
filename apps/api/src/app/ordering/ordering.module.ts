@@ -3,7 +3,7 @@ import { Module } from '@nestjs/common';
 import { timer } from 'rxjs';
 import { ConfigService } from '@nestjs/config';
 import { Clock } from '@market-miam/common';
-import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
+import { CommandGateway, EventStore, QueryGateway } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
   EndUncollectedOrdersHandler,
@@ -33,6 +33,7 @@ import {
   OrderListProjection,
   OrderListViewStore,
   PaymentAccountNotices,
+  PaymentAccountRequests,
   PaymentAccounts,
   Payments,
   PlaceOrderHandler,
@@ -44,6 +45,7 @@ import {
   RefundsForfeitedOrders,
   RefundsPaymentsCapturedByHand,
   RefuseOrderHandler,
+  RegistrationFailures,
   ReleasesHolds,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
@@ -66,6 +68,7 @@ import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering'
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
+import { MarketDaysPaymentAccountRequests } from './market-days-payment-account-requests';
 import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
@@ -128,10 +131,15 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     { provide: TradingDays, useClass: MarketDaysTradingDays },
     {
+      provide: PaymentAccountRequests,
+      useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
+        new MarketDaysPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(commands, clock)),
+      inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, CommandGateway, Clock],
+    },
+    {
       provide: CreatesPaymentAccounts,
-      useFactory: (accounts: PaymentAccounts, commands: CommandGateway, clock: Clock, storefronts: PublishedStorefronts, addresses: StorefrontAddresses) =>
-        new CreatesPaymentAccounts(accounts, commands, clock, storefronts, addresses),
-      inject: [PaymentAccounts, CommandGateway, Clock, PublishedStorefronts, StorefrontAddresses],
+      useFactory: (accountRequests: PaymentAccountRequests) => new CreatesPaymentAccounts(accountRequests),
+      inject: [PaymentAccountRequests],
     },
     {
       provide: ChecksPaymentAccounts,

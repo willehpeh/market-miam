@@ -5,12 +5,14 @@ import {
   CreatesPaymentAccounts,
   FailPaymentAccountRegistration,
   FailPaymentAccountRegistrationHandler,
+  InMemoryPaymentAccountRequests,
   InMemoryPaymentAccounts,
   InMemoryPublishedStorefronts,
   Merchants,
   PaymentAccounts,
   PaymentAccountsUnreachableError,
   Registration,
+  RegistrationFailures,
   RegistrationId,
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
@@ -55,7 +57,14 @@ describe('Creates Payment Accounts', () => {
     );
     return new PollingSubscription(
       store,
-      new CreatesPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW), storefronts, new StorefrontAddresses('https://{subdomain}.marketmiam.test')),
+      new CreatesPaymentAccounts(
+        new InMemoryPaymentAccountRequests(
+          storefronts,
+          new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
+          accounts,
+          new RegistrationFailures(commands, clockAt('2026-11-16', NOW)),
+        ),
+      ),
       new InMemoryCheckpoint('creates-payment-accounts'),
     );
   }
