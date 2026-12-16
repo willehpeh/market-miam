@@ -230,11 +230,10 @@ export class LiveScreen {
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 
-  // The rows are the day's menu, not the catalogue: what the vendor brought.
-  private readonly planned = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
+  private readonly daysMenu = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
 
-  readonly active = computed(() => this.planned().filter((item) => !this.isSoldOut(item)));
-  readonly epuises = computed(() => this.planned().filter((item) => this.isSoldOut(item)));
+  readonly active = computed(() => this.daysMenu().filter((item) => !this.isSoldOut(item)));
+  readonly epuises = computed(() => this.daysMenu().filter((item) => this.isSoldOut(item)));
 
   readonly note = signal('');
 
