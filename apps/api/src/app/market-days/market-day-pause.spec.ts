@@ -41,4 +41,15 @@ describe('Pausing online orders over HTTP', () => {
     const response = await vendor.marketDay('market-1', TUESDAY).expect(200);
     expect(response.body.pause).toBeUndefined();
   });
+
+  it.each([
+    ['of no minutes', 0],
+    ['holding a fraction of a minute', 20.5],
+  ])('answers 400 to a pause %s, recording nothing', async (_, minutes) => {
+    await vendor.pauseOnlineOrders('market-1', TUESDAY, minutes).expect(400);
+    await drain();
+
+    const response = await vendor.marketDay('market-1', TUESDAY).expect(200);
+    expect(response.body.pause).toBeUndefined();
+  });
 });
