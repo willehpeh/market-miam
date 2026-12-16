@@ -28,7 +28,7 @@ export class CustomerOrderController {
     return this.queries.execute(new FindOrderForCustomer(subdomain, marketId, date, orderId));
   }
 
-  @Post('cancellation')
+  @Post('cancel')
   @HttpCode(HttpStatus.NO_CONTENT)
   cancel(
     @Param(shapeOf(CustomerOrderPath)) { subdomain, marketId, date, orderId }: z.infer<typeof CustomerOrderPath>,
