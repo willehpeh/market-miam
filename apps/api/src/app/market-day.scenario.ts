@@ -1,14 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Url } from '@market-miam/common';
 import { EventStore, SHREDDED } from '@market-miam/event-sourcing';
 import { eventually } from './testing/api-postgres-app';
 import { FakeClock } from './testing/fake-clock';
-import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
-import { StripeCustomer } from './testing/stripe-customer';
+import { FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
+import { Shopper } from './testing/shopper';
 import { SweepsByHand } from './testing/sweeps-by-hand';
-import { VendorTakingOrders } from './testing/vendor-taking-orders';
+import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
 const TUESDAY = '2026-12-22';
@@ -51,39 +50,40 @@ const stalls = [
   },
 ];
 
-const customers = [
-  { name: 'Léa', email: 'lea@example.test', address: '203.0.113.1', stall: 0, basket: [{ dishId: 'bourguignon', quantity: 2 }] },
-  { name: 'Hugo', email: 'hugo@example.test', address: '203.0.113.2', stall: 0, basket: [{ dishId: 'tarte', quantity: 1 }] },
-  { name: 'Inès', email: 'ines@example.test', address: '203.0.113.3', stall: 1, basket: [{ dishId: 'quiche', quantity: 1 }] },
-  { name: 'Tom', email: 'tom@example.test', address: '203.0.113.4', stall: 1, basket: [{ dishId: 'flan', quantity: 2 }] },
-  { name: 'Sami', email: 'sami@example.test', address: '203.0.113.5', stall: 2, basket: [{ dishId: 'couscous', quantity: 1 }] },
-  { name: 'Zoé', email: 'zoe@example.test', address: '203.0.113.6', stall: 2, basket: [{ dishId: 'baklava', quantity: 3 }] },
-];
+const customers = {
+  Léa: { email: 'lea@example.test', address: '203.0.113.1', stall: 0, basket: [{ dishId: 'bourguignon', quantity: 2 }] },
+  Hugo: { email: 'hugo@example.test', address: '203.0.113.2', stall: 0, basket: [{ dishId: 'tarte', quantity: 1 }] },
+  Inès: { email: 'ines@example.test', address: '203.0.113.3', stall: 1, basket: [{ dishId: 'quiche', quantity: 1 }] },
+  Tom: { email: 'tom@example.test', address: '203.0.113.4', stall: 1, basket: [{ dishId: 'flan', quantity: 2 }] },
+  Sami: { email: 'sami@example.test', address: '203.0.113.5', stall: 2, basket: [{ dishId: 'couscous', quantity: 1 }] },
+  Zoé: { email: 'zoe@example.test', address: '203.0.113.6', stall: 2, basket: [{ dishId: 'baklava', quantity: 3 }] },
+};
 
-const accepted = ['Léa', 'Hugo', 'Inès', 'Sami'];
-const refused = ['Tom'];
+type CustomerName = keyof typeof customers;
 
-type ListedOrder = { orderId: string; number: number; customerName: string; state: string };
+const names = Object.keys(customers) as CustomerName[];
+const accepted: CustomerName[] = ['Léa', 'Hugo', 'Inès', 'Sami'];
+const refused: CustomerName[] = ['Tom'];
 
 describe('A market day at Sceaux, three vendors at once', () => {
   let production: Production;
-  let stripe: FakeStripe;
-  let stripeUrl: string;
   let app: INestApplication;
+  let stripe: FakeStripe;
   let clock: FakeClock;
   const sweeps = new SweepsByHand();
   let vendors: VendorTakingOrders[];
-  const orderIds = new Map<string, string>();
-  const codes = new Map<string, string>();
+  let shoppers: Record<CustomerName, Shopper>;
+  const codes: Partial<Record<CustomerName, string>> = {};
 
-  const customer = (name: string) => customers.find((candidate) => candidate.name === name) ?? customers[0];
-  const listOf = async (stall: number) => (await vendors[stall].api.todaysOrders(sceaux.id)).body as ListedOrder[];
+  const stallOf = (name: CustomerName) => vendors[customers[name].stall];
+  const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
   beforeAll(async () => {
     clock = new FakeClock(`${TUESDAY}T07:30:00.000Z`);
     production = await Production.boot({ clock, sweeps });
-    ({ app, stripe, stripeUrl } = production);
+    ({ app, stripe } = production);
     vendors = await Promise.all(stalls.map((stall) => VendorTakingOrders.onboard(app, stripe, stall)));
+    shoppers = Object.fromEntries(names.map((name) => [name, new Shopper(production, name, customers[name].email, customers[name].address)])) as Record<CustomerName, Shopper>;
   });
 
   afterAll(async () => {
@@ -108,76 +108,56 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('takes orders at the three stalls in parallel, each vendor listing only their own, numbered from 1', async () => {
-    await Promise.all(
-      customers.map(async ({ name, email, address, stall, basket }) => {
-        const { subdomain, accountId } = vendors[stall];
-        const checkout = await Visitor.at(app, address).startCheckout(subdomain, { marketId: sceaux.id, basket, customerName: name }).expect(200);
-        await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, email).pays(new Url(checkout.body.url));
-      }),
-    );
+    await Promise.all(names.map((name) => shoppers[name].checksOut(stallOf(name), sceaux.id, customers[name].basket)));
 
-    const lists = await Promise.all(
-      vendors.map(({ api }) => eventually(async () => (await api.todaysOrders(sceaux.id)).body as ListedOrder[], (orders) => orders.length === 2)),
-    );
+    const lists = await Promise.all(vendors.map((vendor) => eventually(() => vendor.todaysOrders(sceaux.id), (orders) => orders.length === 2)));
     lists.forEach((orders, stall) => {
-      expect(orders.map(({ customerName }) => customerName).sort()).toEqual(customers.filter((customer) => customer.stall === stall).map(({ name }) => name).sort());
+      expect(orders.map(({ customerName }) => customerName).sort()).toEqual(names.filter((name) => customers[name].stall === stall).sort());
       expect(orders.map(({ number }) => number).sort()).toEqual([1, 2]);
     });
-    lists.flat().forEach(({ customerName, orderId }) => orderIds.set(customerName, orderId));
   });
 
   it('lets the vendors answer in parallel, each accepted order paid with a code, the refused one’s hold released', async () => {
     await Promise.all(
-      vendors.map(async ({ api }, stall) => {
-        for (const { name } of customers.filter((candidate) => candidate.stall === stall)) {
+      vendors.map(async (vendor, stall) => {
+        for (const name of names.filter((candidate) => customers[candidate].stall === stall)) {
           if (accepted.includes(name)) {
-            await api.acceptOrder(sceaux.id, orderIds.get(name) ?? '').expect(204);
+            await vendor.api.acceptOrder(sceaux.id, await vendor.orderIdOf(sceaux.id, name)).expect(204);
           }
           if (refused.includes(name)) {
-            await api.refuseOrder(sceaux.id, orderIds.get(name) ?? '').expect(204);
+            await vendor.api.refuseOrder(sceaux.id, await vendor.orderIdOf(sceaux.id, name)).expect(204);
           }
         }
       }),
     );
 
-    const states = await Promise.all(
-      vendors.map((_, stall) =>
+    const lists = await Promise.all(
+      vendors.map((vendor) =>
         eventually(
-          () => listOf(stall),
-          (orders) => orders.every(({ customerName, state }) => !accepted.includes(customerName) || state === 'paid'),
+          () => vendor.todaysOrders(sceaux.id),
+          (orders) => orders.every(({ customerName, state }) => !accepted.includes(customerName as CustomerName) || state === 'paid'),
         ),
       ),
     );
-    expect(Object.fromEntries(states.flat().map(({ customerName, state }) => [customerName, state]))).toEqual({
-      Léa: 'paid',
-      Hugo: 'paid',
-      Inès: 'paid',
-      Tom: 'refused',
-      Sami: 'paid',
-      Zoé: 'awaiting-answer',
-    });
+    expect(statesOf(lists.flat())).toEqual({ Léa: 'paid', Hugo: 'paid', Inès: 'paid', Tom: 'refused', Sami: 'paid', Zoé: 'awaiting-answer' });
     for (const name of accepted) {
-      const { stall, address } = customer(name);
-      const order = (await Visitor.at(app, address).order(vendors[stall].subdomain, sceaux.id, TUESDAY, orderIds.get(name) ?? '').expect(200)).body;
-      expect(order).toEqual({ state: 'paid', code: expect.stringMatching(/^\d{6}$/) });
-      codes.set(name, order.code);
+      codes[name] = await shoppers[name].codeFrom(stallOf(name), sceaux.id, TUESDAY, await stallOf(name).orderIdOf(sceaux.id, name));
     }
-    expect(await eventually(async () => stripe.releasedHoldsOn(vendors[customer('Tom').stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
+    expect(await eventually(async () => stripe.releasedHoldsOn(stallOf('Tom').accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 
   it('expires the order nobody answered on the expiries’ sweep ten minutes later, releasing its hold', async () => {
-    const { stall } = customer('Zoé');
     clock.moveTo(`${TUESDAY}T07:41:00.000Z`);
 
     sweeps.expireUnansweredOrders();
 
-    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Zoé' && state === 'expired'));
-    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Zoé', state: 'expired' }));
-    expect(await eventually(async () => stripe.releasedHoldsOn(vendors[stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
+    const orders = await eventually(() => stallOf('Zoé').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Zoé'] === 'expired');
+    expect(statesOf(orders)).toEqual({ Sami: 'paid', Zoé: 'expired' });
+    expect(await eventually(async () => stripe.releasedHoldsOn(stallOf('Zoé').accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 
   it('refuses the next customer a dish its vendor marked sold out as its last portion went', async () => {
-    const { api, subdomain } = vendors[customer('Hugo').stall];
+    const { api, subdomain } = stallOf('Hugo');
 
     await api.markSoldOut(sceaux.id, TUESDAY, 'tarte').expect(200);
 
@@ -193,9 +173,9 @@ describe('A market day at Sceaux, three vendors at once', () => {
     const [marie, paul, lina] = vendors;
 
     const [atMarie, atPaul, atLina] = await Promise.all([
-      marie.api.enterCode(sceaux.id, codes.get('Léa') ?? '').expect(200),
-      paul.api.enterCode(sceaux.id, codes.get('Inès') ?? '').expect(200),
-      lina.api.enterCode(sceaux.id, codes.get('Inès') ?? '').expect(200),
+      marie.api.enterCode(sceaux.id, codes.Léa ?? '').expect(200),
+      paul.api.enterCode(sceaux.id, codes.Inès ?? '').expect(200),
+      lina.api.enterCode(sceaux.id, codes.Inès ?? '').expect(200),
     ]);
 
     expect(atMarie.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ number: expect.any(Number), lines: [{ name: 'Bœuf bourguignon', quantity: 2 }] }) });
@@ -204,22 +184,21 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('hands over without its code the order of a customer who lost it', async () => {
-    const { stall } = customer('Hugo');
+    const marie = stallOf('Hugo');
 
-    await vendors[stall].api.handOverWithoutCode(sceaux.id, orderIds.get('Hugo') ?? '').expect(204);
+    await marie.api.handOverWithoutCode(sceaux.id, await marie.orderIdOf(sceaux.id, 'Hugo')).expect(204);
 
-    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Hugo' && state === 'collected-without-code'));
-    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Hugo', state: 'collected-without-code' }));
+    const orders = await eventually(() => marie.todaysOrders(sceaux.id), (listed) => statesOf(listed)['Hugo'] === 'collected-without-code');
+    expect(statesOf(orders)).toEqual({ Léa: 'collected', Hugo: 'collected-without-code' });
   });
 
   it('records the paid order nobody collected as not collected on the day’s-end sweep after the market ends', async () => {
-    const { stall } = customer('Sami');
     clock.moveTo(`${TUESDAY}T12:05:00.000Z`);
 
     sweeps.endUncollectedOrders();
 
-    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Sami' && state === 'not-collected'));
-    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Sami', state: 'not-collected' }));
+    const orders = await eventually(() => stallOf('Sami').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Sami'] === 'not-collected');
+    expect(statesOf(orders)).toEqual({ Sami: 'not-collected', Zoé: 'expired' });
   });
 
   it('erases the day’s customer details on the customer details’ sweep after midnight, Paris time', async () => {
@@ -231,7 +210,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
       async () => (await Promise.all(vendors.map(({ id }) => app.get(EventStore).load(`ordering-order-book/${id}/${sceaux.id}/${TUESDAY}`)))).flat().filter(({ type }) => type === 'OrderPlaced'),
       (events) => events.every(({ payload }) => payload['customerEmail'] === SHREDDED),
     );
-    expect(placed).toHaveLength(customers.length);
+    expect(placed).toHaveLength(names.length);
     placed.forEach(({ payload }) => {
       expect(payload['customerEmail']).toBe(SHREDDED);
       expect(payload['customerName']).toBe(SHREDDED);
@@ -240,16 +219,13 @@ describe('A market day at Sceaux, three vendors at once', () => {
 
   it('opens next Tuesday with every list empty, a new order numbered 1 again', async () => {
     clock.moveTo(`${NEXT_TUESDAY}T07:30:00.000Z`);
-    const { api, subdomain, accountId } = vendors[customer('Léa').stall];
-    await api.setMenu(sceaux.id, NEXT_TUESDAY, ['bourguignon', 'tarte']).expect(200);
+    const marie = stallOf('Léa');
+    await marie.api.setMenu(sceaux.id, NEXT_TUESDAY, ['bourguignon', 'tarte']).expect(200);
 
-    expect(await Promise.all(vendors.map((_, stall) => listOf(stall)))).toEqual([[], [], []]);
-    const checkout = await Visitor.at(app, customer('Léa').address)
-      .startCheckout(subdomain, { marketId: sceaux.id, basket: [{ dishId: 'tarte', quantity: 2 }], customerName: 'Léa' })
-      .expect(200);
-    await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, customer('Léa').email).pays(new Url(checkout.body.url));
+    expect(await Promise.all(vendors.map((vendor) => vendor.todaysOrders(sceaux.id)))).toEqual([[], [], []]);
+    await shoppers.Léa.checksOut(marie, sceaux.id, [{ dishId: 'tarte', quantity: 2 }]);
 
-    const orders = await eventually(() => listOf(customer('Léa').stall), (listed) => listed.length === 1);
+    const orders = await eventually(() => marie.todaysOrders(sceaux.id), (listed) => listed.length === 1);
     expect(orders).toEqual([expect.objectContaining({ number: 1, customerName: 'Léa', state: 'awaiting-answer' })]);
   });
 });
