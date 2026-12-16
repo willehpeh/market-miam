@@ -11,6 +11,6 @@ export class ContinuedLineageHandler implements EventHandler {
   }
 
   handle(event: StoredEvent): Promise<void> {
-    return this.lineage.run(LineageIds.carriedBy(event).causedBy(event), async () => this.inner.handle(event));
+    return this.lineage.run(LineageIds.continuedFrom(event), async () => this.inner.handle(event));
   }
 }
