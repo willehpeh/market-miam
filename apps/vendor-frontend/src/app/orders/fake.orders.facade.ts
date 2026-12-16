@@ -1,6 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { ListedOrderView } from './listed-order';
+import { ListedOrder, ListedOrderView } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -14,7 +14,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   newOrderCount(marketId: string): Signal<number> {
-    return computed(() => (this.listedAt()[marketId] ?? []).filter((order) => order.state === 'awaiting-answer').length);
+    return computed(() => (this.listedAt()[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length);
   }
 
   failed(marketId: string): Signal<boolean> {

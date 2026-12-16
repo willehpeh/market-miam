@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { ListedOrderView } from './listed-order';
+import { ListedOrder, ListedOrderView } from './listed-order';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -36,7 +36,7 @@ export const ordersFeature = createFeature({
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
-        (listedAt) => (listedAt[marketId] ?? []).filter((order) => order.state === 'awaiting-answer').length,
+        (listedAt) => (listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length,
       ),
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
