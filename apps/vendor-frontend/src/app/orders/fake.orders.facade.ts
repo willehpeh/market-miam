@@ -1,5 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
+import { VendorAnswers } from './vendor-answers';
 import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
 
 @Injectable()
@@ -12,13 +13,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly takenStates = signal<Record<string, string>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() =>
-      (this.listedAt()[marketId] ?? []).map((order) => {
-        const held = this.heldAnswers()[order.orderId];
-        const shown = new ListedOrder(order).awaitsAnswer() ? { ...order, state: this.takenStates()[order.orderId] ?? order.state } : order;
-        return held ? { ...shown, held } : shown;
-      }),
-    );
+    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
