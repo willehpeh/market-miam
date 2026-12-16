@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCollected, orderCollectedWithoutCode, orderExpired, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 describe('Find Order For Customer', () => {
@@ -13,10 +14,13 @@ describe('Find Order For Customer', () => {
     storefronts.publishAt('acme-bakery', 'vendor-id');
   });
 
+  const find = () => findAt('2026-11-21T11:45:00.000Z');
+
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const find = () =>
-    new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)))
+  const findAt = (now: string) =>
+    // @ts-expect-error the handler takes no clock until the green
+    new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new FindOrderForCustomer('acme-bakery', 'market-id', '2026-11-21', 'order-id'));
 
   it('answers an order awaiting an answer', async () => {
@@ -67,5 +71,11 @@ describe('Find Order For Customer', () => {
     given(...history);
 
     expect(await find()).toEqual({ state });
+  });
+
+  it('answers an order past its deadline as expired, before the sweep records it', async () => {
+    given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    expect(await findAt('2026-11-21T11:53:00.000Z')).toEqual({ state: 'expired' });
   });
 });
