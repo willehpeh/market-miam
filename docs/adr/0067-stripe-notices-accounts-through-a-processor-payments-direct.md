@@ -341,7 +341,10 @@ Honeycomb, split it by account.
   payment webhook now runs each command again on a `ConcurrencyError`, up to five times, each try folding the book
   afresh; each append is its own transaction, so a retry starts clean. `ConflictRetries` tells the conflict by its
   class, the polymorphism rule's second named exception beside `Subscriptions`' checkpoint conflict (ADR 0036): a
-  conflict is the store's, not a refusal. A vendor's tap meeting a webhook's append still answers 409, the vendor app's
-  to retry. Rejected: keeping Stripe's retry, the hour with it; every command retried in the command gateway, some
-  calling Stripe before they append; the book locked on load, a transaction and a lock per command across the event
+  conflict is the store's, not a refusal. Rejected: keeping Stripe's retry, the hour with it; every command retried in
+  the command gateway, some calling Stripe before they append; the book locked on load, a transaction and a lock per command across the event
   store; telling the conflict by its name, the same check by another name.
+- **The vendor's answers retry too** (2026-12-16): the accept and refuse routes run their command through
+  `ConflictRetries`, one provider for both controllers; both commands only append, so a retry acts once, and the vendor
+  app reads every 409 as a refusal. Rejected: the app retrying a 409 without `refused`, telling two 409s apart in every
+  client; both, a retry inside a retry.
