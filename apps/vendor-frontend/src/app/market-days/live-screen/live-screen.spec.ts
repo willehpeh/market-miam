@@ -192,6 +192,20 @@ describe('LiveScreen', () => {
     expect(page.queryRefuseButton(order)).toBeInTheDocument();
   });
 
+  it('says no more that an answer could not be sent once the vendor answers again', async () => {
+    const orders = todaysOrders({ number: 14 });
+    const page = await openOnATradingDay(orders);
+    page.accept(within(page.newOrders()).getByRole('article'));
+    orders.goUnreachable();
+    orders.sendHeldAnswers();
+    page.detectChanges();
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.accept(order).takeBack(order);
+
+    expect(page.queryAlert(order)).toBeNull();
+  });
+
   it('takes an order cancelled away once the vendor says they understood', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'cancelled' }));
 
