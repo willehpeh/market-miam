@@ -23,5 +23,9 @@ ordersContract('the fake', () => {
       orders.refusingAnswers(refused);
       orders.sendHeldAnswers();
     },
+    answerFailed: () => {
+      orders.goUnreachable();
+      orders.sendHeldAnswers();
+    },
   };
 });
