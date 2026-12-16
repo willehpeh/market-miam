@@ -6,11 +6,12 @@ import { OrderListViews } from './order-list-views';
 import { OrderListViewStore } from './order-list-view.store';
 
 type ListedOrderRow = {
+  order_id: string;
   number: number;
   lines: ListedOrderLine[];
   total: number;
   received_at: string;
-  status: ListedOrder['status'];
+  state: ListedOrder['state'];
   customer_name: string | null;
 };
 
@@ -20,17 +21,18 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
   async forMarketDay(day: VendorMarketDay): Promise<ListedOrder[]> {
     const { vendorId, marketId, date } = day.value();
     const { rows } = await this.db.query<ListedOrderRow>(
-      `SELECT number, lines, total, received_at, status, customer_name FROM order_list_views
+      `SELECT order_id, number, lines, total, received_at, state, customer_name FROM order_list_views
        WHERE vendor_id = $1 AND market_id = $2 AND day = $3
        ORDER BY number`,
       [vendorId, marketId, date],
     );
     return rows.map(row => ({
+      orderId: row.order_id,
       number: row.number,
       lines: row.lines,
       total: row.total,
       receivedAt: row.received_at,
-      status: row.status,
+      state: row.state,
       customerName: row.customer_name ?? undefined,
     }));
   }
@@ -38,9 +40,9 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
   async add(day: VendorMarketDay, order: ListedOrder): Promise<void> {
     const { vendorId, marketId, date } = day.value();
     await this.db.query(
-      `INSERT INTO order_list_views (vendor_id, market_id, day, number, lines, total, received_at, status, customer_name)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [vendorId, marketId, date, order.number, JSON.stringify(order.lines), order.total, order.receivedAt, order.status, order.customerName ?? null],
+      `INSERT INTO order_list_views (vendor_id, market_id, day, order_id, number, lines, total, received_at, state, customer_name)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [vendorId, marketId, date, order.orderId, order.number, JSON.stringify(order.lines), order.total, order.receivedAt, order.state, order.customerName ?? null],
     );
   }
 

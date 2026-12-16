@@ -33,6 +33,7 @@ describe('Today’s orders over HTTP', () => {
       .todaysOrders('market-1')
       .expect(200, [
         {
+          orderId: 'order-1',
           number: 1,
           lines: [
             { name: 'Bœuf bourguignon', quantity: 2 },
@@ -40,7 +41,7 @@ describe('Today’s orders over HTTP', () => {
           ],
           total: 3800,
           receivedAt: '11:00',
-          status: 'awaiting-answer',
+          state: 'awaiting-answer',
         },
       ]);
   });

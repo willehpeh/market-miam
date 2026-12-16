@@ -12,14 +12,16 @@ export class ListedOrderLine {
 }
 
 export class ListedOrder {
+  readonly orderId: string;
   readonly number: number;
   readonly lines: ListedOrderLine[];
   readonly total: number;
   readonly receivedAt: string;
   readonly customerName?: string;
-  readonly status = 'awaiting-answer' as const;
+  readonly state = 'awaiting-answer' as const;
 
   constructor(placedOrder: OrderPlaced['payload']) {
+    this.orderId = placedOrder.orderId;
     this.number = placedOrder.number;
     this.lines = placedOrder.lines.map((line) => new ListedOrderLine(line));
     this.total = placedOrder.lines.reduce((total, line) => total + line.quantity * line.unitPrice, 0);
