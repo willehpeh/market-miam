@@ -8,7 +8,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderNotCollected, orderPlaced, paymentDisputed, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Disputed', () => {
@@ -31,6 +31,33 @@ describe('Record Payment Disputed', () => {
 
   it.each([
     ['not yet collected', [orderPlaced(), orderAccepted(), paymentTaken()]],
+    ['not collected by the end of the day', [orderPlaced(), orderAccepted(), paymentTaken(), orderNotCollected()]],
+  ])('records the dispute Stripe shows on a paid order %s, with its amount, and the order disputed', async (_, history) => {
+    given(...history);
+
+    await recordDispute('dp_test_1');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        ...paymentDisputed({ disputeId: 'dp_test_1', amount: 1850, disputedAt: '2026-11-24T09:00:00.000Z' }),
+      }),
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        type: 'OrderDisputed',
+        payload: {
+          vendorId: 'vendor-id',
+          orderId: 'order-id',
+          marketId: 'market-id',
+          date: '2026-11-21',
+          paymentId: 'pi_test_1',
+          disputedAt: '2026-11-24T09:00:00.000Z',
+        },
+      }),
+    ]);
+  });
+
+  it.each([
     ['collected', [orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()]],
   ])('records the dispute Stripe shows on a paid order %s, with its amount', async (_, history) => {
     given(...history);
