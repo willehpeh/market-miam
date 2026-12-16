@@ -16,4 +16,8 @@ export class HttpOrders implements Orders {
   accept(marketId: string, orderId: string): Observable<void> {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/accept`, null);
   }
+
+  refuse(marketId: string, orderId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/refuse`, null);
+  }
 }

@@ -1,10 +1,10 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, map, merge, mergeMap, Observable, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AcceptOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AcceptOrder, RefuseOrder, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -34,15 +34,26 @@ export class OrdersEffects {
     () =>
       this.actions$.pipe(
         ofType(AcceptOrder),
-        mergeMap(({ marketId, orderId }) =>
-          timer(5000).pipe(
-            takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.marketId === marketId && takenBack.orderId === orderId))),
-            switchMap(() => this.orders.accept(marketId, orderId)),
-          ),
-        ),
+        mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.accept(marketId, orderId))),
       ),
     { dispatch: false },
   );
+
+  sendRefuse$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(RefuseOrder),
+        mergeMap(({ marketId, orderId }) => this.unlessTakenBack(marketId, orderId, () => this.orders.refuse(marketId, orderId))),
+      ),
+    { dispatch: false },
+  );
+
+  private unlessTakenBack(marketId: string, orderId: string, send: () => Observable<void>): Observable<void> {
+    return timer(5000).pipe(
+      takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.marketId === marketId && takenBack.orderId === orderId))),
+      switchMap(send),
+    );
+  }
 
   pollMarketsOpenForOrders$ = createEffect(() =>
     this.store.select(selectMarketsOpenForOrders).pipe(
