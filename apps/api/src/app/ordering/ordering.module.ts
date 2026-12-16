@@ -41,6 +41,7 @@ import {
   RecordDayReopenedHandler,
   RecordHoldReleasedHandler,
   RecordPaymentRefundedHandler,
+  RefundsForfeitedOrders,
   RefundsPaymentsCapturedByHand,
   RefuseOrderHandler,
   ReleasesHolds,
@@ -181,6 +182,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (payments: Payments) => new RefundsPaymentsCapturedByHand(payments),
       inject: [Payments],
     },
+    { provide: RefundsForfeitedOrders, useFactory: (payments: Payments) => new RefundsForfeitedOrders(payments), inject: [Payments] },
     { provide: ForwardsMarketDayClosures, useFactory: (commands: CommandGateway) => new ForwardsMarketDayClosures(commands), inject: [CommandGateway] },
     {
       provide: WithdrawsHeldOrders,
