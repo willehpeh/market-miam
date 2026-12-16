@@ -228,4 +228,14 @@ describe('A market day at Sceaux, three vendors at once', () => {
     const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Hugo' && state === 'collected-without-code'));
     expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Hugo', state: 'collected-without-code' }));
   });
+
+  it('records the paid order nobody collected as not collected on the day’s-end sweep after the market ends', async () => {
+    const { stall } = customer('Sami');
+    clock.moveTo(`${TUESDAY}T12:05:00.000Z`);
+
+    sweeps.endUncollectedOrders();
+
+    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Sami' && state === 'not-collected'));
+    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Sami', state: 'not-collected' }));
+  });
 });
