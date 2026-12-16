@@ -11,6 +11,7 @@ import {
   MarketDayOccurrence,
   MarkItemAsAvailable,
   MarkItemAsSoldOut,
+  MarkVariantAsAvailable,
   MarkVariantAsSoldOut,
   PauseOnlineOrders,
   RecordBilan,
@@ -156,8 +157,12 @@ export class MarketDayController {
     @Param('date') date: string,
     @Param('itemId') itemId: string,
     @Param('variantId') variantId: string,
+    @Body(shapeOf(AvailabilityBody)) body: z.infer<typeof AvailabilityBody>,
   ): Promise<void> {
-    await this.commands.execute(new MarkVariantAsSoldOut(vendor.vendorId.value(), itemId, variantId, marketId, date));
+    const vendorId = vendor.vendorId.value();
+    await this.commands.execute(body.soldOut
+      ? new MarkVariantAsSoldOut(vendorId, itemId, variantId, marketId, date)
+      : new MarkVariantAsAvailable(vendorId, itemId, variantId, marketId, date));
   }
 
   // The whole reckoning in one body — setMenu's shape rather than the availability pair's
