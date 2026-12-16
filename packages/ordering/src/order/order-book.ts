@@ -130,11 +130,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     if (!this._acceptedOrders.has(orderId.value())) {
-      const hold = this.holdOf(orderId);
-      this.raise(this.paymentCapturedByHand(orderId, hold, amount, takenAt));
-      if (this.isOpen(orderId)) {
-        this.raise(this.orderCapturedByHand(orderId, hold, takenAt));
-      }
+      this.recordCaptureByHand(orderId, amount, takenAt);
       return;
     }
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
@@ -147,7 +143,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.raise(this.paymentRefunded(orderId, hold, refundId, amount, refundedAt));
-    if (this.isCollectable(orderId.value()) && payment.isRefundedInFull()) {
+    if (this.isCollectable(orderId) && payment.isRefundedInFull()) {
       this.raise(this.orderRefundedInFull(orderId, hold, refundedAt));
     }
   }
@@ -166,7 +162,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
-    if (this.isCollectable(orderId.value())) {
+    if (this.isCollectable(orderId)) {
       this.raise(this.orderDisputed(orderId, hold, disputedAt));
     }
   }
@@ -352,6 +348,14 @@ export class OrderBook extends Aggregate {
     }
   }
 
+  private recordCaptureByHand(orderId: OrderId, amount: Amount, capturedAt: Instant) {
+    const hold = this.holdOf(orderId);
+    this.raise(this.paymentCapturedByHand(orderId, hold, amount, capturedAt));
+    if (this.isOpen(orderId)) {
+      this.raise(this.orderCapturedByHand(orderId, hold, capturedAt));
+    }
+  }
+
   private orderPlaced(held: HeldOrder, placedAt: Instant, answerBy: Instant): OrderPlaced {
     return {
       type: 'OrderPlaced',
@@ -412,12 +416,12 @@ export class OrderBook extends Aggregate {
   }
 
   private awaitsCollection(orderId: OrderId): boolean {
-    const id = orderId.value();
-    return this.isCollectable(id) && !this._noShows.has(id);
+    return this.isCollectable(orderId) && !this._noShows.has(orderId.value());
   }
 
-  private isCollectable(orderId: string): boolean {
-    return this._paidOrders.has(orderId) && !this._collectedOrders.has(orderId) && !this._endedOrders.has(orderId);
+  private isCollectable(orderId: OrderId): boolean {
+    const id = orderId.value();
+    return this._paidOrders.has(id) && !this._collectedOrders.has(id) && !this._endedOrders.has(id);
   }
 
   private refuseIfEnded(orderId: OrderId) {
