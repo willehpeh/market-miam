@@ -680,14 +680,15 @@ function renderGroup(parent, node, r) {
   const hasHead = bw >= 44 && bh >= hh + 16;
   if (hasHead) {
     const nFiles = filesUnder(inner).length;
+    const time = timeOf(filesUnder(inner));
     const head = document.createElement('button');
     head.className = 'tm-head';
     head.style.height = `${hh}px`;
     head.innerHTML = `<span class="t-name">${labels.map(esc).join('<span class="t-sep">·</span>')}</span>` +
       (supporting && bw >= 160 ? '<span class="tag">supporting</span>' : '') +
-      `<span class="t-count">${node.total}${timeOf(filesUnder(inner)) ? ` · ${timeOf(filesUnder(inner))}` : ''}</span>`;
+      `<span class="t-count">${node.total}${time ? ` · ${time}` : ''}</span>`;
     head.title = `${labels.join(' · ')} — ${node.total} tests in ${nFiles} file${nFiles === 1 ? '' : 's'}` +
-      `${timeOf(filesUnder(inner)) ? `, ${timeOf(filesUnder(inner))} to run` : ''}. Click to zoom.`;
+      `${time ? `, ${time} to run` : ''}. Click to zoom.`;
     head.addEventListener('click', () => { state.zoom = inner.path; refresh(); });
     block.appendChild(head);
   }

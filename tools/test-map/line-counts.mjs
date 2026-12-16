@@ -1,7 +1,7 @@
 import { codeLines } from './code-lines.mjs';
 import { roleOf } from './code-roles.mjs';
 
-const PACKAGES_SUITE = 'test (packages suite)';
+export const PACKAGES_SUITE = 'test (packages suite)';
 
 function appOf(path) {
   return /^apps\/([^/]+)\//.exec(path)?.[1] ?? PACKAGES_SUITE;
