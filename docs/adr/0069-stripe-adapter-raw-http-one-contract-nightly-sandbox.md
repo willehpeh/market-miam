@@ -152,3 +152,18 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
   the refund (`re_…`) or the dispute (`du_…`) in `related_object`, never the payment, `data` null; an event's
   `created` is an instant to the millisecond, as `2026-12-15T17:25:37.041Z` (2026-12-15).
 
+## Amendment (2026-12-16): the notices contracts
+
+- **What Stripe notifies is a contract too.** The api's scenarios drive `FakeStripe`, which raises the notices
+  Stripe would; two contracts run against it and nightly against the sandbox hold it to them: a paid checkout, a
+  captured hold, a released hold and an issued refund each raise their v1 thin event on the connected account
+  (`stripePaymentNoticesContract`), and an account made for a registration raises `v2.core.account.created` on the
+  platform (`stripeAccountNoticesContract`). Each reads Stripe's v2 events list by the object
+  (`GET v2/core/events?object_id=…`, the account in `Stripe-Context`), which lists v1 thin events with no event
+  destination asking for them, and checks the type, the account and the object the webhook reads. `FakeStripe`
+  serves the same list.
+- **Beside the Payments contract, not in it**: the in-memory payments fake runs that contract and raises no notices.
+- **Not checked, as the sandbox can't make them happen on demand**: a hold expiring after seven days, onboarding
+  finished and information asked for, which take an account onboarded by hand, and an account token expiring after
+  its hour. Rejected: a scenario against the sandbox, whose clock can't move, whose webhooks need a public address
+  and whose accounts can't be onboarded by the API.
