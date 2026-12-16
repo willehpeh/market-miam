@@ -91,6 +91,23 @@ describe('The vendor’s answer over HTTP', () => {
     expect(accepted.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
   });
 
+  it('records two orders refused at once, answering both 204', async () => {
+    payments.complete('cs_test_2', {
+      vendorId: 'acme-bakery',
+      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
+    });
+    await new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200);
+    app.get(InMemoryEventStore).answerLoadsTogether(2);
+
+    await Promise.all([
+      vendor.refuseOrder('market-1', 'order-1').expect(204),
+      vendor.refuseOrder('market-1', 'order-2').expect(204),
+    ]);
+
+    const refused = await new EventLog(app).ofType('OrderRefused');
+    expect(refused.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
+  });
+
   it('answers 404 to an answer on an order the book never placed', async () => {
     await vendor.acceptOrder('market-1', 'order-2').expect(404);
   });
