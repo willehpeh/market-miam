@@ -81,7 +81,12 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       (decided 2026-12-16). Rejected: a 200 with a state the book doesn't have, which reads a mistyped link as on its
       way; the api holding the request until the order appears. The status query and the cancel count in a window
       of their own per visitor, 300 per 10 minutes, apart from *Check out*'s (decided 2026-12-16): customers at a
-      market often share an IP. Rejected: one window shared with *Check out*, which polling eats; no limit
+      market often share an IP. Rejected: one window shared with *Check out*, which polling eats; no limit. The
+      routes mirror the vendor's answer (decided 2026-12-16): `GET /public/storefront/:subdomain/orders/:marketId/
+      :date/:orderId`, 200 with the state, 404 for an unknown order or storefront, 429 past the limit; `POST
+      …/:orderId/cancellation`, 204 a repeat included, 409 `{ refused: 'already-accepted' }` or `{ refused: <its
+      reason> }`, 404 for an unknown order. Rejected: `DELETE`, when a cancel removes nothing; `PUT …/cancelled`,
+      which reads as a setting to undo
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
