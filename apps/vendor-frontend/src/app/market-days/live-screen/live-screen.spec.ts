@@ -125,6 +125,14 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
+  it('offers to refuse or accept an order awaiting an answer, under Nouvelles', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+  });
+
   it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await openOnATradingDay(todaysOrders());
 

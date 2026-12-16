@@ -63,6 +63,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('region', { name: /nouvelles/i });
   }
 
+  queryRefuseButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Refuser' });
+  }
+
+  queryAcceptButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Accepter' });
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
