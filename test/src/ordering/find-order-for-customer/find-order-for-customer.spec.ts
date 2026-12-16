@@ -19,7 +19,6 @@ describe('Find Order For Customer', () => {
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
   const findAt = (now: string) =>
-    // @ts-expect-error the handler takes no clock until the green
     new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new FindOrderForCustomer('acme-bakery', 'market-id', '2026-11-21', 'order-id'));
 

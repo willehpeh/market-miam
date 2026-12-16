@@ -217,7 +217,7 @@ export class OrderBook extends Aggregate {
     return this.placedOrder(orderId).receipt;
   }
 
-  orderForCustomer(orderId: OrderId): OrderForCustomer {
+  orderForCustomer(orderId: OrderId, at: Instant): OrderForCustomer {
     const closure = this._closures.get(orderId.value()) ?? this._endedOrders.get(orderId.value());
     if (closure) {
       return { state: closure };
@@ -232,6 +232,9 @@ export class OrderBook extends Aggregate {
     }
     if (this._acceptedOrders.has(orderId.value())) {
       return { state: 'accepted' };
+    }
+    if (this.placedOrder(orderId).answerBy.isBefore(at)) {
+      return { state: 'expired' };
     }
     return { state: 'awaiting-answer' };
   }
