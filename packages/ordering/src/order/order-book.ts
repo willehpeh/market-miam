@@ -25,7 +25,7 @@ export class OrderBook extends Aggregate {
   private readonly _holds = new Map<string, Hold>();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersNotPlaced = new Map<string, RefusalReason>();
-  private readonly _paidOrdersByCode = new Map<string, OrderId>();
+  private readonly _paidOrdersByCode = new Map<string, PlacedOrder>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
   private readonly _releasedHolds = new Set<string>();
   private _closedByHand = false;
@@ -175,20 +175,16 @@ export class OrderBook extends Aggregate {
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
-    const orderId = this._paidOrdersByCode.get(code.value());
-    if (!orderId) {
+    const order = this._paidOrdersByCode.get(code.value());
+    if (!order) {
       this.raise(this.unmatchedCodeEntered(enteredAt));
       return { outcome: 'unmatched' };
     }
-    const order = this.placedOrder(orderId);
-    if (order.isCollected()) {
-      return { outcome: 'already-collected', order: order.atTheStall };
+    const reason = order.reasonNotCollectable();
+    if (reason) {
+      return { outcome: reason, order: order.atTheStall };
     }
-    const ending = order.ending();
-    if (ending) {
-      return { outcome: ending, order: order.atTheStall };
-    }
-    this.raise(this.orderCollected(orderId, enteredAt));
+    this.raise(this.orderCollected(order.id, enteredAt));
     return { outcome: 'collected', order: order.atTheStall };
   }
 
@@ -265,11 +261,13 @@ export class OrderBook extends Aggregate {
       case 'OrderRefusedByClosing':
         this.placedOrderOf(event.payload).close('refused-by-closing');
         break;
-      case 'PaymentTaken':
-        this._paidOrdersByCode.set(event.payload.code, new OrderId(event.payload.orderId));
+      case 'PaymentTaken': {
+        const order = this.placedOrderOf(event.payload);
+        order.pay(event.payload.code);
+        this._paidOrdersByCode.set(event.payload.code, order);
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
-        this.placedOrderOf(event.payload).pay(event.payload.code);
         break;
+      }
       case 'PaymentCapturedByHand':
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
         break;

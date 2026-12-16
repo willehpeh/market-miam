@@ -87,8 +87,8 @@ export class PlacedOrder {
     return this.isCollectable() && !this._notCollected;
   }
 
-  ending(): OrderEnding | undefined {
-    return this._ending;
+  reasonNotCollectable(): 'already-collected' | OrderEnding | undefined {
+    return this.isCollected() ? 'already-collected' : this._ending;
   }
 
   receipt(): Receipt {
