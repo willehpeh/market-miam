@@ -74,6 +74,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   let stripeUrl: string;
   let app: INestApplication;
   let clock: FakeClock;
+  const sweeps = new SweepsByHand();
   let vendors: VendorTakingOrders[];
   const orderIds = new Map<string, string>();
   const codes = new Map<string, string>();
@@ -93,7 +94,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
       auth0Issuer: await auth0.start(),
       stripeUrl,
       clock,
-      sweeps: new SweepsByHand(),
+      sweeps,
     });
     stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
     vendors = await Promise.all(stalls.map((stall) => VendorTakingOrders.onboard(app, stripe, stall)));
@@ -179,5 +180,16 @@ describe('A market day at Sceaux, three vendors at once', () => {
       codes.set(name, order.code);
     }
     expect(await eventually(async () => stripe.releasedHoldsOn(vendors[customer('Tom').stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
+  });
+
+  it('expires the order nobody answered on the expiries’ sweep ten minutes later, releasing its hold', async () => {
+    const { stall } = customer('Zoé');
+    clock.moveTo(`${TUESDAY}T07:41:00.000Z`);
+
+    sweeps.expireUnansweredOrders();
+
+    const orders = await eventually(() => listOf(stall), (listed) => listed.some(({ customerName, state }) => customerName === 'Zoé' && state === 'expired'));
+    expect(orders).toContainEqual(expect.objectContaining({ customerName: 'Zoé', state: 'expired' }));
+    expect(await eventually(async () => stripe.releasedHoldsOn(vendors[stall].accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 });
