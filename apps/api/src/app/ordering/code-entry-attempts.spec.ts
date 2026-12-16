@@ -1,15 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { Clock, Instant, StubClock } from '@market-miam/common';
+import { Instant, StubClock } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
+import { CodeEntryAttempts } from './code-entry-attempts';
 import { TooManyAttemptsError } from './too-many-attempts.error';
-
-class CodeEntryAttempts {
-  constructor(readonly clock: Clock) {}
-
-  count(vendor: VendorId): void {
-    void vendor;
-  }
-}
 
 describe('Code entry attempts, once a vendor has made 20 in a minute', () => {
   const vendor = new VendorId('acme-bakery');
