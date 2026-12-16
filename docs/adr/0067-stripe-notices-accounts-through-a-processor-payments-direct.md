@@ -319,3 +319,16 @@ Honeycomb, split it by account.
 - **Act routes are verbs**: accepting, refusing, cancelling, handing over without the code and entering a code,
   renamed from nouns before any frontend called them; a route creating a resource stays a noun. Rejected: nouns for
   acts, and the two side by side.
+
+## Amendment (2026-12-16): the day's end in the api
+
+- **Two sweeps, staggered**: `UncollectedOrdersSweep` dispatches `EndUncollectedOrders` each minute, 30 seconds
+  after `UnansweredOrdersSweep`'s ticks, each run stopping at its own first failure (ADR 0077), so a day's end
+  failing never holds back the expiries, nor the reverse. Rejected: one sweep for the day's clock dispatching both,
+  a failure of the first skipping the second, or a catch per command; the two ticking in the same instant.
+- **Replayed from 0**: the uncollected orders' projection and `RefundsForfeitedOrders` read production's log from
+  its start, which held no order, as the processors before them did. Rejected: seeding their checkpoints at the
+  log's head.
+- **No sampling and no deadlines view yet**: each run asks every day holding paid orders not collected. Rejected:
+  head-sampling the runs now, which drops the runs that end orders or fail with the idle ones; one view of
+  deadlines now, speculative at one vendor.
