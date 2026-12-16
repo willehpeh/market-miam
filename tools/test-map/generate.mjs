@@ -9,7 +9,9 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { KINDS } from './kinds.mjs';
+import { KINDS, kindTotals } from './kinds.mjs';
+import { lineCounts } from './line-counts.mjs';
+import { timingOf, timingsTaken } from './timings.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -395,6 +397,9 @@ function rolesOf(absPath, src) {
   return roles;
 }
 
+const TIMINGS = resolve(HERE, 'timings.json');
+const timings = existsSync(TIMINGS) ? JSON.parse(readFileSync(TIMINGS, 'utf8')) : {};
+
 const data = [];
 let totalTests = 0;
 for (const f of files) {
@@ -403,7 +408,7 @@ for (const f of files) {
   totalTests += tests.length;
   data.push({
     file: rel, context: contextFor(rel), kind: kindFor(rel, f, text), layer: layerFor(rel),
-    lines: text.split('\n').length, roles: rolesOf(f, text), tests,
+    lines: text.split('\n').length, roles: rolesOf(f, text), tests, timing: timingOf(timings, rel),
   });
 }
 
@@ -427,6 +432,9 @@ const model = {
     { name: CROSS_CUTTING, supporting: true },
   ],
   kinds: KINDS,
+  kindTotals: kindTotals(data),
+  lines: lineCounts(gitFiles('*.ts', '*.html').map(f => ({ path: f.slice(ROOT.length + 1), source: readFileSync(f, 'utf8') }))),
+  timingsTaken: timingsTaken(timings),
   files: data,
   repo: REPO_URL,
   commit,
