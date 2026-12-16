@@ -77,7 +77,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       the customer (decided 2026-12-16). Rejected: states grouped for the customer in Ordering, a second vocabulary.
       An order the book hasn't placed yet answers 404, and the storefront asks again every few seconds for a set time
       (decided 2026-12-16). Rejected: a 200 with a state the book doesn't have, which reads a mistyped link as on its
-      way; the api holding the request until the order appears
+      way; the api holding the request until the order appears. The status query and the cancel count in a window
+      of their own per visitor, 300 per 10 minutes, apart from *Check out*'s (decided 2026-12-16): customers at a
+      market often share an IP. Rejected: one window shared with *Check out*, which polling eats; no limit
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
