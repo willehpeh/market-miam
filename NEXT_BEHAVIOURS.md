@@ -67,7 +67,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
-   a. the customer: cancelling, and `FindReceipt` for the status page and the email; the customer's link names the
+   a. the customer: cancelling, and the order's state and code for the status page; the customer's link names the
       order by its market, date and ID, the vendor from the storefront's subdomain, so the path names the book
       (decided 2026-12-16). Rejected: a token of its own on `OrderPlaced`, which needs a view choosing the stream a
       command writes to. The status page reads one query of the order for its customer, from the book: its state,
