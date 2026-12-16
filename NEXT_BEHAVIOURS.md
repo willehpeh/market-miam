@@ -104,7 +104,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    week's market, the production app booted on a `FakeClock`, the sweeps' ticks driven by hand and `StripeDelivery`
    signing on that clock, `FakeStripe` sending the payment's, the hold's and the refund's notices as Stripe would
    (found 2026-12-16); an erasure catching a registration in flight, failed; orders in flight wait on the held item
-   below
+   below: decisions and specs in `docs/SCENARIOS-SPECS.md`
 
 Held for a trigger:
 * a day's key living until midnight after the market ends — when a market may end after midnight
