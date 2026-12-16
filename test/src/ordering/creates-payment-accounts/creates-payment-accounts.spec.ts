@@ -100,6 +100,20 @@ describe('Creates Payment Accounts', () => {
     ]);
   });
 
+  it('records the registration failed when its storefront was erased before its account is created, making no account', async () => {
+    const accounts = new InMemoryPaymentAccounts();
+    await start();
+    storefronts.erase(registration.vendorId);
+
+    await subscribe(accounts).poll();
+
+    expect(await store.load(merchantStream())).toEqual([
+      expect.objectContaining(registrationStarted()),
+      expect.objectContaining(registrationFailed()),
+    ]);
+    expect(accounts.accountsMadeFor(registration.registrationId)).toEqual([]);
+  });
+
   it('tries the account again when Stripe gives no answer, rather than failing the registration', async () => {
     const accounts = new InMemoryPaymentAccounts();
     const subscription = subscribe(accounts);
