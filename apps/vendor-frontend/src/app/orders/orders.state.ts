@@ -60,7 +60,7 @@ export const ordersFeature = createFeature({
       createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, (listedAt, heldAnswers, takenStates) =>
         (listedAt[marketId] ?? []).map((order) => {
           const held = heldAnswers[order.orderId];
-          const shown = { ...order, state: takenStates[order.orderId] ?? order.state };
+          const shown = new ListedOrder(order).awaitsAnswer() ? { ...order, state: takenStates[order.orderId] ?? order.state } : order;
           return held ? { ...shown, held } : shown;
         }),
       ),
