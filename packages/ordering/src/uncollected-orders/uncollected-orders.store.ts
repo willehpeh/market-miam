@@ -1,7 +1,7 @@
 import { UncollectedOrder } from './uncollected-order';
 
-export interface UncollectedOrdersStore {
-  add(order: UncollectedOrder): Promise<void>;
-  remove(orderId: string): Promise<void>;
-  clear(): Promise<void>;
+export abstract class UncollectedOrdersStore {
+  abstract add(order: UncollectedOrder): Promise<void>;
+  abstract remove(orderId: string): Promise<void>;
+  abstract clear(): Promise<void>;
 }
