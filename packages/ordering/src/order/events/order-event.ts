@@ -24,6 +24,7 @@ import { DisputeLost } from './dispute-lost';
 import { OrderRefundedInFull } from './order-refunded-in-full';
 import { OrderReleased } from './order-released';
 import { OrderCapturedByHand } from './order-captured-by-hand';
+import { OrderDisputed } from './order-disputed';
 
 export type OrderEvent =
   | OrderPlaced
@@ -51,4 +52,5 @@ export type OrderEvent =
   | DisputeLost
   | OrderRefundedInFull
   | OrderReleased
-  | OrderCapturedByHand;
+  | OrderCapturedByHand
+  | OrderDisputed;

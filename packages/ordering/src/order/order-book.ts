@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -164,7 +164,11 @@ export class OrderBook extends Aggregate {
     if (this.capturedPaymentOf(orderId).hasDispute(disputeId)) {
       return;
     }
+    const collectable = this.isCollectable(orderId.value());
     this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
+    if (collectable) {
+      this.raise(this.orderDisputed(orderId, hold, disputedAt));
+    }
   }
 
   recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
@@ -342,6 +346,7 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
+      case 'OrderDisputed':
         break;
     }
   }
@@ -658,6 +663,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderCapturedByHand',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderDisputed(orderId: OrderId, { paymentId }: Hold, disputedAt: Instant): OrderDisputed {
+    return {
+      type: 'OrderDisputed',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputedAt: disputedAt.value() },
       version: 1,
     };
   }
