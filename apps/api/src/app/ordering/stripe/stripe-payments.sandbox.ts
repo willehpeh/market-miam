@@ -63,6 +63,7 @@ stripeNoticesContract("StripePayments on Stripe's sandbox", () => ({
   payments,
   accountId,
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
+  refundOf: async (paymentId) => new RefundId(await firstOf('refunds', paymentId)),
   notices: new StripeNotices(stripe, account, 30_000),
 }));
 
