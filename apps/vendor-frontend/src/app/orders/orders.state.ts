@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN, stateAsRefused } from './listed-order';
 import { VendorAnswers } from './vendor-answers';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
@@ -58,7 +58,7 @@ export const ordersFeature = createFeature({
     }),
     on(AnswerRefused, (state, { orderId, refused }) => {
       const { [orderId]: _refused, ...heldAnswers } = state.heldAnswers;
-      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: refused } };
+      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: stateAsRefused(refused) } };
     }),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({

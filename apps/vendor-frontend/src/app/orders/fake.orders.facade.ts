@@ -1,7 +1,7 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { VendorAnswers } from './vendor-answers';
-import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN, stateAsRefused } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -50,7 +50,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   sendHeldAnswers(): void {
-    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, this.refusedAs ?? STATE_ONCE_TAKEN[answer]]);
+    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, this.refusedAs ? stateAsRefused(this.refusedAs) : STATE_ONCE_TAKEN[answer]]);
     this.takenStates.update((takenStates) => ({ ...takenStates, ...Object.fromEntries(taken) }));
     this.heldAnswers.set({});
   }
