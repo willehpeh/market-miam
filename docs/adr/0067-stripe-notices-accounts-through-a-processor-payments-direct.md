@@ -281,3 +281,24 @@ Honeycomb, split it by account.
 - **Rejected:** `FindTodaysOrders` reading the day's book on each poll, a stream loaded and decrypted every 5 seconds
   per vendor; the projection copying the book's rules to tell an ending from a payment fact; `OrderEndedBy…`, a second
   naming family; `OrderLapsed`, wrong for a release the vendor made; keeping `status` beside the customer's `state`.
+
+## Amendment (2026-12-16): at the stall, in the api
+
+- **The routes**: `POST /orders/today/:marketId/code`, the code in the body, never in a URL that access logs keep, and
+  `POST /orders/today/:marketId/:orderId/codeless-hand-over`, each ending on its act, the vendor from the login and the
+  date today in Paris, as the vendor's answer does.
+- **Typing the code collects the order in one step**, answered 200 `{ outcome, order: { number, lines } }`, the lines
+  worded as the list's and never the code, so the screen draws from the answer whatever the polled list holds:
+  `collected`, `already-collected`, `forfeited`, `refunded` or `disputed`, or `{ outcome: 'unmatched' }`, the mismatch
+  recorded. A code not six digits answers 400 through `DomainErrorFilter`.
+- **At most 20 entries a minute per vendor**, every entry to `…/code` counted before the command, matched, unmatched
+  or malformed; the 21st answers 429 with `Retry-After`. The codeless hand-over, which names an order and can't guess
+  a code, is not counted.
+- **The codeless hand-over** answers 204, a repeat included; 404 for an order never placed or another vendor's;
+  409 `{ refused: 'not-paid' }` for one not paid, through a filter on the vendor's orders alone, so the refund and
+  dispute webhooks' refusal stays unfiltered for Stripe to retry; 409 `{ refused: <its reason> }` for one ended.
+- **Rejected:** a GET or QUERY for the code, safe methods for a write that records every entry; one route for both,
+  the controller choosing by the field sent; `…/codeless`, a state rather than an act; finding the order, then
+  *Remettre la commande* recording it, which adds a tap and leaves a code shown but not handed over unrecorded; the
+  order's ID alone in the answer; 422 or 400 for an order not paid; counting only unmatched entries, after their
+  record; a count per market, a stolen session switching markets.
