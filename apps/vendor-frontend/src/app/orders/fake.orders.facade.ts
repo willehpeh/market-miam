@@ -33,6 +33,13 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.heldAt.set(marketId, orders);
   }
 
+  accept(marketId: string, orderId: string): void {
+    this.listedAt.update((listedAt) => ({
+      ...listedAt,
+      [marketId]: (listedAt[marketId] ?? []).map((order) => (order.orderId === orderId ? { ...order, held: 'accept' } : order)),
+    }));
+  }
+
   load(marketId: string): void {
     this.failedAt.update((failedAt) => ({ ...failedAt, [marketId]: this.unreachable }));
     if (!this.unreachable) {

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ListedOrder, ListedOrderView } from './listed-order';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ListedOrder } from './listed-order';
+import { OrdersFacade } from './orders.facade';
 import { OrderCard } from './order-card';
 
 @Component({
@@ -12,7 +13,7 @@ import { OrderCard } from './order-card';
         <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
           <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ newOrders().length }}</h2>
           @for (order of newOrders(); track order.number()) {
-            <mm-order-card [order]="order" />
+            <mm-order-card [order]="order" (accept)="accept(order)" />
           }
         </section>
       }
@@ -37,9 +38,16 @@ import { OrderCard } from './order-card';
   `,
 })
 export class TodaysOrders {
-  readonly orders = input.required<ListedOrderView[]>();
+  private readonly orders = inject(OrdersFacade);
 
-  protected readonly listedOrders = computed(() => this.orders().map((order) => new ListedOrder(order)));
+  readonly marketId = input.required<string>();
+
+  private readonly today = computed(() => this.orders.today(this.marketId()));
+  protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
   protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()));
   protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
+
+  protected accept(order: ListedOrder): void {
+    this.orders.accept(this.marketId(), order.orderId());
+  }
 }

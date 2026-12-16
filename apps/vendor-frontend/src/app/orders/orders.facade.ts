@@ -7,4 +7,5 @@ export abstract class OrdersFacade {
   abstract newOrderCount(marketId: string): Signal<number>;
 
   abstract load(marketId: string): void;
+  abstract accept(marketId: string, orderId: string): void;
 }

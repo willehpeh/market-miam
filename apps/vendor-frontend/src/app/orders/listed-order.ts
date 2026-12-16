@@ -7,16 +7,22 @@ export interface ListedOrderLineView {
 }
 
 export interface ListedOrderView {
+  orderId: string;
   number: number;
   lines: ListedOrderLineView[];
   total: number;
   receivedAt: string;
   customerName?: string;
   state: string;
+  held?: 'accept';
 }
 
 export class ListedOrder {
   constructor(private readonly view: ListedOrderView) {}
+
+  orderId(): string {
+    return this.view.orderId;
+  }
 
   number(): number {
     return this.view.number;
@@ -40,6 +46,10 @@ export class ListedOrder {
 
   awaitsAnswer(): boolean {
     return this.view.state === 'awaiting-answer';
+  }
+
+  isHeld(): boolean {
+    return this.view.held !== undefined;
   }
 
   awaitsHandOver(): boolean {

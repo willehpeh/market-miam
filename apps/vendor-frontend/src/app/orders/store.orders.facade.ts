@@ -23,4 +23,8 @@ export class StoreOrdersFacade implements OrdersFacade {
   load(marketId: string): void {
     this.store.dispatch(LoadTodaysOrders({ marketId }));
   }
+
+  accept(): void {
+    return;
+  }
 }

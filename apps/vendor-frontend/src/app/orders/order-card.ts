@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ListedOrder } from './listed-order';
 
 @Component({
@@ -23,14 +23,21 @@ import { ListedOrder } from './listed-order';
         <li class="text-ink">{{ line.quantity }} × {{ line.name }}</li>
       }
     </ul>
-    @if (order().awaitsAnswer()) {
+    @if (order().isHeld()) {
+      <div class="undo">
+        <span>Acceptée</span>
+        <button type="button" class="quiet">Annuler</button>
+        <div class="drain running" aria-hidden="true"><span></span></div>
+      </div>
+    } @else if (order().awaitsAnswer()) {
       <div class="grid grid-cols-[1fr_2fr] gap-2">
         <button type="button" class="quiet">Refuser</button>
-        <button type="button">Accepter</button>
+        <button type="button" (click)="accept.emit()">Accepter</button>
       </div>
     }
   `,
 })
 export class OrderCard {
   readonly order = input.required<ListedOrder>();
+  readonly accept = output();
 }
