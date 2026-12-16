@@ -1,7 +1,20 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPayments, OrderBooks, RecordHoldReleased, RecordHoldReleasedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { holdReleased, orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, orderRefused, orderReleased } from '../order-events';
+import {
+  dayClosedByHand,
+  holdReleased,
+  orderAccepted,
+  orderBookStream,
+  orderCancelled,
+  orderExpired,
+  orderNotPlaced,
+  orderPlaced,
+  orderRefused,
+  orderRefusedByClosing,
+  orderReleased,
+  orderWithdrawn,
+} from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Hold Released', () => {
@@ -20,18 +33,15 @@ describe('Record Hold Released', () => {
     new RecordHoldReleasedHandler(payments, new OrderBooks(new VendorScopedEvents(store)))
       .execute(new RecordHoldReleased('acct_test_1', 'pi_test_1', '2026-11-21T11:45:07.000Z'));
 
-  it('records the release of a refused order’s hold', async () => {
-    given(orderPlaced(), orderRefused());
-
-    await recordHoldReleased();
-
-    expect(store.newEvents()).toEqual([
-      expect.objectContaining({ streamId: orderBookStream(), ...holdReleased({ releasedAt: '2026-11-21T11:45:07.000Z' }) }),
-    ]);
-  });
-
-  it('records the release of the hold of an order not placed', async () => {
-    given(orderNotPlaced());
+  it.each([
+    ['refused', [orderPlaced(), orderRefused()]],
+    ['cancelled', [orderPlaced(), orderCancelled()]],
+    ['expired', [orderPlaced(), orderExpired()]],
+    ['withdrawn', [orderPlaced(), orderWithdrawn()]],
+    ['refused by closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
+    ['not placed', [orderNotPlaced()]],
+  ])('records only the release of the hold of an order %s', async (_, history) => {
+    given(...history);
 
     await recordHoldReleased();
 
