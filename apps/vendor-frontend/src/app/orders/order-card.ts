@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { ListedOrder } from './listed-order';
+import { OrdersFacade } from './orders.facade';
 
 @Component({
   selector: 'mm-order-card',
@@ -30,7 +31,7 @@ import { ListedOrder } from './listed-order';
     @if (order().isHeld()) {
       <div class="undo">
         <span>{{ order().holdsAnAccept() ? 'Acceptée' : 'Refusée' }}</span>
-        <button type="button" class="quiet" (click)="takeBack.emit()">Annuler</button>
+        <button type="button" class="quiet" (click)="orders.takeBack(order().orderId())">Annuler</button>
         <div class="drain running" aria-hidden="true"><span></span></div>
       </div>
     } @else if (order().closedUnanswered()) {
@@ -41,22 +42,21 @@ import { ListedOrder } from './listed-order';
           Sans réponse : refusée. Rien n’est débité.
         }
       </p>
-      <button type="button" class="quiet self-end" (click)="dismiss.emit()">J’ai compris</button>
+      <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {
       @if (order().answerUnsent()) {
         <p role="alert" class="text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
       <div class="grid grid-cols-[1fr_2fr] gap-2">
-        <button type="button" class="quiet" (click)="refuse.emit()">Refuser</button>
-        <button type="button" (click)="accept.emit()">Accepter</button>
+        <button type="button" class="quiet" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
+        <button type="button" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
     }
   `,
 })
 export class OrderCard {
+  protected readonly orders = inject(OrdersFacade);
+
+  readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
-  readonly accept = output();
-  readonly refuse = output();
-  readonly takeBack = output();
-  readonly dismiss = output();
 }

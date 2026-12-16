@@ -13,7 +13,7 @@ import { OrderCard } from './order-card';
         <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
           <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
           @for (order of newOrders(); track order.number()) {
-            <mm-order-card [order]="order" (accept)="accept(order)" (refuse)="refuse(order)" (takeBack)="takeBack(order)" (dismiss)="dismiss(order)" />
+            <mm-order-card [marketId]="marketId()" [order]="order" />
           }
         </section>
       }
@@ -21,7 +21,7 @@ import { OrderCard } from './order-card';
         <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
           <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre · {{ ordersToHandOver().length }}</h2>
           @for (order of ordersToHandOver(); track order.number()) {
-            <mm-order-card [order]="order" />
+            <mm-order-card [marketId]="marketId()" [order]="order" />
           }
         </section>
       }
@@ -47,20 +47,4 @@ export class TodaysOrders {
   protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || order.closedUnanswered()));
   protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
   protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
-
-  protected accept(order: ListedOrder): void {
-    this.orders.accept(this.marketId(), order.orderId());
-  }
-
-  protected refuse(order: ListedOrder): void {
-    this.orders.refuse(this.marketId(), order.orderId());
-  }
-
-  protected dismiss(order: ListedOrder): void {
-    this.orders.dismiss(order.orderId());
-  }
-
-  protected takeBack(order: ListedOrder): void {
-    this.orders.takeBack(order.orderId());
-  }
 }
