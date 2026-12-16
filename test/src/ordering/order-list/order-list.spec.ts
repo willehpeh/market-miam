@@ -17,13 +17,14 @@ describe('OrderList', () => {
     subscription = new PollingSubscription(store, new OrderListProjection(views), new InMemoryCheckpoint('order-list'));
   });
 
-  it('lists a placed order in its day, received at its time in Paris, awaiting the vendor’s answer', async () => {
+  it('lists a placed order by its ID in its day, received at its time in Paris, awaiting the vendor’s answer', async () => {
     given(orderPlaced());
 
     await subscription.poll();
 
     expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
       {
+        orderId: 'order-id',
         number: 1,
         lines: [
           { name: 'Dish', quantity: 2 },
@@ -31,7 +32,7 @@ describe('OrderList', () => {
         ],
         total: 3400,
         receivedAt: '12:42',
-        status: 'awaiting-answer',
+        state: 'awaiting-answer',
       },
     ]);
   });
