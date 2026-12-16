@@ -12,7 +12,21 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentCapturedByHand, paymentTaken, orderCapturedByHand } from '../order-events';
+import {
+  dayClosedByHand,
+  orderAccepted,
+  orderBookStream,
+  orderCancelled,
+  orderCapturedByHand,
+  orderExpired,
+  orderNotPlaced,
+  orderPlaced,
+  orderRefused,
+  orderRefusedByClosing,
+  orderWithdrawn,
+  paymentCapturedByHand,
+  paymentTaken,
+} from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 class StubCollectionCodes implements CollectionCodes {
@@ -117,8 +131,15 @@ describe('Record Payment Taken', () => {
     ]);
   });
 
-  it('records a payment captured by hand on an order not placed', async () => {
-    given(orderNotPlaced());
+  it.each([
+    ['refused', [orderPlaced(), orderRefused()]],
+    ['cancelled', [orderPlaced(), orderCancelled()]],
+    ['expired', [orderPlaced(), orderExpired()]],
+    ['withdrawn', [orderPlaced(), orderWithdrawn()]],
+    ['refused by closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()]],
+    ['not placed', [orderNotPlaced()]],
+  ])('records only a payment captured by hand on an order %s', async (_, history) => {
+    given(...history);
 
     await recordPayment(new StubCollectionCodes('123456'));
 
