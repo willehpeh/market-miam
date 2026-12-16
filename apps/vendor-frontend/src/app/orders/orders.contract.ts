@@ -155,6 +155,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'accepted' }]);
     });
 
+    it('lists no order dismissed, though a later read lists it', () => {
+      const cancelled = { ...BOURGUIGNON, state: 'cancelled' };
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [cancelled]);
+
+      orders.dismiss(cancelled.orderId);
+      loadAnswered('market-1', [cancelled]);
+
+      expect(orders.today('market-1')()).toEqual([]);
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
