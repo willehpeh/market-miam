@@ -2,11 +2,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { Clock } from '@market-miam/common';
+import { EventStore } from '@market-miam/event-sourcing';
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FakeStripe } from './testing/fake-stripe';
+import { OperatorApi } from './testing/operator-api';
 import { PublishedVendor } from './testing/published-vendor';
 import { StripeDelivery } from './testing/stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
@@ -72,5 +74,26 @@ describe('A registration’s troubles', () => {
 
     const account = await eventually(async () => (await ana.api.paymentAccount()).body, (body) => body.awaitingDetails === true);
     expect(account).toMatchObject({ registration: 'confirmed', awaitingDetails: true });
+  });
+
+  it('fails the registration of a vendor erased while Stripe is unreachable, and connects the one waiting behind it', async () => {
+    const [bea, carl] = await Promise.all([PublishedVendor.publish(app, newcomer('Chez Béa', 'chez-bea')), PublishedVendor.publish(app, newcomer('Chez Carl', 'chez-carl'))]);
+    stripe.goUnreachable();
+    await bea.api.startPaymentAccountRegistration({ registrationId: 'registration-bea', accountToken: stripe.newAccountToken() }).expect(202);
+    await carl.api.startPaymentAccountRegistration({ registrationId: 'registration-carl', accountToken: stripe.newAccountToken() }).expect(202);
+
+    await new OperatorApi(app).erase(bea.id).expect(202);
+    expect(await eventually(async () => (await new Visitor(app).storefront(bea.subdomain)).status, (status) => status === 404)).toBe(404);
+    stripe.comeBack();
+
+    const merchant = await eventually(
+      async () => (await app.get(EventStore).load(`ordering-merchant-${bea.id}`)).map(({ type }) => type),
+      (types) => types.includes('PaymentAccountRegistrationFailed'),
+    );
+    expect(merchant).toEqual(['PaymentAccountRegistrationStarted', 'PaymentAccountRegistrationFailed']);
+    const carlsAccount = await stripe.accountOpenedFor(carl.id);
+    stripe.completeOnboarding(carlsAccount);
+    expect(await eventually(async () => (await new Visitor(app).ordering(carl.subdomain)).body, (body) => body.canTakePayments === true)).toEqual({ canTakePayments: true });
+    expect(stripe.accounts.filter(({ metadata }) => metadata['vendorId'] === bea.id)).toEqual([]);
   });
 });
