@@ -144,6 +144,7 @@ export class FakeStripe {
   private everyCallAnswered?: number;
   private delayMs = 0;
   private tokensExpired = false;
+  private readonly expiredTokens = new Set<string>();
   private delivery?: StripeDelivery;
 
   async start(): Promise<string> {
@@ -200,6 +201,10 @@ export class FakeStripe {
 
   expireTokens(): void {
     this.tokensExpired = true;
+  }
+
+  expireToken(token: string): void {
+    this.expiredTokens.add(token);
   }
 
   expireHold(paymentId: string): void {
@@ -323,6 +328,9 @@ export class FakeStripe {
         return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
       }
       const { account_token, metadata, defaults, configuration } = JSON.parse(await bodyOf(req)) as AccountCreation;
+      if (this.expiredTokens.has(account_token)) {
+        return send(res, 400, { error: { code: 'token_expired', message: 'The account token has expired.' } });
+      }
       if (this.usedTokens.has(account_token)) {
         return send(res, 400, { error: { code: 'token_already_used', message: `The token ${account_token} has already been used. Each account token can only be used once.` } });
       }
