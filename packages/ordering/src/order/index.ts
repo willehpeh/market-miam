@@ -44,3 +44,4 @@ export * from './order-ending';
 export * from './dispute-id';
 export * from './unknown-refund.error';
 export * from './unknown-dispute.error';
+export * from './order-for-customer';

@@ -20,6 +20,7 @@ import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 import { OrderEnding } from './order-ending';
 import { Amount } from './amount';
+import { OrderForCustomer } from './order-for-customer';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
@@ -214,6 +215,10 @@ export class OrderBook extends Aggregate {
   receiptFor(orderId: OrderId): Receipt {
     this.refuseIfNotPaid(orderId);
     return this.placedOrder(orderId).receipt;
+  }
+
+  orderForCustomer(_orderId: OrderId): OrderForCustomer {
+    return { state: 'awaiting-answer' };
   }
 
   streamId(): string {

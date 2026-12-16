@@ -33,6 +33,7 @@ export * from './record-dispute-won';
 export * from './record-payment-disputed';
 export * from './record-refund-failed';
 export * from './receipt';
+export * from './find-order-for-customer';
 export * from './unanswered-orders';
 export * from './uncollected-orders';
 export * from './trading-days';
