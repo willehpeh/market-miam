@@ -5,13 +5,13 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { VendorApi } from '../testing/vendor-api';
 import { TERMS_OF_SALE, Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { openForOrders } from './open-for-orders';
 import { legalIdentity } from '../testing/legal-identity';
-import { planTuesday, TUESDAY } from './tuesday-at-belleville';
+import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('Starting a checkout over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
 
@@ -20,6 +20,7 @@ describe('Starting a checkout over HTTP', () => {
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
 
   afterEach(async () => {
@@ -27,8 +28,8 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers the address of the checkout started for a visitor’s basket, each line naming its variant by variantId, under the terms of sale they accepted, on the vendor’s account', async () => {
-    const accountId = await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    const accountId = await belleville.openForOrders();
+    await belleville.planTuesday();
 
     const response = await new Visitor(app)
       .startCheckout('acme', {
@@ -54,8 +55,8 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('starts the checkout with the name its visitor gave', async () => {
-    await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    await belleville.openForOrders();
+    await belleville.planTuesday();
 
     const response = await new Visitor(app)
       .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], customerName: 'Marie' })
@@ -70,8 +71,8 @@ describe('Starting a checkout over HTTP', () => {
     ['over-cap', async () => undefined, [{ dishId: 'item-1', quantity: 10 }]],
     ['not-taking-orders', vendor => vendor.provideLegalIdentity(legalIdentity('assujetti')).expect(200), [{ dishId: 'item-1', quantity: 1 }]],
   ])('answers 409 refused as %s', async (refused, arrange, basket) => {
-    await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    await belleville.openForOrders();
+    await belleville.planTuesday();
     await arrange(vendor);
     await app.get(Subscriptions).drain();
 
@@ -81,8 +82,8 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers 409 refused as not-taking-orders while the vendor’s account takes no card payments', async () => {
-    await openForOrders(app, vendor, paymentAccounts, { cardPayments: 'inactive' });
-    await planTuesday(app, vendor);
+    await belleville.openForOrders({ cardPayments: 'inactive' });
+    await belleville.planTuesday();
 
     const response = await new Visitor(app)
       .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] })
@@ -98,15 +99,15 @@ describe('Starting a checkout over HTTP', () => {
   });
 
   it('answers 400 for a malformed basket, which no working storefront sends', async () => {
-    await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    await belleville.openForOrders();
+    await belleville.planTuesday();
 
     await new Visitor(app).startCheckout('acme', { marketId: 'market-1', basket: [] }).expect(400);
   });
 
   it('answers 400 for a name over 50 characters, which no working storefront sends', async () => {
-    await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    await belleville.openForOrders();
+    await belleville.planTuesday();
 
     await new Visitor(app)
       .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], customerName: 'M'.repeat(51) })
@@ -117,8 +118,8 @@ describe('Starting a checkout over HTTP', () => {
     ['without the terms of sale its visitor accepted', undefined],
     ['naming the terms of sale its visitor accepted other than by their text’s hash', 'yes'],
   ])('answers 400 for a checkout %s, which no working storefront sends', async (_, acceptedTermsOfSale) => {
-    await openForOrders(app, vendor, paymentAccounts);
-    await planTuesday(app, vendor);
+    await belleville.openForOrders();
+    await belleville.planTuesday();
 
     await new Visitor(app)
       .startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }], acceptedTermsOfSale })

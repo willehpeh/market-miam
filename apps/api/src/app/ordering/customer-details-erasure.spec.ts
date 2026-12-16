@@ -8,8 +8,8 @@ import { EventLog } from '../testing/event-log';
 import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { holdAnOrderToday } from './an-order-held-today';
 import { CUSTOMER_DETAILS_SWEEP_TICKS } from './customer-details-sweep';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('Erasing the day’s customer details', () => {
   let app: INestApplication;
@@ -27,7 +27,7 @@ describe('Erasing the day’s customer details', () => {
       apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(CUSTOMER_DETAILS_SWEEP_TICKS).useValue(sweepTicks),
     );
     const vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
   });
 

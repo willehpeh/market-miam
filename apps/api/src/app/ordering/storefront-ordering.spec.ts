@@ -1,20 +1,24 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryPaymentAccounts } from '@market-miam/ordering';
+import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { bootApiTestApp, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Visitor } from '../testing/visitor';
-import { openForOrders } from './open-for-orders';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('Asking over HTTP whether the vendor publishing a storefront can take payments', () => {
   let app: INestApplication;
   let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
+  let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
 
   beforeEach(async () => {
+    payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
-    app = await bootApiTestApp({ paymentAccounts });
+    app = await bootApiTestApp({ payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
 
   afterEach(async () => {
@@ -22,7 +26,7 @@ describe('Asking over HTTP whether the vendor publishing a storefront can take p
   });
 
   it('answers that the vendor publishing at the subdomain can take payments once their account takes card payments', async () => {
-    await openForOrders(app, vendor, paymentAccounts);
+    await belleville.openForOrders();
 
     const response = await new Visitor(app).ordering('acme').expect(200);
 

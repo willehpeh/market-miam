@@ -7,8 +7,7 @@ import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Visitor } from '../testing/visitor';
-import { holdAnOrderToday } from './an-order-held-today';
-import { TUESDAY } from './tuesday-at-belleville';
+import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('The customer’s order over HTTP', () => {
   let app: INestApplication;
@@ -23,7 +22,7 @@ describe('The customer’s order over HTTP', () => {
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(apiTestModule({ clock, payments, paymentAccounts }));
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    accountId = await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     customer = Visitor.at(app, '203.0.113.7');
   });

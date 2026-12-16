@@ -5,17 +5,17 @@ import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/ap
 import { EventLog } from '../testing/event-log';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { holdAnOrderToday } from './an-order-held-today';
 import { registerSpanCapture } from '../testing/span-capture';
 import { StubPayments } from '../testing/stub-payments';
 import { PaymentWithoutOrderIdError } from './stripe/payment-without-order-id.error';
-import { TUESDAY } from './tuesday-at-belleville';
+import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
 
 const exporter = registerSpanCapture();
 
 describe('Recording a payment over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
 
@@ -24,6 +24,7 @@ describe('Recording a payment over HTTP', () => {
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
 
   afterEach(async () => {
@@ -31,7 +32,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   async function aPaymentTakenByHand(): Promise<string> {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
     await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(200);
@@ -39,7 +40,7 @@ describe('Recording a payment over HTTP', () => {
   }
 
   it('records a payment Stripe says it took, from its thin v1.payment_intent.succeeded, as captured by hand on an order awaiting an answer', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await payments.capture(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
 
@@ -62,7 +63,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it('records a hold released from Stripe’s thin v1.payment_intent.canceled, on an order awaiting an answer', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await payments.release(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
 
@@ -162,7 +163,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it('dates a payment event by when Stripe sent it, not when it arrived', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
 
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId, { created: '2026-06-23T08:58:30.000Z' });
 
@@ -172,7 +173,7 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it('answers 503 while Stripe doesn’t yet show the payment taken, for Stripe to deliver it again', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
 
     await new StripeEvents(app).paymentSucceeded('evt_test_3', 'pi_test_1', accountId).expect(503);

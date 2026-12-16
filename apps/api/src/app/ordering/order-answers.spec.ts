@@ -8,12 +8,12 @@ import { FakeClock } from '../testing/fake-clock';
 import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { holdAnOrderToday } from './an-order-held-today';
-import { TUESDAY } from './tuesday-at-belleville';
+import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('The vendor’s answer over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
@@ -27,7 +27,8 @@ describe('The vendor’s answer over HTTP', () => {
       apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(TokenVerifier).useValue(new FakeTokenVerifier()),
     );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
+    accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
   });
 

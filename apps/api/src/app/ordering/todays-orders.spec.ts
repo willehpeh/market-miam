@@ -5,11 +5,12 @@ import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app'
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { holdAnOrderToday } from './an-order-held-today';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
 
 describe('Today’s orders over HTTP', () => {
   let app: INestApplication;
   let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
 
@@ -18,6 +19,7 @@ describe('Today’s orders over HTTP', () => {
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
 
   afterEach(async () => {
@@ -25,7 +27,7 @@ describe('Today’s orders over HTTP', () => {
   });
 
   it('lists the orders the vendor received today at a market', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await app.get(Subscriptions).drain();
 
@@ -47,7 +49,7 @@ describe('Today’s orders over HTTP', () => {
   });
 
   it('lists each order with its ID and the state it moved to', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
+    const accountId = await belleville.holdAnOrder();
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await app.get(Subscriptions).drain();
     await vendor.acceptOrder('market-1', 'order-1').expect(204);
@@ -59,7 +61,7 @@ describe('Today’s orders over HTTP', () => {
   });
 
   it('lists each order with the name its customer gave', async () => {
-    const accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts, customerName: 'Marie' });
+    const accountId = await belleville.holdAnOrder({ customerName: 'Marie' });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await app.get(Subscriptions).drain();
 
