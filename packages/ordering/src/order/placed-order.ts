@@ -100,7 +100,7 @@ export class PlacedOrder {
     }
   }
 
-  refuseAnswerAt(at: Instant) {
+  refuseAnswerIfClosedAt(at: Instant) {
     if (this._closure) {
       throw new OrderClosedError(this._closure);
     }
@@ -109,7 +109,7 @@ export class PlacedOrder {
     }
   }
 
-  refuseHandOver() {
+  refuseHandOverIfNotCollectable() {
     this.refuseIfNotPaid();
     if (this._ending) {
       throw new OrderClosedError(this._ending);

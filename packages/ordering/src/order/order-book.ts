@@ -48,7 +48,7 @@ export class OrderBook extends Aggregate {
     if (order.isAccepted()) {
       return;
     }
-    order.refuseAnswerAt(acceptedAt);
+    order.refuseAnswerIfClosedAt(acceptedAt);
     this.raise(this.orderAccepted(order, acceptedAt));
   }
 
@@ -58,7 +58,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     order.refuseIfAccepted();
-    order.refuseAnswerAt(refusedAt);
+    order.refuseAnswerIfClosedAt(refusedAt);
     this.raise(this.orderRefused(order, refusedAt));
   }
 
@@ -68,7 +68,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     order.refuseIfAccepted();
-    order.refuseAnswerAt(cancelledAt);
+    order.refuseAnswerIfClosedAt(cancelledAt);
     this.raise(this.orderCancelled(order, cancelledAt));
   }
 
@@ -196,7 +196,7 @@ export class OrderBook extends Aggregate {
     if (order.isCollected()) {
       return;
     }
-    order.refuseHandOver();
+    order.refuseHandOverIfNotCollectable();
     this.raise(this.orderCollectedWithoutCode(orderId, collectedAt));
   }
 
