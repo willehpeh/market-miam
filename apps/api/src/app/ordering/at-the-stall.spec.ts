@@ -1,0 +1,46 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INestApplication } from '@nestjs/common';
+import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/api-test-app';
+import { EventLog } from '../testing/event-log';
+import { VendorApi } from '../testing/vendor-api';
+import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
+
+describe('At the stall over HTTP', () => {
+  let app: INestApplication;
+  let vendor: VendorApi;
+  let belleville: TuesdayAtBelleville;
+
+  beforeEach(async () => {
+    const payments = new InMemoryPayments();
+    const paymentAccounts = new InMemoryPaymentAccounts();
+    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('collects the order whose code the vendor enters, answering 200 with its number and lines', async () => {
+    const { code } = await belleville.payAnOrder();
+
+    await vendor.enterCode('market-1', code).expect(200, {
+      outcome: 'collected',
+      order: {
+        number: 1,
+        lines: [
+          { name: 'Bœuf bourguignon', quantity: 2 },
+          { name: 'Pizza · Pepperoni', quantity: 1 },
+        ],
+      },
+    });
+
+    expect(await new EventLog(app).ofType('OrderCollected')).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, collectedAt: FIXED_NOW },
+      }),
+    ]);
+  });
+});
