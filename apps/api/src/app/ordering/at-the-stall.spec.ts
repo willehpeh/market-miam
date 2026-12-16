@@ -63,4 +63,20 @@ describe('At the stall over HTTP', () => {
 
     expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toEqual([]);
   });
+
+  it('answers 429 with Retry-After past 20 code entries a minute from one vendor, recording nothing, the codeless hand-over not counted, another vendor apart', async () => {
+    await belleville.openForOrders();
+    await belleville.planTuesday();
+    for (let handOver = 1; handOver <= 20; handOver++) {
+      await vendor.handOverWithoutCode('market-1', 'order-1');
+    }
+    for (let entry = 1; entry <= 20; entry++) {
+      await vendor.enterCode('market-1', '123456').expect(200);
+    }
+
+    await vendor.enterCode('market-1', '123456').expect(429).expect('Retry-After', '60');
+
+    expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toHaveLength(20);
+    await new VendorApi(app, 'another-vendor', 'owner@another.test').enterCode('market-1', '123456').expect(200);
+  });
 });
