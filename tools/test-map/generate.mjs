@@ -9,6 +9,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { KINDS } from './kinds.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -303,7 +304,6 @@ function contextFor(relPath) {
 //   Component    a frontend component rendered and driven through its page object
 //   Unit         in-process against fakes or in-memory adapters; in the packages
 //                suite these are sociable, driven through use cases (test/README.md)
-const KINDS = ['Unit', 'Component', 'Integration', 'API', 'E2E'];
 const importsOf = src => [...src.matchAll(/^import\s+(?!type\b)[^;]*?from\s+['"]([^'"]+)['"]/gm)].map(m => m[1]);
 const helperCache = new Map();
 function reachedImports(absPath, src) {
