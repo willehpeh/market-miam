@@ -106,13 +106,25 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('records a payment captured by hand, with the amount Stripe says it took, on an order awaiting an answer', async () => {
+  it('records a payment captured by hand, with the amount Stripe says it took, on an order awaiting an answer, and the order captured by hand', async () => {
     given(orderPlaced());
 
     await recordPayment(new StubCollectionCodes('123456'));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ amount: 3400, capturedAt: '2026-11-21T11:45:07.000Z' }) }),
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        type: 'OrderCapturedByHand',
+        payload: {
+          vendorId: 'vendor-id',
+          orderId: 'order-id',
+          marketId: 'market-id',
+          date: '2026-11-21',
+          paymentId: 'pi_test_1',
+          capturedAt: '2026-11-21T11:45:07.000Z',
+        },
+      }),
     ]);
   });
 
