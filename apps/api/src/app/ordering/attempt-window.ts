@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
+import { TooManyAttemptsError } from './too-many-attempts.error';
 
 export class AttemptWindow {
   private attempts = 0;
@@ -16,7 +16,7 @@ export class AttemptWindow {
   admitAt(instant: Instant): void {
     this.attempts += 1;
     if (this.attempts > this.budget) {
-      throw new TooManyCheckoutAttemptsError(Math.ceil(instant.secondsUntil(this.closes)));
+      throw new TooManyAttemptsError(Math.ceil(instant.secondsUntil(this.closes)));
     }
   }
 }

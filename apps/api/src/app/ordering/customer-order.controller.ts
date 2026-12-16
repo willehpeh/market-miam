@@ -5,11 +5,11 @@ import { CustomerOrderAttemptsInterceptor } from './customer-order-attempts.inte
 import { NoStorefrontFilter } from './no-storefront.filter';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
-import { TooManyCheckoutAttemptsFilter } from './too-many-checkout-attempts.filter';
+import { TooManyAttemptsFilter } from './too-many-attempts.filter';
 import { UnknownOrderFilter } from './unknown-order.filter';
 
 @Controller('public/storefront/:subdomain/orders/:marketId/:date/:orderId')
-@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, NoStorefrontFilter, TooManyCheckoutAttemptsFilter)
+@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, NoStorefrontFilter, TooManyAttemptsFilter)
 @UseInterceptors(CustomerOrderAttemptsInterceptor)
 export class CustomerOrderController {
   constructor(

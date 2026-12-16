@@ -6,7 +6,7 @@ import { shapeOf } from '../shape-of.pipe';
 import { CheckoutAttemptsInterceptor } from './checkout-attempts.interceptor';
 import { CheckoutRefusalFilter } from './checkout-refusal.filter';
 import { NoStorefrontFilter } from './no-storefront.filter';
-import { TooManyCheckoutAttemptsFilter } from './too-many-checkout-attempts.filter';
+import { TooManyAttemptsFilter } from './too-many-attempts.filter';
 
 const CheckoutRequest = z.object({
   marketId: z.string(),
@@ -16,7 +16,7 @@ const CheckoutRequest = z.object({
 });
 
 @Controller('public/storefront')
-@UseFilters(CheckoutRefusalFilter, NoStorefrontFilter, TooManyCheckoutAttemptsFilter)
+@UseFilters(CheckoutRefusalFilter, NoStorefrontFilter, TooManyAttemptsFilter)
 export class CheckoutController {
   constructor(private readonly commands: CommandGateway) {}
 

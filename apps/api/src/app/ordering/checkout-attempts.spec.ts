@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Instant, StubClock } from '@market-miam/common';
 import { CheckoutAttempts } from './checkout-attempts';
-import { TooManyCheckoutAttemptsError } from './too-many-checkout-attempts.error';
+import { TooManyAttemptsError } from './too-many-attempts.error';
 
 describe('Checkout attempts, once a visitor has made 60 in ten minutes', () => {
   const visitor = '203.0.113.7';
@@ -15,7 +15,7 @@ describe('Checkout attempts, once a visitor has made 60 in ten minutes', () => {
   });
 
   it('refuses their next attempt', () => {
-    expect(() => attempts.count(visitor)).toThrow(TooManyCheckoutAttemptsError);
+    expect(() => attempts.count(visitor)).toThrow(TooManyAttemptsError);
   });
 
   it('lets them in again ten minutes after their first attempt', () => {
