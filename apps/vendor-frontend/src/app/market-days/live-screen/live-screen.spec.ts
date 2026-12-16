@@ -158,6 +158,12 @@ describe('LiveScreen', () => {
     expect(page.orders()).toEqual([]);
   });
 
+  it('counts only the orders awaiting an answer under Nouvelles', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
+
+    expect(within(page.newOrders()).getByRole('heading', { level: 2 })).toHaveTextContent(/1/);
+  });
+
   it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await openOnATradingDay(todaysOrders());
 
