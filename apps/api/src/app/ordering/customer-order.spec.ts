@@ -15,11 +15,13 @@ describe('The customer’s order over HTTP', () => {
   let vendor: VendorApi;
   let customer: Visitor;
   let accountId: string;
+  let clock: FakeClock;
 
   beforeEach(async () => {
+    clock = new FakeClock(FIXED_NOW);
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
-    app = await startApp(apiTestModule({ clock: new FakeClock(FIXED_NOW), payments, paymentAccounts }));
+    app = await startApp(apiTestModule({ clock, payments, paymentAccounts }));
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     accountId = await holdAnOrderToday(app, vendor, { payments, paymentAccounts });
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
@@ -63,5 +65,11 @@ describe('The customer’s order over HTTP', () => {
     await vendor.acceptOrder('market-1', 'order-1').expect(204);
 
     await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(409, { refused: 'already-accepted' });
+  });
+
+  it('answers 409 with the order’s reason to cancelling an order closed', async () => {
+    clock.moveTo('2026-06-23T09:11:00.000Z');
+
+    await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(409, { refused: 'expired' });
   });
 });
