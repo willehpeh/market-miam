@@ -1,7 +1,7 @@
 import { Url } from '@market-miam/common';
 import { afterEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { AccountToken, InMemoryPaymentAccounts, RegistrationId } from '@market-miam/ordering';
+import { AccountToken, InMemoryPaymentAccounts, PaymentAccountsUnreachableError, RegistrationId } from '@market-miam/ordering';
 import {
   ApiTestOptions,
   assignSubdomainFor,
@@ -13,6 +13,7 @@ import {
   testVendor,
 } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
+import { OperatorApi } from '../testing/operator-api';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
@@ -51,6 +52,27 @@ describe('Registering a payment account over HTTP', () => {
     await app.get(Subscriptions).drain();
     await vendor.startPaymentAccountRegistration(registration).expect(202);
 
+    await app.get(Subscriptions).drain();
+
+    expect(await new EventLog(app).ofType('PaymentAccountRegistrationFailed')).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', registrationId: 'registration-1', failedAt: FIXED_NOW },
+      }),
+    ]);
+  });
+
+  it('records the registration failed when its vendor is erased while Stripe is unreachable', async () => {
+    const paymentAccounts = new InMemoryPaymentAccounts();
+    await boot({ paymentAccounts });
+    await vendor.register().expect(201);
+    await publishStorefrontFor(app, 'acme-bakery');
+    await assignSubdomainFor(app, 'acme-bakery', 'acme');
+    await app.get(Subscriptions).drain();
+    paymentAccounts.goUnreachable();
+    await vendor.startPaymentAccountRegistration(registration).expect(202);
+    await expect(app.get(Subscriptions).drain()).rejects.toThrow(PaymentAccountsUnreachableError);
+
+    await new OperatorApi(app).erase('acme-bakery').expect(202);
     await app.get(Subscriptions).drain();
 
     expect(await new EventLog(app).ofType('PaymentAccountRegistrationFailed')).toEqual([

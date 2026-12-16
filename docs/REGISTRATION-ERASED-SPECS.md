@@ -38,9 +38,9 @@ The use case (`test/src/ordering/creates-payment-accounts/creates-payment-accoun
 
 The api (`apps/api/src/app/ordering/`, through `VendorApi` and `OperatorApi`)
 
-2. a registration started while Stripe is unreachable, its vendor erased meanwhile, is recorded failed once Stripe
-   answers; Stripe down widens the window in practice and orders the erasure before the processor. The red fails on
-   the same throw. Green: `MarketDaysPaymentAccountRequests` translating Market Days' missing subdomain into an
+2. a registration started while Stripe is unreachable, its vendor erased meanwhile, is recorded failed, Stripe still
+   unreachable: an undeliverable request never asks it; Stripe down widens the window in practice, and the first drain
+   failing on it puts the erasure before the processor's next try. The red fails on the same throw. Green: `MarketDaysPaymentAccountRequests` translating Market Days' missing subdomain into an
    `UndeliverableRequest`
 
 Not written: a later registration no longer held back, following from the poll not throwing; the scenario, item 6's.
