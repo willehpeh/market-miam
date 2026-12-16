@@ -204,4 +204,19 @@ describe('A market day at Sceaux, three vendors at once', () => {
       .startCheckout(subdomain, { marketId: sceaux.id, basket: [{ dishId: 'tarte', quantity: 1 }], customerName: 'Nina' })
       .expect(409, { refused: 'sold-out' });
   });
+
+  it('collects each stall’s order from codes typed at the three stalls at once, a code from another stall matching nothing', async () => {
+    clock.moveTo(`${TUESDAY}T11:00:00.000Z`);
+    const [marie, paul, lina] = vendors;
+
+    const [atMarie, atPaul, atLina] = await Promise.all([
+      marie.api.enterCode(sceaux.id, codes.get('Léa') ?? '').expect(200),
+      paul.api.enterCode(sceaux.id, codes.get('Inès') ?? '').expect(200),
+      lina.api.enterCode(sceaux.id, codes.get('Inès') ?? '').expect(200),
+    ]);
+
+    expect(atMarie.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ number: expect.any(Number), lines: [{ name: 'Bœuf bourguignon', quantity: 2 }] }) });
+    expect(atPaul.body).toEqual({ outcome: 'collected', order: expect.objectContaining({ lines: [{ name: 'Quiche lorraine', quantity: 1 }] }) });
+    expect(atLina.body).toEqual({ outcome: 'unmatched' });
+  });
 });
