@@ -83,4 +83,16 @@ describe('At the stall over HTTP', () => {
     expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toHaveLength(20);
     await new VendorApi(app, 'another-vendor', 'owner@another.test').enterCode('market-1', '123456').expect(200);
   });
+
+  it('hands a paid order over without its code, answering 204', async () => {
+    await belleville.payAnOrder();
+
+    await vendor.handOverWithoutCode('market-1', 'order-1').expect(204);
+
+    expect(await new EventLog(app).ofType('OrderCollectedWithoutCode')).toEqual([
+      expect.objectContaining({
+        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, collectedAt: FIXED_NOW },
+      }),
+    ]);
+  });
 });
