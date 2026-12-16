@@ -11,6 +11,7 @@ import { PublishedVendor } from './testing/published-vendor';
 import { StripeDelivery } from './testing/stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
 import { SweepsByHand } from './testing/sweeps-by-hand';
+import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
 const MONDAY = '2026-12-21';
@@ -28,6 +29,7 @@ describe('A registration’s troubles', () => {
   let auth0: FakeAuth0;
   let stripe: FakeStripe;
   let app: INestApplication;
+  let ana: VendorTakingOrders;
 
   beforeAll(async () => {
     postgres = await startPostgres();
@@ -61,7 +63,14 @@ describe('A registration’s troubles', () => {
 
     const failed = await eventually(async () => (await vendor.api.paymentAccount()).body, (account) => account.registration === 'failed');
     expect(failed).toMatchObject({ canTakePayments: false, registration: 'failed' });
-    await vendor.connectStripe(stripe, 'registration-2');
+    ana = await vendor.connectStripe(stripe, 'registration-2');
     expect((await new Visitor(app).ordering(vendor.subdomain)).body).toEqual({ canTakePayments: true });
+  });
+
+  it('shows the vendor’s payment account awaiting details once Stripe asks for information by a date', async () => {
+    stripe.askForInformationBy(ana.accountId, '2027-01-04T00:00:00.000Z');
+
+    const account = await eventually(async () => (await ana.api.paymentAccount()).body, (body) => body.awaitingDetails === true);
+    expect(account).toMatchObject({ registration: 'confirmed', awaitingDetails: true });
   });
 });
