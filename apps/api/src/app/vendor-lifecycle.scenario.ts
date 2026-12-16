@@ -1,16 +1,14 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Clock, Url } from '@market-miam/common';
-import { PostgresHarness, startPostgres } from '@market-miam/testing';
+import { PostgresHarness } from '@market-miam/testing';
 import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
-import { StripeDelivery } from './testing/stripe-delivery';
+import { Production } from './testing/production';
 import { SweepsByHand } from './testing/sweeps-by-hand';
-import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
 import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
@@ -61,6 +59,7 @@ const typesOf = (events: StoredEvent[]): string[] => events.map((event) => event
 // published, erased. Only the edges are faked: who signs in, Auth0's Management API,
 // Cloudinary. Run by hand or nightly (`npx nx scenario api`), never in CI.
 describe("A vendor's life, from invitation to erasure", () => {
+  let production: Production;
   let postgres: PostgresHarness;
   let auth0: FakeAuth0;
   let stripe: FakeStripe;
@@ -68,20 +67,12 @@ describe("A vendor's life, from invitation to erasure", () => {
   let stripeUrl: string;
 
   beforeAll(async () => {
-    postgres = await startPostgres();
-    auth0 = new FakeAuth0();
-    stripe = new FakeStripe();
-    stripeUrl = await stripe.start();
-    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
-    app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl, clock: new FakeClock('2026-12-16T09:00:00.000Z'), sweeps: new SweepsByHand() });
-    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
+    production = await Production.boot({ clock: new FakeClock('2026-12-16T09:00:00.000Z'), sweeps: new SweepsByHand() });
+    ({ app, postgres, auth0, stripe, stripeUrl } = production);
   });
 
   afterAll(async () => {
-    await app?.close();
-    await auth0?.stop();
-    await stripe?.stop();
-    await postgres?.stop();
+    await production?.stop();
   });
 
   it('opens her account, lets her set up and publish, and erases her, account and all', async () => {

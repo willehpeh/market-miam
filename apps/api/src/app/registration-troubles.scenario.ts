@@ -1,17 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { PostgresHarness, startPostgres } from '@market-miam/testing';
-import { Clock } from '@market-miam/common';
 import { EventStore } from '@market-miam/event-sourcing';
-import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
-import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FakeStripe } from './testing/fake-stripe';
 import { OperatorApi } from './testing/operator-api';
 import { PublishedVendor } from './testing/published-vendor';
-import { StripeDelivery } from './testing/stripe-delivery';
-import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
+import { Production } from './testing/production';
 import { SweepsByHand } from './testing/sweeps-by-hand';
 import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
@@ -27,33 +22,18 @@ const newcomer = (name: string, subdomain: string) => ({
 });
 
 describe('A registration’s troubles', () => {
-  let postgres: PostgresHarness;
-  let auth0: FakeAuth0;
+  let production: Production;
   let stripe: FakeStripe;
   let app: INestApplication;
   let ana: VendorTakingOrders;
 
   beforeAll(async () => {
-    postgres = await startPostgres();
-    auth0 = new FakeAuth0();
-    stripe = new FakeStripe();
-    const stripeUrl = await stripe.start();
-    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
-    app = await bootProductionApp({
-      connectionString: postgres.connectionString,
-      auth0Issuer: await auth0.start(),
-      stripeUrl,
-      clock: new FakeClock(`${MONDAY}T09:00:00.000Z`),
-      sweeps: new SweepsByHand(),
-    });
-    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
+    production = await Production.boot({ clock: new FakeClock(`${MONDAY}T09:00:00.000Z`), sweeps: new SweepsByHand() });
+    ({ app, stripe } = production);
   });
 
   afterAll(async () => {
-    await app?.close();
-    await auth0?.stop();
-    await stripe?.stop();
-    await postgres?.stop();
+    await production?.stop();
   });
 
   it('fails a registration Stripe refuses, then connects the one retried with a new token', async () => {
