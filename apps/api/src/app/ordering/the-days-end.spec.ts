@@ -9,8 +9,7 @@ import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { TUESDAY } from '../testing/planned-tuesday';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-
-const UNCOLLECTED_ORDERS_SWEEP_TICKS = 'UNCOLLECTED_ORDERS_SWEEP_TICKS';
+import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './uncollected-orders-sweep';
 
 const AFTER_THE_DAYS_END = '2026-06-23T12:31:00.000Z';
 

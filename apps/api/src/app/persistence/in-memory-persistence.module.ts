@@ -27,6 +27,7 @@ import {
   InMemoryMerchantViews,
   InMemoryOrderListViews,
   InMemoryUnansweredOrders,
+  InMemoryUncollectedOrders,
   MarketDayKeyStore,
   MerchantViews,
   MerchantViewStore,
@@ -34,6 +35,8 @@ import {
   OrderListViewStore,
   UnansweredOrders,
   UnansweredOrdersStore,
+  UncollectedOrders,
+  UncollectedOrdersStore,
 } from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -88,6 +91,9 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     InMemoryUnansweredOrders,
     { provide: UnansweredOrders, useExisting: InMemoryUnansweredOrders },
     { provide: UnansweredOrdersStore, useExisting: InMemoryUnansweredOrders },
+    InMemoryUncollectedOrders,
+    { provide: UncollectedOrders, useExisting: InMemoryUncollectedOrders },
+    { provide: UncollectedOrdersStore, useExisting: InMemoryUncollectedOrders },
   ],
   exports: [
     PERSISTED_EVENTS,
@@ -114,6 +120,8 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     OrderListViewStore,
     UnansweredOrders,
     UnansweredOrdersStore,
+    UncollectedOrders,
+    UncollectedOrdersStore,
   ],
 })
 export class InMemoryPersistenceModule {}

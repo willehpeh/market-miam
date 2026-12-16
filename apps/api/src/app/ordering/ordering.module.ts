@@ -6,6 +6,7 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
+  EndUncollectedOrdersHandler,
   EnterCodeHandler,
   HandOverWithoutCodeHandler,
   CancelOrderHandler,
@@ -55,6 +56,8 @@ import {
   UnansweredOrders,
   UnansweredOrdersProjection,
   UnansweredOrdersStore,
+  UncollectedOrdersProjection,
+  UncollectedOrdersStore,
   VendorAppAddresses,
   WithdrawsHeldOrders,
 } from '@market-miam/ordering';
@@ -74,6 +77,7 @@ import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-det
 import { OrdersController } from './orders.controller';
 import { RandomCollectionCodes } from './random-collection-codes';
 import { minutelyUnansweredOrdersSweep, UnansweredOrdersSweep } from './unanswered-orders-sweep';
+import { minutelyUncollectedOrdersSweep, UncollectedOrdersSweep } from './uncollected-orders-sweep';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { PublishableKey } from './stripe/publishable-key';
 import { EventDestinationId } from './stripe/event-destination-id';
@@ -153,6 +157,11 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (store: UnansweredOrdersStore) => new UnansweredOrdersProjection(store),
       inject: [UnansweredOrdersStore],
     },
+    {
+      provide: UncollectedOrdersProjection,
+      useFactory: (store: UncollectedOrdersStore) => new UncollectedOrdersProjection(store),
+      inject: [UncollectedOrdersStore],
+    },
     PlaceOrderHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
@@ -162,6 +171,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     ExpireUnansweredOrdersHandler,
     minutelyUnansweredOrdersSweep,
     UnansweredOrdersSweep,
+    EndUncollectedOrdersHandler,
+    minutelyUncollectedOrdersSweep,
+    UncollectedOrdersSweep,
     { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
     { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
