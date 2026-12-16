@@ -75,6 +75,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(order).queryByRole('button', { name: 'Accepter' });
   }
 
+  queryTakeBackButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Annuler' });
+  }
+
+  accept(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Accepter' }));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
