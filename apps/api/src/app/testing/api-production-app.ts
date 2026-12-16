@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { Clock } from '@market-miam/common';
 import { OperatorTokenVerifier, TokenVerifier } from '@market-miam/auth';
 import { Migrations } from '../database/migrations';
 import { applicationOptions } from '../application-options';
@@ -11,11 +12,11 @@ import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYM
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as the server at `auth0Issuer`;
-// Cloudinary, which the api only signs for; Stripe, as the server at `stripeUrl`. Configuration
-// arrives as production's does, through the environment.
-export type ProductionEdges = { connectionString: string; auth0Issuer: string; stripeUrl: string };
+// Cloudinary, which the api only signs for; Stripe, as the server at `stripeUrl`; time, as
+// `clock`. Configuration arrives as production's does, through the environment.
+export type ProductionEdges = { connectionString: string; auth0Issuer: string; stripeUrl: string; clock: Clock };
 
-export async function bootProductionApp({ connectionString, auth0Issuer, stripeUrl }: ProductionEdges): Promise<INestApplication> {
+export async function bootProductionApp({ connectionString, auth0Issuer, stripeUrl, clock }: ProductionEdges): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.
@@ -43,6 +44,8 @@ export async function bootProductionApp({ connectionString, auth0Issuer, stripeU
     .useValue(new FakeOperatorTokenVerifier())
     .overrideProvider(SignedUploads)
     .useValue(new FakeSignedUploads())
+    .overrideProvider(Clock)
+    .useValue(clock)
     // startPostgres() has applied database/migrations already.
     .overrideProvider(Migrations)
     .useValue({})

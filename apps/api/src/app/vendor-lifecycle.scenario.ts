@@ -6,6 +6,7 @@ import { DataEncryptionKeyStore, SHREDDED, StoredEvent } from '@market-miam/even
 import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
 import { FakeAuth0 } from './testing/fake-auth0';
+import { FakeClock } from './testing/fake-clock';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { StripeDelivery } from './testing/stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
@@ -71,7 +72,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     stripe = new FakeStripe();
     stripeUrl = await stripe.start();
     stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
-    app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl });
+    app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl, clock: new FakeClock('2026-12-16T09:00:00.000Z') });
     stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
   });
 
