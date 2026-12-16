@@ -103,7 +103,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    registration among it: one whose storefront the erasure took away before `CreatesPaymentAccounts` created its
    account throws `StorefrontNotPublishedError` and retries forever, holding back every registration behind it (found
    2026-12-13): failed, `PaymentAccountRegistrationFailed` appending to the erased vendor's merchant stream as to any
-   other, with no personal data to encrypt (decided 2026-12-16)
+   other, with no personal data to encrypt (decided 2026-12-16): decisions and specs in
+   `docs/REGISTRATION-ERASED-SPECS.md`
 
 Held for a trigger:
 * a day's key living until midnight after the market ends — when a market may end after midnight
