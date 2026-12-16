@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
+import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCollected, orderCollectedWithoutCode, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
@@ -88,5 +88,11 @@ describe('Find Order For Customer', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), orderNotCollected());
 
     expect(await findAt('2026-11-21T23:00:00.000Z')).toEqual({ state: 'not-collected' });
+  });
+
+  it('refuses an order the book never heard of', async () => {
+    given(orderPlaced({ orderId: 'another-order-id' }));
+
+    await expect(find()).rejects.toThrow(UnknownOrderError);
   });
 });
