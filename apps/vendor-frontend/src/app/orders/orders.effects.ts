@@ -38,9 +38,9 @@ export class OrdersEffects {
         timer(5000).pipe(
           takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.orderId === orderId))),
           switchMap(() => this.orders.send(marketId, orderId, answer)),
-          map(() => AnswerTaken({ marketId, orderId, answer })),
+          map(() => AnswerTaken({ orderId, answer })),
           catchError((error: HttpErrorResponse) =>
-            of(error.status === 409 ? AnswerRefused({ marketId, orderId, refused: error.error.refused }) : AnswerUnsent({ marketId, orderId })),
+            of(error.status === 409 ? AnswerRefused({ orderId, refused: error.error.refused }) : AnswerUnsent({ orderId })),
           ),
         ),
       ),

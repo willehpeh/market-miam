@@ -126,7 +126,7 @@ describe('The vendor’s answers, sent over HTTP', () => {
     http.orders.accept('market-1', 'order-1');
     vi.advanceTimersByTime(4999);
 
-    http.orders.takeBack('market-1', 'order-1');
+    http.orders.takeBack('order-1');
     vi.advanceTimersByTime(1);
 
     expect(http.answersSent()).toEqual([]);

@@ -36,7 +36,7 @@ export class StoreOrdersFacade implements OrdersFacade {
     this.store.dispatch(DismissOrder({ orderId }));
   }
 
-  takeBack(marketId: string, orderId: string): void {
-    this.store.dispatch(TakeBackAnswer({ marketId, orderId }));
+  takeBack(orderId: string): void {
+    this.store.dispatch(TakeBackAnswer({ orderId }));
   }
 }
