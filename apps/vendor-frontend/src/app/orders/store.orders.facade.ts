@@ -1,7 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrdersFacade } from './orders.facade';
-import { LoadTodaysOrders, ordersFeature } from './orders.state';
+import { DismissOrder, HoldAnswer, LoadTodaysOrders, ordersFeature, TakeBackAnswer } from './orders.state';
 import { ListedOrderView } from './listed-order';
 
 @Injectable()
@@ -22,5 +22,21 @@ export class StoreOrdersFacade implements OrdersFacade {
 
   load(marketId: string): void {
     this.store.dispatch(LoadTodaysOrders({ marketId }));
+  }
+
+  accept(marketId: string, orderId: string): void {
+    this.store.dispatch(HoldAnswer({ marketId, orderId, answer: 'accept' }));
+  }
+
+  refuse(marketId: string, orderId: string): void {
+    this.store.dispatch(HoldAnswer({ marketId, orderId, answer: 'refuse' }));
+  }
+
+  dismiss(orderId: string): void {
+    this.store.dispatch(DismissOrder({ orderId }));
+  }
+
+  takeBack(orderId: string): void {
+    this.store.dispatch(TakeBackAnswer({ orderId }));
   }
 }

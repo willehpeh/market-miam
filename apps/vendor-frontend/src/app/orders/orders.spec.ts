@@ -32,6 +32,14 @@ class TodaysOrdersOverHttp {
   requestFor(marketId: string): TestRequest {
     return this.api.expectOne(`/api/orders/today?market=${marketId}`);
   }
+
+  answerTo(marketId: string, orderId: string): TestRequest {
+    return this.api.expectOne((request) => request.method === 'POST' && request.url.startsWith(`/api/orders/today/${marketId}/${orderId}/`));
+  }
+
+  answersSent(): string[] {
+    return this.api.match((request) => request.method === 'POST').map((sent) => sent.request.url);
+  }
 }
 
 ordersContract('the store', () => {
@@ -45,6 +53,18 @@ ordersContract('the store', () => {
     loadFailed: (marketId) => {
       http.orders.load(marketId);
       http.requestFor(marketId).flush(null, { status: 500, statusText: 'Server Error' });
+    },
+    answerTaken: (marketId, orderId) => {
+      vi.advanceTimersByTime(5000);
+      http.answerTo(marketId, orderId).flush(null, { status: 204, statusText: 'No Content' });
+    },
+    answerRefused: (marketId, orderId, refused) => {
+      vi.advanceTimersByTime(5000);
+      http.answerTo(marketId, orderId).flush({ refused }, { status: 409, statusText: 'Conflict' });
+    },
+    answerFailed: (marketId, orderId) => {
+      vi.advanceTimersByTime(5000);
+      http.answerTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
     },
   };
 });
@@ -69,5 +89,46 @@ describe('Today’s orders, read over HTTP', () => {
     http.requestFor('market-1').flush([listedOrder({ customerName: 'Marie' })]);
 
     expect(http.orders.today('market-1')()).toEqual([listedOrder({ customerName: 'Marie' })]);
+  });
+});
+
+describe('The vendor’s answers, sent over HTTP', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('sends an accept once it has been held 5 seconds', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.accept('market-1', 'order-1');
+
+    vi.advanceTimersByTime(4999);
+    expect(http.answersSent()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
+  });
+
+  it('sends a refuse once it has been held 5 seconds', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.refuse('market-1', 'order-1');
+
+    vi.advanceTimersByTime(4999);
+    expect(http.answersSent()).toEqual([]);
+    vi.advanceTimersByTime(1);
+    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/refuse']);
+  });
+
+  it('sends nothing for an answer taken back within 5 seconds', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.accept('market-1', 'order-1');
+    vi.advanceTimersByTime(4999);
+
+    http.orders.takeBack('order-1');
+    vi.advanceTimersByTime(1);
+
+    expect(http.answersSent()).toEqual([]);
   });
 });

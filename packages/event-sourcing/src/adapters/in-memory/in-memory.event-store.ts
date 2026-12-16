@@ -20,6 +20,8 @@ export class InMemoryEventStore implements EventStore, Events {
   // subscriptions get read-after-write latency instead of waiting for the timer.
   private readonly pokes = new Subject<void>();
   private reachable = true;
+  private loadsAnsweredTogether: (() => void)[] = [];
+  private loadsToAnswerTogether = 0;
 
   append(streamId: string, events: DomainEvent[], expectedStreamPosition: number, metadata?: Record<string, unknown>): Promise<void> {
     const streamLength = this.streamOf(streamId).length;
@@ -36,8 +38,13 @@ export class InMemoryEventStore implements EventStore, Events {
     return this.pokes.asObservable();
   }
 
-  load(streamId: string): Promise<StoredEvent[]> {
+  async load(streamId: string): Promise<StoredEvent[]> {
+    await this.inTurnWithTheOthers();
     return this.read(() => this.streamOf(streamId));
+  }
+
+  answerLoadsTogether(count: number): void {
+    this.loadsToAnswerTogether = count;
   }
 
   goUnreachable(): void {
@@ -88,6 +95,20 @@ export class InMemoryEventStore implements EventStore, Events {
 
   head(): Promise<number> {
     return this.read(() => this.log.length === 0 ? 0 : this.log[this.log.length - 1].globalPosition);
+  }
+
+  private inTurnWithTheOthers(): Promise<void> {
+    if (this.loadsToAnswerTogether === 0) {
+      return Promise.resolve();
+    }
+    return new Promise((answer) => {
+      this.loadsAnsweredTogether.push(answer);
+      if (this.loadsAnsweredTogether.length === this.loadsToAnswerTogether) {
+        this.loadsAnsweredTogether.forEach((waiting) => waiting());
+        this.loadsAnsweredTogether = [];
+        this.loadsToAnswerTogether = 0;
+      }
+    });
   }
 
   private read<T>(answer: () => T): Promise<T> {

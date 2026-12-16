@@ -1,10 +1,11 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, distinctUntilChanged, EMPTY, exhaustMap, groupBy, map, merge, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -24,6 +25,22 @@ export class OrdersEffects {
               map((orders) => LoadTodaysOrdersSuccess({ marketId, orders })),
               catchError(() => of(LoadTodaysOrdersFailure({ marketId }))),
             ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  sendHeldAnswer$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HoldAnswer),
+      mergeMap(({ marketId, orderId, answer }) =>
+        timer(5000).pipe(
+          takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.orderId === orderId))),
+          switchMap(() => this.orders.send(marketId, orderId, answer)),
+          map(() => AnswerTaken({ orderId, answer })),
+          catchError((error: HttpErrorResponse) =>
+            of(error.status === 409 ? AnswerRefused({ orderId, refused: error.error.refused }) : AnswerUnsent({ orderId })),
           ),
         ),
       ),

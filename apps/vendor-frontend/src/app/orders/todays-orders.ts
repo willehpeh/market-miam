@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ListedOrder, ListedOrderView } from './listed-order';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ListedOrder } from './listed-order';
+import { OrdersFacade } from './orders.facade';
 import { OrderCard } from './order-card';
 
 @Component({
@@ -8,12 +9,22 @@ import { OrderCard } from './order-card';
   imports: [OrderCard],
   template: `
     @if (listedOrders().length) {
-      <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-        <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ listedOrders().length }}</h2>
-        @for (order of listedOrders(); track order.number()) {
-          <mm-order-card [order]="order" />
-        }
-      </section>
+      @if (newOrders().length) {
+        <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
+          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
+          @for (order of newOrders(); track order.number()) {
+            <mm-order-card [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
+      @if (ordersToHandOver().length) {
+        <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
+          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre · {{ ordersToHandOver().length }}</h2>
+          @for (order of ordersToHandOver(); track order.number()) {
+            <mm-order-card [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
     } @else {
       <div role="status" class="flex flex-col items-center gap-2 px-8 py-16 text-center">
         <span class="mb-2 grid size-16 place-items-center rounded-full bg-surface-sunk text-muted">
@@ -27,7 +38,13 @@ import { OrderCard } from './order-card';
   `,
 })
 export class TodaysOrders {
-  readonly orders = input.required<ListedOrderView[]>();
+  private readonly orders = inject(OrdersFacade);
 
-  protected readonly listedOrders = computed(() => this.orders().map((order) => new ListedOrder(order)));
+  readonly marketId = input.required<string>();
+
+  private readonly today = computed(() => this.orders.today(this.marketId()));
+  protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
+  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || order.closedUnanswered()));
+  protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
+  protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
 }

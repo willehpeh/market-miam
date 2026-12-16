@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 import { listedOrder } from './listed-order.builder';
@@ -7,12 +7,23 @@ export interface OrdersUnderTest {
   orders: OrdersFacade;
   loadAnswered(marketId: string, answer: ListedOrderView[]): void;
   loadFailed(marketId: string): void;
+  answerTaken(marketId: string, orderId: string): void;
+  answerRefused(marketId: string, orderId: string, refused: string): void;
+  answerFailed(marketId: string, orderId: string): void;
 }
 
 const BOURGUIGNON = listedOrder();
 
 export function ordersContract(name: string, create: () => OrdersUnderTest): void {
   describe(`Orders facade contract: ${name}`, () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('holds no orders before it loads', () => {
       const { orders } = create();
 
@@ -52,6 +63,140 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       loadAnswered('market-1', [BOURGUIGNON, listedOrder({ number: 2 })]);
 
       expect(orders.newOrderCount('market-1')()).toBe(2);
+    });
+
+    it('counts only the orders awaiting an answer', () => {
+      const { orders, loadAnswered } = create();
+
+      loadAnswered('market-1', [BOURGUIGNON, listedOrder({ number: 2, state: 'accepted' })]);
+
+      expect(orders.newOrderCount('market-1')()).toBe(1);
+    });
+
+    it('holds an accept on an order awaiting an answer', () => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
+    });
+
+    it('holds a refuse on an order awaiting an answer', () => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      orders.refuse('market-1', BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'refuse' }]);
+    });
+
+    it('holds no answer taken back', () => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      orders.takeBack(BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
+    });
+
+    it('lists an accept the api took as accepted while the list still awaits an answer', () => {
+      const { orders, loadAnswered, answerTaken } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      answerTaken('market-1', BOURGUIGNON.orderId);
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'accepted' }]);
+    });
+
+    it('lists a refuse the api took as refused while the list still awaits an answer', () => {
+      const { orders, loadAnswered, answerTaken } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.refuse('market-1', BOURGUIGNON.orderId);
+
+      answerTaken('market-1', BOURGUIGNON.orderId);
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'refused' }]);
+    });
+
+    it('lists an order as the list says once it no longer awaits an answer, over an answer the api took', () => {
+      const { orders, loadAnswered, answerTaken } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+      answerTaken('market-1', BOURGUIGNON.orderId);
+
+      loadAnswered('market-1', [{ ...BOURGUIGNON, state: 'paid' }]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'paid' }]);
+    });
+
+    it.each(['cancelled', 'expired'])('lists an order %s as the api said, refusing an answer, while the list still awaits one', (refused) => {
+      const { orders, loadAnswered, answerRefused } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      answerRefused('market-1', BOURGUIGNON.orderId, refused);
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: refused }]);
+    });
+
+    it('lists an order the api says already accepted, refusing an answer, as accepted while the list still awaits one', () => {
+      const { orders, loadAnswered, answerRefused } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      answerRefused('market-1', BOURGUIGNON.orderId, 'already-accepted');
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'accepted' }]);
+    });
+
+    it('lists no order dismissed, though a later read lists it', () => {
+      const cancelled = { ...BOURGUIGNON, state: 'cancelled' };
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [cancelled]);
+
+      orders.dismiss(cancelled.orderId);
+      loadAnswered('market-1', [cancelled]);
+
+      expect(orders.today('market-1')()).toEqual([]);
+    });
+
+    it('lists an order whose answer could not be sent as awaiting one, unsent', () => {
+      const { orders, loadAnswered, answerFailed } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      answerFailed('market-1', BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsent: true }]);
+    });
+
+    it('no longer marks an answer unsent once the vendor answers again', () => {
+      const { orders, loadAnswered, answerFailed } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+      answerFailed('market-1', BOURGUIGNON.orderId);
+
+      orders.refuse('market-1', BOURGUIGNON.orderId);
+      orders.takeBack(BOURGUIGNON.orderId);
+
+      expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
+    });
+
+    it('keeps holding an accept through a later read', () => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
     });
 
     it('keeps the orders it holds when a later read fails', () => {

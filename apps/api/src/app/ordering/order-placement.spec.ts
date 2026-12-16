@@ -54,10 +54,7 @@ describe('Placing an order over HTTP', () => {
 
   it('places two orders whose checkouts complete at once at the same stall, numbering them 1 and 2', async () => {
     const accountId = await belleville.holdAnOrder();
-    payments.complete('cs_test_2', {
-      vendorId: 'acme-bakery',
-      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
-    });
+    belleville.holdASecondOrder();
     payments.answerCheckoutsTogether(2);
 
     await Promise.all([

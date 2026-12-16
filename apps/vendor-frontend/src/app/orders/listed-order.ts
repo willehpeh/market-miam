@@ -6,16 +6,26 @@ export interface ListedOrderLineView {
   quantity: number;
 }
 
+export type HeldAnswer = 'accept' | 'refuse';
+
 export interface ListedOrderView {
+  orderId: string;
   number: number;
   lines: ListedOrderLineView[];
   total: number;
   receivedAt: string;
   customerName?: string;
+  state: string;
+  held?: HeldAnswer;
+  unsent?: true;
 }
 
 export class ListedOrder {
   constructor(private readonly view: ListedOrderView) {}
+
+  orderId(): string {
+    return this.view.orderId;
+  }
 
   number(): number {
     return this.view.number;
@@ -35,5 +45,33 @@ export class ListedOrder {
 
   customerName(): string | undefined {
     return this.view.customerName;
+  }
+
+  awaitsAnswer(): boolean {
+    return this.view.state === 'awaiting-answer';
+  }
+
+  isHeld(): boolean {
+    return this.view.held !== undefined;
+  }
+
+  holdsAnAccept(): boolean {
+    return this.view.held === 'accept';
+  }
+
+  answerUnsent(): boolean {
+    return this.view.unsent === true;
+  }
+
+  closedUnanswered(): boolean {
+    return ['cancelled', 'expired'].includes(this.view.state);
+  }
+
+  wasCancelled(): boolean {
+    return this.view.state === 'cancelled';
+  }
+
+  awaitsHandOver(): boolean {
+    return ['accepted', 'paid'].includes(this.view.state);
   }
 }

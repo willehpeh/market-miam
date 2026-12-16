@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { TokenVerifier } from '@market-miam/auth';
+import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
@@ -71,6 +72,34 @@ describe('The vendor’s answer over HTTP', () => {
         },
       }),
     ]);
+  });
+
+  describe('when two orders are answered at once', () => {
+    beforeEach(async () => {
+      belleville.holdASecondOrder();
+      await new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200);
+      app.get(InMemoryEventStore).answerLoadsTogether(2);
+    });
+
+    it('records both accepted, answering 204', async () => {
+      await Promise.all([
+        vendor.acceptOrder('market-1', 'order-1').expect(204),
+        vendor.acceptOrder('market-1', 'order-2').expect(204),
+      ]);
+
+      const accepted = await new EventLog(app).ofType('OrderAccepted');
+      expect(accepted.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
+    });
+
+    it('records both refused, answering 204', async () => {
+      await Promise.all([
+        vendor.refuseOrder('market-1', 'order-1').expect(204),
+        vendor.refuseOrder('market-1', 'order-2').expect(204),
+      ]);
+
+      const refused = await new EventLog(app).ofType('OrderRefused');
+      expect(refused.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
+    });
   });
 
   it('answers 404 to an answer on an order the book never placed', async () => {
