@@ -6,6 +6,7 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
+  EnterCodeHandler,
   CancelOrderHandler,
   CanTakePaymentsHandler,
   CapturesPayments,
@@ -149,6 +150,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     PlaceOrderHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
+    EnterCodeHandler,
     CancelOrderHandler,
     ExpireUnansweredOrdersHandler,
     minutelyUnansweredOrdersSweep,
