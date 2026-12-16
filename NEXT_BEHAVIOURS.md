@@ -74,7 +74,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       against `already-collected`; rejected: finding the order, then *Remettre la commande* recording it, which
       adds a tap and leaves a code shown but not handed over unrecorded; the entry answers `{ outcome, order:
       { number, lines } }`, the lines worded as the list's, never the code, so the screen draws from the answer
-      whatever the list holds; rejected: the order's ID alone, found in a list that carries none (decided 2026-12-16)
+      whatever the list holds; rejected: the order's ID alone, found in a list that carries none; `OrderNotPaidError`
+      409 `{ refused: 'not-paid' }` through a filter of its own on `OrdersController`, the webhooks' left for Stripe
+      to retry; rejected: 422, a status no other refusal uses; 400, which reads as our bug (decided 2026-12-16)
    b. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
       an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
       variant of the catalogue's requests
