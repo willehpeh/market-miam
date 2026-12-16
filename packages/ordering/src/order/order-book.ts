@@ -37,6 +37,7 @@ export class OrderBook extends Aggregate {
   private readonly _noShows = new Set<string>();
   private readonly _endedOrders = new Map<string, OrderEnding>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
+  private readonly _ordersNotPlaced = new Map<string, RefusalReason>();
   private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -218,6 +219,10 @@ export class OrderBook extends Aggregate {
   }
 
   orderForCustomer(orderId: OrderId, at: Instant): OrderForCustomer {
+    const notPlaced = this._ordersNotPlaced.get(orderId.value());
+    if (notPlaced) {
+      return { state: 'not-placed', reason: notPlaced };
+    }
     const closure = this._closures.get(orderId.value()) ?? this._endedOrders.get(orderId.value());
     if (closure) {
       return { state: closure };
@@ -256,6 +261,7 @@ export class OrderBook extends Aggregate {
         break;
       case 'OrderNotPlaced':
         this._holds.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
+        this._ordersNotPlaced.set(event.payload.orderId, event.payload.reason);
         break;
       case 'OrderAccepted':
         this._acceptedOrders.add(event.payload.orderId);
