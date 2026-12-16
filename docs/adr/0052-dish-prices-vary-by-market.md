@@ -145,13 +145,13 @@ snapshotted into the menu event.
 
 ### Frontend
 
-**Read path.** `GET /market-prices` returns the vendor's whole set, which is
+**Read path.** The api returns the vendor's whole set, which is
 what `MarketPricesViews.forVendor` already answers — a point lookup would mean a
 narrower read-model method existing to serve one screen. The client filters by
 market, and the price editor needs every market anyway to know which of its rows
 sets the carte price.
 
-**Screen.** `/dashboard/market-prices/:marketId`, reached from a *Tarifs* link
+**Screen.** A page of its own per market, reached from a *Tarifs* link
 in the market card. The card stops being one big anchor and becomes a container
 holding two links — an anchor cannot nest. Two schedules at one market give two
 cards pointing at one prices URL, which is correct rather than confusing: it is

@@ -28,8 +28,8 @@ whether a public page draws them.
 `CartePricesShown` / `CartePricesHidden`, both with empty payloads. This is the
 idiom `CloseMarketDay`/`ReopenMarketDay` and `MarkItemAsSoldOut`/
 `MarkItemAsAvailable` already use, rather than one setter carrying a boolean:
-events name facts. They sit behind **one idempotent `PUT /storefront/carte-prices
-{ visible }`**, which is equally the availability pair's shape — a vendor flips a
+events name facts. They sit behind **one idempotent route setting the
+visibility**, which is equally the availability pair's shape — a vendor flips a
 switch to state the choice they want, and a re-statement is a domain no-op.
 
 The aggregate folds the pair into one private change, because the guards are

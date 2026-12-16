@@ -36,7 +36,7 @@ the data, so it lands in the same place. This replaces the rebuild at erasure.
 
 ## Consequences
 
-- An erased vendor's `GET /storefront` is a 404, not a body of `SHREDDED`.
+- An erased vendor's storefront reads as a 404, not a body of `SHREDDED`.
 - An erased vendor whose Auth0 user still exists gets a 400 on login, because the app
   registers on boot. Deleting the Auth0 user stays manual.
 - `Storefront` is a separate aggregate and does not know about the erasure. A storefront

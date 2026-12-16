@@ -22,8 +22,8 @@ Two things must hold together:
 
 ## Decision
 
-**An operator assigns a subdomain from the admin app**: `PUT /api/ops/vendors/:vendorId/subdomain
-{ subdomain }`, behind the operator guard, so the operator's Auth0 id reaches the event's metadata.
+**An operator assigns a subdomain from the admin app**, through an idempotent operator route behind the
+operator guard, so the operator's Auth0 id reaches the event's metadata.
 
 **One transaction claims the name and records it.** `AssignSubdomainHandler` runs its work in the
 ambient unit of work (ADR 0035): it loads the vendor, who decides; registers the name in
