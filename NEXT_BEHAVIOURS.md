@@ -15,7 +15,7 @@ As of 2026-12-16.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2a, the day's end, to grill; item 1, the swap to live keys, waits on the gates below it
+  next, item 2a, the day's end: its specs agreed (`docs/DAY-END-SPECS.md`), to build from spec 1; item 1, the swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -67,7 +67,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
    a. the day's end: `RefundsForfeitedOrders` registered, the uncollected orders' projection on
-      `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each minute (decided 2026-12-13)
+      `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each minute, staggered from the
+      expiries': decisions and specs in `docs/DAY-END-SPECS.md`
    b. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
@@ -153,9 +154,10 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
-10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected: ask again
-    at `min(endsAt, now + 15 minutes)` instead — when Honeycomb shows `FindLiveMarketDay` near the top (decided
-    2026-12-13)
+10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
+    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its runs head-sampled as the polls
+    are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time indexed, a day's
+    end re-armed when Market Days moves it (decided 2026-12-16)
 
 ## Product
 
