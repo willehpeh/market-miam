@@ -233,7 +233,8 @@ export class OrderBook extends Aggregate {
     }
     const code = this._paidOrders.get(orderId.value());
     if (code) {
-      return { state: this._noShows.has(orderId.value()) ? 'not-collected' : 'paid', code };
+      const state = this._noShows.has(orderId.value()) ? 'not-collected' : 'paid';
+      return this._day.isBefore(at.inParis().date()) ? { state } : { state, code };
     }
     if (this._acceptedOrders.has(orderId.value())) {
       return { state: 'accepted' };
