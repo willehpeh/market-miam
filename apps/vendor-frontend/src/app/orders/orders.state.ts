@@ -39,7 +39,11 @@ export const initialState: OrdersState = {
 };
 
 function holding(state: OrdersState, orderId: string, answer: HeldAnswer): OrdersState {
-  return { ...state, heldAnswers: { ...state.heldAnswers, [orderId]: answer } };
+  return {
+    ...state,
+    heldAnswers: { ...state.heldAnswers, [orderId]: answer },
+    unsent: state.unsent.filter((unsentId) => unsentId !== orderId),
+  };
 }
 
 export const ordersFeature = createFeature({
