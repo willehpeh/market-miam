@@ -1,16 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { PostgresHarness, startPostgres } from '@market-miam/testing';
-import { Clock, Url } from '@market-miam/common';
+import { Url } from '@market-miam/common';
 import { EventStore, SHREDDED } from '@market-miam/event-sourcing';
-import { bootProductionApp } from './testing/api-production-app';
 import { eventually } from './testing/api-postgres-app';
-import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { StripeCustomer } from './testing/stripe-customer';
-import { StripeDelivery } from './testing/stripe-delivery';
-import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
+import { Production } from './testing/production';
 import { SweepsByHand } from './testing/sweeps-by-hand';
 import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
@@ -70,8 +66,7 @@ const refused = ['Tom'];
 type ListedOrder = { orderId: string; number: number; customerName: string; state: string };
 
 describe('A market day at Sceaux, three vendors at once', () => {
-  let postgres: PostgresHarness;
-  let auth0: FakeAuth0;
+  let production: Production;
   let stripe: FakeStripe;
   let stripeUrl: string;
   let app: INestApplication;
@@ -85,28 +80,14 @@ describe('A market day at Sceaux, three vendors at once', () => {
   const listOf = async (stall: number) => (await vendors[stall].api.todaysOrders(sceaux.id)).body as ListedOrder[];
 
   beforeAll(async () => {
-    postgres = await startPostgres();
-    auth0 = new FakeAuth0();
-    stripe = new FakeStripe();
-    stripeUrl = await stripe.start();
-    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
     clock = new FakeClock(`${TUESDAY}T07:30:00.000Z`);
-    app = await bootProductionApp({
-      connectionString: postgres.connectionString,
-      auth0Issuer: await auth0.start(),
-      stripeUrl,
-      clock,
-      sweeps,
-    });
-    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
+    production = await Production.boot({ clock, sweeps });
+    ({ app, stripe, stripeUrl } = production);
     vendors = await Promise.all(stalls.map((stall) => VendorTakingOrders.onboard(app, stripe, stall)));
   });
 
   afterAll(async () => {
-    await app?.close();
-    await auth0?.stop();
-    await stripe?.stop();
-    await postgres?.stop();
+    await production?.stop();
   });
 
   it('opens the same Tuesday at Sceaux for three vendors, each with their own menu', async () => {

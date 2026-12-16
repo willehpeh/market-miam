@@ -1,15 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { PostgresHarness, startPostgres } from '@market-miam/testing';
-import { Clock, Url } from '@market-miam/common';
-import { bootProductionApp } from './testing/api-production-app';
+import { Url } from '@market-miam/common';
 import { eventually } from './testing/api-postgres-app';
-import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { StripeCustomer } from './testing/stripe-customer';
-import { StripeDelivery } from './testing/stripe-delivery';
-import { PAYMENTS_EVENT_DESTINATION } from './testing/stripe-events';
+import { Production } from './testing/production';
 import { SweepsByHand } from './testing/sweeps-by-hand';
 import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
@@ -29,8 +25,7 @@ const rose = {
 type ListedOrder = { orderId: string; customerName: string; state: string };
 
 describe('A day its vendor closed by hand', () => {
-  let postgres: PostgresHarness;
-  let auth0: FakeAuth0;
+  let production: Production;
   let stripe: FakeStripe;
   let stripeUrl: string;
   let app: INestApplication;
@@ -45,23 +40,15 @@ describe('A day its vendor closed by hand', () => {
   const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
   beforeAll(async () => {
-    postgres = await startPostgres();
-    auth0 = new FakeAuth0();
-    stripe = new FakeStripe();
-    stripeUrl = await stripe.start();
-    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
     clock = new FakeClock(`${SATURDAY}T08:30:00.000Z`);
-    app = await bootProductionApp({ connectionString: postgres.connectionString, auth0Issuer: await auth0.start(), stripeUrl, clock, sweeps });
-    stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, app.get(Clock)));
+    production = await Production.boot({ clock, sweeps });
+    ({ app, stripe, stripeUrl } = production);
     vendor = await VendorTakingOrders.onboard(app, stripe, rose);
     await vendor.api.setMenu(bourgLaReine.id, SATURDAY, ['gratin']).expect(200);
   });
 
   afterAll(async () => {
-    await app?.close();
-    await auth0?.stop();
-    await stripe?.stop();
-    await postgres?.stop();
+    await production?.stop();
   });
 
   it('takes two orders, one paid and the other awaiting an answer', async () => {
