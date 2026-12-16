@@ -71,6 +71,16 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
     });
 
+    it('keeps holding an accept through a later read', () => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON]);
+      orders.accept('market-1', BOURGUIGNON.orderId);
+
+      loadAnswered('market-1', [BOURGUIGNON]);
+
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
+    });
+
     it('keeps the orders it holds when a later read fails', () => {
       const { orders, loadAnswered, loadFailed } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
