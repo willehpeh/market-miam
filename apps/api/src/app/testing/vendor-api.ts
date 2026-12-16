@@ -100,6 +100,14 @@ export class VendorApi {
     return this.call('put', `/market-days/${marketId}/${date}/items/${itemId}/availability`).send({ soldOut: false });
   }
 
+  markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): Test {
+    return this.call('put', this.variantAvailability(marketId, date, itemId, variantId)).send({ soldOut: true });
+  }
+
+  markVariantAvailable(marketId: string, date: string, itemId: string, variantId: string): Test {
+    return this.call('put', this.variantAvailability(marketId, date, itemId, variantId)).send({ soldOut: false });
+  }
+
   provideLegalIdentity(identity: object): Test {
     return this.call('put', '/legal-identity').send(identity);
   }
@@ -146,6 +154,10 @@ export class VendorApi {
 
   handOverWithoutCode(marketId: string, orderId: string): Test {
     return this.call('post', `/orders/today/${marketId}/${orderId}/hand-over-without-code`);
+  }
+
+  private variantAvailability(marketId: string, date: string, itemId: string, variantId: string): string {
+    return `/market-days/${marketId}/${date}/items/${itemId}/variants/${encodeURIComponent(variantId)}/availability`;
   }
 
   private call(verb: Verb, path: string): Test {
