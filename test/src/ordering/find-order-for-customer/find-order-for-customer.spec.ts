@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderPlaced, paymentTaken } from '../order-events';
 
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
@@ -29,5 +29,11 @@ describe('Find Order For Customer', () => {
     given(orderPlaced(), orderAccepted());
 
     expect(await find()).toEqual({ state: 'accepted' });
+  });
+
+  it('answers an order paid, with its code', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken({ code: '123456' }));
+
+    expect(await find()).toEqual({ state: 'paid', code: '123456' });
   });
 });
