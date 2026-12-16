@@ -120,6 +120,14 @@ export class VendorApi {
     return this.call('post', `/orders/today/${marketId}/${orderId}/refusal`);
   }
 
+  enterCode(marketId: string, code: string): Test {
+    return this.call('post', `/orders/today/${marketId}/code`).send({ code });
+  }
+
+  handOverWithoutCode(marketId: string, orderId: string): Test {
+    return this.call('post', `/orders/today/${marketId}/${orderId}/codeless-hand-over`);
+  }
+
   private call(verb: Verb, path: string): Test {
     return request(this.app.getHttpServer())[verb](path).set('Authorization', `Bearer ${this.token}`);
   }
