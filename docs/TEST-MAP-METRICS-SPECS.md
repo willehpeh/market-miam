@@ -37,8 +37,9 @@ Decided 2026-12-16:
 6. each file's duration from a nightly log, Vitest's default reporter, its colours and timestamps stripped
 7. a run added to the timings keeps each file's last 5, with each run's date and machine
 8. each file on the map carries its average and number of runs
+9. when the timings were taken, earliest to latest, and on which machines, for the legend (found wiring the page)
 
 Then the page by hand, seen before and after; `record-timings.mjs`, run once; the CI step; a section in CLAUDE.md on
-refreshing the timings. Unverified: whether Angular's unit-test builder writes a JSON report.
+refreshing the timings. Angular's unit-test builder writes a JSON report (`--reporters=json --outputFile`), each spec by its real path.
 
 Then a wide refactor sweep.
