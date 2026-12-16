@@ -8,6 +8,7 @@ import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, HandOverWithoutCod
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
+import { OrderNotPaidFilter } from './order-not-paid.filter';
 import { UnknownOrderFilter } from './unknown-order.filter';
 import { CodeEntryAttemptsInterceptor } from './code-entry-attempts.interceptor';
 import { TooManyAttemptsFilter } from './too-many-attempts.filter';
@@ -17,7 +18,7 @@ const TodaysOrdersQuery = z.object({ market: z.string() });
 const CodeEntryRequest = z.object({ code: z.string() });
 
 @Controller('orders')
-@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, TooManyAttemptsFilter)
+@UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, OrderNotPaidFilter, TooManyAttemptsFilter)
 export class OrdersController {
   constructor(
     private readonly queries: QueryGateway,
