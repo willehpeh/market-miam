@@ -16,6 +16,7 @@ import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
 const TUESDAY = '2026-12-22';
+const NEXT_TUESDAY = '2026-12-29';
 
 const sceaux = { id: 'market-1', name: 'Marché de Sceaux', codePostal: '92330', town: 'Sceaux' };
 
@@ -254,5 +255,20 @@ describe('A market day at Sceaux, three vendors at once', () => {
       expect(payload['customerEmail']).toBe(SHREDDED);
       expect(payload['customerName']).toBe(SHREDDED);
     });
+  });
+
+  it('opens next Tuesday with every list empty, a new order numbered 1 again', async () => {
+    clock.moveTo(`${NEXT_TUESDAY}T07:30:00.000Z`);
+    const { api, subdomain, accountId } = vendors[customer('Léa').stall];
+    await api.setMenu(sceaux.id, NEXT_TUESDAY, ['bourguignon', 'tarte']).expect(200);
+
+    expect(await Promise.all(vendors.map((_, stall) => listOf(stall)))).toEqual([[], [], []]);
+    const checkout = await Visitor.at(app, customer('Léa').address)
+      .startCheckout(subdomain, { marketId: sceaux.id, basket: [{ dishId: 'tarte', quantity: 2 }], customerName: 'Léa' })
+      .expect(200);
+    await new StripeCustomer(stripeUrl, FAKE_STRIPE_KEY, accountId, customer('Léa').email).pays(new Url(checkout.body.url));
+
+    const orders = await eventually(() => listOf(customer('Léa').stall), (listed) => listed.length === 1);
+    expect(orders).toEqual([expect.objectContaining({ number: 1, customerName: 'Léa', state: 'awaiting-answer' })]);
   });
 });
