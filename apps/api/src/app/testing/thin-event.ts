@@ -2,14 +2,7 @@ export class ThinEvent {
   private constructor(private readonly fields: Record<string, unknown>) {}
 
   static accountChanged(id: string, type: string, accountId: string, created: string): ThinEvent {
-    return new ThinEvent({
-      id,
-      object: 'v2.core.event',
-      type,
-      livemode: false,
-      created,
-      related_object: { id: accountId, type: 'v2.core.account', url: `/v2/core/accounts/${accountId}` },
-    });
+    return ThinEvent.onPlatform(id, type, created, { id: accountId, type: 'v2.core.account', url: `/v2/core/accounts/${accountId}` });
   }
 
   static checkoutCompleted(id: string, checkoutId: string, accountId: string, created: string): ThinEvent {
@@ -36,7 +29,11 @@ export class ThinEvent {
     return ThinEvent.onAccount(id, type, accountId, created, { id: paymentId, type: 'payment_intent', url: `/v1/payment_intents/${paymentId}` });
   }
 
-  private static onAccount(id: string, type: string, accountId: string, created: string, relatedObject: object): ThinEvent {
+  static onPlatform(id: string, type: string, created: string, relatedObject: object): ThinEvent {
+    return new ThinEvent({ id, object: 'v2.core.event', type, livemode: false, created, related_object: relatedObject });
+  }
+
+  static onAccount(id: string, type: string, accountId: string, created: string, relatedObject: object): ThinEvent {
     return new ThinEvent({ id, object: 'v2.core.event', type, livemode: false, created, context: accountId, related_object: relatedObject });
   }
 
