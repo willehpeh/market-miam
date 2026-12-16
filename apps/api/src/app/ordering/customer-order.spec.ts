@@ -72,4 +72,14 @@ describe('The customer’s order over HTTP', () => {
 
     await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(409, { refused: 'expired' });
   });
+
+  it('answers 429 past 300 calls in 10 minutes from one visitor, the status query and the cancel counted together, Check out’s attempts apart', async () => {
+    for (let call = 1; call <= 150; call++) {
+      await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200);
+      await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(204);
+    }
+
+    await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(429);
+    await customer.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(400);
+  });
 });
