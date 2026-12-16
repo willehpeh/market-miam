@@ -46,3 +46,5 @@ export * from './unknown-refund.error';
 export * from './unknown-dispute.error';
 export * from './order-for-customer';
 export * from './order-state';
+export * from './listed-order-line';
+export * from './order-at-the-stall';

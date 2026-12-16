@@ -13,6 +13,8 @@ describe('Enter Code', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
+  const lines = [{ name: 'Dish', quantity: 2 }, { name: 'Another dish · Small', quantity: 1 }];
+
   const paidOrder = (orderId: string, code: string, number = 1): DomainEvent[] =>
     [orderPlaced({ orderId, number }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
 
@@ -27,7 +29,7 @@ describe('Enter Code', () => {
 
     expect(entry).toEqual({
       outcome: 'collected',
-      order: { number: 2, lines: [{ name: 'Dish', quantity: 2 }, { name: 'Another dish · Small', quantity: 1 }] },
+      order: { number: 2, lines },
     });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ orderId: 'another-order-id', collectedAt: '2026-11-21T11:50:00.000Z' }) }),
@@ -74,7 +76,7 @@ describe('Enter Code', () => {
 
     const entry = await enterAt('2026-11-21T13:20:00.000Z', '123456');
 
-    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(entry).toEqual({ outcome: 'collected', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T13:20:00.000Z' }) }),
     ]);
@@ -108,7 +110,7 @@ describe('Enter Code', () => {
 
     const entry = await enterAt('2026-11-21T11:50:00.000Z', '123456');
 
-    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(entry).toEqual({ outcome: 'collected', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
@@ -124,7 +126,7 @@ describe('Enter Code', () => {
 
     const entry = await enterAt('2026-11-21T11:50:00.000Z', '123456');
 
-    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('order-id') });
+    expect(entry).toEqual({ outcome: 'collected', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);

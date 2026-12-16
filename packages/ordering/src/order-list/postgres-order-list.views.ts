@@ -1,7 +1,7 @@
 import { LocalDate } from '@market-miam/common';
 import { Queryable } from '@market-miam/event-sourcing';
-import { OrderId, OrderState, VendorMarketDay } from '../order';
-import { ListedOrder, ListedOrderLine } from './listed-order';
+import { ListedOrderLine, OrderId, OrderState, VendorMarketDay } from '../order';
+import { ListedOrder } from './listed-order';
 import { OrderListViews } from './order-list-views';
 import { OrderListViewStore } from './order-list-view.store';
 

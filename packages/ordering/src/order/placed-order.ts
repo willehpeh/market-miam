@@ -7,6 +7,7 @@ import { OrderForCustomer } from './order-for-customer';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { Receipt } from './receipt';
+import { OrderAtTheStall } from './order-at-the-stall';
 
 export type Hold = { paymentId: string; accountId: string };
 
@@ -23,6 +24,7 @@ export class PlacedOrder {
     readonly hold: Hold,
     private readonly _answerBy: Instant,
     private readonly _receipt: Receipt,
+    readonly atTheStall: OrderAtTheStall,
   ) {}
 
   accept() {
