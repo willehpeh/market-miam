@@ -70,7 +70,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
       `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
       each ending on its act, as the vendor's answer does; rejected: a GET or QUERY, safe methods for a write that
-      records every entry; one route for both (decided 2026-12-16)
+      records every entry; one route for both; typing the code collects the order in one step, answered `collected`,
+      against `already-collected`; rejected: finding the order, then *Remettre la commande* recording it, which
+      adds a tap and leaves a code shown but not handed over unrecorded (decided 2026-12-16)
    b. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
       an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
       variant of the catalogue's requests
@@ -84,7 +86,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
    whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking
    payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in three pairs,
-   *12 34 56*, a code matching no paid order said above the keypad, its digits kept, and one whose order was already
+   *12 34 56*, the order found shown handed over, with no *Remettre la commande* (frame 6 redrawn, decided
+   2026-12-16), a code matching no paid order said above the keypad, its digits kept, and one whose order was already
    collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so; *remis sans code*
    (frame 8); the pause (frames 9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; a dish
    with variants marked variant by variant, and the forms minting each variant's ID and sending it back on a revision;
