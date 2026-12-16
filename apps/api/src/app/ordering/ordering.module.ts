@@ -67,6 +67,7 @@ import {
 import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
+import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
 import { MarketDaysPaymentAccountRequests } from './market-days-payment-account-requests';
 import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
@@ -96,6 +97,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
   imports: [ClockModule],
   controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, CustomerOrderController, StorefrontOrderingController, OrdersController],
   providers: [
+    ConflictRetries,
     { provide: Merchants, useFactory: (events: VendorScopedEvents) => new Merchants(events), inject: [VendorScopedEvents] },
     {
       provide: STRIPE_EVENT_DESTINATIONS,
