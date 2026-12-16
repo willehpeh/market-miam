@@ -1,0 +1,2438 @@
+{
+  "apps/admin-frontend/src/app/accounts/accounts.spec.ts": [
+    {
+      "ms": 110,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/app.spec.ts": [
+    {
+      "ms": 38,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/assignments/assignments.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/core/auth/auth.spec.ts": [
+    {
+      "ms": 17,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/core/auth/dev-auth.interceptor.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/erasures/erasures.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/invitations/invitations.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/operator/operator-fakes.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/admin-frontend/src/app/operator/operator-page.spec.ts": [
+    {
+      "ms": 384,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/concurrency-conflict.spec.ts": [
+    {
+      "ms": 152,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/dev-seed.spec.ts": [
+    {
+      "ms": 231,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/master-keyring.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/poll-schedule.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/retry-backoff.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/subscription-health.spec.ts": [
+    {
+      "ms": 224,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/subscriptions.spec.ts": [
+    {
+      "ms": 162,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/tracing/command-gateway.spec.ts": [
+    {
+      "ms": 366,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/tracing/consumer.spec.ts": [
+    {
+      "ms": 136,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/tracing/polling-subscription.tracing.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/tracing/postgres-notifications.spec.ts": [
+    {
+      "ms": 130,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/event-sourcing/tracing/query-gateway.spec.ts": [
+    {
+      "ms": 196,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/lineage/lineage.spec.ts": [
+    {
+      "ms": 154,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/catalogue-burst.scenario.ts": [
+    {
+      "ms": 2168,
+      "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/market-days/catalogue-photo-signature.spec.ts": [
+    {
+      "ms": 146,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/catalogue-rebuild.spec.ts": [
+    {
+      "ms": 223,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/catalogue.spec.ts": [
+    {
+      "ms": 1086,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/erase-vendor.spec.ts": [
+    {
+      "ms": 546,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/invite-vendor.spec.ts": [
+    {
+      "ms": 116,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/legal-identity.spec.ts": [
+    {
+      "ms": 378,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-availability.spec.ts": [
+    {
+      "ms": 628,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-bilan.spec.ts": [
+    {
+      "ms": 434,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-close.spec.ts": [
+    {
+      "ms": 462,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-menu.spec.ts": [
+    {
+      "ms": 296,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-pause.spec.ts": [
+    {
+      "ms": 415,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-phase.spec.ts": [
+    {
+      "ms": 162,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-rebuild.spec.ts": [
+    {
+      "ms": 165,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-unrated.spec.ts": [
+    {
+      "ms": 340,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-day-upcoming.spec.ts": [
+    {
+      "ms": 174,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-prices-rebuild.spec.ts": [
+    {
+      "ms": 196,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-prices.spec.ts": [
+    {
+      "ms": 744,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-schedule-rebuild.spec.ts": [
+    {
+      "ms": 219,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/market-schedule.spec.ts": [
+    {
+      "ms": 610,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/public-storefront.spec.ts": [
+    {
+      "ms": 968,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/selling-record.spec.ts": [
+    {
+      "ms": 264,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/shred-sweep.spec.ts": [
+    {
+      "ms": 125,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-carte-prices.spec.ts": [
+    {
+      "ms": 190,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-cover-photo-signature.spec.ts": [
+    {
+      "ms": 132,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-cover-photo.spec.ts": [
+    {
+      "ms": 142,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-edit.spec.ts": [
+    {
+      "ms": 153,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-opener.spec.ts": [
+    {
+      "ms": 220,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-projection.spec.ts": [
+    {
+      "ms": 170,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-publish.spec.ts": [
+    {
+      "ms": 270,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-rebuild.spec.ts": [
+    {
+      "ms": 208,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/storefront-view.spec.ts": [
+    {
+      "ms": 232,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/variant-ids.spec.ts": [
+    {
+      "ms": 165,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/vat-rates.spec.ts": [
+    {
+      "ms": 255,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/market-days/vendor-registration.spec.ts": [
+    {
+      "ms": 139,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/accounts/auth0-accounts.module.spec.ts": [
+    {
+      "ms": 114,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/accounts/auth0-accounts.spec.ts": [
+    {
+      "ms": 86,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/accounts/auth0-vendor-accounts.contract.spec.ts": [
+    {
+      "ms": 78,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/accounts/auth0-vendor-accounts.spec.ts": [
+    {
+      "ms": 67,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/operator-lineage.interceptor.spec.ts": [
+    {
+      "ms": 82,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ops/ops.spec.ts": [
+    {
+      "ms": 750,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/at-the-stall.spec.ts": [
+    {
+      "ms": 869,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/attempt-windows.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/checkout-attempts.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/checkout.spec.ts": [
+    {
+      "ms": 1442,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/closing-the-day.spec.ts": [
+    {
+      "ms": 308,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/code-entry-attempts.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/customer-details-erasure.spec.ts": [
+    {
+      "ms": 217,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/customer-order.spec.ts": [
+    {
+      "ms": 1175,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/market-days-trading-days.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/order-answers.spec.ts": [
+    {
+      "ms": 609,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/order-holds.spec.ts": [
+    {
+      "ms": 505,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/order-placement.spec.ts": [
+    {
+      "ms": 608,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/payment-account-registration.spec.ts": [
+    {
+      "ms": 362,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/payment-account.spec.ts": [
+    {
+      "ms": 551,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/payment-events-subscription.spec.ts": [
+    {
+      "ms": 135,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/payment-recording.spec.ts": [
+    {
+      "ms": 1063,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/random-collection-codes.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/storefront-ordering.spec.ts": [
+    {
+      "ms": 250,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe-account-notices.spec.ts": [
+    {
+      "ms": 251,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/event-destination-id.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/fake-event-destinations.contract.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/signature.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/signing-secret.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-event-destination.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-event-destinations.contract.spec.ts": [
+    {
+      "ms": 30,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-event-destinations.sandbox.ts": [
+    {
+      "ms": 663,
+      "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-event-destinations.spec.ts": [
+    {
+      "ms": 54,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payment-accounts.contract.spec.ts": [
+    {
+      "ms": 91,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payment-accounts.sandbox.ts": [
+    {
+      "ms": 83188,
+      "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payment-accounts.spec.ts": [
+    {
+      "ms": 211,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payments.contract.spec.ts": [
+    {
+      "ms": 290,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payments.sandbox.ts": [
+    {
+      "ms": 56077,
+      "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe-payments.spec.ts": [
+    {
+      "ms": 510,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/stripe.module.spec.ts": [
+    {
+      "ms": 81,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/stripe/subscribes-to-payment-events.spec.ts": [
+    {
+      "ms": 212,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/the-days-end.spec.ts": [
+    {
+      "ms": 346,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/todays-orders.spec.ts": [
+    {
+      "ms": 370,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/persistence/in-memory-polling.spec.ts": [
+    {
+      "ms": 150,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/persistence/postgres-persistence.module.spec.ts": [
+    {
+      "ms": 72,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/request-shape.spec.ts": [
+    {
+      "ms": 1070,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/required-settings.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/signed-uploads/cloudinary-signature.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/signed-uploads/cloudinary-signed-uploads.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/token-verifier.factory.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/vendor-lifecycle.scenario.ts": [
+    {
+      "ms": 11643,
+      "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/poll-sampler.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/source-code-offer.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/app.routes.spec.ts": [
+    {
+      "ms": 630,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/core/storefront-host.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/basket/basket-fakes.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/basket/basket-page.spec.ts": [
+    {
+      "ms": 445,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/basket/basket.spec.ts": [
+    {
+      "ms": 68,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/carte/carte-page.spec.ts": [
+    {
+      "ms": 271,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/cgv/cgv-page.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/layout/storefront-footer.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/layout/storefront-layout.spec.ts": [
+    {
+      "ms": 20,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/mentions-legales/mentions-legales-page.spec.ts": [
+    {
+      "ms": 30,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/ordering/ordering.spec.ts": [
+    {
+      "ms": 617,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/storefront-metadata.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/storefront-page.spec.ts": [
+    {
+      "ms": 1035,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/storefront-view-model.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/storefront.spec.ts": [
+    {
+      "ms": 41,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/app.spec.ts": [
+    {
+      "ms": 29,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/catalogue/add-item.spec.ts": [
+    {
+      "ms": 1962,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/catalogue/catalogue-list.spec.ts": [
+    {
+      "ms": 109,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/catalogue/catalogue-page.spec.ts": [
+    {
+      "ms": 20,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/catalogue/catalogue.spec.ts": [
+    {
+      "ms": 398,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/catalogue/reorder-items.spec.ts": [
+    {
+      "ms": 39,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/auth/auth.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/auth/authenticated.guard.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/auth/dev-auth.interceptor.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/cloudinary-url.pipe.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/dismiss-on-outside-press.spec.ts": [
+    {
+      "ms": 28,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/layout.spec.ts": [
+    {
+      "ms": 29,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/notifications/error.interceptor.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/dashboard/dashboard.spec.ts": [
+    {
+      "ms": 1753,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/landing/landing.spec.ts": [
+    {
+      "ms": 24,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/legal-identity/legal-identity-form.spec.ts": [
+    {
+      "ms": 1480,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/legal-identity/legal-identity.spec.ts": [
+    {
+      "ms": 36,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/legal-identity/recherche-entreprises.company-registry.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-days/bilan/bilan.spec.ts": [
+    {
+      "ms": 143,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-days/live-screen/live-screen.spec.ts": [
+    {
+      "ms": 306,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-days/market-day.spec.ts": [
+    {
+      "ms": 306,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-days/menu-editor.spec.ts": [
+    {
+      "ms": 186,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-prices/market-prices.spec.ts": [
+    {
+      "ms": 19,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/market-prices/price-editor.spec.ts": [
+    {
+      "ms": 188,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/markets/add-schedule.spec.ts": [
+    {
+      "ms": 435,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/markets/market-schedule.spec.ts": [
+    {
+      "ms": 152,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/markets/markets-list.spec.ts": [
+    {
+      "ms": 57,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/onboarding/onboarding.launch.spec.ts": [
+    {
+      "ms": 226,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/onboarding/onboarding.spec.ts": [
+    {
+      "ms": 21,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/onboarding/welcome.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/orders/orders-fakes.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/orders/orders.polling.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/orders/orders.spec.ts": [
+    {
+      "ms": 15,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/account-prefill.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/back-to-stripe-screen.spec.ts": [
+    {
+      "ms": 15,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/connect-stripe-screen.spec.ts": [
+    {
+      "ms": 54,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/payment-account-fakes.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/payment-account.spec.ts": [
+    {
+      "ms": 52,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/payment-account/stripe.account-tokens.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/qr-code/branded-qr-code.spec.ts": [
+    {
+      "ms": 101,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/qr-code/qr-code-screen.spec.ts": [
+    {
+      "ms": 143,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/selling-record/selling-record.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/storefront/cloudinary.photo-uploads.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/storefront/photo-downscale.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/storefront/storefront-form.spec.ts": [
+    {
+      "ms": 141,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/storefront/storefront.spec.ts": [
+    {
+      "ms": 54,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/vat-rates/vat-rates-screen.spec.ts": [
+    {
+      "ms": 246,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/vat-rates/vat-rates.routes.spec.ts": [
+    {
+      "ms": 35,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/vendor/vendor.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/auth.integration.spec.ts": [
+    {
+      "ms": 321,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/auth0-operator-token-verifier.spec.ts": [
+    {
+      "ms": 455,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/auth0-token-verifier.spec.ts": [
+    {
+      "ms": 372,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/current-vendor-guarded.rule.spec.ts": [
+    {
+      "ms": 67,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/operator-auth.integration.spec.ts": [
+    {
+      "ms": 128,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/auth/operator-lineage-guarded.rule.spec.ts": [
+    {
+      "ms": 64,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/date-clock.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/email.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/image-reference.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/instant.spec.ts": [
+    {
+      "ms": 18,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/local-date-time.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/local-date.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/local-time.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/phone-number.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/common/url.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/application.event-store.contract.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/application.event-store.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/checkpoint-decorator.rule.spec.ts": [
+    {
+      "ms": 72,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/checkpointed-projection.decorator.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-checkpoint.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-data-encryption-key-store.contract.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-data-encryption-key-store.outage.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-event-store.contract.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-event-store.outage.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-event-store.seeding.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/in-memory-events.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/lineage.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/master-keyring.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/polling-subscription.contract.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres-notifications.spec.ts": [
+    {
+      "ms": 99,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres-unit-of-work.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres/postgres-data-encryption-key-store.container.spec.ts": [
+    {
+      "ms": 349,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres/postgres-event-store.container.spec.ts": [
+    {
+      "ms": 429,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres/postgres-notifications.container.spec.ts": [
+    {
+      "ms": 1348,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres/postgres-subscription.container.spec.ts": [
+    {
+      "ms": 238,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/postgres/schema.container.spec.ts": [
+    {
+      "ms": 25,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/shredding-event-store.contract.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/shredding.event-store.spec.ts": [
+    {
+      "ms": 16,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days-to-ordering/market-days-to-ordering.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/add-item-to-catalogue/add-item-to-catalogue.spec.ts": [
+    {
+      "ms": 21,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/amend-market-schedule/amend-market-schedule.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/assign-subdomain/assign-subdomain.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/cancel-market-schedule/cancel-market-schedule.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/catalogue-view/catalogue-view.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/catalogue-view/find-vendor-catalogue.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/catalogue-view/in-memory-catalogue-views.contract.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/change-item-photo/change-item-photo.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/close-market-day/close-market-day.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/closes-vendor-accounts/closes-vendor-accounts.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/customer-storefront/find-customer-storefront.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/declare-absence/declare-absence.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/edit-storefront-information/edit-storefront-information.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/erase-vendor/erase-vendor.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/erases-vendors/erases-vendors.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/hide-carte-prices/hide-carte-prices.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/in-memory-vendor-accounts.contract.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/in-memory-vendor-legal-identity-views.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/in-memory-vendor-storefront-views.contract.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/invite-vendor/invite-vendor.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/live-market-day/find-live-market-day.spec.ts": [
+    {
+      "ms": 23,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/mark-item-as-available/mark-item-as-available.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/mark-item-as-sold-out/mark-item-as-sold-out.spec.ts": [
+    {
+      "ms": 17,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/mark-variant-as-available/mark-variant-as-available.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/mark-variant-as-sold-out/mark-variant-as-sold-out.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-day-view/in-memory-market-day-views.contract.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-day-view/market-day-view.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-prices-view/in-memory-market-prices-views.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-prices-view/market-prices-view.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/find-market-day.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/find-unrated-market-days.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/find-upcoming-market-days.spec.ts": [
+    {
+      "ms": 40,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/find-vendor-schedules.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/in-memory-market-schedule-views.contract.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-schedule-view/market-schedule-view.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/open-storefront/open-storefront.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/opens-storefronts/opens-storefronts.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/opens-vendor-accounts/opens-vendor-accounts.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/pause-online-orders/pause-online-orders.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-catalogue-views.container.spec.ts": [
+    {
+      "ms": 341,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-market-day-views.container.spec.ts": [
+    {
+      "ms": 450,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-market-prices-views.container.spec.ts": [
+    {
+      "ms": 106,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-market-schedule-views.container.spec.ts": [
+    {
+      "ms": 175,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-subdomain-registry.container.spec.ts": [
+    {
+      "ms": 198,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-vendor-legal-identity-views.container.spec.ts": [
+    {
+      "ms": 70,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/postgres-vendor-storefront-views.container.spec.ts": [
+    {
+      "ms": 236,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/transactional-processor.container.spec.ts": [
+    {
+      "ms": 70,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/postgres/transactional-projection.container.spec.ts": [
+    {
+      "ms": 130,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/provide-vendor-legal-identity/provide-vendor-legal-identity.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/publish-storefront/publish-storefront.spec.ts": [
+    {
+      "ms": 10,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/record-bilan/record-bilan.spec.ts": [
+    {
+      "ms": 16,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/record-vendor-account-closed/record-vendor-account-closed.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/record-vendor-account-opened/record-vendor-account-opened.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/register-market-schedule/register-market-schedule.spec.ts": [
+    {
+      "ms": 11,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/register-vendor/register-vendor.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/reopen-market-day/reopen-market-day.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/reorder-items/reorder-items.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/resume-online-orders/resume-online-orders.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/retire-item/retire-item.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/revise-item/revise-item.spec.ts": [
+    {
+      "ms": 10,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/selling-record/find-selling-record.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/set-market-day-menu/set-market-day-menu.spec.ts": [
+    {
+      "ms": 14,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/set-market-prices/set-market-prices.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/set-storefront-cover-photo/set-storefront-cover-photo.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/set-vat-rates/set-vat-rates.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/show-carte-prices/show-carte-prices.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/subdomain-registry/blueprint-hosts.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/subdomain-registry/in-memory-subdomain-registry.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-legal-identity-view/vendor-legal-identity-view.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-personal-data-fields.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-storefront-view/find-subdomain-of.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-storefront-view/find-vendor-publishing-at.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-storefront-view/is-storefront-published.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/vendor-storefront-view/vendor-storefront-view.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/no-accessors.rule.spec.ts": [
+    {
+      "ms": 55,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/accept-order/accept-order.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/cancel-order/cancel-order.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/captures-payments/captures-payments.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/checks-payment-accounts/checks-payment-accounts.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/continue-onboarding/continue-onboarding.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/creates-payment-accounts/creates-payment-accounts.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/detect-payment-account-update/detect-payment-account-update.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/end-uncollected-orders/end-uncollected-orders.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/enter-code/enter-code.spec.ts": [
+    {
+      "ms": 11,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/erase-customer-details/erase-customer-details.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/expire-unanswered-orders/expire-unanswered-orders.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/fail-payment-account-registration/fail-payment-account-registration.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/find-order-for-customer/find-order-for-customer.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/find-receipt/find-receipt.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/hand-over-without-code/hand-over-without-code.spec.ts": [
+    {
+      "ms": 10,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-market-day-key-store.contract.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-merchant-views.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-order-list-views.contract.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-payment-accounts.contract.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-payment-accounts.outage.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-payments.contract.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-unanswered-orders.contract.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/in-memory-uncollected-orders.contract.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/merchant-view/can-take-payments.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/merchant-view/find-payment-account.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/merchant-view/merchant-view.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/observe-payment-account/observe-payment-account.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/open-payment-dashboard/open-payment-dashboard.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/order-list/find-todays-orders.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/order-list/order-list.spec.ts": [
+    {
+      "ms": 15,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/order-personal-data.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/place-order/place-order.spec.ts": [
+    {
+      "ms": 23,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/postgres/postgres-market-day-key-store.container.spec.ts": [
+    {
+      "ms": 90,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/postgres/postgres-merchant-views.container.spec.ts": [
+    {
+      "ms": 171,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/postgres/postgres-order-list-views.container.spec.ts": [
+    {
+      "ms": 78,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/postgres/postgres-unanswered-orders.container.spec.ts": [
+    {
+      "ms": 54,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/postgres/postgres-uncollected-orders.container.spec.ts": [
+    {
+      "ms": 33,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-day-closed-by-hand/record-day-closed-by-hand.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-day-reopened/record-day-reopened.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-dispute-lost/record-dispute-lost.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-dispute-won/record-dispute-won.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-hold-released/record-hold-released.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-payment-disputed/record-payment-disputed.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-payment-refunded/record-payment-refunded.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-payment-taken/record-payment-taken.spec.ts": [
+    {
+      "ms": 10,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/record-refund-failed/record-refund-failed.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/refunds-forfeited-orders/refunds-forfeited-orders.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/refunds-payments-captured-by-hand/refunds-payments-captured-by-hand.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/refuse-order/refuse-order.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/releases-holds/releases-holds.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/start-checkout/start-checkout.spec.ts": [
+    {
+      "ms": 30,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/start-payment-account-registration/start-payment-account-registration.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/unanswered-orders/unanswered-orders.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/uncollected-orders/uncollected-orders.spec.ts": [
+    {
+      "ms": 11,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/withdraws-held-orders/withdraws-held-orders.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/shared-kernel/market-id.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/shared-kernel/vendor-id-from.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/shared-kernel/vendor-id.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/shared-kernel/vendor-scoped-events.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/shared-kernel/vendor-scoped-repository.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    }
+  ]
+}
