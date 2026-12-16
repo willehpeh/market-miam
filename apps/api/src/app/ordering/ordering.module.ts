@@ -7,6 +7,7 @@ import { CommandGateway, EventStore } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
   EnterCodeHandler,
+  HandOverWithoutCodeHandler,
   CancelOrderHandler,
   CanTakePaymentsHandler,
   CapturesPayments,
@@ -153,6 +154,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     AcceptOrderHandler,
     RefuseOrderHandler,
     EnterCodeHandler,
+    HandOverWithoutCodeHandler,
     CancelOrderHandler,
     ExpireUnansweredOrdersHandler,
     minutelyUnansweredOrdersSweep,
