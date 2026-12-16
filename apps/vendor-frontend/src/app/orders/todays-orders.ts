@@ -11,7 +11,7 @@ import { OrderCard } from './order-card';
     @if (listedOrders().length) {
       @if (newOrders().length) {
         <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ newOrders().length }}</h2>
+          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
           @for (order of newOrders(); track order.number()) {
             <mm-order-card [order]="order" (accept)="accept(order)" (refuse)="refuse(order)" (takeBack)="takeBack(order)" />
           }
@@ -44,7 +44,8 @@ export class TodaysOrders {
 
   private readonly today = computed(() => this.orders.today(this.marketId()));
   protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()));
+  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || order.closedUnanswered()));
+  protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
   protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
 
   protected accept(order: ListedOrder): void {

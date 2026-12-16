@@ -66,6 +66,14 @@ export class ListedOrder {
     return this.view.held === 'accept';
   }
 
+  closedUnanswered(): boolean {
+    return ['cancelled', 'expired'].includes(this.view.state);
+  }
+
+  wasCancelled(): boolean {
+    return this.view.state === 'cancelled';
+  }
+
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
   }
