@@ -199,6 +199,14 @@ export class FakeStripe {
     this.everyCallAnswered = status;
   }
 
+  goUnreachable(): void {
+    this.everyCallAnswered = 503;
+  }
+
+  comeBack(): void {
+    this.everyCallAnswered = undefined;
+  }
+
   expireTokens(): void {
     this.tokensExpired = true;
   }
