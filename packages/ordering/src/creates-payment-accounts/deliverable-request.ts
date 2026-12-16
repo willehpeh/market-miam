@@ -13,7 +13,7 @@ export class DeliverableRequest implements PaymentAccountRequest {
 
   async send(): Promise<void> {
     if ((await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome })) === 'refused') {
-      await this.failures.fail(this.started);
+      await this.failures.record(this.started);
     }
   }
 }
