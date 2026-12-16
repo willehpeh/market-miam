@@ -13,19 +13,22 @@ describe('Enter Code', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const paidOrder = (orderId: string, code: string): DomainEvent[] =>
-    [orderPlaced({ orderId }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
+  const paidOrder = (orderId: string, code: string, number = 1): DomainEvent[] =>
+    [orderPlaced({ orderId, number }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
 
   const enterAt = (now: string, code: string) =>
     new EnterCodeHandler(new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new EnterCode('vendor-id', 'market-id', '2026-11-21', code));
 
-  it('collects the paid order whose code the vendor enters', async () => {
-    given(...paidOrder('order-id', '123456'), ...paidOrder('another-order-id', '654321'));
+  it('collects the paid order whose code the vendor enters, answering its number and lines as the list words them', async () => {
+    given(...paidOrder('order-id', '123456'), ...paidOrder('another-order-id', '654321', 2));
 
     const entry = await enterAt('2026-11-21T11:50:00.000Z', '654321');
 
-    expect(entry).toEqual({ outcome: 'collected', orderId: new OrderId('another-order-id') });
+    expect(entry).toEqual({
+      outcome: 'collected',
+      order: { number: 2, lines: [{ name: 'Dish', quantity: 2 }, { name: 'Another dish · Small', quantity: 1 }] },
+    });
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderCollected({ orderId: 'another-order-id', collectedAt: '2026-11-21T11:50:00.000Z' }) }),
     ]);
