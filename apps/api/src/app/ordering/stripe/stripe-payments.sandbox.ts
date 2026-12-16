@@ -4,9 +4,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { aCheckout, paymentsContract } from '@market-miam/testing';
 import { CustomerName, DisputeId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { checkoutIdAt, StripeCustomer } from '../../testing/stripe-customer';
+import { StripeNotices } from '../../testing/stripe-notices';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
+import { stripeNoticesContract } from '../../testing/stripe-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const key = process.env['STRIPE_SANDBOX_KEY'];
@@ -55,6 +57,13 @@ paymentsContract("StripePayments on Stripe's sandbox", () => ({
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
   refundOf: async (paymentId) => new RefundId(await firstOf('refunds', paymentId)),
   disputeOf: async (paymentId) => new DisputeId(await firstOf('disputes', paymentId)),
+}));
+
+stripeNoticesContract("StripePayments on Stripe's sandbox", () => ({
+  payments,
+  accountId,
+  customer: (email) => new StripeCustomer(STRIPE, key, account, email),
+  notices: new StripeNotices(stripe, account, 30_000),
 }));
 
 describe("StripePayments on Stripe's sandbox, what the port can't show", () => {

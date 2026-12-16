@@ -3,9 +3,11 @@ import { afterEach, beforeEach } from 'vitest';
 import { paymentsContract } from '@market-miam/testing';
 import { DisputeId, PaymentAccountId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
+import { StripeNotices } from '../../testing/stripe-notices';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
+import { stripeNoticesContract } from '../../testing/stripe-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const ACCOUNT = 'acct_fake_1';
@@ -22,10 +24,19 @@ afterEach(async () => {
   await stripe.stop();
 });
 
+const fakeStripe = () => new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError());
+
 paymentsContract('StripePayments on FakeStripe', () => ({
   payments: new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError())),
   accountId: new PaymentAccountId(ACCOUNT),
   customer: (email) => new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, email),
   refundOf: async (paymentId) => new RefundId(stripe.refundOf(paymentId.value())),
   disputeOf: async (paymentId) => new DisputeId(stripe.disputeOf(paymentId.value())),
+}));
+
+stripeNoticesContract('StripePayments on FakeStripe', () => ({
+  payments: new StripePayments(fakeStripe()),
+  accountId: new PaymentAccountId(ACCOUNT),
+  customer: (email) => new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, email),
+  notices: new StripeNotices(fakeStripe(), ACCOUNT, 0),
 }));
