@@ -1,5 +1,6 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
+import { VendorAnswers } from './vendor-answers';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -58,11 +59,7 @@ export const ordersFeature = createFeature({
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({
     selectTodayOf: (marketId: string) =>
       createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, (listedAt, heldAnswers, takenStates) =>
-        (listedAt[marketId] ?? []).map((order) => {
-          const held = heldAnswers[order.orderId];
-          const shown = new ListedOrder(order).awaitsAnswer() ? { ...order, state: takenStates[order.orderId] ?? order.state } : order;
-          return held ? { ...shown, held } : shown;
-        }),
+        new VendorAnswers(heldAnswers, takenStates).over(listedAt[marketId] ?? []),
       ),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
