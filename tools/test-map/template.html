@@ -256,7 +256,6 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
     background: var(--border); border-radius: 4px; padding: 0.5px 5px; margin: 0 3px 2px 0; display: inline-block;
   }
-  .panel-description { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 10px 0 0; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; }
   .badge {
     font-size: 11px; padding: 2.5px 9px; border-radius: 999px; border: 1px solid var(--hairline);
@@ -323,6 +322,21 @@
   #backdrop.open { display: block; }
 
   /* ---- list view ---- */
+  /* ---- scenarios ---- */
+  .story { margin: 0 0 22px; }
+  .story h2 { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+  .story-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
+  .story-card {
+    background: var(--surface); border: 1px solid var(--hairline); border-left: 3px solid var(--backend);
+    border-radius: 12px; padding: 14px 16px 10px;
+  }
+  .story-card h3 { margin: 0; font-size: 14.5px; line-height: 1.35; }
+  .story-card h3 .test-link:hover { text-decoration: underline; text-decoration-color: var(--ink-3); text-underline-offset: 3px; }
+  .story-card .story-meta { margin: 3px 0 0; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .story-card .story-description { margin: 8px 0 6px; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+  .story-card details > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding: 4px 0; }
+  .story-card details > summary:focus-visible { outline: 2px solid var(--backend); outline-offset: 2px; border-radius: 3px; }
+  .story-card .tests-ul { margin-top: 2px; }
   #listview { display: none; }
   #listview.show { display: block; }
   .lv-group.depth-0 {
@@ -380,7 +394,8 @@
   </header>
   <p class="subtitle">Every automated test in the monorepo, grouped by the bounded context it protects,
     then by kind of test, then by the app it lives in. Blocks are sized by test count. Click a header to
-    zoom in, a file to list its tests, and a test to read its code.</p>
+    zoom in, a file to list its tests, and a test to read its code. The scenarios, whole stories run nightly,
+    stand apart above the map.</p>
   <div class="metrics" id="metrics"></div>
 
   <div class="controls">
@@ -396,6 +411,11 @@
   </div>
   <div class="legend" id="legend"></div>
   <p class="matchline" id="matchline" role="status"></p>
+
+  <section class="story" id="story" aria-labelledby="storyTitle">
+    <h2 id="storyTitle">Scenarios</h2>
+    <div class="story-cards" id="storyCards"></div>
+  </section>
 
   <div class="map-shell" id="mapview">
     <div class="crumbs" id="crumbs"></div>
@@ -438,7 +458,6 @@
     <h2 id="panelTitle"></h2>
     <p class="panel-path"><span class="mono" id="panelPath"></span><a id="panelGitHub" target="_blank" rel="noopener">GitHub ↗</a></p>
     <div class="badges" id="panelBadges"></div>
-    <p class="panel-description" id="panelDescription" hidden></p>
     <div id="panelRoles"></div>
   </div>
   <div class="panel-body" id="panelBody"></div>
@@ -447,6 +466,8 @@
 <script>
 const MODEL = __DATA__;
 const DATA = MODEL.files;
+const STORY = MODEL.scenarios;
+const ALL = [...DATA, ...STORY];
 
 /* ---------- derived model ---------- */
 const GROUPS = {
@@ -467,15 +488,15 @@ const PROJECT_LABELS = {
 const projectLabel = p => PROJECT_LABELS[p] || p;
 const SUPPORTING = new Set(MODEL.contexts.filter(c => c.supporting).map(c => c.name));
 const CONTEXT_ORDER = MODEL.contexts.map(c => c.name);
-DATA.forEach((f, index) => {
+ALL.forEach((f, index) => {
   f.index = index;
   f.group = groupOf(f.layer);
   f.short = f.file.split('/').pop().replace(/\.spec\.ts$/, '').replace(/\.ts$/, '');
   f.container = /\.container\.spec\.ts$/.test(f.file);
 });
-const PROJECTS = [...new Set(DATA.map(f => f.layer))]
-  .sort((a, b) => DATA.filter(f => f.layer === b).length - DATA.filter(f => f.layer === a).length);
-const TOTAL_TESTS = DATA.reduce((s, f) => s + f.tests.length, 0);
+const PROJECTS = [...new Set(ALL.map(f => f.layer))]
+  .sort((a, b) => ALL.filter(f => f.layer === b).length - ALL.filter(f => f.layer === a).length);
+const TOTAL_TESTS = ALL.reduce((s, f) => s + f.tests.length, 0);
 const fmtMs = ms => ms >= 60000 ? `${Math.floor(ms / 60000)} min ${Math.round((ms % 60000) / 1000)} s`
   : ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms} ms`;
 const timeOf = files => files.some(f => f.timing) ? fmtMs(files.reduce((s, f) => s + (f.timing ? f.timing.averageMs : 0), 0)) : '';
@@ -545,13 +566,13 @@ const state = {
 
 /* ---------- header stats ---------- */
 document.getElementById('stats').innerHTML = [
-  [TOTAL_TESTS, 'tests'], [DATA.length, 'test files'],
+  [TOTAL_TESTS, 'tests'], [ALL.length, 'test files'],
   [TREE.children.filter(c => !SUPPORTING.has(c.name)).length, 'bounded contexts'], [PROJECTS.length, 'projects'],
 ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
 
 /* ---------- metrics ---------- */
 document.getElementById('metrics').innerHTML = MODEL.kindTotals.map(({ kind, tests }) => {
-  const time = timeOf(DATA.filter(f => f.kind === kind));
+  const time = timeOf(ALL.filter(f => f.kind === kind));
   return `<div class="metric"><b>${tests}</b><span>${kind}${time ? ` · ${time}` : ''}</span></div>`;
 }).join('') + `<div class="metric"><b>${ratioOf(LINES)}</b><span>test lines per line of code</span></div>`;
 document.getElementById('metricsNote').textContent = (MODEL.timingsTaken
@@ -590,12 +611,12 @@ function fileVisible(f) {
 function matchedTests(f) {
   if (!state.query) return f.tests.length;
   const hits = f.tests.filter(t => (t.suite.join(' ') + ' ' + t.name).toLowerCase().includes(state.query)).length;
-  const fileHit = [f.file, f.context, f.kind, f.layer].some(s => s.toLowerCase().includes(state.query));
+  const fileHit = [f.file, f.context, f.kind, f.layer, f.description ?? ''].some(s => s.toLowerCase().includes(state.query));
   return hits || (fileHit ? f.tests.length : 0);
 }
 function matchCounts() {
   let files = 0, tests = 0;
-  for (const f of DATA) {
+  for (const f of ALL) {
     if (!state.projects.has(f.layer)) continue;
     const n = matchedTests(f);
     if (n) { files++; tests += n; }
@@ -816,9 +837,6 @@ function renderPanel() {
   if (f.container) badges.push('<span class="badge">🐳 Docker Postgres</span>');
   if (t ? t.contract : f.tests.some(t => t.contract)) badges.push('<span class="badge">contract suite</span>');
   document.getElementById('panelBadges').innerHTML = badges.join('');
-  const description = document.getElementById('panelDescription');
-  description.hidden = !!t || !f.description;
-  description.textContent = t ? '' : f.description ?? '';
   document.getElementById('panelRoles').innerHTML = rolesHTML(f);
   panelBody.innerHTML = t ? codeViewHTML(f, state.openTest) : suiteTreeHTML(f);
   panelBody.scrollLeft = 0;
@@ -850,11 +868,7 @@ function suiteTreeHTML(f) {
         (parts.length > 1 ? ` <span class="sub">› ${esc(parts.slice(1).join(' › '))}</span>` : '') + '</h3>';
     } else html += '<h3 class="suite-h"><span class="sub">(top level)</span></h3>';
     html += `<ul class="tests-ul" style="--t-color:var(--${f.group})">` + tests.map(([t, i]) => {
-      let name = esc(t.name);
-      if (state.query) {
-        const at = t.name.toLowerCase().indexOf(state.query);
-        if (at >= 0) name = esc(t.name.slice(0, at)) + '<mark>' + esc(t.name.slice(at, at + state.query.length)) + '</mark>' + esc(t.name.slice(at + state.query.length));
-      }
+      const name = marked(t.name);
       const flags = [];
       if (t.mods.includes('.each')) flags.push('each');
       if (t.mods.includes('.skip') || t.mods.includes('.todo')) flags.push('skipped');
@@ -1026,6 +1040,39 @@ function tokens(text) {
 }
 const tokensHTML = text => tokens(text).map(([cls, str]) => cls ? `<span class="tk-${cls}">${esc(str)}</span>` : esc(str)).join('');
 
+function marked(text) {
+  const at = state.query ? text.toLowerCase().indexOf(state.query) : -1;
+  if (at < 0) return esc(text);
+  return esc(text.slice(0, at)) + '<mark>' + esc(text.slice(at, at + state.query.length)) + '</mark>' + esc(text.slice(at + state.query.length));
+}
+
+/* ---------- scenarios ---------- */
+function renderStory() {
+  const shown = STORY.filter(fileVisible);
+  document.getElementById('story').hidden = !shown.length;
+  document.getElementById('storyCards').innerHTML = shown.map(storyCardHTML).join('');
+}
+function storyCardHTML(f) {
+  const steps = f.tests.length;
+  return `<article class="story-card" data-fi="${f.index}">
+    <h3><button class="test-link story-open" title="List this scenario's tests">${marked(f.tests[0]?.suite[0] ?? f.short)}</button></h3>
+    <p class="story-meta">${steps} step${steps === 1 ? '' : 's'}${f.timing ? ` · ${averageOf(f)}` : ''}</p>
+    <p class="story-description">${marked(f.description)}</p>
+    <details ${state.query ? 'open' : ''}><summary>Steps</summary>
+      <ol class="tests-ul" style="--t-color:var(--${f.group})">${f.tests.map((t, i) =>
+        `<li><button class="test-link" data-i="${i}" title="Read this step's code"><span class="t-title">${marked(t.name)}</span></button></li>`).join('')}</ol>
+    </details>
+  </article>`;
+}
+document.getElementById('storyCards').addEventListener('click', e => {
+  const card = e.target.closest('.story-card');
+  if (!card) return;
+  const f = ALL[+card.dataset.fi];
+  if (e.target.closest('.story-open')) { openPanel(f); return; }
+  const link = e.target.closest('.test-link');
+  if (link) openTest(f, +link.dataset.i);
+});
+
 /* ---------- list view ---------- */
 function renderList() {
   document.getElementById('listview').innerHTML = TREE.children.map(groupHTML).join('');
@@ -1059,7 +1106,7 @@ function fileHTML(f) {
 
 document.getElementById('listview').addEventListener('click', e => {
   const link = e.target.closest('.test-link');
-  if (link) openTest(DATA[+link.closest('.lv-file').dataset.fi], +link.dataset.i);
+  if (link) openTest(ALL[+link.closest('.lv-file').dataset.fi], +link.dataset.i);
 });
 
 /* ---------- search + view toggle ---------- */
@@ -1096,6 +1143,7 @@ document.addEventListener('keydown', e => {
 /* ---------- refresh + resize ---------- */
 function refresh() {
   updateMatchline();
+  renderStory();
   if (state.view === 'map') renderMap(); else renderList();
 }
 let rTimer;

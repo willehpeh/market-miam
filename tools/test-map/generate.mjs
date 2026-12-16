@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { KINDS, kindTotals } from './kinds.mjs';
 import { lineCounts, PACKAGES_SUITE } from './line-counts.mjs';
 import { timingOf, timingsTaken } from './timings.mjs';
+import { storyOf } from './scenarios.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -410,7 +411,6 @@ for (const f of files) {
   data.push({
     file: rel, context: contextFor(rel), kind: kindFor(rel, f, text), layer: layerFor(rel),
     lines: text.split('\n').length, roles: rolesOf(f, text), tests, timing: timingOf(timings, rel),
-    description: scenarioDescriptions[rel],
   });
 }
 
@@ -427,6 +427,7 @@ for (const { rel, text, calls } of sources.values()) {
   };
 }
 
+const story = storyOf(data, scenarioDescriptions);
 const model = {
   contexts: [
     ...CONTEXTS.map(c => ({ name: c.name, supporting: false })),
@@ -437,7 +438,8 @@ const model = {
   kindTotals: kindTotals(data),
   lines: lineCounts(gitFiles('*.ts', '*.html').map(f => ({ path: f.slice(ROOT.length + 1), source: readFileSync(f, 'utf8') }))),
   timingsTaken: timingsTaken(timings),
-  files: data,
+  files: data.filter(f => !story.some(s => s.file === f.file)),
+  scenarios: story,
   repo: REPO_URL,
   commit,
 };
