@@ -17,17 +17,20 @@ describe('The day’s end', () => {
   let app: INestApplication;
   let sweepTicks: Subject<void>;
   let clock: FakeClock;
+  let vendor: VendorApi;
+  let payments: InMemoryPayments;
+  let accountId: string;
 
   beforeEach(async () => {
     clock = new FakeClock(FIXED_NOW);
     sweepTicks = new Subject<void>();
-    const payments = new InMemoryPayments();
+    payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
       apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(UNCOLLECTED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
     );
-    const vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
-    await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).payAnOrder();
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    ({ accountId } = await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).payAnOrder());
     await app.get(Subscriptions).drain();
   });
 
@@ -46,5 +49,19 @@ describe('The day’s end', () => {
         payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, orderId: 'order-1', notCollectedAt: AFTER_THE_DAYS_END },
       }),
     ]);
+  });
+
+  it('forfeits a paid order on a day closed by hand and not reopened at the day’s end, its payment refunded', async () => {
+    await vendor.closeDay('market-1', TUESDAY).expect(200);
+    await app.get(Subscriptions).drain();
+    clock.moveTo(AFTER_THE_DAYS_END);
+
+    sweepTicks.next();
+    await app.get(Subscriptions).drain();
+
+    expect(await new EventLog(app).ofType('OrderForfeitedByVendor')).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ orderId: 'order-1', forfeitedAt: AFTER_THE_DAYS_END }) }),
+    ]);
+    expect(payments.refundedPayments()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
 });
