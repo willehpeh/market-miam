@@ -71,8 +71,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       order by its market, date and ID, the vendor from the storefront's subdomain, so the path names the book
       (decided 2026-12-16). Rejected: a token of its own on `OrderPlaced`, which needs a view choosing the stream a
       command writes to. The status page reads one query of the order for its customer, from the book: its state,
-      and its code and receipt once paid, `FindReceipt` staying for the email (decided 2026-12-16). Rejected: a state
-      query beside `FindReceipt`, two calls a view against the rate limit; leaving the state to item 4. Its state in
+      and its code once paid; the receipt goes by email only, through `FindReceipt` (decided 2026-12-16): it serves
+      the customer's records, not the stall. Rejected: the receipt on the page too, which needs the seller's identity
+      from Market Days' history for a copy the email already carries; a state query beside `FindReceipt`, two calls
+      a view against the rate limit; leaving the state to item 4. Its state in
       the book's own words, an ended order by the reason the vendor's 409s answer, the storefront grouping them for
       the customer (decided 2026-12-16). Rejected: states grouped for the customer in Ordering, a second vocabulary.
       An order the book hasn't placed yet answers 404, and the storefront asks again every few seconds for a set time
@@ -102,8 +104,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
    2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
    Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-4. the storefront's status page, showing the code once paid, in three pairs, and the receipt, its seller's identity
-   as it stood on the day of the sale, from Market Days' history, and the customer's cancel; an order whose hold was
+4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
+   (decided 2026-12-16); an order whose hold was
    released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
    `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
    basket refused as `paused`, saying until when from the live day's `pause`
@@ -113,7 +115,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the refund email worded from the book, a refund in full before
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
-   (decided 2026-12-14)
+   (decided 2026-12-14); the receipt by email only, its seller's identity as it stood on the day of the sale, from
+   Market Days' history (decided 2026-12-16)
 6. the vendor's scenario (`vendor-lifecycle.scenario.ts`) made realistic (decided 2026-12-11): her market day in use,
    a customer refused as the last portion sells out, the day closed by hand; a second vendor and more customers; a
    registration retried with *Réessayer*, an account held for information; the day's end, midnight's erasure and next
