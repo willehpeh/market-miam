@@ -57,7 +57,7 @@ export async function startPostgres(): Promise<PostgresHarness> {
 
 async function throwawayDatabase(): Promise<ThrowawayDatabase> {
   const named = process.env['TEST_POSTGRES_URL'];
-  return named ? new NamedDatabase(named) : new StartedContainer(await new PostgreSqlContainer('postgres:16').start());
+  return named ? new NamedDatabase(named) : new StartedContainer(await new PostgreSqlContainer('postgres:18').start());
 }
 
 interface ThrowawayDatabase {
