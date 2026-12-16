@@ -14,5 +14,9 @@ ordersContract('the fake', () => {
       orders.goUnreachable();
       orders.load(marketId);
     },
+    answerTaken: () => {
+      orders.goReachable();
+      orders.sendHeldAnswers();
+    },
   };
 });
