@@ -43,6 +43,9 @@ import { ListedOrder } from './listed-order';
       </p>
       <button type="button" class="quiet self-end" (click)="dismiss.emit()">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {
+      @if (order().answerUnsent()) {
+        <p role="alert" class="text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
+      }
       <div class="grid grid-cols-[1fr_2fr] gap-2">
         <button type="button" class="quiet" (click)="refuse.emit()">Refuser</button>
         <button type="button" (click)="accept.emit()">Accepter</button>

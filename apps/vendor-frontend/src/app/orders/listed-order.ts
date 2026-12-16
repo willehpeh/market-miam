@@ -25,6 +25,7 @@ export interface ListedOrderView {
   customerName?: string;
   state: string;
   held?: HeldAnswer;
+  unsent?: true;
 }
 
 export class ListedOrder {
@@ -64,6 +65,10 @@ export class ListedOrder {
 
   holdsAnAccept(): boolean {
     return this.view.held === 'accept';
+  }
+
+  answerUnsent(): boolean {
+    return this.view.unsent === true;
   }
 
   closedUnanswered(): boolean {

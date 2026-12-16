@@ -13,9 +13,10 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly heldAnswers = signal<Record<string, HeldAnswer>>({});
   private readonly takenStates = signal<Record<string, string>>({});
   private readonly dismissed = signal<string[]>([]);
+  private readonly unsent = signal<string[]>([]);
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates(), this.dismissed()).over(this.listedAt()[marketId] ?? []));
+    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates(), this.dismissed(), this.unsent()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
@@ -51,6 +52,11 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   sendHeldAnswers(): void {
+    if (this.unreachable) {
+      this.unsent.update((unsent) => [...unsent, ...Object.keys(this.heldAnswers())]);
+      this.heldAnswers.set({});
+      return;
+    }
     const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, this.refusedAs ? stateAsRefused(this.refusedAs) : STATE_ONCE_TAKEN[answer]]);
     this.takenStates.update((takenStates) => ({ ...takenStates, ...Object.fromEntries(taken) }));
     this.heldAnswers.set({});
