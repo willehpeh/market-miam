@@ -15,7 +15,7 @@ As of 2026-12-16.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2a, the day: its specs agreed (`docs/THE-DAY-SPECS.md`), to build from spec 1; item 1, the swap to live keys, waits on the gates below it
+  next, item 2a, the day: built on `claude/dazzling-noether-9xnz0u` (`docs/THE-DAY-SPECS.md`), to land at the owner's word; item 1, the swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
