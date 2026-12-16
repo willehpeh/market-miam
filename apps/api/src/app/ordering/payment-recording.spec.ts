@@ -8,7 +8,8 @@ import { VendorApi } from '../testing/vendor-api';
 import { registerSpanCapture } from '../testing/span-capture';
 import { StubPayments } from '../testing/stub-payments';
 import { PaymentWithoutOrderIdError } from './stripe/payment-without-order-id.error';
-import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TUESDAY } from '../testing/belleville-tuesday';
 
 const exporter = registerSpanCapture();
 

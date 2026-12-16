@@ -6,7 +6,8 @@ import { VendorApi } from '../testing/vendor-api';
 import { TERMS_OF_SALE, Visitor } from '../testing/visitor';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { legalIdentity } from '../testing/legal-identity';
-import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TUESDAY } from '../testing/belleville-tuesday';
 
 describe('Starting a checkout over HTTP', () => {
   let app: INestApplication;

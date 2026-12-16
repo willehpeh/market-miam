@@ -5,7 +5,8 @@ import { bootApiTestApp, FIXED_NOW, fixedClock, testVendor } from '../testing/ap
 import { EventLog } from '../testing/event-log';
 import { STRIPE_ACCOUNTS_SIGNING_SECRET, StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
-import { acceptedTermsOfSale, customerEmail, lines, TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { acceptedTermsOfSale, customerEmail, lines, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TUESDAY } from '../testing/belleville-tuesday';
 
 describe('Placing an order over HTTP', () => {
   let app: INestApplication;

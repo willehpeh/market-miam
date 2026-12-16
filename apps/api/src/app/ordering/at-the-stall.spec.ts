@@ -7,7 +7,8 @@ import { FakeTokenVerifier } from '../testing/fake-token-verifier';
 import { StripeEvents } from '../testing/stripe-events';
 import { EventLog } from '../testing/event-log';
 import { VendorApi } from '../testing/vendor-api';
-import { TUESDAY, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TuesdayAtBelleville } from './tuesday-at-belleville';
+import { TUESDAY } from '../testing/belleville-tuesday';
 
 describe('At the stall over HTTP', () => {
   let app: INestApplication;
