@@ -256,6 +256,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px;
     background: var(--border); border-radius: 4px; padding: 0.5px 5px; margin: 0 3px 2px 0; display: inline-block;
   }
+  .panel-description { font-size: 13px; line-height: 1.5; color: var(--ink-2); margin: 10px 0 0; }
   .badges { display: flex; flex-wrap: wrap; gap: 6px; }
   .badge {
     font-size: 11px; padding: 2.5px 9px; border-radius: 999px; border: 1px solid var(--hairline);
@@ -437,6 +438,7 @@
     <h2 id="panelTitle"></h2>
     <p class="panel-path"><span class="mono" id="panelPath"></span><a id="panelGitHub" target="_blank" rel="noopener">GitHub ↗</a></p>
     <div class="badges" id="panelBadges"></div>
+    <p class="panel-description" id="panelDescription" hidden></p>
     <div id="panelRoles"></div>
   </div>
   <div class="panel-body" id="panelBody"></div>
@@ -814,6 +816,9 @@ function renderPanel() {
   if (f.container) badges.push('<span class="badge">🐳 Docker Postgres</span>');
   if (t ? t.contract : f.tests.some(t => t.contract)) badges.push('<span class="badge">contract suite</span>');
   document.getElementById('panelBadges').innerHTML = badges.join('');
+  const description = document.getElementById('panelDescription');
+  description.hidden = !!t || !f.description;
+  description.textContent = t ? '' : f.description ?? '';
   document.getElementById('panelRoles').innerHTML = rolesHTML(f);
   panelBody.innerHTML = t ? codeViewHTML(f, state.openTest) : suiteTreeHTML(f);
   panelBody.scrollLeft = 0;

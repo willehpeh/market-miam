@@ -399,6 +399,7 @@ function rolesOf(absPath, src) {
 
 const TIMINGS = resolve(HERE, 'timings.json');
 const timings = existsSync(TIMINGS) ? JSON.parse(readFileSync(TIMINGS, 'utf8')) : {};
+const scenarioDescriptions = JSON.parse(readFileSync(resolve(HERE, 'scenario-descriptions.json'), 'utf8'));
 
 const data = [];
 let totalTests = 0;
@@ -409,6 +410,7 @@ for (const f of files) {
   data.push({
     file: rel, context: contextFor(rel), kind: kindFor(rel, f, text), layer: layerFor(rel),
     lines: text.split('\n').length, roles: rolesOf(f, text), tests, timing: timingOf(timings, rel),
+    description: scenarioDescriptions[rel],
   });
 }
 
