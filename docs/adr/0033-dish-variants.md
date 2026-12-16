@@ -118,3 +118,14 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
   dish and variant; the menu recording each dish's variants when set, stale once one is added or removed; checking
   against the catalogue's view, a poll behind; the basket sending the variant's name beside its ID, which would put
   the customer's text on the receipt unchecked; a nested `variant: { id, name }` on the order line.
+
+## Amendment (2026-12-16): a variant's mark and ID over HTTP
+
+- **A variant's mark mirrors the dish's**: `PUT /market-days/:marketId/:date/items/:itemId/variants/:variantId/availability`
+  with `{ soldOut }`, a flag set both ways, a retry recording nothing, every refusal a 400 through the global
+  filter. A variant recorded before IDs, named by its name, travels URL-encoded.
+- **The catalogue's requests carry `variants[].id`**, optional until the vendor app sends it, on adding and revising
+  a dish alike.
+- **Rejected:** `POST …/mark-sold-out` and `…/mark-available`, two shapes for one act at dish and variant level; the
+  dish's route taking an optional `variantId`, the controller choosing by a field.
+

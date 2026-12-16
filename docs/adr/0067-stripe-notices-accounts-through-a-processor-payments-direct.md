@@ -149,8 +149,8 @@ Honeycomb, split it by account.
   refused (`OrderNotPaidError`), closed or not, and one never placed is unknown. Rejected: a mismatch thrown after its
   record, which reads as a failed request; a projection read back in the same transaction, which answers what the
   book already knows; the typed digits recorded, which serve no decision.
-- **In the api (2026-12-15).** The vendor answers at `POST /orders/today/:marketId/:orderId/acceptance` and
-  `…/refusal`, the vendor from the login and the date today in Paris by the server's clock, as the list reads today's
+- **In the api (2026-12-15).** The vendor answers at `POST /orders/today/:marketId/:orderId/accept` and
+  `…/refuse`, the vendor from the login and the date today in Paris by the server's clock, as the list reads today's
   orders; the market stays, a vendor trading at two markets on one date. A success answers 204, a repeat included;
   `UnknownOrderError` 404, another vendor's order included; `OrderAlreadyAcceptedError` 409
   `{ refused: 'already-accepted' }`; `OrderClosedError` 409 `{ refused: <its reason> }`. One filter per refusal, on
@@ -253,7 +253,7 @@ Honeycomb, split it by account.
   past its `answerBy` is `expired` before the sweep records it, as the book refuses an answer then.
 - **The code only while it can collect the order**: paid or a no-show, and never from midnight, Paris time, on the
   market's date, when the day's key is shredded, judged by the clock rather than by a shredded code.
-- **The cancel mirrors the vendor's answer**: `POST …/:orderId/cancellation`, 204 a repeat included, 409
+- **The cancel mirrors the vendor's answer**: `POST …/:orderId/cancel`, 204 a repeat included, 409
   `{ refused: 'already-accepted' }` or `{ refused: <its reason> }`, 404 for an unknown order or a storefront not
   published, through the same filters. `CancelOrder` takes the subdomain, its only caller the customer.
 - **An order not yet placed answers 404**, as any unknown order; the storefront asks again for a while.
@@ -284,14 +284,14 @@ Honeycomb, split it by account.
 
 ## Amendment (2026-12-16): at the stall, in the api
 
-- **The routes**: `POST /orders/today/:marketId/code`, the code in the body, never in a URL that access logs keep, and
-  `POST /orders/today/:marketId/:orderId/codeless-hand-over`, each ending on its act, the vendor from the login and the
+- **The routes**: `POST /orders/today/:marketId/enter-code`, the code in the body, never in a URL that access logs keep, and
+  `POST /orders/today/:marketId/:orderId/hand-over-without-code`, each ending on its act, the vendor from the login and the
   date today in Paris, as the vendor's answer does.
 - **Typing the code collects the order in one step**, answered 200 `{ outcome, order: { number, lines } }`, the lines
   worded as the list's and never the code, so the screen draws from the answer whatever the polled list holds:
   `collected`, `already-collected`, `forfeited`, `refunded` or `disputed`, or `{ outcome: 'unmatched' }`, the mismatch
   recorded. A code not six digits answers 400 through `DomainErrorFilter`.
-- **At most 20 entries a minute per vendor**, every entry to `…/code` counted before the command, matched, unmatched
+- **At most 20 entries a minute per vendor**, every entry to `…/enter-code` counted before the command, matched, unmatched
   or malformed; the 21st answers 429 with `Retry-After`. The codeless hand-over, which names an order and can't guess
   a code, is not counted.
 - **The codeless hand-over** answers 204, a repeat included; 404 for an order never placed or another vendor's;
@@ -302,3 +302,21 @@ Honeycomb, split it by account.
   *Remettre la commande* recording it, which adds a tap and leaves a code shown but not handed over unrecorded; the
   order's ID alone in the answer; 422 or 400 for an order not paid; counting only unmatched entries, after their
   record; a count per market, a stolen session switching markets.
+
+## Amendment (2026-12-16): the day in the api
+
+- **The close reaches Ordering at once**: the api registers `ForwardsMarketDayClosures`, so closing the day by hand
+  refuses its orders awaiting an answer (`OrderRefusedByClosing`, the hold released by `ReleasesHolds`) and
+  reopening records `DayReopened`. Its replay of production's log from 0 records nothing: past closes reach books
+  holding no placed order. The day's end, refunding forfeited orders, comes on its own. Rejected: forwarding the close
+  with the day's end, leaving orders awaiting an answer answerable on a closed day until they expire.
+- **The pause's routes**: `POST /market-days/:marketId/:date/pause` with `{ minutes? }` and `POST …/resume`, 204, one
+  command per route, the date in the path as the close's and a day not today refused; every refusal, an invalid
+  duration included, a 400 through `DomainErrorFilter`. The vendor app reads the pause from
+  `GET /market-days/:marketId/:date`. Rejected: `PUT` and `DELETE …/pause`; `PUT …/paused` with
+  `{ paused, minutes? }`, a field meaningless beside the other and the controller choosing by it; the routes under
+  `/orders/today`, a Market Days command in Ordering's controller.
+- **Act routes are verbs**: `…/accept`, `…/refuse`, the customer's `…/cancel`, `…/hand-over-without-code` and
+  `…/enter-code`, renamed before any frontend called them; a route creating a resource stays a noun
+  (`registrations`, `onboarding-link`). Rejected: nouns for acts (`acceptance`, `resumption`), and the two side by
+  side.
