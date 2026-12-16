@@ -6,12 +6,12 @@ import { Sweep } from '../sweep';
 
 export const UNCOLLECTED_ORDERS_SWEEP_TICKS = 'UNCOLLECTED_ORDERS_SWEEP_TICKS';
 
-const HALF_MINUTE_MS = 30 * 1000;
 const MINUTE_MS = 60 * 1000;
+const STAGGERED_FROM_THE_EXPIRIES_MS = MINUTE_MS / 2;
 
 export const minutelyUncollectedOrdersSweep = {
   provide: UNCOLLECTED_ORDERS_SWEEP_TICKS,
-  useFactory: () => timer(HALF_MINUTE_MS, MINUTE_MS),
+  useFactory: () => timer(STAGGERED_FROM_THE_EXPIRIES_MS, MINUTE_MS),
 };
 
 @Injectable()
