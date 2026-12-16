@@ -72,7 +72,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       each ending on its act, as the vendor's answer does; rejected: a GET or QUERY, safe methods for a write that
       records every entry; one route for both; typing the code collects the order in one step, answered `collected`,
       against `already-collected`; rejected: finding the order, then *Remettre la commande* recording it, which
-      adds a tap and leaves a code shown but not handed over unrecorded (decided 2026-12-16)
+      adds a tap and leaves a code shown but not handed over unrecorded; the entry answers `{ outcome, order:
+      { number, lines } }`, the lines worded as the list's, never the code, so the screen draws from the answer
+      whatever the list holds; rejected: the order's ID alone, found in a list that carries none (decided 2026-12-16)
    b. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
       an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
       variant of the catalogue's requests
