@@ -4,7 +4,7 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, ListedOrder, RefuseOrder } from '@market-miam/ordering';
+import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, HandOverWithoutCode, ListedOrder, RefuseOrder } from '@market-miam/ordering';
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
@@ -66,5 +66,16 @@ export class OrdersController {
     @Body(shapeOf(CodeEntryRequest)) { code }: z.infer<typeof CodeEntryRequest>,
   ): Promise<CodeEntry> {
     return this.commands.execute(new EnterCode(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), code));
+  }
+
+  @Post('today/:marketId/:orderId/codeless-hand-over')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  handOverWithoutCode(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Param('marketId') marketId: string,
+    @Param('orderId') orderId: string,
+  ): Promise<void> {
+    return this.commands.execute(new HandOverWithoutCode(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
   }
 }
