@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { aCheckout, Customer } from '@market-miam/testing';
-import { PaymentAccountId, Payments } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentId, Payments, RefundId } from '@market-miam/ordering';
 import { StripeNotices } from './stripe-notices';
 
 export type StripeUnderTest = {
   payments: Payments;
   accountId: PaymentAccountId;
   customer(email: string): Customer;
+  refundOf(paymentId: PaymentId): Promise<RefundId>;
   notices: StripeNotices;
 };
 
@@ -38,6 +39,18 @@ export function stripeNoticesContract(name: string, create: () => StripeUnderTes
         context: accountId.value(),
         relatedObject: order.paymentId.value(),
       });
+    });
+
+    it('raises a refund created on the account once a payment is refunded', async () => {
+      const { payments, accountId, customer, refundOf, notices } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await payments.capture(accountId, order.paymentId);
+
+      await payments.refund(accountId, order.paymentId);
+
+      const refundId = (await refundOf(order.paymentId)).value();
+      expect(await notices.of('v1.refund.created', refundId)).toEqual({ type: 'v1.refund.created', context: accountId.value(), relatedObject: refundId });
     });
   });
 }

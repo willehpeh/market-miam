@@ -38,5 +38,6 @@ stripeNoticesContract('StripePayments on FakeStripe', () => ({
   payments: new StripePayments(fakeStripe()),
   accountId: new PaymentAccountId(ACCOUNT),
   customer: (email) => new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, email),
+  refundOf: async (paymentId) => new RefundId(stripe.refundOf(paymentId.value())),
   notices: new StripeNotices(fakeStripe(), ACCOUNT, 0),
 }));
