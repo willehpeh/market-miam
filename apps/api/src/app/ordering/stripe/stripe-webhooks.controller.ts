@@ -3,6 +3,7 @@ import { Command } from '@nestjs/cqrs';
 import { z } from 'zod';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { DetectPaymentAccountUpdate, PlaceOrder, RecordDisputeLost, RecordDisputeWon, RecordHoldReleased, RecordPaymentDisputed, RecordPaymentRefunded, RecordPaymentTaken, RecordRefundFailed } from '@market-miam/ordering';
+import { ConflictRetries } from '../../event-sourcing/conflict-retries';
 import { shapeOf } from '../../shape-of.pipe';
 import { PAYMENT_EVENT_TYPES } from './payment-event-types';
 import { PaymentNotTakenFilter } from './payment-not-taken.filter';
@@ -30,6 +31,8 @@ const commandsFor: Record<PaymentEvent['type'], (objectId: string, accountId: st
   'v1.charge.dispute.closed': (disputeId, accountId, sentAt) => [new RecordDisputeWon(accountId, disputeId, sentAt), new RecordDisputeLost(accountId, disputeId, sentAt)],
 };
 
+const CONFLICT_RETRIES = new ConflictRetries(5);
+
 @Controller('webhooks/stripe')
 @UseGuards(StripeSignatureGuard)
 export class StripeWebhooksController {
@@ -48,7 +51,7 @@ export class StripeWebhooksController {
   @HttpCode(HttpStatus.OK)
   async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
     for (const command of commandsFor[event.type](event.related_object.id, event.context, event.created)) {
-      await this.commands.execute(command);
+      await CONFLICT_RETRIES.run(() => this.commands.execute(command));
     }
   }
 }
