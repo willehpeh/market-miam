@@ -52,6 +52,26 @@ describe('Placing an order over HTTP', () => {
     ]);
   });
 
+  it('places two orders whose checkouts complete at once at the same stall, numbering them 1 and 2', async () => {
+    const accountId = await belleville.holdAnOrder();
+    payments.complete('cs_test_2', {
+      vendorId: 'acme-bakery',
+      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
+    });
+    payments.answerCheckoutsTogether(2);
+
+    await Promise.all([
+      new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200),
+      new StripeEvents(app).checkoutCompleted('evt_test_3', 'cs_test_2', accountId).expect(200),
+    ]);
+
+    const placed = await new EventLog(app).ofType('OrderPlaced');
+    expect(placed.map(({ payload }) => [payload['orderId'], payload['number']]).sort()).toEqual([
+      ['order-1', 1],
+      ['order-2', 2],
+    ].sort());
+  });
+
   it('refuses an event signed with the accounts destination’s secret, recording nothing', async () => {
     const accountId = await belleville.holdAnOrder();
 

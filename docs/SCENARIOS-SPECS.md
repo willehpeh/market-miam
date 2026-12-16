@@ -28,6 +28,15 @@ Decided 2026-12-16:
    infrastructure first, as preparations. A chapter failing for real is a bug, put back to the owner and taken
    through a use case spec first. Rejected: one pin per scenario, most assertions never seen red; no red at all.
 
+8. **The payment webhook retries a concurrency conflict** before answering 409, found by the market day's chapter 2:
+   two payments completing at once at one stall both append to the day's book, and the second waited on Stripe's
+   retry, an hour or more in live mode. It recognises `ConcurrencyError` by its class, a second named exception to
+   the polymorphism rule beside `Subscriptions`' checkpoint conflict. Rejected: `FakeStripe` retrying as Stripe does,
+   keeping the hour; every command retrying in the command gateway, some calling Stripe before they append; the book
+   locked on load, a transaction and a lock per command across the event store; comparing the error's name, the same
+   check by another name. Spec, before the chapter goes green: two orders whose checkouts complete at once at the
+   same stall are both placed (`order-placement.spec.ts`), the payments' fake answering both checkouts together.
+
 The scenarios run on a testcontainers Postgres, or the database `TEST_POSTGRES_URL` names, one file at a time, by hand
 and nightly, never in CI.
 
