@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalDate } from '@market-miam/common';
-import { OrderListViews, OrderListViewStore } from '@market-miam/ordering';
+import { OrderId, OrderListViews, OrderListViewStore } from '@market-miam/ordering';
 import { listedOrder, vendorMarketDay } from './order-list/test-data';
 
 type Store = OrderListViews & OrderListViewStore;
@@ -31,8 +31,8 @@ export function orderListViewsContract(name: string, create: () => Store): void 
       await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(1));
       await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(2));
 
-      await store.changeState('order-1', 'accepted');
-      await store.changeState('order-1', 'paid');
+      await store.changeState(new OrderId('order-1'), 'accepted');
+      await store.changeState(new OrderId('order-1'), 'paid');
 
       expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([
         { ...listedOrder(1), state: 'paid' },
