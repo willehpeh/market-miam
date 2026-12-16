@@ -23,4 +23,5 @@ export * from './dispute-won';
 export * from './dispute-lost';
 export * from './order-refunded-in-full';
 export * from './order-released';
+export * from './order-captured-by-hand';
 export * from './order-event';

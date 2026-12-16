@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased } from './events';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -129,7 +129,12 @@ export class OrderBook extends Aggregate {
       return;
     }
     if (!this._acceptedOrders.has(orderId.value())) {
-      this.raise(this.paymentCapturedByHand(orderId, this.holdOf(orderId), amount, takenAt));
+      const hold = this.holdOf(orderId);
+      const open = this.isOpen(orderId);
+      this.raise(this.paymentCapturedByHand(orderId, hold, amount, takenAt));
+      if (open) {
+        this.raise(this.orderCapturedByHand(orderId, hold, takenAt));
+      }
       return;
     }
     this.raise(this.paymentTaken(orderId, this.unusedCodeFrom(codes), amount, takenAt));
@@ -336,6 +341,7 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
+      case 'OrderCapturedByHand':
         break;
     }
   }
@@ -650,6 +656,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderReleased',
       payload: { ...this._day.value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
+      version: 1,
+    };
+  }
+
+  private orderCapturedByHand(orderId: OrderId, { paymentId }: Hold, capturedAt: Instant): OrderCapturedByHand {
+    return {
+      type: 'OrderCapturedByHand',
+      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
       version: 1,
     };
   }
