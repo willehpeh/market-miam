@@ -12,7 +12,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentCapturedByHand, paymentTaken } from '../order-events';
+import { orderAccepted, orderBookStream, orderNotPlaced, orderPlaced, paymentCapturedByHand, paymentTaken, orderCapturedByHand } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 class StubCollectionCodes implements CollectionCodes {
@@ -113,18 +113,7 @@ describe('Record Payment Taken', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...paymentCapturedByHand({ amount: 3400, capturedAt: '2026-11-21T11:45:07.000Z' }) }),
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderCapturedByHand',
-        payload: {
-          vendorId: 'vendor-id',
-          orderId: 'order-id',
-          marketId: 'market-id',
-          date: '2026-11-21',
-          paymentId: 'pi_test_1',
-          capturedAt: '2026-11-21T11:45:07.000Z',
-        },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderCapturedByHand({ capturedAt: '2026-11-21T11:45:07.000Z' }) }),
     ]);
   });
 
@@ -139,7 +128,7 @@ describe('Record Payment Taken', () => {
   });
 
   it('records nothing when Stripe sends a payment captured by hand again', async () => {
-    given(orderPlaced(), paymentCapturedByHand());
+    given(orderPlaced(), paymentCapturedByHand(), orderCapturedByHand());
 
     await recordPayment(new StubCollectionCodes('123456'));
 

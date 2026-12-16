@@ -130,9 +130,8 @@ export class OrderBook extends Aggregate {
     }
     if (!this._acceptedOrders.has(orderId.value())) {
       const hold = this.holdOf(orderId);
-      const open = this.isOpen(orderId);
       this.raise(this.paymentCapturedByHand(orderId, hold, amount, takenAt));
-      if (open) {
+      if (this.isOpen(orderId)) {
         this.raise(this.orderCapturedByHand(orderId, hold, takenAt));
       }
       return;
@@ -294,7 +293,9 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentCapturedByHand':
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
-        this.closeIfOpen(event.payload.orderId, 'captured-by-hand');
+        break;
+      case 'OrderCapturedByHand':
+        this._closures.set(event.payload.orderId, 'captured-by-hand');
         break;
       case 'HoldReleased':
         this._releasedHolds.add(event.payload.orderId);
@@ -341,7 +342,6 @@ export class OrderBook extends Aggregate {
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
-      case 'OrderCapturedByHand':
         break;
     }
   }
@@ -349,12 +349,6 @@ export class OrderBook extends Aggregate {
   private endIfCollectable(orderId: string, ending: OrderEnding) {
     if (this.isCollectable(orderId)) {
       this._endedOrders.set(orderId, ending);
-    }
-  }
-
-  private closeIfOpen(orderId: string, closure: OrderClosure) {
-    if (!this._closures.has(orderId)) {
-      this._closures.set(orderId, closure);
     }
   }
 

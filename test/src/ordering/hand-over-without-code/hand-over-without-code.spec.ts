@@ -7,6 +7,7 @@ import {
   orderAccepted,
   orderBookStream,
   orderCancelled,
+  orderCapturedByHand,
   orderCollected,
   orderCollectedWithoutCode,
   orderExpired,
@@ -15,8 +16,8 @@ import {
   orderNotPlaced,
   orderPlaced,
   orderRefundedInFull,
-  orderReleased,
   orderRefused,
+  orderReleased,
   orderWithdrawn,
   paymentCapturedByHand,
   paymentDisputed,
@@ -66,7 +67,7 @@ describe('Hand Over Without Code', () => {
     ['expired', [orderExpired()]],
     ['withdrawn', [orderWithdrawn()]],
     ['whose hold was released', [holdReleased(), orderReleased()]],
-    ['whose payment was captured by hand', [paymentCapturedByHand()]],
+    ['whose payment was captured by hand', [paymentCapturedByHand(), orderCapturedByHand()]],
   ])('refuses an order %s, as not paid, recording nothing', async (_state, history) => {
     given(orderPlaced(), ...history);
 
