@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -14,17 +14,20 @@ export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Ord
 export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketId: string; orderId: string }>());
 export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
+export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
   heldAnswersAt: Record<string, Record<string, HeldAnswer>>;
+  takenStatesAt: Record<string, Record<string, string>>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
   heldAnswersAt: {},
+  takenStatesAt: {},
 };
 
 function holding(state: OrdersState, marketId: string, orderId: string, answer: HeldAnswer): OrdersState {
@@ -47,13 +50,22 @@ export const ordersFeature = createFeature({
       const { [orderId]: _takenBack, ...held } = state.heldAnswersAt[marketId] ?? {};
       return { ...state, heldAnswersAt: { ...state.heldAnswersAt, [marketId]: held } };
     }),
+    on(AnswerTaken, (state, { marketId, orderId }) => {
+      const { [orderId]: taken, ...held } = state.heldAnswersAt[marketId] ?? {};
+      return {
+        ...state,
+        heldAnswersAt: { ...state.heldAnswersAt, [marketId]: held },
+        takenStatesAt: { ...state.takenStatesAt, [marketId]: { ...state.takenStatesAt[marketId], [orderId]: STATE_ONCE_TAKEN[taken] } },
+      };
+    }),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswersAt, selectTakenStatesAt }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectHeldAnswersAt, (listedAt, heldAnswersAt) =>
+      createSelector(selectListedAt, selectHeldAnswersAt, selectTakenStatesAt, (listedAt, heldAnswersAt, takenStatesAt) =>
         (listedAt[marketId] ?? []).map((order) => {
           const held = heldAnswersAt[marketId]?.[order.orderId];
-          return held ? { ...order, held } : order;
+          const shown = { ...order, state: takenStatesAt[marketId]?.[order.orderId] ?? order.state };
+          return held ? { ...shown, held } : shown;
         }),
       ),
     selectNewOrderCountOf: (marketId: string) =>

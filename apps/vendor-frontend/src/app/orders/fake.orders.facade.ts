@@ -1,6 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView, STATE_ONCE_TAKEN } from './listed-order';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -9,12 +9,14 @@ export class FakeOrdersFacade implements OrdersFacade {
   private unreachable = false;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly heldAnswersAt = signal<Record<string, Record<string, HeldAnswer>>>({});
+  private readonly takenStatesAt = signal<Record<string, Record<string, string>>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() =>
       (this.listedAt()[marketId] ?? []).map((order) => {
         const held = this.heldAnswersAt()[marketId]?.[order.orderId];
-        return held ? { ...order, held } : order;
+        const shown = { ...order, state: this.takenStatesAt()[marketId]?.[order.orderId] ?? order.state };
+        return held ? { ...shown, held } : shown;
       }),
     );
   }
@@ -48,7 +50,20 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   sendHeldAnswers(): void {
-    return;
+    const heldAnswersAt = this.heldAnswersAt();
+    this.takenStatesAt.update((takenStatesAt) =>
+      Object.entries(heldAnswersAt).reduce(
+        (taken, [marketId, held]) => ({
+          ...taken,
+          [marketId]: {
+            ...taken[marketId],
+            ...Object.fromEntries(Object.entries(held).map(([orderId, answer]) => [orderId, STATE_ONCE_TAKEN[answer]])),
+          },
+        }),
+        takenStatesAt,
+      ),
+    );
+    this.heldAnswersAt.set({});
   }
 
   takeBack(marketId: string, orderId: string): void {

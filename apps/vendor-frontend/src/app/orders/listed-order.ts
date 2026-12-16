@@ -8,6 +8,8 @@ export interface ListedOrderLineView {
 
 export type HeldAnswer = 'accept' | 'refuse';
 
+export const STATE_ONCE_TAKEN: Record<HeldAnswer, string> = { accept: 'accepted', refuse: 'refused' };
+
 export interface ListedOrderView {
   orderId: string;
   number: number;
