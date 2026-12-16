@@ -8,7 +8,6 @@ export class CodeEntryAttempts {
   constructor(private readonly clock: Clock) {}
 
   count(vendor: VendorId): void {
-    const now = this.clock.now();
-    this.windows.of(vendor.value(), now).admitAt(now);
+    this.windows.count(vendor.value(), this.clock.now());
   }
 }
