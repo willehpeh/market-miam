@@ -1,9 +1,7 @@
-import { OrderClosure } from './order-closed.error';
+import { OrderState } from './order-state';
 import { RefusalReason } from './refusal-reason';
 
-export type Collected = 'collected' | 'collected-without-code';
-
 export type OrderForCustomer =
-  | { state: 'awaiting-answer' | 'accepted' | 'paid' | 'not-collected' | Collected | OrderClosure }
+  | { state: OrderState }
   | { state: 'paid' | 'not-collected'; code: string }
   | { state: 'not-placed'; reason: RefusalReason };

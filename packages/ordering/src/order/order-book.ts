@@ -20,7 +20,8 @@ import { DisputeId } from './dispute-id';
 import { CapturedPayment } from './captured-payment';
 import { OrderEnding } from './order-ending';
 import { Amount } from './amount';
-import { Collected, OrderForCustomer } from './order-for-customer';
+import { OrderForCustomer } from './order-for-customer';
+import { Collected } from './order-state';
 
 type Hold = { paymentId: string; accountId: string };
 type PlacedOrder = Hold & { answerBy: Instant; receipt: Receipt };
