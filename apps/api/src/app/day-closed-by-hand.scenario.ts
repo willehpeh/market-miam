@@ -81,4 +81,18 @@ describe('A day its vendor closed by hand', () => {
     code = (await Visitor.at(app, '203.0.113.1').order(vendor.subdomain, bourgLaReine.id, SATURDAY, orderIds.get('Léa') ?? '').expect(200)).body.code;
     expect(code).toMatch(/^\d{6}$/);
   });
+
+  it('refuses the order awaiting an answer when the vendor closes the day, releasing its hold, and checkout refuses the day as closed', async () => {
+    clock.moveTo(`${SATURDAY}T08:35:00.000Z`);
+
+    await vendor.api.closeDay(bourgLaReine.id, SATURDAY).expect(200);
+
+    expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Hugo'] === 'refused-by-closing'))).toEqual({ Léa: 'paid', Hugo: 'refused-by-closing' });
+    expect(await eventually(async () => stripe.releasedHoldsOn(vendor.accountId), (holds) => holds.length === 1)).toEqual([paymentIds.get('Hugo')]);
+    const refusal = await eventually(
+      async () => Visitor.at(app, '203.0.113.3').startCheckout(vendor.subdomain, { marketId: bourgLaReine.id, basket: [{ dishId: 'gratin', quantity: 1 }], customerName: 'Nina' }),
+      (response) => response.status === 409,
+    );
+    expect(refusal.body).toEqual({ refused: 'closed' });
+  });
 });
