@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
@@ -23,5 +23,11 @@ describe('Find Order For Customer', () => {
     given(orderPlaced());
 
     expect(await find()).toEqual({ state: 'awaiting-answer' });
+  });
+
+  it('answers an order accepted, its payment not yet taken', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    expect(await find()).toEqual({ state: 'accepted' });
   });
 });
