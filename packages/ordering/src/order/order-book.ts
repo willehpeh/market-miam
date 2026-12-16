@@ -31,7 +31,7 @@ export class OrderBook extends Aggregate {
   private readonly _acceptedOrders = new Set<string>();
   private readonly _closures = new Map<string, OrderClosure>();
   private readonly _paidOrdersByCode = new Map<string, OrderId>();
-  private readonly _paidOrders = new Set<string>();
+  private readonly _paidOrders = new Map<string, string>();
   private readonly _releasedHolds = new Set<string>();
   private readonly _collectedOrders = new Set<string>();
   private readonly _noShows = new Set<string>();
@@ -218,6 +218,10 @@ export class OrderBook extends Aggregate {
   }
 
   orderForCustomer(orderId: OrderId): OrderForCustomer {
+    const code = this._paidOrders.get(orderId.value());
+    if (code) {
+      return { state: 'paid', code };
+    }
     if (this._acceptedOrders.has(orderId.value())) {
       return { state: 'accepted' };
     }
@@ -259,7 +263,7 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentTaken':
         this._paidOrdersByCode.set(event.payload.code, new OrderId(event.payload.orderId));
-        this._paidOrders.add(event.payload.orderId);
+        this._paidOrders.set(event.payload.orderId, event.payload.code);
         this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
         break;
       case 'PaymentCapturedByHand':
