@@ -5,11 +5,11 @@ import {
   orderBookStream,
   orderCollected,
   orderCollectedWithoutCode,
+  orderDisputed,
   orderForfeitedByVendor,
   orderNotCollected,
   orderPlaced,
   orderRefundedInFull,
-  paymentDisputed,
   paymentRefunded,
   paymentTaken,
 } from '../order-events';
@@ -40,7 +40,7 @@ describe('Uncollected orders', () => {
     ['collected without its code', orderCollectedWithoutCode()],
     ['not collected', orderNotCollected()],
     ['forfeited by the vendor', orderForfeitedByVendor()],
-    ['disputed', paymentDisputed()],
+    ['disputed', orderDisputed()],
     ['refunded in full', orderRefundedInFull()],
   ])('drops an order once %s', async (_, ending) => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), ending);
