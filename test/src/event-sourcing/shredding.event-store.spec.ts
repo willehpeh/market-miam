@@ -7,6 +7,7 @@ import {
   InMemoryEventStore,
   PersonalDataEncryption,
   PersonalDataFields,
+  PersonalDataNotTextError,
   SHREDDED,
   ShreddingEventStore,
   SubjectKeys,
@@ -14,8 +15,6 @@ import {
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
-
-class PersonalDataNotTextError extends Error {}
 
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();

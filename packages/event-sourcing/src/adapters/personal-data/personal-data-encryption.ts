@@ -2,6 +2,7 @@ import { DomainEvent } from '../../domain/domain-event';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
 import { FieldAddress } from './field-address';
+import { PersonalDataNotTextError } from './personal-data-not-text.error';
 import { PersonalDataFields, PersonalDataRegistry } from './personal-data-registry';
 import { PositionBoundEnvelope } from './position-bound-envelope';
 
@@ -49,7 +50,7 @@ export class PersonalDataEncryption {
     for (const field of fields) {
       const value = payload[field];
       if (typeof value !== 'string') {
-        throw new Error(`PersonalDataEncryption: personal data field "${field}" of "${event.type}" must be a string to encrypt`);
+        throw new PersonalDataNotTextError(field, event.type);
       }
       payload[field] = PositionBoundEnvelope.encrypting(value, key, new FieldAddress(streamId, event.type, field, streamPosition));
     }
