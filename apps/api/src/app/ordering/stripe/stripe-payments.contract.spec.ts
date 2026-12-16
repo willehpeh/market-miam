@@ -7,7 +7,7 @@ import { StripeNotices } from '../../testing/stripe-notices';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
-import { stripeNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripePaymentNoticesContract } from '../../testing/stripe-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const ACCOUNT = 'acct_fake_1';
@@ -34,7 +34,7 @@ paymentsContract('StripePayments on FakeStripe', () => ({
   disputeOf: async (paymentId) => new DisputeId(stripe.disputeOf(paymentId.value())),
 }));
 
-stripeNoticesContract('StripePayments on FakeStripe', () => ({
+stripePaymentNoticesContract('StripePayments on FakeStripe', () => ({
   payments: new StripePayments(fakeStripe()),
   accountId: new PaymentAccountId(ACCOUNT),
   customer: (email) => new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, email),

@@ -8,7 +8,7 @@ import { StripeNotices } from '../../testing/stripe-notices';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
-import { stripeNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripePaymentNoticesContract } from '../../testing/stripe-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const key = process.env['STRIPE_SANDBOX_KEY'];
@@ -59,7 +59,7 @@ paymentsContract("StripePayments on Stripe's sandbox", () => ({
   disputeOf: async (paymentId) => new DisputeId(await firstOf('disputes', paymentId)),
 }));
 
-stripeNoticesContract("StripePayments on Stripe's sandbox", () => ({
+stripePaymentNoticesContract("StripePayments on Stripe's sandbox", () => ({
   payments,
   accountId,
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
