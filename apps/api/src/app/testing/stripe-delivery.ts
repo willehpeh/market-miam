@@ -1,3 +1,4 @@
+import { Clock } from '@market-miam/common';
 import { STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 import { StripeSigning } from './stripe-signing';
 import { ThinEvent } from './thin-event';
@@ -5,7 +6,10 @@ import { ThinEvent } from './thin-event';
 export class StripeDelivery {
   private sent = 0;
 
-  constructor(private readonly appUrl: string) {}
+  constructor(
+    private readonly appUrl: string,
+    private readonly clock: Clock,
+  ) {}
 
   async accountChanged(type: string, accountId: string): Promise<void> {
     await this.deliver('webhooks/stripe/accounts', STRIPE_ACCOUNTS_SIGNING_SECRET, ThinEvent.accountChanged(this.nextId(), type, accountId, this.now()));
@@ -29,6 +33,6 @@ export class StripeDelivery {
   }
 
   private now(): string {
-    return new Date().toISOString();
+    return this.clock.now().value();
   }
 }
