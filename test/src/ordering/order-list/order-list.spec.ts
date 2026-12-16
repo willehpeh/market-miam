@@ -1,13 +1,28 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
 import {
+  dayClosedByHand,
+  holdReleased,
   orderAccepted,
   orderBookStream,
+  orderCancelled,
+  orderCapturedByHand,
   orderCollected,
   orderCollectedWithoutCode,
+  orderDisputed,
+  orderExpired,
+  orderForfeitedByVendor,
   orderNotCollected,
   orderNotPlaced,
   orderPlaced,
+  orderRefundedInFull,
+  orderRefused,
+  orderRefusedByClosing,
+  orderReleased,
+  orderWithdrawn,
+  paymentCapturedByHand,
+  paymentDisputed,
+  paymentRefunded,
   paymentTaken,
 } from '../order-events';
 import { vendorMarketDay } from './test-data';
@@ -53,6 +68,27 @@ describe('OrderList', () => {
     ['collected', [orderAccepted(), paymentTaken(), orderCollected()]],
     ['collected-without-code', [orderAccepted(), paymentTaken(), orderCollectedWithoutCode()]],
   ])('follows an order to %s', async (state, events) => {
+    given(orderPlaced(), ...events);
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', state }),
+    ]);
+  });
+
+  it.each([
+    ['refused', [orderRefused()]],
+    ['cancelled', [orderCancelled()]],
+    ['expired', [orderExpired()]],
+    ['withdrawn', [orderWithdrawn()]],
+    ['released', [holdReleased(), orderReleased()]],
+    ['captured-by-hand', [paymentCapturedByHand(), orderCapturedByHand()]],
+    ['refused-by-closing', [dayClosedByHand(), orderRefusedByClosing()]],
+    ['forfeited', [orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
+    ['refunded', [orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
+    ['disputed', [orderAccepted(), paymentTaken(), paymentDisputed(), orderDisputed()]],
+  ])('follows an order to its ending, %s', async (state, events) => {
     given(orderPlaced(), ...events);
 
     await subscription.poll();
