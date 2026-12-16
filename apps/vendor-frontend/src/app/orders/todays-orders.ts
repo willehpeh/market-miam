@@ -13,7 +13,7 @@ import { OrderCard } from './order-card';
         <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
           <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
           @for (order of newOrders(); track order.number()) {
-            <mm-order-card [order]="order" (accept)="accept(order)" (refuse)="refuse(order)" (takeBack)="takeBack(order)" />
+            <mm-order-card [order]="order" (accept)="accept(order)" (refuse)="refuse(order)" (takeBack)="takeBack(order)" (dismiss)="dismiss(order)" />
           }
         </section>
       }
@@ -54,6 +54,10 @@ export class TodaysOrders {
 
   protected refuse(order: ListedOrder): void {
     this.orders.refuse(this.marketId(), order.orderId());
+  }
+
+  protected dismiss(order: ListedOrder): void {
+    this.orders.dismiss(order.orderId());
   }
 
   protected takeBack(order: ListedOrder): void {

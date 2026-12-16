@@ -64,7 +64,7 @@ export const ordersFeature = createFeature({
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({
     selectTodayOf: (marketId: string) =>
       createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, (listedAt, heldAnswers, takenStates) =>
-        new VendorAnswers(heldAnswers, takenStates).over(listedAt[marketId] ?? []),
+        new VendorAnswers(heldAnswers, takenStates, []).over(listedAt[marketId] ?? []),
       ),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(

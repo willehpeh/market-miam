@@ -12,9 +12,10 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly heldAnswers = signal<Record<string, HeldAnswer>>({});
   private readonly takenStates = signal<Record<string, string>>({});
+  private readonly dismissed = signal<string[]>([]);
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates()).over(this.listedAt()[marketId] ?? []));
+    return computed(() => new VendorAnswers(this.heldAnswers(), this.takenStates(), this.dismissed()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
@@ -57,6 +58,10 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   takeBack(_marketId: string, orderId: string): void {
     this.heldAnswers.update(({ [orderId]: _takenBack, ...heldAnswers }) => heldAnswers);
+  }
+
+  dismiss(orderId: string): void {
+    this.dismissed.update((dismissed) => [...dismissed, orderId]);
   }
 
   private hold(orderId: string, answer: HeldAnswer): void {

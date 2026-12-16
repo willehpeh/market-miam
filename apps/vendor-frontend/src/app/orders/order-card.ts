@@ -41,7 +41,7 @@ import { ListedOrder } from './listed-order';
           Sans réponse : refusée. Rien n’est débité.
         }
       </p>
-      <button type="button" class="quiet self-end">J’ai compris</button>
+      <button type="button" class="quiet self-end" (click)="dismiss.emit()">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {
       <div class="grid grid-cols-[1fr_2fr] gap-2">
         <button type="button" class="quiet" (click)="refuse.emit()">Refuser</button>
@@ -55,4 +55,5 @@ export class OrderCard {
   readonly accept = output();
   readonly refuse = output();
   readonly takeBack = output();
+  readonly dismiss = output();
 }
