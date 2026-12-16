@@ -18,5 +18,10 @@ ordersContract('the fake', () => {
       orders.goReachable();
       orders.sendHeldAnswers();
     },
+    answerRefused: (_marketId, _orderId, refused) => {
+      orders.goReachable();
+      orders.refusingAnswers(refused);
+      orders.sendHeldAnswers();
+    },
   };
 });

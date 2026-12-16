@@ -8,6 +8,7 @@ export interface OrdersUnderTest {
   loadAnswered(marketId: string, answer: ListedOrderView[]): void;
   loadFailed(marketId: string): void;
   answerTaken(marketId: string, orderId: string): void;
+  answerRefused(marketId: string, orderId: string, refused: string): void;
 }
 
 const BOURGUIGNON = listedOrder();

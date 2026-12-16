@@ -8,6 +8,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
+  private refusedAs?: string;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly heldAnswers = signal<Record<string, HeldAnswer>>({});
   private readonly takenStates = signal<Record<string, string>>({});
@@ -42,6 +43,10 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   refuse(_marketId: string, orderId: string): void {
     this.hold(orderId, 'refuse');
+  }
+
+  refusingAnswers(refused: string): void {
+    this.refusedAs = refused;
   }
 
   sendHeldAnswers(): void {
