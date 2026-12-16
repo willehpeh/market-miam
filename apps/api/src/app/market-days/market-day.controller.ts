@@ -11,6 +11,7 @@ import {
   MarketDayOccurrence,
   MarkItemAsAvailable,
   MarkItemAsSoldOut,
+  MarkVariantAsSoldOut,
   PauseOnlineOrders,
   RecordBilan,
   ReopenMarketDay,
@@ -145,6 +146,18 @@ export class MarketDayController {
     await this.commands.execute(body.soldOut
       ? new MarkItemAsSoldOut(vendorId, itemId, marketId, date)
       : new MarkItemAsAvailable(vendorId, itemId, marketId, date));
+  }
+
+  @Put(':marketId/:date/items/:itemId/variants/:variantId/availability')
+  @UseGuards(JwtAuthGuard)
+  async changeVariantAvailability(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Param('marketId') marketId: string,
+    @Param('date') date: string,
+    @Param('itemId') itemId: string,
+    @Param('variantId') variantId: string,
+  ): Promise<void> {
+    await this.commands.execute(new MarkVariantAsSoldOut(vendor.vendorId.value(), itemId, variantId, marketId, date));
   }
 
   // The whole reckoning in one body — setMenu's shape rather than the availability pair's
