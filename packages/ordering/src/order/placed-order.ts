@@ -1,0 +1,146 @@
+import { Instant } from '@market-miam/common';
+import { OrderClosedError, OrderClosure } from './order-closed.error';
+import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
+import { OrderNotPaidError } from './order-not-paid.error';
+import { OrderEnding } from './order-ending';
+import { OrderForCustomer } from './order-for-customer';
+import { OrderId } from './order-id';
+import { Collected } from './order-state';
+import { Receipt } from './receipt';
+
+export type Hold = { paymentId: string; accountId: string };
+
+export class PlacedOrder {
+  private _accepted = false;
+  private _closure?: OrderClosure;
+  private _code?: string;
+  private _collected?: Collected;
+  private _notCollected = false;
+  private _ending?: OrderEnding;
+
+  constructor(
+    readonly id: OrderId,
+    readonly hold: Hold,
+    private readonly _answerBy: Instant,
+    private readonly _receipt: Receipt,
+  ) {}
+
+  accept() {
+    this._accepted = true;
+  }
+
+  close(closure: OrderClosure) {
+    this._closure = closure;
+  }
+
+  pay(code: string) {
+    this._code = code;
+  }
+
+  collect(collected: Collected) {
+    this._collected = collected;
+  }
+
+  leaveUncollected() {
+    this._notCollected = true;
+  }
+
+  end(ending: OrderEnding) {
+    this._ending = ending;
+  }
+
+  isAccepted(): boolean {
+    return this._accepted;
+  }
+
+  isClosed(closure: OrderClosure): boolean {
+    return this._closure === closure;
+  }
+
+  isOpen(): boolean {
+    return !this._closure;
+  }
+
+  isCollected(): boolean {
+    return this._collected !== undefined;
+  }
+
+  awaitsAnswer(): boolean {
+    return !this._accepted && this.isOpen();
+  }
+
+  awaitsAnswerAt(at: Instant): boolean {
+    return this.awaitsAnswer() && !this.isPastAnswerByAt(at);
+  }
+
+  isOverdueAt(at: Instant): boolean {
+    return this.awaitsAnswer() && this.isPastAnswerByAt(at);
+  }
+
+  isCollectable(): boolean {
+    return this._code !== undefined && !this.isCollected() && !this._ending;
+  }
+
+  awaitsCollection(): boolean {
+    return this.isCollectable() && !this._notCollected;
+  }
+
+  ending(): OrderEnding | undefined {
+    return this._ending;
+  }
+
+  receipt(): Receipt {
+    this.refuseIfNotPaid();
+    return this._receipt;
+  }
+
+  refuseIfAccepted() {
+    if (this._accepted) {
+      throw new OrderAlreadyAcceptedError();
+    }
+  }
+
+  refuseAnswerAt(at: Instant) {
+    if (this._closure) {
+      throw new OrderClosedError(this._closure);
+    }
+    if (this.isPastAnswerByAt(at)) {
+      throw new OrderClosedError('expired');
+    }
+  }
+
+  refuseHandOver() {
+    this.refuseIfNotPaid();
+    if (this._ending) {
+      throw new OrderClosedError(this._ending);
+    }
+  }
+
+  forCustomerAt(at: Instant, dayIsOver: boolean): OrderForCustomer {
+    const closure = this._closure ?? this._ending;
+    if (closure) {
+      return { state: closure };
+    }
+    if (this._collected) {
+      return { state: this._collected };
+    }
+    if (this._code) {
+      const state = this._notCollected ? 'not-collected' : 'paid';
+      return dayIsOver ? { state } : { state, code: this._code };
+    }
+    if (this._accepted) {
+      return { state: 'accepted' };
+    }
+    return { state: this.isPastAnswerByAt(at) ? 'expired' : 'awaiting-answer' };
+  }
+
+  private refuseIfNotPaid() {
+    if (!this._code) {
+      throw new OrderNotPaidError();
+    }
+  }
+
+  private isPastAnswerByAt(at: Instant): boolean {
+    return this._answerBy.isBefore(at);
+  }
+}
