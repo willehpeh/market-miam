@@ -74,11 +74,11 @@ import { CheckoutController } from './checkout.controller';
 import { CustomerOrderAttempts } from './customer-order-attempts';
 import { CodeEntryAttempts } from './code-entry-attempts';
 import { CustomerOrderController } from './customer-order.controller';
-import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
+import { CustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
 import { RandomCollectionCodes } from './random-collection-codes';
-import { minutelyUnansweredOrdersSweep, UnansweredOrdersSweep } from './unanswered-orders-sweep';
-import { minutelyUncollectedOrdersSweep, UncollectedOrdersSweep } from './uncollected-orders-sweep';
+import { UnansweredOrdersSweep } from './unanswered-orders-sweep';
+import { UncollectedOrdersSweep } from './uncollected-orders-sweep';
 import { StorefrontOrderingController } from './storefront-ordering.controller';
 import { PublishableKey } from './stripe/publishable-key';
 import { EventDestinationId } from './stripe/event-destination-id';
@@ -170,11 +170,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     HandOverWithoutCodeHandler,
     CancelOrderHandler,
     ExpireUnansweredOrdersHandler,
-    minutelyUnansweredOrdersSweep,
-    UnansweredOrdersSweep,
+    ...UnansweredOrdersSweep,
     EndUncollectedOrdersHandler,
-    minutelyUncollectedOrdersSweep,
-    UncollectedOrdersSweep,
+    ...UncollectedOrdersSweep,
     { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
     { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
@@ -218,8 +216,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     FindPaymentAccountHandler,
     { provide: CustomerDetailsErasures, useFactory: (store: EventStore) => new CustomerDetailsErasures(store), inject: [EventStore] },
     EraseCustomerDetailsHandler,
-    hourlyCustomerDetailsSweep,
-    CustomerDetailsSweep,
+    ...CustomerDetailsSweep,
   ],
 })
 export class OrderingModule {}

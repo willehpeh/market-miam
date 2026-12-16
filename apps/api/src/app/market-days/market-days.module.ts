@@ -88,7 +88,7 @@ import { MarketScheduleController } from './market-schedule.controller';
 import { MarketPricesController } from './market-prices.controller';
 import { SellingRecordController } from './selling-record.controller';
 import { PublicStorefrontController } from './public-storefront.controller';
-import { dailyShredSweep, ShredSweep } from './shred-sweep';
+import { ShredSweep } from './shred-sweep';
 
 const signedUploads = [
   { provide: SignedUploads, useFactory: signedUploadsFor, inject: [ConfigService, Clock] },
@@ -222,8 +222,7 @@ const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandle
     ...domainServices,
     ...commandHandlers,
     ...queryHandlers,
-    dailyShredSweep,
-    ShredSweep,
+    ...ShredSweep,
   ],
 })
 export class MarketDaysModule {}

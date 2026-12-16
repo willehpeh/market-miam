@@ -1,4 +1,4 @@
-import { Inject, Injectable, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
+import { Provider } from '@nestjs/common';
 import { Observable, timer } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { EraseCustomerDetails } from '@market-miam/ordering';
@@ -6,23 +6,15 @@ import { Sweep } from '../sweep';
 
 export const CUSTOMER_DETAILS_SWEEP_TICKS = 'CUSTOMER_DETAILS_SWEEP_TICKS';
 
+const NAME = 'CustomerDetailsSweep';
 const HOUR_MS = 60 * 60 * 1000;
 
-export const hourlyCustomerDetailsSweep = { provide: CUSTOMER_DETAILS_SWEEP_TICKS, useFactory: () => timer(0, HOUR_MS) };
-
-@Injectable()
-export class CustomerDetailsSweep implements OnApplicationBootstrap, OnApplicationShutdown {
-  private readonly sweep: Sweep;
-
-  constructor(commands: CommandGateway, @Inject(CUSTOMER_DETAILS_SWEEP_TICKS) ticks: Observable<unknown>) {
-    this.sweep = new Sweep(CustomerDetailsSweep.name, ticks, () => commands.execute(new EraseCustomerDetails()));
-  }
-
-  onApplicationBootstrap(): void {
-    this.sweep.start();
-  }
-
-  onApplicationShutdown(): void {
-    this.sweep.stop();
-  }
-}
+export const CustomerDetailsSweep: Provider[] = [
+  { provide: CUSTOMER_DETAILS_SWEEP_TICKS, useFactory: () => timer(0, HOUR_MS) },
+  {
+    provide: Symbol(NAME),
+    useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
+      new Sweep(NAME, ticks, () => commands.execute(new EraseCustomerDetails())),
+    inject: [CommandGateway, CUSTOMER_DETAILS_SWEEP_TICKS],
+  },
+];

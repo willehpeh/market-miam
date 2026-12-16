@@ -87,3 +87,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0074](0074-a-lines-vat-rate-is-held-in-basis-points.md) | A line's VAT rate is held in basis points | 2026-12-08 |
 | [0075](0075-a-vendors-vat-rates-live-on-their-catalogue.md) | A vendor's VAT rates live on their catalogue | 2026-12-09 |
 | [0076](0076-the-api-sets-its-stripe-destinations-events-at-boot.md) | The api sets its Stripe destination's events at boot | 2026-12-15 |
+| [0077](0077-a-sweep-is-a-provider-pair-its-token-a-symbol.md) | A sweep is a pair of providers, its token a Symbol | 2026-12-16 |
