@@ -47,6 +47,10 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.hold(marketId, orderId, 'refuse');
   }
 
+  sendHeldAnswers(): void {
+    return;
+  }
+
   takeBack(marketId: string, orderId: string): void {
     this.heldAnswersAt.update((heldAnswersAt) => {
       const { [orderId]: _takenBack, ...held } = heldAnswersAt[marketId] ?? {};

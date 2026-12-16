@@ -33,6 +33,10 @@ class TodaysOrdersOverHttp {
     return this.api.expectOne(`/api/orders/today?market=${marketId}`);
   }
 
+  answerTo(marketId: string, orderId: string): TestRequest {
+    return this.api.expectOne((request) => request.method === 'POST' && request.url.startsWith(`/api/orders/today/${marketId}/${orderId}/`));
+  }
+
   answersSent(): string[] {
     return this.api.match((request) => request.method === 'POST').map((sent) => sent.request.url);
   }
@@ -49,6 +53,10 @@ ordersContract('the store', () => {
     loadFailed: (marketId) => {
       http.orders.load(marketId);
       http.requestFor(marketId).flush(null, { status: 500, statusText: 'Server Error' });
+    },
+    answerTaken: (marketId, orderId) => {
+      vi.advanceTimersByTime(5000);
+      http.answerTo(marketId, orderId).flush(null, { status: 204, statusText: 'No Content' });
     },
   };
 });

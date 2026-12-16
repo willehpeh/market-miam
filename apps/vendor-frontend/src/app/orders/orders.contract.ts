@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 import { listedOrder } from './listed-order.builder';
@@ -7,12 +7,21 @@ export interface OrdersUnderTest {
   orders: OrdersFacade;
   loadAnswered(marketId: string, answer: ListedOrderView[]): void;
   loadFailed(marketId: string): void;
+  answerTaken(marketId: string, orderId: string): void;
 }
 
 const BOURGUIGNON = listedOrder();
 
 export function ordersContract(name: string, create: () => OrdersUnderTest): void {
   describe(`Orders facade contract: ${name}`, () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it('holds no orders before it loads', () => {
       const { orders } = create();
 
