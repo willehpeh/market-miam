@@ -24,6 +24,6 @@ export class MarketDaysPaymentAccountRequests implements PaymentAccountRequests 
     const subdomain = await this.queries.execute(new FindSubdomainOf(started.vendorId));
     return subdomain === undefined
       ? new UndeliverableRequest(started, this.failures)
-      : new DeliverableRequest({ ...started, businessUrl: this.addresses.home(new Subdomain(subdomain)) }, this.accounts, this.failures);
+      : new DeliverableRequest(started, this.addresses.home(new Subdomain(subdomain)), this.accounts, this.failures);
   }
 }

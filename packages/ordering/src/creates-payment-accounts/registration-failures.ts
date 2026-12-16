@@ -1,7 +1,7 @@
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { FailPaymentAccountRegistration } from '../fail-payment-account-registration';
-import { StartedRegistration } from './started-registration';
+import { StartedRegistration } from '../payment-accounts';
 
 export class RegistrationFailures {
   constructor(

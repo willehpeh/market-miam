@@ -1,15 +1,9 @@
 import { PaymentAccountId } from './payment-account-id';
-import { RegistrationId } from './registration-id';
-import { AccountToken } from './account-token';
+import { StartedRegistration } from './started-registration';
 import { Url } from '@market-miam/common';
 import { PaymentAccount } from './payment-account';
 
-export type Registration = {
-  vendorId: string;
-  registrationId: RegistrationId;
-  accountToken: AccountToken;
-  businessUrl: Url;
-};
+export type Registration = StartedRegistration & { businessUrl: Url };
 
 export type AccountCreation = 'created' | 'refused';
 

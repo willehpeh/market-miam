@@ -5,7 +5,7 @@ import { DeliverableRequest } from './deliverable-request';
 import { PaymentAccountRequest } from './payment-account-request';
 import { PaymentAccountRequests } from './payment-account-requests';
 import { RegistrationFailures } from './registration-failures';
-import { StartedRegistration } from './started-registration';
+import { StartedRegistration } from '../payment-accounts';
 import { UndeliverableRequest } from './undeliverable-request';
 
 export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
@@ -20,6 +20,6 @@ export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
     const subdomain = this.storefronts.subdomainOf(new VendorId(started.vendorId));
     return subdomain === undefined
       ? new UndeliverableRequest(started, this.failures)
-      : new DeliverableRequest({ ...started, businessUrl: this.addresses.home(subdomain) }, this.accounts, this.failures);
+      : new DeliverableRequest(started, this.addresses.home(subdomain), this.accounts, this.failures);
   }
 }

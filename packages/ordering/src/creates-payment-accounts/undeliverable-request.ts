@@ -1,6 +1,6 @@
 import { PaymentAccountRequest } from './payment-account-request';
 import { RegistrationFailures } from './registration-failures';
-import { StartedRegistration } from './started-registration';
+import { StartedRegistration } from '../payment-accounts';
 
 export class UndeliverableRequest implements PaymentAccountRequest {
   constructor(
