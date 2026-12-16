@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryEventStore, SHREDDED } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
@@ -82,5 +82,11 @@ describe('Find Order For Customer', () => {
     given(orderNotPlaced({ reason: 'sold-out' }));
 
     await expect(find()).resolves.toEqual({ state: 'not-placed', reason: 'sold-out' });
+  });
+
+  it('answers no code once the day’s key is shredded', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken({ code: SHREDDED }), orderNotCollected());
+
+    expect(await find()).toEqual({ state: 'not-collected' });
   });
 });
