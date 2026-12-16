@@ -8,7 +8,7 @@ A traiteur wants a QR code on the stall, the flyer and the menu board that sends
 customer to their vitrine. It should look like Market Miam — our mark on their stall
 is how the product spreads from one market to the next.
 
-The obvious place to reach for is the API: a `GET /storefront/qr-code.png` endpoint,
+The obvious place to reach for is the API: an endpoint serving the code as an image,
 a server-side rasteriser, a cache. Yet everything the code encodes is already in the
 vendor app. The subdomain arrives on the storefront view; `storefront-url.ts` already
 joins it to the base domain for the *Partager* button; the brand lives in

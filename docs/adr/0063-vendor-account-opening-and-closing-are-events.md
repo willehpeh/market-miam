@@ -17,7 +17,7 @@ erased. Neither outcome reaches the vendor's stream:
   is ours and can be checked at any time; the Auth0 user's deletion happens in someone else's
   system and leaves nothing of ours behind.
 - **A stuck processor is invisible per vendor.** On 2026-11-14 an invitation waited for its
-  account while Auth0 refused the Management application. The only sign was `/api/health` at
+  account while Auth0 refused the Management application. The only sign was the health check at
   503, and the account list, read from Auth0, did not show the invitation at all.
 
 ## Decision
@@ -75,7 +75,7 @@ have accounts and no such event.
 - `ClosesVendorAccounts` needs `delete:users` on the Management application (admin plan slice 5).
 - A new processor reads the log from its start. Deployed, `ClosesVendorAccounts` closes the
   account of every vendor erased before it and records each closed. Without `delete:users`, the
-  first of them still holding an account holds it up, and `/api/health` answers 503.
+  first of them still holding an account holds it up, and the health check answers 503.
 - Auth0's user search takes seconds to see a user just created. A vendor erased within those
   seconds of being invited could be missed: closing would find no account and record it closed,
   while the account remains. An operator erases long after inviting, so it is left open; the
@@ -87,7 +87,7 @@ have accounts and no such event.
 
 | Option | Why not |
 |---|---|
-| No events: Auth0 is the record | Its logs fade within days, an erasure could not show it finished, and a stuck processor shows only on `/api/health` |
+| No events: Auth0 is the record | Its logs fade within days, an erasure could not show it finished, and a stuck processor shows only on the health check |
 | Log lines instead | A log line fades too, Honeycomb's after 60 days, and nothing reads it per vendor |
 | `VendorAccountClosed` only when an account was deleted | A stray invitation, or an account deleted by hand, would end its stream otherwise, and a reader could not tell a finished erasure from one under way |
 | Skipping Auth0 for a vendor with no `VendorAccountOpened` | Vendors from before invitations have accounts without it |

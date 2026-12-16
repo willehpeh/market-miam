@@ -112,7 +112,10 @@ are modifying was written, and changes read best when they match it:
   identity, the catalogue's prices switch) degrades quietly.
 - **Architectural changes get an ADR.** If your change makes a decision the
   next person would ask "why?" about, add a short ADR in `docs/adr/`
-  following the existing format. Small fixes don't need this ceremony.
+  following the existing format. Small fixes don't need this ceremony. An
+  ADR states the rule a route follows, never its path: the controllers and
+  their specs hold the paths, and a path quoted in an ADR goes stale with the
+  next rename. A third party's endpoints, such as Stripe's, may be named.
 
 ## Pull requests
 
