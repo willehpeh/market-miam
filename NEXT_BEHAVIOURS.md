@@ -16,7 +16,8 @@ As of 2026-12-16.
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
   next, item 2a, the vendor's list: its specs agreed (`docs/VENDOR-LIST-SPECS.md`), built from spec 1; then 2b, at
-  the stall, its decisions taken, its specs to list; item 1, the swap to live keys, waits on the gates below it
+  the stall, its specs agreed (`docs/AT-THE-STALL-SPECS.md`), once 2a lands; item 1, the swap to live keys, waits on
+  the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -69,20 +70,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the vendor's list: each order's ID and its state, the book recording three endings of its own; decisions and
       specs in `docs/VENDOR-LIST-SPECS.md`
-   b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
-      attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
-      `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
-      each ending on its act, as the vendor's answer does; rejected: a GET or QUERY, safe methods for a write that
-      records every entry; one route for both; typing the code collects the order in one step, answered `collected`,
-      against `already-collected`; rejected: finding the order, then *Remettre la commande* recording it, which
-      adds a tap and leaves a code shown but not handed over unrecorded; the entry answers `{ outcome, order:
-      { number, lines } }`, the lines worded as the list's, never the code, so the screen draws from the answer
-      whatever the list holds; rejected: the order's ID alone, found in a list that carries none; `OrderNotPaidError`
-      409 `{ refused: 'not-paid' }` through a filter of its own on `OrdersController`, the webhooks' left for Stripe
-      to retry; rejected: 422, a status no other refusal uses; 400, which reads as our bug; the 20 a minute count
-      every entry to `…/code`, matched, unmatched or malformed, before the command, per vendor from the login, the
-      21st answered 429 with `Retry-After`, the codeless hand-over not counted; rejected: only unmatched entries,
-      counted after their record; a count per market, a stolen session switching markets (decided 2026-12-16)
+   b. at the stall: entering a code and the codeless hand-over in the api, after slice a lands; decisions and specs
+      in `docs/AT-THE-STALL-SPECS.md`
    c. the day: closing for the vendor; pausing and resuming online orders (`PauseOnlineOrders`, `ResumeOnlineOrders`,
       an `InvalidPauseDurationError` a 400); marking a variant sold out or available, and an optional `id` on each
       variant of the catalogue's requests
