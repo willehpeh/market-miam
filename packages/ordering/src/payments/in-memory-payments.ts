@@ -50,6 +50,12 @@ export class InMemoryPayments implements Payments {
   private readonly disputes = new Map<string, ShownDispute>();
   private readonly disputing = new Set<string>();
   private reachable = true;
+  private checkoutsAnsweredTogether: (() => void)[] = [];
+  private checkoutsToAnswerTogether = 0;
+
+  answerCheckoutsTogether(count: number): void {
+    this.checkoutsToAnswerTogether = count;
+  }
 
   goUnreachable(): void {
     this.reachable = false;
@@ -194,6 +200,7 @@ export class InMemoryPayments implements Payments {
   }
 
   async completedCheckout(accountId: PaymentAccountId, checkoutId: CheckoutId): Promise<CompletedCheckout> {
+    await this.inTurnWithTheOthers();
     const page = this.pageAt(checkoutId);
     const { orderId, marketId, date, lines, paymentId, acceptedTermsOfSale, customerName, customerEmail } = page.order;
     return {
@@ -234,6 +241,20 @@ export class InMemoryPayments implements Payments {
     if (!this.reachable) {
       throw new PaymentsUnreachableError();
     }
+  }
+
+  private inTurnWithTheOthers(): Promise<void> {
+    if (this.checkoutsToAnswerTogether === 0) {
+      return Promise.resolve();
+    }
+    return new Promise((answer) => {
+      this.checkoutsAnsweredTogether.push(answer);
+      if (this.checkoutsAnsweredTogether.length === this.checkoutsToAnswerTogether) {
+        this.checkoutsAnsweredTogether.forEach((waiting) => waiting());
+        this.checkoutsAnsweredTogether = [];
+        this.checkoutsToAnswerTogether = 0;
+      }
+    });
   }
 }
 
