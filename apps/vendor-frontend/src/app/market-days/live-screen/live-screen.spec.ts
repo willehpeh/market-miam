@@ -26,7 +26,9 @@ function takingOrders(): FakePaymentAccountFacade {
   return paymentAccount;
 }
 
-function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
+type ListedOrderInItsState = ListedOrderView & { state: string };
+
+function todaysOrders(...orders: Partial<ListedOrderInItsState>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
   facade.holding('market-1', orders.map(listedOrder));
   return facade;
@@ -131,6 +133,13 @@ describe('LiveScreen', () => {
 
     expect(page.queryRefuseButton(order)).toBeInTheDocument();
     expect(page.queryAcceptButton(order)).toBeInTheDocument();
+  });
+
+  it.each(['accepted', 'paid'])('puts an order %s under À remettre, with no answer to give', async (state) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state }));
+
+    expect(page.queryNewOrders()).toBeNull();
+    expect(within(page.ordersToHandOver()).queryAllByRole('button')).toEqual([]);
   });
 
   it('says no order has arrived yet, in place of the group of new orders', async () => {
