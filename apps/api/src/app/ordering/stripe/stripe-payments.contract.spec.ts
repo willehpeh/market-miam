@@ -7,7 +7,7 @@ import { StripeNotices } from '../../testing/stripe-notices';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
-import { stripePaymentNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripePaymentNoticesContract } from '../../testing/stripe-payment-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const ACCOUNT = 'acct_fake_1';

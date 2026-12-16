@@ -8,7 +8,7 @@ import { StripeNotices } from '../../testing/stripe-notices';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeForm } from './stripe-form';
-import { stripePaymentNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripePaymentNoticesContract } from '../../testing/stripe-payment-notices.contract';
 import { StripePayments } from './stripe-payments';
 
 const key = process.env['STRIPE_SANDBOX_KEY'];

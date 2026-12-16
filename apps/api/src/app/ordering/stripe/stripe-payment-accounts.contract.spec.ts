@@ -5,7 +5,7 @@ import { paymentAccountsContract } from '@market-miam/testing';
 import { AccountToken, PaymentAccountsUnreachableError, RegistrationId } from '@market-miam/ordering';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeNotices } from '../../testing/stripe-notices';
-import { stripeAccountNoticesContract } from '../../testing/stripe-notices.contract';
+import { stripeAccountNoticesContract } from '../../testing/stripe-account-notices.contract';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';

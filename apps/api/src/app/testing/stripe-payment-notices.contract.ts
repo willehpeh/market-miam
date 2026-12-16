@@ -1,8 +1,6 @@
-import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { Url } from '@market-miam/common';
 import { aCheckout, Customer } from '@market-miam/testing';
-import { AccountToken, PaymentAccountId, PaymentAccounts, PaymentId, Payments, RefundId, RegistrationId } from '@market-miam/ordering';
+import { PaymentAccountId, PaymentId, Payments, RefundId } from '@market-miam/ordering';
 import { StripeNotices } from './stripe-notices';
 
 export type StripePaymentsUnderTest = {
@@ -10,13 +8,6 @@ export type StripePaymentsUnderTest = {
   accountId: PaymentAccountId;
   customer(email: string): Customer;
   refundOf(paymentId: PaymentId): Promise<RefundId>;
-  notices: StripeNotices;
-};
-
-export type StripeAccountsUnderTest = {
-  accounts: PaymentAccounts;
-  newAccountToken(): Promise<string>;
-  accountsMadeFor(registrationId: string): Promise<string[]>;
   notices: StripeNotices;
 };
 
@@ -72,25 +63,6 @@ export function stripePaymentNoticesContract(name: string, create: () => StripeP
         context: accountId.value(),
         relatedObject: checkoutId.value(),
       });
-    });
-  });
-}
-
-export function stripeAccountNoticesContract(name: string, create: () => StripeAccountsUnderTest | Promise<StripeAccountsUnderTest>): void {
-  describe(`Stripe account notices contract: ${name}`, () => {
-    it('raises an account created on the platform once an account is made for a registration', async () => {
-      const { accounts, newAccountToken, accountsMadeFor, notices } = await create();
-      const registrationId = `registration-${randomUUID()}`;
-
-      await accounts.createFor({
-        vendorId: 'vendor-1',
-        registrationId: new RegistrationId(registrationId),
-        accountToken: new AccountToken(await newAccountToken()),
-        businessUrl: new Url('https://chez-sonde.marketmiam.test/'),
-      });
-
-      const [accountId] = await accountsMadeFor(registrationId);
-      expect(await notices.of('v2.core.account.created', accountId)).toEqual({ type: 'v2.core.account.created', relatedObject: accountId });
     });
   });
 }
