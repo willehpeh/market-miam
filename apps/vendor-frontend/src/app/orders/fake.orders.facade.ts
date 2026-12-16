@@ -15,7 +15,7 @@ export class FakeOrdersFacade implements OrdersFacade {
     return computed(() =>
       (this.listedAt()[marketId] ?? []).map((order) => {
         const held = this.heldAnswers()[order.orderId];
-        const shown = { ...order, state: this.takenStates()[order.orderId] ?? order.state };
+        const shown = new ListedOrder(order).awaitsAnswer() ? { ...order, state: this.takenStates()[order.orderId] ?? order.state } : order;
         return held ? { ...shown, held } : shown;
       }),
     );
