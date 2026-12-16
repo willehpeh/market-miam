@@ -8,8 +8,8 @@ import {
   RegistrationFailures,
   StartedRegistration,
   StorefrontAddresses,
-  StorefrontNotPublishedError,
   Subdomain,
+  UndeliverableRequest,
 } from '@market-miam/ordering';
 
 export class MarketDaysPaymentAccountRequests implements PaymentAccountRequests {
@@ -22,9 +22,8 @@ export class MarketDaysPaymentAccountRequests implements PaymentAccountRequests 
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
     const subdomain = await this.queries.execute(new FindSubdomainOf(started.vendorId));
-    if (subdomain === undefined) {
-      throw new StorefrontNotPublishedError();
-    }
-    return new DeliverableRequest({ ...started, businessUrl: this.addresses.home(new Subdomain(subdomain)) }, this.accounts, this.failures);
+    return subdomain === undefined
+      ? new UndeliverableRequest(started, this.failures)
+      : new DeliverableRequest({ ...started, businessUrl: this.addresses.home(new Subdomain(subdomain)) }, this.accounts, this.failures);
   }
 }
