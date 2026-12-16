@@ -16,6 +16,7 @@ export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketI
 export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
 export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
+export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ marketId: string; orderId: string; refused: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
@@ -54,6 +55,10 @@ export const ordersFeature = createFeature({
     on(AnswerTaken, (state, { orderId }) => {
       const { [orderId]: taken, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: STATE_ONCE_TAKEN[taken] } };
+    }),
+    on(AnswerRefused, (state, { orderId, refused }) => {
+      const { [orderId]: _refused, ...heldAnswers } = state.heldAnswers;
+      return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: refused } };
     }),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({

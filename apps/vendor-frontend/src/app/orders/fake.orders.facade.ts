@@ -50,7 +50,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   sendHeldAnswers(): void {
-    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, STATE_ONCE_TAKEN[answer]]);
+    const taken = Object.entries(this.heldAnswers()).map(([orderId, answer]) => [orderId, this.refusedAs ?? STATE_ONCE_TAKEN[answer]]);
     this.takenStates.update((takenStates) => ({ ...takenStates, ...Object.fromEntries(taken) }));
     this.heldAnswers.set({});
   }
