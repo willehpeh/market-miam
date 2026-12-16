@@ -12,8 +12,7 @@ export const LoadTodaysOrdersSuccess = createAction(
 
 export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure', props<{ marketId: string }>());
 
-export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketId: string; orderId: string }>());
-export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
+export const HoldAnswer = createAction('[Orders] Hold Answer', props<{ marketId: string; orderId: string; answer: HeldAnswer }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
 export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
 export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ marketId: string; orderId: string }>());
@@ -38,14 +37,6 @@ export const initialState: OrdersState = {
   unsent: [],
 };
 
-function holding(state: OrdersState, orderId: string, answer: HeldAnswer): OrdersState {
-  return {
-    ...state,
-    heldAnswers: { ...state.heldAnswers, [orderId]: answer },
-    unsent: state.unsent.filter((unsentId) => unsentId !== orderId),
-  };
-}
-
 export const ordersFeature = createFeature({
   name: 'orders',
   reducer: createReducer(
@@ -56,8 +47,11 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(AcceptOrder, (state, { orderId }) => holding(state, orderId, 'accept')),
-    on(RefuseOrder, (state, { orderId }) => holding(state, orderId, 'refuse')),
+    on(HoldAnswer, (state, { orderId, answer }) => ({
+      ...state,
+      heldAnswers: { ...state.heldAnswers, [orderId]: answer },
+      unsent: state.unsent.filter((unsentId) => unsentId !== orderId),
+    })),
     on(TakeBackAnswer, (state, { orderId }) => {
       const { [orderId]: _takenBack, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers };
