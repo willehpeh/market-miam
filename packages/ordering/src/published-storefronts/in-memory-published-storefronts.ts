@@ -16,6 +16,11 @@ export class InMemoryPublishedStorefronts implements PublishedStorefronts {
     this.vendorsAt.set(subdomain, vendorId);
   }
 
+  erase(vendorId: string): void {
+    this.published.delete(vendorId);
+    [...this.vendorsAt].filter(([, publishing]) => publishing === vendorId).forEach(([subdomain]) => this.vendorsAt.delete(subdomain));
+  }
+
   async requirePublished(vendorId: VendorId): Promise<void> {
     if (!this.published.has(vendorId.value())) {
       throw new StorefrontNotPublishedError();
