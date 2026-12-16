@@ -218,6 +218,10 @@ export class OrderBook extends Aggregate {
   }
 
   orderForCustomer(orderId: OrderId): OrderForCustomer {
+    const closure = this._closures.get(orderId.value()) ?? this._endedOrders.get(orderId.value());
+    if (closure) {
+      return { state: closure };
+    }
     const collection = this._collectedOrders.get(orderId.value());
     if (collection) {
       return { state: collection };
