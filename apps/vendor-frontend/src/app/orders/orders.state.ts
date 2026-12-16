@@ -16,6 +16,7 @@ export const AcceptOrder = createAction('[Orders] Accept Order', props<{ marketI
 export const RefuseOrder = createAction('[Orders] Refuse Order', props<{ marketId: string; orderId: string }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ marketId: string; orderId: string }>());
 export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ marketId: string; orderId: string }>());
+export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
 export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ marketId: string; orderId: string; refused: string }>());
 
 export interface OrdersState {
@@ -23,6 +24,7 @@ export interface OrdersState {
   failedAt: Record<string, boolean>;
   heldAnswers: Record<string, HeldAnswer>;
   takenStates: Record<string, string>;
+  dismissed: string[];
 }
 
 export const initialState: OrdersState = {
@@ -30,6 +32,7 @@ export const initialState: OrdersState = {
   failedAt: {},
   heldAnswers: {},
   takenStates: {},
+  dismissed: [],
 };
 
 function holding(state: OrdersState, orderId: string, answer: HeldAnswer): OrdersState {
@@ -56,15 +59,16 @@ export const ordersFeature = createFeature({
       const { [orderId]: taken, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: STATE_ONCE_TAKEN[taken] } };
     }),
+    on(DismissOrder, (state, { orderId }) => ({ ...state, dismissed: [...state.dismissed, orderId] })),
     on(AnswerRefused, (state, { orderId, refused }) => {
       const { [orderId]: _refused, ...heldAnswers } = state.heldAnswers;
       return { ...state, heldAnswers, takenStates: { ...state.takenStates, [orderId]: stateAsRefused(refused) } };
     }),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectHeldAnswers, selectTakenStates, selectDismissed }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, (listedAt, heldAnswers, takenStates) =>
-        new VendorAnswers(heldAnswers, takenStates, []).over(listedAt[marketId] ?? []),
+      createSelector(selectListedAt, selectHeldAnswers, selectTakenStates, selectDismissed, (listedAt, heldAnswers, takenStates, dismissed) =>
+        new VendorAnswers(heldAnswers, takenStates, dismissed).over(listedAt[marketId] ?? []),
       ),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
