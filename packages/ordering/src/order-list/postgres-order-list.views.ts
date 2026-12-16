@@ -1,7 +1,7 @@
 import { LocalDate } from '@market-miam/common';
 import { Queryable } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
-import { ListedOrder, ListedOrderLine } from './listed-order';
+import { ListedOrder, ListedOrderLine, ListedOrderState } from './listed-order';
 import { OrderListViews } from './order-list-views';
 import { OrderListViewStore } from './order-list-view.store';
 
@@ -44,6 +44,10 @@ export class PostgresOrderListViews implements OrderListViews, OrderListViewStor
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [vendorId, marketId, date, order.orderId, order.number, JSON.stringify(order.lines), order.total, order.receivedAt, order.state, order.customerName ?? null],
     );
+  }
+
+  async changeState(orderId: string, state: ListedOrderState): Promise<void> {
+    await this.db.query('UPDATE order_list_views SET state = $2 WHERE order_id = $1', [orderId, state]);
   }
 
   async eraseCustomerNamesThrough(date: LocalDate): Promise<void> {

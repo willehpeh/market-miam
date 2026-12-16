@@ -1,5 +1,7 @@
 import { Instant } from '@market-miam/common';
-import { OrderLineSnapshot, OrderPlaced } from '../order';
+import { Collected, OrderClosure, OrderLineSnapshot, OrderPlaced } from '../order';
+
+export type ListedOrderState = 'awaiting-answer' | 'accepted' | 'paid' | 'not-collected' | Collected | OrderClosure;
 
 export class ListedOrderLine {
   readonly name: string;
@@ -18,7 +20,7 @@ export class ListedOrder {
   readonly total: number;
   readonly receivedAt: string;
   readonly customerName?: string;
-  readonly state = 'awaiting-answer' as const;
+  readonly state: ListedOrderState = 'awaiting-answer';
 
   constructor(placedOrder: OrderPlaced['payload']) {
     this.orderId = placedOrder.orderId;
