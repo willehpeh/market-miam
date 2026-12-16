@@ -25,5 +25,19 @@ export function stripeNoticesContract(name: string, create: () => StripeUnderTes
         relatedObject: order.paymentId.value(),
       });
     });
+
+    it('raises a payment canceled on the account once a hold is released', async () => {
+      const { payments, accountId, customer, notices } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+
+      await payments.release(accountId, order.paymentId);
+
+      expect(await notices.of('v1.payment_intent.canceled', order.paymentId.value())).toEqual({
+        type: 'v1.payment_intent.canceled',
+        context: accountId.value(),
+        relatedObject: order.paymentId.value(),
+      });
+    });
   });
 }
