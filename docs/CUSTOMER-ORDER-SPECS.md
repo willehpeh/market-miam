@@ -34,9 +34,10 @@ calls are the storefront, whether it takes orders, and *Check out*, whose Stripe
    reason> }` for an order closed; 404 for an unknown order. Rejected: `DELETE`, when a cancel removes nothing;
    `PUT …/cancelled`, which reads as a setting to undo.
 7. **The code shows only while it can collect the order**: paid, not collected, not ended, a no-show included. Once
-   the day's key is shredded at midnight it can't, and isn't shown. Rejected: the code from payment until the
-   shredding, which shows a collected or refunded order a code that collects nothing; an answer of its own after
-   midnight.
+   the day's key is shredded at midnight it can't, and isn't shown: judged by the clock, from midnight, Paris time,
+   on the market's date (2026-12-16). Rejected: the code from payment until the shredding, which shows a collected
+   or refunded order a code that collects nothing; an answer of its own after midnight; the book recognising a
+   shredded code, which puts event-sourcing's placeholder in Ordering for the hour before the sweep.
 8. **Checkout's return address keeps `/commande` until item 4** builds the page that reads the order. Rejected:
    changing it here, which returns customers to a path the storefront doesn't serve.
 
@@ -61,7 +62,7 @@ The use case (`test/src/ordering/find-order-for-customer`)
    `released`, `captured-by-hand`, `refused-by-closing`, `forfeited`, `refunded`, `disputed`
 7. answers an order past its deadline as `expired` before the sweep records it
 8. answers an order not placed with its reason, `not-placed`
-9. answers no code once the day's key is shredded
+9. answers no code from midnight, Paris time, as the day's key is shredded
 10. refuses an order the book never heard of (`UnknownOrderError`)
 11. refuses a storefront not published (`StorefrontNotPublishedError`)
 
