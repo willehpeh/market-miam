@@ -38,7 +38,7 @@ export class Visitor {
 
   cancelOrder(subdomain: string, marketId: string, date: string, orderId: string): Test {
     return request(this.app.getHttpServer())
-      .post(`/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}/cancellation`)
+      .post(`/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}/cancel`)
       .set(this.headers);
   }
 

@@ -35,7 +35,7 @@ export class OrdersController {
     return this.queries.execute(new FindTodaysOrders(vendor.vendorId.value(), market));
   }
 
-  @Post('today/:marketId/:orderId/acceptance')
+  @Post('today/:marketId/:orderId/accept')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   accept(
@@ -46,7 +46,7 @@ export class OrdersController {
     return this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
   }
 
-  @Post('today/:marketId/:orderId/refusal')
+  @Post('today/:marketId/:orderId/refuse')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   refuse(
@@ -57,7 +57,7 @@ export class OrdersController {
     return this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
   }
 
-  @Post('today/:marketId/code')
+  @Post('today/:marketId/enter-code')
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(CodeEntryAttemptsInterceptor)
   @HttpCode(HttpStatus.OK)
@@ -69,7 +69,7 @@ export class OrdersController {
     return this.commands.execute(new EnterCode(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), code));
   }
 
-  @Post('today/:marketId/:orderId/codeless-hand-over')
+  @Post('today/:marketId/:orderId/hand-over-without-code')
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.NO_CONTENT)
   handOverWithoutCode(

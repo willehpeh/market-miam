@@ -113,19 +113,19 @@ export class VendorApi {
   }
 
   acceptOrder(marketId: string, orderId: string): Test {
-    return this.call('post', `/orders/today/${marketId}/${orderId}/acceptance`);
+    return this.call('post', `/orders/today/${marketId}/${orderId}/accept`);
   }
 
   refuseOrder(marketId: string, orderId: string): Test {
-    return this.call('post', `/orders/today/${marketId}/${orderId}/refusal`);
+    return this.call('post', `/orders/today/${marketId}/${orderId}/refuse`);
   }
 
   enterCode(marketId: string, code: string): Test {
-    return this.call('post', `/orders/today/${marketId}/code`).send({ code });
+    return this.call('post', `/orders/today/${marketId}/enter-code`).send({ code });
   }
 
   handOverWithoutCode(marketId: string, orderId: string): Test {
-    return this.call('post', `/orders/today/${marketId}/${orderId}/codeless-hand-over`);
+    return this.call('post', `/orders/today/${marketId}/${orderId}/hand-over-without-code`);
   }
 
   private call(verb: Verb, path: string): Test {
