@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks, OrderId } from '@market-miam/ordering';
+import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { disputeWon, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentDisputed, paymentRefunded, paymentTaken, refundFailed, unmatchedCodeEntered } from '../order-events';
@@ -50,12 +50,12 @@ describe('Enter Code', () => {
   it.each([
     ['with its code', orderCollected()],
     ['without it', orderCollectedWithoutCode()],
-  ])('answers that the code’s order was already collected %s, recording nothing', async (_way, collection) => {
+  ])('answers that the code’s order was already collected %s, with its number and lines, recording nothing', async (_way, collection) => {
     given(...paidOrder('order-id', '123456'), collection);
 
     const entry = await enterAt('2026-11-21T11:55:00.000Z', '123456');
 
-    expect(entry).toEqual({ outcome: 'already-collected', orderId: new OrderId('order-id') });
+    expect(entry).toEqual({ outcome: 'already-collected', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([]);
   });
 
@@ -82,12 +82,12 @@ describe('Enter Code', () => {
     ]);
   });
 
-  it('answers that a forfeited order’s code is forfeited, recording nothing', async () => {
+  it('answers that a forfeited order’s code is forfeited, with its number and lines, recording nothing', async () => {
     given(...paidOrder('order-id', '123456'), orderForfeitedByVendor());
 
     const entry = enterAt('2026-11-21T13:20:00.000Z', '123456');
 
-    await expect(entry).resolves.toEqual({ outcome: 'forfeited', orderId: new OrderId('order-id') });
+    await expect(entry).resolves.toEqual({ outcome: 'forfeited', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([]);
   });
 
@@ -96,12 +96,12 @@ describe('Enter Code', () => {
     ['in two parts reaching its amount', [paymentRefunded({ refundId: 're_test_1', amount: 500 }), paymentRefunded({ refundId: 're_test_2', amount: 1350 }), orderRefundedInFull()]],
     ['after it was not collected', [orderNotCollected(), paymentRefunded(), orderRefundedInFull()]],
     ['by a refund that then failed', [paymentRefunded(), orderRefundedInFull(), refundFailed()]],
-  ])('answers that the code’s order was refunded in full %s, recording nothing', async (_, refunds) => {
+  ])('answers that the code’s order was refunded in full %s, with its number and lines, recording nothing', async (_, refunds) => {
     given(...paidOrder('order-id', '123456'), ...refunds);
 
     const entry = enterAt('2026-11-21T13:20:00.000Z', '123456');
 
-    await expect(entry).resolves.toEqual({ outcome: 'refunded', orderId: new OrderId('order-id') });
+    await expect(entry).resolves.toEqual({ outcome: 'refunded', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([]);
   });
 
@@ -135,12 +135,12 @@ describe('Enter Code', () => {
   it.each([
     ['still open', [paymentDisputed(), orderDisputed()]],
     ['since won', [paymentDisputed(), orderDisputed(), disputeWon()]],
-  ])('answers that the code’s order was disputed before collection, the dispute %s, recording nothing', async (_, dispute) => {
+  ])('answers that the code’s order was disputed before collection, the dispute %s, with its number and lines, recording nothing', async (_, dispute) => {
     given(...paidOrder('order-id', '123456'), ...dispute);
 
     const entry = enterAt('2026-11-21T11:50:00.000Z', '123456');
 
-    await expect(entry).resolves.toEqual({ outcome: 'disputed', orderId: new OrderId('order-id') });
+    await expect(entry).resolves.toEqual({ outcome: 'disputed', order: { number: 1, lines } });
     expect(store.newEvents()).toEqual([]);
   });
 });
