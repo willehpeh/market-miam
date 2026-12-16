@@ -14,8 +14,9 @@ As of 2026-12-16.
 
 **Now**
 
-* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2a, the day's end: its specs agreed (`docs/DAY-END-SPECS.md`), to build from spec 1; item 1, the swap to live keys, waits on the gates below it
+* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first:
+  next, item 2a, the admin app's alarm, once the owner has designed it, else item 3, the vendor app; item 1, the swap to
+  live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -66,10 +67,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
-   a. the day's end: `RefundsForfeitedOrders` registered, the uncollected orders' projection on
-      `PostgresUncollectedOrders`, and a sweep dispatching `EndUncollectedOrders` each minute, staggered from the
-      expiries': decisions and specs in `docs/DAY-END-SPECS.md`
-   b. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
+   a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the vendor app: accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
    *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
