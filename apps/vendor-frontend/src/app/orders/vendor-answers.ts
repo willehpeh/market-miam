@@ -4,10 +4,11 @@ export class VendorAnswers {
   constructor(
     private readonly held: Record<string, HeldAnswer>,
     private readonly taken: Record<string, string>,
+    private readonly dismissed: string[],
   ) {}
 
   over(orders: ListedOrderView[]): ListedOrderView[] {
-    return orders.map((order) => this.overOne(order));
+    return orders.filter((order) => !this.dismissed.includes(order.orderId)).map((order) => this.overOne(order));
   }
 
   private overOne(order: ListedOrderView): ListedOrderView {
