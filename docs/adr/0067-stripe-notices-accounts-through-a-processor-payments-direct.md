@@ -243,3 +243,24 @@ Honeycomb, split it by account.
 - **Rejected:** the pause on Ordering's book, which would make Checkout and the storefront read two sources; a view
   of its own in Ordering; `not-taking-orders` as the reason, which means a vendor not set up and has no end; an end
   worked out on the phone's clock; `TradingPaused`, the stand still selling over the counter.
+
+## Amendment (2026-12-16): the customer's order in the api
+
+- **The link names the book.** `GET /public/storefront/:subdomain/orders/:marketId/:date/:orderId`, the vendor from the
+  storefront's subdomain, the order by our `randomUUID`, never its number. `FindOrderForCustomer` answers
+  `{ state, reason?, code? }` from the book: `awaiting-answer`, `accepted`, `paid`, `not-collected`, `collected`,
+  `collected-without-code`, an ended order by the reason its 409 answers, and `not-placed` with its reason. An order
+  past its `answerBy` is `expired` before the sweep records it, as the book refuses an answer then.
+- **The code only while it can collect the order**: paid or a no-show, and never from midnight, Paris time, on the
+  market's date, when the day's key is shredded, judged by the clock rather than by a shredded code.
+- **The cancel mirrors the vendor's answer**: `POST …/:orderId/cancellation`, 204 a repeat included, 409
+  `{ refused: 'already-accepted' }` or `{ refused: <its reason> }`, 404 for an unknown order or a storefront not
+  published, through the same filters. `CancelOrder` takes the subdomain, its only caller the customer.
+- **An order not yet placed answers 404**, as any unknown order; the storefront asks again for a while.
+- **Their own rate limit**: 300 calls per visitor in 10 minutes, the status and the cancel together, apart from
+  *Check out*'s 60.
+- **Rejected:** a token of its own on `OrderPlaced`, which needs a view choosing the stream a command writes to; the
+  receipt on the status page, which needs the seller's identity from Market Days' history for a copy the email
+  carries; states grouped for the customer in Ordering, a second vocabulary; a 200 with a state the book doesn't have;
+  one window shared with *Check out*; `DELETE` or `PUT …/cancelled` for the cancel; the code until the key's shredding
+  whatever the order's state; the book recognising event-sourcing's shredded placeholder.

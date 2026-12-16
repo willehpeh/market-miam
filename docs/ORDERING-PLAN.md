@@ -35,8 +35,8 @@ Agreed on 2026-10-24 and amended on 2026-10-31. The backlog, the ADRs and the br
 Placing an order only opens a Checkout page. Our first event is the webhook saying the card is held. Anonymous
 traffic never touches the append lock (ADR 0028). An abandoned checkout exists only in Stripe's dashboard.
 
-One exception: a customer cancelling an order that still waits for the vendor, with the token from its status
-link. Cancels can't outnumber held orders.
+One exception: a customer cancelling an order that still waits for the vendor, from its status link. Cancels can't
+outnumber held orders.
 
 Saturday noon is about 10 writes a second. The measured ceiling is about 165 a second at a 1.7 ms round trip to
 the database (finding M6).
@@ -319,10 +319,15 @@ All five land on `apps/api`, next to the public storefront route.
   beyond being a read: asked once per page view on a live day, never polled, beside Market Days' answer, which never
   carries Ordering's (ADR 0066); the storefront offers ordering on a live day of a vendor who can. An error hides
   ordering, never the menu (2026-11-28).
-- **Order status**, from the customer's browser: a long random token in the link, never the order number, plus the
-  same rate limit per IP.
-- **Cancel an order**, from the customer's browser: the status link's token, only while the order waits for the
-  vendor. The one anonymous write (R1).
+- **Order status**, from the customer's browser: the link names the order by its market, date and ID, a random UUID,
+  never its number, the vendor from the storefront's subdomain (2026-12-16). It answers the order's state in the
+  book's own words and, once paid, its code, only while the code can collect the order and never after midnight,
+  Paris time, on the market's date; the receipt goes by email only. An order the book hasn't placed yet is unknown,
+  the storefront asking again. Rejected: a token of its own on the order; the receipt on the page.
+- **Cancel an order**, from the customer's browser: the status link, only while the order waits for the vendor. The
+  one anonymous write (R1).
+- **Their own rate limit**: the status and the cancel count together, per IP, apart from *Check out*'s, which polling
+  would eat at a market where customers share an IP (2026-12-16).
 - **Webhooks**, from Stripe: Stripe's signature, checked by us; a replay finds its stream's first position taken
   (ADR 0067). Stripe files account events and direct-charge events under different scopes, so accounts and payments
   arrive on separate event destinations, each with its own signing secret.
