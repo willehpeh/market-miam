@@ -18,6 +18,7 @@ import {
   DetectPaymentAccountUpdateHandler,
   EraseCustomerDetailsHandler,
   ExpireUnansweredOrdersHandler,
+  FindOrderForCustomerHandler,
   FindPaymentAccountHandler,
   FindTodaysOrdersHandler,
   FailPaymentAccountRegistrationHandler,
@@ -60,6 +61,7 @@ import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutAttempts } from './checkout-attempts';
 import { CheckoutController } from './checkout.controller';
+import { CustomerOrderController } from './customer-order.controller';
 import { CustomerDetailsSweep, hourlyCustomerDetailsSweep } from './customer-details-sweep';
 import { OrdersController } from './orders.controller';
 import { RandomCollectionCodes } from './random-collection-codes';
@@ -76,7 +78,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
 
 @Module({
   imports: [ClockModule],
-  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, StorefrontOrderingController, OrdersController],
+  controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, CustomerOrderController, StorefrontOrderingController, OrdersController],
   providers: [
     { provide: Merchants, useFactory: (events: VendorScopedEvents) => new Merchants(events), inject: [VendorScopedEvents] },
     {
@@ -182,6 +184,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     ContinueOnboardingHandler,
     OpenPaymentDashboardHandler,
     FindTodaysOrdersHandler,
+    FindOrderForCustomerHandler,
     FindPaymentAccountHandler,
     { provide: CustomerDetailsErasures, useFactory: (store: EventStore) => new CustomerDetailsErasures(store), inject: [EventStore] },
     EraseCustomerDetailsHandler,
