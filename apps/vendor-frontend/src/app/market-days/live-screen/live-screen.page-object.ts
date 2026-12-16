@@ -83,6 +83,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(order).getByRole('button', { name: 'Accepter' }));
   }
 
+  refuse(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Refuser' }));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
