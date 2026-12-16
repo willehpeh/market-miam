@@ -64,7 +64,7 @@ stripeNoticesContract("StripePayments on Stripe's sandbox", () => ({
   accountId,
   customer: (email) => new StripeCustomer(STRIPE, key, account, email),
   refundOf: async (paymentId) => new RefundId(await firstOf('refunds', paymentId)),
-  notices: new StripeNotices(stripe, account, 30_000),
+  notices: new StripeNotices(stripe, 30_000, account),
 }));
 
 describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
