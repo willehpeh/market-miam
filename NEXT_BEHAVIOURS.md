@@ -15,8 +15,8 @@ As of 2026-12-16.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0076), inner layers first:
-  next, item 2a, the vendor's list, being grilled, then 2b, at the stall, its decisions taken; item 1, the swap to
-  live keys, waits on the gates below it
+  next, item 2a, the vendor's list: its specs agreed (`docs/VENDOR-LIST-SPECS.md`), built from spec 1; then 2b, at
+  the stall, its decisions taken, its specs to list; item 1, the swap to live keys, waits on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -67,17 +67,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
-   a. the vendor's list: each order's ID and its state, which accepting and refusing, already live, and the stall's
-      codeless hand-over need, and item 3's every frame; grilled before the stall's specs, landing first (found and
-      decided 2026-12-16); `OrderListProjection` follows every order event, a row per order holding its state, polls
-      one indexed read; the book records an ending event beside a hold released on an order still open, a capture by
-      hand on one not accepted and a dispute before collection, in the same append, as `OrderRefundedInFull`, so the
-      list copies no rule and item 5's emails have the facts; no new processor; rejected: the list reading the book on
-      each poll; the projection copying the book's three rules; the endings named `OrderReleased`,
-      `OrderCapturedByHand` and `OrderDisputed`, one word per ending across events, 409s and states; rejected:
-      `OrderEndedBy…`, a second naming family; production's log holds no order event, so the book reads those
-      endings from the new events alone; the list answers `state` in the customer's query's words, the vendor app
-      wording them; rejected: keeping `status`; words of the vendor's own (decided 2026-12-16)
+   a. the vendor's list: each order's ID and its state, the book recording three endings of its own; decisions and
+      specs in `docs/VENDOR-LIST-SPECS.md`
    b. at the stall: `EnterCode` answering 200 with its outcome, `MalformedCollectionCodeError` a 400, at most 20
       attempts a minute per vendor, and `HandOverWithoutCode` (decided 2026-12-13); `OrderNotPaidError` a status; at
       `POST /orders/today/:marketId/code`, the code in the body, never a URL, and `…/:orderId/codeless-hand-over`,
