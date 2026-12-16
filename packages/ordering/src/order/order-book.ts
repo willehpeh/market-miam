@@ -182,11 +182,11 @@ export class OrderBook extends Aggregate {
     }
     const order = this.placedOrder(orderId);
     if (order.isCollected()) {
-      return { outcome: 'already-collected', orderId };
+      return { outcome: 'already-collected', order: order.atTheStall };
     }
     const ending = order.ending();
     if (ending) {
-      return { outcome: ending, orderId };
+      return { outcome: ending, order: order.atTheStall };
     }
     this.raise(this.orderCollected(orderId, enteredAt));
     return { outcome: 'collected', order: order.atTheStall };
