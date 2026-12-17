@@ -76,6 +76,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(order).queryByRole('button', { name: 'Annuler' });
   }
 
+  queryHandOverWithoutCodeButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Remis sans code' });
+  }
+
   queryAlert(order: HTMLElement): HTMLElement | null {
     return within(order).queryByRole('alert');
   }

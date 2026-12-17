@@ -62,6 +62,8 @@ import { OrdersFacade } from './orders.facade';
         <button type="button" class="quiet" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
         <button type="button" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
+    } @else if (order().isPaid()) {
+      <button type="button" class="quiet self-end">Remis sans code</button>
     }
   `,
 })
