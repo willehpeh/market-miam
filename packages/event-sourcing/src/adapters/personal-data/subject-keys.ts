@@ -42,7 +42,7 @@ export class SubjectKeys implements DataEncryptionKeys {
   // the log is append-only, so a throw here would brick the stream forever.
   // Write-path strictness is unchanged: toEncrypt still throws via subjectOf.
   private subjectIn(metadata?: Record<string, unknown>): string | undefined {
-    return new EventMetadata(metadata).text(this.subjectKey);
+    return new EventMetadata(metadata).text(this.subjectKey)?.trim() || undefined;
   }
 
   private nameOf(event: StoredEvent): KeyName | undefined {
