@@ -16,4 +16,8 @@ export class HttpOrders implements Orders {
   send(marketId: string, orderId: string, answer: HeldAnswer): Observable<void> {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/${answer}`, null);
   }
+
+  handOverWithoutCode(marketId: string, orderId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/hand-over-without-code`, null);
+  }
 }

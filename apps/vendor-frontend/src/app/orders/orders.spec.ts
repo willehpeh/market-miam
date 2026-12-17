@@ -132,3 +132,13 @@ describe('The vendor’s answers, sent over HTTP', () => {
     expect(http.answersSent()).toEqual([]);
   });
 });
+
+describe('The vendor’s hand-overs, sent over HTTP', () => {
+  it('sends a hand-over without the code at once', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    http.orders.handOverWithoutCode('market-1', 'order-1');
+
+    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/hand-over-without-code']);
+  });
+});
