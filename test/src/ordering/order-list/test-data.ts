@@ -9,5 +9,6 @@ export const listedOrder = (number: number): ListedOrder => ({
   lines: [{ name: 'Dish', quantity: 1 }],
   total: 1250,
   receivedAt: '10:00',
+  answerBy: '10:10',
   state: 'awaiting-answer',
 });

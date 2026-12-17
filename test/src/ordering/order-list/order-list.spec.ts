@@ -56,6 +56,7 @@ describe('OrderList', () => {
         ],
         total: 3400,
         receivedAt: '12:42',
+        answerBy: '12:52',
         state: 'awaiting-answer',
       },
     ]);
