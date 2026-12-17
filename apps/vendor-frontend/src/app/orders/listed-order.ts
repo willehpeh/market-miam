@@ -71,6 +71,10 @@ export class ListedOrder {
     return this.view.state === 'cancelled';
   }
 
+  isPaid(): boolean {
+    return this.view.state === 'paid';
+  }
+
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
   }
