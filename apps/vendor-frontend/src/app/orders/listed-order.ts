@@ -6,6 +6,8 @@ export interface ListedOrderLineView {
   quantity: number;
 }
 
+const HANDED_OVER_JUST_NOW = '24:00';
+
 export type HeldAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
@@ -112,7 +114,7 @@ export class ListedOrder {
   }
 
   newestHandedOverFirst(other: ListedOrder): number {
-    return (other.view.collectedAt ?? '').localeCompare(this.view.collectedAt ?? '');
+    return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
   }
 
   private timeOf(at: string | undefined): string | undefined {
