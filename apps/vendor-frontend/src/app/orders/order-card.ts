@@ -71,6 +71,7 @@ import { OrdersFacade } from './orders.facade';
             <li>{{ line.quantity }} × {{ line.name }}</li>
           }
         </ul>
+        <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
       </dialog>
     }
   `,
