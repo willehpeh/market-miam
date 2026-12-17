@@ -213,8 +213,8 @@ describe('LiveScreen', () => {
     expect(page.orders()).toEqual([]);
   });
 
-  it.each(['accepted', 'paid'])('puts an order %s under À remettre, with no answer to give', async (state) => {
-    const page = await openOnATradingDay(todaysOrders({ number: 13, state }));
+  it('puts an order accepted under À remettre, with nothing to do yet', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'accepted' }));
 
     expect(page.queryNewOrders()).toBeNull();
     expect(within(page.ordersToHandOver()).queryAllByRole('button')).toEqual([]);
@@ -236,6 +236,13 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ state }));
 
     expect(page.orders()).toEqual([]);
+  });
+
+  it('offers to hand a paid order over without its code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    const order = within(page.ordersToHandOver()).getByRole('article');
+
+    expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
