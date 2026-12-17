@@ -252,6 +252,14 @@ describe('LiveScreen', () => {
     expect(order).not.toHaveTextContent(/11h38/);
   });
 
+  it('says a paid order is paid, in place of when it was received', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid', receivedAt: '11:31' }));
+    const order = within(page.ordersToHandOver()).getByRole('article');
+
+    expect(order).toHaveTextContent(/payée/);
+    expect(order).not.toHaveTextContent(/11h31/);
+  });
+
   it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await openOnATradingDay(todaysOrders());
 
