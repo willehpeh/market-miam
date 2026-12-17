@@ -92,6 +92,16 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('lists when a cancelled order was cancelled, in Paris', async () => {
+    given(orderPlaced(), orderCancelled());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', cancelledAt: '12:44' }),
+    ]);
+  });
+
   it.each([
     ['accepted', [orderAccepted()]],
     ['paid', [orderAccepted(), paymentTaken()]],
