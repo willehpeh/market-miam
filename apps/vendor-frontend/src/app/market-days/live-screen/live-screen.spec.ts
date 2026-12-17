@@ -260,6 +260,15 @@ describe('LiveScreen', () => {
     expect(order).not.toHaveTextContent(/11h31/);
   });
 
+  it('puts paid orders before those whose payment is under way, each by number', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 11, state: 'accepted' }, { number: 12, state: 'paid' }, { number: 13, state: 'accepted' }, { number: 14, state: 'paid' }),
+    );
+
+    const numbers = within(page.ordersToHandOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
+    expect(numbers).toEqual(['12', '14', '11', '13']);
+  });
+
   it('says no order has arrived yet, in place of the group of new orders', async () => {
     const page = await openOnATradingDay(todaysOrders());
 
