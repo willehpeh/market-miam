@@ -1,4 +1,4 @@
-import { InMemoryCheckpoint, InMemoryDataEncryptionKeyStore, InMemoryEventStore, PollingSubscription, KeyName } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryDataEncryptionKeyStore, InMemoryEventStore, PollingSubscription, KeyName, KeyShreddedError } from '@market-miam/event-sourcing';
 import {
   EraseVendor,
   EraseVendorHandler,
@@ -42,7 +42,7 @@ describe('Erases Vendors', () => {
   it("shreds the erased vendor's key", async () => {
     await erase();
 
-    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id'))).rejects.toThrow(/shredded/);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id'))).rejects.toThrow(KeyShreddedError);
   });
 
   it('keeps their legal identity key until five years after the erasure, then lets it go', async () => {
@@ -51,7 +51,7 @@ describe('Erases Vendors', () => {
     await keys.shredDue(new Date('2031-10-04T08:59:59.999Z'));
     await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).resolves.toBeDefined();
     await keys.shredDue(new Date('2031-10-04T09:00:00.000Z'));
-    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).rejects.toThrow(/shredded/);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).rejects.toThrow(KeyShreddedError);
   });
 
   it('frees their subdomain', async () => {

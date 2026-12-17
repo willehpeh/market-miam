@@ -33,19 +33,19 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   ) {}
 
   async getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
-    const subjectId = name.value();
-    const existing = (await this.liveKeys([name])).get(subjectId);
+    const stored = name.value();
+    const existing = (await this.liveKeys([name])).get(stored);
     if (existing) {
       return new DataKey(existing);
     }
-    const wrapped = this.keyring.wrap(randomBytes(32), subjectId);
+    const wrapped = this.keyring.wrap(randomBytes(32), stored);
     await this.pool.query(
       'INSERT INTO data_keys (subject_id, wrapped_key, key_version) VALUES ($1, $2, $3) ON CONFLICT (subject_id) DO NOTHING',
-      [subjectId, wrapped, this.keyring.current],
+      [stored, wrapped, this.keyring.current],
     );
     // A concurrent minter may have won the ON CONFLICT race — re-read so both callers
     // return the one key that actually persisted.
-    const key = (await this.liveKeys([name])).get(subjectId);
+    const key = (await this.liveKeys([name])).get(stored);
     if (key === undefined) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
       // is erased: fail loudly rather than encrypt PII under a key no one may hold.
