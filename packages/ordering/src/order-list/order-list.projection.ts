@@ -55,7 +55,8 @@ export class OrderListProjection implements Projection {
     OrderCollected: this.movesTo('collected'),
     OrderCollectedWithoutCode: this.movesTo('collected-without-code'),
     OrderRefused: this.movesTo('refused'),
-    OrderCancelled: this.movesTo('cancelled'),
+    OrderCancelled: ({ payload }) =>
+      this.store.changeState(new OrderId(payload.orderId), 'cancelled', { cancelledAt: new Instant(payload.cancelledAt).inParis().time().value() }),
     OrderExpired: this.movesTo('expired'),
     OrderWithdrawn: this.movesTo('withdrawn'),
     OrderReleased: this.movesTo('released'),
