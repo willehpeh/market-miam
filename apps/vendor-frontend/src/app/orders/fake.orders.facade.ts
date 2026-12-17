@@ -1,6 +1,6 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { OrderAnswer, VendorAnswers } from './vendor-answers';
+import { OrderAct, VendorActs } from './vendor-acts';
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 
 @Injectable()
@@ -10,12 +10,12 @@ export class FakeOrdersFacade implements OrdersFacade {
   private unreachable = false;
   private refusedAs?: string;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
-  private readonly answers = signal<Record<string, OrderAnswer>>({});
+  private readonly acts = signal<Record<string, OrderAct>>({});
   private readonly toSend = new Map<string, HeldAnswer>();
   private readonly handOversToSend = new Set<string>();
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => new VendorAnswers(this.answers()).over(this.listedAt()[marketId] ?? []));
+    return computed(() => new VendorActs(this.acts()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
@@ -52,28 +52,28 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   takeBack(orderId: string): void {
     this.toSend.delete(orderId);
-    this.answers.update((answers) => new VendorAnswers(answers).takenBack(orderId));
+    this.acts.update((acts) => new VendorActs(acts).takenBack(orderId));
   }
 
   sendHeldAnswers(): void {
-    this.toSend.forEach((answer, orderId) => this.answers.update((answers) => this.sent(new VendorAnswers(answers), orderId, answer)));
+    this.toSend.forEach((answer, orderId) => this.acts.update((acts) => this.sent(new VendorActs(acts), orderId, answer)));
     this.toSend.clear();
   }
 
   handOverWithoutCode(_marketId: string, orderId: string): void {
     this.handOversToSend.add(orderId);
-    this.answers.update((answers) => new VendorAnswers(answers).handedOver(orderId));
+    this.acts.update((acts) => new VendorActs(acts).handedOver(orderId));
   }
 
   sendHandOvers(): void {
     if (this.unreachable) {
-      this.handOversToSend.forEach((orderId) => this.answers.update((answers) => new VendorAnswers(answers).unsent(orderId)));
+      this.handOversToSend.forEach((orderId) => this.acts.update((acts) => new VendorActs(acts).unsent(orderId)));
     }
     this.handOversToSend.clear();
   }
 
   dismiss(orderId: string): void {
-    this.answers.update((answers) => new VendorAnswers(answers).dismissed(orderId));
+    this.acts.update((acts) => new VendorActs(acts).dismissed(orderId));
   }
 
   load(marketId: string): void {
@@ -85,13 +85,13 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   private hold(orderId: string, answer: HeldAnswer): void {
     this.toSend.set(orderId, answer);
-    this.answers.update((answers) => new VendorAnswers(answers).held(orderId, answer));
+    this.acts.update((acts) => new VendorActs(acts).held(orderId, answer));
   }
 
-  private sent(answers: VendorAnswers, orderId: string, answer: HeldAnswer): Record<string, OrderAnswer> {
+  private sent(acts: VendorActs, orderId: string, answer: HeldAnswer): Record<string, OrderAct> {
     if (this.unreachable) {
-      return answers.unsent(orderId);
+      return acts.unsent(orderId);
     }
-    return this.refusedAs ? answers.refused(orderId, this.refusedAs) : answers.taken(orderId, answer);
+    return this.refusedAs ? acts.refused(orderId, this.refusedAs) : acts.taken(orderId, answer);
   }
 }
