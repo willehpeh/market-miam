@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { DataKey } from '../../domain/data-key';
 import { FoundKeys } from '../../domain/found-keys';
 import { KeyName } from '../../domain/key-name';
+import { KeyShreddedError } from '../../domain/key-shredded.error';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DataEncryptionKeyStoreUnreachableError } from './data-encryption-key-store-unreachable.error';
 
@@ -16,7 +17,7 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
       const subjectId = name.value();
       let key = this.keys.get(subjectId);
       if (key === null) {
-        return Promise.reject(new Error(`InMemoryDataEncryptionKeyStore: the key for "${subjectId}" was shredded`));
+        return Promise.reject(new KeyShreddedError(name));
       }
       if (!key) {
         key = randomBytes(32);
