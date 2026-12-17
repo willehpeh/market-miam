@@ -9,6 +9,9 @@ import { OrdersFacade } from './orders.facade';
     role: 'article',
     class: 'flex flex-col gap-2 rounded-card border px-4 py-3',
     '[class]': "order().closedUnanswered() ? 'border-dashed border-line-strong bg-surface-sunk' : 'border-line bg-surface'",
+    '[class.border-l-4]': 'order().awaitsHandOver()',
+    '[class.border-l-warn]': 'order().awaitsPayment()',
+    '[class.border-l-success]': 'order().isPaid()',
   },
   template: `
     <div class="flex items-start justify-between gap-3">
@@ -22,7 +25,7 @@ import { OrdersFacade } from './orders.facade';
         <p class="text-sm text-muted">
           @if (order().isPaid()) {
             payée
-          } @else if (order().awaitsHandOver()) {
+          } @else if (order().awaitsPayment()) {
             paiement en cours
           } @else {
             reçue à {{ order().receivedAt() }}

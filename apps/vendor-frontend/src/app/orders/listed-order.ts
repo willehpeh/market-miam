@@ -71,6 +71,10 @@ export class ListedOrder {
     return this.view.state === 'cancelled';
   }
 
+  awaitsPayment(): boolean {
+    return this.view.state === 'accepted';
+  }
+
   isPaid(): boolean {
     return this.view.state === 'paid';
   }
