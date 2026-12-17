@@ -48,6 +48,7 @@ export const ordersFeature = createFeature({
     on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, answers: new VendorAnswers(state.answers).refused(orderId, refused) })),
     on(AnswerUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
     on(DismissOrder, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).dismissed(orderId) })),
+    on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).handedOver(orderId) })),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectAnswers }) => ({
     selectTodayOf: (marketId: string) =>

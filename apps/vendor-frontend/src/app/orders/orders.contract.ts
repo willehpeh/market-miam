@@ -189,6 +189,16 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);
     });
 
+    it('lists a paid order handed over without its code as collected at once', () => {
+      const paid = { ...BOURGUIGNON, state: 'paid' };
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [paid]);
+
+      orders.handOverWithoutCode('market-1', paid.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...paid, state: 'collected-without-code' }]);
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
