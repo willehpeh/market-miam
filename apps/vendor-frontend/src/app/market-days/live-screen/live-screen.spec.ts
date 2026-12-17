@@ -254,6 +254,17 @@ describe('LiveScreen', () => {
     expect(page.queryConfirmation()).toHaveTextContent(/Curry de légumes/);
   });
 
+  it('leaves an order to hand over once the vendor cancels its hand-over without the code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+    expect(page.queryCancelHandOverButton()).toBeInTheDocument();
+
+    page.cancelHandOver();
+
+    expect(page.queryConfirmation()).toBeNull();
+    expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(/12/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
