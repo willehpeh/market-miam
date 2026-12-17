@@ -46,5 +46,8 @@ export class TodaysOrders {
   protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
   protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || order.closedUnanswered()));
   protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
-  protected readonly ordersToHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()));
+  protected readonly ordersToHandOver = computed(() => [
+    ...this.listedOrders().filter((order) => order.isPaid()),
+    ...this.listedOrders().filter((order) => order.awaitsPayment()),
+  ]);
 }
