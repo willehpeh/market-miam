@@ -63,7 +63,15 @@ import { OrdersFacade } from './orders.facade';
         <button type="button" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
     } @else if (order().isPaid()) {
-      <button type="button" class="quiet self-end">Remis sans code</button>
+      <button type="button" class="quiet self-end" (click)="confirmation.showModal()">Remis sans code</button>
+      <dialog #confirmation [attr.aria-labelledby]="'hand-over-' + order().orderId()">
+        <h2 [id]="'hand-over-' + order().orderId()">Remettre la n° {{ order().number() }} sans code ?</h2>
+        <ul>
+          @for (line of order().lines(); track $index) {
+            <li>{{ line.quantity }} × {{ line.name }}</li>
+          }
+        </ul>
+      </dialog>
     }
   `,
 })
