@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore, KeyName } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore, KeyName, KeyShreddedError } from '@market-miam/event-sourcing';
 import { apiTestModule, fixedClock, startApp } from '../testing/api-test-app';
 import { SHRED_SWEEP_TICKS } from './shred-sweep';
 
@@ -34,6 +34,6 @@ describe('The shred sweep', () => {
     keys.comeBack();
     ticks.next();
 
-    await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).rejects.toThrow(/shredded/);
+    await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).rejects.toThrow(KeyShreddedError);
   });
 });

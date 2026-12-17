@@ -9,7 +9,7 @@ import { DataKey } from '../../domain/data-key';
 import { DecryptionKey } from '../../domain/decryption-key';
 import { ShreddedKey } from '../../domain/shredded-key';
 
-// Event types whose PII is encrypted under a key of their own, `{subject}:{scope}`, so it can
+// Event types whose personal data is encrypted under a scoped key of its own, so it can
 // outlive the shredding of the subject's main key (ADR 0056).
 export type KeyScopes = Record<string, string>;
 
@@ -31,11 +31,11 @@ export class SubjectKeys implements DataEncryptionKeys {
   }
 
   private subjectOf(metadata?: Record<string, unknown>): string {
-    const subjectId = this.subjectIn(metadata);
-    if (subjectId === undefined) {
+    const subject = this.subjectIn(metadata);
+    if (subject === undefined) {
       throw new PersonalDataSubjectMissingError(this.subjectKey);
     }
-    return subjectId;
+    return subject;
   }
 
   // Total on purpose: a stored event without a resolvable subject has no
@@ -48,11 +48,11 @@ export class SubjectKeys implements DataEncryptionKeys {
   }
 
   private nameOf(event: StoredEvent): KeyName | undefined {
-    const subjectId = this.subjectIn(event.metadata);
-    return subjectId === undefined ? undefined : this.scoped(subjectId, event.type);
+    const subject = this.subjectIn(event.metadata);
+    return subject === undefined ? undefined : this.scoped(subject, event.type);
   }
 
-  private scoped(subjectId: string, eventType: string): KeyName {
-    return new KeyName(subjectId, this.scopes[eventType]);
+  private scoped(subject: string, eventType: string): KeyName {
+    return new KeyName(subject, this.scopes[eventType]);
   }
 }

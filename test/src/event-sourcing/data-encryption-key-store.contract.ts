@@ -102,7 +102,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
       await keys.shredDue(new Date('2031-06-23T09:00:00.000Z'));
 
       expect((await found(legal)).decrypt(encrypted, bound)).toBe(SHREDDED);
-      await expect(keys.getOrCreateKeyFor(legal)).rejects.toThrow(/shredded/);
+      await expect(keys.getOrCreateKeyFor(legal)).rejects.toThrow(KeyShreddedError);
     });
 
     it('leaves unscheduled keys to the sweep untouched', async () => {
