@@ -6,6 +6,7 @@ import { KeyName } from '../../domain/key-name';
 import { KeyShreddedError } from '../../domain/key-shredded.error';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
+import { WrappedKey } from './wrapped-key';
 
 // Data keys are AES-256-GCM data keys, stored envelope-encrypted under a master
 // key from the keyring: the row holds `iv(12) || authTag(16) || ciphertext` plus
@@ -41,7 +42,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     const wrapped = this.keyring.wrap(randomBytes(32), stored);
     await this.pool.query(
       'INSERT INTO data_keys (subject_id, wrapped_key, key_version) VALUES ($1, $2, $3) ON CONFLICT (subject_id) DO NOTHING',
-      [stored, wrapped, this.keyring.current],
+      [stored, wrapped.bytes, wrapped.version],
     );
     // A concurrent minter may have won the ON CONFLICT race — re-read so both callers
     // return the one key that actually persisted.
@@ -88,9 +89,10 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   }
 
   private async unwrapped({ subject_id, wrapped_key, key_version }: LiveKey): Promise<Buffer> {
-    const dataKey = this.keyring.unwrap(wrapped_key, key_version, subject_id);
-    if (key_version !== this.keyring.current) {
-      await this.rewrap(subject_id, dataKey, key_version);
+    const wrapped = new WrappedKey(wrapped_key, key_version);
+    const dataKey = this.keyring.unwrap(wrapped, subject_id);
+    if (this.keyring.hasRotatedSince(wrapped)) {
+      await this.rewrap(subject_id, dataKey, wrapped);
     }
     return dataKey;
   }
@@ -100,10 +102,11 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   // its wrapping. The key_version guard makes this a compare-and-set: a
   // concurrent re-wrap is a no-op, and a racing shred wins — the tombstone's null
   // key_version matches no version, so an erased key is never resurrected.
-  private async rewrap(subjectId: string, dataKey: Buffer, fromVersion: number): Promise<void> {
+  private async rewrap(subjectId: string, dataKey: Buffer, stale: WrappedKey): Promise<void> {
+    const current = this.keyring.wrap(dataKey, subjectId);
     await this.pool.query(
       'UPDATE data_keys SET wrapped_key = $1, key_version = $2 WHERE subject_id = $3 AND key_version = $4',
-      [this.keyring.wrap(dataKey, subjectId), this.keyring.current, subjectId, fromVersion],
+      [current.bytes, current.version, subjectId, stale.version],
     );
   }
 }

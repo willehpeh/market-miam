@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { WrappedKey } from './wrapped-key';
 
 // The versioned ring of master keys that wrap per-subject data keys. Wrapping
 // always uses the current version; unwrapping selects by the version stamped on
@@ -47,18 +48,22 @@ export class MasterKeyring {
     return key;
   }
 
-  wrap(dataKey: Buffer, owner: string): Buffer {
+  wrap(dataKey: Buffer, owner: string): WrappedKey {
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', this.currentKey(), iv);
     cipher.setAAD(Buffer.from(owner, 'utf8'));
     const ciphertext = Buffer.concat([cipher.update(dataKey), cipher.final()]);
-    return Buffer.concat([iv, cipher.getAuthTag(), ciphertext]);
+    return new WrappedKey(Buffer.concat([iv, cipher.getAuthTag(), ciphertext]), this.current);
   }
 
-  unwrap(wrapped: Buffer, version: number, owner: string): Buffer {
-    const decipher = createDecipheriv('aes-256-gcm', this.keyFor(version), wrapped.subarray(0, 12));
+  unwrap({ bytes, version }: WrappedKey, owner: string): Buffer {
+    const decipher = createDecipheriv('aes-256-gcm', this.keyFor(version), bytes.subarray(0, 12));
     decipher.setAAD(Buffer.from(owner, 'utf8'));
-    decipher.setAuthTag(wrapped.subarray(12, 28));
-    return Buffer.concat([decipher.update(wrapped.subarray(28)), decipher.final()]);
+    decipher.setAuthTag(bytes.subarray(12, 28));
+    return Buffer.concat([decipher.update(bytes.subarray(28)), decipher.final()]);
+  }
+
+  hasRotatedSince(wrapped: WrappedKey): boolean {
+    return wrapped.version !== this.current;
   }
 }
