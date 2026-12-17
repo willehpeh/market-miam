@@ -26,11 +26,17 @@ import { OrderCard } from './order-card';
         </section>
       }
       @if (handedOverOrders().length) {
-        <section aria-labelledby="handed-over-heading" class="flex flex-col gap-2">
-          <h2 id="handed-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Remises · {{ handedOverOrders().length }}</h2>
-          @for (order of handedOverOrders(); track order.number()) {
-            <mm-order-card [marketId]="marketId()" [order]="order" />
-          }
+        <section aria-labelledby="handed-over-heading">
+          <details>
+            <summary class="mt-2 cursor-pointer text-muted">
+              <h2 id="handed-over-heading" class="inline text-sm font-bold tracking-wide uppercase">Remises · {{ handedOverOrders().length }}</h2>
+            </summary>
+            <div class="mt-2 flex flex-col gap-2">
+              @for (order of handedOverOrders(); track order.number()) {
+                <mm-order-card [marketId]="marketId()" [order]="order" />
+              }
+            </div>
+          </details>
         </section>
       }
     } @else {

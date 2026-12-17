@@ -274,6 +274,12 @@ describe('LiveScreen', () => {
     expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(/12/);
   });
 
+  it('keeps the orders handed over folded away under Remises', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'collected' }));
+
+    expect(within(page.handedOver()).getByRole('article')).not.toBeVisible();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
