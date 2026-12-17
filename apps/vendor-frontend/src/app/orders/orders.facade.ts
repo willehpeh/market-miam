@@ -11,4 +11,5 @@ export abstract class OrdersFacade {
   abstract refuse(marketId: string, orderId: string): void;
   abstract takeBack(orderId: string): void;
   abstract dismiss(orderId: string): void;
+  abstract handOverWithoutCode(marketId: string, orderId: string): void;
 }

@@ -17,6 +17,7 @@ export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ 
 export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ orderId: string; answer: HeldAnswer }>());
 export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ orderId: string; refused: string }>());
 export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ orderId: string }>());
+export const HandOverWithoutCode = createAction('[Orders] Hand Over Without Code', props<{ marketId: string; orderId: string }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
 
 export interface OrdersState {

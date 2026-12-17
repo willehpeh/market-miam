@@ -222,8 +222,6 @@ describe('LiveScreen', () => {
 
   it.each([
     'not-collected',
-    'collected',
-    'collected-without-code',
     'refused',
     'withdrawn',
     'released',
@@ -263,6 +261,17 @@ describe('LiveScreen', () => {
 
     expect(page.queryConfirmation()).toBeNull();
     expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(/12/);
+  });
+
+  it('moves an order handed over without the code from À remettre into Remises', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+    expect(page.queryConfirmHandOverButton()).toBeInTheDocument();
+
+    page.confirmHandOver();
+
+    expect(page.queryOrdersToHandOver()).toBeNull();
+    expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(/12/);
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {

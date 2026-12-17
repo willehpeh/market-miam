@@ -25,6 +25,14 @@ import { OrderCard } from './order-card';
           }
         </section>
       }
+      @if (handedOverOrders().length) {
+        <section aria-labelledby="handed-over-heading" class="flex flex-col gap-2">
+          <h2 id="handed-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Remises · {{ handedOverOrders().length }}</h2>
+          @for (order of handedOverOrders(); track order.number()) {
+            <mm-order-card [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
     } @else {
       <div role="status" class="flex flex-col items-center gap-2 px-8 py-16 text-center">
         <span class="mb-2 grid size-16 place-items-center rounded-full bg-surface-sunk text-muted">
@@ -50,4 +58,5 @@ export class TodaysOrders {
     ...this.listedOrders().filter((order) => order.isPaid()),
     ...this.listedOrders().filter((order) => order.awaitsPayment()),
   ]);
+  protected readonly handedOverOrders = computed(() => this.listedOrders().filter((order) => order.wasCollected()));
 }

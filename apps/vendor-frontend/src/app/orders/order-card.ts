@@ -72,6 +72,7 @@ import { OrdersFacade } from './orders.facade';
           }
         </ul>
         <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
+        <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
       </dialog>
     }
   `,
