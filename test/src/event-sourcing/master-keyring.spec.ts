@@ -52,7 +52,7 @@ describe('MasterKeyring', () => {
     expect(rotated.hasRotatedSince(rotated.wrap(randomBytes(32), 'owner'))).toBe(false);
   });
 
-  it('refuses to unwrap a key wrapped under a version it does not hold', () => {
+  it('refuses to unwrap a key wrapped under a version missing from the ring', () => {
     const retired = randomBytes(32);
     const current = randomBytes(32);
     const wrapped = new MasterKeyring(new Map([[1, retired], [2, current]]), 1).wrap(randomBytes(32), 'owner');
