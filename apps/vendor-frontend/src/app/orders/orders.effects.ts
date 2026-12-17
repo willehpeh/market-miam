@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -47,13 +47,16 @@ export class OrdersEffects {
     ),
   );
 
-  handOverWithoutCode$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(HandOverWithoutCode),
-        mergeMap(({ marketId, orderId }) => this.orders.handOverWithoutCode(marketId, orderId).pipe(ignoreElements())),
+  handOverWithoutCode$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HandOverWithoutCode),
+      mergeMap(({ marketId, orderId }) =>
+        this.orders.handOverWithoutCode(marketId, orderId).pipe(
+          ignoreElements(),
+          catchError(() => of(HandOverUnsent({ orderId }))),
+        ),
       ),
-    { dispatch: false },
+    ),
   );
 
   pollMarketsOpenForOrders$ = createEffect(() =>

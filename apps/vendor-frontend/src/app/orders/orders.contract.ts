@@ -211,6 +211,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...paid, state: 'collected-without-code' }]);
     });
 
+    it('lists an order whose hand-over could not be sent as paid, unsent', () => {
+      const paid = { ...BOURGUIGNON, state: 'paid' };
+      const { orders, loadAnswered, handOverFailed } = create();
+      loadAnswered('market-1', [paid]);
+      orders.handOverWithoutCode('market-1', paid.orderId);
+
+      handOverFailed('market-1', paid.orderId);
+
+      expect(orders.today('market-1')()).toEqual([{ ...paid, unsent: true }]);
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
