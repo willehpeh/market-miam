@@ -1,7 +1,7 @@
 import { Instant } from '@market-miam/common';
 import { ListedOrderLine, OrderPlaced, OrderState } from '../order';
 
-export type ListedOrderTimes = Pick<ListedOrder, 'acceptedAt' | 'cancelledAt'>;
+export type ListedOrderTimes = Pick<ListedOrder, 'acceptedAt' | 'cancelledAt' | 'collectedAt'>;
 
 export class ListedOrder {
   readonly orderId: string;
@@ -12,6 +12,7 @@ export class ListedOrder {
   readonly answerBy: string;
   readonly acceptedAt?: string;
   readonly cancelledAt?: string;
+  readonly collectedAt?: string;
   readonly customerName?: string;
   readonly state: OrderState = 'awaiting-answer';
 

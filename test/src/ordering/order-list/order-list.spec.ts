@@ -103,6 +103,19 @@ describe('OrderList', () => {
   });
 
   it.each([
+    ['with its code', orderCollected()],
+    ['without its code', orderCollectedWithoutCode()],
+  ])('lists when an order collected %s was collected, in Paris', async (_, collected) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), collected);
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', collectedAt: '12:50' }),
+    ]);
+  });
+
+  it.each([
     ['accepted', [orderAccepted()]],
     ['paid', [orderAccepted(), paymentTaken()]],
     ['not-collected', [orderAccepted(), paymentTaken(), orderNotCollected()]],
