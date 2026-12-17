@@ -23,10 +23,15 @@ import { OrdersFacade } from './orders.facade';
           n° {{ order().number() }}
         </h3>
         <p class="text-sm text-muted">
-          @if (order().isPaid()) {
-            payée
-          } @else if (order().awaitsPayment()) {
-            paiement en cours
+          @if (order().awaitsHandOver()) {
+            @if (order().acceptedAt(); as acceptedAt) {
+              acceptée à {{ acceptedAt }} ·
+            }
+            @if (order().isPaid()) {
+              payée
+            } @else {
+              paiement en cours
+            }
           } @else if (order().wasCollectedWithoutCode()) {
             remise sans code
           } @else {
