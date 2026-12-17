@@ -19,13 +19,15 @@ import { OrdersFacade } from './orders.facade';
           }
           n° {{ order().number() }}
         </h3>
-        @if (order().isPaid()) {
-          <p class="text-sm text-muted">payée</p>
-        } @else if (order().awaitsHandOver()) {
-          <p class="text-sm text-muted">paiement en cours</p>
-        } @else {
-          <p class="text-sm text-muted">reçue à {{ order().receivedAt() }}</p>
-        }
+        <p class="text-sm text-muted">
+          @if (order().isPaid()) {
+            payée
+          } @else if (order().awaitsHandOver()) {
+            paiement en cours
+          } @else {
+            reçue à {{ order().receivedAt() }}
+          }
+        </p>
       </div>
       <p class="text-xl leading-7 font-bold text-ink">{{ order().total().label() }}</p>
     </div>
