@@ -17,6 +17,7 @@ export interface ListedOrderView {
   answerBy: string;
   acceptedAt?: string;
   cancelledAt?: string;
+  collectedAt?: string;
   customerName?: string;
   state: string;
   held?: HeldAnswer;
@@ -56,6 +57,10 @@ export class ListedOrder {
 
   cancelledAt(): string | undefined {
     return this.view.cancelledAt && formatTime(this.view.cancelledAt);
+  }
+
+  collectedAt(): string | undefined {
+    return this.view.collectedAt && formatTime(this.view.collectedAt);
   }
 
   customerName(): string | undefined {
