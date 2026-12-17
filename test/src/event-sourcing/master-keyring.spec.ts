@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { MasterKeyring } from '@market-miam/event-sourcing';
 
+class MasterKeyVersionMissingError extends Error {}
+
 describe('MasterKeyring', () => {
   it('single() builds a one-key ring at version 1', () => {
     const key = randomBytes(32);
@@ -48,6 +50,16 @@ describe('MasterKeyring', () => {
 
     expect(rotated.hasRotatedSince(MasterKeyring.single(old).wrap(randomBytes(32), 'owner'))).toBe(true);
     expect(rotated.hasRotatedSince(rotated.wrap(randomBytes(32), 'owner'))).toBe(false);
+  });
+
+  it('refuses to unwrap a key wrapped under a version it does not hold', () => {
+    const retired = randomBytes(32);
+    const current = randomBytes(32);
+    const wrapped = new MasterKeyring(new Map([[1, retired], [2, current]]), 1).wrap(randomBytes(32), 'owner');
+
+    expect(() => new MasterKeyring(new Map([[2, current]]), 2).unwrap(wrapped, 'owner')).toThrow(
+      MasterKeyVersionMissingError,
+    );
   });
 
   it('rejects an empty ring', () => {
