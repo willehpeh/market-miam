@@ -65,6 +65,9 @@ import { OrdersFacade } from './orders.facade';
         <button type="button" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
     } @else if (order().isPaid()) {
+      @if (order().answerUnsent()) {
+        <p role="alert" class="text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
+      }
       <button type="button" class="quiet self-end" (click)="confirmation.showModal()">Remis sans code</button>
       <dialog #confirmation [attr.aria-labelledby]="'hand-over-' + order().orderId()">
         <h2 [id]="'hand-over-' + order().orderId()">Remettre la n° {{ order().number() }} sans code ?</h2>
