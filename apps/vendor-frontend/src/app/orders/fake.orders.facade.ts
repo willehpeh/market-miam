@@ -67,7 +67,7 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   sendHandOvers(): void {
     if (this.unreachable) {
-      this.handOversToSend.forEach((orderId) => this.answers.update((answers) => ({ ...answers, [orderId]: { unsent: true } })));
+      this.handOversToSend.forEach((orderId) => this.answers.update((answers) => new VendorAnswers(answers).unsent(orderId)));
     }
     this.handOversToSend.clear();
   }

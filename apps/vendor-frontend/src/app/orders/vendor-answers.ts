@@ -40,7 +40,7 @@ export class VendorAnswers {
   }
 
   handedOver(orderId: string): Record<string, OrderAnswer> {
-    return this.changed(orderId, { handedOver: true });
+    return this.changed(orderId, { handedOver: true, unsent: undefined });
   }
 
   over(orders: ListedOrderView[]): ListedOrderView[] {
