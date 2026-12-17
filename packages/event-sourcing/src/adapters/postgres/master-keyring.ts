@@ -11,7 +11,7 @@ import { WrappedKey } from './wrapped-key';
 export class MasterKeyring {
   private readonly keys: Map<number, Buffer>;
 
-  constructor(keys: ReadonlyMap<number, Buffer>, readonly current: number) {
+  constructor(keys: ReadonlyMap<number, Buffer>, private readonly current: number) {
     if (keys.size === 0) {
       throw new Error('MasterKeyring: at least one master key is required');
     }
@@ -35,11 +35,11 @@ export class MasterKeyring {
     return new MasterKeyring(new Map([[1, key]]), 1);
   }
 
-  currentKey(): Buffer {
+  private currentKey(): Buffer {
     return this.keyFor(this.current);
   }
 
-  keyFor(version: number): Buffer {
+  private keyFor(version: number): Buffer {
     const key = this.keys.get(version);
     if (!key) {
       throw new MasterKeyVersionMissingError(version);
