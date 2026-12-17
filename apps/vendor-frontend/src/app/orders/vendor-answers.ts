@@ -32,7 +32,7 @@ export class VendorAnswers {
   }
 
   unsent(orderId: string): Record<string, OrderAnswer> {
-    return this.changed(orderId, { held: undefined, unsent: true });
+    return this.changed(orderId, { held: undefined, handedOver: undefined, unsent: true });
   }
 
   dismissed(orderId: string): Record<string, OrderAnswer> {

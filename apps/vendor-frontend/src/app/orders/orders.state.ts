@@ -18,6 +18,7 @@ export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ orderId
 export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ orderId: string; refused: string }>());
 export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ orderId: string }>());
 export const HandOverWithoutCode = createAction('[Orders] Hand Over Without Code', props<{ marketId: string; orderId: string }>());
+export const HandOverUnsent = createAction('[Orders] Hand Over Unsent', props<{ orderId: string }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
 
 export interface OrdersState {
@@ -49,6 +50,7 @@ export const ordersFeature = createFeature({
     on(AnswerUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
     on(DismissOrder, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).dismissed(orderId) })),
     on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).handedOver(orderId) })),
+    on(HandOverUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectAnswers }) => ({
     selectTodayOf: (marketId: string) =>
