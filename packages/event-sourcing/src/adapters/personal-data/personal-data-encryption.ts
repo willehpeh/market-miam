@@ -31,7 +31,7 @@ export class PersonalDataEncryption {
   }
 
   async decrypted(events: StoredEvent[]): Promise<StoredEvent[]> {
-    const encrypted = events.map((event) => this.registry.encryptedIn(event)).filter((event) => event.holdsCiphertext());
+    const encrypted = events.map((event) => this.registry.encryptedIn(event)).filter((event) => event.hasCiphertext());
     if (encrypted.length === 0) {
       return events;
     }

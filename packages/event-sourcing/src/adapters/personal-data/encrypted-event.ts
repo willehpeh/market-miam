@@ -10,7 +10,7 @@ export class EncryptedEvent {
     private readonly envelopes: ReadonlyMap<string, Envelope>,
   ) {}
 
-  holdsCiphertext(): boolean {
+  hasCiphertext(): boolean {
     return this.envelopes.size > 0;
   }
 

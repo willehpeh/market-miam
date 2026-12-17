@@ -11,7 +11,7 @@ describe('KeyName', () => {
     expect(() => new KeyName('vendor-1', '')).toThrow(EmptyValueError);
   });
 
-  it('refuses a subject that holds a colon, which would read as a scoped name', () => {
+  it('refuses a subject that contains a colon, which would read as a scoped name', () => {
     expect(() => new KeyName('vendor-1:legal')).toThrow(AmbiguousKeyNameError);
   });
 });
