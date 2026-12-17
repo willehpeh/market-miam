@@ -323,6 +323,12 @@ describe('LiveScreen', () => {
     expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(`acceptée à 11h40 · ${payment}`);
   });
 
+  it('says when the customer cancelled an order', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 15, state: 'cancelled', cancelledAt: '11:47' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Annulée par le client à 11h47\./);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
