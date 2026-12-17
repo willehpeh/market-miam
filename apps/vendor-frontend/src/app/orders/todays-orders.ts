@@ -64,5 +64,9 @@ export class TodaysOrders {
     ...this.listedOrders().filter((order) => order.isPaid()),
     ...this.listedOrders().filter((order) => order.awaitsPayment()),
   ]);
-  protected readonly handedOverOrders = computed(() => this.listedOrders().filter((order) => order.wasCollected()));
+  protected readonly handedOverOrders = computed(() =>
+    this.listedOrders()
+      .filter((order) => order.wasCollected())
+      .sort((order, other) => order.newestHandedOverFirst(other)),
+  );
 }

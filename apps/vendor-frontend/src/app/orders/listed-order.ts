@@ -111,6 +111,10 @@ export class ListedOrder {
     return ['accepted', 'paid'].includes(this.view.state);
   }
 
+  newestHandedOverFirst(other: ListedOrder): number {
+    return (other.view.collectedAt ?? '').localeCompare(this.view.collectedAt ?? '');
+  }
+
   private timeOf(at: string | undefined): string | undefined {
     return at && formatTime(at);
   }
