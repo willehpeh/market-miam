@@ -329,6 +329,12 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Annulée par le client à 11h47\./);
   });
 
+  it('says an order left unanswered was refused at its deadline', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'expired', answerBy: '11:52' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Sans réponse à 11h52 : refusée\./);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

@@ -60,7 +60,7 @@ import { OrdersFacade } from './orders.facade';
         @if (order().wasCancelled()) {
           Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
         } @else {
-          Sans réponse : refusée. Rien n’est débité.
+          Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
         }
       </p>
       <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
