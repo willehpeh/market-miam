@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { DataEncryptionKeyStore, DecryptionKey, KeyName, SHREDDED } from '@market-miam/event-sourcing';
 
+class KeyShreddedError extends Error {}
+
 const text = 'personal data';
 const bound = Buffer.from('contract');
 
@@ -82,7 +84,7 @@ export function dataKeysContract(name: string, create: () => DataEncryptionKeySt
       const encrypted = await encryptedUnder(vendor1);
       await keys.shred(vendor1);
 
-      await expect(keys.getOrCreateKeyFor(vendor1)).rejects.toThrow(/shredded/);
+      await expect(keys.getOrCreateKeyFor(vendor1)).rejects.toThrow(KeyShreddedError);
       expect((await found(vendor1)).decrypt(encrypted, bound)).toBe(SHREDDED);
     });
 
