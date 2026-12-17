@@ -27,5 +27,9 @@ ordersContract('the fake', () => {
       orders.goUnreachable();
       orders.sendHeldAnswers();
     },
+    handOverFailed: () => {
+      orders.goUnreachable();
+      orders.sendHandOvers();
+    },
   };
 });

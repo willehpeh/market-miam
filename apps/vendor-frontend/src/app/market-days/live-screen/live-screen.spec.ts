@@ -297,9 +297,11 @@ describe('LiveScreen', () => {
   it('leaves an order to hand over, saying so on the card, when its hand-over could not be sent', async () => {
     const orders = todaysOrders({ number: 12, state: 'paid' });
     const page = await openOnATradingDay(orders);
-    orders.goUnreachable();
-
     page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
+
+    orders.goUnreachable();
+    orders.sendHandOvers();
+    page.detectChanges();
 
     const order = within(page.ordersToHandOver()).getByRole('article');
     expect(page.queryAlert(order)).toBeInTheDocument();
