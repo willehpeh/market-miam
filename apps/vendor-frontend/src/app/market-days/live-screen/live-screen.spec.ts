@@ -347,6 +347,15 @@ describe('LiveScreen', () => {
     expect(numbers).toEqual(['11', '10']);
   });
 
+  it('lists an order just handed over first under Remises, before its time is listed', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 10, state: 'collected', collectedAt: '11:50' }, { number: 12, state: 'paid' }));
+
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
+
+    const numbers = within(page.handedOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
+    expect(numbers).toEqual(['12', '10']);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
