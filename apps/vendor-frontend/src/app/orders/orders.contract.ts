@@ -10,6 +10,7 @@ export interface OrdersUnderTest {
   answerTaken(marketId: string, orderId: string): void;
   answerRefused(marketId: string, orderId: string, refused: string): void;
   answerFailed(marketId: string, orderId: string): void;
+  handOverFailed(marketId: string, orderId: string): void;
 }
 
 const BOURGUIGNON = listedOrder();

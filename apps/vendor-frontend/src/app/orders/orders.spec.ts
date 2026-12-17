@@ -66,6 +66,9 @@ ordersContract('the store', () => {
       vi.advanceTimersByTime(5000);
       http.answerTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
     },
+    handOverFailed: (marketId, orderId) => {
+      http.answerTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
+    },
   };
 });
 

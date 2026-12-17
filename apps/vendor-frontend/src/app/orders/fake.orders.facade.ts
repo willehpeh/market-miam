@@ -12,6 +12,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly answers = signal<Record<string, OrderAnswer>>({});
   private readonly toSend = new Map<string, HeldAnswer>();
+  private readonly handOversToSend = new Set<string>();
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() => new VendorAnswers(this.answers()).over(this.listedAt()[marketId] ?? []));
@@ -60,7 +61,15 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   handOverWithoutCode(_marketId: string, orderId: string): void {
-    this.answers.update((answers) => (this.unreachable ? new VendorAnswers(answers).unsent(orderId) : new VendorAnswers(answers).handedOver(orderId)));
+    this.handOversToSend.add(orderId);
+    this.answers.update((answers) => new VendorAnswers(answers).handedOver(orderId));
+  }
+
+  sendHandOvers(): void {
+    if (this.unreachable) {
+      this.handOversToSend.forEach((orderId) => this.answers.update((answers) => ({ ...answers, [orderId]: { unsent: true } })));
+    }
+    this.handOversToSend.clear();
   }
 
   dismiss(orderId: string): void {
