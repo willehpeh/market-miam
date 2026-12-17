@@ -294,6 +294,18 @@ describe('LiveScreen', () => {
     expect(order).not.toHaveTextContent(/11h31/);
   });
 
+  it('leaves an order to hand over, saying so on the card, when its hand-over could not be sent', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    const page = await openOnATradingDay(orders);
+    orders.goUnreachable();
+
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
+
+    const order = within(page.ordersToHandOver()).getByRole('article');
+    expect(page.queryAlert(order)).toBeInTheDocument();
+    expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
