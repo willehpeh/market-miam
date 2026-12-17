@@ -33,6 +33,10 @@ Decided 2026-12-17:
 
    Rejected: frame 4's bare *11:42 · réponse avant 11:52*, a time without its verb beside a deadline, in a second
    format.
+5. ***Remises* newest first**, by the time handed over, an order just handed over and not yet listed with its time
+   first of all: the group answers a customer coming back, almost always about one of the last. Rejected: by number,
+   as built in *Remis sans code*. The deadline turning urgent near its end goes to the backlog, a ticking screen of
+   its own.
 
 ## Specs
 
@@ -59,5 +63,7 @@ The live screen's page spec, through its page object, on the facade's fake:
 10. a cancelled order's reason says when it was cancelled
 11. an expired order's reason says its deadline
 12. under *Remises*, *remise à 11h58* for an order collected with its code, *remise sans code à 11h58* without
+13. *Remises* lists the orders newest first, by the time they were handed over
+14. an order just handed over, its time not yet listed, comes first under *Remises*
 
 Then the screen by hand, screenshots before and after, against frames 3 to 5.
