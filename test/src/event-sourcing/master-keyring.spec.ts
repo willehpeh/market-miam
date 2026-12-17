@@ -25,6 +25,31 @@ describe('MasterKeyring', () => {
     expect(() => ring.keyFor(3)).toThrow(/key_version 3/);
   });
 
+  it('unwraps a key it wrapped', () => {
+    const ring = MasterKeyring.single(randomBytes(32));
+    const dataKey = randomBytes(32);
+
+    expect(ring.unwrap(ring.wrap(dataKey, 'owner'), 'owner').equals(dataKey)).toBe(true);
+  });
+
+  it('wraps under its current version, not its highest', () => {
+    const old = randomBytes(32);
+    const ring = new MasterKeyring(new Map([[1, old], [2, randomBytes(32)]]), 1);
+    const dataKey = randomBytes(32);
+
+    const wrapped = ring.wrap(dataKey, 'owner');
+
+    expect(MasterKeyring.single(old).unwrap(wrapped, 'owner').equals(dataKey)).toBe(true);
+  });
+
+  it('has rotated since a key wrapped under an earlier version, and not since its own', () => {
+    const old = randomBytes(32);
+    const rotated = new MasterKeyring(new Map([[1, old], [2, randomBytes(32)]]), 2);
+
+    expect(rotated.hasRotatedSince(MasterKeyring.single(old).wrap(randomBytes(32), 'owner'))).toBe(true);
+    expect(rotated.hasRotatedSince(rotated.wrap(randomBytes(32), 'owner'))).toBe(false);
+  });
+
   it('rejects an empty ring', () => {
     expect(() => new MasterKeyring(new Map(), 1)).toThrow(/at least one/);
   });
