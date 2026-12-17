@@ -6,6 +6,7 @@ import {
   PersonalDataEncryption,
   ShreddingEventStore,
   SubjectKeys,
+  KeyName,
 } from '@market-miam/event-sourcing';
 import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 
@@ -124,7 +125,7 @@ describe('vendorPersonalDataFields', () => {
       expect(value).toMatch(/^enc:v2:/);
     }
 
-    await keys.shred('v1');
+    await keys.shred(new KeyName('v1'));
 
     const [loaded] = await store.load('vendor-v1');
     expect(loaded.payload).toEqual(payload);

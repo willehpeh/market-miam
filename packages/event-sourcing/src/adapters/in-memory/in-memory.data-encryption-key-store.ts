@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { KeyName } from '../../domain/key-name';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DataEncryptionKeyStoreUnreachableError } from './data-encryption-key-store-unreachable.error';
 
@@ -8,8 +9,9 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
   private readonly shredAfter = new Map<string, Date>();
   private reachable = true;
 
-  getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
+  getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
     return this.whenReachable(() => {
+      const subjectId = name.value();
       let key = this.keys.get(subjectId);
       if (key === null) {
         return Promise.reject(new Error(`InMemoryDataEncryptionKeyStore: the key for "${subjectId}" was shredded`));
@@ -22,10 +24,10 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
     });
   }
 
-  findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+  findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
     return this.whenReachable(() => {
       const found = new Map<string, Buffer>();
-      for (const subjectId of subjectIds) {
+      for (const subjectId of names.map((name) => name.value())) {
         const key = this.keys.get(subjectId);
         if (key) {
           found.set(subjectId, key);
@@ -35,8 +37,9 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
     });
   }
 
-  shred(subjectId: string): Promise<void> {
+  shred(name: KeyName): Promise<void> {
     return this.whenReachable(() => {
+      const subjectId = name.value();
       if (this.keys.has(subjectId)) {
         this.keys.set(subjectId, null);
       }
@@ -44,8 +47,9 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
     });
   }
 
-  scheduleShred(subjectId: string, at: Date): Promise<void> {
+  scheduleShred(name: KeyName, at: Date): Promise<void> {
     return this.whenReachable(() => {
+      const subjectId = name.value();
       if (this.keys.get(subjectId)) {
         this.shredAfter.set(subjectId, at);
       }

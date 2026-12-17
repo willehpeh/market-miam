@@ -12,6 +12,7 @@ import {
   SHREDDED,
   ShreddingEventStore,
   SubjectKeys,
+  KeyName,
 } from '@market-miam/event-sourcing';
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
@@ -95,7 +96,7 @@ describe('ShreddingEventStore', () => {
     const { store, keys } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
-    await keys.shred('v1');
+    await keys.shred(new KeyName('v1'));
 
     const [loaded] = await store.load('vendor-v1');
     expect(loaded.payload).toEqual({
@@ -125,7 +126,7 @@ describe('ShreddingEventStore', () => {
       const { store, keys } = scopedStore();
       await store.append('vendor-v1', [registered('vendor@example.com'), recorded], 0, v1);
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const loaded = await store.load('vendor-v1');
       expect(loaded.map((event) => event.payload)).toEqual([
@@ -138,7 +139,7 @@ describe('ShreddingEventStore', () => {
       const { store, keys } = scopedStore();
       await store.append('vendor-v1', [registered('vendor@example.com'), recorded], 0, v1);
 
-      await keys.shred('v1:legal');
+      await keys.shred(new KeyName('v1', 'legal'));
 
       const loaded = await store.load('vendor-v1');
       expect(loaded.map((event) => event.payload)).toEqual([
@@ -225,21 +226,21 @@ describe('ShreddingEventStore', () => {
 
       constructor(private readonly keys: DataEncryptionKeyStore = new InMemoryDataEncryptionKeyStore()) {}
 
-      getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
-        return this.keys.getOrCreateKeyFor(subjectId);
+      getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
+        return this.keys.getOrCreateKeyFor(name);
       }
 
-      findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+      findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
         this.found++;
-        return this.keys.findKeysFor(subjectIds);
+        return this.keys.findKeysFor(names);
       }
 
-      shred(subjectId: string): Promise<void> {
-        return this.keys.shred(subjectId);
+      shred(name: KeyName): Promise<void> {
+        return this.keys.shred(name);
       }
 
-      scheduleShred(subjectId: string, at: Date): Promise<void> {
-        return this.keys.scheduleShred(subjectId, at);
+      scheduleShred(name: KeyName, at: Date): Promise<void> {
+        return this.keys.scheduleShred(name, at);
       }
 
       shredDue(now: Date): Promise<void> {
@@ -284,7 +285,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.load('vendor-v1');
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const [loaded] = await store.load('vendor-v1');
       expect(loaded.payload['name']).toBe(SHREDDED);
@@ -297,7 +298,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.loadFrom(0, 10);
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const [loaded] = await store.loadFrom(0, 10);
       expect(loaded.payload['name']).toBe(SHREDDED);
@@ -410,7 +411,7 @@ describe('ShreddingEventStore', () => {
 
   it('still decrypts values encrypted under the enc:v1 envelope', async () => {
     const { store, inner, keys } = shreddingOver();
-    const key = await keys.getOrCreateKeyFor('v1');
+    const key = await keys.getOrCreateKeyFor(new KeyName('v1'));
     const encrypted = encryptV1('legacy@example.com', key, 'vendor-v1', 'VendorRegistered', 'email');
     await inner.append('vendor-v1', [{ type: 'VendorRegistered', payload: { vendorId: 'v1', email: encrypted }, version: 1 }], 0, v1);
 

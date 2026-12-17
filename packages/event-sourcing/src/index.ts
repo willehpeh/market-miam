@@ -25,6 +25,7 @@ export { LineageDispatcher } from './adapters/lineage.dispatcher';
 export { InMemoryEventStore } from './adapters/in-memory/in-memory.event-store';
 export { EventStoreUnreachableError } from './adapters/in-memory/event-store-unreachable.error';
 export { DataEncryptionKeyStore } from './ports/data-encryption-key-store';
+export { KeyName } from './domain/key-name';
 export { InMemoryDataEncryptionKeyStore } from './adapters/in-memory/in-memory.data-encryption-key-store';
 export { DataEncryptionKeyStoreUnreachableError } from './adapters/in-memory/data-encryption-key-store-unreachable.error';
 export { PostgresDataEncryptionKeyStore } from './adapters/postgres/postgres.data-encryption-key-store';
