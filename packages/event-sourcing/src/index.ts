@@ -27,6 +27,7 @@ export { EventStoreUnreachableError } from './adapters/in-memory/event-store-unr
 export { DataEncryptionKeyStore } from './ports/data-encryption-key-store';
 export { KeyName } from './domain/key-name';
 export { AmbiguousKeyNameError } from './domain/ambiguous-key-name.error';
+export { KeyShreddedError } from './domain/key-shredded.error';
 export { FoundKeys } from './domain/found-keys';
 export { InMemoryDataEncryptionKeyStore } from './adapters/in-memory/in-memory.data-encryption-key-store';
 export { DataEncryptionKeyStoreUnreachableError } from './adapters/in-memory/data-encryption-key-store-unreachable.error';

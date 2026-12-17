@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DataEncryptionKeyStore, DecryptionKey, KeyName, SHREDDED } from '@market-miam/event-sourcing';
-
-class KeyShreddedError extends Error {}
+import { DataEncryptionKeyStore, DecryptionKey, KeyName, KeyShreddedError, SHREDDED } from '@market-miam/event-sourcing';
 
 const text = 'personal data';
 const bound = Buffer.from('contract');
