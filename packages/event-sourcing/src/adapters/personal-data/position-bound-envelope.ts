@@ -1,5 +1,5 @@
-import type { DataKey } from './data-key';
-import type { DecryptionKey } from './decryption-key';
+import type { DataKey } from '../../domain/data-key';
+import type { DecryptionKey } from '../../domain/decryption-key';
 import type { Envelope } from './envelope';
 import type { FieldAddress } from './field-address';
 

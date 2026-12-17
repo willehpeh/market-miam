@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
+import { DataKey } from '../../domain/data-key';
+import { FoundKeys } from '../../domain/found-keys';
 import { KeyName } from '../../domain/key-name';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
@@ -29,11 +31,11 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     private readonly keyring: MasterKeyring,
   ) {}
 
-  async getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
+  async getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
     const subjectId = name.value();
-    const existing = (await this.findKeysFor([name])).get(subjectId);
+    const existing = (await this.liveKeys([name])).get(subjectId);
     if (existing) {
-      return existing;
+      return new DataKey(existing);
     }
     const wrapped = this.keyring.wrap(randomBytes(32), subjectId);
     await this.pool.query(
@@ -42,16 +44,20 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     );
     // A concurrent minter may have won the ON CONFLICT race — re-read so both callers
     // return the one key that actually persisted.
-    const key = (await this.findKeysFor([name])).get(subjectId);
+    const key = (await this.liveKeys([name])).get(subjectId);
     if (key === undefined) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
       // is erased: fail loudly rather than encrypt PII under a key no one may hold.
       throw new Error(`PostgresDataEncryptionKeyStore: the key for "${subjectId}" was shredded`);
     }
-    return key;
+    return new DataKey(key);
   }
 
-  async findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
+  async findKeysFor(names: KeyName[]): Promise<FoundKeys> {
+    return new FoundKeys(await this.liveKeys(names));
+  }
+
+  private async liveKeys(names: KeyName[]): Promise<Map<string, Buffer>> {
     const { rows } = await this.pool.query<LiveKey>(
       'SELECT subject_id, wrapped_key, key_version FROM data_keys WHERE subject_id = ANY($1) AND wrapped_key IS NOT NULL',
       [[...new Set(names.map((name) => name.value()))]],

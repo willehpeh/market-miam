@@ -1,4 +1,4 @@
-import type { DecryptionKey } from './decryption-key';
+import type { DecryptionKey } from '../../domain/decryption-key';
 import type { FieldAddress } from './field-address';
 import { FieldBoundEnvelope } from './field-bound-envelope';
 import { PositionBoundEnvelope } from './position-bound-envelope';

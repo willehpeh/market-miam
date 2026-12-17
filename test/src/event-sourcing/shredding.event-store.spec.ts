@@ -1,8 +1,9 @@
-import { createCipheriv, randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   DataEncryptionKeyStore,
+  DataKey,
   DomainEvent,
+  FoundKeys,
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   PersonalDataEncryption,
@@ -226,11 +227,11 @@ describe('ShreddingEventStore', () => {
 
       constructor(private readonly keys: DataEncryptionKeyStore = new InMemoryDataEncryptionKeyStore()) {}
 
-      getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
+      getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
         return this.keys.getOrCreateKeyFor(name);
       }
 
-      findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
+      findKeysFor(names: KeyName[]): Promise<FoundKeys> {
         this.found++;
         return this.keys.findKeysFor(names);
       }
@@ -422,10 +423,6 @@ describe('ShreddingEventStore', () => {
 
 // Encrypts a value the way the pre-v2 write path did: 3-part NUL-separated AAD,
 // enc:v1 prefix. Pins that historical ciphertexts stay readable forever.
-function encryptV1(value: string, key: Buffer, streamId: string, eventType: string, field: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8'));
-  const ciphertext = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return `enc:v1:${iv.toString('base64')}:${cipher.getAuthTag().toString('base64')}:${ciphertext.toString('base64')}`;
+function encryptV1(value: string, key: DataKey, streamId: string, eventType: string, field: string): string {
+  return `enc:v1:${key.encrypt(value, Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8'))}`;
 }

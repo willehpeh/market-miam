@@ -1,5 +1,5 @@
 import { StoredEvent } from '../../domain/stored-event';
-import { DecryptionKey } from './decryption-key';
+import { DecryptionKey } from '../../domain/decryption-key';
 import { Envelope } from './envelope';
 import { FieldAddress } from './field-address';
 import { PersonalDataAuthenticationError } from './personal-data-authentication.error';

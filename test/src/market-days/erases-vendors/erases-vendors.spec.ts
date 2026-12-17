@@ -42,16 +42,16 @@ describe('Erases Vendors', () => {
   it("shreds the erased vendor's key", async () => {
     await erase();
 
-    expect((await keys.findKeysFor([new KeyName('vendor-id')])).has('vendor-id')).toBe(false);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id'))).rejects.toThrow(/shredded/);
   });
 
   it('keeps their legal identity key until five years after the erasure, then lets it go', async () => {
     await erase();
 
     await keys.shredDue(new Date('2031-10-04T08:59:59.999Z'));
-    expect((await keys.findKeysFor([new KeyName('vendor-id', 'legal')])).has('vendor-id:legal')).toBe(true);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).resolves.toBeDefined();
     await keys.shredDue(new Date('2031-10-04T09:00:00.000Z'));
-    expect((await keys.findKeysFor([new KeyName('vendor-id', 'legal')])).has('vendor-id:legal')).toBe(false);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).rejects.toThrow(/shredded/);
   });
 
   it('frees their subdomain', async () => {

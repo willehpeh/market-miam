@@ -239,7 +239,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     ]);
     expect(erased[0].payload['email']).toBe(SHREDDED);
     expect(erased[2].payload['subdomain']).toBe(SHREDDED);
-    expect((await app.get(DataEncryptionKeyStore).findKeysFor([new KeyName(marie.id)])).has(marie.id)).toBe(false);
+    await expect(app.get(DataEncryptionKeyStore).getOrCreateKeyFor(new KeyName(marie.id))).rejects.toThrow(/shredded/);
     expect(auth0.users).toEqual([]);
     const gone = await eventually(
       async () => (await visitor.storefront('chez-marie')).status,

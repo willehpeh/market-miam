@@ -4,8 +4,9 @@ import { EventMetadata } from '../../domain/event-metadata';
 import { KeyName } from '../../domain/key-name';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
-import { DataKey } from './data-key';
-import { DecryptionKey, decryptionKeyFrom } from './decryption-key';
+import { DataKey } from '../../domain/data-key';
+import { DecryptionKey } from '../../domain/decryption-key';
+import { ShreddedKey } from '../../domain/shredded-key';
 
 // Event types whose PII is encrypted under a key of their own, `{subject}:{scope}`, so it can
 // outlive the shredding of the subject's main key (ADR 0056).
@@ -19,13 +20,13 @@ export class SubjectKeys implements DataEncryptionKeys {
   ) {}
 
   async toEncrypt(event: DomainEvent, metadata?: Record<string, unknown>): Promise<DataKey> {
-    return new DataKey(await this.store.getOrCreateKeyFor(this.scoped(this.subjectOf(metadata), event.type)));
+    return this.store.getOrCreateKeyFor(this.scoped(this.subjectOf(metadata), event.type));
   }
 
   async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
     const names = events.map((event) => this.nameOf(event));
     const found = await this.store.findKeysFor(names.filter((name) => name !== undefined));
-    return names.map((name) => decryptionKeyFrom(name === undefined ? undefined : found.get(name.value())));
+    return names.map((name) => (name === undefined ? new ShreddedKey() : found.keyFor(name)));
   }
 
   private subjectOf(metadata?: Record<string, unknown>): string {
