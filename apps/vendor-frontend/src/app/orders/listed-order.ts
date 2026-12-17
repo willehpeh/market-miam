@@ -52,15 +52,15 @@ export class ListedOrder {
   }
 
   acceptedAt(): string | undefined {
-    return this.view.acceptedAt && formatTime(this.view.acceptedAt);
+    return this.timeOf(this.view.acceptedAt);
   }
 
   cancelledAt(): string | undefined {
-    return this.view.cancelledAt && formatTime(this.view.cancelledAt);
+    return this.timeOf(this.view.cancelledAt);
   }
 
   collectedAt(): string | undefined {
-    return this.view.collectedAt && formatTime(this.view.collectedAt);
+    return this.timeOf(this.view.collectedAt);
   }
 
   customerName(): string | undefined {
@@ -109,5 +109,9 @@ export class ListedOrder {
 
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
+  }
+
+  private timeOf(at: string | undefined): string | undefined {
+    return at && formatTime(at);
   }
 }

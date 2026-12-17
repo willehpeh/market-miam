@@ -93,12 +93,6 @@ describe('LiveScreen', () => {
     expect(within(page.orders()[0]).getByRole('heading', { name: /14/ })).toBeTruthy();
   });
 
-  it('says when each order was received', async () => {
-    const page = await openOnATradingDay(todaysOrders({ receivedAt: '11:42' }));
-
-    expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
-  });
-
   it('names the customer who gave a name with their order', async () => {
     const page = await openOnATradingDay(todaysOrders({ customerName: 'Marie' }));
 

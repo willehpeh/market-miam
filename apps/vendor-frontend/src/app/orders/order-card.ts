@@ -33,7 +33,10 @@ import { OrdersFacade } from './orders.facade';
               paiement en cours
             }
           } @else if (order().wasCollected()) {
-            remise@if (order().wasCollectedWithoutCode()) { sans code}@if (order().collectedAt(); as collectedAt) { à {{ collectedAt }}}
+            {{ order().wasCollectedWithoutCode() ? 'remise sans code' : 'remise' }}
+            @if (order().collectedAt(); as collectedAt) {
+              à {{ collectedAt }}
+            }
           } @else {
             reçue à {{ order().receivedAt() }}
             @if (order().awaitsAnswer()) {
