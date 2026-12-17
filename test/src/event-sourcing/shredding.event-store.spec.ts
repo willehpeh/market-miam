@@ -346,6 +346,17 @@ describe('ShreddingEventStore', () => {
     expect(loaded.payload['email']).toBe(SHREDDED);
   });
 
+  it('reads personal data as SHREDDED when a stored event carries a blank subject', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+
+    const [stored] = await inner.load('vendor-v1');
+    stored.metadata = { vendorId: '   ' };
+
+    const [loaded] = await store.load('vendor-v1');
+    expect(loaded.payload['email']).toBe(SHREDDED);
+  });
+
   it('reads PII as SHREDDED when a stored event carries no subject metadata', async () => {
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
