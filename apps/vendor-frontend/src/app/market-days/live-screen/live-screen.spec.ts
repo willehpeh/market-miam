@@ -245,6 +245,15 @@ describe('LiveScreen', () => {
     expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
   });
 
+  it('asks to confirm a hand-over without the code, showing the order’s number and dishes', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid', lines: [{ name: 'Curry de légumes', quantity: 1 }] }));
+
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+
+    expect(page.queryConfirmation()).toHaveTextContent(/12/);
+    expect(page.queryConfirmation()).toHaveTextContent(/Curry de légumes/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
