@@ -60,7 +60,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   handOverWithoutCode(_marketId: string, orderId: string): void {
-    this.answers.update((answers) => new VendorAnswers(answers).handedOver(orderId));
+    this.answers.update((answers) => (this.unreachable ? new VendorAnswers(answers).unsent(orderId) : new VendorAnswers(answers).handedOver(orderId)));
   }
 
   dismiss(orderId: string): void {
