@@ -68,6 +68,12 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('region', { name: /remises/i });
   }
 
+  orderNumbers(group: HTMLElement): string[] {
+    return within(group)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1] ?? '');
+  }
+
   queryNewOrders(): HTMLElement | null {
     return screen.queryByRole('region', { name: /nouvelles/i });
   }

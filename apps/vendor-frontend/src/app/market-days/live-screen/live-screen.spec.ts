@@ -343,8 +343,7 @@ describe('LiveScreen', () => {
       todaysOrders({ number: 10, state: 'collected', collectedAt: '11:50' }, { number: 11, state: 'collected-without-code', collectedAt: '11:58' }),
     );
 
-    const numbers = within(page.handedOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
-    expect(numbers).toEqual(['11', '10']);
+    expect(page.orderNumbers(page.handedOver())).toEqual(['11', '10']);
   });
 
   it('lists an order just handed over first under Remises, before its time is listed', async () => {
@@ -352,8 +351,7 @@ describe('LiveScreen', () => {
 
     page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
 
-    const numbers = within(page.handedOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
-    expect(numbers).toEqual(['12', '10']);
+    expect(page.orderNumbers(page.handedOver())).toEqual(['12', '10']);
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
@@ -383,8 +381,7 @@ describe('LiveScreen', () => {
       todaysOrders({ number: 11, state: 'accepted' }, { number: 12, state: 'paid' }, { number: 13, state: 'accepted' }, { number: 14, state: 'paid' }),
     );
 
-    const numbers = within(page.ordersToHandOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
-    expect(numbers).toEqual(['12', '14', '11', '13']);
+    expect(page.orderNumbers(page.ordersToHandOver())).toEqual(['12', '14', '11', '13']);
   });
 
   it('says no order has arrived yet, in place of the group of new orders', async () => {
