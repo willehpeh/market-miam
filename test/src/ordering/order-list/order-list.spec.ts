@@ -72,6 +72,16 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('lists when an accepted order was accepted, in Paris', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', acceptedAt: '12:45' }),
+    ]);
+  });
+
   it.each([
     ['accepted', [orderAccepted()]],
     ['paid', [orderAccepted(), paymentTaken()]],

@@ -1,5 +1,5 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
-import { LocalDate } from '@market-miam/common';
+import { Instant, LocalDate } from '@market-miam/common';
 import { CustomerDetailsErased } from '../customer-details-erasures';
 import {
   OrderAccepted,
@@ -48,7 +48,8 @@ export class OrderListProjection implements Projection {
   >({
     OrderPlaced: ({ payload }) =>
       this.store.add(VendorMarketDay.from(payload), new ListedOrder(payload)),
-    OrderAccepted: this.movesTo('accepted'),
+    OrderAccepted: ({ payload }) =>
+      this.store.changeState(new OrderId(payload.orderId), 'accepted', { acceptedAt: new Instant(payload.acceptedAt).inParis().time().value() }),
     PaymentTaken: this.movesTo('paid'),
     OrderNotCollected: this.movesTo('not-collected'),
     OrderCollected: this.movesTo('collected'),
