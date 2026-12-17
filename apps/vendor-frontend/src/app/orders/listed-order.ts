@@ -59,7 +59,7 @@ export class ListedOrder {
     return this.view.held === 'accept';
   }
 
-  answerUnsent(): boolean {
+  unsent(): boolean {
     return this.view.unsent === true;
   }
 

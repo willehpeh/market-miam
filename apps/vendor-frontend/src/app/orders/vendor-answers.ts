@@ -1,11 +1,15 @@
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrderView } from './listed-order';
+
+interface StateChange {
+  from: string;
+  to: string;
+}
 
 export interface OrderAnswer {
   held?: HeldAnswer;
-  state?: string;
+  change?: StateChange;
   unsent?: true;
   dismissed?: true;
-  handedOver?: true;
 }
 
 const STATE_ONCE_TAKEN: Record<HeldAnswer, string> = { accept: 'accepted', refuse: 'refused' };
@@ -24,15 +28,15 @@ export class VendorAnswers {
   }
 
   taken(orderId: string, answer: HeldAnswer): Record<string, OrderAnswer> {
-    return this.changed(orderId, { held: undefined, state: STATE_ONCE_TAKEN[answer] });
+    return this.changed(orderId, { held: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_TAKEN[answer] } });
   }
 
   refused(orderId: string, refused: string): Record<string, OrderAnswer> {
-    return this.changed(orderId, { held: undefined, state: STATE_ONCE_REFUSED[refused] ?? refused });
+    return this.changed(orderId, { held: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_REFUSED[refused] ?? refused } });
   }
 
   unsent(orderId: string): Record<string, OrderAnswer> {
-    return this.changed(orderId, { held: undefined, handedOver: undefined, unsent: true });
+    return this.changed(orderId, { held: undefined, change: undefined, unsent: true });
   }
 
   dismissed(orderId: string): Record<string, OrderAnswer> {
@@ -40,18 +44,15 @@ export class VendorAnswers {
   }
 
   handedOver(orderId: string): Record<string, OrderAnswer> {
-    return this.changed(orderId, { handedOver: true, unsent: undefined });
+    return this.changed(orderId, { change: { from: 'paid', to: 'collected-without-code' }, unsent: undefined });
   }
 
   over(orders: ListedOrderView[]): ListedOrderView[] {
     return orders.filter((order) => !this.byOrder[order.orderId]?.dismissed).map((order) => this.shown(order, this.byOrder[order.orderId] ?? {}));
   }
 
-  private shown(order: ListedOrderView, { held, state, unsent, handedOver }: OrderAnswer): ListedOrderView {
-    if (handedOver && new ListedOrder(order).isPaid()) {
-      return { ...order, state: 'collected-without-code' };
-    }
-    const listed = state && new ListedOrder(order).awaitsAnswer() ? { ...order, state } : order;
+  private shown(order: ListedOrderView, { held, change, unsent }: OrderAnswer): ListedOrderView {
+    const listed = change && order.state === change.from ? { ...order, state: change.to } : order;
     if (held) {
       return { ...listed, held };
     }

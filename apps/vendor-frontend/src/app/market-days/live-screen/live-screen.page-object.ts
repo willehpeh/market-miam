@@ -92,13 +92,17 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('dialog');
   }
 
+  private confirmation(): HTMLElement {
+    return screen.getByRole('dialog');
+  }
+
   queryCancelHandOverButton(): HTMLElement | null {
     const confirmation = this.queryConfirmation();
     return confirmation && within(confirmation).queryByRole('button', { name: 'Annuler' });
   }
 
   cancelHandOver(): this {
-    return this.press(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annuler' }));
+    return this.press(within(this.confirmation()).getByRole('button', { name: 'Annuler' }));
   }
 
   queryConfirmHandOverButton(): HTMLElement | null {
@@ -107,7 +111,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   confirmHandOver(): this {
-    return this.press(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remettre sans code' }));
+    return this.press(within(this.confirmation()).getByRole('button', { name: 'Remettre sans code' }));
   }
 
   handOverWithoutCode(order: HTMLElement): this {

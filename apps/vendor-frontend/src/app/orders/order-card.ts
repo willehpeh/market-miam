@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
 
@@ -57,7 +57,7 @@ import { OrdersFacade } from './orders.facade';
       </p>
       <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {
-      @if (order().answerUnsent()) {
+      @if (order().unsent()) {
         <p role="alert" class="text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
       <div class="grid grid-cols-[1fr_2fr] gap-2">
@@ -65,12 +65,12 @@ import { OrdersFacade } from './orders.facade';
         <button type="button" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
     } @else if (order().isPaid()) {
-      @if (order().answerUnsent()) {
+      @if (order().unsent()) {
         <p role="alert" class="text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
       }
       <button type="button" class="quiet self-end" (click)="confirmation.showModal()">Remis sans code</button>
-      <dialog #confirmation [attr.aria-labelledby]="'hand-over-' + order().orderId()">
-        <h2 [id]="'hand-over-' + order().orderId()">Remettre la n° {{ order().number() }} sans code ?</h2>
+      <dialog #confirmation [attr.aria-labelledby]="handOverHeadingId()">
+        <h2 [id]="handOverHeadingId()">Remettre la n° {{ order().number() }} sans code ?</h2>
         <ul>
           @for (line of order().lines(); track $index) {
             <li>{{ line.quantity }} × {{ line.name }}</li>
@@ -87,4 +87,6 @@ export class OrderCard {
 
   readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
+
+  protected readonly handOverHeadingId = computed(() => `hand-over-${this.order().orderId()}`);
 }
