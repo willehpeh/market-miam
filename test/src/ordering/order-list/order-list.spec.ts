@@ -82,6 +82,16 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('keeps when a paid order was accepted', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', acceptedAt: '12:45' }),
+    ]);
+  });
+
   it.each([
     ['accepted', [orderAccepted()]],
     ['paid', [orderAccepted(), paymentTaken()]],
