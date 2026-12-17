@@ -69,15 +69,23 @@ import { OrdersFacade } from './orders.facade';
         <p role="alert" class="text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
       }
       <button type="button" class="quiet self-end" (click)="confirmation.showModal()">Remis sans code</button>
-      <dialog #confirmation [attr.aria-labelledby]="handOverHeadingId()">
-        <h2 [id]="handOverHeadingId()">Remettre la n° {{ order().number() }} sans code ?</h2>
-        <ul>
-          @for (line of order().lines(); track $index) {
-            <li>{{ line.quantity }} × {{ line.name }}</li>
-          }
-        </ul>
-        <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
-        <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
+      <dialog
+        #confirmation
+        [attr.aria-labelledby]="handOverHeadingId()"
+        class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40"
+      >
+        <div class="flex flex-col gap-4 p-5 pb-8">
+          <h2 [id]="handOverHeadingId()" class="text-2xl leading-8 text-ink">Remettre la n° {{ order().number() }} sans code ?</h2>
+          <ul class="text-lg text-ink">
+            @for (line of order().lines(); track $index) {
+              <li>{{ line.quantity }} × {{ line.name }}</li>
+            }
+          </ul>
+          <div class="grid grid-cols-[1fr_2fr] gap-2">
+            <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
+            <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
+          </div>
+        </div>
       </dialog>
     }
   `,
