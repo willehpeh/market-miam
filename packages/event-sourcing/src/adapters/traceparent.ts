@@ -1,54 +1,40 @@
-import { isSpanContextValid, Link, Span, SpanContext } from '@opentelemetry/api';
-import { EventMetadata } from '../domain/event-metadata';
+import {
+  Context,
+  defaultTextMapGetter,
+  defaultTextMapSetter,
+  isSpanContextValid,
+  Link,
+  ROOT_CONTEXT,
+  Span,
+  trace,
+} from '@opentelemetry/api';
+import { W3CTraceContextPropagator } from '@opentelemetry/core';
 import { StoredEvent } from '../domain/stored-event';
 
 type Metadata = Record<string, unknown> | undefined;
 
-export interface Traceparent {
-  stampedOn(metadata: Metadata): Metadata;
-  links(): Link[];
-}
+const propagator = new W3CTraceContextPropagator();
 
-class ValidTraceparent implements Traceparent {
-  constructor(private readonly context: SpanContext) {}
+export class Traceparent {
+  static of(span: Span): Traceparent {
+    return new Traceparent(trace.setSpan(ROOT_CONTEXT, span));
+  }
+
+  static carriedBy(event: StoredEvent): Traceparent {
+    return new Traceparent(propagator.extract(ROOT_CONTEXT, event.metadata ?? {}, defaultTextMapGetter));
+  }
+
+  private constructor(private readonly context: Context) {}
 
   stampedOn(metadata: Metadata): Metadata {
-    const { traceId, spanId, traceFlags } = this.context;
-    return { ...metadata, traceparent: `00-${traceId}-${spanId}-${traceFlags.toString(16).padStart(2, '0')}` };
+    const carrier: { traceparent?: string } = {};
+    propagator.inject(this.context, carrier, defaultTextMapSetter);
+    const { traceparent } = carrier;
+    return traceparent ? { ...metadata, traceparent } : metadata;
   }
 
   links(): Link[] {
-    return [{ context: this.context }];
+    const producer = trace.getSpanContext(this.context);
+    return producer && isSpanContextValid(producer) ? [{ context: producer }] : [];
   }
 }
-
-class NoTraceparent implements Traceparent {
-  stampedOn(metadata: Metadata): Metadata {
-    return metadata;
-  }
-
-  links(): Link[] {
-    return [];
-  }
-}
-
-const NO_TRACEPARENT = new NoTraceparent();
-
-export const Traceparent = {
-  of(span: Span): Traceparent {
-    return Traceparent.around(span.spanContext());
-  },
-
-  carriedBy(event: StoredEvent): Traceparent {
-    const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(EventMetadata.of(event).text('traceparent') ?? '');
-    if (!match) {
-      return NO_TRACEPARENT;
-    }
-    const [, traceId, spanId, flags] = match;
-    return Traceparent.around({ traceId, spanId, traceFlags: parseInt(flags, 16), isRemote: true });
-  },
-
-  around(context: SpanContext): Traceparent {
-    return isSpanContextValid(context) ? new ValidTraceparent(context) : NO_TRACEPARENT;
-  },
-};
