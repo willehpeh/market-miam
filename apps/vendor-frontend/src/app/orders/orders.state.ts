@@ -1,6 +1,6 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
-import { OrderAnswer, VendorAnswers } from './vendor-answers';
+import { OrderAct, VendorActs } from './vendor-acts';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -24,13 +24,13 @@ export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ order
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
-  answers: Record<string, OrderAnswer>;
+  acts: Record<string, OrderAct>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
-  answers: {},
+  acts: {},
 };
 
 export const ordersFeature = createFeature({
@@ -43,18 +43,18 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(HoldAnswer, (state, { orderId, answer }) => ({ ...state, answers: new VendorAnswers(state.answers).held(orderId, answer) })),
-    on(TakeBackAnswer, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).takenBack(orderId) })),
-    on(AnswerTaken, (state, { orderId, answer }) => ({ ...state, answers: new VendorAnswers(state.answers).taken(orderId, answer) })),
-    on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, answers: new VendorAnswers(state.answers).refused(orderId, refused) })),
-    on(AnswerUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
-    on(DismissOrder, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).dismissed(orderId) })),
-    on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).handedOver(orderId) })),
-    on(HandOverUnsent, (state, { orderId }) => ({ ...state, answers: new VendorAnswers(state.answers).unsent(orderId) })),
+    on(HoldAnswer, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).held(orderId, answer) })),
+    on(TakeBackAnswer, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).takenBack(orderId) })),
+    on(AnswerTaken, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).taken(orderId, answer) })),
+    on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, acts: new VendorActs(state.acts).refused(orderId, refused) })),
+    on(AnswerUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
+    on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
+    on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
+    on(HandOverUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectAnswers }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectActs }) => ({
     selectTodayOf: (marketId: string) =>
-      createSelector(selectListedAt, selectAnswers, (listedAt, answers) => new VendorAnswers(answers).over(listedAt[marketId] ?? [])),
+      createSelector(selectListedAt, selectActs, (listedAt, acts) => new VendorActs(acts).over(listedAt[marketId] ?? [])),
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
