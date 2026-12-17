@@ -286,6 +286,14 @@ describe('LiveScreen', () => {
     expect(within(page.handedOver()).getByRole('heading', { level: 2 })).toHaveTextContent(/2/);
   });
 
+  it('says an order handed over without the code was, in place of when it was received', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'collected-without-code', receivedAt: '11:31' }));
+    const order = within(page.handedOver()).getByRole('article');
+
+    expect(order).toHaveTextContent(/remise sans code/);
+    expect(order).not.toHaveTextContent(/11h31/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
