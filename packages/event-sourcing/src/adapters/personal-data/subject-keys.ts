@@ -4,6 +4,7 @@ import { EventMetadata } from '../../domain/event-metadata';
 import { KeyName } from '../../domain/key-name';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
+import { PersonalDataSubjectMissingError } from './personal-data-subject-missing.error';
 import { DataKey } from '../../domain/data-key';
 import { DecryptionKey } from '../../domain/decryption-key';
 import { ShreddedKey } from '../../domain/shredded-key';
@@ -32,7 +33,7 @@ export class SubjectKeys implements DataEncryptionKeys {
   private subjectOf(metadata?: Record<string, unknown>): string {
     const subjectId = this.subjectIn(metadata);
     if (subjectId === undefined) {
-      throw new Error(`ShreddingEventStore: no ${this.subjectKey} in metadata for a PII-bearing event`);
+      throw new PersonalDataSubjectMissingError(this.subjectKey);
     }
     return subjectId;
   }

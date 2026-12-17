@@ -39,6 +39,7 @@ export { PersonalDataNotTextError } from './adapters/personal-data/personal-data
 export { PersonalDataAuthenticationError } from './adapters/personal-data/personal-data-authentication.error';
 export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-keys';
 export { SubjectKeys, KeyScopes } from './adapters/personal-data/subject-keys';
+export { PersonalDataSubjectMissingError } from './adapters/personal-data/personal-data-subject-missing.error';
 export { DataKey } from './domain/data-key';
 export { DecryptionKey, decryptionKeyFrom } from './domain/decryption-key';
 export { SHREDDED } from './domain/shredded-key';
