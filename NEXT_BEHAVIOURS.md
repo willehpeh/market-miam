@@ -69,8 +69,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: *Remis sans code* (frames 3, 4), a card jumping into the paid group as its payment lands then either
-   moved by the browser's view transitions, held still 2 seconds after a touch, or both (decided 2026-12-17); frame 3's
+3. the vendor app: *Remis sans code* (frames 3, 4, 8) and the *Remises* group, in `docs/REMIS-SANS-CODE-SPECS.md`; frame 3's
    *acceptée à*, frame 4's *réponse avant* and frame 5's time, from the order list, a slice of their own; one whose hold
    Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one whose payment the vendor
    captured by hand shown refunded, saying why; one withdrawn as the account stopped taking payments greyed in place,
@@ -99,6 +98,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    Market Days' history (decided 2026-12-16)
 
 Held for a trigger:
+* a card jumping into the paid group as its payment lands, moved by view transitions or held still after a touch —
+  when a pilot vendor reports a mistap, *Remis sans code*'s confirmation naming the order meanwhile (decided
+  2026-12-17)
 * a day's key living until midnight after the market ends — when a market may end after midnight
 * a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe
   answers Q5, since the sandbox can't refuse one
