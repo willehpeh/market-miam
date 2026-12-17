@@ -19,6 +19,8 @@ import {
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
 
+class PersonalDataSubjectMissingError extends Error {}
+
 function shreddingOver(inner = new InMemoryEventStore()) {
   const keys = new InMemoryDataEncryptionKeyStore();
   return { store: new ShreddingEventStore(inner, new PersonalDataEncryption(vendorPersonalData, new SubjectKeys(keys, 'vendorId'))), inner, keys };
@@ -158,11 +160,11 @@ describe('ShreddingEventStore', () => {
     expect(loaded.payload['email']).toBe('plain@example.com');
   });
 
-  it('rejects an append that carries PII with no vendorId in metadata', async () => {
+  it('refuses an append that carries personal data with no subject in metadata', async () => {
     const { store, inner } = shreddingOver();
 
     await expect(store.append('vendor-v1', [registered('vendor@example.com')], 0)).rejects.toThrow(
-      /ShreddingEventStore: no vendorId/,
+      PersonalDataSubjectMissingError,
     );
     expect(await inner.load('vendor-v1')).toEqual([]);
   });
