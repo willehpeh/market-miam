@@ -7,7 +7,6 @@ test('tells production code from tests, and both from everything else', () => {
     'apps/api/src/app/ordering/orders.controller.ts',
     'apps/vendor-frontend/src/app/orders/orders.html',
     'packages/ordering/src/order/order-book.ts',
-    'packages/ordering/src/payments/in-memory-payments.ts',
     'apps/api/src/app/ordering/order-holds.spec.ts',
     'apps/api/src/app/market-day.scenario.ts',
     'apps/api/src/app/ordering/stripe/stripe-payments.sandbox.ts',
@@ -24,7 +23,6 @@ test('tells production code from tests, and both from everything else', () => {
     'apps/api/src/app/ordering/orders.controller.ts': 'production',
     'apps/vendor-frontend/src/app/orders/orders.html': 'production',
     'packages/ordering/src/order/order-book.ts': 'production',
-    'packages/ordering/src/payments/in-memory-payments.ts': 'production',
     'apps/api/src/app/ordering/order-holds.spec.ts': 'test',
     'apps/api/src/app/market-day.scenario.ts': 'test',
     'apps/api/src/app/ordering/stripe/stripe-payments.sandbox.ts': 'test',
@@ -36,4 +34,17 @@ test('tells production code from tests, and both from everything else', () => {
     'tools/test-map/generate.mjs': null,
     'docs/ORDERING-PLAN.md': null,
   });
+});
+
+test('counts the fakes, stubs and page objects in an app or package as tests', () => {
+  const roles = [
+    'packages/ordering/src/payments/in-memory-payments.ts',
+    'packages/event-sourcing/src/adapters/in-memory/in-memory.event-store.ts',
+    'packages/common/src/stub-clock.ts',
+    'apps/api/src/app/ordering/stripe/fake-event-destinations.ts',
+    'apps/vendor-frontend/src/app/orders/fake.orders.facade.ts',
+    'apps/vendor-frontend/src/app/dashboard/dashboard.page-object.ts',
+  ].map(roleOf);
+
+  assert.deepEqual(roles, ['test', 'test', 'test', 'test', 'test', 'test']);
 });
