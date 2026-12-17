@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore } from '@market-miam/event-sourcing';
+import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore, KeyName } from '@market-miam/event-sourcing';
 import { apiTestModule, fixedClock, startApp } from '../testing/api-test-app';
 import { SHRED_SWEEP_TICKS } from './shred-sweep';
 
@@ -25,8 +25,8 @@ describe('The shred sweep', () => {
   });
 
   it('sweeps again on the next tick after a sweep fails', async () => {
-    await keys.getOrCreateKeyFor('acme-bakery:legal');
-    await keys.scheduleShred('acme-bakery:legal', new Date(fixedClock.now().value()));
+    await keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'));
+    await keys.scheduleShred(new KeyName('acme-bakery', 'legal'), new Date(fixedClock.now().value()));
 
     keys.goUnreachable();
     ticks.next();
@@ -34,6 +34,6 @@ describe('The shred sweep', () => {
     keys.comeBack();
     ticks.next();
 
-    expect((await keys.findKeysFor(['acme-bakery:legal'])).has('acme-bakery:legal')).toBe(false);
+    expect((await keys.findKeysFor([new KeyName('acme-bakery', 'legal')])).has('acme-bakery:legal')).toBe(false);
   });
 });

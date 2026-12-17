@@ -1,5 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
+import { KeyName } from '../../domain/key-name';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
 
@@ -28,8 +29,9 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     private readonly keyring: MasterKeyring,
   ) {}
 
-  async getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
-    const existing = (await this.findKeysFor([subjectId])).get(subjectId);
+  async getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
+    const subjectId = name.value();
+    const existing = (await this.findKeysFor([name])).get(subjectId);
     if (existing) {
       return existing;
     }
@@ -40,7 +42,7 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     );
     // A concurrent minter may have won the ON CONFLICT race — re-read so both callers
     // return the one key that actually persisted.
-    const key = (await this.findKeysFor([subjectId])).get(subjectId);
+    const key = (await this.findKeysFor([name])).get(subjectId);
     if (key === undefined) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
       // is erased: fail loudly rather than encrypt PII under a key no one may hold.
@@ -49,25 +51,25 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     return key;
   }
 
-  async findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+  async findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
     const { rows } = await this.pool.query<LiveKey>(
       'SELECT subject_id, wrapped_key, key_version FROM data_keys WHERE subject_id = ANY($1) AND wrapped_key IS NOT NULL',
-      [[...new Set(subjectIds)]],
+      [[...new Set(names.map((name) => name.value()))]],
     );
     return new Map(await Promise.all(rows.map(async (row) => [row.subject_id, await this.unwrapped(row)] as const)));
   }
 
-  async shred(subjectId: string): Promise<void> {
+  async shred(name: KeyName): Promise<void> {
     await this.pool.query(
       'UPDATE data_keys SET wrapped_key = NULL, key_version = NULL, shredded_at = now() WHERE subject_id = $1 AND shredded_at IS NULL',
-      [subjectId],
+      [name.value()],
     );
   }
 
-  async scheduleShred(subjectId: string, at: Date): Promise<void> {
+  async scheduleShred(name: KeyName, at: Date): Promise<void> {
     await this.pool.query(
       'UPDATE data_keys SET shred_after = $2 WHERE subject_id = $1 AND shredded_at IS NULL',
-      [subjectId, at],
+      [name.value(), at],
     );
   }
 

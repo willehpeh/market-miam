@@ -1,9 +1,11 @@
+import { KeyName } from '../domain/key-name';
+
 export abstract class DataEncryptionKeyStore {
-  abstract getOrCreateKeyFor(subjectId: string): Promise<Buffer>;
-  abstract findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>>;
-  abstract shred(subjectId: string): Promise<void>;
+  abstract getOrCreateKeyFor(name: KeyName): Promise<Buffer>;
+  abstract findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>>;
+  abstract shred(name: KeyName): Promise<void>;
   // A key that must outlive its subject's erasure, then die (ADR 0056): shredDue shreds it
   // once `at` has come.
-  abstract scheduleShred(subjectId: string, at: Date): Promise<void>;
+  abstract scheduleShred(name: KeyName, at: Date): Promise<void>;
   abstract shredDue(now: Date): Promise<void>;
 }

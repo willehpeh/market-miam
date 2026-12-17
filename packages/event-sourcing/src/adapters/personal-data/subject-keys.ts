@@ -1,6 +1,7 @@
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DomainEvent } from '../../domain/domain-event';
 import { EventMetadata } from '../../domain/event-metadata';
+import { KeyName } from '../../domain/key-name';
 import { StoredEvent } from '../../domain/stored-event';
 import { DataEncryptionKeys } from './data-encryption-keys';
 import { DataKey } from './data-key';
@@ -24,7 +25,7 @@ export class SubjectKeys implements DataEncryptionKeys {
   async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
     const names = events.map((event) => this.nameOf(event));
     const found = await this.store.findKeysFor(names.filter((name) => name !== undefined));
-    return names.map((name) => decryptionKeyFrom(name === undefined ? undefined : found.get(name)));
+    return names.map((name) => decryptionKeyFrom(name === undefined ? undefined : found.get(name.value())));
   }
 
   private subjectOf(metadata?: Record<string, unknown>): string {
@@ -43,13 +44,12 @@ export class SubjectKeys implements DataEncryptionKeys {
     return new EventMetadata(metadata).text(this.subjectKey);
   }
 
-  private nameOf(event: StoredEvent): string | undefined {
+  private nameOf(event: StoredEvent): KeyName | undefined {
     const subjectId = this.subjectIn(event.metadata);
     return subjectId === undefined ? undefined : this.scoped(subjectId, event.type);
   }
 
-  private scoped(subjectId: string, eventType: string): string {
-    const scope = this.scopes[eventType];
-    return scope ? `${subjectId}:${scope}` : subjectId;
+  private scoped(subjectId: string, eventType: string): KeyName {
+    return new KeyName(subjectId, this.scopes[eventType]);
   }
 }
