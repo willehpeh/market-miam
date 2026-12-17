@@ -1,4 +1,6 @@
 import { randomBytes } from 'node:crypto';
+import { DataKey } from '../../domain/data-key';
+import { FoundKeys } from '../../domain/found-keys';
 import { KeyName } from '../../domain/key-name';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DataEncryptionKeyStoreUnreachableError } from './data-encryption-key-store-unreachable.error';
@@ -9,7 +11,7 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
   private readonly shredAfter = new Map<string, Date>();
   private reachable = true;
 
-  getOrCreateKeyFor(name: KeyName): Promise<Buffer> {
+  getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
     return this.whenReachable(() => {
       const subjectId = name.value();
       let key = this.keys.get(subjectId);
@@ -20,11 +22,11 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
         key = randomBytes(32);
         this.keys.set(subjectId, key);
       }
-      return Promise.resolve(key);
+      return Promise.resolve(new DataKey(key));
     });
   }
 
-  findKeysFor(names: KeyName[]): Promise<Map<string, Buffer>> {
+  findKeysFor(names: KeyName[]): Promise<FoundKeys> {
     return this.whenReachable(() => {
       const found = new Map<string, Buffer>();
       for (const subjectId of names.map((name) => name.value())) {
@@ -33,7 +35,7 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
           found.set(subjectId, key);
         }
       }
-      return Promise.resolve(found);
+      return Promise.resolve(new FoundKeys(found));
     });
   }
 

@@ -16,11 +16,12 @@ describe('InMemoryDataEncryptionKeyStore outage', () => {
 
   it('answers again once it has come back', async () => {
     const keys = new InMemoryDataEncryptionKeyStore();
-    const key = await keys.getOrCreateKeyFor(new KeyName('subject-1'));
+    const encrypted = (await keys.getOrCreateKeyFor(new KeyName('subject-1'))).encrypt('personal data', Buffer.from('outage'));
 
     keys.goUnreachable();
     keys.comeBack();
 
-    expect((await keys.findKeysFor([new KeyName('subject-1')])).get('subject-1')).toEqual(key);
+    const found = (await keys.findKeysFor([new KeyName('subject-1')])).keyFor(new KeyName('subject-1'));
+    expect(found.decrypt(encrypted, Buffer.from('outage'))).toBe('personal data');
   });
 });

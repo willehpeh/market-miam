@@ -34,6 +34,6 @@ describe('The shred sweep', () => {
     keys.comeBack();
     ticks.next();
 
-    expect((await keys.findKeysFor([new KeyName('acme-bakery', 'legal')])).has('acme-bakery:legal')).toBe(false);
+    await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).rejects.toThrow(/shredded/);
   });
 });
