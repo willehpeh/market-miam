@@ -31,6 +31,9 @@ import { OrdersFacade } from './orders.facade';
             remise sans code
           } @else {
             reçue à {{ order().receivedAt() }}
+            @if (order().awaitsAnswer()) {
+              · réponse avant {{ order().answerBy() }}
+            }
           }
         </p>
       </div>

@@ -308,6 +308,12 @@ describe('LiveScreen', () => {
     expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
   });
 
+  it('says when an order awaiting an answer was received and must be answered by', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, receivedAt: '11:42', answerBy: '11:52' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/reçue à 11h42 · réponse avant 11h52/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
