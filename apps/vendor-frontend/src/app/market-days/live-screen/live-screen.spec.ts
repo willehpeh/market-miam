@@ -338,6 +338,15 @@ describe('LiveScreen', () => {
     expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(handedOver);
   });
 
+  it('lists the orders handed over newest first', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 10, state: 'collected', collectedAt: '11:50' }, { number: 11, state: 'collected-without-code', collectedAt: '11:58' }),
+    );
+
+    const numbers = within(page.handedOver()).getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1]);
+    expect(numbers).toEqual(['11', '10']);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
