@@ -33,11 +33,11 @@ class TodaysOrdersOverHttp {
     return this.api.expectOne(`/api/orders/today?market=${marketId}`);
   }
 
-  answerTo(marketId: string, orderId: string): TestRequest {
+  postTo(marketId: string, orderId: string): TestRequest {
     return this.api.expectOne((request) => request.method === 'POST' && request.url.startsWith(`/api/orders/today/${marketId}/${orderId}/`));
   }
 
-  answersSent(): string[] {
+  postsSent(): string[] {
     return this.api.match((request) => request.method === 'POST').map((sent) => sent.request.url);
   }
 }
@@ -56,18 +56,18 @@ ordersContract('the store', () => {
     },
     answerTaken: (marketId, orderId) => {
       vi.advanceTimersByTime(5000);
-      http.answerTo(marketId, orderId).flush(null, { status: 204, statusText: 'No Content' });
+      http.postTo(marketId, orderId).flush(null, { status: 204, statusText: 'No Content' });
     },
     answerRefused: (marketId, orderId, refused) => {
       vi.advanceTimersByTime(5000);
-      http.answerTo(marketId, orderId).flush({ refused }, { status: 409, statusText: 'Conflict' });
+      http.postTo(marketId, orderId).flush({ refused }, { status: 409, statusText: 'Conflict' });
     },
     answerFailed: (marketId, orderId) => {
       vi.advanceTimersByTime(5000);
-      http.answerTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      http.postTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
     },
     handOverFailed: (marketId, orderId) => {
-      http.answerTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
+      http.postTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
     },
   };
 });
@@ -109,9 +109,9 @@ describe('The vendor’s answers, sent over HTTP', () => {
     http.orders.accept('market-1', 'order-1');
 
     vi.advanceTimersByTime(4999);
-    expect(http.answersSent()).toEqual([]);
+    expect(http.postsSent()).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
+    expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
   });
 
   it('sends a refuse once it has been held 5 seconds', () => {
@@ -119,9 +119,9 @@ describe('The vendor’s answers, sent over HTTP', () => {
     http.orders.refuse('market-1', 'order-1');
 
     vi.advanceTimersByTime(4999);
-    expect(http.answersSent()).toEqual([]);
+    expect(http.postsSent()).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/refuse']);
+    expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/refuse']);
   });
 
   it('sends nothing for an answer taken back within 5 seconds', () => {
@@ -132,7 +132,7 @@ describe('The vendor’s answers, sent over HTTP', () => {
     http.orders.takeBack('order-1');
     vi.advanceTimersByTime(1);
 
-    expect(http.answersSent()).toEqual([]);
+    expect(http.postsSent()).toEqual([]);
   });
 });
 
@@ -142,6 +142,6 @@ describe('The vendor’s hand-overs, sent over HTTP', () => {
 
     http.orders.handOverWithoutCode('market-1', 'order-1');
 
-    expect(http.answersSent()).toEqual(['/api/orders/today/market-1/order-1/hand-over-without-code']);
+    expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/hand-over-without-code']);
   });
 });
