@@ -579,7 +579,7 @@ document.getElementById('metricsNote').textContent = (MODEL.timingsTaken
   ? `Run times average each file's last 5 runs, taken from ${MODEL.timingsTaken.from} to ${MODEL.timingsTaken.to} on ${MODEL.timingsTaken.machines.join(' and ')}: `
     + 'the fast suites in a cloud session, the scenarios and the Stripe sandbox on GitHub\'s runner, so a total mixes the two. '
   : 'No run times recorded yet. ')
-  + `Lines of code are the .ts and .html lines that are neither blank nor only comment: ${LINES.test} of tests against ${LINES.production} of production, the in-memory fakes counted as production.`;
+  + `Lines of code are the .ts and .html lines that are neither blank nor only comment: ${LINES.test} of tests against ${LINES.production} of production, the fakes, stubs and page objects counted as tests.`;
 
 /* ---------- legend + chips ---------- */
 document.getElementById('legend').innerHTML = Object.entries(GROUPS).map(([k, g]) =>
