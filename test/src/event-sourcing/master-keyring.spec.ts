@@ -3,20 +3,15 @@ import { describe, expect, it } from 'vitest';
 import { MasterKeyring, MasterKeyVersionMissingError } from '@market-miam/event-sourcing';
 
 describe('MasterKeyring', () => {
-  it('single() builds a one-key ring at version 1', () => {
+  it('single() wraps under version 1', () => {
     const key = randomBytes(32);
-    const ring = MasterKeyring.single(key);
+    const versionOne = new MasterKeyring(new Map([[1, key]]), 1);
+    const dataKey = randomBytes(32);
 
-    expect(ring.current).toBe(1);
-    expect(ring.currentKey().equals(key)).toBe(true);
-    expect(ring.keyFor(1).equals(key)).toBe(true);
-  });
+    const wrapped = MasterKeyring.single(key).wrap(dataKey, 'owner');
 
-  it('currentKey returns the key of the current version, not the highest', () => {
-    const old = randomBytes(32);
-    const ring = new MasterKeyring(new Map([[1, old], [2, randomBytes(32)]]), 1);
-
-    expect(ring.currentKey().equals(old)).toBe(true);
+    expect(versionOne.unwrap(wrapped, 'owner').equals(dataKey)).toBe(true);
+    expect(versionOne.hasRotatedSince(wrapped)).toBe(false);
   });
 
   it('unwraps a key it wrapped', () => {
