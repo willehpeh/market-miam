@@ -83,6 +83,10 @@ export class ListedOrder {
     return ['collected', 'collected-without-code'].includes(this.view.state);
   }
 
+  wasCollectedWithoutCode(): boolean {
+    return this.view.state === 'collected-without-code';
+  }
+
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
   }
