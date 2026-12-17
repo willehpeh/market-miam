@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
+import { MasterKeyVersionMissingError } from './master-key-version-missing.error';
 import { WrappedKey } from './wrapped-key';
 
 // The versioned ring of master keys that wrap per-subject data keys. Wrapping
@@ -41,9 +42,7 @@ export class MasterKeyring {
   keyFor(version: number): Buffer {
     const key = this.keys.get(version);
     if (!key) {
-      throw new Error(
-        `MasterKeyring: no master key for key_version ${version} — retired before every row was re-wrapped?`,
-      );
+      throw new MasterKeyVersionMissingError(version);
     }
     return key;
   }

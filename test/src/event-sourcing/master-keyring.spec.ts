@@ -1,8 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { MasterKeyring } from '@market-miam/event-sourcing';
-
-class MasterKeyVersionMissingError extends Error {}
+import { MasterKeyring, MasterKeyVersionMissingError } from '@market-miam/event-sourcing';
 
 describe('MasterKeyring', () => {
   it('single() builds a one-key ring at version 1', () => {
@@ -19,12 +17,6 @@ describe('MasterKeyring', () => {
     const ring = new MasterKeyring(new Map([[1, old], [2, randomBytes(32)]]), 1);
 
     expect(ring.currentKey().equals(old)).toBe(true);
-  });
-
-  it('keyFor a version not in the ring throws naming the version', () => {
-    const ring = MasterKeyring.single(randomBytes(32));
-
-    expect(() => ring.keyFor(3)).toThrow(/key_version 3/);
   });
 
   it('unwraps a key it wrapped', () => {

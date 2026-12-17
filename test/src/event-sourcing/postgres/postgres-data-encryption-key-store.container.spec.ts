@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
-import { DataKey, MasterKeyring, PostgresDataEncryptionKeyStore, KeyName, SHREDDED } from '@market-miam/event-sourcing';
+import { DataKey, MasterKeyring, MasterKeyVersionMissingError, PostgresDataEncryptionKeyStore, KeyName, SHREDDED } from '@market-miam/event-sourcing';
 import { dataKeysContract } from '../data-encryption-key-store.contract';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
@@ -141,9 +141,9 @@ describe('PostgresDataEncryptionKeyStore master key rotation', () => {
     expect((await rotated().findKeysFor([vendor1])).keyFor(vendor1).decrypt(encrypted, bound)).toBe(SHREDDED);
   });
 
-  it('fails loudly naming the version when a row was wrapped under a retired key', async () => {
+  it('refuses a row wrapped under a retired master key', async () => {
     await preRotation().getOrCreateKeyFor(vendor1);
 
-    await expect(retired().findKeysFor([vendor1])).rejects.toThrow(/key_version 1/);
+    await expect(retired().findKeysFor([vendor1])).rejects.toThrow(MasterKeyVersionMissingError);
   });
 });

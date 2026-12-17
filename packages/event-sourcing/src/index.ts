@@ -33,6 +33,7 @@ export { InMemoryDataEncryptionKeyStore } from './adapters/in-memory/in-memory.d
 export { DataEncryptionKeyStoreUnreachableError } from './adapters/in-memory/data-encryption-key-store-unreachable.error';
 export { PostgresDataEncryptionKeyStore } from './adapters/postgres/postgres.data-encryption-key-store';
 export { MasterKeyring } from './adapters/postgres/master-keyring';
+export { MasterKeyVersionMissingError } from './adapters/postgres/master-key-version-missing.error';
 export { WrappedKey } from './adapters/postgres/wrapped-key';
 export { ShreddingEventStore } from './adapters/shredding.event-store';
 export { PersonalDataEncryption } from './adapters/personal-data/personal-data-encryption';
