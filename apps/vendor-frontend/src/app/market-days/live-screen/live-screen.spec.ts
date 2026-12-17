@@ -335,6 +335,15 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Sans réponse à 11h52 : refusée\./);
   });
 
+  it.each([
+    ['collected', 'remise à 11h58'],
+    ['collected-without-code', 'remise sans code à 11h58'],
+  ])('says when an order %s was handed over', async (state, handedOver) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 11, state, collectedAt: '11:58' }));
+
+    expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(handedOver);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
