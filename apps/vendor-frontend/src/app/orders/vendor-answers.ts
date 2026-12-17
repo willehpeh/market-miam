@@ -5,6 +5,7 @@ export interface OrderAnswer {
   state?: string;
   unsent?: true;
   dismissed?: true;
+  handedOver?: true;
 }
 
 const STATE_ONCE_TAKEN: Record<HeldAnswer, string> = { accept: 'accepted', refuse: 'refused' };
@@ -38,11 +39,18 @@ export class VendorAnswers {
     return this.changed(orderId, { dismissed: true });
   }
 
+  handedOver(orderId: string): Record<string, OrderAnswer> {
+    return this.changed(orderId, { handedOver: true });
+  }
+
   over(orders: ListedOrderView[]): ListedOrderView[] {
     return orders.filter((order) => !this.byOrder[order.orderId]?.dismissed).map((order) => this.shown(order, this.byOrder[order.orderId] ?? {}));
   }
 
-  private shown(order: ListedOrderView, { held, state, unsent }: OrderAnswer): ListedOrderView {
+  private shown(order: ListedOrderView, { held, state, unsent, handedOver }: OrderAnswer): ListedOrderView {
+    if (handedOver && new ListedOrder(order).isPaid()) {
+      return { ...order, state: 'collected-without-code' };
+    }
     const listed = state && new ListedOrder(order).awaitsAnswer() ? { ...order, state } : order;
     if (held) {
       return { ...listed, held };

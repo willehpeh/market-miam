@@ -60,6 +60,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('region', { name: /à remettre/i });
   }
 
+  queryOrdersToHandOver(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /à remettre/i });
+  }
+
+  handedOver(): HTMLElement {
+    return screen.getByRole('region', { name: /remises/i });
+  }
+
   queryNewOrders(): HTMLElement | null {
     return screen.queryByRole('region', { name: /nouvelles/i });
   }
@@ -91,6 +99,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   cancelHandOver(): this {
     return this.press(within(screen.getByRole('dialog')).getByRole('button', { name: 'Annuler' }));
+  }
+
+  queryConfirmHandOverButton(): HTMLElement | null {
+    const confirmation = this.queryConfirmation();
+    return confirmation && within(confirmation).queryByRole('button', { name: 'Remettre sans code' });
+  }
+
+  confirmHandOver(): this {
+    return this.press(within(screen.getByRole('dialog')).getByRole('button', { name: 'Remettre sans code' }));
   }
 
   handOverWithoutCode(order: HTMLElement): this {

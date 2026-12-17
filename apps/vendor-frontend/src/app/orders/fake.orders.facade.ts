@@ -59,6 +59,10 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.toSend.clear();
   }
 
+  handOverWithoutCode(_marketId: string, orderId: string): void {
+    this.answers.update((answers) => new VendorAnswers(answers).handedOver(orderId));
+  }
+
   dismiss(orderId: string): void {
     this.answers.update((answers) => new VendorAnswers(answers).dismissed(orderId));
   }
