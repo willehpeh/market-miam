@@ -1,36 +1,54 @@
 import { isSpanContextValid, Link, Span, SpanContext } from '@opentelemetry/api';
 import { EventMetadata } from '../domain/event-metadata';
+import { StoredEvent } from '../domain/stored-event';
 
-// The one place that knows the W3C traceparent format. Serialize and parse are
-// deliberately asymmetric: parse is tell-shaped (producerLinks returns the links
-// array the span options want — empty for absent/malformed/invalid, so callers
-// never branch), while serialize keeps its optional — the store's metadata merge
-// must distinguish "nothing to write" to stay a faithful EventStore, and that
-// rule belongs to the store, not to the format.
+type Metadata = Record<string, unknown> | undefined;
 
-// With no SDK registered the tracer is a no-op whose spans carry the W3C
-// invalid all-zero context — not a trace id to persist into the log.
-export function traceparentOf(span: Span): string | undefined {
-  const { traceId, spanId, traceFlags } = span.spanContext();
-  if (!isSpanContextValid(span.spanContext())) {
-    return undefined;
+export interface Traceparent {
+  stampedOn(metadata: Metadata): Metadata;
+  links(): Link[];
+}
+
+class ValidTraceparent implements Traceparent {
+  constructor(private readonly context: SpanContext) {}
+
+  stampedOn(metadata: Metadata): Metadata {
+    const { traceId, spanId, traceFlags } = this.context;
+    return { ...metadata, traceparent: `00-${traceId}-${spanId}-${traceFlags.toString(16).padStart(2, '0')}` };
   }
-  return `00-${traceId}-${spanId}-${traceFlags.toString(16).padStart(2, '0')}`;
-}
 
-export function producerLinks(metadata?: Record<string, unknown>): Link[] {
-  const producer = producerContextOf(metadata);
-  return producer ? [{ context: producer }] : [];
-}
-
-function producerContextOf(metadata?: Record<string, unknown>): SpanContext | undefined {
-  const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(new EventMetadata(metadata).text('traceparent') ?? '');
-  if (!match) {
-    return undefined;
+  links(): Link[] {
+    return [{ context: this.context }];
   }
-  const [, traceId, spanId, flags] = match;
-  const producer: SpanContext = { traceId, spanId, traceFlags: parseInt(flags, 16), isRemote: true };
-  // All-zero ids are well-formed but invalid per W3C — degrade to no link,
-  // same as a malformed traceparent.
-  return isSpanContextValid(producer) ? producer : undefined;
 }
+
+class NoTraceparent implements Traceparent {
+  stampedOn(metadata: Metadata): Metadata {
+    return metadata;
+  }
+
+  links(): Link[] {
+    return [];
+  }
+}
+
+const NO_TRACEPARENT = new NoTraceparent();
+
+export const Traceparent = {
+  of(span: Span): Traceparent {
+    return Traceparent.around(span.spanContext());
+  },
+
+  carriedBy(event: StoredEvent): Traceparent {
+    const match = /^00-([0-9a-f]{32})-([0-9a-f]{16})-([0-9a-f]{2})$/.exec(EventMetadata.of(event).text('traceparent') ?? '');
+    if (!match) {
+      return NO_TRACEPARENT;
+    }
+    const [, traceId, spanId, flags] = match;
+    return Traceparent.around({ traceId, spanId, traceFlags: parseInt(flags, 16), isRemote: true });
+  },
+
+  around(context: SpanContext): Traceparent {
+    return isSpanContextValid(context) ? new ValidTraceparent(context) : NO_TRACEPARENT;
+  },
+};
