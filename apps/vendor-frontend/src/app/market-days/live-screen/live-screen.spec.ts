@@ -314,6 +314,15 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/reçue à 11h42 · réponse avant 11h52/);
   });
 
+  it.each([
+    ['accepted', 'paiement en cours'],
+    ['paid', 'payée'],
+  ])('says when an order %s was accepted, before its payment', async (state, payment) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state, acceptedAt: '11:40' }));
+
+    expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(`acceptée à 11h40 · ${payment}`);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

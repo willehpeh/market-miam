@@ -15,6 +15,7 @@ export interface ListedOrderView {
   total: number;
   receivedAt: string;
   answerBy: string;
+  acceptedAt?: string;
   customerName?: string;
   state: string;
   held?: HeldAnswer;
@@ -46,6 +47,10 @@ export class ListedOrder {
 
   answerBy(): string {
     return formatTime(this.view.answerBy);
+  }
+
+  acceptedAt(): string | undefined {
+    return this.view.acceptedAt && formatTime(this.view.acceptedAt);
   }
 
   customerName(): string | undefined {
