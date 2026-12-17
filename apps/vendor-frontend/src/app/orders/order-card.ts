@@ -58,7 +58,7 @@ import { OrdersFacade } from './orders.facade';
     } @else if (order().closedUnanswered()) {
       <p class="text-ink">
         @if (order().wasCancelled()) {
-          Annulée par le client. Rien n’est débité.
+          Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
         } @else {
           Sans réponse : refusée. Rien n’est débité.
         }
