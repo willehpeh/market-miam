@@ -42,8 +42,8 @@ export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-key
 export { SubjectKeys, KeyScopes } from './adapters/personal-data/subject-keys';
 export { PersonalDataSubjectMissingError } from './adapters/personal-data/personal-data-subject-missing.error';
 export { DataKey } from './domain/data-key';
-export { DecryptionKey, decryptionKeyFrom } from './domain/decryption-key';
-export { SHREDDED } from './domain/shredded-key';
+export { DecryptionKey } from './domain/decryption-key';
+export { SHREDDED, ShreddedKey } from './domain/shredded-key';
 export { PostgresEventStore } from './adapters/postgres/postgres.event-store';
 export { PostgresCheckpoint } from './adapters/postgres/postgres.checkpoint';
 export { PostgresNotifications, ListenState, ListenStatus } from './adapters/postgres/postgres.notifications';
