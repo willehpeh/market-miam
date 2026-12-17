@@ -61,6 +61,16 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('lists the time a placed order must be answered by, in Paris', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', answerBy: '12:52' }),
+    ]);
+  });
+
   it.each([
     ['accepted', [orderAccepted()]],
     ['paid', [orderAccepted(), paymentTaken()]],
