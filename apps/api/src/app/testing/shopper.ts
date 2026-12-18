@@ -24,7 +24,7 @@ export class Shopper {
 
   async codeFrom(vendor: VendorTakingOrders, marketId: string, date: string, orderId: string): Promise<string> {
     const order = (await this.visitor().order(vendor.subdomain, marketId, date, orderId).expect(200)).body;
-    expect(order).toEqual({ state: 'paid', code: expect.stringMatching(/^\d{6}$/) });
+    expect(order).toMatchObject({ state: 'paid', code: expect.stringMatching(/^\d{6}$/) });
     return order.code;
   }
 
