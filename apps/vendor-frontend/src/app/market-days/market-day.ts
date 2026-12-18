@@ -5,7 +5,7 @@ import { Dish } from '../catalogue/dish';
 /**
  * One market on one date, as the server says it stands. Every question a screen asks of a
  * day is answered here, off the server-said phase and the facts the vendor set: the device
- * clock decides nothing on the vendor's side (decisions 21, 27).
+ * clock decides nothing the vendor can do, only when a pause's banner goes (decisions 21, 27, 77).
  */
 export type DayPhase = { kind: 'opensAt'; time: string } | { kind: 'live' } | { kind: 'ended' } | { kind: 'none' };
 
