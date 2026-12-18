@@ -306,6 +306,13 @@ describe('AddSchedule', () => {
       expect(page.saveButton()).toHaveAccessibleDescription(/n° 14.*n° 12/);
     });
 
+    it('greys out Enregistrer while today’s list there isn’t clear, offering the vendor’s Stripe', async () => {
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-1'), scheduleId: 'schedule-1' });
+
+      expect(page.saveButton()).toBeDisabled();
+      expect(page.querySaveStripeButton()).toBeInTheDocument();
+    });
+
     it('pre-fills the form from the schedule and labels it as an edit', async () => {
       const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), scheduleId: 'schedule-1' });
 
