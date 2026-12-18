@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { DomainEvent } from '../../domain/domain-event';
 
 export class EventColumns {
-  static readonly UNNESTED = `unnest($1::uuid[], $2::integer[], $3::text[], $4::jsonb[], $5::integer[])
+  static readonly AS_ROWS = `unnest($1::uuid[], $2::integer[], $3::text[], $4::jsonb[], $5::integer[])
                 WITH ORDINALITY AS e(id, stream_position, event_type, payload, version, ord)`;
 
   constructor(
