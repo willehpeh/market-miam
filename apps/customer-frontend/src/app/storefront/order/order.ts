@@ -4,7 +4,25 @@ export type OrderAddress = { marketId: string; date: string; orderId: string };
 
 export type OrderLine = { name: string; variant?: string; quantity: number; total: number };
 
-export type PlacedOrder = { state: string; code?: string; lines: OrderLine[]; total: number };
+export type PlacedState =
+  | 'awaiting-answer'
+  | 'accepted'
+  | 'paid'
+  | 'not-collected'
+  | 'collected'
+  | 'collected-without-code'
+  | 'cancelled'
+  | 'refused'
+  | 'expired'
+  | 'withdrawn'
+  | 'released'
+  | 'refused-by-closing'
+  | 'refunded'
+  | 'forfeited'
+  | 'captured-by-hand'
+  | 'disputed';
+
+export type PlacedOrder = { state: PlacedState; code?: string; lines: OrderLine[]; total: number };
 
 export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 

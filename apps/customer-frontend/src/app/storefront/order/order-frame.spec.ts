@@ -1,8 +1,7 @@
-import { FollowedOrder } from './order';
+import { FollowedOrder, PlacedState } from './order';
+import { frameOf } from './order-frame';
 
-const frameOf = (order: FollowedOrder): string => order.state;
-
-const placed = (state: string): FollowedOrder => ({ state, lines: [], total: 0 });
+const placed = (state: PlacedState): FollowedOrder => ({ state, lines: [], total: 0 });
 
 describe('Order frame', () => {
   it.each<[string, FollowedOrder, string]>([
