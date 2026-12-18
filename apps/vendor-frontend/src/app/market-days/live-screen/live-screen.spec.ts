@@ -961,4 +961,10 @@ describe('LiveScreen', () => {
 
     expect(page.callOffButton()).toBeTruthy();
   });
+
+  it('offers Pause in its header while the day takes orders', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade());
+
+    expect(page.queryPauseButton()?.closest('header')).toBeInTheDocument();
+  });
 });
