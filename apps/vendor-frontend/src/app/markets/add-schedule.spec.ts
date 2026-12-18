@@ -313,6 +313,18 @@ describe('AddSchedule', () => {
       expect(page.querySaveStripeButton()).toBeInTheDocument();
     });
 
+    it('leaves Enregistrer live while only another market holds orders today', async () => {
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-2'), scheduleId: 'schedule-1' });
+
+      expect(page.saveButton()).toBeEnabled();
+    });
+
+    it('leaves a new schedule free to be added whatever is listed today', async () => {
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-1') });
+
+      expect(page.addButton()).toBeEnabled();
+    });
+
     it('pre-fills the form from the schedule and labels it as an edit', async () => {
       const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), scheduleId: 'schedule-1' });
 
