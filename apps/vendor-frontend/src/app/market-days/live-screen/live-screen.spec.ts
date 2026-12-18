@@ -400,6 +400,15 @@ describe('LiveScreen', () => {
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
+  it('keeps an accepted order whose payment Stripe released under À remettre, saying so, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'released', acceptedAt: '11:40' }));
+
+    expect(page.queryOrdersToHandOver()).toBeInTheDocument();
+    const order = within(page.ordersToHandOver()).getByRole('article');
+    expect(order).toHaveTextContent('Paiement annulé. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
