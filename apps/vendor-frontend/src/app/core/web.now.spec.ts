@@ -17,4 +17,13 @@ describe('WebNow', () => {
 
     expect(now.time()()).toBe('11:49');
   });
+
+  it('ticks every 15 seconds', () => {
+    vi.setSystemTime(new Date('2026-12-18T10:48:50Z'));
+    const now = TestBed.runInInjectionContext(() => new WebNow());
+
+    vi.advanceTimersByTime(15_000);
+
+    expect(now.time()()).toBe('11:49');
+  });
 });
