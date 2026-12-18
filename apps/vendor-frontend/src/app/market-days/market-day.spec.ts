@@ -495,6 +495,14 @@ describe('MarketDays', () => {
       expect(req.request.body).toEqual({ soldOut: true });
       req.flush(null);
     });
+
+    it('restores the variant through the same route', () => {
+      facade.markVariantAvailable('market-1', '2026-08-15', 'item-1', 'six');
+
+      const req = httpCtrl.expectOne(variantAvailability('six'));
+      expect(req.request.body).toEqual({ soldOut: false });
+      req.flush(null);
+    });
   });
 
   // Availability's shape for the same reasons (decision 44): a vendor packing up on bad
