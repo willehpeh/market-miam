@@ -49,6 +49,9 @@ const CODE_LENGTH = 6;
               @case ('too-many') {
                 Trop de codes à la suite. Réessayez dans une minute.
               }
+              @case ('unsent') {
+                Le code n’a pas pu être vérifié. Réessayez.
+              }
               @default {
                 Aucune commande payée aujourd’hui n’a ce code. Vérifiez-le avec le client.
               }
@@ -79,7 +82,7 @@ export class CodeKeypad {
     const entry = this.entry()();
     return this.typed() === null && entry?.code === this.sent() ? entry : undefined;
   });
-  private readonly shown = computed(() => this.typed() ?? (['unmatched', 'too-many'].includes(this.answer()?.outcome ?? '') ? this.sent() : ''));
+  private readonly shown = computed(() => this.typed() ?? (['unmatched', 'too-many', 'unsent'].includes(this.answer()?.outcome ?? '') ? this.sent() : ''));
   protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 
   protected type(digit: string): void {
