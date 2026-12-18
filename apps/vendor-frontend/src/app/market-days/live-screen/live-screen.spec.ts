@@ -1200,4 +1200,11 @@ describe('LiveScreen', () => {
     expect(page.closeStandButton()).toHaveAccessibleDescription(/n° 12.*n° 13/);
     expect(page.queryCloseStandStripeButton()).toBeInTheDocument();
   });
+
+  it('offers no Stripe in the notice without an order to hand over', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+
+    expect(page.closeStandButton()).toHaveAccessibleDescription(/n° 14/);
+    expect(page.queryCloseStandStripeButton()).toBeNull();
+  });
 });
