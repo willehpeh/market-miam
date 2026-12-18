@@ -84,7 +84,7 @@ import { DayPhaseLabel } from './day-phase-label';
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
             }
             <mm-todays-orders [marketId]="marketId" />
-            <mm-code-keypad />
+            <mm-code-keypad [marketId]="marketId" />
           </div>
         }
 

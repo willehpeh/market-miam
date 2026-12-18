@@ -1,13 +1,8 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { OrderAct, VendorActs } from './vendor-acts';
-import { HeldAnswer, ListedOrder, ListedOrderLineView, ListedOrderView } from './listed-order';
-
-export type CodeAnswer =
-  | { outcome: 'collected' | 'already-collected' | 'refunded' | 'disputed' | 'forfeited'; order: { number: number; lines: ListedOrderLineView[] } }
-  | { outcome: 'unmatched' | 'too-many' | 'unsent' };
-
-export type CodeEntry = { code: string } & CodeAnswer;
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { CodeAnswer, CodeEntry } from './code-entry';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {

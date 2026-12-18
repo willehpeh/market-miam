@@ -1,6 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { OrdersFacade } from './orders.facade';
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
+const CODE_LENGTH = 6;
 
 @Component({
   selector: 'mm-code-keypad',
@@ -10,6 +13,18 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
     <button type="button" class="mt-4 w-full" (click)="keypad.showModal()">Saisir un code</button>
     <dialog #keypad aria-labelledby="keypad-heading">
       <h2 id="keypad-heading">Code du client</h2>
+      @if (answer(); as answer) {
+        @if ('order' in answer) {
+          <article>
+            <h3>n° {{ answer.order.number }} · remise</h3>
+            <ul>
+              @for (line of answer.order.lines; track $index) {
+                <li>{{ line.quantity }} × {{ line.name }}</li>
+              }
+            </ul>
+          </article>
+        }
+      }
       <output aria-label="Code saisi">{{ pairs() }}</output>
       <div class="grid grid-cols-3 gap-2">
         @for (digit of digits; track digit) {
@@ -21,12 +36,29 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
   `,
 })
 export class CodeKeypad {
+  private readonly orders = inject(OrdersFacade);
+
+  readonly marketId = input.required<string>();
+
   protected readonly digits = DIGITS;
   private readonly typed = signal('');
+  private readonly sent = signal('');
+  private readonly entry = computed(() => this.orders.codeEntry(this.marketId()));
+  protected readonly answer = computed(() => {
+    const entry = this.entry()();
+    return this.typed() === '' && entry?.code === this.sent() ? entry : undefined;
+  });
   protected readonly pairs = computed(() => this.typed().match(/.{1,2}/g)?.join(' ') ?? '');
 
   protected type(digit: string): void {
-    this.typed.update((typed) => typed + digit);
+    const code = this.typed() + digit;
+    if (code.length < CODE_LENGTH) {
+      this.typed.set(code);
+      return;
+    }
+    this.sent.set(code);
+    this.typed.set('');
+    this.orders.enterCode(this.marketId(), code);
   }
 
   protected erase(): void {
