@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { MarketDayFacade } from '../market-day.facade';
 import { MarketDay } from '../market-day';
 
 @Component({
@@ -17,10 +18,16 @@ import { MarketDay } from '../market-day';
           Commandes en pause
         }
       </p>
-      <button type="button" class="shrink-0 px-3 py-2 text-sm">Reprendre</button>
+      <button type="button" class="shrink-0 px-3 py-2 text-sm" (click)="resume()">Reprendre</button>
     </section>
   `,
 })
 export class OrdersPaused {
+  private readonly marketDays = inject(MarketDayFacade);
+
   readonly day = input.required<MarketDay>();
+
+  protected resume(): void {
+    this.marketDays.resume(this.day().marketId(), this.day().date());
+  }
 }
