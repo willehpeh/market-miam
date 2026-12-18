@@ -461,6 +461,12 @@ describe('LiveScreen', () => {
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
+  it('counts nothing under À remettre while no order is left to hand over', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'released', acceptedAt: '11:40' }));
+
+    expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 }).textContent?.trim()).toBe('À remettre');
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

@@ -19,7 +19,7 @@ import { OrderCard } from './order-card';
       }
       @if (ordersToHandOver().length) {
         <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
-          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre · {{ ordersAwaitingHandOver() }}</h2>
+          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre@if (ordersAwaitingHandOver()) { · {{ ordersAwaitingHandOver() }}}</h2>
           @for (order of ordersToHandOver(); track order.number()) {
             <mm-order-card [marketId]="marketId()" [order]="order" />
           }
