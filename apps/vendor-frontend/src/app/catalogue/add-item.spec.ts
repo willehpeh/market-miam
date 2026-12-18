@@ -733,6 +733,31 @@ describe('AddItem', () => {
         expect(page.queryPriceLossSheet()).toBeInTheDocument();
         expect(feeds.catalogue.revisedItem).toBeUndefined();
       });
+
+      it('lists each renamed format with its old name and the markets that priced it', async () => {
+        const page = await AddItemPageObject.render({
+          catalogue: catalogueOf(pizza),
+          prices: pricesOf({
+            'market-1': { 'item-1': { Margherita: 1000 } },
+            'market-2': { 'item-1': { Margherita: 1100, Pepperoni: 1300 } },
+            'market-3': { 'item-1': { Pepperoni: 1250 } },
+          }),
+          schedules: schedulesOf(
+            schedule('market-1', 'Marché de Belleville'),
+            schedule('market-2', 'Marché des Halles'),
+            schedule('market-3', 'Marché d’Aligre'),
+          ),
+          itemId: 'item-1',
+        });
+        page.enterFormat(1, 'Reine');
+
+        page.save();
+
+        const losses = page.priceLosses();
+        expect(losses).toHaveLength(1);
+        expect(losses[0]).toHaveTextContent(/Reine.*Margherita.*Marché de Belleville.*Marché des Halles/);
+        expect(losses[0]).not.toHaveTextContent('Aligre');
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {
