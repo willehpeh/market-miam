@@ -35,6 +35,8 @@ function fakePool(commitTag = 'COMMIT') {
   return { pool, client, statements, releasedTimes: () => released, connections: () => connections };
 }
 
+class UnitOfWorkRolledBackError extends Error {}
+
 describe('PostgresUnitOfWork', () => {
   it('commits the work and returns its result', async () => {
     const { pool, statements } = fakePool();
@@ -58,13 +60,13 @@ describe('PostgresUnitOfWork', () => {
     expect(releasedTimes()).toBe(1);
   });
 
-  it('throws when COMMIT resolves with a ROLLBACK tag instead of reporting success', async () => {
+  it('refuses a COMMIT that resolves with a ROLLBACK tag instead of reporting success', async () => {
     // An error swallowed inside the transaction aborts it without rethrowing; the
     // verified commit (ADR 0034) is the only thing that stops that reading as durable.
     const { pool, releasedTimes } = fakePool('ROLLBACK');
 
     await expect(new PostgresUnitOfWork(pool).transaction(async () => 'done')).rejects.toThrow(
-      'unit of work was rolled back: COMMIT returned ROLLBACK',
+      UnitOfWorkRolledBackError,
     );
     expect(releasedTimes()).toBe(1);
   });
