@@ -1,4 +1,3 @@
-import { Provider } from '@angular/core';
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../../core/page-object';
@@ -11,6 +10,8 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
+import { Now } from '../../core/now';
+import { FakeNow } from '../../core/fake.now';
 
 export class LiveScreenPageObject extends PageObject<LiveScreen> {
   private constructor(view: RenderResult<LiveScreen>) {
@@ -22,13 +23,13 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     catalogue = new FakeCatalogueFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
     orders = new FakeOrdersFacade(),
-    providers = [],
+    now = new FakeNow(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
     paymentAccount?: PaymentAccountFacade;
     orders?: OrdersFacade;
-    providers?: Provider[];
+    now?: Now;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -38,7 +39,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
         { provide: OrdersFacade, useValue: orders },
-        ...providers,
+        { provide: Now, useValue: now },
       ],
     });
     return new LiveScreenPageObject(view);
