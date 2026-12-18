@@ -64,6 +64,7 @@ export class FakeMarketDayFacade implements MarketDayFacade {
 
   markVariantAvailable(marketId: string, date: string, itemId: string, variantId: string): void {
     this.variantAvailabilityChanges.push({ marketId, date, itemId, variantId, soldOut: false });
+    this.patch(marketId, date, (day) => day.withVariantAvailability(itemId, variantId, { soldOut: false }));
   }
 
   close(marketId: string, date: string): void {
