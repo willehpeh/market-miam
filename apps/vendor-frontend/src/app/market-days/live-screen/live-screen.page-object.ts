@@ -241,6 +241,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('button', { name });
   }
 
+  queryDish(name: string): HTMLElement | null {
+    return screen.queryByRole('button', { name });
+  }
+
   private soldOutGroup(): HTMLElement {
     return screen.getByRole('region', { name: /épuisé/i });
   }
