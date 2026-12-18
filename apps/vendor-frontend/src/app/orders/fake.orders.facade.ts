@@ -1,7 +1,13 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { OrderAct, VendorActs } from './vendor-acts';
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderLineView, ListedOrderView } from './listed-order';
+
+export type CodeAnswer =
+  | { outcome: 'collected' | 'already-collected' | 'refunded' | 'disputed' | 'forfeited'; order: { number: number; lines: ListedOrderLineView[] } }
+  | { outcome: 'unmatched' | 'too-many' | 'unsent' };
+
+export type CodeEntry = { code: string } & CodeAnswer;
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -13,6 +19,8 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly acts = signal<Record<string, OrderAct>>({});
   private readonly toSend = new Map<string, HeldAnswer>();
   private readonly handOversToSend = new Set<string>();
+  private readonly answeredCodes = new Map<string, CodeAnswer>();
+  private readonly entries = signal<Record<string, CodeEntry>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() => new VendorActs(this.acts()).over(this.listedAt()[marketId] ?? []));
@@ -32,6 +40,19 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   goReachable(): void {
     this.unreachable = false;
+  }
+
+  answeringCode(code: string, answer: CodeAnswer): void {
+    this.answeredCodes.set(code, answer);
+  }
+
+  enterCode(marketId: string, code: string): void {
+    const answer = this.answeredCodes.get(code) ?? { outcome: 'unmatched' };
+    this.entries.update((entries) => ({ ...entries, [marketId]: { code, ...answer } }));
+  }
+
+  codeEntry(marketId: string): Signal<CodeEntry | undefined> {
+    return computed(() => this.entries()[marketId]);
   }
 
   holding(marketId: string, orders: ListedOrderView[]): void {
