@@ -13,6 +13,7 @@ const CODE_LENGTH = 6;
     <button type="button" class="mt-4 w-full" (click)="keypad.showModal()">Saisir un code</button>
     <dialog #keypad aria-labelledby="keypad-heading">
       <h2 id="keypad-heading">Code du client</h2>
+      <button type="button" class="quiet" (click)="keypad.close()">Fermer</button>
       @if (answer(); as answer) {
         @if ('order' in answer) {
           <article>

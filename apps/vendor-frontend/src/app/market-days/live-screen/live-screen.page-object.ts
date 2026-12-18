@@ -204,6 +204,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.keypad()).queryByRole('alert');
   }
 
+  queryCloseKeypadButton(): HTMLElement | null {
+    const keypad = this.queryKeypad();
+    return keypad && within(keypad).queryByRole('button', { name: 'Fermer' });
+  }
+
+  closeKeypad(): this {
+    return this.press(within(this.keypad()).getByRole('button', { name: 'Fermer' }));
+  }
+
   private keypad(): HTMLElement {
     return screen.getByRole('dialog', { name: 'Code du client' });
   }
