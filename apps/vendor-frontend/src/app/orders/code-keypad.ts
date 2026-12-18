@@ -44,7 +44,16 @@ const CODE_LENGTH = 6;
             </ul>
           </article>
         } @else {
-          <p role="alert">Aucune commande payée aujourd’hui n’a ce code. Vérifiez-le avec le client.</p>
+          <p role="alert">
+            @switch (answer.outcome) {
+              @case ('too-many') {
+                Trop de codes à la suite. Réessayez dans une minute.
+              }
+              @default {
+                Aucune commande payée aujourd’hui n’a ce code. Vérifiez-le avec le client.
+              }
+            }
+          </p>
         }
       }
       <output aria-label="Code saisi">{{ pairs() }}</output>
@@ -70,7 +79,7 @@ export class CodeKeypad {
     const entry = this.entry()();
     return this.typed() === null && entry?.code === this.sent() ? entry : undefined;
   });
-  private readonly shown = computed(() => this.typed() ?? (this.answer()?.outcome === 'unmatched' ? this.sent() : ''));
+  private readonly shown = computed(() => this.typed() ?? (['unmatched', 'too-many'].includes(this.answer()?.outcome ?? '') ? this.sent() : ''));
   protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 
   protected type(digit: string): void {
