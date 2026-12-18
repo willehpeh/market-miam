@@ -36,6 +36,12 @@ export function givenUpAfter(order: FollowedOrder, waitedMs: number): FollowedOr
   return order.state === 'not-yet-known' && waitedMs >= GIVE_UP_AFTER_MS ? { state: 'not-found' } : order;
 }
 
+export type OrderContents = { lines: OrderLine[]; total: number };
+
+export function contentsOf(order: FollowedOrder | null): OrderContents | null {
+  return order && 'lines' in order ? { lines: order.lines, total: order.total } : null;
+}
+
 export function codeInPairs(order: FollowedOrder | null): string | null {
   const code = order && 'code' in order ? order.code : undefined;
   return code ? (code.match(/.{1,2}/g) ?? []).join(' ') : null;
