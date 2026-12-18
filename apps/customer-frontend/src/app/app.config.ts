@@ -2,7 +2,7 @@ import {
   ApplicationConfig,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withInMemoryScrolling } from '@angular/router';
+import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import { provideHttpClient, withFetch } from '@angular/common/http';
 import { provideCloudinaryLoader } from '@angular/common';
 import { environment } from '../environments/environment';
@@ -11,6 +11,7 @@ import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideOrdering } from './storefront/ordering/ordering.providers';
 import { provideBasket } from './storefront/basket/basket.providers';
+import { provideOrder } from './storefront/order/order.providers';
 import {
   provideClientHydration,
   withEventReplay,
@@ -26,7 +27,8 @@ export const appConfig: ApplicationConfig = {
     // at the top, and a real back button still returns the customer to their place.
     provideRouter(
       appRoutes,
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })
+      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
+      withComponentInputBinding()
     ),
     provideHttpClient(withFetch()),
     // NgOptimizedImage builds the cover's URLs from a bare reference, so the crop lives in
@@ -36,5 +38,6 @@ export const appConfig: ApplicationConfig = {
     provideStorefront(),
     provideOrdering(),
     provideBasket(),
+    provideOrder(),
   ],
 };
