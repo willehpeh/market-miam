@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
+import { OrderFacade } from './order.facade';
 
 @Component({
   selector: 'app-order-page',
@@ -18,10 +19,18 @@ import { BasketFacade } from '../basket/basket.facade';
     }
   `,
 })
-export class OrderPage {
+export class OrderPage implements OnInit {
+  readonly marketId = input.required<string>();
+  readonly date = input.required<string>();
+  readonly orderId = input.required<string>();
   protected readonly storefront = inject(StorefrontFacade).published;
+  private readonly order = inject(OrderFacade);
 
   constructor() {
     inject(BasketFacade).ordered();
+  }
+
+  ngOnInit(): void {
+    this.order.follow({ marketId: this.marketId(), date: this.date(), orderId: this.orderId() });
   }
 }

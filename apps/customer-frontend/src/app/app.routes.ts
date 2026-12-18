@@ -20,7 +20,7 @@ export const appRoutes: Route[] = [
         data: { indexed: false },
       },
       {
-        path: 'commande',
+        path: 'commande/:marketId/:date/:orderId',
         loadComponent: () => import('./storefront/order/order-page').then((page) => page.OrderPage),
         data: { indexed: false },
       },
