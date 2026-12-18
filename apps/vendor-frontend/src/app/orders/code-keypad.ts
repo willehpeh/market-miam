@@ -16,7 +16,15 @@ const CODE_LENGTH = 6;
       @if (answer(); as answer) {
         @if ('order' in answer) {
           <article>
-            <h3>n° {{ answer.order.number }} · remise</h3>
+            @switch (answer.outcome) {
+              @case ('already-collected') {
+                <h3>n° {{ answer.order.number }} · déjà remise.</h3>
+                <p>Vérifier avec le client.</p>
+              }
+              @default {
+                <h3>n° {{ answer.order.number }} · remise</h3>
+              }
+            }
             <ul>
               @for (line of answer.order.lines; track $index) {
                 <li>{{ line.quantity }} × {{ line.name }}</li>
