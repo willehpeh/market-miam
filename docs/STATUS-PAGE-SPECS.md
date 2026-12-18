@@ -56,9 +56,13 @@ Storefront, view model:
 
 Storefront, page spec (a fake facade, by role):
 
-13. Shows the code in three pairs once paid.
+13. Shows the code in three pairs once paid. Before it, two rows the specs above implied: the page follows the order
+    its address names, and leaves it once left.
 14. Lists the order's lines and total wherever the order has them, none for an order not placed.
 15. Leads back to the storefront from frames 7 and 9.
-16. Routes: `/commande/:marketId/:date/:orderId` opens the page, rendered in the browser.
+16. Routes: `/commande/:marketId/:date/:orderId` opens the page, bound to its inputs; `app.routes.server.spec.ts`
+    pins it rendered in the browser, where its polling can't keep a server render from settling.
+
+Built 2026-12-18, every spec green; waiting on the owner to land.
 
 Each frame's words checked by hand against the wireframes, a screenshot of each.
