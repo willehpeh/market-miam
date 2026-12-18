@@ -1062,4 +1062,13 @@ describe('LiveScreen', () => {
 
     expect(page.queryPauseBanner()).not.toHaveTextContent('jusqu’à');
   });
+
+  it('sends a resumption on Reprendre', async () => {
+    const marketDays = arrived(day({ phase: 'trading', pause: {} }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+
+    page.resume();
+
+    expect(marketDays.resumptions).toEqual([{ marketId: 'market-1', date: '2026-08-15' }]);
+  });
 });

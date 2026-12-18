@@ -20,6 +20,7 @@ export abstract class MarketDayFacade {
   abstract close(marketId: string, date: string): void;
   abstract reopen(marketId: string, date: string): void;
   abstract pause(marketId: string, date: string, minutes?: number): void;
+  abstract resume(marketId: string, date: string): void;
   abstract recordBilan(
     marketId: string,
     date: string,
