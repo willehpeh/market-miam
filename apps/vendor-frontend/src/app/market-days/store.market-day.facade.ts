@@ -5,7 +5,8 @@ import { ItemOutcome } from './market-days';
 import { marketDayFeature, selectMarketDays, selectMarketDaySlot, selectUnratedMarketDays } from './store/market-day.state';
 import {
   ChangeItemAvailability,
-  ChangeStandClosure, LoadMarketDay, LoadMarketDays,
+  ChangeStandClosure,
+  ChangeVariantAvailability, LoadMarketDay, LoadMarketDays,
   LoadUnratedMarketDays,
   PauseOnlineOrders,
   ResumeOnlineOrders,
@@ -56,6 +57,10 @@ export class StoreMarketDayFacade implements MarketDayFacade {
 
   markAvailable(marketId: string, date: string, itemId: string): void {
     this.store.dispatch(ChangeItemAvailability({ marketId, date, itemId, soldOut: false }));
+  }
+
+  markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): void {
+    this.store.dispatch(ChangeVariantAvailability({ marketId, date, itemId, variantId, soldOut: true }));
   }
 
   close(marketId: string, date: string): void {

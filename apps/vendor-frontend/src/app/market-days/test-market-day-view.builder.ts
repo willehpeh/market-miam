@@ -16,6 +16,7 @@ export const testMarketDayView = (overrides: Partial<MarketDayView> = {}): Marke
   calledOff: false,
   itemIds: [],
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   outcomes: {},
   market: { name: 'Marché de la Croix-Rousse', codePostal: '69004', town: 'Lyon' },
   ...overrides,

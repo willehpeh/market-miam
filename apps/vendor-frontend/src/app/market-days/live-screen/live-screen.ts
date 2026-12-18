@@ -8,7 +8,7 @@ import { CatalogueFacade } from '../../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-day.facade';
 import { ClosedNotice } from '../closed-notice';
 import { ReopenStand } from '../reopen-stand';
-import { Offering } from '../../catalogue/offering';
+import { Offering, offeringsOf } from '../offering';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { PaymentsBlocked } from '../../payment-account/payments-blocked';
 import { OrdersFacade } from '../../orders/orders.facade';
@@ -16,6 +16,7 @@ import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../../core/now';
+import { MarketDay } from '../market-day';
 import { PauseOrders } from '../pause/pause-orders';
 import { OrdersPaused } from '../pause/orders-paused';
 
@@ -113,7 +114,7 @@ import { OrdersPaused } from '../pause/orders-paused';
                     [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
                     [attr.data-item]="item.key()"
                     [disabled]="marketDay.hasEnded()"
-                    (click)="markSoldOut(item)"
+                    (click)="markSoldOut(item, marketDay)"
                   >
                     {{ item.name() }}
                   </button>
@@ -134,7 +135,7 @@ import { OrdersPaused } from '../pause/orders-paused';
                         [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
                         [attr.data-item]="item.key()"
                         [disabled]="marketDay.hasEnded()"
-                        (click)="markAvailable(item)"
+                        (click)="markAvailable(item, marketDay)"
                       >
                         {{ item.name() }}
                       </button>
@@ -224,7 +225,7 @@ export class LiveScreen {
 
   private readonly daysMenu = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
 
-  private readonly offerings = computed(() => this.daysMenu().flatMap((dish) => dish.offerings()));
+  private readonly offerings = computed(() => this.daysMenu().flatMap(offeringsOf));
 
   readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
   readonly epuises = computed(() => this.offerings().filter((item) => this.isSoldOut(item)));
@@ -265,7 +266,8 @@ export class LiveScreen {
   }
 
   private isSoldOut(item: Offering): boolean {
-    return this.occurrence()?.isSoldOut(item.itemId()) ?? false;
+    const day = this.occurrence();
+    return day ? item.isSoldOutOn(day) : false;
   }
 
   protected retry(): void {
@@ -285,14 +287,14 @@ export class LiveScreen {
     this.marketDays.reopen(this.marketId, this.date);
   }
 
-  markSoldOut(item: Offering): void {
-    this.marketDays.markSoldOut(this.marketId, this.date, item.itemId());
+  markSoldOut(item: Offering, day: MarketDay): void {
+    item.markSoldOut(this.marketDays, day);
     this.note.set(`${item.name()} épuisé`);
     this.focusRowOnceMoved(item.key());
   }
 
-  markAvailable(item: Offering): void {
-    this.marketDays.markAvailable(this.marketId, this.date, item.itemId());
+  markAvailable(item: Offering, day: MarketDay): void {
+    item.markAvailable(this.marketDays, day);
     this.note.set(`${item.name()} disponible`);
     this.focusRowOnceMoved(item.key());
   }

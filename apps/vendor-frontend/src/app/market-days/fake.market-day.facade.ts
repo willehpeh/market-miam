@@ -59,6 +59,7 @@ export class FakeMarketDayFacade implements MarketDayFacade {
 
   markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): void {
     this.variantAvailabilityChanges.push({ marketId, date, itemId, variantId, soldOut: true });
+    this.patch(marketId, date, (day) => day.withVariantAvailability(itemId, variantId, { soldOut: true }));
   }
 
   close(marketId: string, date: string): void {
@@ -85,7 +86,11 @@ export class FakeMarketDayFacade implements MarketDayFacade {
   // on the response — so the fake moves it too, through the day as the store does.
   private changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): void {
     this.availabilityChanges.push({ marketId, date, itemId, soldOut });
-    const marked = (day: MarketDay): MarketDay => (day.isOn(marketId, date) ? day.withAvailability(itemId, { soldOut }) : day);
+    this.patch(marketId, date, (day) => day.withAvailability(itemId, { soldOut }));
+  }
+
+  private patch(marketId: string, date: string, change: (day: MarketDay) => MarketDay): void {
+    const marked = (day: MarketDay): MarketDay => (day.isOn(marketId, date) ? change(day) : day);
     this.days.update(days => days.map(marked));
     this.day.update(slot => (slot.status === 'found' ? { status: 'found', day: marked(slot.day) } : slot));
   }
