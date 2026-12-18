@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy,
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
-import { codeInPairs } from './order';
+import { Euros } from '../../core/euros';
+import { codeInPairs, contentsOf } from './order';
 import { OrderFacade } from './order.facade';
 
 @Component({
@@ -22,6 +23,23 @@ import { OrderFacade } from './order.facade';
           <p class="mt-4 text-lg text-ink">Votre commande est envoyée à {{ storefront.name }}.</p>
           <p class="mt-2 text-base text-ink-soft">Votre carte n'est débitée que si la commande est acceptée.</p>
         }
+        @if (contents(); as contents) {
+          <section class="mt-6 rounded-xl border-2 border-ink bg-surface px-4 pb-3">
+            <ul>
+              @for (line of contents.lines; track $index) {
+                <li class="flex items-baseline gap-3 border-b-2 border-dashed border-line py-3">
+                  <span class="w-8 shrink-0 text-ink-soft">{{ line.quantity }} ×</span>
+                  <span class="min-w-0 flex-1 text-ink">{{ line.name }}@if (line.variant) { · {{ line.variant }}}</span>
+                  <span class="shrink-0 text-ink">{{ euros(line.total) }}</span>
+                </li>
+              }
+            </ul>
+            <p class="flex justify-between pt-3 text-xl font-bold text-ink">
+              <span>Total TTC</span>
+              <span>{{ euros(contents.total) }}</span>
+            </p>
+          </section>
+        }
       </div>
     }
   `,
@@ -33,6 +51,7 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly storefront = inject(StorefrontFacade).published;
   private readonly order = inject(OrderFacade);
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
+  protected readonly contents = computed(() => contentsOf(this.order.followed()));
 
   constructor() {
     inject(BasketFacade).ordered();
@@ -44,5 +63,9 @@ export class OrderPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.order.leave();
+  }
+
+  protected euros(cents: number): string {
+    return Euros.ofCents(cents).label();
   }
 }
