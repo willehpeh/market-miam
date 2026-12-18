@@ -467,6 +467,15 @@ describe('LiveScreen', () => {
     expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 }).textContent?.trim()).toBe('À remettre');
   });
 
+  it('opens the keypad from Saisir un code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    expect(page.queryEnterCodeButton()).toBeInTheDocument();
+
+    page.openKeypad();
+
+    expect(page.queryKeypad()).toBeInTheDocument();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

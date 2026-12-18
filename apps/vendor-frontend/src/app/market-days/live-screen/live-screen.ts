@@ -13,12 +13,13 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 import { PaymentsBlocked } from '../../payment-account/payments-blocked';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
+import { CodeKeypad } from '../../orders/code-keypad';
 import { DayPhaseLabel } from './day-phase-label';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, DayPhaseLabel, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -83,6 +84,7 @@ import { DayPhaseLabel } from './day-phase-label';
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
             }
             <mm-todays-orders [marketId]="marketId" />
+            <mm-code-keypad />
           </div>
         }
 
