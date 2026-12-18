@@ -93,6 +93,12 @@ describe('LiveScreen', () => {
     expect(blocked?.compareDocumentPosition(screen.getByRole('tablist'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('says nothing of blocked payments while the account takes them', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+
+    expect(page.queryPaymentsBlocked()).toBeNull();
+  });
+
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
