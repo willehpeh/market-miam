@@ -1220,4 +1220,13 @@ describe('LiveScreen', () => {
 
     expect(paymentAccount.openingStripe()).toBe(true);
   });
+
+  it('leaves Fermer le stand live once the list is clear, orders handed over or awaiting J’ai compris included', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 12, state: 'collected', collectedAt: '11:50' }, { orderId: 'o13', number: 13, state: 'released', acceptedAt: '11:36' }),
+    );
+
+    expect(page.closeStandButton()).toBeEnabled();
+    expect(page.closeStandButton()).not.toHaveAccessibleDescription();
+  });
 });
