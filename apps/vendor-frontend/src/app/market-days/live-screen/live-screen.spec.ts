@@ -384,6 +384,14 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).queryByRole('strong')).toHaveTextContent('réponse avant 11h52');
   });
 
+  it('no longer marks the deadline of an order whose answer is held', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:49'));
+
+    page.accept(within(page.newOrders()).getByRole('article'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
