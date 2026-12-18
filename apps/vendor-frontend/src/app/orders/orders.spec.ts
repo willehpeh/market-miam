@@ -8,6 +8,7 @@ import { listedOrder } from './listed-order.builder';
 import { OrderChanges } from './order-changes';
 import { FakeOrderChanges } from './fake.order-changes';
 import { marketDayFeature } from '../market-days/store/market-day.state';
+import { CodeAnswer } from './code-entry';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
 class TodaysOrdersOverHttp {
@@ -37,6 +38,10 @@ class TodaysOrdersOverHttp {
     return this.api.expectOne((request) => request.method === 'POST' && request.url.startsWith(`/api/orders/today/${marketId}/${orderId}/`));
   }
 
+  codeEntered(marketId: string): TestRequest {
+    return this.api.expectOne(`/api/orders/today/${marketId}/enter-code`);
+  }
+
   codesSent(): { url: string; body: unknown }[] {
     return this.api.match((request) => request.url.endsWith('/enter-code')).map((sent) => ({ url: sent.request.url, body: sent.request.body }));
   }
@@ -48,6 +53,8 @@ class TodaysOrdersOverHttp {
 
 ordersContract('the store', () => {
   const http = new TodaysOrdersOverHttp();
+  const answers = new Map<string, CodeAnswer>();
+  let codes: 'answered' | 'limited' | 'unreachable' = 'answered';
   return {
     orders: http.orders,
     loadAnswered: (marketId, answer) => {
@@ -72,6 +79,19 @@ ordersContract('the store', () => {
     },
     handOverFailed: (marketId, orderId) => {
       http.postTo(marketId, orderId).flush(null, { status: 503, statusText: 'Service Unavailable' });
+    },
+    answeringCode: (code, answer) => answers.set(code, answer),
+    limitingCodes: () => (codes = 'limited'),
+    codesUnreachable: () => (codes = 'unreachable'),
+    codeAnswered: (marketId) => {
+      const entry = http.codeEntered(marketId);
+      if (codes === 'limited') {
+        entry.flush(null, { status: 429, statusText: 'Too Many Requests' });
+      } else if (codes === 'unreachable') {
+        entry.flush(null, { status: 503, statusText: 'Service Unavailable' });
+      } else {
+        entry.flush(answers.get(entry.request.body.code) ?? { outcome: 'unmatched' });
+      }
     },
   };
 });

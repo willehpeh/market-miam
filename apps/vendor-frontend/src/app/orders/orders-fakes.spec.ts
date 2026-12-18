@@ -31,5 +31,9 @@ ordersContract('the fake', () => {
       orders.goUnreachable();
       orders.sendHandOvers();
     },
+    answeringCode: (code, answer) => orders.answeringCode(code, answer),
+    limitingCodes: () => orders.limitingCodes(),
+    codesUnreachable: () => orders.goUnreachable(),
+    codeAnswered: () => undefined,
   };
 });
