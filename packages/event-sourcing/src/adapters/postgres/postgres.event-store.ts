@@ -19,7 +19,7 @@ export class PostgresEventStore implements EventStore, Events {
     expectedStreamPosition: number,
     metadata?: Record<string, unknown>,
   ): Promise<void> {
-    return this.unitOfWork.inTransaction((client) =>
+    return this.unitOfWork.onOneConnection((client) =>
       new SerializedAppend(client, streamId).execute(events, expectedStreamPosition, metadata),
     );
   }

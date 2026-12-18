@@ -17,14 +17,12 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
   // second, independent one (ADR 0037): the owner's verified COMMIT alone decides
   // durability, and an outer rollback discards inner work.
   transaction<T>(fn: () => Promise<T>): Promise<T> {
-    return this.inTransaction(() => fn());
+    return this.onOneConnection(() => fn());
   }
 
-  // The tell for multi-statement work that must pin one connection (an append:
-  // lock, check, INSERT): run it in the ambient transaction when one exists — its
-  // owner's COMMIT decides durability — or in a fresh one when none does. The
-  // caller hands over the work and never learns which case applied.
-  inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  // Joins the ambient transaction when one exists, whose owner's COMMIT decides
+  // durability, or owns a fresh one.
+  onOneConnection<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const ambient = this.active.getStore();
     return ambient ? work(ambient) : this.ownTransaction(work);
   }
