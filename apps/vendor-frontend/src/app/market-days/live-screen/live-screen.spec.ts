@@ -1163,4 +1163,14 @@ describe('LiveScreen', () => {
     ]);
     expect(page.querySoldOutGroup()).toBeNull();
   });
+
+  it('opens a variant the day reports sold out under Épuisés, the dish’s other variants staying', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'], soldOutVariantIds: { 'item-1': ['twelve'] } })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeInTheDocument();
+    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeNull();
+  });
 });
