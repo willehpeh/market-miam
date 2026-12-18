@@ -43,6 +43,14 @@ import { DayPhaseLabel } from './day-phase-label';
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
         </header>
+        @if (paymentsBlocked()) {
+          <div role="alert" class="mx-auto mb-3 max-w-4xl px-4">
+            <div class="flex flex-col gap-1 rounded-card border border-danger bg-danger-soft px-4 py-3">
+              <p class="font-bold text-ink">Les paiements sont bloqués sur votre compte Stripe.</p>
+              <p class="text-sm text-ink">Vous ne recevez plus de commandes. Celles déjà payées sont à remettre comme d’habitude.</p>
+            </div>
+          </div>
+        }
         @if (hasTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button
@@ -197,6 +205,7 @@ export class LiveScreen {
   private readonly todaysOrders = this.orders.today(this.marketId);
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
+  readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);

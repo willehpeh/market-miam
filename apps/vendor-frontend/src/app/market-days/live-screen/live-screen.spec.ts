@@ -85,6 +85,14 @@ describe('LiveScreen', () => {
     expect(screen.queryByRole('tablist')).toBeInTheDocument();
   });
 
+  it('says above its tabs that payments are blocked, once the account stops taking them', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
+
+    const blocked = page.queryPaymentsBlocked();
+    expect(blocked).toBeInTheDocument();
+    expect(blocked?.compareDocumentPosition(screen.getByRole('tablist'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
