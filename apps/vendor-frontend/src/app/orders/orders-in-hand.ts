@@ -1,7 +1,11 @@
-import { ListedOrder } from './listed-order';
+import { ListedOrder, ListedOrderView } from './listed-order';
 
 export class OrdersInHand {
   constructor(private readonly orders: readonly ListedOrder[]) {}
+
+  static of(views: readonly ListedOrderView[]): OrdersInHand {
+    return new OrdersInHand(views.map((view) => new ListedOrder(view)));
+  }
 
   isClear(): boolean {
     return this.toAnswer().length === 0 && this.toHandOver().length === 0;

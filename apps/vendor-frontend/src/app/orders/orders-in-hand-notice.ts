@@ -9,7 +9,7 @@ import { PaymentAccountFacade } from '../payment-account/payment-account.facade'
   imports: [OpenStripe],
   host: { class: 'flex flex-col gap-2 text-sm text-ink-soft' },
   template: `
-    <p><ng-content /> {{ todo() }}.</p>
+    <p><ng-content /> {{ whatToDo() }}.</p>
     @if (orders().toHandOver().length) {
       <p>Si vous ne pouvez pas remettre une commande, remboursez-la depuis votre Stripe.</p>
       <mm-open-stripe [opening]="paymentAccount.openingStripe()" [failed]="paymentAccount.openingFailed()" (open)="paymentAccount.openStripe()" />
@@ -21,7 +21,7 @@ export class OrdersInHandNotice {
 
   readonly orders = input.required<OrdersInHand>();
 
-  protected readonly todo = computed(() => {
+  protected readonly whatToDo = computed(() => {
     const toAnswer = this.orders().toAnswer();
     const toHandOver = this.orders().toHandOver();
     return [
