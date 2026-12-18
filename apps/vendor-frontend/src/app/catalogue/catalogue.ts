@@ -8,6 +8,8 @@ export interface VariantView {
   price: number;
 }
 
+export type ListedVariant = VariantView & { id: string };
+
 export interface CatalogueItemView {
   itemId: string;
   name: string;

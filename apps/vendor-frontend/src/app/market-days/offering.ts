@@ -1,4 +1,4 @@
-import { VariantView } from '../catalogue/catalogue';
+import { ListedVariant } from '../catalogue/catalogue';
 import { Dish } from '../catalogue/dish';
 import { MarketDay } from './market-day';
 import { MarketDayFacade } from './market-day.facade';
@@ -43,7 +43,7 @@ class WholeDish implements Offering {
 class DishVariant implements Offering {
   constructor(
     private readonly dish: Dish,
-    private readonly variant: VariantView,
+    private readonly variant: ListedVariant,
   ) {}
 
   key(): string {
@@ -67,6 +67,6 @@ class DishVariant implements Offering {
   }
 
   private variantId(): string {
-    return this.variant.id ?? this.variant.name;
+    return this.variant.id;
   }
 }
