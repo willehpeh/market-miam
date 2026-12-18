@@ -36,6 +36,11 @@ export function givenUpAfter(order: FollowedOrder, waitedMs: number): FollowedOr
   return order.state === 'not-yet-known' && waitedMs >= GIVE_UP_AFTER_MS ? { state: 'not-found' } : order;
 }
 
+export function codeInPairs(order: FollowedOrder | null): string | null {
+  const code = order && 'code' in order ? order.code : undefined;
+  return code ? (code.match(/.{1,2}/g) ?? []).join(' ') : null;
+}
+
 export function changesOnItsOwn(order: FollowedOrder): boolean {
   return STATES_CHANGING_ON_THEIR_OWN.includes(order.state);
 }
