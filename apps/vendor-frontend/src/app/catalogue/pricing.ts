@@ -45,13 +45,14 @@ class OwnFormat implements Format {
 
 export class NamedFormat implements Format {
   constructor(
+    private readonly _id: string,
     private readonly _name: string,
     private readonly _description: string,
     private readonly _price: Euros,
   ) {}
 
   static of(view: VariantView): NamedFormat {
-    return new NamedFormat(view.name, view.description, Euros.ofCents(view.price));
+    return new NamedFormat(view.id ?? view.name, view.name, view.description, Euros.ofCents(view.price));
   }
 
   name(): string {
@@ -59,7 +60,7 @@ export class NamedFormat implements Format {
   }
 
   value(): VariantView {
-    return { name: this._name, description: this._description, price: this._price.inCents() };
+    return { id: this._id, name: this._name, description: this._description, price: this._price.inCents() };
   }
 
   priceForMarket(market: DishMarketPrice): Euros {

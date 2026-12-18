@@ -153,11 +153,28 @@ describe('AddItem', () => {
       description: '',
       allergens: [],
       variants: [
-        { name: 'Petite', description: '', price: 950 },
-        { name: 'Grande', description: '', price: 1600 },
+        { id: expect.any(String), name: 'Petite', description: '', price: 950 },
+        { id: expect.any(String), name: 'Grande', description: '', price: 1600 },
       ],
       imageReference: undefined,
     });
+  });
+
+  it('sends each format of a new dish with an ID of its own', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
+
+    page.add();
+
+    const ids = catalogue.addedItem?.variants?.map((variant) => variant.id);
+    expect(ids).toEqual([expect.stringMatching(/.+/), expect.stringMatching(/.+/)]);
+    expect(new Set(ids).size).toBe(2);
   });
 
   it('adds and removes format rows, keeping at least two', async () => {
@@ -326,8 +343,8 @@ describe('AddItem', () => {
     page.add();
 
     expect(catalogue.addedItem?.variants).toEqual([
-      { name: 'Petite', description: '250 g', price: 950 },
-      { name: 'Grande', description: '', price: 1600 },
+      { id: expect.any(String), name: 'Petite', description: '250 g', price: 950 },
+      { id: expect.any(String), name: 'Grande', description: '', price: 1600 },
     ]);
   });
 

@@ -16,7 +16,7 @@ import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
 
-type FormatModel = { name: string; price: string; description: string };
+type FormatModel = { id: string; name: string; price: string; description: string };
 // Named because the model signal below is a linkedSignal whose computation returns its
 // own previous value — inference has nothing to bite on without it.
 type ItemModel = { name: string; price: string; description: string; variants: FormatModel[] };
@@ -548,12 +548,12 @@ export class AddItem {
     const { price, variants } = this.fields().value();
     return this.mode() === 'single'
       ? Pricing.flat(Euros.fromTyped(price))
-      : Pricing.byVariant(variants.map((row) => new NamedFormat(row.name, row.description, Euros.fromTyped(row.price))));
+      : Pricing.byVariant(variants.map((row) => new NamedFormat(row.id, row.name, row.description, Euros.fromTyped(row.price))));
   }
 }
 
 function emptyFormat(): FormatModel {
-  return { name: '', price: '', description: '' };
+  return { id: crypto.randomUUID(), name: '', price: '', description: '' };
 }
 
 function typedFormatsOf(dish: Dish | undefined): TypedFormat[] {
@@ -572,6 +572,6 @@ function modelOf(dish: Dish | undefined): ItemModel {
     name: dish?.name() ?? '',
     price: named ? '' : (own?.price ?? ''),
     description: dish?.description() ?? '',
-    variants: named ? formats : [emptyFormat(), emptyFormat()],
+    variants: named ? formats.map((format) => ({ ...format, id: crypto.randomUUID() })) : [emptyFormat(), emptyFormat()],
   };
 }
