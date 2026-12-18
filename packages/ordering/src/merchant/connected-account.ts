@@ -1,17 +1,17 @@
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
-import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
-import { NotTakingOrdersDay } from '../order/not-taking-orders-day';
 import { TradingDay } from '../order/trading-day';
+import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
 import { MerchantAccount } from './merchant-account';
 
-export class EnabledAccount implements MerchantAccount {
+export class ConnectedAccount implements MerchantAccount {
   constructor(
     private readonly accountId: PaymentAccountId,
+    private readonly cardPayments: CardPayments,
     private readonly issueOpen = false,
   ) {}
 
   takingPayments(): PaymentAccountId {
-    return this.accountId;
+    return this.cardPayments.through(this.accountId);
   }
 
   id(): PaymentAccountId {
@@ -23,11 +23,11 @@ export class EnabledAccount implements MerchantAccount {
   }
 
   takesCardPayments(): boolean {
-    return true;
+    return this.cardPayments.areOn();
   }
 
   tradingOn(day: TradingDay): TradingDay {
-    return day;
+    return this.cardPayments.tradingOn(day);
   }
 
   hasIssue(): boolean {
@@ -35,65 +35,18 @@ export class EnabledAccount implements MerchantAccount {
   }
 
   enabled(): MerchantAccount {
-    return this;
+    return new ConnectedAccount(this.accountId, new CardPaymentsEnabled(), this.issueOpen);
   }
 
   disabled(): MerchantAccount {
-    return new DisabledAccount(this.accountId, this.issueOpen);
+    return new ConnectedAccount(this.accountId, new CardPaymentsDisabled(), this.issueOpen);
   }
 
   withIssueOpen(): MerchantAccount {
-    return new EnabledAccount(this.accountId, true);
+    return new ConnectedAccount(this.accountId, this.cardPayments, true);
   }
 
   withIssueResolved(): MerchantAccount {
-    return new EnabledAccount(this.accountId, false);
-  }
-}
-
-export class DisabledAccount implements MerchantAccount {
-  constructor(
-    private readonly accountId: PaymentAccountId,
-    private readonly issueOpen = false,
-  ) {}
-
-  takingPayments(): PaymentAccountId {
-    throw new MerchantCannotTakePaymentsError();
-  }
-
-  id(): PaymentAccountId {
-    return this.accountId;
-  }
-
-  is(accountId: PaymentAccountId): boolean {
-    return accountId.value() === this.accountId.value();
-  }
-
-  takesCardPayments(): boolean {
-    return false;
-  }
-
-  tradingOn(): TradingDay {
-    return new NotTakingOrdersDay();
-  }
-
-  hasIssue(): boolean {
-    return this.issueOpen;
-  }
-
-  enabled(): MerchantAccount {
-    return new EnabledAccount(this.accountId, this.issueOpen);
-  }
-
-  disabled(): MerchantAccount {
-    return this;
-  }
-
-  withIssueOpen(): MerchantAccount {
-    return new DisabledAccount(this.accountId, true);
-  }
-
-  withIssueResolved(): MerchantAccount {
-    return new DisabledAccount(this.accountId, false);
+    return new ConnectedAccount(this.accountId, this.cardPayments, false);
   }
 }
