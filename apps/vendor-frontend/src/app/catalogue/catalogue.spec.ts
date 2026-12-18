@@ -446,6 +446,39 @@ describe('Catalogue', () => {
     expect(facade.items()[0].pricing().value()).toEqual({ variants: variants.map((variant) => ({ id: variant.name, ...variant })) });
   });
 
+  describe('a variant’s ID', () => {
+    const variants = [
+      { id: 'petite-id', name: 'Petite', description: '', price: 900 },
+      { id: 'grande-id', name: 'Grande', description: '', price: 1400 },
+    ];
+
+    it('is sent when a dish is added', () => {
+      facade.addItem({ itemId: 'pizza', name: 'Pizza', description: '', variants, allergens: [] });
+
+      const req = httpCtrl.expectOne('/api/catalogue');
+      expect(req.request.body.variants).toEqual(variants);
+      req.flush(null);
+    });
+
+    it('is sent when a dish is revised', () => {
+      facade.reviseItem({ itemId: 'item-1', name: 'Pizza', description: '', variants, allergens: [] });
+
+      const req = httpCtrl.expectOne('/api/catalogue/item-1');
+      expect(req.request.body.variants).toEqual(variants);
+      req.flush(null);
+    });
+
+    it('is kept in the catalogue held once a revision is recorded', () => {
+      facade.load();
+      httpCtrl.expectOne('/api/catalogue').flush({ items });
+
+      facade.reviseItem({ itemId: 'item-1', name: 'Pizza', description: '', variants, allergens: [] });
+      httpCtrl.expectOne('/api/catalogue/item-1').flush(null);
+
+      expect(facade.items()[0].variants().map((variant) => variant.id)).toEqual(['petite-id', 'grande-id']);
+    });
+  });
+
   it('returns to the catalogue once the item is revised', async () => {
     facade.reviseItem({ itemId: 'item-1', name: 'Bœuf mode', description: '', price: 1400, allergens: [] });
     httpCtrl.expectOne('/api/catalogue/item-1').flush(null);
