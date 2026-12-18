@@ -26,17 +26,17 @@ eventsContract('PostgresEventStore', () => {
 });
 
 describe('PostgresEventStore under real concurrency', () => {
-  it('serializes concurrent same-stream appends — one wins, one conflicts', async () => {
+  it('serializes concurrent same-stream appends: one wins, every other conflicts', async () => {
     const store = new PostgresEventStore(pg.pool);
+    const racers = Array.from({ length: 20 }, (_, racer) => store.append('stream-1', [dummyEvent(`${racer}`)], 0));
 
-    const results = await Promise.allSettled([
-      store.append('stream-1', [dummyEvent('A')], 0),
-      store.append('stream-1', [dummyEvent('B')], 0),
-    ]);
+    const results = await Promise.allSettled(racers);
 
-    const rejected = results.filter((r) => r.status === 'rejected');
-    expect(rejected).toHaveLength(1);
-    expect((rejected[0] as PromiseRejectedResult).reason).toBeInstanceOf(ConcurrencyError);
+    const refusals = results.filter((result) => result.status === 'rejected').map((result) => result.reason);
+    expect(refusals).toHaveLength(19);
+    for (const refusal of refusals) {
+      expect(refusal).toBeInstanceOf(ConcurrencyError);
+    }
     expect(await store.load('stream-1')).toHaveLength(1);
   });
 
