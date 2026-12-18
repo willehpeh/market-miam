@@ -1,17 +1,12 @@
 import { onTestFinished } from 'vitest';
-import { EnvironmentProviders, makeEnvironmentProviders, PLATFORM_ID, Signal } from '@angular/core';
+import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
-
-abstract class OrderFacade {
-  abstract readonly followed: Signal<unknown>;
-  abstract follow(address: { marketId: string; date: string; orderId: string }): void;
-}
-
-const provideOrder = (): EnvironmentProviders => makeEnvironmentProviders([]);
+import { OrderFacade } from './order.facade';
+import { provideOrder } from './order.providers';
 
 const ORDER_PAGE = { marketId: 'belleville', date: '2026-06-23', orderId: 'order-1' };
 
