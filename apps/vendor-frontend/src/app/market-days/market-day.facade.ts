@@ -18,6 +18,7 @@ export abstract class MarketDayFacade {
   abstract markSoldOut(marketId: string, date: string, itemId: string): void;
   abstract markAvailable(marketId: string, date: string, itemId: string): void;
   abstract markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): void;
+  abstract markVariantAvailable(marketId: string, date: string, itemId: string, variantId: string): void;
   abstract close(marketId: string, date: string): void;
   abstract reopen(marketId: string, date: string): void;
   abstract pause(marketId: string, date: string, minutes?: number): void;

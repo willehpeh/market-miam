@@ -63,7 +63,7 @@ class DishVariant implements Offering {
   }
 
   markAvailable(marketDays: MarketDayFacade, day: MarketDay): void {
-    marketDays.markAvailable(day.marketId(), day.date(), this.dish.itemId());
+    marketDays.markVariantAvailable(day.marketId(), day.date(), this.dish.itemId(), this.variantId());
   }
 
   private variantId(): string {

@@ -63,6 +63,10 @@ export class StoreMarketDayFacade implements MarketDayFacade {
     this.store.dispatch(ChangeVariantAvailability({ marketId, date, itemId, variantId, soldOut: true }));
   }
 
+  markVariantAvailable(marketId: string, date: string, itemId: string, variantId: string): void {
+    this.store.dispatch(ChangeVariantAvailability({ marketId, date, itemId, variantId, soldOut: false }));
+  }
+
   close(marketId: string, date: string): void {
     this.store.dispatch(ChangeStandClosure({ marketId, date, closed: true }));
   }
