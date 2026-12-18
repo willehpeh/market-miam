@@ -1173,4 +1173,16 @@ describe('LiveScreen', () => {
     expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeInTheDocument();
     expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeNull();
   });
+
+  it('moves focus with the variant’s row, announcing the move', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'] })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    page.markSoldOut('Samoussas · 6 pièces');
+
+    await waitFor(() => expect(page.querySoldOutDish('Samoussas · 6 pièces')).toHaveFocus());
+    expect(screen.getByText('Samoussas · 6 pièces épuisé')).toBeTruthy();
+  });
 });
