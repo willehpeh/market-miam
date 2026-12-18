@@ -484,6 +484,19 @@ describe('MarketDays', () => {
     expect(facade.days()[0].isSoldOut('item-1')).toBe(true);
   });
 
+  describe('a variant’s mark', () => {
+    const variantAvailability = (variantId: string) => `/api/market-days/market-1/2026-08-15/items/item-1/variants/${variantId}/availability`;
+
+    it('puts the variant sold out on its own route, its ID URL-encoded', () => {
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', '6 pièces');
+
+      const req = httpCtrl.expectOne(variantAvailability('6%20pi%C3%A8ces'));
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ soldOut: true });
+      req.flush(null);
+    });
+  });
+
   // Availability's shape for the same reasons (decision 44): a vendor packing up on bad
   // market signal retries, and {closed: true} twice is safe.
   // Two markets can share a date (decision 25's overlap), so a tap on one stall's dish must
