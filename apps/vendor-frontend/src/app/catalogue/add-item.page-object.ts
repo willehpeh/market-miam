@@ -287,6 +287,15 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return this.press(within(this.priceLossSheet()).getByRole('button', { name: 'Enregistrer quand même' }));
   }
 
+  queryCancelPriceLossButton(): HTMLElement | null {
+    const sheet = this.queryPriceLossSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Annuler' });
+  }
+
+  cancelPriceLoss(): this {
+    return this.press(within(this.priceLossSheet()).getByRole('button', { name: 'Annuler' }));
+  }
+
   private priceLossSheet(): HTMLElement {
     return screen.getByRole('dialog', { name: 'Ces tarifs ne s’appliqueront plus' });
   }
