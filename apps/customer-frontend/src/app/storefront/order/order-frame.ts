@@ -42,6 +42,12 @@ export function leadsBackToTheStorefront(frame: OrderFrame): boolean {
   return FRAMES_LEADING_BACK.includes(frame);
 }
 
+const FRAMES_PAID_FOR: OrderFrame[] = ['code', 'handed-over', 'not-collected'];
+
+export function isPaidFor(frame: OrderFrame): boolean {
+  return FRAMES_PAID_FOR.includes(frame);
+}
+
 export function frameOf(order: FollowedOrder): OrderFrame {
   if (order.state === 'not-placed') {
     return order.reason === 'sold-out' ? 'sold-out' : 'ordering-closed';
