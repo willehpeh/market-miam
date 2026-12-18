@@ -362,6 +362,15 @@ type ItemModel = { name: string; price: string; description: string; variants: F
       <dialog #priceLoss aria-labelledby="price-loss-heading" class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40">
         <div class="flex flex-col gap-4 p-5 pb-8">
           <h2 id="price-loss-heading" class="text-2xl leading-8 text-ink">Ces tarifs ne s’appliqueront plus</h2>
+          <p class="text-ink-soft">
+            Vous avez renommé des formats qui ont leur propre prix sur certains marchés. Une fois enregistrés, ils y seront vendus au prix de la carte :
+          </p>
+          <ul class="flex flex-col gap-2 text-ink">
+            @for (rename of renamesLosingPrices(); track rename.formerName) {
+              <li><strong>{{ rename.name }}</strong> (avant {{ rename.formerName }}) : {{ rename.pricedAt.join(', ') }}</li>
+            }
+          </ul>
+          <p class="text-ink-soft">Pour leur redonner un prix à part, passez par les <strong>Tarifs</strong> de chaque marché.</p>
         </div>
       </dialog>
     </mm-card>
@@ -491,21 +500,24 @@ export class AddItem {
     }
   }
 
-  private readonly renamesLosingPrices = computed(() => {
+  protected readonly renamesLosingPrices = computed(() => {
     const dish = this.dish();
     if (!dish || this.mode() !== 'variants') {
       return [];
     }
     const listed = new Map(dish.variants().map((variant) => [variant.id ?? variant.name, variant.name]));
-    const marketIds = [...new Set(this.schedules.schedules().map((schedule) => schedule.marketId))];
+    const markets = new Map(this.schedules.schedules().map((schedule) => [schedule.marketId, schedule.market.name]));
     return this.fields()
       .value()
       .variants.filter((row) => listed.has(row.id) && listed.get(row.id) !== row.name.trim())
-      .filter((row) =>
-        marketIds.some((marketId) =>
-          DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(listed.get(row.id) ?? '') !== undefined,
-        ),
-      );
+      .map((row) => {
+        const formerName = listed.get(row.id) ?? '';
+        const pricedAt = [...markets]
+          .filter(([marketId]) => DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(formerName) !== undefined)
+          .map(([, name]) => name);
+        return { name: row.name.trim(), formerName, pricedAt };
+      })
+      .filter((rename) => rename.pricedAt.length > 0);
   });
 
   protected formatNameFlagged(index: number): boolean {

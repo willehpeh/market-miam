@@ -273,6 +273,11 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return screen.queryByRole('dialog', { name: 'Ces tarifs ne s’appliqueront plus' });
   }
 
+  priceLosses(): HTMLElement[] {
+    const sheet = this.queryPriceLossSheet();
+    return sheet ? within(sheet).queryAllByRole('listitem') : [];
+  }
+
   add(): this {
     return this.press(this.addButton());
   }
