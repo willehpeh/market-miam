@@ -782,6 +782,20 @@ describe('AddItem', () => {
         expect(feeds.catalogue.revisedItem).toBeUndefined();
         expect(page.formatNames()[0]).toHaveValue('Reine');
       });
+
+      it.each([
+        ['a renamed format no market prices', (page: AddItemPageObject) => page.enterFormat(2, 'Diavola')],
+        ['a deleted format a market priced', (page: AddItemPageObject) => page.addFormat().enterFormat(3, 'Calzone', '11,00').askToDeleteFormat(1).confirmFormatDelete(1)],
+      ])('saves with no sheet for %s', async (_, change) => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        change(page);
+
+        page.save();
+
+        expect(page.queryPriceLossSheet()).toBeNull();
+        expect(feeds.catalogue.revisedItem).toBeDefined();
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {
