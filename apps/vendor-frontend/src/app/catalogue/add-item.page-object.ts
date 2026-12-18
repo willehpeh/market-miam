@@ -269,6 +269,10 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return screen.getByRole('link', { name: /catalogue/i });
   }
 
+  queryPriceLossSheet(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Ces tarifs ne s’appliqueront plus' });
+  }
+
   add(): this {
     return this.press(this.addButton());
   }

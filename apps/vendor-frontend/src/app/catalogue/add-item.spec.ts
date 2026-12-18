@@ -2,6 +2,9 @@ import { screen } from '@testing-library/angular';
 import { AddItemPageObject } from './add-item.page-object';
 import { catalogueOf, FakeCatalogueFacade } from './fake.catalogue.facade';
 import { CatalogueItemView } from './catalogue';
+import { pricesOf } from '../market-prices/fake.market-prices.facade';
+import { schedulesOf } from '../markets/fake.market-schedule.facade';
+import { MarketScheduleView } from '../markets/market-schedules';
 
 const anImage = () => new File(['bytes'], 'plat.jpg', { type: 'image/jpeg' });
 
@@ -25,6 +28,15 @@ const pizza: CatalogueItemView = {
     { id: 'pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
   ],
 };
+
+const schedule = (marketId: string, name: string): MarketScheduleView => ({
+  scheduleId: `schedule-${marketId}`,
+  marketId,
+  market: { name, codePostal: '75011', town: 'Paris' },
+  startDate: '2026-07-15',
+  days: [{ day: 'TUE', startTime: '08:00', endTime: '13:00' }],
+  frequency: { weeks: 1 },
+});
 
 describe('AddItem', () => {
   it('starts a fresh item, clearing any leftover photo state', async () => {
@@ -701,6 +713,26 @@ describe('AddItem', () => {
       page.save();
 
       expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['margherita', 'pepperoni']);
+    });
+
+    describe('a renamed format a market prices', () => {
+      const priced = () => ({
+        catalogue: catalogueOf(pizza),
+        prices: pricesOf({ 'market-1': { 'item-1': { Margherita: 1000 } } }),
+        schedules: schedulesOf(schedule('market-1', 'Marché de Belleville')),
+        itemId: 'item-1',
+      });
+
+      it('asks to confirm the save, sending nothing yet', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine');
+
+        page.save();
+
+        expect(page.queryPriceLossSheet()).toBeInTheDocument();
+        expect(feeds.catalogue.revisedItem).toBeUndefined();
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {

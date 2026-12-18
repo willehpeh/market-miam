@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyEach, applyWhen, form, FormField, required, validate } from '@angular/forms/signals';
 import { ITEM_PHOTO_PREVIEW_TRANSFORMATION } from '@market-miam/common';
@@ -16,6 +16,9 @@ import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
 import { VariantView } from './catalogue';
+import { MarketPricesFacade } from '../market-prices/market-prices.facade';
+import { DishMarketPrices } from '../market-prices/dish-market-price';
+import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 
 type FormatModel = { id: string; name: string; price: string; description: string };
 // Named because the model signal below is a linkedSignal whose computation returns its
@@ -356,12 +359,20 @@ type ItemModel = { name: string; price: string; description: string; variants: F
         }
       </form>
       }
+      <dialog #priceLoss aria-labelledby="price-loss-heading" class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40">
+        <div class="flex flex-col gap-4 p-5 pb-8">
+          <h2 id="price-loss-heading" class="text-2xl leading-8 text-ink">Ces tarifs ne s’appliqueront plus</h2>
+        </div>
+      </dialog>
     </mm-card>
   `,
 })
 export class AddItem {
   private readonly catalogue = inject(CatalogueFacade);
+  private readonly prices = inject(MarketPricesFacade);
+  private readonly schedules = inject(MarketScheduleFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly priceLossSheet = viewChild.required<ElementRef<HTMLDialogElement>>('priceLoss');
 
   // The route decides which screen this is, not the store: a link naming a dish is an
   // edit even before the dish has arrived. Deciding it from store contents is what let a
@@ -474,7 +485,28 @@ export class AddItem {
     this.catalogue.beginItem();
     // Warm-only in the facade. No guard does this for the screen any more.
     this.catalogue.load();
+    if (this.isEditing) {
+      this.prices.load();
+      this.schedules.load();
+    }
   }
+
+  private readonly renamesLosingPrices = computed(() => {
+    const dish = this.dish();
+    if (!dish || this.mode() !== 'variants') {
+      return [];
+    }
+    const listed = new Map(dish.variants().map((variant) => [variant.id ?? variant.name, variant.name]));
+    const marketIds = [...new Set(this.schedules.schedules().map((schedule) => schedule.marketId))];
+    return this.fields()
+      .value()
+      .variants.filter((row) => listed.has(row.id) && listed.get(row.id) !== row.name.trim())
+      .filter((row) =>
+        marketIds.some((marketId) =>
+          DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(listed.get(row.id) ?? '') !== undefined,
+        ),
+      );
+  });
 
   protected formatNameFlagged(index: number): boolean {
     return this.attempt.flags(this.fields.variants[index].name(), (tried) => tried.dish.variants[index]?.name);
@@ -532,6 +564,10 @@ export class AddItem {
     }
     const allergens = this.allergens();
     if (allergens === null) {
+      return;
+    }
+    if (this.renamesLosingPrices().length) {
+      this.priceLossSheet().nativeElement.showModal();
       return;
     }
     const pricing = this.typedPricing();
