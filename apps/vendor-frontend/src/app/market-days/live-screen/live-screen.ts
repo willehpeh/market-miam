@@ -15,11 +15,12 @@ import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
 import { DayPhaseLabel } from './day-phase-label';
+import { PauseOrders } from '../pause/pause-orders';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -45,12 +46,7 @@ import { DayPhaseLabel } from './day-phase-label';
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
           @if (takesOrders()) {
-            <button type="button" class="quiet shrink-0 px-3 py-2 text-sm">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
-                <path d="M9 5v14M15 5v14" />
-              </svg>
-              Pause
-            </button>
+            <mm-pause-orders />
           }
         </header>
         @if (paymentsBlocked()) {

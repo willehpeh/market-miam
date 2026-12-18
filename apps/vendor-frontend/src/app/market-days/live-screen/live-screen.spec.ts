@@ -977,4 +977,15 @@ describe('LiveScreen', () => {
 
     expect(page.queryPauseButton()).toBeNull();
   });
+
+  it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+
+    page.openPause();
+
+    expect(page.queryPauseSheet()).toBeInTheDocument();
+    expect(page.pauseFor()).toBeChecked();
+    expect(page.pauseMinutes()).toHaveTextContent('15');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/12h05/);
+  });
 });
