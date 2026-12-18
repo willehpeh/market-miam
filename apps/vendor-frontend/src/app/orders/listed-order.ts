@@ -88,11 +88,15 @@ export class ListedOrder {
   }
 
   closedUnanswered(): boolean {
-    return ['cancelled', 'expired', 'released'].includes(this.view.state);
+    return ['cancelled', 'expired', 'released', 'captured-by-hand'].includes(this.view.state);
   }
 
   wasAccepted(): boolean {
     return this.view.acceptedAt !== undefined;
+  }
+
+  wasCapturedByHand(): boolean {
+    return this.view.state === 'captured-by-hand';
   }
 
   wasReleased(): boolean {
