@@ -13,7 +13,7 @@ import { MarketDay } from '../market-day';
       </svg>
       <p id="orders-paused" class="grow font-bold text-ink">
         @if (day().pausedUntil(); as until) {
-          Commandes en pause jusqu’à {{ until }}
+          Commandes en pause jusqu’à&nbsp;{{ until }}
         } @else {
           Commandes en pause
         }
