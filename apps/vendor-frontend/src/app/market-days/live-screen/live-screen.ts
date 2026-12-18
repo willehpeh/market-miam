@@ -10,7 +10,7 @@ import { ClosedNotice } from '../closed-notice';
 import { ReopenStand } from '../reopen-stand';
 import { Dish } from '../../catalogue/dish';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
-import { OpenStripe } from '../../payment-account/open-stripe';
+import { PaymentsBlocked } from '../../payment-account/payments-blocked';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
 import { DayPhaseLabel } from './day-phase-label';
@@ -18,7 +18,7 @@ import { DayPhaseLabel } from './day-phase-label';
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, DayPhaseLabel, OpenStripe, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, DayPhaseLabel, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -45,13 +45,7 @@ import { DayPhaseLabel } from './day-phase-label';
           </h1>
         </header>
         @if (paymentsBlocked()) {
-          <div role="alert" class="mx-auto mb-3 max-w-4xl px-4">
-            <div class="flex flex-col gap-1 rounded-card border border-danger bg-danger-soft px-4 py-3">
-              <p class="font-bold text-ink">Les paiements sont bloqués sur votre compte Stripe.</p>
-              <p class="text-sm text-ink">Vous ne recevez plus de commandes. Celles déjà payées sont à remettre comme d’habitude.</p>
-              <mm-open-stripe class="mt-2" [opening]="paymentAccount.openingStripe()" [failed]="paymentAccount.openingFailed()" (open)="paymentAccount.openStripe()" />
-            </div>
-          </div>
+          <mm-payments-blocked />
         }
         @if (hasTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
@@ -180,7 +174,7 @@ import { DayPhaseLabel } from './day-phase-label';
 export class LiveScreen {
   private readonly marketDays = inject(MarketDayFacade);
   private readonly catalogue = inject(CatalogueFacade);
-  protected readonly paymentAccount = inject(PaymentAccountFacade);
+  private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
   private readonly route = inject(ActivatedRoute);
 

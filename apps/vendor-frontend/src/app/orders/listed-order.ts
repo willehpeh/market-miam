@@ -71,6 +71,10 @@ export class ListedOrder {
     return this.view.customerName;
   }
 
+  state(): string {
+    return this.view.state;
+  }
+
   awaitsAnswer(): boolean {
     return this.view.state === 'awaiting-answer';
   }
@@ -87,28 +91,12 @@ export class ListedOrder {
     return this.view.unsent === true;
   }
 
-  closedUnanswered(): boolean {
+  awaitsDismissal(): boolean {
     return ['cancelled', 'expired', 'released', 'captured-by-hand', 'withdrawn'].includes(this.view.state);
   }
 
   wasAccepted(): boolean {
     return this.view.acceptedAt !== undefined;
-  }
-
-  wasWithdrawn(): boolean {
-    return this.view.state === 'withdrawn';
-  }
-
-  wasCapturedByHand(): boolean {
-    return this.view.state === 'captured-by-hand';
-  }
-
-  wasReleased(): boolean {
-    return this.view.state === 'released';
-  }
-
-  wasCancelled(): boolean {
-    return this.view.state === 'cancelled';
   }
 
   awaitsPayment(): boolean {

@@ -9,7 +9,7 @@ import { OrdersFacade } from './orders.facade';
   host: {
     role: 'article',
     class: 'flex flex-col gap-2 rounded-card border px-4 py-3',
-    '[class]': "order().closedUnanswered() ? 'border-dashed border-line-strong bg-surface-sunk' : 'border-line bg-surface'",
+    '[class]': "order().awaitsDismissal() ? 'border-dashed border-line-strong bg-surface-sunk' : 'border-line bg-surface'",
     '[class.border-l-4]': 'order().awaitsHandOver() || urgent()',
     '[class.border-l-warn]': 'order().awaitsPayment()',
     '[class.border-l-success]': 'order().isPaid()',
@@ -65,18 +65,24 @@ import { OrdersFacade } from './orders.facade';
         <button type="button" class="quiet" (click)="orders.takeBack(order().orderId())">Annuler</button>
         <div class="drain running" aria-hidden="true"><span></span></div>
       </div>
-    } @else if (order().closedUnanswered()) {
+    } @else if (order().awaitsDismissal()) {
       <p class="text-ink">
-        @if (order().wasCancelled()) {
-          Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
-        } @else if (order().wasWithdrawn()) {
-          Retirée : votre compte ne prend plus de paiements. Rien n’est débité.
-        } @else if (order().wasCapturedByHand()) {
-          Encaissée depuis Stripe sans avoir été acceptée : remboursée.
-        } @else if (order().wasReleased()) {
-          Paiement annulé. Rien n’est débité.
-        } @else {
-          Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
+        @switch (order().state()) {
+          @case ('cancelled') {
+            Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
+          }
+          @case ('withdrawn') {
+            Retirée : votre compte ne prend plus de paiements. Rien n’est débité.
+          }
+          @case ('captured-by-hand') {
+            Encaissée depuis Stripe sans avoir été acceptée : remboursée.
+          }
+          @case ('released') {
+            Paiement annulé. Rien n’est débité.
+          }
+          @case ('expired') {
+            Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
+          }
         }
       </p>
       <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
