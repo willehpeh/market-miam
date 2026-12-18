@@ -1,0 +1,59 @@
+import { provideRouter } from '@angular/router';
+import { render, RenderResult } from '@testing-library/angular';
+import { PageObject } from '../../core/page-object';
+import { BasketFacade } from '../basket/basket.facade';
+import { FakeBasketFacade } from '../basket/fake.basket.facade';
+import { FakeStorefrontFacade } from '../fake.storefront.facade';
+import { StorefrontFacade } from '../storefront.facade';
+import { FakeOrderFacade } from './fake.order.facade';
+import { OrderAddress } from './order';
+import { OrderFacade } from './order.facade';
+import { OrderPage } from './order-page';
+
+export class OrderPageObject extends PageObject<OrderPage> {
+  private constructor(view: RenderResult<OrderPage>) {
+    super(view);
+  }
+
+  static async render({
+    address,
+    order,
+    storefront,
+  }: {
+    address: OrderAddress;
+    order: FakeOrderFacade;
+    storefront: StorefrontFacade;
+  }): Promise<OrderPageObject> {
+    const view = await render(OrderPage, {
+      componentInputs: address,
+      providers: [
+        provideRouter([]),
+        { provide: StorefrontFacade, useValue: storefront },
+        { provide: BasketFacade, useValue: new FakeBasketFacade() },
+        { provide: OrderFacade, useValue: order },
+      ],
+    });
+    return new OrderPageObject(view);
+  }
+
+  leave(): void {
+    this.view.fixture.destroy();
+  }
+}
+
+export function storefrontNamed(name: string): FakeStorefrontFacade {
+  const storefront = new FakeStorefrontFacade();
+  storefront.holding({
+    status: 'published',
+    editeur: null,
+    vatExempt: false,
+    name,
+    description: '',
+    phone: '',
+    coverReference: null,
+    socialImageUrl: null,
+    items: [],
+    upcomingMarkets: [],
+  });
+  return storefront;
+}
