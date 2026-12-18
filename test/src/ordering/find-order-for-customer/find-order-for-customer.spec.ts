@@ -30,6 +30,23 @@ describe('Find Order For Customer', () => {
     expect(await find()).toMatchObject({ state: 'awaiting-answer' });
   });
 
+  it('answers an order awaiting an answer with its lines, each priced in total, and its total', async () => {
+    given(orderPlaced({
+      lines: [
+        { dishId: 'bourguignon-id', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
+        { dishId: 'pizza-id', variantId: 'pepperoni-id', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
+      ],
+    }));
+
+    expect(await find()).toMatchObject({
+      lines: [
+        { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
+        { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
+      ],
+      total: 3800,
+    });
+  });
+
   it('answers an order accepted, its payment not yet taken', async () => {
     given(orderPlaced(), orderAccepted());
 
