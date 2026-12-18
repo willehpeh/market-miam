@@ -1097,4 +1097,22 @@ describe('LiveScreen', () => {
     expect(page.queryPaymentsBlocked()).toBeInTheDocument();
     expect(page.queryPauseBanner()).toBeInTheDocument();
   });
+
+  it('greys out + once the pause lasts to the end of the market', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('12:40'));
+    page.openPause();
+
+    page.lengthenPause();
+
+    expect(page.lengthenPauseButton()).toBeDisabled();
+  });
+
+  it('greys out – once the pause is down to 5 minutes', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+    page.openPause();
+
+    page.shortenPause().shortenPause();
+
+    expect(page.shortenPauseButton()).toBeDisabled();
+  });
 });

@@ -23,6 +23,10 @@ export class PauseLength {
     return new PauseLength(this.minutes() - STEP, this.from, this.marketEnd);
   }
 
+  isShortest(): boolean {
+    return this.minutes() === STEP;
+  }
+
   lastsToTheEnd(): boolean {
     return this.minutes() >= this.minutesLeft();
   }

@@ -337,12 +337,20 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.pauseSheet()).getByRole('status');
   }
 
+  lengthenPauseButton(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de plus' });
+  }
+
   lengthenPause(): this {
-    return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de plus' }));
+    return this.press(this.lengthenPauseButton());
+  }
+
+  shortenPauseButton(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de moins' });
   }
 
   shortenPause(): this {
-    return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de moins' }));
+    return this.press(this.shortenPauseButton());
   }
 
   queryPauseUntilResumed(): HTMLElement | null {

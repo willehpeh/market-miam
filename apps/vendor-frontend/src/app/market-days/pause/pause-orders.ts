@@ -25,9 +25,9 @@ import { PauseLength } from './pause-length';
               Pendant
             </label>
             <div class="flex items-center gap-2">
-              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" (click)="shorten()">–</button>
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" [disabled]="length().isShortest()" (click)="shorten()">–</button>
               <output class="w-16 text-center font-bold tabular-nums">{{ length().minutes() }} min</output>
-              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" (click)="lengthen()">+</button>
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" [disabled]="length().lastsToTheEnd()" (click)="lengthen()">+</button>
             </div>
             <p id="pause-resumes" class="basis-full pl-8 text-sm text-ink-soft">
               @if (length().lastsToTheEnd()) {
