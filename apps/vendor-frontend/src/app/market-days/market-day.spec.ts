@@ -503,6 +503,18 @@ describe('MarketDays', () => {
       expect(req.request.body).toEqual({ soldOut: false });
       req.flush(null);
     });
+
+    it('moves the variant before the request settles, and never refetches', () => {
+      facade.load();
+      httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([{ itemId: 'item-1' }]));
+
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'six');
+
+      expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(true);
+      httpCtrl.expectOne(variantAvailability('six')).flush(null);
+      expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(true);
+      httpCtrl.expectNone('/api/market-days/upcoming');
+    });
   });
 
   // Availability's shape for the same reasons (decision 44): a vendor packing up on bad
