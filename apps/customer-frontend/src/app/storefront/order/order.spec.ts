@@ -121,6 +121,21 @@ describe('Order', () => {
       httpCtrl.expectNone(({ url }) => isOrderRead(url));
     });
 
+    it.each<[string, () => void]>([
+      ['a server error', () => httpCtrl.expectOne(({ url }) => isOrderRead(url)).flush(null, { status: 500, statusText: 'Server Error' })],
+      ['a lost connection', () => httpCtrl.expectOne(({ url }) => isOrderRead(url)).error(new ProgressEvent('error'))],
+    ])('keeps the order it holds after %s, and asks again 30 seconds later', (_, fail) => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+      vi.advanceTimersByTime(30_000);
+      fail();
+
+      expect(order.followed()).toEqual(AWAITING_ANSWER);
+      vi.advanceTimersByTime(30_000);
+      answer(ACCEPTED);
+    });
+
     it('gives an order still not known up after 2 minutes, holding it as not found, and stops asking', () => {
       visit();
       order.follow(ORDER_PAGE);
