@@ -2,6 +2,10 @@ import { fireEvent, render, RenderResult, screen } from '@testing-library/angula
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { AddSchedule } from './add-schedule';
+import { OrdersFacade } from '../orders/orders.facade';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
+import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
 import { MarketScheduleFacade } from './market-schedule.facade';
 import { FakeMarketScheduleFacade } from './fake.market-schedule.facade';
 
@@ -13,12 +17,23 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
   }
 
   // Adds a market without a scheduleId, edits that schedule with one.
-  static async render({ markets = new FakeMarketScheduleFacade(), scheduleId }: { markets?: MarketScheduleFacade; scheduleId?: string } = {}) {
+  static async render({
+    markets = new FakeMarketScheduleFacade(),
+    orders = new FakeOrdersFacade(),
+    paymentAccount = new FakePaymentAccountFacade(),
+    scheduleId,
+  }: { markets?: MarketScheduleFacade; orders?: OrdersFacade; paymentAccount?: PaymentAccountFacade; scheduleId?: string } = {}) {
     const route = scheduleId
       ? [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ scheduleId }) } } }]
       : [];
     const view = await render(AddSchedule, {
-      providers: [provideRouter([]), { provide: MarketScheduleFacade, useValue: markets }, ...route],
+      providers: [
+        provideRouter([]),
+        { provide: MarketScheduleFacade, useValue: markets },
+        { provide: OrdersFacade, useValue: orders },
+        { provide: PaymentAccountFacade, useValue: paymentAccount },
+        ...route,
+      ],
     });
     return new AddSchedulePageObject(view);
   }
