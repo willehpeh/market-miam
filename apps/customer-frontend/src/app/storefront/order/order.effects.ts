@@ -1,7 +1,7 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { EMPTY, filter, fromEvent, interval, map, merge, Observable, startWith, switchMap, takeUntil, withLatestFrom } from 'rxjs';
+import { catchError, EMPTY, filter, fromEvent, interval, map, merge, Observable, startWith, switchMap, takeUntil, withLatestFrom } from 'rxjs';
 import { StorefrontHost } from '../../core/storefront-host';
 import { changesOnItsOwn, FollowedOrder, givenUpAfter, OrderAddress, Orders } from './order';
 import { FollowOrder, LeaveOrder, OrderAnswered } from './order.actions';
@@ -32,7 +32,7 @@ export class OrderEffects {
     const followedAt = Date.now();
     return merge(this.whileItChangesOnItsOwn(), this.backInView()).pipe(
       startWith(null),
-      switchMap(() => this.orders.at(subdomain, address)),
+      switchMap(() => this.orders.at(subdomain, address).pipe(catchError(() => EMPTY))),
       map((order) => givenUpAfter(order, Date.now() - followedAt)),
     );
   }
