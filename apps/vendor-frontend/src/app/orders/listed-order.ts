@@ -117,7 +117,7 @@ export class ListedOrder {
   }
 
   isUrgentAt(now: string): boolean {
-    return this.awaitsAnswer() && minutesOf(this.view.answerBy) - minutesOf(now) <= MINUTES_OF_URGENCY;
+    return this.awaitsAnswer() && !this.isHeld() && minutesOf(this.view.answerBy) - minutesOf(now) <= MINUTES_OF_URGENCY;
   }
 
   awaitsHandOver(): boolean {
