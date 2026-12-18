@@ -69,6 +69,8 @@ import { OrdersFacade } from './orders.facade';
       <p class="text-ink">
         @if (order().wasCancelled()) {
           Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
+        } @else if (order().wasWithdrawn()) {
+          Retirée : votre compte ne prend plus de paiements. Rien n’est débité.
         } @else if (order().wasCapturedByHand()) {
           Encaissée depuis Stripe sans avoir été acceptée : remboursée.
         } @else if (order().wasReleased()) {

@@ -225,7 +225,6 @@ describe('LiveScreen', () => {
   it.each([
     'not-collected',
     'refused',
-    'withdrawn',
     'refused-by-closing',
     'forfeited',
     'refunded',
@@ -420,6 +419,15 @@ describe('LiveScreen', () => {
     expect(page.queryNewOrders()).toBeInTheDocument();
     const order = within(page.newOrders()).getByRole('article');
     expect(order).toHaveTextContent('Encaissée depuis Stripe sans avoir été acceptée : remboursée.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('keeps an order withdrawn as the account stopped taking payments under Nouvelles, saying so', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'withdrawn' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Retirée : votre compte ne prend plus de paiements. Rien n’est débité.');
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
