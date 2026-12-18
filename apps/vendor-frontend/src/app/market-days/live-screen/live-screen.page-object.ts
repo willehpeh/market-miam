@@ -153,6 +153,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(order).getByRole('button', { name: 'Annuler' }));
   }
 
+  queryPaymentsBlocked(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
