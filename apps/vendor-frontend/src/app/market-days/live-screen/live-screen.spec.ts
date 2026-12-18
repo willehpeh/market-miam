@@ -532,6 +532,22 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
+  it.each([
+    ['refunded', 'n° 12 · remboursée.'],
+    ['disputed', 'n° 12 · paiement contesté par le client.'],
+    ['forfeited', 'n° 12 · remboursée à la fermeture du stand.'],
+  ] as const)('says an order %s is not to be handed over, its digits cleared', async (outcome, said) => {
+    const orders = todaysOrders({ number: 12, state: outcome });
+    orders.answeringCode('123456', { outcome, order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryFoundOrder()).toHaveTextContent(said);
+    expect(page.queryFoundOrder()).toHaveTextContent('Ne pas remettre.');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
