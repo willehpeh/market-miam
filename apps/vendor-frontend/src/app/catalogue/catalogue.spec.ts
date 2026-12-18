@@ -443,7 +443,7 @@ describe('Catalogue', () => {
     expect(req.request.body).toEqual({ name: 'Pizza', description: '', variants, allergens: [] });
     req.flush(null);
 
-    expect(facade.items()[0].pricing().value()).toEqual({ variants });
+    expect(facade.items()[0].pricing().value()).toEqual({ variants: variants.map((variant) => ({ id: variant.name, ...variant })) });
   });
 
   it('returns to the catalogue once the item is revised', async () => {
