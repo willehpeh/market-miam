@@ -38,6 +38,10 @@ class TodaysOrdersOverHttp {
     return this.api.expectOne((request) => request.method === 'POST' && request.url.startsWith(`/api/orders/today/${marketId}/${orderId}/`));
   }
 
+  readsOf(marketId: string): number {
+    return this.api.match(`/api/orders/today?market=${marketId}`).length;
+  }
+
   codeEntered(marketId: string): TestRequest {
     return this.api.expectOne(`/api/orders/today/${marketId}/enter-code`);
   }
@@ -177,5 +181,14 @@ describe('Codes entered, sent over HTTP', () => {
     http.orders.enterCode('market-1', '123456');
 
     expect(http.codesSent()).toEqual([{ url: '/api/orders/today/market-1/enter-code', body: { code: '123456' } }]);
+  });
+
+  it('reads the market’s orders again once a code hands one over', () => {
+    const http = new TodaysOrdersOverHttp();
+    http.orders.enterCode('market-1', '123456');
+
+    http.codeEntered('market-1').flush({ outcome: 'collected', order: { number: 12, lines: [] } });
+
+    expect(http.readsOf('market-1')).toBe(1);
   });
 });
