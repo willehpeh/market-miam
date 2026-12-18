@@ -661,6 +661,48 @@ describe('AddItem', () => {
       expect(ids?.[2]).not.toMatch(/margherita|pepperoni/);
     });
 
+    it('keeps a renamed format’s ID', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.enterFormat(1, 'Reine');
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['margherita', 'pepperoni']);
+    });
+
+    it('keeps a moved format’s ID', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.moveFormatDown(1);
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['pepperoni', 'margherita']);
+    });
+
+    it('gives a new ID to a format deleted and added again under the same name', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.addFormat().askToDeleteFormat(1).confirmFormatDelete(1).enterFormat(2, 'Margherita', '9,00');
+
+      page.save();
+
+      const ids = catalogue.revisedItem?.variants?.map((variant) => variant.id);
+      expect(ids?.[0]).toBe('pepperoni');
+      expect(ids?.[1]).not.toBe('margherita');
+    });
+
+    it('keeps the formats’ IDs through a switch to one price and back', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.chooseSinglePrice().chooseSeveralFormats();
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['margherita', 'pepperoni']);
+    });
+
     it('uploads a newly picked photo under the existing item id', async () => {
       const catalogue = catalogueOf(existing);
       const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
