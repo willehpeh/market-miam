@@ -15,8 +15,8 @@ As of 2026-12-18.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first: next,
-  item 3, the vendor app, from closing the stand once today's list is clear; item 2a, the admin app's alarm, waits on
-  the owner's design; item 1, the swap to live keys, on the gates below it
+  item 3, the storefront's status page; item 2a, the admin app's alarm, waits on the owner's design; item 1, the swap to
+  live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -69,15 +69,13 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: closing the stand and changing a schedule blocked while today's list isn't clear, in
-   `docs/CLEAR-LIST-SPECS.md`
-4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
+3. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
    (decided 2026-12-16), Checkout returning the customer to `/commande/:marketId/:date/:orderId`, the page asking
    again every few seconds while the order answers 404 (decided 2026-12-16); an order whose hold was
    released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
    `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
    basket refused as `paused`, saying until when from the live day's `pause`
-5. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+4. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); frame 8's
    sentence telling the vendor the customer is emailed of a hand-over without the code (decided 2026-12-17); the
