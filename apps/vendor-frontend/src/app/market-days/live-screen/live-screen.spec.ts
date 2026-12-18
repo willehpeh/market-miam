@@ -1000,4 +1000,14 @@ describe('LiveScreen', () => {
     page.shortenPause().shortenPause().shortenPause().shortenPause().shortenPause();
     expect(page.pauseFor()).toHaveAccessibleDescription(/11h55/);
   });
+
+  it('stops the pause’s stepper at the day’s end time, the pause lasting to the end of the market', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('12:40'));
+    page.openPause();
+
+    page.lengthenPause().lengthenPause().lengthenPause();
+
+    expect(page.pauseMinutes()).toHaveTextContent('20');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/fin du marché/);
+  });
 });
