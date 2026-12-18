@@ -137,11 +137,15 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
-10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
+10. the merchant's accounts: `EnabledAccount` and `DisabledAccount` near copies, the open issue carried by both when
+    it is apart from enabled or disabled, so one connected account whose small state varies only the checkout, the
+    card payments and the trading day; `NoAccount` answering `enabled()`, `disabled()` and both `withIssue…` with
+    itself, hiding a stream that can't happen (found 2026-12-18)
+11. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
     reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its runs head-sampled as the polls
     are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time indexed, a day's
     end re-armed when Market Days moves it (decided 2026-12-16)
-11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
+12. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
 
 ## Product
