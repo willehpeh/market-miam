@@ -1,7 +1,7 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 import { OrderAct, VendorActs } from './vendor-acts';
-import { CodeEntry } from './code-entry';
+import { CodeAnswer, CodeEntry } from './code-entry';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -21,6 +21,7 @@ export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ order
 export const HandOverWithoutCode = createAction('[Orders] Hand Over Without Code', props<{ marketId: string; orderId: string }>());
 export const HandOverUnsent = createAction('[Orders] Hand Over Unsent', props<{ orderId: string }>());
 export const EnterCode = createAction('[Orders] Enter Code', props<{ marketId: string; code: string }>());
+export const CodeAnswered = createAction('[Orders] Code Answered', props<{ marketId: string; code: string; answer: CodeAnswer }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
 
 export interface OrdersState {
@@ -54,6 +55,7 @@ export const ordersFeature = createFeature({
     on(AnswerUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
     on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
     on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
+    on(CodeAnswered, (state, { marketId, code, answer }) => ({ ...state, codeEntries: { ...state.codeEntries, [marketId]: { code, ...answer } } })),
     on(HandOverUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectActs, selectCodeEntries }) => ({

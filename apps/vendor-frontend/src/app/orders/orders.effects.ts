@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -59,13 +59,11 @@ export class OrdersEffects {
     ),
   );
 
-  enterCode$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(EnterCode),
-        mergeMap(({ marketId, code }) => this.orders.enterCode(marketId, code).pipe(ignoreElements())),
-      ),
-    { dispatch: false },
+  enterCode$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EnterCode),
+      mergeMap(({ marketId, code }) => this.orders.enterCode(marketId, code).pipe(map((answer) => CodeAnswered({ marketId, code, answer })))),
+    ),
   );
 
   pollMarketsOpenForOrders$ = createEffect(() =>
