@@ -584,6 +584,15 @@ describe('MarketDays', () => {
       req.flush(null);
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: { until: '12:10' }, items: [] });
     });
+
+    it('posts no minutes for an open-ended pause', () => {
+      facade.pause('market-1', '2026-08-15');
+
+      const req = httpCtrl.expectOne(pause);
+      expect(JSON.parse(JSON.stringify(req.request.body))).toEqual({});
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: {}, items: [] });
+    });
   });
 
   it('reads the unrated days from their own route', async () => {
