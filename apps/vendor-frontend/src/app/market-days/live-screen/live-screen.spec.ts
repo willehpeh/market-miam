@@ -508,6 +508,19 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
+  it('starts a new code with the next digit, the last order no longer shown, the keypad still open', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+    page.openKeypad().typeCode('123456');
+
+    page.typeCode('6');
+
+    expect(page.queryFoundOrder()).toBeNull();
+    expect(page.codeTyped()).toHaveTextContent(/^6$/);
+    expect(page.queryKeypad()).toBeInTheDocument();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
