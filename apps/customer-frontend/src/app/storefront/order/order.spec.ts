@@ -57,6 +57,19 @@ describe('Order', () => {
     expect(order.followed()).toEqual(AWAITING_ANSWER);
   });
 
+  it.each<[string, object]>([
+    ['awaits an answer', AWAITING_ANSWER],
+    ['is paid', { ...AWAITING_ANSWER, state: 'paid', code: '123456' }],
+  ])('asks again when the page comes back into view while the order %s', (_, held) => {
+    visit();
+    order.follow(ORDER_PAGE);
+    answer(held);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    answer(held);
+  });
+
   describe('every 30 seconds', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
