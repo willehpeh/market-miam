@@ -2,9 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { MarketDay } from '../market-day';
 import { Now } from '../../core/now';
 import { MarketDayFacade } from '../market-day.facade';
-import { formatTime } from '../../core/french-date';
-
-const STEP = 5;
+import { PauseLength } from './pause-length';
 
 @Component({
   selector: 'mm-pause-orders',
@@ -28,14 +26,14 @@ const STEP = 5;
             </label>
             <div class="flex items-center gap-2">
               <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" (click)="shorten()">–</button>
-              <output class="w-16 text-center font-bold tabular-nums">{{ minutes() }} min</output>
+              <output class="w-16 text-center font-bold tabular-nums">{{ length().minutes() }} min</output>
               <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" (click)="lengthen()">+</button>
             </div>
             <p id="pause-resumes" class="basis-full pl-8 text-sm text-ink-soft">
-              @if (lastsToTheEnd()) {
+              @if (length().lastsToTheEnd()) {
                 reprise à la fin du marché
               } @else {
-                reprise toute seule à {{ resumesAt() }}
+                reprise toute seule à {{ length().resumesAt() }}
               }
             </p>
           </div>
@@ -58,37 +56,20 @@ export class PauseOrders {
 
   readonly day = input.required<MarketDay>();
 
-  private readonly chosen = signal(15);
+  private readonly chosen = signal(PauseLength.OFFERED_FIRST);
   protected readonly untilResumed = signal(false);
 
-  private readonly minutesLeft = computed(() => {
-    const end = this.day().endsAt();
-    return end ? minutesOf(end) - minutesOf(this.now.time()()) : Infinity;
-  });
-
-  protected readonly minutes = computed(() => Math.max(STEP, Math.min(this.chosen(), this.minutesLeft())));
-
-  protected readonly lastsToTheEnd = computed(() => this.minutes() >= this.minutesLeft());
-
-  protected readonly resumesAt = computed(() => {
-    const at = minutesOf(this.now.time()()) + this.minutes();
-    return formatTime(`${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
-  });
+  protected readonly length = computed(() => new PauseLength(this.chosen(), this.now.time()(), this.day().endsAt()));
 
   protected pause(): void {
-    this.marketDays.pause(this.day().marketId(), this.day().date(), this.untilResumed() ? undefined : this.minutes());
+    this.marketDays.pause(this.day().marketId(), this.day().date(), this.untilResumed() ? undefined : this.length().minutes());
   }
 
   protected shorten(): void {
-    this.chosen.set(Math.max(STEP, this.minutes() - STEP));
+    this.chosen.set(this.length().shorter().minutes());
   }
 
   protected lengthen(): void {
-    this.chosen.set(this.minutes() + STEP);
+    this.chosen.set(this.length().longer().minutes());
   }
-}
-
-function minutesOf(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
 }
