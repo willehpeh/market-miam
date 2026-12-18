@@ -9,6 +9,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
+  private limiting = false;
   private refusedAs?: string;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly acts = signal<Record<string, OrderAct>>({});
@@ -41,8 +42,12 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.answeredCodes.set(code, answer);
   }
 
+  limitingCodes(): void {
+    this.limiting = true;
+  }
+
   enterCode(marketId: string, code: string): void {
-    const answer = this.answeredCodes.get(code) ?? { outcome: 'unmatched' };
+    const answer = this.answerTo(code);
     this.entries.update((entries) => ({ ...entries, [marketId]: { code, ...answer } }));
   }
 
@@ -97,6 +102,13 @@ export class FakeOrdersFacade implements OrdersFacade {
     if (!this.unreachable) {
       this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
+  }
+
+  private answerTo(code: string): CodeAnswer {
+    if (this.unreachable) {
+      return { outcome: 'unsent' };
+    }
+    return this.limiting ? { outcome: 'too-many' } : (this.answeredCodes.get(code) ?? { outcome: 'unmatched' });
   }
 
   private hold(orderId: string, answer: HeldAnswer): void {
