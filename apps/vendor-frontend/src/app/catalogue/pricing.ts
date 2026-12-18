@@ -1,7 +1,7 @@
 import { Euros } from '../core/euros';
 import { MarketPrice } from '../market-prices/market-prices';
 import { DishMarketPrice } from '../market-prices/dish-market-price';
-import { VariantView } from './catalogue';
+import { ListedVariant, VariantView } from './catalogue';
 
 export type PricingValue = { price: number } | { variants: VariantView[] };
 
@@ -51,8 +51,8 @@ export class NamedFormat implements Format {
     private readonly _price: Euros,
   ) {}
 
-  static of(view: VariantView): NamedFormat {
-    return new NamedFormat(view.id ?? view.name, view.name, view.description, Euros.ofCents(view.price));
+  static of(view: ListedVariant): NamedFormat {
+    return new NamedFormat(view.id, view.name, view.description, Euros.ofCents(view.price));
   }
 
   name(): string {
@@ -92,7 +92,7 @@ export interface Pricing {
 
 export const Pricing = {
   // The API answers with one of the two; a dish with neither breaks the domain's own rule.
-  of(item: { price?: number; variants?: VariantView[] }): Pricing {
+  of(item: { price?: number; variants?: ListedVariant[] }): Pricing {
     if (item.variants) {
       return new VariantPricing(item.variants.map((variant) => NamedFormat.of(variant)));
     }

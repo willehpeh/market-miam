@@ -15,7 +15,7 @@ import { Dish } from './dish';
 import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
-import { VariantView } from './catalogue';
+import { ListedVariant } from './catalogue';
 import { MarketPricesFacade } from '../market-prices/market-prices.facade';
 import { DishMarketPrices } from '../market-prices/dish-market-price';
 import { MarketScheduleFacade } from '../markets/market-schedule.facade';
@@ -509,20 +509,21 @@ export class AddItem {
     if (!dish || this.mode() !== 'variants') {
       return [];
     }
-    const listed = new Map(dish.variants().map((variant) => [variant.id ?? variant.name, variant.name]));
-    const markets = new Map(this.schedules.schedules().map((schedule) => [schedule.marketId, schedule.market.name]));
+    const formerNames = new Map(dish.variants().map((variant) => [variant.id, variant.name]));
     return this.fields()
       .value()
-      .variants.filter((row) => listed.has(row.id) && listed.get(row.id) !== row.name.trim())
-      .map((row) => {
-        const formerName = listed.get(row.id) ?? '';
-        const pricedAt = [...markets]
-          .filter(([marketId]) => DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(formerName) !== undefined)
-          .map(([, name]) => name);
-        return { name: row.name.trim(), formerName, pricedAt };
-      })
+      .variants.filter((row) => formerNames.has(row.id) && formerNames.get(row.id) !== row.name.trim())
+      .map((row) => ({ name: row.name.trim(), formerName: formerNames.get(row.id) ?? '' }))
+      .map((rename) => ({ ...rename, pricedAt: this.marketsPricing(dish, rename.formerName) }))
       .filter((rename) => rename.pricedAt.length > 0);
   });
+
+  private marketsPricing(dish: Dish, variantName: string): string[] {
+    const markets = new Map(this.schedules.schedules().map((schedule) => [schedule.marketId, schedule.market.name]));
+    return [...markets]
+      .filter(([marketId]) => DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(variantName) !== undefined)
+      .map(([, name]) => name);
+  }
 
   protected formatNameFlagged(index: number): boolean {
     return this.attempt.flags(this.fields.variants[index].name(), (tried) => tried.dish.variants[index]?.name);
@@ -613,8 +614,8 @@ function emptyFormat(): FormatModel {
   return { id: crypto.randomUUID(), name: '', price: '', description: '' };
 }
 
-function rowOf(variant: VariantView): FormatModel {
-  return { id: variant.id ?? variant.name, name: variant.name, description: variant.description, price: Euros.ofCents(variant.price).asTyped() };
+function rowOf(variant: ListedVariant): FormatModel {
+  return { id: variant.id, name: variant.name, description: variant.description, price: Euros.ofCents(variant.price).asTyped() };
 }
 
 function typedFormatsOf(dish: Dish | undefined): TypedFormat[] {
