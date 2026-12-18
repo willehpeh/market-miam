@@ -79,6 +79,12 @@ describe('LiveScreen', () => {
     expect(screen.queryByRole('tablist')).toBeNull();
   });
 
+  it('keeps its tabs once the account stops taking payments, while the day lists orders', async () => {
+    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
+
+    expect(screen.queryByRole('tablist')).toBeInTheDocument();
+  });
+
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
