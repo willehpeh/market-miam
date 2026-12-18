@@ -8,6 +8,7 @@ import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { Receipt } from './receipt';
 import { OrderAtTheStall } from './order-at-the-stall';
+import { VendorMarketDay } from './vendor-market-day';
 
 export type Hold = { paymentId: string; accountId: string };
 
@@ -118,7 +119,7 @@ export class PlacedOrder {
     }
   }
 
-  forCustomerAt(at: Instant, dayIsOver: boolean): OrderForCustomer {
+  forCustomerAt(at: Instant, day: VendorMarketDay): OrderForCustomer {
     const closure = this._closure ?? this._ending;
     if (closure) {
       return { state: closure };
@@ -128,7 +129,7 @@ export class PlacedOrder {
     }
     if (this._code) {
       const state = this._notCollected ? 'not-collected' : 'paid';
-      return dayIsOver ? { state } : { state, code: this._code };
+      return day.isOverAt(at) ? { state } : { state, code: this._code };
     }
     if (this._accepted) {
       return { state: 'accepted' };
