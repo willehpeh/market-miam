@@ -153,6 +153,15 @@ describe('Bilan', () => {
     expect(chosen('Samoussas')).toEqual(['Épuisé']);
   });
 
+  it('leaves unanswered a dish with only some of its variants sold out', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six'] } }));
+      catalogue.holding(samoussas);
+    });
+
+    expect(chosen('Samoussas')).toEqual([]);
+  });
+
   // A re-submit replaces, so a second sitting reads back what was recorded rather than
   // the service log the vendor already departed from once.
   it('reads back a bilan already recorded, over the sold-out mark', async () => {
