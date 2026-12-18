@@ -12,6 +12,7 @@ import {
   ChangeItemAvailabilityFailure, ChangeItemAvailabilitySuccess,
   ChangeStandClosure,
   ChangeVariantAvailability,
+  ChangeVariantAvailabilityFailure,
   ChangeStandClosureFailure, ChangeStandClosureSuccess, LoadMarketDay, LoadMarketDayFailure, LoadMarketDays,
   LoadMarketDaysFailure, LoadMarketDaysSuccess, LoadMarketDaySuccess,
   LoadUnratedMarketDays,
@@ -110,7 +111,10 @@ export class MarketDayEffects {
     this.actions$.pipe(
       ofType(ChangeVariantAvailability),
       concatMap(({ marketId, date, itemId, variantId, soldOut }) =>
-        this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(map(() => ChangeItemAvailabilitySuccess())),
+        this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(
+          map(() => ChangeItemAvailabilitySuccess()),
+          catchError(() => of(ChangeVariantAvailabilityFailure({ marketId, date, itemId, variantId, soldOut }))),
+        ),
       ),
     ),
   );
