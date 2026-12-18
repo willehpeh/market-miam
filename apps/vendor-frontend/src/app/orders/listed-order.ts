@@ -10,11 +10,6 @@ const HANDED_OVER_JUST_NOW = '24:00';
 
 const MINUTES_OF_URGENCY = 3;
 
-const minutesOf = (time: string): number => {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-};
-
 export type HeldAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
@@ -117,7 +112,7 @@ export class ListedOrder {
   }
 
   isUrgentAt(now: string): boolean {
-    return this.awaitsAnswer() && !this.isHeld() && minutesOf(this.view.answerBy) - minutesOf(now) <= MINUTES_OF_URGENCY;
+    return this.awaitsAnswer() && !this.isHeld() && this.minutesOf(this.view.answerBy) - this.minutesOf(now) <= MINUTES_OF_URGENCY;
   }
 
   awaitsHandOver(): boolean {
@@ -126,6 +121,11 @@ export class ListedOrder {
 
   newestHandedOverFirst(other: ListedOrder): number {
     return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
+  }
+
+  private minutesOf(time: string): number {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
   }
 
   private timeOf(at: string | undefined): string | undefined {
