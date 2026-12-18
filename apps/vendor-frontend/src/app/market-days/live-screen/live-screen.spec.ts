@@ -1071,4 +1071,20 @@ describe('LiveScreen', () => {
 
     expect(marketDays.resumptions).toEqual([{ marketId: 'market-1', date: '2026-08-15' }]);
   });
+
+  it('takes a timed pause’s word away once the phone’s clock reaches its end, Pause back', async () => {
+    const now = at('11:59');
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
+      paymentAccount: takingOrders(),
+      now,
+    });
+    expect(page.queryPauseBanner()).toBeInTheDocument();
+
+    now.isAt('12:00');
+    page.detectChanges();
+
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryPauseButton()).toBeInTheDocument();
+  });
 });

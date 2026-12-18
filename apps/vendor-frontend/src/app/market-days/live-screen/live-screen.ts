@@ -15,6 +15,7 @@ import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
 import { DayPhaseLabel } from './day-phase-label';
+import { Now } from '../../core/now';
 import { PauseOrders } from '../pause/pause-orders';
 import { OrdersPaused } from '../pause/orders-paused';
 
@@ -46,11 +47,11 @@ import { OrdersPaused } from '../pause/orders-paused';
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
-          @if (takesOrders() && !marketDay.isPaused()) {
+          @if (takesOrders() && !paused()) {
             <mm-pause-orders [day]="marketDay" />
           }
         </header>
-        @if (takesOrders() && marketDay.isPaused()) {
+        @if (takesOrders() && paused()) {
           <mm-orders-paused [day]="marketDay" />
         }
         @if (paymentsBlocked()) {
@@ -187,6 +188,7 @@ export class LiveScreen {
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly now = inject(Now);
 
   readonly dishesOpen = signal(false);
 
@@ -213,6 +215,7 @@ export class LiveScreen {
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && !!this.today()?.isOpenForOrders());
+  protected readonly paused = computed(() => !!this.today()?.isPausedAt(this.now.time()()));
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
