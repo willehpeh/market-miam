@@ -69,11 +69,11 @@ describe('PostgresUnitOfWork', () => {
     expect(releasedTimes()).toBe(1);
   });
 
-  it('inTransaction outside a transaction owns one: BEGIN, the work, verified COMMIT', async () => {
+  it('onOneConnection outside a transaction owns one: BEGIN, the work, verified COMMIT', async () => {
     const { pool, client, statements, releasedTimes } = fakePool();
     const handed: PoolClient[] = [];
 
-    await new PostgresUnitOfWork(pool).inTransaction(async (c) => {
+    await new PostgresUnitOfWork(pool).onOneConnection(async (c) => {
       handed.push(c);
       await c.query('WORK');
     });
@@ -83,12 +83,12 @@ describe('PostgresUnitOfWork', () => {
     expect(releasedTimes()).toBe(1);
   });
 
-  it('inTransaction inside a transaction joins it: same client, no second BEGIN/COMMIT', async () => {
+  it('onOneConnection inside a transaction joins it: same client, no second BEGIN/COMMIT', async () => {
     const { pool, client, statements } = fakePool();
     const uow = new PostgresUnitOfWork(pool);
 
     await uow.transaction(async () => {
-      await uow.inTransaction(async (c) => {
+      await uow.onOneConnection(async (c) => {
         expect(c).toBe(client);
         await c.query('WORK');
       });
@@ -143,11 +143,11 @@ describe('PostgresUnitOfWork', () => {
     expect(statements).toEqual(['pool:OUTSIDE', 'BEGIN', 'INSIDE', 'COMMIT']);
   });
 
-  it('rolls back an owned inTransaction when the work throws', async () => {
+  it('rolls back an owned onOneConnection when the work throws', async () => {
     const { pool, statements, releasedTimes } = fakePool();
 
     await expect(
-      new PostgresUnitOfWork(pool).inTransaction(async () => {
+      new PostgresUnitOfWork(pool).onOneConnection(async () => {
         throw new Error('append failed');
       }),
     ).rejects.toThrow('append failed');

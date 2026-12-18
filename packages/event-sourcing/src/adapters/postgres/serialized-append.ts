@@ -10,7 +10,7 @@ const APPEND_LOCK_KEY = 4_827_193;
 
 // The append protocol — lock, concurrency check, one multi-row INSERT — runnable on
 // any client inside any open transaction. Transaction lifecycle belongs to the
-// caller: PostgresEventStore runs this through PostgresUnitOfWork.inTransaction,
+// caller: PostgresEventStore runs this through PostgresUnitOfWork.onOneConnection,
 // which joins an ambient transaction or owns a fresh one, so the lock
 // (pg_advisory_xact_lock) scopes to whichever transaction this lands in.
 export class SerializedAppend {
