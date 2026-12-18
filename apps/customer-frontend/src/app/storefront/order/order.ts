@@ -8,9 +8,15 @@ export type PlacedOrder = { state: string; code?: string; lines: OrderLine[]; to
 
 export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
-export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' };
+export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' } | { state: 'not-found' };
+
+const GIVE_UP_AFTER_MS = 2 * 60_000;
 
 const STATES_CHANGING_ON_THEIR_OWN = ['not-yet-known', 'awaiting-answer', 'accepted'];
+
+export function givenUpAfter(order: FollowedOrder, waitedMs: number): FollowedOrder {
+  return order.state === 'not-yet-known' && waitedMs >= GIVE_UP_AFTER_MS ? { state: 'not-found' } : order;
+}
 
 export function changesOnItsOwn(order: FollowedOrder): boolean {
   return STATES_CHANGING_ON_THEIR_OWN.includes(order.state);
