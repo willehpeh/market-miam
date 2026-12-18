@@ -1,3 +1,4 @@
+import { Signal, signal } from '@angular/core';
 import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
@@ -31,8 +32,35 @@ function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   return facade;
 }
 
-function openOnATradingDay(orders: FakeOrdersFacade): Promise<LiveScreenPageObject> {
-  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders });
+abstract class Now {
+  abstract time(): Signal<string>;
+}
+
+class FakeNow implements Now {
+  private readonly at = signal('00:00');
+
+  time(): Signal<string> {
+    return this.at.asReadonly();
+  }
+
+  isAt(time: string): void {
+    this.at.set(time);
+  }
+}
+
+function at(time: string): FakeNow {
+  const now = new FakeNow();
+  now.isAt(time);
+  return now;
+}
+
+function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({
+    marketDays: arrived(day({ phase: 'trading' })),
+    paymentAccount: takingOrders(),
+    orders,
+    providers: [{ provide: Now, useValue: now }],
+  });
 }
 
 describe('LiveScreen', () => {
@@ -352,6 +380,12 @@ describe('LiveScreen', () => {
     page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
 
     expect(page.orderNumbers(page.handedOver())).toEqual(['12', '10']);
+  });
+
+  it('marks strong the deadline of an order awaiting an answer, 3 minutes or less from it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:49'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toHaveTextContent('réponse avant 11h52');
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {

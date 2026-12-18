@@ -40,7 +40,7 @@ import { OrdersFacade } from './orders.facade';
           } @else {
             reçue à {{ order().receivedAt() }}
             @if (order().awaitsAnswer()) {
-              · réponse avant {{ order().answerBy() }}
+              · <strong>réponse avant {{ order().answerBy() }}</strong>
             }
           }
         </p>
