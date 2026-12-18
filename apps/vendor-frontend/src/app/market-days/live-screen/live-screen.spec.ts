@@ -548,6 +548,15 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
+  it('says a code matches no paid order, its digits kept to be corrected', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryCodeAlert()).toBeInTheDocument();
+    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

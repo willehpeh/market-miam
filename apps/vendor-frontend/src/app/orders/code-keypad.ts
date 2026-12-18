@@ -43,6 +43,8 @@ const CODE_LENGTH = 6;
               }
             </ul>
           </article>
+        } @else {
+          <p role="alert">Aucune commande payée aujourd’hui n’a ce code. Vérifiez-le avec le client.</p>
         }
       }
       <output aria-label="Code saisi">{{ pairs() }}</output>
@@ -61,27 +63,28 @@ export class CodeKeypad {
   readonly marketId = input.required<string>();
 
   protected readonly digits = DIGITS;
-  private readonly typed = signal('');
+  private readonly typed = signal<string | null>(null);
   private readonly sent = signal('');
   private readonly entry = computed(() => this.orders.codeEntry(this.marketId()));
   protected readonly answer = computed(() => {
     const entry = this.entry()();
-    return this.typed() === '' && entry?.code === this.sent() ? entry : undefined;
+    return this.typed() === null && entry?.code === this.sent() ? entry : undefined;
   });
-  protected readonly pairs = computed(() => this.typed().match(/.{1,2}/g)?.join(' ') ?? '');
+  private readonly shown = computed(() => this.typed() ?? (this.answer()?.outcome === 'unmatched' ? this.sent() : ''));
+  protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 
   protected type(digit: string): void {
-    const code = this.typed() + digit;
+    const code = this.shown() + digit;
     if (code.length < CODE_LENGTH) {
       this.typed.set(code);
-      return;
+    } else if (code.length === CODE_LENGTH) {
+      this.sent.set(code);
+      this.typed.set(null);
+      this.orders.enterCode(this.marketId(), code);
     }
-    this.sent.set(code);
-    this.typed.set('');
-    this.orders.enterCode(this.marketId(), code);
   }
 
   protected erase(): void {
-    this.typed.update((typed) => typed.slice(0, -1));
+    this.typed.set(this.shown().slice(0, -1));
   }
 }
