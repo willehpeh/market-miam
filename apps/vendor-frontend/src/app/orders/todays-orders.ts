@@ -58,11 +58,12 @@ export class TodaysOrders {
 
   private readonly today = computed(() => this.orders.today(this.marketId()));
   protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || order.closedUnanswered()));
+  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || (order.closedUnanswered() && !order.wasAccepted())));
   protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
   protected readonly ordersToHandOver = computed(() => [
     ...this.listedOrders().filter((order) => order.isPaid()),
     ...this.listedOrders().filter((order) => order.awaitsPayment()),
+    ...this.listedOrders().filter((order) => order.closedUnanswered() && order.wasAccepted()),
   ]);
   protected readonly handedOverOrders = computed(() =>
     this.listedOrders()

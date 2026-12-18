@@ -91,6 +91,10 @@ export class ListedOrder {
     return ['cancelled', 'expired', 'released'].includes(this.view.state);
   }
 
+  wasAccepted(): boolean {
+    return this.view.acceptedAt !== undefined;
+  }
+
   wasReleased(): boolean {
     return this.view.state === 'released';
   }
