@@ -73,7 +73,7 @@ const CODE_LENGTH = 6;
             }
           }
         </div>
-        <output aria-label="Code saisi" class="block min-h-14 text-center font-mono text-5xl tracking-widest text-ink">{{ pairs() }}</output>
+        <output aria-label="Code saisi" class="block min-h-14 text-center text-5xl font-bold tracking-wider text-ink tabular-nums">{{ pairs() }}</output>
         <div class="mt-auto grid grid-cols-3 gap-3">
           @for (digit of digits; track digit) {
             <button type="button" class="quiet h-16 text-2xl" (click)="type(digit)">{{ digit }}</button>
