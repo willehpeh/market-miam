@@ -9,6 +9,7 @@ import {
   ChangeStandClosure,
   ChangeStandClosureFailure,
   ChangeVariantAvailability,
+  ChangeVariantAvailabilityFailure,
   LoadMarketDay,
   LoadMarketDayFailure,
   LoadMarketDays,
@@ -151,6 +152,8 @@ export const marketDayFeature = createFeature({
       patchDay(state, marketId, date, day => day.withAvailability(itemId, { soldOut: !soldOut }))),
     on(ChangeVariantAvailability, (state, { marketId, date, itemId, variantId, soldOut }): MarketDayState =>
       patchDay(state, marketId, date, day => day.withVariantAvailability(itemId, variantId, { soldOut }))),
+    on(ChangeVariantAvailabilityFailure, (state, { marketId, date, itemId, variantId, soldOut }): MarketDayState =>
+      patchDay(state, marketId, date, day => day.withVariantAvailability(itemId, variantId, { soldOut: !soldOut }))),
   ),
 });
 
