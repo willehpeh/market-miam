@@ -6,6 +6,7 @@ import { Spinner } from '../core/spinner';
 import { Attempt } from '../core/attempt';
 import { Weekday } from '@market-miam/common';
 import { MarketScheduleFacade } from './market-schedule.facade';
+import { SaveOnceClear } from './save-once-clear';
 import { MarketScheduleView } from './market-schedules';
 
 type DayEntry = { day: string; startTime: string; endTime: string };
@@ -16,7 +17,7 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
 @Component({
   selector: 'mm-add-schedule',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Card, FormField, Spinner],
+  imports: [RouterLink, Card, FormField, Spinner, SaveOnceClear],
   template: `
     <mm-card>
       @if (loading()) {
@@ -193,9 +194,11 @@ type MarketModel = { name: string; streetAddress: string; codePostal: string; to
                  placeholder="ex. Allée centrale, stand 24" />
         </div>
 
-        <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">
-          {{ isEditing ? 'Enregistrer' : 'Ajouter le marché ✓' }}
-        </button>
+        @if (editing(); as schedule) {
+          <mm-save-once-clear [marketId]="schedule.marketId" />
+        } @else {
+          <button type="submit" class="mt-6 flex w-full max-w-xs mx-auto justify-center">Ajouter le marché ✓</button>
+        }
       </form>
       }
     </mm-card>

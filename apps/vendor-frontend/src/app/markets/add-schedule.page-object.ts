@@ -162,7 +162,7 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
     return screen.getByRole('button', { name: /ajouter le marché/i });
   }
 
-  private saveButton(): HTMLElement {
+  saveButton(): HTMLElement {
     return screen.getByRole('button', { name: /enregistrer/i });
   }
 
