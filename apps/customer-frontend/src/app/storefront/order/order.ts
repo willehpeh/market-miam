@@ -6,7 +6,15 @@ export type OrderLine = { name: string; variant?: string; quantity: number; tota
 
 export type PlacedOrder = { state: string; code?: string; lines: OrderLine[]; total: number };
 
-export type FollowedOrder = PlacedOrder | { state: 'not-yet-known' };
+export type NotPlacedOrder = { state: 'not-placed'; reason: string };
+
+export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' };
+
+const STATES_CHANGING_ON_THEIR_OWN = ['not-yet-known', 'awaiting-answer', 'accepted'];
+
+export function changesOnItsOwn(order: FollowedOrder): boolean {
+  return STATES_CHANGING_ON_THEIR_OWN.includes(order.state);
+}
 
 export abstract class Orders {
   abstract at(subdomain: string, address: OrderAddress): Observable<FollowedOrder>;
