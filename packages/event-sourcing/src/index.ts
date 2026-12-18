@@ -59,5 +59,6 @@ export { traced } from './adapters/with-span';
 export { ApplicationEventStore } from './adapters/application.event-store';
 export { SpanMetadata } from './adapters/span-metadata';
 export { PostgresUnitOfWork } from './adapters/postgres/postgres.unit-of-work';
+export { UnitOfWorkRolledBackError } from './adapters/postgres/unit-of-work-rolled-back.error';
 export { Queryable } from './adapters/postgres/queryable';
 export * from './domain/event-handler-map';
