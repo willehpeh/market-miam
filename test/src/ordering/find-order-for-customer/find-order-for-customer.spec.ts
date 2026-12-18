@@ -5,6 +5,17 @@ import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 const TODAY = '2026-11-21';
+const LINES = [
+  { dishId: 'bourguignon-id', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
+  { dishId: 'pizza-id', variantId: 'pepperoni-id', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
+];
+const CONTENTS = {
+  lines: [
+    { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
+    { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
+  ],
+  total: 3800,
+};
 
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
@@ -31,20 +42,22 @@ describe('Find Order For Customer', () => {
   });
 
   it('answers an order awaiting an answer with its lines, each priced in total, and its total', async () => {
-    given(orderPlaced({
-      lines: [
-        { dishId: 'bourguignon-id', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
-        { dishId: 'pizza-id', variantId: 'pepperoni-id', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
-      ],
-    }));
+    given(orderPlaced({ lines: LINES }));
 
-    expect(await find()).toMatchObject({
-      lines: [
-        { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
-        { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
-      ],
-      total: 3800,
-    });
+    expect(await find()).toMatchObject(CONTENTS);
+  });
+
+  it.each([
+    ['accepted', [orderAccepted()]],
+    ['paid, with its code', [orderAccepted(), paymentTaken()]],
+    ['collected', [orderAccepted(), paymentTaken(), orderCollected()]],
+    ['not collected', [orderAccepted(), paymentTaken(), orderNotCollected()]],
+    ['refused', [orderRefused()]],
+    ['refunded', [orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
+  ])('keeps the lines and total of an order %s', async (_, history) => {
+    given(orderPlaced({ lines: LINES }), ...history);
+
+    expect(await find()).toMatchObject(CONTENTS);
   });
 
   it('answers an order accepted, its payment not yet taken', async () => {
