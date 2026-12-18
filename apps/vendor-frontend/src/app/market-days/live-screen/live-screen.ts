@@ -14,6 +14,9 @@ import { PaymentsBlocked } from '../../payment-account/payments-blocked';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
+import { OrdersInHand } from '../../orders/orders-in-hand';
+import { OrdersInHandNotice } from '../../orders/orders-in-hand-notice';
+import { ListedOrder } from '../../orders/listed-order';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../../core/now';
 import { MarketDay } from '../market-day';
@@ -23,7 +26,7 @@ import { OrdersPaused } from '../pause/orders-paused';
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -157,13 +160,22 @@ import { OrdersPaused } from '../pause/orders-paused';
           @if (marketDay.isClosed()) {
             <mm-reopen-stand (reopen)="reopenStand()" />
           } @else {
-            <button type="button" class="quiet mt-8 flex w-full max-w-xs mx-auto justify-center" (click)="closeStand()">
+            <button
+              type="button"
+              class="quiet mt-8 flex w-full max-w-xs mx-auto justify-center"
+              [disabled]="!ordersInHand().isClear()"
+              [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'"
+              (click)="closeStand()"
+            >
               @if (marketDay.isTrading()) {
                 Fermer le stand
               } @else {
                 Je ne peux pas venir aujourd'hui
               }
             </button>
+            @if (!ordersInHand().isClear()) {
+              <mm-orders-in-hand-notice id="orders-in-hand" class="mx-auto mt-2 max-w-xs" [orders]="ordersInHand()">Avant de fermer,</mm-orders-in-hand-notice>
+            }
           }
         }
 
@@ -213,6 +225,7 @@ export class LiveScreen {
 
   private readonly todaysOrders = this.orders.today(this.marketId);
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
+  protected readonly ordersInHand = computed(() => new OrdersInHand(this.todaysOrders().map((order) => new ListedOrder(order))));
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   private readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
