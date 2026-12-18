@@ -32,8 +32,15 @@ describe('The customer’s order over HTTP', () => {
     await app.close();
   });
 
-  it('answers an order’s state, 200', async () => {
-    await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, { state: 'awaiting-answer' });
+  it('answers an order’s state, lines and total, 200', async () => {
+    await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, {
+      state: 'awaiting-answer',
+      lines: [
+        { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
+        { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
+      ],
+      total: 3800,
+    });
   });
 
   it.each([
