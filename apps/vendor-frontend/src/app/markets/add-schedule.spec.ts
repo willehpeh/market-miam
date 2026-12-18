@@ -2,6 +2,8 @@ import { screen } from '@testing-library/angular';
 import { AddSchedulePageObject } from './add-schedule.page-object';
 import { FakeMarketScheduleFacade, schedulesOf } from './fake.market-schedule.facade';
 import { MarketScheduleView } from './market-schedules';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { listedOrder } from '../orders/listed-order.builder';
 
 describe('AddSchedule', () => {
   it('offers a cancel route back to the calendar', async () => {
@@ -291,6 +293,18 @@ describe('AddSchedule', () => {
       days: [{ day: 'TUE', startTime: '07:00', endTime: '14:30' }],
       frequency: { weeks: 1 },
     };
+
+    const ordersAt = (marketId: string) => {
+      const orders = new FakeOrdersFacade();
+      orders.holding(marketId, [listedOrder({ number: 12, state: 'paid' }), listedOrder({ orderId: 'o14', number: 14 })]);
+      return orders;
+    };
+
+    it('reads today’s orders at its market, naming them under Enregistrer', async () => {
+      const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-1'), scheduleId: 'schedule-1' });
+
+      expect(page.saveButton()).toHaveAccessibleDescription(/n° 14.*n° 12/);
+    });
 
     it('pre-fills the form from the schedule and labels it as an edit', async () => {
       const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), scheduleId: 'schedule-1' });
