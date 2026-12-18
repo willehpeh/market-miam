@@ -71,6 +71,14 @@ export class OrdersEffects {
     ),
   );
 
+  readOnceCollected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CodeAnswered),
+      filter(({ answer }) => answer.outcome === 'collected'),
+      map(({ marketId }) => LoadTodaysOrders({ marketId })),
+    ),
+  );
+
   pollMarketsOpenForOrders$ = createEffect(() =>
     this.store.select(selectMarketsOpenForOrders).pipe(
       distinctUntilChanged((before, after) => before.join() === after.join()),
