@@ -1,13 +1,13 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { FollowedOrder } from './order';
+import { FollowedOrder, NOT_YET_KNOWN } from './order';
 import { OrderAnswered } from './order.actions';
 
 export interface OrderState {
-  followed: FollowedOrder | null;
+  followed: FollowedOrder;
 }
 
 export const initialState: OrderState = {
-  followed: null,
+  followed: NOT_YET_KNOWN,
 };
 
 export const orderFeature = createFeature({

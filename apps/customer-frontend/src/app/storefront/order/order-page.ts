@@ -116,7 +116,7 @@ export class OrderPage implements OnInit, OnDestroy {
   readonly orderId = input.required<string>();
   protected readonly storefront = inject(StorefrontFacade).published;
   private readonly order = inject(OrderFacade);
-  protected readonly frame = computed(() => frameOf(this.order.followed() ?? { state: 'not-yet-known' }));
+  protected readonly frame = computed(() => frameOf(this.order.followed()));
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));

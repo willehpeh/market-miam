@@ -40,7 +40,7 @@ export class OrderEffects {
   private whileItChangesOnItsOwn(): Observable<unknown> {
     return interval(ASK_AGAIN_MS).pipe(
       withLatestFrom(this.store.select(orderFeature.selectFollowed)),
-      filter(([, followed]) => followed === null || changesOnItsOwn(followed)),
+      filter(([, followed]) => changesOnItsOwn(followed)),
     );
   }
 
