@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
+import { codeInPairs } from './order';
 import { OrderFacade } from './order.facade';
 
 @Component({
@@ -12,9 +13,15 @@ import { OrderFacade } from './order.facade';
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
       <div class="px-5 py-6 lg:px-8 lg:py-10">
-        <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande envoyée</h1>
-        <p class="mt-4 text-lg text-ink">Votre commande est envoyée à {{ storefront.name }}.</p>
-        <p class="mt-2 text-base text-ink-soft">Votre carte n'est débitée que si la commande est acceptée.</p>
+        @if (code(); as code) {
+          <h1 class="text-sm font-semibold uppercase tracking-widest text-ink-soft">Votre code</h1>
+          <p class="mt-3 rounded-2xl border-2 border-ink bg-surface py-5 text-center text-6xl font-bold tracking-widest text-ink">{{ code }}</p>
+          <p class="mt-4 text-lg text-ink">Montrez ce code au stand de {{ storefront.name }} pour retirer votre commande.</p>
+        } @else {
+          <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande envoyée</h1>
+          <p class="mt-4 text-lg text-ink">Votre commande est envoyée à {{ storefront.name }}.</p>
+          <p class="mt-2 text-base text-ink-soft">Votre carte n'est débitée que si la commande est acceptée.</p>
+        }
       </div>
     }
   `,
@@ -25,6 +32,7 @@ export class OrderPage implements OnInit, OnDestroy {
   readonly orderId = input.required<string>();
   protected readonly storefront = inject(StorefrontFacade).published;
   private readonly order = inject(OrderFacade);
+  protected readonly code = computed(() => codeInPairs(this.order.followed()));
 
   constructor() {
     inject(BasketFacade).ordered();
