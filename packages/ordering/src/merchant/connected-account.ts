@@ -1,7 +1,4 @@
-import { Url } from '@market-miam/common';
-import { Checkout, Payments } from '../payments/payments';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
-import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import { MerchantCannotTakePaymentsError } from '../payment-accounts/merchant-cannot-take-payments.error';
 import { NotTakingOrdersDay } from '../order/not-taking-orders-day';
 import { TradingDay } from '../order/trading-day';
@@ -13,16 +10,12 @@ export class EnabledAccount implements MerchantAccount {
     private readonly issueOpen = false,
   ) {}
 
-  startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
-    return payments.startCheckout(this.accountId, checkout);
+  takingPayments(): PaymentAccountId {
+    return this.accountId;
   }
 
-  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
-    return accounts.onboardingLinkFor(this.accountId, onboarding);
-  }
-
-  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
-    return accounts.dashboardLinkFor(this.accountId);
+  id(): PaymentAccountId {
+    return this.accountId;
   }
 
   is(accountId: PaymentAccountId): boolean {
@@ -64,16 +57,12 @@ export class DisabledAccount implements MerchantAccount {
     private readonly issueOpen = false,
   ) {}
 
-  async startCheckout(): Promise<Url> {
+  takingPayments(): PaymentAccountId {
     throw new MerchantCannotTakePaymentsError();
   }
 
-  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
-    return accounts.onboardingLinkFor(this.accountId, onboarding);
-  }
-
-  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
-    return accounts.dashboardLinkFor(this.accountId);
+  id(): PaymentAccountId {
+    return this.accountId;
   }
 
   is(accountId: PaymentAccountId): boolean {

@@ -15,7 +15,7 @@ export class ContinueOnboardingHandler implements ICommandHandler<ContinueOnboar
 
   async execute({ vendorId }: ContinueOnboarding): Promise<string> {
     const merchant = await this.merchants.forVendor(new VendorId(vendorId));
-    const link = await merchant.onboardingLink(this.addresses.onboarding(), this.accounts);
+    const link = await this.accounts.onboardingLinkFor(merchant.paymentAccount(), this.addresses.onboarding());
     return link.value();
   }
 }

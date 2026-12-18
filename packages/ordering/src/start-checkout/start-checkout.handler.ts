@@ -35,7 +35,8 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     ]);
     const quote = day.quote(basket);
     const orderId = new OrderId(randomUUID());
-    const address = await merchant.startCheckout(
+    const address = await this.payments.startCheckout(
+      merchant.accountTakingPayments(),
       {
         orderId,
         marketDay,
@@ -46,7 +47,6 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
         successAddress: this.addresses.orderPageAt(storefront, marketDay, orderId),
         cancelAddress: this.addresses.basketAt(storefront),
       },
-      this.payments,
     );
     return address.value();
   }

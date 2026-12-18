@@ -1,15 +1,13 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Instant, Url } from '@market-miam/common';
+import { Instant } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
 import { RegistrationId } from '../payment-accounts/registration-id';
 import { AccountToken } from '../payment-accounts/account-token';
-import { Checkout, Payments } from '../payments/payments';
 import { TradingDay } from '../order/trading-day';
 import { MerchantAccount, NoAccount } from './merchant-account';
 import { PaymentAccount } from '../payment-accounts/payment-account';
 import { PaymentAccountObserver } from '../payment-accounts/payment-account-observer';
-import { Onboarding, PaymentAccounts } from '../payment-accounts/payment-accounts';
 import {
   MerchantEvent,
   PaymentAccountDisabled,
@@ -75,16 +73,12 @@ export class Merchant extends Aggregate {
     this.raise(this.registrationStarted(registrationId, accountToken, startedAt));
   }
 
-  startCheckout(checkout: Checkout, payments: Payments): Promise<Url> {
-    return this._currentAccount.startCheckout(checkout, payments);
+  accountTakingPayments(): PaymentAccountId {
+    return this._currentAccount.takingPayments();
   }
 
-  onboardingLink(onboarding: Onboarding, accounts: PaymentAccounts): Promise<Url> {
-    return this._currentAccount.onboardingLink(onboarding, accounts);
-  }
-
-  dashboardLink(accounts: PaymentAccounts): Promise<Url> {
-    return this._currentAccount.dashboardLink(accounts);
+  paymentAccount(): PaymentAccountId {
+    return this._currentAccount.id();
   }
 
   isPaidThrough(accountId: PaymentAccountId): boolean {
