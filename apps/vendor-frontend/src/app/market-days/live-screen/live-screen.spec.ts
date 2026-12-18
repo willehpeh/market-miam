@@ -988,4 +988,16 @@ describe('LiveScreen', () => {
     expect(page.pauseMinutes()).toHaveTextContent('15');
     expect(page.pauseFor()).toHaveAccessibleDescription(/12h05/);
   });
+
+  it('steps the pause by 5 minutes, never below 5', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+    page.openPause();
+
+    page.lengthenPause().lengthenPause();
+    expect(page.pauseMinutes()).toHaveTextContent('25');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/12h15/);
+
+    page.shortenPause().shortenPause().shortenPause().shortenPause().shortenPause();
+    expect(page.pauseFor()).toHaveAccessibleDescription(/11h55/);
+  });
 });
