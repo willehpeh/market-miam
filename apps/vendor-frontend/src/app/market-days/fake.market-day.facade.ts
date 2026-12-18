@@ -19,6 +19,7 @@ export class FakeMarketDayFacade implements MarketDayFacade {
   availabilityChanges: { marketId: string; date: string; itemId: string; soldOut: boolean }[] = [];
   closures: { marketId: string; date: string; closed: boolean }[] = [];
   pauses: { marketId: string; date: string; minutes?: number }[] = [];
+  resumptions: { marketId: string; date: string }[] = [];
   recordedBilan:
     | { marketId: string; date: string; outcomes: Record<string, ItemOutcome>; complete: boolean }
     | undefined;
@@ -65,6 +66,10 @@ export class FakeMarketDayFacade implements MarketDayFacade {
 
   pause(marketId: string, date: string, minutes?: number): void {
     this.pauses.push({ marketId, date, minutes });
+  }
+
+  resume(marketId: string, date: string): void {
+    this.resumptions.push({ marketId, date });
   }
 
   recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>, complete: boolean): void {
