@@ -20,7 +20,8 @@ import {
   PaymentAccountRegistrationFailed,
   PaymentAccountRegistrationStarted,
 } from './events';
-import { DisabledAccount } from './connected-account';
+import { ConnectedAccount } from './connected-account';
+import { CardPaymentsDisabled } from './card-payments';
 import { ConfirmedRegistration, NoOpenRegistration, OpenRegistration, RegistrationState } from './registration-state';
 
 export class Merchant extends Aggregate {
@@ -115,7 +116,7 @@ export class Merchant extends Aggregate {
         break;
       case 'PaymentAccountRegistrationConfirmed':
         this._registration = new ConfirmedRegistration();
-        this._currentAccount = new DisabledAccount(new PaymentAccountId(event.payload.accountId));
+        this._currentAccount = new ConnectedAccount(new PaymentAccountId(event.payload.accountId), new CardPaymentsDisabled());
         this._awaitingDetails = true;
         break;
       case 'PaymentAccountEnabled':
