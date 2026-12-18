@@ -1087,4 +1087,14 @@ describe('LiveScreen', () => {
     expect(page.queryPauseBanner()).toBeNull();
     expect(page.queryPauseButton()).toBeInTheDocument();
   });
+
+  it('says the orders are paused beside blocked payments, once the account stops taking them', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: {} })),
+      orders: todaysOrders({ number: 12, state: 'paid' }),
+    });
+
+    expect(page.queryPaymentsBlocked()).toBeInTheDocument();
+    expect(page.queryPauseBanner()).toBeInTheDocument();
+  });
 });
