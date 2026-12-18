@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Now } from '../../core/now';
 import { formatTime } from '../../core/french-date';
 
+const STEP = 5;
+
 @Component({
   selector: 'mm-pause-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -23,9 +25,9 @@ import { formatTime } from '../../core/french-date';
               Pendant
             </label>
             <div class="flex items-center gap-2">
-              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins">–</button>
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de moins" (click)="shorten()">–</button>
               <output class="w-16 text-center font-bold tabular-nums">{{ minutes() }} min</output>
-              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus">+</button>
+              <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" (click)="lengthen()">+</button>
             </div>
             <p id="pause-resumes" class="basis-full pl-8 text-sm text-ink-soft">reprise toute seule à {{ resumesAt() }}</p>
           </div>
@@ -44,4 +46,12 @@ export class PauseOrders {
     const at = hours * 60 + minutes + this.minutes();
     return formatTime(`${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
   });
+
+  protected shorten(): void {
+    this.minutes.update((minutes) => Math.max(STEP, minutes - STEP));
+  }
+
+  protected lengthen(): void {
+    this.minutes.update((minutes) => minutes + STEP);
+  }
 }
