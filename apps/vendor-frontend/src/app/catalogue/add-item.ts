@@ -363,11 +363,11 @@ type ItemModel = { name: string; price: string; description: string; variants: F
         <div class="flex flex-col gap-4 p-5 pb-8">
           <h2 id="price-loss-heading" class="text-2xl leading-8 text-ink">Ces tarifs ne s’appliqueront plus</h2>
           <p class="text-ink-soft">
-            Vous avez renommé des formats qui ont leur propre prix sur certains marchés. Une fois enregistrés, ils y seront vendus au prix de la carte :
+            Vous avez renommé des formats qui ont leur propre prix sur certains marchés. Une fois enregistrés, ils y seront vendus au prix de la carte&nbsp;:
           </p>
-          <ul class="flex flex-col gap-2 text-ink">
+          <ul class="flex list-disc flex-col gap-2 pl-5 text-ink">
             @for (rename of renamesLosingPrices(); track rename.formerName) {
-              <li><strong>{{ rename.name }}</strong> (avant {{ rename.formerName }}) : {{ rename.pricedAt.join(', ') }}</li>
+              <li><strong>{{ rename.name }}</strong> (avant {{ rename.formerName }})&nbsp;: {{ rename.pricedAt.join(', ') }}</li>
             }
           </ul>
           <p class="text-ink-soft">Pour leur redonner un prix à part, passez par les <strong>Tarifs</strong> de chaque marché.</p>
