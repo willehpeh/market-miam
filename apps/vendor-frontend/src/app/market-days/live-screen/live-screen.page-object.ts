@@ -317,6 +317,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.reopenStandButton());
   }
 
+  queryPauseButton(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Pause' });
+  }
+
   leaveTab(): this {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));

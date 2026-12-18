@@ -44,6 +44,12 @@ import { DayPhaseLabel } from './day-phase-label';
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
+          <button type="button" class="quiet shrink-0 px-3 py-2 text-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">
+              <path d="M9 5v14M15 5v14" />
+            </svg>
+            Pause
+          </button>
         </header>
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
