@@ -44,6 +44,10 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return within(screen.getByRole('list')).getAllByRole('listitem');
   }
 
+  waysBackToTheStorefront(): number {
+    return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
+  }
+
   hasLines(): boolean {
     return screen.queryByRole('list') !== null;
   }

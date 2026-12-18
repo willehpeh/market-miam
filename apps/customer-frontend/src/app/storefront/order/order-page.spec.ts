@@ -54,4 +54,22 @@ describe('OrderPage', () => {
 
     expect(page.hasLines()).toBe(false);
   });
+
+  it.each([
+    ['cancelled by the customer', { state: 'cancelled', lines: LINES, total: 3800 }],
+    ['the vendor could not take', { state: 'refused', lines: LINES, total: 3800 }],
+    ['not placed for a dish sold out', { state: 'not-placed', reason: 'sold-out' }],
+    ['not placed while ordering is closed', { state: 'not-placed', reason: 'closed' }],
+    ['not found', { state: 'not-found' }],
+  ] as const)('leads back to the storefront from the page of an order %s, besides its header', async (_, held) => {
+    const page = await open(new FakeOrderFacade().holding(held));
+
+    expect(page.waysBackToTheStorefront()).toBe(2);
+  });
+
+  it('leads back to the storefront only from its header while the order goes on', async () => {
+    const page = await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
+
+    expect(page.waysBackToTheStorefront()).toBe(1);
+  });
 });
