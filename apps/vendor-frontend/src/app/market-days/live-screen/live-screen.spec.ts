@@ -1,4 +1,3 @@
-import { Signal, signal } from '@angular/core';
 import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
 import { FakeMarketDayFacade } from '../fake.market-day.facade';
@@ -11,6 +10,8 @@ import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-acc
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 import { ListedOrderView } from '../../orders/listed-order';
 import { listedOrder } from '../../orders/listed-order.builder';
+import { Now } from '../../core/now';
+import { FakeNow } from '../../core/fake.now';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
@@ -32,22 +33,6 @@ function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   return facade;
 }
 
-abstract class Now {
-  abstract time(): Signal<string>;
-}
-
-class FakeNow implements Now {
-  private readonly at = signal('00:00');
-
-  time(): Signal<string> {
-    return this.at.asReadonly();
-  }
-
-  isAt(time: string): void {
-    this.at.set(time);
-  }
-}
-
 function at(time: string): FakeNow {
   const now = new FakeNow();
   now.isAt(time);
@@ -55,12 +40,7 @@ function at(time: string): FakeNow {
 }
 
 function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
-  return LiveScreenPageObject.render({
-    marketDays: arrived(day({ phase: 'trading' })),
-    paymentAccount: takingOrders(),
-    orders,
-    providers: [{ provide: Now, useValue: now }],
-  });
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
 }
 
 describe('LiveScreen', () => {
@@ -386,6 +366,12 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:49'));
 
     expect(within(page.newOrders()).queryByRole('strong')).toHaveTextContent('réponse avant 11h52');
+  });
+
+  it('leaves unmarked the deadline of an order more than 3 minutes from it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:48'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {

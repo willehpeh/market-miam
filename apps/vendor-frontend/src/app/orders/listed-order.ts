@@ -8,6 +8,13 @@ export interface ListedOrderLineView {
 
 const HANDED_OVER_JUST_NOW = '24:00';
 
+const MINUTES_OF_URGENCY = 3;
+
+const minutesOf = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
 export type HeldAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
@@ -107,6 +114,10 @@ export class ListedOrder {
 
   wasCollectedWithoutCode(): boolean {
     return this.view.state === 'collected-without-code';
+  }
+
+  isUrgentAt(now: string): boolean {
+    return this.awaitsAnswer() && minutesOf(this.view.answerBy) - minutesOf(now) <= MINUTES_OF_URGENCY;
   }
 
   awaitsHandOver(): boolean {

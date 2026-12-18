@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
 
@@ -9,9 +10,10 @@ import { OrdersFacade } from './orders.facade';
     role: 'article',
     class: 'flex flex-col gap-2 rounded-card border px-4 py-3',
     '[class]': "order().closedUnanswered() ? 'border-dashed border-line-strong bg-surface-sunk' : 'border-line bg-surface'",
-    '[class.border-l-4]': 'order().awaitsHandOver()',
+    '[class.border-l-4]': 'order().awaitsHandOver() || urgent()',
     '[class.border-l-warn]': 'order().awaitsPayment()',
     '[class.border-l-success]': 'order().isPaid()',
+    '[class.border-l-danger]': 'urgent()',
   },
   template: `
     <div class="flex items-start justify-between gap-3">
@@ -40,7 +42,12 @@ import { OrdersFacade } from './orders.facade';
           } @else {
             reçue à {{ order().receivedAt() }}
             @if (order().awaitsAnswer()) {
-              · <strong>réponse avant {{ order().answerBy() }}</strong>
+              ·
+              @if (urgent()) {
+                <strong>réponse avant {{ order().answerBy() }}</strong>
+              } @else {
+                réponse avant {{ order().answerBy() }}
+              }
             }
           }
         </p>
@@ -103,9 +110,11 @@ import { OrdersFacade } from './orders.facade';
 })
 export class OrderCard {
   protected readonly orders = inject(OrdersFacade);
+  private readonly now = inject(Now);
 
   readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
 
+  protected readonly urgent = computed(() => this.order().isUrgentAt(this.now.time()()));
   protected readonly handOverHeadingId = computed(() => `hand-over-${this.order().orderId()}`);
 }
