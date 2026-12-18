@@ -737,7 +737,7 @@ describe('MarketDays', () => {
     facade.recordBilan('market-1', '2026-08-15', { 'item-1': 'did_well' }, true);
     httpCtrl.expectOne(bilan).flush(null);
 
-    await waitFor(() => expect(facade.days()[0].outcomesSoFar()).toEqual({ 'item-1': 'did_well' }));
+    await waitFor(() => expect(facade.days()[0].outcomesSoFar([])).toEqual({ 'item-1': 'did_well' }));
     httpCtrl.expectNone('/api/market-days/upcoming');
   });
 

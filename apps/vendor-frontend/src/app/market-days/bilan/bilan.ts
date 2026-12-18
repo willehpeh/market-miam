@@ -141,8 +141,9 @@ export class Bilan {
 
   readonly rows = computed(() => {
     const day = this.day();
-    const outcomes = { ...day?.outcomesSoFar(), ...this.answered() };
-    return (day?.menuOf(this.catalogue.items()) ?? []).map(dish => ({
+    const menu = day?.menuOf(this.catalogue.items()) ?? [];
+    const outcomes = { ...day?.outcomesSoFar(menu), ...this.answered() };
+    return menu.map(dish => ({
       itemId: dish.itemId(),
       name: dish.name(),
       outcome: outcomes[dish.itemId()],

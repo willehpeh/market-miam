@@ -1,6 +1,7 @@
 import { formatTime, longDate, timeRange } from '../core/french-date';
 import { ItemOutcome, MarketDayView } from './market-days';
 import { Dish } from '../catalogue/dish';
+import { offeringsOf } from './offering';
 
 /**
  * One market on one date, as the server says it stands. Every question a screen asks of a
@@ -153,11 +154,14 @@ export class MarketDay {
     return this.view.soldOutVariantIds[itemId]?.includes(variantId) ?? false;
   }
 
-  // The service log's sold-out marks, under the recorded bilan, which outranks them: a vendor
-  // who already overrode a mark should not meet it again on a second visit (decisions 49, 72).
-  outcomesSoFar(): Record<string, ItemOutcome> {
+  // The service log's sold-out marks, a dish with variants once every variant sold out,
+  // under the recorded bilan, which outranks them: a vendor who already overrode a mark
+  // should not meet it again on a second visit (decisions 49, 72).
+  outcomesSoFar(menu: readonly Dish[]): Record<string, ItemOutcome> {
     const soldOut = Object.fromEntries(
-      this.view.soldOutItemIds.map((itemId): [string, ItemOutcome] => [itemId, 'sold_out']),
+      menu
+        .filter((dish) => offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
+        .map((dish): [string, ItemOutcome] => [dish.itemId(), 'sold_out']),
     );
     return { ...soldOut, ...this.view.outcomes };
   }
