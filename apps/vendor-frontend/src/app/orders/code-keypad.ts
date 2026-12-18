@@ -21,6 +21,18 @@ const CODE_LENGTH = 6;
                 <h3>n° {{ answer.order.number }} · déjà remise.</h3>
                 <p>Vérifier avec le client.</p>
               }
+              @case ('refunded') {
+                <h3>n° {{ answer.order.number }} · remboursée.</h3>
+                <p>Ne pas remettre.</p>
+              }
+              @case ('disputed') {
+                <h3>n° {{ answer.order.number }} · paiement contesté par le client.</h3>
+                <p>Ne pas remettre.</p>
+              }
+              @case ('forfeited') {
+                <h3>n° {{ answer.order.number }} · remboursée à la fermeture du stand.</h3>
+                <p>Ne pas remettre.</p>
+              }
               @default {
                 <h3>n° {{ answer.order.number }} · remise</h3>
               }
