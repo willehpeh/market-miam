@@ -166,6 +166,18 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(screen.getByRole('alert')).getByRole('button', { name: 'Ouvrir mon Stripe' }));
   }
 
+  queryEnterCodeButton(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Saisir un code' });
+  }
+
+  openKeypad(): this {
+    return this.press(screen.getByRole('button', { name: 'Saisir un code' }));
+  }
+
+  queryKeypad(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Code du client' });
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
