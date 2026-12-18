@@ -3,7 +3,7 @@ import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { OrderEnding } from './order-ending';
-import { OrderForCustomer } from './order-for-customer';
+import { OrderContents, OrderForCustomer } from './order-for-customer';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { Receipt } from './receipt';
@@ -134,7 +134,14 @@ export class PlacedOrder {
     if (this._accepted) {
       return { state: 'accepted' };
     }
-    return { state: this.isPastAnswerByAt(at) ? 'expired' : 'awaiting-answer' };
+    return { state: this.isPastAnswerByAt(at) ? 'expired' : 'awaiting-answer', ...this.contents() };
+  }
+
+  private contents(): OrderContents {
+    return {
+      lines: this._receipt.lines.map(({ name, variant, quantity, total }) => ({ name, variant, quantity, total })),
+      total: this._receipt.total,
+    };
   }
 
   private refuseIfNotPaid() {
