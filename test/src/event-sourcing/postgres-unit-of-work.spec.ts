@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool, PoolClient, QueryResult } from 'pg';
-import { PostgresUnitOfWork } from '@market-miam/event-sourcing';
+import { PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/event-sourcing';
 
 // A pg Pool faked at the wire: every statement lands in `statements`, and COMMIT's
 // command tag is scriptable — Postgres resolves COMMIT on an aborted transaction
@@ -34,8 +34,6 @@ function fakePool(commitTag = 'COMMIT') {
   } as unknown as Pool;
   return { pool, client, statements, releasedTimes: () => released, connections: () => connections };
 }
-
-class UnitOfWorkRolledBackError extends Error {}
 
 describe('PostgresUnitOfWork', () => {
   it('commits the work and returns its result', async () => {
