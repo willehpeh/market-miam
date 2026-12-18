@@ -19,7 +19,7 @@ import { OrderCard } from './order-card';
       }
       @if (ordersToHandOver().length) {
         <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
-          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre · {{ ordersToHandOver().length }}</h2>
+          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre · {{ ordersAwaitingHandOver() }}</h2>
           @for (order of ordersToHandOver(); track order.number()) {
             <mm-order-card [marketId]="marketId()" [order]="order" />
           }
@@ -65,6 +65,7 @@ export class TodaysOrders {
     ...this.listedOrders().filter((order) => order.awaitsPayment()),
     ...this.listedOrders().filter((order) => order.closedUnanswered() && order.wasAccepted()),
   ]);
+  protected readonly ordersAwaitingHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()).length);
   protected readonly handedOverOrders = computed(() =>
     this.listedOrders()
       .filter((order) => order.wasCollected())
