@@ -967,4 +967,14 @@ describe('LiveScreen', () => {
 
     expect(page.queryPauseButton()?.closest('header')).toBeInTheDocument();
   });
+
+  it.each([
+    ['before the market opens', day({ phase: 'due' }), takingOrders()],
+    ['shut by hand', day({ phase: 'trading', closed: true }), takingOrders()],
+    ['while the account takes no payments', day({ phase: 'trading' }), new FakePaymentAccountFacade()],
+  ])('offers no Pause while the day takes no orders, %s', async (_, view, paymentAccount) => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(view), paymentAccount });
+
+    expect(page.queryPauseButton()).toBeNull();
+  });
 });
