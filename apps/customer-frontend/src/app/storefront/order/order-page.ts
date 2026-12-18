@@ -1,15 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
 import { Euros } from '../../core/euros';
 import { codeInPairs, contentsOf } from './order';
+import { frameOf, leadsBackToTheStorefront } from './order-frame';
 import { OrderFacade } from './order.facade';
 
 @Component({
   selector: 'app-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader],
+  imports: [BackToStorefrontHeader, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -40,6 +42,9 @@ import { OrderFacade } from './order.facade';
             </p>
           </section>
         }
+        @if (leadsBack()) {
+          <a routerLink="/" queryParamsHandling="preserve" class="btn-link-alt mt-6">Retour à la vitrine</a>
+        }
       </div>
     }
   `,
@@ -52,6 +57,7 @@ export class OrderPage implements OnInit, OnDestroy {
   private readonly order = inject(OrderFacade);
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
+  protected readonly leadsBack = computed(() => leadsBackToTheStorefront(frameOf(this.order.followed() ?? { state: 'not-yet-known' })));
 
   constructor() {
     inject(BasketFacade).ordered();
