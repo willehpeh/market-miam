@@ -4,6 +4,10 @@ import { PageObject } from '../core/page-object';
 import { AddItem } from './add-item';
 import { CatalogueFacade } from './catalogue.facade';
 import { FakeCatalogueFacade } from './fake.catalogue.facade';
+import { MarketPricesFacade } from '../market-prices/market-prices.facade';
+import { FakeMarketPricesFacade } from '../market-prices/fake.market-prices.facade';
+import { MarketScheduleFacade } from '../markets/market-schedule.facade';
+import { FakeMarketScheduleFacade } from '../markets/fake.market-schedule.facade';
 
 // The dish screen as the vendor meets it: the controls they reach for, found by the labels
 // they read, and what they do with them (ADR 0062).
@@ -13,12 +17,23 @@ export class AddItemPageObject extends PageObject<AddItem> {
   }
 
   // Adds a dish without an itemId, edits that dish with one.
-  static async render({ catalogue = new FakeCatalogueFacade(), itemId }: { catalogue?: CatalogueFacade; itemId?: string } = {}) {
+  static async render({
+    catalogue = new FakeCatalogueFacade(),
+    prices = new FakeMarketPricesFacade(),
+    schedules = new FakeMarketScheduleFacade(),
+    itemId,
+  }: { catalogue?: CatalogueFacade; prices?: MarketPricesFacade; schedules?: MarketScheduleFacade; itemId?: string } = {}) {
     const route = itemId
       ? [{ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ itemId }) } } }]
       : [];
     const view = await render(AddItem, {
-      providers: [provideRouter([]), { provide: CatalogueFacade, useValue: catalogue }, ...route],
+      providers: [
+        provideRouter([]),
+        { provide: CatalogueFacade, useValue: catalogue },
+        { provide: MarketPricesFacade, useValue: prices },
+        { provide: MarketScheduleFacade, useValue: schedules },
+        ...route,
+      ],
     });
     return new AddItemPageObject(view);
   }
