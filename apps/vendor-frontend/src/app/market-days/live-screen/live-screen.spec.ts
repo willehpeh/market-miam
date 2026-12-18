@@ -496,6 +496,18 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^12$/);
   });
 
+  it('shows the order a code hands over, its number and dishes, the keypad emptied', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryFoundOrder()).toHaveTextContent('n° 12 · remise');
+    expect(page.queryFoundOrder()).toHaveTextContent('1 × Curry de légumes');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

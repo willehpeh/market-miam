@@ -1,8 +1,9 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrdersFacade } from './orders.facade';
-import { DismissOrder, HandOverWithoutCode, HoldAnswer, LoadTodaysOrders, ordersFeature, TakeBackAnswer } from './orders.state';
+import { DismissOrder, EnterCode, HandOverWithoutCode, HoldAnswer, LoadTodaysOrders, ordersFeature, TakeBackAnswer } from './orders.state';
 import { ListedOrderView } from './listed-order';
+import { CodeEntry } from './code-entry';
 
 @Injectable()
 export class StoreOrdersFacade implements OrdersFacade {
@@ -14,6 +15,14 @@ export class StoreOrdersFacade implements OrdersFacade {
 
   newOrderCount(marketId: string): Signal<number> {
     return this.store.selectSignal(ordersFeature.selectNewOrderCountOf(marketId));
+  }
+
+  codeEntry(marketId: string): Signal<CodeEntry | undefined> {
+    return this.store.selectSignal(ordersFeature.selectCodeEntryOf(marketId));
+  }
+
+  enterCode(marketId: string, code: string): void {
+    this.store.dispatch(EnterCode({ marketId, code }));
   }
 
   failed(marketId: string): Signal<boolean> {

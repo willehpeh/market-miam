@@ -196,6 +196,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.keypad()).getByRole('status', { name: 'Code saisi' });
   }
 
+  queryFoundOrder(): HTMLElement | null {
+    return within(this.keypad()).queryByRole('article');
+  }
+
   private keypad(): HTMLElement {
     return screen.getByRole('dialog', { name: 'Code du client' });
   }
