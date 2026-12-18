@@ -476,6 +476,16 @@ describe('LiveScreen', () => {
     expect(page.queryKeypad()).toBeInTheDocument();
   });
 
+  it('shows the digits typed in pairs', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad();
+    expect(page.queryKey('1')).toBeInTheDocument();
+
+    page.typeCode('12345');
+
+    expect(page.codeTyped()).toHaveTextContent('12 34 5');
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

@@ -178,6 +178,24 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('dialog', { name: 'Code du client' });
   }
 
+  queryKey(key: string): HTMLElement | null {
+    const keypad = this.queryKeypad();
+    return keypad && within(keypad).queryByRole('button', { name: key });
+  }
+
+  typeCode(digits: string): this {
+    [...digits].forEach((digit) => this.press(within(this.keypad()).getByRole('button', { name: digit })));
+    return this;
+  }
+
+  codeTyped(): HTMLElement {
+    return within(this.keypad()).getByRole('status', { name: 'Code saisi' });
+  }
+
+  private keypad(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Code du client' });
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
