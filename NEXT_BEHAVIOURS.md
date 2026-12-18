@@ -14,9 +14,9 @@ As of 2026-12-18.
 
 **Now**
 
-* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first:
-  next, item 3, the vendor app, from the forms minting each variant's ID; item 2a, the admin app's alarm, waits on the owner's design;
-  item 1, the swap to live keys, on the gates below it
+* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first: next,
+  item 3, the vendor app, from the forms minting each variant's ID; item 2a, the admin app's alarm, waits on the owner's
+  design; item 1, the swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
