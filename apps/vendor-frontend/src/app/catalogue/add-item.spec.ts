@@ -769,6 +769,19 @@ describe('AddItem', () => {
 
         expect(feeds.catalogue.revisedItem?.variants?.[0]).toMatchObject({ id: 'margherita', name: 'Reine' });
       });
+
+      it('closes the sheet on Annuler, sending nothing, the form as typed', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine').save();
+        expect(page.queryCancelPriceLossButton()).toBeInTheDocument();
+
+        page.cancelPriceLoss();
+
+        expect(page.queryPriceLossSheet()).toBeNull();
+        expect(feeds.catalogue.revisedItem).toBeUndefined();
+        expect(page.formatNames()[0]).toHaveValue('Reine');
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {

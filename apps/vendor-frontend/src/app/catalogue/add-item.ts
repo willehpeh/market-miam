@@ -372,7 +372,8 @@ type ItemModel = { name: string; price: string; description: string; variants: F
           </ul>
           <p class="text-ink-soft">Pour leur redonner un prix à part, passez par les <strong>Tarifs</strong> de chaque marché.</p>
           <div class="grid grid-cols-[1fr_2fr] gap-2">
-            <button type="button" (click)="send()" class="col-start-2">Enregistrer quand même</button>
+            <button type="button" class="quiet" (click)="priceLoss.close()">Annuler</button>
+            <button type="button" (click)="send()">Enregistrer quand même</button>
           </div>
         </div>
       </dialog>
