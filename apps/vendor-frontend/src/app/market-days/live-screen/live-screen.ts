@@ -16,7 +16,6 @@ import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
 import { OrdersInHand } from '../../orders/orders-in-hand';
 import { OrdersInHandNotice } from '../../orders/orders-in-hand-notice';
-import { ListedOrder } from '../../orders/listed-order';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../../core/now';
 import { MarketDay } from '../market-day';
@@ -225,7 +224,7 @@ export class LiveScreen {
 
   private readonly todaysOrders = this.orders.today(this.marketId);
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
-  protected readonly ordersInHand = computed(() => new OrdersInHand(this.todaysOrders().map((order) => new ListedOrder(order))));
+  protected readonly ordersInHand = computed(() => OrdersInHand.of(this.todaysOrders()));
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   private readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));

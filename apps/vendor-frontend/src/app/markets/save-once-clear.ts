@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit } from '@angular/core';
 import { OrdersFacade } from '../orders/orders.facade';
-import { ListedOrder } from '../orders/listed-order';
 import { OrdersInHand } from '../orders/orders-in-hand';
 import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 
@@ -30,9 +29,7 @@ export class SaveOnceClear implements OnInit {
 
   readonly marketId = input.required<string>();
 
-  protected readonly ordersInHand = computed(
-    () => new OrdersInHand(this.orders.today(this.marketId())().map((order) => new ListedOrder(order))),
-  );
+  protected readonly ordersInHand = computed(() => OrdersInHand.of(this.orders.today(this.marketId())()));
 
   ngOnInit(): void {
     this.orders.load(this.marketId());
