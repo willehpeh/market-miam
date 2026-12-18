@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, OnDestroy, OnInit } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
@@ -19,7 +19,7 @@ import { OrderFacade } from './order.facade';
     }
   `,
 })
-export class OrderPage implements OnInit {
+export class OrderPage implements OnInit, OnDestroy {
   readonly marketId = input.required<string>();
   readonly date = input.required<string>();
   readonly orderId = input.required<string>();
@@ -32,5 +32,9 @@ export class OrderPage implements OnInit {
 
   ngOnInit(): void {
     this.order.follow({ marketId: this.marketId(), date: this.date(), orderId: this.orderId() });
+  }
+
+  ngOnDestroy(): void {
+    this.order.leave();
   }
 }
