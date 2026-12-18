@@ -227,6 +227,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...paid, unsent: true }]);
     });
 
+    it('answers a code entered with its outcome and the order', () => {
+      const collected: CodeAnswer = { outcome: 'collected', order: { number: 12, lines: [{ name: 'Bourguignon', quantity: 1 }] } };
+      const { orders, answeringCode, codeAnswered } = create();
+      answeringCode('123456', collected);
+
+      orders.enterCode('market-1', '123456');
+      codeAnswered('market-1');
+
+      expect(orders.codeEntry('market-1')()).toEqual({ code: '123456', ...collected });
+    });
+
     it('keeps holding an accept through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
