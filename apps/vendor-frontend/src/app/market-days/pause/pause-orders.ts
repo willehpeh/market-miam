@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { MarketDay } from '../market-day';
 import { Now } from '../../core/now';
 import { formatTime } from '../../core/french-date';
 
@@ -29,7 +30,13 @@ const STEP = 5;
               <output class="w-16 text-center font-bold tabular-nums">{{ minutes() }} min</output>
               <button type="button" class="quiet size-11 p-0" aria-label="Cinq minutes de plus" (click)="lengthen()">+</button>
             </div>
-            <p id="pause-resumes" class="basis-full pl-8 text-sm text-ink-soft">reprise toute seule à {{ resumesAt() }}</p>
+            <p id="pause-resumes" class="basis-full pl-8 text-sm text-ink-soft">
+              @if (lastsToTheEnd()) {
+                reprise à la fin du marché
+              } @else {
+                reprise toute seule à {{ resumesAt() }}
+              }
+            </p>
           </div>
         </div>
       </div>
@@ -39,19 +46,34 @@ const STEP = 5;
 export class PauseOrders {
   private readonly now = inject(Now);
 
-  protected readonly minutes = signal(15);
+  readonly day = input.required<MarketDay>();
+
+  private readonly chosen = signal(15);
+
+  private readonly minutesLeft = computed(() => {
+    const end = this.day().endsAt();
+    return end ? minutesOf(end) - minutesOf(this.now.time()()) : Infinity;
+  });
+
+  protected readonly minutes = computed(() => Math.max(STEP, Math.min(this.chosen(), this.minutesLeft())));
+
+  protected readonly lastsToTheEnd = computed(() => this.minutes() >= this.minutesLeft());
 
   protected readonly resumesAt = computed(() => {
-    const [hours, minutes] = this.now.time()().split(':').map(Number);
-    const at = hours * 60 + minutes + this.minutes();
+    const at = minutesOf(this.now.time()()) + this.minutes();
     return formatTime(`${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
   });
 
   protected shorten(): void {
-    this.minutes.update((minutes) => Math.max(STEP, minutes - STEP));
+    this.chosen.set(Math.max(STEP, this.minutes() - STEP));
   }
 
   protected lengthen(): void {
-    this.minutes.update((minutes) => minutes + STEP);
+    this.chosen.set(this.minutes() + STEP);
   }
+}
+
+function minutesOf(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
 }

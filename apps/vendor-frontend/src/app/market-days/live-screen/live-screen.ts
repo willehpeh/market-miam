@@ -46,7 +46,7 @@ import { PauseOrders } from '../pause/pause-orders';
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
           @if (takesOrders()) {
-            <mm-pause-orders />
+            <mm-pause-orders [day]="marketDay" />
           }
         </header>
         @if (paymentsBlocked()) {

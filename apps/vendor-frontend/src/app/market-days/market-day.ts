@@ -41,6 +41,10 @@ export class MarketDay {
     return this.view.startTime ? formatTime(this.view.startTime) : '';
   }
 
+  endsAt(): string | undefined {
+    return this.view.endTime;
+  }
+
   nextPhaseInMs(): number | undefined {
     return this.view.nextPhaseInMs;
   }
