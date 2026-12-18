@@ -1,10 +1,10 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { EMPTY, filter, fromEvent, interval, map, merge, Observable, startWith, switchMap, withLatestFrom } from 'rxjs';
+import { EMPTY, filter, fromEvent, interval, map, merge, Observable, startWith, switchMap, takeUntil, withLatestFrom } from 'rxjs';
 import { StorefrontHost } from '../../core/storefront-host';
 import { changesOnItsOwn, FollowedOrder, givenUpAfter, OrderAddress, Orders } from './order';
-import { FollowOrder, OrderAnswered } from './order.actions';
+import { FollowOrder, LeaveOrder, OrderAnswered } from './order.actions';
 import { orderFeature } from './order.state';
 
 const ASK_AGAIN_MS = 30_000;
@@ -22,7 +22,7 @@ export class OrderEffects {
       ofType(FollowOrder),
       switchMap(({ address }) => {
         const subdomain = this.subdomain;
-        return subdomain ? this.answersFor(subdomain, address) : EMPTY;
+        return subdomain ? this.answersFor(subdomain, address).pipe(takeUntil(this.actions$.pipe(ofType(LeaveOrder)))) : EMPTY;
       }),
       map((order) => OrderAnswered({ order })),
     ),

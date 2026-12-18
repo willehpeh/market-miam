@@ -8,8 +8,6 @@ import { provideNgrx } from '../../core/ngrx.providers';
 import { OrderFacade } from './order.facade';
 import { provideOrder } from './order.providers';
 
-type LeavableOrderFacade = OrderFacade & { leave(): void };
-
 const ORDER_PAGE = { marketId: 'belleville', date: '2026-06-23', orderId: 'order-1' };
 
 const AWAITING_ANSWER = {
@@ -84,7 +82,7 @@ describe('Order', () => {
     order.follow(ORDER_PAGE);
     answer(AWAITING_ANSWER);
 
-    (order as LeavableOrderFacade).leave();
+    order.leave();
     wake();
 
     httpCtrl.expectNone(({ url }) => isOrderRead(url));
