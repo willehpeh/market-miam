@@ -74,5 +74,20 @@ describe('Order', () => {
 
       answer(AWAITING_ANSWER);
     });
+
+    it.each<[string, object]>([
+      ['paid', { ...AWAITING_ANSWER, state: 'paid', code: '123456' }],
+      ['collected', { ...AWAITING_ANSWER, state: 'collected' }],
+      ['refused', { ...AWAITING_ANSWER, state: 'refused' }],
+      ['not placed', { state: 'not-placed', reason: 'sold-out' }],
+    ])('stops asking once the order is %s', (_, settled) => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(settled);
+
+      vi.advanceTimersByTime(30_000);
+
+      httpCtrl.expectNone(({ url }) => isOrderRead(url));
+    });
   });
 });
