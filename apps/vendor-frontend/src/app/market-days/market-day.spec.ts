@@ -602,6 +602,17 @@ describe('MarketDays', () => {
       req.flush(null);
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
     });
+
+    it.each([
+      ['pause', () => facade.pause('market-1', '2026-08-15', 15)],
+      ['resume', () => facade.resume('market-1', '2026-08-15')],
+    ])('says so in the error notice when a %s fails', (route, send) => {
+      send();
+
+      httpCtrl.expectOne(`${today}/${route}`).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(TestBed.inject(NotificationsFacade).message()).toBeTruthy();
+    });
   });
 
   it('reads the unrated days from their own route', async () => {
