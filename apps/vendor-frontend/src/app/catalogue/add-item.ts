@@ -371,6 +371,9 @@ type ItemModel = { name: string; price: string; description: string; variants: F
             }
           </ul>
           <p class="text-ink-soft">Pour leur redonner un prix à part, passez par les <strong>Tarifs</strong> de chaque marché.</p>
+          <div class="grid grid-cols-[1fr_2fr] gap-2">
+            <button type="button" (click)="send()" class="col-start-2">Enregistrer quand même</button>
+          </div>
         </div>
       </dialog>
     </mm-card>
@@ -574,14 +577,18 @@ export class AddItem {
     if (this.uploading() || this.fields().invalid()) {
       return;
     }
-    const allergens = this.allergens();
-    if (allergens === null) {
+    if (this.allergens() === null) {
       return;
     }
     if (this.renamesLosingPrices().length) {
       this.priceLossSheet().nativeElement.showModal();
       return;
     }
+    this.send();
+  }
+
+  protected send(): void {
+    const allergens = this.allergens() ?? [];
     const pricing = this.typedPricing();
     const { name, description } = this.fields().value();
     const details = { itemId: this.itemId(), name, description, allergens, ...pricing.value() };
