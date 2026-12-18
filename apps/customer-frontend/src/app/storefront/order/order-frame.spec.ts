@@ -1,0 +1,36 @@
+import { FollowedOrder } from './order';
+
+const frameOf = (order: FollowedOrder): string => order.state;
+
+const placed = (state: string): FollowedOrder => ({ state, lines: [], total: 0 });
+
+describe('Order frame', () => {
+  it.each<[string, FollowedOrder, string]>([
+    ['not-yet-known', { state: 'not-yet-known' }, 'sending'],
+    ['awaiting-answer', placed('awaiting-answer'), 'waiting'],
+    ['accepted', placed('accepted'), 'accepted'],
+    ['paid', placed('paid'), 'code'],
+    ['collected', placed('collected'), 'handed-over'],
+    ['collected-without-code', placed('collected-without-code'), 'handed-over'],
+    ['not-collected', placed('not-collected'), 'not-collected'],
+    ['cancelled', placed('cancelled'), 'cancelled-by-you'],
+    ['refused', placed('refused'), 'not-taken'],
+    ['expired', placed('expired'), 'not-taken'],
+    ['withdrawn', placed('withdrawn'), 'not-taken'],
+    ['released', placed('released'), 'not-taken'],
+    ['refused-by-closing', placed('refused-by-closing'), 'not-taken'],
+    ['not-placed, sold-out', { state: 'not-placed', reason: 'sold-out' }, 'sold-out'],
+    ['not-placed, closed', { state: 'not-placed', reason: 'closed' }, 'ordering-closed'],
+    ['not-placed, not-yet-open', { state: 'not-placed', reason: 'not-yet-open' }, 'ordering-closed'],
+    ['not-placed, ended', { state: 'not-placed', reason: 'ended' }, 'ordering-closed'],
+    ['not-placed, not-taking-orders', { state: 'not-placed', reason: 'not-taking-orders' }, 'ordering-closed'],
+    ['not-placed, paused', { state: 'not-placed', reason: 'paused' }, 'ordering-closed'],
+    ['refunded', placed('refunded'), 'refunded'],
+    ['forfeited', placed('forfeited'), 'refunded'],
+    ['captured-by-hand', placed('captured-by-hand'), 'refunded'],
+    ['disputed', placed('disputed'), 'disputed'],
+    ['not-found', { state: 'not-found' }, 'not-found'],
+  ])('shows an order %s in the %s frame', (_, order, frame) => {
+    expect(frameOf(order)).toBe(frame);
+  });
+});
