@@ -89,5 +89,19 @@ describe('Order', () => {
 
       httpCtrl.expectNone(({ url }) => isOrderRead(url));
     });
+
+    it('gives an order still not known up after 2 minutes, holding it as not found, and stops asking', () => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answerNotFound();
+      for (let ask = 0; ask < 4; ask++) {
+        vi.advanceTimersByTime(30_000);
+        answerNotFound();
+      }
+
+      expect(order.followed()).toEqual({ state: 'not-found' });
+      vi.advanceTimersByTime(30_000);
+      httpCtrl.expectNone(({ url }) => isOrderRead(url));
+    });
   });
 });
