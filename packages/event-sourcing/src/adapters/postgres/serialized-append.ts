@@ -42,7 +42,7 @@ export class SerializedAppend {
              (id, stream_id, stream_position, event_type, payload, metadata, version, created_at)
        SELECT e.id, $6, e.stream_position, e.event_type, e.payload, $7::jsonb, e.version,
               (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint
-         FROM ${EventColumns.UNNESTED}
+         FROM ${EventColumns.AS_ROWS}
         ORDER BY e.ord`,
       [
         ...new EventColumns(events, lastStreamPosition).parameters(),
