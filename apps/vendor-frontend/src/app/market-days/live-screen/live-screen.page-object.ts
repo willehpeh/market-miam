@@ -376,7 +376,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   resume(): this {
-    return this.press(within(screen.getByRole('region', { name: /en pause/i })).getByRole('button', { name: 'Reprendre' }));
+    return this.press(within(this.pauseBanner()).getByRole('button', { name: 'Reprendre' }));
+  }
+
+  private pauseBanner(): HTMLElement {
+    return screen.getByRole('region', { name: /en pause/i });
   }
 
   queryResumeButton(): HTMLElement | null {

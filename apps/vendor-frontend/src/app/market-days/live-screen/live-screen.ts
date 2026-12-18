@@ -22,7 +22,7 @@ import { OrdersPaused } from '../pause/orders-paused';
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, OrdersPaused, DayPhaseLabel, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -47,11 +47,11 @@ import { OrdersPaused } from '../pause/orders-paused';
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
-          @if (takesOrders() && !paused()) {
+          @if (offersPause()) {
             <mm-pause-orders [day]="marketDay" />
           }
         </header>
-        @if (takesOrders() && paused()) {
+        @if (ordersPaused()) {
           <mm-orders-paused [day]="marketDay" />
         }
         @if (paymentsBlocked()) {
@@ -214,8 +214,10 @@ export class LiveScreen {
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
-  protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && !!this.today()?.isOpenForOrders());
-  protected readonly paused = computed(() => !!this.today()?.isPausedAt(this.now.time()()));
+  private readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
+  private readonly paused = computed(() => this.today()?.isPausedAt(this.now.time()()) ?? false);
+  protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
+  protected readonly ordersPaused = computed(() => this.takesOrders() && this.paused());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
