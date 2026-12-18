@@ -579,6 +579,16 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent('12 34 56');
   });
 
+  it('returns to the list once the keypad is closed', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad();
+    expect(page.queryCloseKeypadButton()).toBeInTheDocument();
+
+    page.closeKeypad();
+
+    expect(page.queryKeypad()).toBeNull();
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
