@@ -1,4 +1,4 @@
-import { fireEvent, render, RenderResult, screen } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { AddSchedule } from './add-schedule';
@@ -164,6 +164,11 @@ export class AddSchedulePageObject extends PageObject<AddSchedule> {
 
   saveButton(): HTMLElement {
     return screen.getByRole('button', { name: /enregistrer/i });
+  }
+
+  querySaveStripeButton(): HTMLElement | null {
+    const notice = document.getElementById(this.saveButton().getAttribute('aria-describedby') ?? '');
+    return notice && within(notice).queryByRole('button', { name: 'Ouvrir mon Stripe' });
   }
 
   querySaveButton(): HTMLElement | null {

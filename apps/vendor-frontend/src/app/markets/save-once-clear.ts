@@ -13,6 +13,7 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
     <button
       type="submit"
       class="flex w-full max-w-xs justify-center"
+      [disabled]="!ordersInHand().isClear()"
       [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'"
     >
       Enregistrer
