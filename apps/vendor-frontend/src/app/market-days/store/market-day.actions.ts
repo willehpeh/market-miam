@@ -38,6 +38,10 @@ export const ChangeStandClosureFailure = createAction(
   '[Market Days] Change Stand Closure Failure',
   props<{ marketId: string; date: string; closed: boolean }>()
 );
+export const PauseOnlineOrders = createAction(
+  '[Market Days] Pause Online Orders',
+  props<{ marketId: string; date: string; minutes?: number }>()
+);
 // The dashboard prompt's own read (decision 65). Never cached: it is asked for once per
 // dashboard visit, and what it answers changes every time a bilan is recorded.
 export const LoadUnratedMarketDays = createAction('[Market Days] Load Unrated');

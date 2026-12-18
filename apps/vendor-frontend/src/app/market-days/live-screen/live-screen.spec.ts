@@ -1010,4 +1010,16 @@ describe('LiveScreen', () => {
     expect(page.pauseMinutes()).toHaveTextContent('20');
     expect(page.pauseFor()).toHaveAccessibleDescription(/fin du marché/);
   });
+
+  it('sends the minutes chosen on Mettre en pause, the sheet closing', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), now: at('11:50') });
+    page.openPause().lengthenPause();
+    expect(page.queryConfirmPauseButton()).toBeInTheDocument();
+
+    page.confirmPause();
+
+    expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: 20 }]);
+    expect(page.queryPauseSheet()).toBeNull();
+  });
 });

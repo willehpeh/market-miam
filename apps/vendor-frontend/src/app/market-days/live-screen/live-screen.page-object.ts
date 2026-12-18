@@ -345,6 +345,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de moins' }));
   }
 
+  queryConfirmPauseButton(): HTMLElement | null {
+    const sheet = this.queryPauseSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Mettre en pause' });
+  }
+
+  confirmPause(): this {
+    return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Mettre en pause' }));
+  }
+
   private pauseSheet(): HTMLElement {
     return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
   }
