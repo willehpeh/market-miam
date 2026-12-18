@@ -226,7 +226,6 @@ describe('LiveScreen', () => {
     'not-collected',
     'refused',
     'withdrawn',
-    'released',
     'captured-by-hand',
     'refused-by-closing',
     'forfeited',
@@ -390,6 +389,15 @@ describe('LiveScreen', () => {
     page.accept(within(page.newOrders()).getByRole('article'));
 
     expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
+  });
+
+  it('keeps an order awaiting an answer whose payment Stripe released under Nouvelles, saying so, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'released' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Paiement annulé. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
