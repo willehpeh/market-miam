@@ -29,6 +29,10 @@ export const ChangeItemAvailabilityFailure = createAction(
   '[Market Days] Change Item Availability Failure',
   props<{ marketId: string; date: string; itemId: string; soldOut: boolean }>()
 );
+export const ChangeVariantAvailability = createAction(
+  '[Market Days] Change Variant Availability',
+  props<{ marketId: string; date: string; itemId: string; variantId: string; soldOut: boolean }>()
+);
 export const ChangeStandClosure = createAction(
   '[Market Days] Change Stand Closure',
   props<{ marketId: string; date: string; closed: boolean }>()

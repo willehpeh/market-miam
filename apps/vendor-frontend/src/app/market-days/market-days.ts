@@ -38,6 +38,7 @@ export interface MarketDayView {
   // Which of the day's items sold out during service — may name an id the catalogue has
   // since retired, which readers ignore, mirroring the API's own contract.
   soldOutItemIds: string[];
+  soldOutVariantIds: Record<string, string[]>;
   // The bilan the vendor recorded for the day: how each dish sold, replaced whole on
   // every submit (decision 72). Empty until they judge it, and cleared by a reopen.
   outcomes: Record<string, ItemOutcome>;

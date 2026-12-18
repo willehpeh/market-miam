@@ -34,6 +34,7 @@ const day: Omit<MarketDayView, 'itemIds'> = {
   closed: false,
   calledOff: false,
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   outcomes: {},
   market: { name: 'Marché de la Croix-Rousse', town: 'Lyon', codePostal: '69004' },
 };

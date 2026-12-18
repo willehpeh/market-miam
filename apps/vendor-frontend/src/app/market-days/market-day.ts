@@ -149,6 +149,10 @@ export class MarketDay {
     return this.view.soldOutItemIds.includes(itemId);
   }
 
+  isVariantSoldOut(itemId: string, variantId: string): boolean {
+    return this.view.soldOutVariantIds[itemId]?.includes(variantId) ?? false;
+  }
+
   // The service log's sold-out marks, under the recorded bilan, which outranks them: a vendor
   // who already overrode a mark should not meet it again on a second visit (decisions 49, 72).
   outcomesSoFar(): Record<string, ItemOutcome> {
@@ -165,6 +169,14 @@ export class MarketDay {
   withAvailability(itemId: string, { soldOut }: { soldOut: boolean }): MarketDay {
     const others = this.view.soldOutItemIds.filter((id) => id !== itemId);
     return new MarketDay({ ...this.view, soldOutItemIds: soldOut ? [...others, itemId] : others });
+  }
+
+  withVariantAvailability(itemId: string, variantId: string, { soldOut }: { soldOut: boolean }): MarketDay {
+    const others = (this.view.soldOutVariantIds[itemId] ?? []).filter((id) => id !== variantId);
+    return new MarketDay({
+      ...this.view,
+      soldOutVariantIds: { ...this.view.soldOutVariantIds, [itemId]: soldOut ? [...others, variantId] : others },
+    });
   }
 
   withClosure({ closed }: { closed: boolean }): MarketDay {

@@ -21,8 +21,8 @@ const samoussas = (): CatalogueItemView =>
     name: 'Samoussas',
     price: undefined,
     variants: [
-      { name: '6 pièces', description: '', price: 600 },
-      { name: '12 pièces', description: '', price: 1100 },
+      { id: 'six', name: '6 pièces', description: '', price: 600 },
+      { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
     ],
   });
 
@@ -1137,5 +1137,18 @@ describe('LiveScreen', () => {
     const twelve = page.queryDish('Samoussas · 12 pièces');
     expect(six).toBeInTheDocument();
     expect(six?.compareDocumentPosition(twelve as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('marks a variant sold out with one tap, its row moving under Épuisés, the dish’s other variants staying', async () => {
+    const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'] }));
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+    page.markSoldOut('Samoussas · 6 pièces');
+
+    expect(marketDays.variantAvailabilityChanges).toEqual([
+      { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: true },
+    ]);
+    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeInTheDocument();
+    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeNull();
   });
 });
