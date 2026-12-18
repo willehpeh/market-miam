@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 import { listedOrder } from './listed-order.builder';
+import { CodeAnswer } from './code-entry';
 
 export interface OrdersUnderTest {
   orders: OrdersFacade;
@@ -11,6 +12,10 @@ export interface OrdersUnderTest {
   answerRefused(marketId: string, orderId: string, refused: string): void;
   answerFailed(marketId: string, orderId: string): void;
   handOverFailed(marketId: string, orderId: string): void;
+  answeringCode(code: string, answer: CodeAnswer): void;
+  limitingCodes(): void;
+  codesUnreachable(): void;
+  codeAnswered(marketId: string): void;
 }
 
 const BOURGUIGNON = listedOrder();
