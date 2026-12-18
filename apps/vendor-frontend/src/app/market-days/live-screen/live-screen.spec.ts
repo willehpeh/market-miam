@@ -99,6 +99,16 @@ describe('LiveScreen', () => {
     expect(page.queryPaymentsBlocked()).toBeNull();
   });
 
+  it('opens the vendor’s Stripe from the word that payments are blocked', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount, orders: todaysOrders({ number: 12, state: 'paid' }) });
+    expect(page.queryOpenStripeButton()).toBeInTheDocument();
+
+    page.openStripe();
+
+    expect(paymentAccount.openingStripe()).toBe(true);
+  });
+
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
