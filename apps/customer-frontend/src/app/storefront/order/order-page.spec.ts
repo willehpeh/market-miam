@@ -14,4 +14,13 @@ describe('OrderPage', () => {
 
     expect(order.followedAt()).toEqual([ORDER_PAGE]);
   });
+
+  it('leaves the order once the page is left', async () => {
+    const order = new FakeOrderFacade();
+    const page = await open(order);
+
+    page.leave();
+
+    expect(order.timesLeft()).toBe(1);
+  });
 });
