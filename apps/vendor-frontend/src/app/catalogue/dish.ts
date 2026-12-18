@@ -1,5 +1,6 @@
 import { CatalogueItemView } from './catalogue';
 import { Pricing } from './pricing';
+import { DishVariant, Offering, WholeDish } from './offering';
 
 // One dish on the vendor's carte.
 export class Dish {
@@ -41,5 +42,10 @@ export class Dish {
 
   allergensDeclared(): boolean {
     return this.view.allergens !== null;
+  }
+
+  offerings(): Offering[] {
+    const { itemId, name, variants } = this.view;
+    return variants ? variants.map((variant) => new DishVariant(itemId, name, variant)) : [new WholeDish(itemId, name)];
   }
 }

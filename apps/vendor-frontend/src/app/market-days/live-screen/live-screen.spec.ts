@@ -15,6 +15,17 @@ import { FakeNow } from '../../core/fake.now';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
+const samoussas = (): CatalogueItemView =>
+  catalogueItem({
+    itemId: 'item-1',
+    name: 'Samoussas',
+    price: undefined,
+    variants: [
+      { name: '6 pièces', description: '', price: 600 },
+      { name: '12 pièces', description: '', price: 1100 },
+    ],
+  });
+
 function arrived(view: MarketDayView): FakeMarketDayFacade {
   const marketDays = new FakeMarketDayFacade();
   marketDays.showing(view);
@@ -1114,5 +1125,17 @@ describe('LiveScreen', () => {
     page.shortenPause().shortenPause();
 
     expect(page.shortenPauseButton()).toBeDisabled();
+  });
+
+  it('lists a row per variant of a dish with variants, named after the dish, in the dish’s order', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'] })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    const six = page.queryDish('Samoussas · 6 pièces');
+    const twelve = page.queryDish('Samoussas · 12 pièces');
+    expect(six).toBeInTheDocument();
+    expect(six?.compareDocumentPosition(twelve as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 });

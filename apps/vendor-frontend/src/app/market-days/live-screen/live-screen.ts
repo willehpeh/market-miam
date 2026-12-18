@@ -8,7 +8,7 @@ import { CatalogueFacade } from '../../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-day.facade';
 import { ClosedNotice } from '../closed-notice';
 import { ReopenStand } from '../reopen-stand';
-import { Dish } from '../../catalogue/dish';
+import { Offering } from '../../catalogue/offering';
 import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
 import { PaymentsBlocked } from '../../payment-account/payments-blocked';
 import { OrdersFacade } from '../../orders/orders.facade';
@@ -104,14 +104,14 @@ import { OrdersPaused } from '../pause/orders-paused';
         @if (showsDishes()) {
           <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
             <ul class="mt-6 space-y-2">
-              @for (item of active(); track item.itemId()) {
+              @for (item of active(); track item.key()) {
                 <li>
                   <button
                     #row
                     type="button"
                     class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
                     [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
-                    [attr.data-item]="item.itemId()"
+                    [attr.data-item]="item.key()"
                     [disabled]="marketDay.hasEnded()"
                     (click)="markSoldOut(item)"
                   >
@@ -125,14 +125,14 @@ import { OrdersPaused } from '../pause/orders-paused';
               <section class="mt-8" aria-labelledby="epuises-heading">
                 <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
                 <ul class="mt-3 space-y-2">
-                  @for (item of epuises(); track item.itemId()) {
+                  @for (item of epuises(); track item.key()) {
                     <li>
                       <button
                         #row
                         type="button"
                         class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
                         [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
-                        [attr.data-item]="item.itemId()"
+                        [attr.data-item]="item.key()"
                         [disabled]="marketDay.hasEnded()"
                         (click)="markAvailable(item)"
                       >
@@ -224,8 +224,10 @@ export class LiveScreen {
 
   private readonly daysMenu = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
 
-  readonly active = computed(() => this.daysMenu().filter((item) => !this.isSoldOut(item)));
-  readonly epuises = computed(() => this.daysMenu().filter((item) => this.isSoldOut(item)));
+  private readonly offerings = computed(() => this.daysMenu().flatMap((dish) => dish.offerings()));
+
+  readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
+  readonly epuises = computed(() => this.offerings().filter((item) => this.isSoldOut(item)));
 
   readonly note = signal('');
 
@@ -262,7 +264,7 @@ export class LiveScreen {
     this.orders.load(this.marketId);
   }
 
-  private isSoldOut(item: Dish): boolean {
+  private isSoldOut(item: Offering): boolean {
     return this.occurrence()?.isSoldOut(item.itemId()) ?? false;
   }
 
@@ -283,21 +285,21 @@ export class LiveScreen {
     this.marketDays.reopen(this.marketId, this.date);
   }
 
-  markSoldOut(item: Dish): void {
+  markSoldOut(item: Offering): void {
     this.marketDays.markSoldOut(this.marketId, this.date, item.itemId());
     this.note.set(`${item.name()} épuisé`);
-    this.focusRowOnceMoved(item.itemId());
+    this.focusRowOnceMoved(item.key());
   }
 
-  markAvailable(item: Dish): void {
+  markAvailable(item: Offering): void {
     this.marketDays.markAvailable(this.marketId, this.date, item.itemId());
     this.note.set(`${item.name()} disponible`);
-    this.focusRowOnceMoved(item.itemId());
+    this.focusRowOnceMoved(item.key());
   }
 
-  private focusRowOnceMoved(itemId: string): void {
+  private focusRowOnceMoved(key: string): void {
     afterNextRender(
-      { write: () => this.dishRows().find((row) => row.nativeElement.dataset['item'] === itemId)?.nativeElement.focus() },
+      { write: () => this.dishRows().find((row) => row.nativeElement.dataset['item'] === key)?.nativeElement.focus() },
       { injector: this.injector },
     );
   }
