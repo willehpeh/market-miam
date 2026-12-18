@@ -217,7 +217,7 @@ export class OrderBook extends Aggregate {
     if (notPlaced) {
       return { state: 'not-placed', reason: notPlaced };
     }
-    return this.placedOrder(orderId).forCustomerAt(at, this._day.isOverAt(at));
+    return this.placedOrder(orderId).forCustomerAt(at, this._day);
   }
 
   streamId(): string {
