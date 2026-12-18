@@ -1,4 +1,6 @@
 import { Url } from '@market-miam/common';
+import { OrderId } from '../order/order-id';
+import { VendorMarketDay } from '../order/vendor-market-day';
 import { Subdomain } from './subdomain';
 
 export class StorefrontAddresses {
@@ -12,8 +14,9 @@ export class StorefrontAddresses {
     return this.pageAt(subdomain, '/panier');
   }
 
-  orderPageAt(subdomain: Subdomain): Url {
-    return this.pageAt(subdomain, '/commande');
+  orderPageAt(subdomain: Subdomain, marketDay: VendorMarketDay, orderId: OrderId): Url {
+    const { marketId, date } = marketDay.value();
+    return this.pageAt(subdomain, `/commande/${marketId}/${date}/${orderId.value()}`);
   }
 
   private pageAt(subdomain: Subdomain, path: string): Url {
