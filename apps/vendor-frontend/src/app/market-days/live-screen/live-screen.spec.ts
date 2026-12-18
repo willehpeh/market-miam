@@ -1185,4 +1185,11 @@ describe('LiveScreen', () => {
     await waitFor(() => expect(page.querySoldOutDish('Samoussas · 6 pièces')).toHaveFocus());
     expect(screen.getByText('Samoussas · 6 pièces épuisé')).toBeTruthy();
   });
+
+  it('greys out Fermer le stand while an order awaits an answer, described by a notice naming it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+
+    expect(page.closeStandButton()).toBeDisabled();
+    expect(page.closeStandButton()).toHaveAccessibleDescription(/n° 14/);
+  });
 });
