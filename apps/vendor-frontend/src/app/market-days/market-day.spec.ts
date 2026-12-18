@@ -593,6 +593,15 @@ describe('MarketDays', () => {
       req.flush(null);
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: {}, items: [] });
     });
+
+    it('posts a resumption, then reads the day again', () => {
+      facade.resume('market-1', '2026-08-15');
+
+      const req = httpCtrl.expectOne(`${today}/resume`);
+      expect(req.request.method).toBe('POST');
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
+    });
   });
 
   it('reads the unrated days from their own route', async () => {
