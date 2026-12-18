@@ -758,6 +758,17 @@ describe('AddItem', () => {
         expect(losses[0]).toHaveTextContent(/Reine.*Margherita.*Marché de Belleville.*Marché des Halles/);
         expect(losses[0]).not.toHaveTextContent('Aligre');
       });
+
+      it('sends the revision on Enregistrer quand même', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine').save();
+        expect(page.querySaveAnywayButton()).toBeInTheDocument();
+
+        page.saveAnyway();
+
+        expect(feeds.catalogue.revisedItem?.variants?.[0]).toMatchObject({ id: 'margherita', name: 'Reine' });
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {

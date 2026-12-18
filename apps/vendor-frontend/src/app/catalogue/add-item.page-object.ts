@@ -278,6 +278,19 @@ export class AddItemPageObject extends PageObject<AddItem> {
     return sheet ? within(sheet).queryAllByRole('listitem') : [];
   }
 
+  querySaveAnywayButton(): HTMLElement | null {
+    const sheet = this.queryPriceLossSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Enregistrer quand même' });
+  }
+
+  saveAnyway(): this {
+    return this.press(within(this.priceLossSheet()).getByRole('button', { name: 'Enregistrer quand même' }));
+  }
+
+  private priceLossSheet(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Ces tarifs ne s’appliqueront plus' });
+  }
+
   add(): this {
     return this.press(this.addButton());
   }
