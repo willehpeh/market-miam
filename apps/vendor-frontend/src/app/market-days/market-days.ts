@@ -33,6 +33,7 @@ export interface MarketDayView {
   // there is nothing to look back on and no bilan to be had (decision 75). Said by the
   // server like the phase above — the device clock decides nothing here either.
   calledOff: boolean;
+  pause?: { until?: string };
   itemIds: string[];
   // Which of the day's items sold out during service — may name an id the catalogue has
   // since retired, which readers ignore, mirroring the API's own contract.

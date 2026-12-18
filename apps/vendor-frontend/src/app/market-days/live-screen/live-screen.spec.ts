@@ -1044,4 +1044,16 @@ describe('LiveScreen', () => {
     expect(page.queryPauseSheet()).toBeNull();
     expect(marketDays.pauses).toEqual([]);
   });
+
+  it('says a paused day’s orders are paused until their end, offering Reprendre in place of Pause', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
+      paymentAccount: takingOrders(),
+      now: at('11:50'),
+    });
+
+    expect(page.queryPauseBanner()).toHaveTextContent('en pause jusqu’à 12h');
+    expect(page.queryResumeButton()).toBeInTheDocument();
+    expect(page.queryPauseButton()).toBeNull();
+  });
 });

@@ -16,11 +16,12 @@ import { TodaysOrders } from '../../orders/todays-orders';
 import { CodeKeypad } from '../../orders/code-keypad';
 import { DayPhaseLabel } from './day-phase-label';
 import { PauseOrders } from '../pause/pause-orders';
+import { OrdersPaused } from '../pause/orders-paused';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, OrdersPaused, DayPhaseLabel, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -45,10 +46,13 @@ import { PauseOrders } from '../pause/pause-orders';
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
-          @if (takesOrders()) {
+          @if (takesOrders() && !marketDay.isPaused()) {
             <mm-pause-orders [day]="marketDay" />
           }
         </header>
+        @if (takesOrders() && marketDay.isPaused()) {
+          <mm-orders-paused [day]="marketDay" />
+        }
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
         }
