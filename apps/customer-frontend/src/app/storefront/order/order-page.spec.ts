@@ -35,4 +35,23 @@ describe('OrderPage', () => {
 
     expect(screen.getByText('12 34 56')).toBeInTheDocument();
   });
+
+  it.each([
+    ['awaiting an answer', { state: 'awaiting-answer', lines: LINES, total: 3800 }],
+    ['paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }],
+    ['refunded', { state: 'refunded', lines: LINES, total: 3800 }],
+  ] as const)('lists the lines and total of an order %s', async (_, held) => {
+    const page = await open(new FakeOrderFacade().holding(held));
+
+    const [bourguignon, pizza] = page.lines();
+    expect(bourguignon).toHaveTextContent(/2.*Bœuf bourguignon.*26,00 €/);
+    expect(pizza).toHaveTextContent(/1.*Pizza.*Pepperoni.*12,00 €/);
+    expect(screen.getByText('38,00 €')).toBeInTheDocument();
+  });
+
+  it('lists nothing for an order not placed', async () => {
+    const page = await open(new FakeOrderFacade().holding({ state: 'not-placed', reason: 'sold-out' }));
+
+    expect(page.hasLines()).toBe(false);
+  });
 });

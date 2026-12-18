@@ -1,5 +1,5 @@
 import { provideRouter } from '@angular/router';
-import { render, RenderResult } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { BasketFacade } from '../basket/basket.facade';
 import { FakeBasketFacade } from '../basket/fake.basket.facade';
@@ -38,6 +38,14 @@ export class OrderPageObject extends PageObject<OrderPage> {
 
   leave(): void {
     this.view.fixture.destroy();
+  }
+
+  lines(): HTMLElement[] {
+    return within(screen.getByRole('list')).getAllByRole('listitem');
+  }
+
+  hasLines(): boolean {
+    return screen.queryByRole('list') !== null;
   }
 }
 
