@@ -9,7 +9,7 @@ import { ErrorRaised } from '../../core/notifications/notifications.state';
 import { selectMarketDays } from './market-day.state';
 import {
   ChangeItemAvailability,
-  ChangeItemAvailabilityFailure, ChangeItemAvailabilitySuccess,
+  ChangeItemAvailabilityFailure, ChangeAvailabilitySuccess,
   ChangeStandClosure,
   ChangeVariantAvailability,
   ChangeVariantAvailabilityFailure,
@@ -101,7 +101,7 @@ export class MarketDayEffects {
         ofType(ChangeItemAvailability),
         map(({ marketId, date, itemId, soldOut }) => () =>
           this.marketDays.changeAvailability(marketId, date, itemId, soldOut).pipe(
-            map(() => ChangeItemAvailabilitySuccess()),
+            map(() => ChangeAvailabilitySuccess()),
             catchError(() => of(ChangeItemAvailabilityFailure({ marketId, date, itemId, soldOut }))),
           ),
         ),
@@ -110,7 +110,7 @@ export class MarketDayEffects {
         ofType(ChangeVariantAvailability),
         map(({ marketId, date, itemId, variantId, soldOut }) => () =>
           this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(
-            map(() => ChangeItemAvailabilitySuccess()),
+            map(() => ChangeAvailabilitySuccess()),
             catchError(() => of(ChangeVariantAvailabilityFailure({ marketId, date, itemId, variantId, soldOut }))),
           ),
         ),
