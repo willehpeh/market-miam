@@ -24,7 +24,7 @@ export const ChangeItemAvailability = createAction(
 );
 // Nothing to reduce on success — the patch landed on dispatch. The action exists so the
 // queued effect has a completion to emit.
-export const ChangeItemAvailabilitySuccess = createAction('[Market Days] Change Item Availability Success');
+export const ChangeAvailabilitySuccess = createAction('[Market Days] Change Availability Success');
 export const ChangeItemAvailabilityFailure = createAction(
   '[Market Days] Change Item Availability Failure',
   props<{ marketId: string; date: string; itemId: string; soldOut: boolean }>()
