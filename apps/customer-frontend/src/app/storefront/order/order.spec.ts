@@ -8,6 +8,8 @@ import { provideNgrx } from '../../core/ngrx.providers';
 import { OrderFacade } from './order.facade';
 import { provideOrder } from './order.providers';
 
+type LeavableOrderFacade = OrderFacade & { leave(): void };
+
 const ORDER_PAGE = { marketId: 'belleville', date: '2026-06-23', orderId: 'order-1' };
 
 const AWAITING_ANSWER = {
@@ -68,6 +70,24 @@ describe('Order', () => {
     document.dispatchEvent(new Event('visibilitychange'));
 
     answer(held);
+  });
+
+  it.each<[string, () => void]>([
+    ['30 seconds passing', () => vi.advanceTimersByTime(30_000)],
+    ['the page coming back into view', () => document.dispatchEvent(new Event('visibilitychange'))],
+  ])('asks no more once the page is left, on %s', (_, wake) => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    visit();
+    order.follow(ORDER_PAGE);
+    answer(AWAITING_ANSWER);
+
+    (order as LeavableOrderFacade).leave();
+    wake();
+
+    httpCtrl.expectNone(({ url }) => isOrderRead(url));
   });
 
   describe('every 30 seconds', () => {
