@@ -1207,4 +1207,17 @@ describe('LiveScreen', () => {
     expect(page.closeStandButton()).toHaveAccessibleDescription(/n° 14/);
     expect(page.queryCloseStandStripeButton()).toBeNull();
   });
+
+  it('opens the vendor’s Stripe from the notice', async () => {
+    const paymentAccount = takingOrders();
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading' })),
+      paymentAccount,
+      orders: todaysOrders({ number: 12, state: 'paid' }),
+    });
+
+    page.openStripeToRefund();
+
+    expect(paymentAccount.openingStripe()).toBe(true);
+  });
 });

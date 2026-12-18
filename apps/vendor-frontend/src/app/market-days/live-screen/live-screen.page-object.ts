@@ -303,6 +303,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return notice && within(notice).queryByRole('button', { name: 'Ouvrir mon Stripe' });
   }
 
+  openStripeToRefund(): this {
+    return this.press(this.queryCloseStandStripeButton() as HTMLElement);
+  }
+
   queryCloseStandButton(): HTMLElement | null {
     return screen.queryByRole('button', { name: 'Fermer le stand' });
   }
