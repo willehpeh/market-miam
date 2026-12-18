@@ -23,7 +23,7 @@ const STEP = 5;
         <div class="space-y-2">
           <div class="choice flex-wrap">
             <label class="flex grow items-center gap-3">
-              <input type="radio" name="pause-length" class="size-5" checked aria-describedby="pause-resumes" />
+              <input type="radio" name="pause-length" class="size-5" [checked]="!untilResumed()" aria-describedby="pause-resumes" (change)="untilResumed.set(false)" />
               Pendant
             </label>
             <div class="flex items-center gap-2">
@@ -39,6 +39,10 @@ const STEP = 5;
               }
             </p>
           </div>
+          <label class="choice">
+            <input type="radio" name="pause-length" [checked]="untilResumed()" (change)="untilResumed.set(true)" />
+            Jusqu’à ce que je reprenne
+          </label>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
           <button type="button" class="quiet">Annuler</button>
@@ -55,6 +59,7 @@ export class PauseOrders {
   readonly day = input.required<MarketDay>();
 
   private readonly chosen = signal(15);
+  protected readonly untilResumed = signal(false);
 
   private readonly minutesLeft = computed(() => {
     const end = this.day().endsAt();
@@ -71,7 +76,7 @@ export class PauseOrders {
   });
 
   protected pause(): void {
-    this.marketDays.pause(this.day().marketId(), this.day().date(), this.minutes());
+    this.marketDays.pause(this.day().marketId(), this.day().date(), this.untilResumed() ? undefined : this.minutes());
   }
 
   protected shorten(): void {
