@@ -10,7 +10,13 @@ import { MarketDay } from '../market-day';
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" class="shrink-0 text-ink">
         <path d="M9 5v14M15 5v14" />
       </svg>
-      <p id="orders-paused" class="grow font-bold text-ink">Commandes en pause jusqu’à {{ day().pausedUntil() }}</p>
+      <p id="orders-paused" class="grow font-bold text-ink">
+        @if (day().pausedUntil(); as until) {
+          Commandes en pause jusqu’à {{ until }}
+        } @else {
+          Commandes en pause
+        }
+      </p>
       <button type="button" class="shrink-0 px-3 py-2 text-sm">Reprendre</button>
     </section>
   `,
