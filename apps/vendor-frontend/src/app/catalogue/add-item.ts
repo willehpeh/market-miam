@@ -15,6 +15,7 @@ import { Dish } from './dish';
 import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
+import { VariantView } from './catalogue';
 
 type FormatModel = { id: string; name: string; price: string; description: string };
 // Named because the model signal below is a linkedSignal whose computation returns its
@@ -556,6 +557,10 @@ function emptyFormat(): FormatModel {
   return { id: crypto.randomUUID(), name: '', price: '', description: '' };
 }
 
+function rowOf(variant: VariantView): FormatModel {
+  return { id: variant.id ?? variant.name, name: variant.name, description: variant.description, price: Euros.ofCents(variant.price).asTyped() };
+}
+
 function typedFormatsOf(dish: Dish | undefined): TypedFormat[] {
   return dish?.pricing().formats().map((format) => format.asTyped()) ?? [];
 }
@@ -572,6 +577,6 @@ function modelOf(dish: Dish | undefined): ItemModel {
     name: dish?.name() ?? '',
     price: named ? '' : (own?.price ?? ''),
     description: dish?.description() ?? '',
-    variants: named ? formats.map((format) => ({ ...format, id: crypto.randomUUID() })) : [emptyFormat(), emptyFormat()],
+    variants: named ? (dish?.variants() ?? []).map(rowOf) : [emptyFormat(), emptyFormat()],
   };
 }

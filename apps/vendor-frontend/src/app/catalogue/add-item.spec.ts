@@ -21,8 +21,8 @@ const pizza: CatalogueItemView = {
   imageReference: '',
   allergens: ['gluten', 'milk'],
   variants: [
-    { name: 'Margherita', description: 'tomato', price: 900 },
-    { name: 'Pepperoni', description: 'spicy', price: 1200 },
+    { id: 'margherita', name: 'Margherita', description: 'tomato', price: 900 },
+    { id: 'pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
   ],
 };
 
@@ -646,6 +646,19 @@ describe('AddItem', () => {
 
       expect(catalogue.revisedItem).toEqual({ itemId: 'item-1', name: 'Bœuf mode', description: 'Mijoté maison', price: 1400, allergens: ['gluten', 'milk'] });
       expect(catalogue.addedItem).toBeUndefined();
+    });
+
+    it('sends back each format’s ID as listed, a format added getting a new one', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.addFormat().enterFormat(3, 'Calzone', '11,00');
+
+      page.save();
+
+      const ids = catalogue.revisedItem?.variants?.map((variant) => variant.id);
+      expect(ids?.slice(0, 2)).toEqual(['margherita', 'pepperoni']);
+      expect(ids?.[2]).toMatch(/.+/);
+      expect(ids?.[2]).not.toMatch(/margherita|pepperoni/);
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {
