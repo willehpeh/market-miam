@@ -571,6 +571,21 @@ describe('MarketDays', () => {
 
   // Its own route, not a widening of the upcoming list: that one looks forward and drops a
   // day at endTime, which is the whole reason the prompt exists (decision 65).
+  describe('the pause', () => {
+    const today = '/api/market-days/market-1/2026-08-15';
+    const pause = `${today}/pause`;
+
+    it('posts a pause’s minutes, then reads the day again', () => {
+      facade.pause('market-1', '2026-08-15', 20);
+
+      const req = httpCtrl.expectOne(pause);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ minutes: 20 });
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: { until: '12:10' }, items: [] });
+    });
+  });
+
   it('reads the unrated days from their own route', async () => {
     facade.loadUnrated();
 

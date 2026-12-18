@@ -50,6 +50,10 @@ export class HttpMarketDays implements MarketDays {
     return this.http.put<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/closed`, { closed });
   }
 
+  pause(marketId: string, date: string, minutes?: number): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/pause`, { minutes });
+  }
+
   // The whole set in one body, setMenu's shape rather than the availability pair's
   // (decisions 72, 73): a bilan is bookkeeping in one sitting, not a stream of taps.
   recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>): Observable<void> {
