@@ -1,9 +1,9 @@
 import { signal } from '@angular/core';
-import { FollowedOrder, OrderAddress } from './order';
+import { FollowedOrder, NOT_YET_KNOWN, OrderAddress } from './order';
 import { OrderFacade } from './order.facade';
 
 export class FakeOrderFacade implements OrderFacade {
-  private readonly held = signal<FollowedOrder | null>(null);
+  private readonly held = signal<FollowedOrder>(NOT_YET_KNOWN);
   readonly followed = this.held.asReadonly();
   private readonly addresses: OrderAddress[] = [];
   private leaves = 0;

@@ -4,6 +4,8 @@ export type OrderAddress = { marketId: string; date: string; orderId: string };
 
 export type OrderLine = { name: string; variant?: string; quantity: number; total: number };
 
+export type OrderContents = { lines: OrderLine[]; total: number };
+
 export type PlacedState =
   | 'awaiting-answer'
   | 'accepted'
@@ -22,33 +24,33 @@ export type PlacedState =
   | 'captured-by-hand'
   | 'disputed';
 
-export type PlacedOrder = { state: PlacedState; code?: string; lines: OrderLine[]; total: number };
+export type PlacedOrder = { state: PlacedState; code?: string } & OrderContents;
 
 export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
 export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' } | { state: 'not-found' };
 
+export const NOT_YET_KNOWN: FollowedOrder = { state: 'not-yet-known' };
+
 const GIVE_UP_AFTER_MS = 2 * 60_000;
 
 const STATES_CHANGING_ON_THEIR_OWN = ['not-yet-known', 'awaiting-answer', 'accepted'];
+
+export function changesOnItsOwn(order: FollowedOrder): boolean {
+  return STATES_CHANGING_ON_THEIR_OWN.includes(order.state);
+}
 
 export function givenUpAfter(order: FollowedOrder, waitedMs: number): FollowedOrder {
   return order.state === 'not-yet-known' && waitedMs >= GIVE_UP_AFTER_MS ? { state: 'not-found' } : order;
 }
 
-export type OrderContents = { lines: OrderLine[]; total: number };
-
-export function contentsOf(order: FollowedOrder | null): OrderContents | null {
-  return order && 'lines' in order ? { lines: order.lines, total: order.total } : null;
+export function contentsOf(order: FollowedOrder): OrderContents | null {
+  return 'lines' in order ? { lines: order.lines, total: order.total } : null;
 }
 
-export function codeInPairs(order: FollowedOrder | null): string | null {
-  const code = order && 'code' in order ? order.code : undefined;
+export function codeInPairs(order: FollowedOrder): string | null {
+  const code = 'code' in order ? order.code : undefined;
   return code ? (code.match(/.{1,2}/g) ?? []).join(' ') : null;
-}
-
-export function changesOnItsOwn(order: FollowedOrder): boolean {
-  return STATES_CHANGING_ON_THEIR_OWN.includes(order.state);
 }
 
 export abstract class Orders {
