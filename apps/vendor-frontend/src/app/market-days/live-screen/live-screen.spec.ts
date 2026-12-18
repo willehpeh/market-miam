@@ -486,6 +486,16 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent('12 34 5');
   });
 
+  it('takes back the last digit typed on Effacer', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad().typeCode('123');
+    expect(page.queryKey('Effacer')).toBeInTheDocument();
+
+    page.erase();
+
+    expect(page.codeTyped()).toHaveTextContent(/^12$/);
+  });
+
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 

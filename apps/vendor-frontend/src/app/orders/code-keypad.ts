@@ -15,6 +15,7 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
         @for (digit of digits; track digit) {
           <button type="button" class="quiet" (click)="type(digit)">{{ digit }}</button>
         }
+        <button type="button" class="quiet" (click)="erase()">Effacer</button>
       </div>
     </dialog>
   `,
@@ -26,5 +27,9 @@ export class CodeKeypad {
 
   protected type(digit: string): void {
     this.typed.update((typed) => typed + digit);
+  }
+
+  protected erase(): void {
+    this.typed.update((typed) => typed.slice(0, -1));
   }
 }
