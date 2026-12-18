@@ -1,4 +1,4 @@
-import { onTestFinished } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
@@ -15,6 +15,8 @@ const AWAITING_ANSWER = {
   lines: [{ name: 'Bœuf bourguignon', quantity: 2, total: 2600 }],
   total: 2600,
 };
+
+const ACCEPTED = { ...AWAITING_ANSWER, state: 'accepted' };
 
 const isOrderRead = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1');
 
@@ -42,6 +44,10 @@ describe('Order', () => {
     httpCtrl.expectOne(({ url }) => isOrderRead(url)).flush(body);
   };
 
+  const answerNotFound = (): void => {
+    httpCtrl.expectOne(({ url }) => isOrderRead(url)).flush(null, { status: 404, statusText: 'Not Found' });
+  };
+
   it('asks for the order at its page’s address and holds its answer', () => {
     visit();
 
@@ -49,5 +55,24 @@ describe('Order', () => {
     answer(AWAITING_ANSWER);
 
     expect(order.followed()).toEqual(AWAITING_ANSWER);
+  });
+
+  describe('every 30 seconds', () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    it.each<[string, () => void]>([
+      ['is not known yet', answerNotFound],
+      ['awaits an answer', () => answer(AWAITING_ANSWER)],
+      ['is accepted', () => answer(ACCEPTED)],
+    ])('asks again while the order %s', (_, firstAnswer) => {
+      visit();
+      order.follow(ORDER_PAGE);
+      firstAnswer();
+
+      vi.advanceTimersByTime(30_000);
+
+      answer(AWAITING_ANSWER);
+    });
   });
 });
