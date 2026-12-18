@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { MarketDay } from '../market-day';
 import { Now } from '../../core/now';
+import { MarketDayFacade } from '../market-day.facade';
 import { formatTime } from '../../core/french-date';
 
 const STEP = 5;
@@ -39,12 +40,17 @@ const STEP = 5;
             </p>
           </div>
         </div>
+        <div class="grid grid-cols-[1fr_2fr] gap-2">
+          <button type="button" class="quiet">Annuler</button>
+          <button type="button" (click)="pause(); sheet.close()">Mettre en pause</button>
+        </div>
       </div>
     </dialog>
   `,
 })
 export class PauseOrders {
   private readonly now = inject(Now);
+  private readonly marketDays = inject(MarketDayFacade);
 
   readonly day = input.required<MarketDay>();
 
@@ -63,6 +69,10 @@ export class PauseOrders {
     const at = minutesOf(this.now.time()()) + this.minutes();
     return formatTime(`${Math.floor(at / 60)}:${String(at % 60).padStart(2, '0')}`);
   });
+
+  protected pause(): void {
+    this.marketDays.pause(this.day().marketId(), this.day().date(), this.minutes());
+  }
 
   protected shorten(): void {
     this.chosen.set(Math.max(STEP, this.minutes() - STEP));
