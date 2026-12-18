@@ -188,6 +188,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this;
   }
 
+  erase(): this {
+    return this.press(within(this.keypad()).getByRole('button', { name: 'Effacer' }));
+  }
+
   codeTyped(): HTMLElement {
     return within(this.keypad()).getByRole('status', { name: 'Code saisi' });
   }
