@@ -69,11 +69,10 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: the pause (frames 9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; a dish
-   with variants marked variant by variant, and the forms minting each variant's ID and sending it back on a revision;
-   closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
-   2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
-   Ordering answers (decided 2026-12-13)
+3. the vendor app: the pause (frames 9, 10), in `docs/PAUSE-SPECS.md`; a dish with variants marked variant by variant,
+   and the forms minting each variant's ID and sending it back on a revision; closing the day after a confirmation
+   counting what awaits an answer and what is uncollected (frame 11) (decided 2026-12-05); unscheduling the open day
+   warning the vendor first when it holds paid orders not collected, which Ordering answers (decided 2026-12-13)
 4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
    (decided 2026-12-16), Checkout returning the customer to `/commande/:marketId/:date/:orderId`, the page asking
    again every few seconds while the order answers 404 (decided 2026-12-16); an order whose hold was
