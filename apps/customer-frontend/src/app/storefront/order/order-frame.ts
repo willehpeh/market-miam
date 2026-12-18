@@ -36,6 +36,12 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, Orde
   'not-found': 'not-found',
 };
 
+const FRAMES_LEADING_BACK: OrderFrame[] = ['cancelled-by-you', 'not-taken', 'sold-out', 'ordering-closed', 'not-found'];
+
+export function leadsBackToTheStorefront(frame: OrderFrame): boolean {
+  return FRAMES_LEADING_BACK.includes(frame);
+}
+
 export function frameOf(order: FollowedOrder): OrderFrame {
   if (order.state === 'not-placed') {
     return order.reason === 'sold-out' ? 'sold-out' : 'ordering-closed';
