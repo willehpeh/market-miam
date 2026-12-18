@@ -10,12 +10,12 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-17.
+As of 2026-12-18.
 
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first:
-  next, item 3, the vendor app, from *réponse avant* turning urgent; item 2a, the admin app's alarm, waits on the owner's design;
+  next, item 3, the vendor app, from orders ended by Stripe or the payment account; item 2a, the admin app's alarm, waits on the owner's design;
   item 1, the swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -69,18 +69,17 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: *réponse avant* turning urgent, in `docs/URGENT-DEADLINE-SPECS.md`; one
-   whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one whose payment
-   the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking payments greyed
-   in place, beside the account's banner (decided 2026-12-13); the code input, typed in three pairs, *12 34 56*, the order found
-   shown handed over, with no *Remettre la commande* (frame 6 redrawn, decided 2026-12-16), a code matching no paid
-   order said above the keypad, its digits kept, and one whose order was already collected said so, showing the order
-   (frames 6, 7), and one refunded in full or disputed said so; the pause (frames 9, 10),
-   from `FindMarketDay`'s `pause`, its default duration decided there; a dish with variants marked variant by variant,
-   and the forms minting each variant's ID and sending it back on a revision; closing the day after a confirmation
-   counting what awaits an answer and what is uncollected (frame 11) (decided 2026-12-05); unscheduling the open day
-   warning the vendor first when it holds paid orders not collected, which Ordering answers; a forfeited order's code
-   said so (decided 2026-12-13)
+3. the vendor app: an order whose hold Stripe released greyed as cancelled, though not by the customer, *paiement
+   annulé*, and one whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account
+   stopped taking payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in
+   three pairs, *12 34 56*, the order found shown handed over, with no *Remettre la commande* (frame 6 redrawn, decided
+   2026-12-16), a code matching no paid order said above the keypad, its digits kept, and one whose order was already
+   collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so; the pause (frames
+   9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; a dish with variants marked variant by
+   variant, and the forms minting each variant's ID and sending it back on a revision; closing the day after a
+   confirmation counting what awaits an answer and what is uncollected (frame 11) (decided 2026-12-05); unscheduling the
+   open day warning the vendor first when it holds paid orders not collected, which Ordering answers; a forfeited
+   order's code said so (decided 2026-12-13)
 4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
    (decided 2026-12-16), Checkout returning the customer to `/commande/:marketId/:date/:orderId`, the page asking
    again every few seconds while the order answers 404 (decided 2026-12-16); an order whose hold was
