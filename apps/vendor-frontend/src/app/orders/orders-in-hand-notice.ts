@@ -32,6 +32,6 @@ export class OrdersInHandNotice {
 }
 
 function named(numbers: number[]): string {
-  const orders = numbers.map((number) => `la n° ${number}`);
+  const orders = numbers.map((number) => `la\u00a0n°\u00a0${number}`);
   return orders.length > 1 ? `${orders.slice(0, -1).join(', ')} et ${orders[orders.length - 1]}` : orders[0];
 }

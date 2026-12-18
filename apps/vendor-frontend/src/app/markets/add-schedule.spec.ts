@@ -303,7 +303,7 @@ describe('AddSchedule', () => {
     it('reads today’s orders at its market, naming them under Enregistrer', async () => {
       const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-1'), scheduleId: 'schedule-1' });
 
-      expect(page.saveButton()).toHaveAccessibleDescription(/n° 14.*n° 12/);
+      expect(page.saveButton()).toHaveAccessibleDescription(/n°\s14.*n°\s12/);
     });
 
     it('greys out Enregistrer while today’s list there isn’t clear, offering the vendor’s Stripe', async () => {
