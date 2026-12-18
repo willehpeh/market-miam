@@ -525,6 +525,17 @@ describe('MarketDays', () => {
 
       expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(false);
     });
+
+    it('queues behind the marks in flight, a dish’s included', () => {
+      facade.markSoldOut('market-1', '2026-08-15', 'item-2');
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'six');
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'twelve');
+
+      expect(httpCtrl.match(variantAvailability('six'))).toEqual([]);
+      httpCtrl.expectOne(availability('item-2')).flush(null);
+      httpCtrl.expectOne(variantAvailability('six')).flush(null);
+      httpCtrl.expectOne(variantAvailability('twelve')).flush(null);
+    });
   });
 
   // Availability's shape for the same reasons (decision 44): a vendor packing up on bad

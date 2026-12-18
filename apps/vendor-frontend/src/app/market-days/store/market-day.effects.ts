@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, EMPTY, map, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MarketDays } from '../market-days';
 import { ErrorRaised } from '../../core/notifications/notifications.state';
@@ -96,27 +96,26 @@ export class MarketDayEffects {
   // silently fatal for rapid taps. Queued, each request completes before the next loads
   // the aggregate, so a single client cannot 409 itself.
   changeAvailability$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ChangeItemAvailability),
-      concatMap(({ marketId, date, itemId, soldOut }) =>
-        this.marketDays.changeAvailability(marketId, date, itemId, soldOut).pipe(
-          map(() => ChangeItemAvailabilitySuccess()),
-          catchError(() => of(ChangeItemAvailabilityFailure({ marketId, date, itemId, soldOut }))),
+    merge(
+      this.actions$.pipe(
+        ofType(ChangeItemAvailability),
+        map(({ marketId, date, itemId, soldOut }) => () =>
+          this.marketDays.changeAvailability(marketId, date, itemId, soldOut).pipe(
+            map(() => ChangeItemAvailabilitySuccess()),
+            catchError(() => of(ChangeItemAvailabilityFailure({ marketId, date, itemId, soldOut }))),
+          ),
         ),
       ),
-    ),
-  );
-
-  changeVariantAvailability$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ChangeVariantAvailability),
-      concatMap(({ marketId, date, itemId, variantId, soldOut }) =>
-        this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(
-          map(() => ChangeItemAvailabilitySuccess()),
-          catchError(() => of(ChangeVariantAvailabilityFailure({ marketId, date, itemId, variantId, soldOut }))),
+      this.actions$.pipe(
+        ofType(ChangeVariantAvailability),
+        map(({ marketId, date, itemId, variantId, soldOut }) => () =>
+          this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(
+            map(() => ChangeItemAvailabilitySuccess()),
+            catchError(() => of(ChangeVariantAvailabilityFailure({ marketId, date, itemId, variantId, soldOut }))),
+          ),
         ),
       ),
-    ),
+    ).pipe(concatMap((send) => send())),
   );
 
   // Queued like the availability pair, and for the same reason: close then reopen must
