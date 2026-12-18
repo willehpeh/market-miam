@@ -68,9 +68,10 @@ export const selectMarketsOpenForOrders = createSelector(
   selectMarketDays,
   selectMarketDaySlot,
   paymentAccountFeature.selectCanTakePayments,
-  (days, slot, canTakePayments) => {
+  ordersFeature.selectListedAt,
+  (days, slot, canTakePayments, listedAt) => {
     const shown = slot.status === 'found' ? [...days, slot.day] : days;
     const open = shown.filter((day) => day.isToday() && day.isOpenForOrders()).map((day) => day.marketId());
-    return canTakePayments ? [...new Set(open)] : [];
+    return [...new Set(open)].filter((marketId) => canTakePayments || (listedAt[marketId] ?? []).length > 0);
   },
 );
