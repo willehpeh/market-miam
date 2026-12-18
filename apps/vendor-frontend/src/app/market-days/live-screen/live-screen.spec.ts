@@ -1033,4 +1033,15 @@ describe('LiveScreen', () => {
 
     expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: undefined }]);
   });
+
+  it('closes the pause’s sheet on Annuler, sending nothing', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+    page.openPause();
+
+    page.cancelPause();
+
+    expect(page.queryPauseSheet()).toBeNull();
+    expect(marketDays.pauses).toEqual([]);
+  });
 });

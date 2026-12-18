@@ -45,7 +45,7 @@ const STEP = 5;
           </label>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
-          <button type="button" class="quiet">Annuler</button>
+          <button type="button" class="quiet" (click)="sheet.close()">Annuler</button>
           <button type="button" (click)="pause(); sheet.close()">Mettre en pause</button>
         </div>
       </div>
