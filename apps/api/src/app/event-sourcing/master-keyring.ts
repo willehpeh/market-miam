@@ -12,7 +12,7 @@ const SECRET_FILE = '/etc/secrets/.env';
 // - MASTER_KEYS="1:<base64>;2:<base64>"     — the ring, plus
 //   MASTER_KEY_CURRENT=2                    — which version wraps new mints.
 //   Rotation = add the new version, flip current, deploy; retire the old
-//   version from the ring once no data_keys row references it.
+//   version from the ring once no data_keys or market_day_keys row references it.
 //
 // On Render the values live in a Secret File, read straight off disk — never
 // loaded into process.env, so env-scraping can't lift them alongside the DB

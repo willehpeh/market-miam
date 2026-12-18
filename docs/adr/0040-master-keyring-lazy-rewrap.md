@@ -54,6 +54,12 @@ re-wrap as they are read; retirement is measurable
 along if desired by a sweep that calls `findKeyFor` per subject) and enforced
 loudly — a row referencing a dropped version fails naming the version.
 
+(Amended 2026-12-18: `market_day_keys` rows are wrapped by the same ring (ADR 0073)
+and are never re-wrapped; each is deleted at the midnight after its market day. A
+version is retirable only when
+`SELECT count(*) FROM market_day_keys WHERE key_version < <current>` is 0 as well,
+which it reaches by waiting.)
+
 Rejected:
 
 - **Version prefix inside the blob** — existing blobs have no prefix, so
