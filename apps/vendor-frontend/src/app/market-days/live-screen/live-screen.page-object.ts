@@ -258,7 +258,8 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   querySoldOutDish(name: string): HTMLElement | null {
-    return within(this.soldOutGroup()).queryByRole('button', { name });
+    const group = this.querySoldOutGroup();
+    return group && within(group).queryByRole('button', { name });
   }
 
   markSoldOut(dish: string): this {
