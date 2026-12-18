@@ -298,6 +298,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('button', { name: 'Fermer le stand' });
   }
 
+  queryCloseStandStripeButton(): HTMLElement | null {
+    const notice = document.getElementById(this.closeStandButton().getAttribute('aria-describedby') ?? '');
+    return notice && within(notice).queryByRole('button', { name: 'Ouvrir mon Stripe' });
+  }
+
   queryCloseStandButton(): HTMLElement | null {
     return screen.queryByRole('button', { name: 'Fermer le stand' });
   }
