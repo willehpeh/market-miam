@@ -129,3 +129,13 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
 - **Rejected:** a route per direction, two shapes for one act at dish and variant level; the dish's route taking an
   optional variant ID, the controller choosing by a field.
 
+## Amendment (2026-12-18): a variant marked in the vendor app
+
+- **The live screen's *Plats* lists a row per variant**, named as an order line names it, *Samoussas · 6 pièces*: one
+  tap marks it sold out or available on the variant's route, the row moving under *Épuisés* on the tap, queued with
+  the dish marks and snapped back silently on failure, as a dish's row is. A variant without an ID is named by its
+  name, as the api names it, until the forms send IDs.
+- **The bilan prefills *Épuisé* for a dish whose every variant sold out**, as the live day counts a dish sold out.
+- **Rejected:** the dish's name as a heading over its variants, greyed in place, two behaviours on one screen and no
+  receipt by the move; a sheet of the dish's variants, two taps in a rush; prefilling a dish with any variant sold
+  out, claiming the whole dish on one variant.
