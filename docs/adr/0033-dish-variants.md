@@ -139,3 +139,15 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
 - **Rejected:** the dish's name as a heading over its variants, greyed in place, two behaviours on one screen and no
   receipt by the move; a sheet of the dish's variants, two taps in a rush; prefilling a dish with any variant sold
   out, claiming the whole dish on one variant.
+
+## Amendment (2026-12-18): the forms mint a variant's ID
+
+- **A variant's ID is minted when its row is created** in the dish's form, as a dish's `itemId` is, and a variant
+  already listed keeps the ID the listing gave it, its name for one recorded before IDs. The ID goes with the row:
+  renamed or moved, it keeps it; deleted, it goes, so a row added again under the same name is a new variant. A save
+  retried after a timeout sends the same IDs.
+- **A renamed variant a market prices is confirmed at save.** Market prices name a variant by its name (ADR 0052), so
+  a rename drops them; a sheet names each renamed variant, its old name and the markets that priced it, before the
+  revision is sent. A variant deleted, or a dish turned to one price, asks nothing.
+- **Rejected:** minting at save for rows without an ID, a retry recorded twice replacing new variants and their
+  marks; market prices named by variant ID, for now; a line under the renamed row, under the keyboard on a phone.
