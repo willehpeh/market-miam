@@ -15,6 +15,7 @@ import {
   LoadMarketDaysFailure, LoadMarketDaysSuccess, LoadMarketDaySuccess,
   LoadUnratedMarketDays,
   LoadUnratedMarketDaysFailure, LoadUnratedMarketDaysSuccess,
+  PauseOnlineOrders,
   RecordBilan,
   RecordBilanFailure,
   RecordBilanSuccess, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
@@ -113,6 +114,15 @@ export class MarketDayEffects {
           map(() => ChangeStandClosureSuccess()),
           catchError(() => of(ChangeStandClosureFailure({ marketId, date, closed }))),
         ),
+      ),
+    ),
+  );
+
+  pause$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PauseOnlineOrders),
+      concatMap(({ marketId, date, minutes }) =>
+        this.marketDays.pause(marketId, date, minutes).pipe(map(() => LoadMarketDay({ marketId, date }))),
       ),
     ),
   );
