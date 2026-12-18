@@ -44,7 +44,7 @@ import { OrdersFacade } from './orders.facade';
             @if (order().awaitsAnswer()) {
               ·
               @if (urgent()) {
-                <strong>réponse avant {{ order().answerBy() }}</strong>
+                <strong class="text-danger">réponse avant {{ order().answerBy() }}</strong>
               } @else {
                 réponse avant {{ order().answerBy() }}
               }
