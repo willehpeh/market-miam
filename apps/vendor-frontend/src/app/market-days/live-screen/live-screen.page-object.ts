@@ -321,6 +321,26 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('button', { name: 'Pause' });
   }
 
+  openPause(): this {
+    return this.press(screen.getByRole('button', { name: 'Pause' }));
+  }
+
+  queryPauseSheet(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Mettre les commandes en pause' });
+  }
+
+  pauseFor(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('radio', { name: 'Pendant' });
+  }
+
+  pauseMinutes(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('status');
+  }
+
+  private pauseSheet(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
+  }
+
   leaveTab(): this {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
