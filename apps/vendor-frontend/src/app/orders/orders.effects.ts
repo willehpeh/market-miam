@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, throwError, timer } from 'rxjs';
+import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
 import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
@@ -64,7 +64,7 @@ export class OrdersEffects {
       ofType(EnterCode),
       mergeMap(({ marketId, code }) =>
         this.orders.enterCode(marketId, code).pipe(
-          catchError((error: HttpErrorResponse) => (error.status === 429 ? of({ outcome: 'too-many' as const }) : throwError(() => error))),
+          catchError((error: HttpErrorResponse) => of({ outcome: error.status === 429 ? ('too-many' as const) : ('unsent' as const) })),
           map((answer) => CodeAnswered({ marketId, code, answer })),
         ),
       ),
