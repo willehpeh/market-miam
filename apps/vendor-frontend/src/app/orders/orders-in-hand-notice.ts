@@ -12,7 +12,7 @@ import { PaymentAccountFacade } from '../payment-account/payment-account.facade'
     <p><ng-content /> {{ todo() }}.</p>
     @if (orders().toHandOver().length) {
       <p>Si vous ne pouvez pas remettre une commande, remboursez-la depuis votre Stripe.</p>
-      <mm-open-stripe [opening]="paymentAccount.openingStripe()" [failed]="paymentAccount.openingFailed()" />
+      <mm-open-stripe [opening]="paymentAccount.openingStripe()" [failed]="paymentAccount.openingFailed()" (open)="paymentAccount.openStripe()" />
     }
   `,
 })
