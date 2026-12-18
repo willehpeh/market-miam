@@ -86,8 +86,9 @@ export class MarketDay {
     return this.view.pause !== undefined;
   }
 
-  pausedUntil(): string {
-    return formatTime(this.view.pause?.until ?? '');
+  pausedUntil(): string | undefined {
+    const until = this.view.pause?.until;
+    return until && formatTime(until);
   }
 
   isTrading(): boolean {

@@ -1056,4 +1056,10 @@ describe('LiveScreen', () => {
     expect(page.queryResumeButton()).toBeInTheDocument();
     expect(page.queryPauseButton()).toBeNull();
   });
+
+  it('says an open-ended pause’s orders are paused, with no end', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', pause: {} })), paymentAccount: takingOrders() });
+
+    expect(page.queryPauseBanner()).not.toHaveTextContent('jusqu’à');
+  });
 });
