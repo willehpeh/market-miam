@@ -226,7 +226,6 @@ describe('LiveScreen', () => {
     'not-collected',
     'refused',
     'withdrawn',
-    'captured-by-hand',
     'refused-by-closing',
     'forfeited',
     'refunded',
@@ -413,6 +412,15 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }, { number: 13, state: 'released', acceptedAt: '11:40' }));
 
     expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 })).toHaveTextContent('À remettre · 1');
+  });
+
+  it('keeps an order whose payment was captured by hand under Nouvelles, saying why it was refunded', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'captured-by-hand' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Encaissée depuis Stripe sans avoir été acceptée : remboursée.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
   it('counts only the orders awaiting an answer under Nouvelles', async () => {
