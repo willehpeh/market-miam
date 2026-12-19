@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OnlineOrdersPaused, OnlineOrdersPauses, ResumeOnlineOrders, ResumeOnlineOrdersHandler } from '@market-miam/ordering';
+import { OnlineOrdersPaused, OnlineOrdersPauses, OnlineOrdersResumed, ResumeOnlineOrders, ResumeOnlineOrdersHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 
@@ -16,6 +16,12 @@ describe('Resume Online Orders', () => {
   const pausedUntilResumed = (): OnlineOrdersPaused => ({
     type: 'OnlineOrdersPaused',
     payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z' },
+    version: 1,
+  });
+
+  const resumed = (): OnlineOrdersResumed => ({
+    type: 'OnlineOrdersResumed',
+    payload: { marketId: 'market-id', date: '2026-11-21', resumedAt: '2026-11-21T10:05:00.000Z' },
     version: 1,
   });
 
@@ -39,6 +45,14 @@ describe('Resume Online Orders', () => {
   });
 
   it('records nothing for a day never paused', async () => {
+    await resumeAt('2026-11-21T10:10:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('records nothing for a day resumed already', async () => {
+    given(pausedUntilResumed(), resumed());
+
     await resumeAt('2026-11-21T10:10:00.000Z');
 
     expect(store.newEvents()).toEqual([]);
