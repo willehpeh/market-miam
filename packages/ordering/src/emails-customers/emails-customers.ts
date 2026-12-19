@@ -20,6 +20,17 @@ import { Stalls } from '../stalls';
 
 type OrderEnding = OrderRefused | OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
 
+type OrderOfTheDay = VendorMarketDaySnapshot & { orderId: string };
+
+const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
+  OrderRefused: 'refused',
+  OrderRefusedByClosing: 'closed',
+  OrderExpired: 'expired',
+  OrderCancelled: 'cancelled',
+  OrderWithdrawn: 'withdrawn',
+  OrderReleased: 'released',
+};
+
 @CheckpointedProcessor('emails-customers')
 export class EmailsCustomers implements Processor {
   constructor(
@@ -29,29 +40,24 @@ export class EmailsCustomers implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderEnding | OrderNotPlaced>): Promise<void> {
+  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding>): Promise<void> {
     switch (event.type) {
       case 'OrderPlaced':
         return this.orderReceived(event.payload);
-      case 'OrderRefused':
-        return this.orderEnded(event.payload, 'refused');
-      case 'OrderRefusedByClosing':
-        return this.orderEnded(event.payload, 'closed');
-      case 'OrderExpired':
-        return this.orderEnded(event.payload, 'expired');
-      case 'OrderCancelled':
-        return this.orderEnded(event.payload, 'cancelled');
-      case 'OrderWithdrawn':
-        return this.orderEnded(event.payload, 'withdrawn');
-      case 'OrderReleased':
-        return this.orderEnded(event.payload, 'released');
       case 'OrderNotPlaced':
-        return this.orderNotPlaced(event.payload);
+        return this.emailEnded(event.payload, 'not-placed', event.payload.customerEmail);
+      case 'OrderRefused':
+      case 'OrderRefusedByClosing':
+      case 'OrderExpired':
+      case 'OrderCancelled':
+      case 'OrderWithdrawn':
+      case 'OrderReleased':
+        return this.orderEnded(event.payload, ENDINGS[event.type]);
     }
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderRefused', 'OrderRefusedByClosing', 'OrderExpired', 'OrderCancelled', 'OrderWithdrawn', 'OrderReleased', 'OrderNotPlaced'];
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS)];
   }
 
   private async orderReceived(payload: OrderPlaced['payload']): Promise<void> {
@@ -71,16 +77,12 @@ export class EmailsCustomers implements Processor {
     ));
   }
 
-  private async orderEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason): Promise<void> {
+  private async orderEnded(payload: OrderOfTheDay, reason: OrderEndedReason): Promise<void> {
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
     await this.emailEnded(payload, reason, book.customerEmailOf(new OrderId(payload.orderId)));
   }
 
-  private async orderNotPlaced(payload: OrderNotPlaced['payload']): Promise<void> {
-    await this.emailEnded(payload, 'not-placed', payload.customerEmail);
-  }
-
-  private async emailEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason, to?: string): Promise<void> {
+  private async emailEnded(payload: OrderOfTheDay, reason: OrderEndedReason, to?: string): Promise<void> {
     if (to === undefined || to === SHREDDED) {
       return;
     }
