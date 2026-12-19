@@ -1,12 +1,7 @@
-import { DomainError } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
+import { InvalidPauseLengthError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-
-class InvalidPauseLengthError extends DomainError {
-  override readonly name = 'InvalidPauseLengthError';
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
