@@ -43,7 +43,7 @@ describe('Pause Online Orders', () => {
     ]);
   });
 
-  it.each([0, -20])('refuses a pause of %s minutes', (minutes) => {
+  it.each([0, -20, 1.5])('refuses a pause of %s minutes', (minutes) => {
     expect(() => new PauseForMinutes(minutes)).toThrow(InvalidPauseLengthError);
   });
 });
