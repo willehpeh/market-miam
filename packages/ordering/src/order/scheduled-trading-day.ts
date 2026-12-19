@@ -9,6 +9,7 @@ import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
 import { MarketDayClosedError } from './market-day-closed.error';
 import { MarketDayEndedError } from './market-day-ended.error';
+import { MarketDayNotTodayError } from './market-day-not-today.error';
 import { PausableDay } from './pausable-day';
 
 export type Stand = {
@@ -61,6 +62,9 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
   }
 
   refusePause(): void {
+    if (!this.stand.today) {
+      throw new MarketDayNotTodayError();
+    }
     if (this.stand.closed) {
       throw new MarketDayClosedError();
     }
