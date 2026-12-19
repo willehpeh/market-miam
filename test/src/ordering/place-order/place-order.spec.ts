@@ -250,11 +250,7 @@ describe('Place Order', () => {
     await handler.execute(TestPlaceOrder.valid());
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'OrderNotPlaced',
-        payload: expect.objectContaining({ customerEmail: 'marie@example.test' }),
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ customerEmail: 'marie@example.test' }) }),
     ]);
   });
 
