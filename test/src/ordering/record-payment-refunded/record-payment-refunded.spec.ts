@@ -9,7 +9,7 @@ import {
   UnknownOrderError,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, orderCapturedByHand } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollected, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, orderCapturedByHand } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
 describe('Record Payment Refunded', () => {
@@ -75,6 +75,7 @@ describe('Record Payment Refunded', () => {
   it.each([
     ['captured by hand', [orderPlaced(), paymentCapturedByHand(), orderCapturedByHand()]],
     ['forfeited', [orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
+    ['not placed, its payment captured by hand', [orderNotPlaced(), paymentCapturedByHand()]],
   ])('records a refund of an order %s', async (_, history) => {
     given(...history);
 
