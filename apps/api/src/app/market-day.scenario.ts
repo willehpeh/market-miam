@@ -242,6 +242,12 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(statesOf(orders)).toEqual({ Léa: 'collected', Hugo: 'collected-without-code', Max: 'cancelled' });
   });
 
+  it('emails Hugo, under the stall’s name, that the order was handed over without the code', async () => {
+    const sent = await eventually(emailsSent('order-handed-over-without-code'), (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Hugo.email, stalls[customers.Hugo.stall].name]]);
+  });
+
   it('records the paid order nobody collected as not collected on the day’s-end sweep after the market ends', async () => {
     clock.moveTo(`${TUESDAY}T12:05:00.000Z`);
 
@@ -249,6 +255,12 @@ describe('A market day at Sceaux, three vendors at once', () => {
 
     const orders = await eventually(() => stallOf('Sami').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Sami'] === 'not-collected');
     expect(statesOf(orders)).toEqual({ Sami: 'not-collected', Zoé: 'expired' });
+  });
+
+  it('emails Sami, under the stall’s name, that the stall recorded no hand-over', async () => {
+    const sent = await eventually(emailsSent('order-left-uncollected'), (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Sami.email, stalls[customers.Sami.stall].name]]);
   });
 
   it('erases the day’s customer details on the customer details’ sweep after midnight, Paris time', async () => {
