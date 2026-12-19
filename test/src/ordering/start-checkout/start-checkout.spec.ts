@@ -22,6 +22,7 @@ import {
 import { EmptyValueError } from '@market-miam/common';
 import { VatRate, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
+import { pausedUntilResumed, pauseStream } from '../pause-events';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 
 const TODAY = '2026-11-21';
@@ -173,6 +174,8 @@ describe('Start Checkout', () => {
     ).rejects.toThrow(MerchantCannotTakePaymentsError);
   });
 
+  const givenOnlineOrdersPaused = (): void => store.seedWith(pauseStream(), [pausedUntilResumed()], { vendorId: 'vendor-id' });
+
   it.each<[RefusalReason, string, (days: InMemoryTradingDays) => void]>([
     ['not-yet-open', 'before its market opens', days => days.beforeOpening()],
     ['closed', 'once the vendor has closed it by hand', days => days.close()],
@@ -181,7 +184,7 @@ describe('Start Checkout', () => {
     ['sold-out', 'once one of its dishes has sold out', days => days.markSoldOut('another-dish-id')],
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
     ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
-    ['paused', 'while the vendor has paused online orders', days => days.pause()],
+    ['paused', 'while the vendor has paused online orders', () => givenOnlineOrdersPaused()],
     ['paused', 'while paused, before a dish sold out', days => { days.pause(); days.markSoldOut('another-dish-id'); }],
     ['not-taking-orders', 'while taking no orders, before a pause', days => { days.pause(); days.stopTakingOrders(); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
