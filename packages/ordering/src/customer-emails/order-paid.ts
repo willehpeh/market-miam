@@ -1,11 +1,11 @@
 import { CollectionCode } from '../order';
-import { EmailedOrder, EmailedOrderSnapshot } from './emailed-order';
+import { OrderEmail, OrderEmailSnapshot } from './order-email';
 
-export type OrderPaidSnapshot = EmailedOrderSnapshot & { code: string };
+export type OrderPaidSnapshot = OrderEmailSnapshot & { code: string };
 
 export class OrderPaid {
   constructor(
-    private readonly _order: EmailedOrder,
+    private readonly _order: OrderEmail,
     private readonly _code: CollectionCode,
   ) {}
 

@@ -1,4 +1,4 @@
-export * from './emailed-order';
+export * from './order-email';
 export * from './order-received';
 export * from './order-ended';
 export * from './order-paid';

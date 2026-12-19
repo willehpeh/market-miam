@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { CollectionCode, CustomerEmailsUnreachableError, EmailedOrder, OrderEnded, OrderId, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderId, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
@@ -18,8 +18,8 @@ const CHEZ_MARIE = new Stall('Chez Marie', 'Marché de Belleville', new Subdomai
 
 const BELLEVILLE = VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' });
 
-const emailedOrder = (orderId = 'order-id', stall = CHEZ_MARIE): EmailedOrder =>
-  new EmailedOrder(
+const orderEmail = (orderId = 'order-id', stall = CHEZ_MARIE): OrderEmail =>
+  new OrderEmail(
     new OrderId(orderId),
     new Email('customer@example.test'),
     stall,
@@ -28,11 +28,11 @@ const emailedOrder = (orderId = 'order-id', stall = CHEZ_MARIE): EmailedOrder =>
   );
 
 const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
-  new OrderReceived(emailedOrder(orderId, stall), new Instant('2026-11-21T11:52:00.000Z'));
+  new OrderReceived(orderEmail(orderId, stall), new Instant('2026-11-21T11:52:00.000Z'));
 
-const orderEnded = (): OrderEnded => new OrderEnded(emailedOrder(), 'refused');
+const orderEnded = (): OrderEnded => new OrderEnded(orderEmail(), 'refused');
 
-const orderPaid = (): OrderPaid => new OrderPaid(emailedOrder(), new CollectionCode('654321'));
+const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
   let brevo: FakeBrevo;
