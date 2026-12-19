@@ -82,7 +82,7 @@ export class PlacedOrder {
   }
 
   isEndedByRefund(): boolean {
-    return this._ending === 'refunded' || this._ending === 'forfeited';
+    return this._ending === 'refunded' || this._ending === 'forfeited' || this.isClosed('captured-by-hand');
   }
 
   isCollectable(): boolean {
