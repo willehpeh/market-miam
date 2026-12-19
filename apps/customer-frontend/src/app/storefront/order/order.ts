@@ -30,7 +30,7 @@ export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
 export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' } | { state: 'not-found' };
 
-export type Cancellation = 'idle' | 'sending' | 'too-late';
+export type Cancellation = 'idle' | 'sending' | 'too-late' | 'not-sent';
 
 export type CancelAnswer = 'cancelled' | 'too-late';
 

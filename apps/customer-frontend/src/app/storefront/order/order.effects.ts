@@ -1,10 +1,10 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
-import { catchError, EMPTY, exhaustMap, filter, fromEvent, interval, map, merge, Observable, startWith, switchMap, takeUntil, withLatestFrom } from 'rxjs';
+import { catchError, EMPTY, exhaustMap, filter, fromEvent, interval, map, merge, Observable, of, startWith, switchMap, takeUntil, withLatestFrom } from 'rxjs';
 import { StorefrontHost } from '../../core/storefront-host';
 import { CancelAnswer, changesOnItsOwn, FollowedOrder, givenUpAfter, OrderAddress, Orders } from './order';
-import { CancelOrder, CancelTooLate, FollowOrder, LeaveOrder, OrderAnswered, OrderCancelled } from './order.actions';
+import { CancelNotSent, CancelOrder, CancelTooLate, FollowOrder, LeaveOrder, OrderAnswered, OrderCancelled } from './order.actions';
 import { orderFeature } from './order.state';
 
 const ASK_AGAIN_MS = 30_000;
@@ -36,7 +36,12 @@ export class OrderEffects {
       withLatestFrom(this.store.select(orderFeature.selectAddress)),
       exhaustMap(([, address]) => {
         const subdomain = this.subdomain;
-        return subdomain && address ? this.orders.cancel(subdomain, address).pipe(map((answer) => OUTCOME_OF[answer]())) : EMPTY;
+        return subdomain && address
+          ? this.orders.cancel(subdomain, address).pipe(
+              map((answer) => OUTCOME_OF[answer]()),
+              catchError(() => of(CancelNotSent())),
+            )
+          : EMPTY;
       }),
     ),
   );
