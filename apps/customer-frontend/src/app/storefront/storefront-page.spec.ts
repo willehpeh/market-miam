@@ -91,6 +91,13 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
   ],
 };
 
+const withPizzaSoldOutIn = (format: string): StorefrontViewModel => {
+  const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
+  const [pizza] = market.items;
+  const variants = PIZZA_FORMATS.map((each) => ({ ...each, soldOut: each.id === format }));
+  return { ...ACME_LIVE_WITH_PIZZA_BY_FORMAT, upcomingMarkets: [{ ...market, items: [{ ...pizza, variants }] }] };
+};
+
 const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
   ...ACME,
   upcomingMarkets: [
@@ -620,6 +627,16 @@ describe('StorefrontPage', () => {
     const sheet = page.openDish('Pizza');
 
     expect(sheet.formatChoices()).toEqual([]);
+  });
+
+  it('keeps a sold-out format in place, not to be chosen, described as sold out', async () => {
+    const page = await open(withPizzaSoldOutIn('margherita-id'), new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.formatChoice('Margherita')).toBeDisabled();
+    expect(sheet.formatChoice('Margherita')).toHaveAccessibleDescription(/\S/);
+    expect(sheet.formatChoice('Pepperoni')).toBeEnabled();
   });
 
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
