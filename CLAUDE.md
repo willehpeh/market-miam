@@ -117,7 +117,7 @@ account onboarded by hand for the `Payments` contract:
 
 ```sh
 NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt STRIPE_SANDBOX_KEY=sk_test_dummy \
-  STRIPE_SANDBOX_PAYMENTS_ACCOUNT=acct_1UlAwCFqcQZ2UPNd npx nx run api:test:sandbox --skip-nx-cache
+  BREVO_SANDBOX_KEY=proxy-injected STRIPE_SANDBOX_PAYMENTS_ACCOUNT=acct_1UlAwCFqcQZ2UPNd npx nx run api:test:sandbox --skip-nx-cache
 ```
 
 ## Stripe's hosted pages can't be paid from a cloud session
