@@ -283,6 +283,17 @@ describe('BasketPage', () => {
     expect(page.orderButton()).toHaveAccessibleDescription(/^\D+$/);
   });
 
+  it('checks nothing out when Commander is pressed while online orders are paused', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).pauseOnlineOrders({ until: '11:20' });
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(0);
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
