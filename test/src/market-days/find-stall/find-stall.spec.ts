@@ -64,4 +64,8 @@ describe('Find Stall', () => {
       contactEmail: 'contact@chezmarie.test',
     });
   });
+
+  it('answers no contact for a vendor with no mentions légales yet', async () => {
+    expect(await findStall()).not.toHaveProperty('contactEmail');
+  });
 });
