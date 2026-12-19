@@ -345,6 +345,10 @@ describe('toViewModel', () => {
     it('prices the dish from the lowest of the variants still on sale', () => {
       expect(featuredWith({ pizza: ['margherita-id'] }).price.label()).toBe('dès 12,00 €');
     });
+
+    it('prices the dish from the lowest of all its variants once every one is sold out', () => {
+      expect(featuredWith({ pizza: ['margherita-id', 'pepperoni-id'] }).price.label()).toBe('dès 9,00 €');
+    });
   });
 
   // The featured card is where the trip is decided — before leaving home, which is exactly
