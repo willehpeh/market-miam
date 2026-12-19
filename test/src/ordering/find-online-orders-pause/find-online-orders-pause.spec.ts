@@ -28,4 +28,10 @@ describe('Find Online Orders Pause', () => {
 
     expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'until-resumed' });
   });
+
+  it('answers no pause once a timed pause has run out', async () => {
+    given(pausedUntil('2026-11-21T10:20:00.000Z'));
+
+    expect(await pauseAt('2026-11-21T10:20:00.000Z')).toEqual({ kind: 'none' });
+  });
 });
