@@ -8,6 +8,8 @@ import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-cod
 import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
+import { OrderRefundedEmail } from './order-refunded-email';
+import { RefundMadeEmail } from './refund-made-email';
 
 export class BrevoCustomerEmails implements CustomerEmails {
   constructor(
@@ -40,12 +42,14 @@ export class BrevoCustomerEmails implements CustomerEmails {
     await this.send(new BrevoEmail('order-left-uncollected', snapshot, new OrderLeftUncollectedEmail(snapshot)));
   }
 
-  async orderRefunded(_refunded: OrderRefunded): Promise<void> {
-    return;
+  async orderRefunded(refunded: OrderRefunded): Promise<void> {
+    const snapshot = refunded.value();
+    await this.send(new BrevoEmail('order-refunded', snapshot, new OrderRefundedEmail(snapshot)));
   }
 
-  async refundMade(_made: RefundMade): Promise<void> {
-    return;
+  async refundMade(made: RefundMade): Promise<void> {
+    const snapshot = made.value();
+    await this.send(new BrevoEmail('refund-made', snapshot, new RefundMadeEmail(snapshot)));
   }
 
   private async send(email: BrevoEmail): Promise<void> {
