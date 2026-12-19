@@ -62,6 +62,6 @@ export function codeInPairs(order: FollowedOrder): string | null {
 }
 
 export abstract class Orders {
-  abstract at(subdomain: string, address: OrderAddress): Observable<FollowedOrder>;
-  abstract cancel(subdomain: string, address: OrderAddress): Observable<CancelAnswer>;
+  abstract at(address: OrderAddress): Observable<FollowedOrder>;
+  abstract cancel(address: OrderAddress): Observable<CancelAnswer>;
 }
