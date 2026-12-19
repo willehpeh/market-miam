@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOnlineOrdersPause, FindOnlineOrdersPauseHandler, OnlineOrdersPauses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { pausedUntil, pausedUntilResumed, pauseStream } from '../pause-events';
+import { pausedUntil, pausedUntilResumed, pauseStream, resumed } from '../pause-events';
 
 describe('Find Online Orders Pause', () => {
   let store: InMemoryEventStore;
@@ -36,6 +36,12 @@ describe('Find Online Orders Pause', () => {
   });
 
   it('answers no pause on a day never paused', async () => {
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'none' });
+  });
+
+  it('answers no pause after a resume', async () => {
+    given(pausedUntilResumed(), resumed());
+
     expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'none' });
   });
 });
