@@ -20,6 +20,10 @@ export class NoTradingDay implements TradingDay, EndingDay, PausableDay {
     return heldAt;
   }
 
+  pausedBy(): TradingDay {
+    return this;
+  }
+
   refusePause(): void {
     throw new MarketDayNotTodayError();
   }

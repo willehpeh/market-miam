@@ -31,11 +31,12 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     const storefront = new Subdomain(subdomain);
     const vendor = await this.storefronts.vendorPublishingAt(storefront);
     const marketDay = new VendorMarketDay(vendor, new MarketId(marketId), this.clock.todayInParis());
-    const [day, merchant] = await Promise.all([
+    const [day, pause, merchant] = await Promise.all([
       this.tradingDays.on(marketDay),
+      this.pauses.forDay(marketDay),
       this.merchants.forVendor(vendor),
     ]);
-    const quote = day.quote(basket);
+    const quote = day.pausedBy(pause, this.clock.now()).quote(basket);
     const orderId = new OrderId(randomUUID());
     const address = await this.payments.startCheckout(
       merchant.accountTakingPayments(),

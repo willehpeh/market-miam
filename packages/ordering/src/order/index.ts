@@ -18,6 +18,7 @@ export * from './quote';
 export * from './trading-day';
 export * from './ending-day';
 export * from './pausable-day';
+export * from './pause';
 export * from './market-day-closed.error';
 export * from './market-day-ended.error';
 export * from './market-day-not-today.error';
