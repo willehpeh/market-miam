@@ -56,11 +56,14 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   today from the `Clock`, two answers to one question around midnight; no refusals in Ordering, a stray request could
   leave a future day paused from its first minute.
 - The refused lengths are one table in the spec, a row per red.
+- A resume with no pause in force records nothing, and the day refuses no resume (2026-12-19): lifting a pause is
+  harmless on any day. A timed pause holds while the instant is before its end, so a resume at the end itself records
+  nothing. The aggregate holds a `PauseInForce` (`holdsAt(instant)`): `NoPause`, `OpenEndedPause` or `TimedPause`,
+  chosen where the event is applied.
 
 ## Where building stands
 
-Spec 1, in `test/src/ordering/pause-online-orders/pause-online-orders.spec.ts`: built. Next, spec 2, then specs 3 to 9
-and the deletion.
+Specs 1 and 2: built. Next, spec 3, then specs 4 to 9 and the deletion.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
@@ -73,7 +76,8 @@ Ordering, `test/src/ordering`:
    pause ends; pauses until resumed when given no minutes; pauses a day whose market has not yet opened; replaces an earlier pause,
    timed or until resumed, with the new one; refuses a pause of no minutes, below zero or holding a fraction of one;
    refuses a day that is not today, one whose market has ended, one closed by hand.
-2. Resume Online Orders: resumes a paused day.
+2. Resume Online Orders: resumes a paused day; records nothing for a day never paused, one resumed already, one
+   whose timed pause has run out.
 3. The pause's read: answers a pause until an instant, and one until resumed; answers no pause on a day never paused,
    after a resume, and once a timed pause has run out.
 4. Start Checkout: its three `paused` rows, seeded from the pause's own stream rather than the trading day's fake,
