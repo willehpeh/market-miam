@@ -2,6 +2,7 @@ import { CustomerEmails } from './customer-emails';
 import { OrderEnded, OrderEndedSnapshot } from './order-ended';
 import { OrderEmailSnapshot } from './order-email';
 import { OrderHandedOverWithoutCode } from './order-handed-over-without-code';
+import { OrderLeftUncollected } from './order-left-uncollected';
 import { OrderPaid, OrderPaidSnapshot } from './order-paid';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
 
@@ -24,6 +25,10 @@ export class InMemoryCustomerEmails implements CustomerEmails {
 
   async orderHandedOverWithoutCode(email: OrderHandedOverWithoutCode): Promise<void> {
     this.deliverOnce('order-handed-over-without-code', email.value());
+  }
+
+  async orderLeftUncollected(email: OrderLeftUncollected): Promise<void> {
+    this.deliverOnce('order-left-uncollected', email.value());
   }
 
   sent(kind?: string): SentEmail[] {
