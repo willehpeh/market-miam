@@ -265,4 +265,13 @@ describe('Emails Customers', () => {
 
     expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_first' }), expect.objectContaining({ refundId: 're_second' })]);
   });
+
+  it('tells the customer of refunds in part adding up to the whole that the last one refunded the order, with its own amount', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken({ amount: 1850 }), paymentRefunded({ refundId: 're_first', amount: 450 }), paymentRefunded({ refundId: 're_last', amount: 1400 }), orderRefundedInFull());
+
+    await subscription.poll();
+
+    expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_first', amount: 450 })]);
+    expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_last', amount: 1400 })]);
+  });
 });
