@@ -5,7 +5,10 @@ export class InMemoryCustomerEmails implements CustomerEmails {
   private readonly sent: OrderReceivedSnapshot[] = [];
 
   async orderReceived(email: OrderReceived): Promise<void> {
-    this.sent.push(email.value());
+    const sending = email.value();
+    if (!this.sent.some(({ orderId }) => orderId === sending.orderId)) {
+      this.sent.push(sending);
+    }
   }
 
   received(): OrderReceivedSnapshot[] {

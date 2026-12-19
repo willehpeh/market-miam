@@ -7,6 +7,7 @@ describe('Emails Customers', () => {
   let emails: InMemoryCustomerEmails;
   let stalls: InMemoryStalls;
   let subscription: PollingSubscription;
+  let emailsCustomers: EmailsCustomers;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -20,11 +21,8 @@ describe('Emails Customers', () => {
       subdomain: 'chez-marie',
       replyTo: 'contact@chezmarie.test',
     });
-    subscription = new PollingSubscription(
-      store,
-      new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test')),
-      new InMemoryCheckpoint('emails-customers'),
-    );
+    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
+    subscription = new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
@@ -58,5 +56,14 @@ describe('Emails Customers', () => {
 
     await expect(subscription.poll()).resolves.toBeUndefined();
     expect(emails.received()).toEqual([]);
+  });
+
+  it('emails the customer once for an order placed handled twice', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+
+    expect(emails.received()).toHaveLength(1);
   });
 });
