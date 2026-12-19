@@ -33,7 +33,10 @@ export class BrevoCustomerEmails implements CustomerEmails {
       tags: ['order-received'],
     });
     if (!response.ok) {
-      (await BrevoRefusal.readFrom(response)).recordAs('email refused', 'email-refused', { 'order.id': orderId, 'email.kind': 'order-received' });
+      const refusal = await BrevoRefusal.readFrom(response);
+      if (!refusal.isOfAnEmailAlreadySent()) {
+        refusal.recordAs('email refused', 'email-refused', { 'order.id': orderId, 'email.kind': 'order-received' });
+      }
     }
   }
 }
