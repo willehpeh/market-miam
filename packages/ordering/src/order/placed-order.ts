@@ -91,8 +91,8 @@ export class PlacedOrder {
     return this._endingRefunds.has(refundId.value());
   }
 
-  isEndedByRefund(): boolean {
-    return this._ending === 'refunded' || this._ending === 'forfeited' || this.isClosed('captured-by-hand');
+  isEndedForRefund(): boolean {
+    return this._ending === 'forfeited' || this.isClosed('captured-by-hand');
   }
 
   isCollectable(): boolean {
