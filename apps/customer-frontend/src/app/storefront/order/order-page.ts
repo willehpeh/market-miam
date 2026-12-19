@@ -27,6 +27,7 @@ import { OrderFacade } from './order.facade';
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">En attente de {{ vendor }}</h1>
             <p class="text-lg text-ink">{{ vendor }} a 10 minutes pour accepter.</p>
             <p class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+            <button type="button" class="quiet">Annuler la commande</button>
           }
           @case ('accepted') {
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande acceptée</h1>
