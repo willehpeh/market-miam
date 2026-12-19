@@ -34,7 +34,7 @@ import { PricedLine } from './priced-line';
         }
         @if (aDishSoldOut()) {
           <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
-        } @else if (ordering.refused()) {
+        } @else if (ordering.refused() && !ordering.paused()) {
           <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
         <ul class="mt-6">
