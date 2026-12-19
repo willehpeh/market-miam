@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderNotPlaced, orderPlaced, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -199,5 +199,21 @@ describe('Emails Customers', () => {
 
     await expect(subscription.poll()).resolves.toBeUndefined();
     expect(emails.sent(kind)).toEqual([]);
+  });
+
+  it('tells the customer of an order refunded in full before its collection how much went back to their card', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_full', amount: 1850 }), orderRefundedInFull());
+
+    await subscription.poll();
+
+    expect(emails.sent('order-refunded')).toEqual([{
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      refundId: 're_full',
+      amount: 1850,
+    }]);
   });
 });
