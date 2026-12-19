@@ -39,7 +39,7 @@ export class OrderReceivedEmail {
 
   private receivedLine(): string {
     const { stall, date } = this.received;
-    return `${stall.name} a bien reçu votre commande pour le ${stall.market}, ${DAY.format(new Date(`${date}T12:00:00Z`))}.`;
+    return `${stall.name} a bien reçu votre commande pour ${DAY.format(new Date(`${date}T12:00:00Z`))} (${stall.market}).`;
   }
 
   private holdLine(): string {
