@@ -95,7 +95,7 @@ const withPizzaSoldOutIn = (format: string): StorefrontViewModel => {
   const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
   const [pizza] = market.items;
   const variants = PIZZA_FORMATS.map((each) => ({ ...each, soldOut: each.id === format }));
-  return { ...ACME_LIVE_WITH_PIZZA_BY_FORMAT, upcomingMarkets: [{ ...market, items: [{ ...pizza, variants }] }] };
+  return { ...ACME_LIVE_WITH_PIZZA_BY_FORMAT, upcomingMarkets: [{ ...market, items: [{ ...pizza, price: new PricePerVariant(variants), variants }] }] };
 };
 
 const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
@@ -694,6 +694,19 @@ describe('StorefrontPage', () => {
 
     expect(sheet.dialog()).toHaveTextContent('Bœuf bourguignon');
     expect(sheet.dialog()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+  });
+
+  it('keeps a chosen format that sells out checked at the next refresh, offering nothing to add, saying so', async () => {
+    const storefront = storefrontOf(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true) });
+    const sheet = page.openDish('Pizza').chooseFormat('Margherita');
+
+    storefront.refreshedTo(withPizzaSoldOutIn('margherita-id'));
+    page.detectChanges();
+
+    expect(sheet.formatChoice('Margherita')).toBeChecked();
+    expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
+    expect(sheet.queryStatus()).toBeInTheDocument();
   });
 
   it('keeps the upcoming list to names and prices, without item cards', async () => {

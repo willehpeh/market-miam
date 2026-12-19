@@ -64,6 +64,8 @@ const nothing = (): void => undefined;
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
+          } @else if (draft()?.soldOut) {
+            <p role="status" class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce format est épuisé.</p>
           } @else if (orderable() && inBasket(); as inBasket) {
             <app-quantity-stepper
               class="mt-6"
