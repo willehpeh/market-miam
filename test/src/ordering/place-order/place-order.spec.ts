@@ -4,6 +4,7 @@ import { InMemoryPayments, InMemoryTradingDays, Merchants, OnlineOrdersPauses, O
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 import { orderPlaced, orderNotPlaced, orderBookStream } from '../order-events';
+import { pausedUntilResumed, pauseStream } from '../pause-events';
 import { TestCompletedCheckout, TestPlaceOrder } from './test-data';
 
 const SMALL = { id: 'small-id', name: 'Small', unitPrice: 900 };
@@ -230,6 +231,16 @@ describe('Place Order', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'ended' }) }),
+    ]);
+  });
+
+  it('does not place the order when the vendor paused online orders while the customer paid', async () => {
+    store.seedWith(pauseStream(), [pausedUntilResumed()], { vendorId: 'vendor-id' });
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotPlaced({ reason: 'paused' }) }),
     ]);
   });
 
