@@ -8,6 +8,8 @@ import { OrderingModule } from './ordering/ordering.module';
 import { orderPersonalData } from './ordering/order-personal-data';
 import { StripeModule } from './ordering/stripe/stripe.module';
 import { DevelopmentStripeModule } from './ordering/stripe/development-stripe.module';
+import { BrevoModule } from './ordering/brevo/brevo.module';
+import { DevelopmentBrevoModule } from './ordering/brevo/development-brevo.module';
 import { EventSourcingModule } from './event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from './persistence/in-memory-persistence.module';
 import { PostgresPersistenceModule } from './persistence/postgres-persistence.module';
@@ -40,6 +42,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
     // Likewise for the identity provider: Auth0 everywhere but `development`.
     process.env.NODE_ENV === 'development' ? DevelopmentAccountsModule : Auth0AccountsModule,
     process.env.NODE_ENV === 'development' ? DevelopmentStripeModule : StripeModule,
+    process.env.NODE_ENV === 'development' ? DevelopmentBrevoModule : BrevoModule,
     EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
     MarketDaysModule,
     OrderingModule,
