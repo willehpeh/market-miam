@@ -78,9 +78,9 @@ describe('A market day at Sceaux, three vendors at once', () => {
 
   const stallOf = (name: CustomerName) => vendors[customers[name].stall];
   const namesAt = (stall: number) => names.filter((name) => customers[name].stall === stall);
-  const endedEmailsSent = async () =>
+  const emailsSent = (kind: string) => async () =>
     production.brevo.sent()
-      .filter(({ tags }) => tags?.includes('order-ended'))
+      .filter(({ tags }) => tags?.includes(kind))
       .map(({ to: [{ email }], sender }) => [email, sender.name]);
   const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
@@ -144,7 +144,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('emails Max, under the stall’s name, that the cancelled order ended', async () => {
-    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 1);
+    const sent = await eventually(emailsSent('order-ended'), (emails) => emails.length === 1);
 
     expect(sent).toEqual([[customers.Max.email, stalls[customers.Max.stall].name]]);
   });
@@ -178,8 +178,14 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(await eventually(async () => stripe.releasedHoldsOn(stallOf('Tom').accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 
+  it('emails each accepted customer their code, under the stall’s name', async () => {
+    const sent = await eventually(emailsSent('order-paid'), (emails) => emails.length === accepted.length);
+
+    expect(sent.sort()).toEqual(accepted.map((name) => [customers[name].email, stalls[customers[name].stall].name]).sort());
+  });
+
   it('emails Tom, under the stall’s name, that the refused order ended', async () => {
-    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 2);
+    const sent = await eventually(emailsSent('order-ended'), (emails) => emails.length === 2);
 
     expect(sent.slice(1)).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);
   });
@@ -195,7 +201,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('emails Zoé, under the stall’s name, that the expired order ended', async () => {
-    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 3);
+    const sent = await eventually(emailsSent('order-ended'), (emails) => emails.length === 3);
 
     expect(sent.slice(2)).toEqual([[customers.Zoé.email, stalls[customers.Zoé.stall].name]]);
   });
