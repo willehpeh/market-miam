@@ -31,7 +31,10 @@ rides on `OrderPlaced`, encrypted under the day's key; nothing sends email from 
 
 ## Specs
 
-0. By hand: a send to the owner's address, twice under one idempotency key.
+0. By hand: a send to the owner's address, twice under one idempotency key. Done 2026-12-19: the key, a UUID in the
+   body's `headers` as `idempotencyKey`, holds for a single send; the first answered 201 with a `messageId`, the
+   second 400 `{"code":"duplicate_parameter"}`. The sandbox mode's `X-Sib-Sandbox: drop`, in the same `headers`,
+   answered 201. `commandes@marketmiam.fr` is an active sender; the key reads senders, not the account or domains.
 
 Ordering use case, `test/src/ordering`:
 
