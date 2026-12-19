@@ -6,10 +6,10 @@ import { FormatViewModel } from '../storefront-view-model';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
   template: `
-    <span class="flex items-baseline justify-between gap-3">
-      <span [attr.id]="nameId()" class="text-lg font-bold" [class.text-ink]="!format().soldOut" [class.text-neutral-500]="format().soldOut">{{ format().name }}</span>
+    <span class="flex items-baseline justify-between gap-3" [class.text-ink]="!format().soldOut" [class.text-neutral-500]="format().soldOut">
+      <span [attr.id]="nameId()" class="text-lg font-bold">{{ format().name }}</span>
       @if (format().price; as price) {
-        <span class="shrink-0 text-lg font-semibold" [class.text-ink]="!format().soldOut" [class.text-neutral-500]="format().soldOut">{{ price.label() }}</span>
+        <span class="shrink-0 text-lg font-semibold">{{ price.label() }}</span>
       }
     </span>
     @if (format().soldOut) {

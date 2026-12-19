@@ -12,13 +12,14 @@ import { FormatSummary } from './format-summary';
       <legend class="field-label float-left">Formats</legend>
       <div class="clear-left pt-1">
         @for (format of formats(); track format.id) {
+          @let id = 'item-sheet-format-' + $index;
           <label class="flex items-start gap-3 border-t border-line py-3" [class.cursor-pointer]="!format.soldOut">
             <input
               type="radio"
               name="item-sheet-format"
               class="mt-1 size-5 shrink-0 accent-brand"
-              [attr.aria-labelledby]="'item-sheet-format-' + $index"
-              [attr.aria-describedby]="format.soldOut ? 'item-sheet-format-' + $index + '-sold-out' : null"
+              [attr.aria-labelledby]="id"
+              [attr.aria-describedby]="format.soldOut ? id + '-sold-out' : null"
               [disabled]="format.soldOut"
               [checked]="chosen()?.id === format.id"
               (change)="chosen.set(format)"
@@ -26,8 +27,8 @@ import { FormatSummary } from './format-summary';
             <span class="min-w-0 flex-1">
               <app-format-summary
                 [format]="format"
-                [nameId]="'item-sheet-format-' + $index"
-                [soldOutId]="'item-sheet-format-' + $index + '-sold-out'"
+                [nameId]="id"
+                [soldOutId]="id + '-sold-out'"
                 [held]="held().get(format.id)"
               />
             </span>
