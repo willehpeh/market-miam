@@ -52,4 +52,12 @@ describe('Emailing customers', () => {
 
     expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-1', to: customerEmail, reason: 'refused' }));
   });
+
+  it('emails the customer of an order paid its code', async () => {
+    const { code } = await belleville.payAnOrder();
+
+    await app.get(Subscriptions).drain();
+
+    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-1', to: customerEmail, code }));
+  });
 });
