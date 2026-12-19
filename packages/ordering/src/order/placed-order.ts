@@ -26,6 +26,7 @@ export class PlacedOrder {
     private readonly _answerBy: Instant,
     private readonly _receipt: Receipt,
     readonly atTheStall: OrderAtTheStall,
+    readonly customerEmail: string,
   ) {}
 
   accept() {

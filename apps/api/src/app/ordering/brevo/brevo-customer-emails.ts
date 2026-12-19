@@ -15,4 +15,8 @@ export class BrevoCustomerEmails implements CustomerEmails {
     const answer = await BrevoAnswers.readFrom(await this.api.send(new OrderReceivedEmail(snapshot).sentBy(this.sender)));
     answer.recordIfRefused({ 'order.id': snapshot.orderId, 'email.kind': 'order-received' });
   }
+
+  async orderEnded(): Promise<void> {
+    return;
+  }
 }
