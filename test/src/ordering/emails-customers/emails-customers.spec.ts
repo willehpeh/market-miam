@@ -111,4 +111,11 @@ describe('Emails Customers', () => {
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
     }]);
   });
+
+  it('emails nothing for an order not placed once its day was over, which records no address', async () => {
+    given(orderNotPlaced({ customerEmail: undefined }));
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent()).toEqual([]);
+  });
 });
