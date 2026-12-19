@@ -6,6 +6,7 @@ import {
   OrderCancelled,
   OrderExpired,
   OrderId,
+  OrderNotPlaced,
   OrderPlaced,
   OrderRefused,
   OrderRefusedByClosing,
@@ -28,7 +29,7 @@ export class EmailsCustomers implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderEnding>): Promise<void> {
+  async handle(event: StoredEvent<OrderPlaced | OrderEnding | OrderNotPlaced>): Promise<void> {
     switch (event.type) {
       case 'OrderPlaced':
         return this.orderReceived(event.payload);
@@ -44,11 +45,13 @@ export class EmailsCustomers implements Processor {
         return this.orderEnded(event.payload, 'withdrawn');
       case 'OrderReleased':
         return this.orderEnded(event.payload, 'released');
+      case 'OrderNotPlaced':
+        return this.orderNotPlaced(event.payload);
     }
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderRefused', 'OrderRefusedByClosing', 'OrderExpired', 'OrderCancelled', 'OrderWithdrawn', 'OrderReleased'];
+    return ['OrderPlaced', 'OrderRefused', 'OrderRefusedByClosing', 'OrderExpired', 'OrderCancelled', 'OrderWithdrawn', 'OrderReleased', 'OrderNotPlaced'];
   }
 
   private async orderReceived(payload: OrderPlaced['payload']): Promise<void> {
@@ -69,12 +72,21 @@ export class EmailsCustomers implements Processor {
   }
 
   private async orderEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason): Promise<void> {
+    const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
+    await this.emailEnded(payload, reason, new Email(book.customerEmailOf(new OrderId(payload.orderId))));
+  }
+
+  private async orderNotPlaced(payload: OrderNotPlaced['payload']): Promise<void> {
+    await this.emailEnded(payload, 'not-placed', new Email(payload.customerEmail ?? ''));
+  }
+
+  private async emailEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason, to: Email): Promise<void> {
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
-    const [stall, book] = await Promise.all([this.stalls.on(day), this.orderBooks.forDay(day)]);
+    const stall = await this.stalls.on(day);
     await this.emails.orderEnded(new OrderEnded(
       orderId,
-      new Email(book.customerEmailOf(orderId)),
+      to,
       stall,
       day,
       reason,
