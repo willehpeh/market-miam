@@ -1,5 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
-import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, StorefrontAddresses } from '@market-miam/ordering';
+import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
+import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
 
 describe('Emails Customers', () => {
@@ -21,7 +22,7 @@ describe('Emails Customers', () => {
       subdomain: 'chez-marie',
       replyTo: 'contact@chezmarie.test',
     });
-    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
+    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'), new OrderBooks(new VendorScopedEvents(store)));
     subscription = new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
   });
 

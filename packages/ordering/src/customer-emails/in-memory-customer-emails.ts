@@ -1,8 +1,9 @@
 import { CustomerEmails } from './customer-emails';
+import { OrderEnded, OrderEndedSnapshot } from './order-ended';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
 
 export class InMemoryCustomerEmails implements CustomerEmails {
-  private readonly delivered: OrderReceivedSnapshot[] = [];
+  private readonly delivered: (OrderReceivedSnapshot | OrderEndedSnapshot)[] = [];
 
   async orderReceived(email: OrderReceived): Promise<void> {
     const sending = email.value();
@@ -11,7 +12,11 @@ export class InMemoryCustomerEmails implements CustomerEmails {
     }
   }
 
-  sent(): OrderReceivedSnapshot[] {
+  async orderEnded(email: OrderEnded): Promise<void> {
+    this.delivered.push(email.value());
+  }
+
+  sent(): (OrderReceivedSnapshot | OrderEndedSnapshot)[] {
     return [...this.delivered];
   }
 }
