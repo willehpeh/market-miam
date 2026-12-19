@@ -9,7 +9,7 @@ export class TimedPause implements PauseInForce {
     return instant.isBefore(this._until);
   }
 
-  viewAt(): OnlineOrdersPauseView {
-    return { kind: 'timed', until: this._until.value() };
+  viewAt(instant: Instant): OnlineOrdersPauseView {
+    return this.holdsAt(instant) ? { kind: 'timed', until: this._until.value() } : { kind: 'none' };
   }
 }
