@@ -1,27 +1,7 @@
-import { Clock } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
+import { OnlineOrdersPauses, PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-
-class PauseOnlineOrders {
-  constructor(
-    readonly vendorId: string,
-    readonly marketId: string,
-    readonly date: string,
-    readonly minutes: number,
-  ) {}
-}
-
-class PauseOnlineOrdersHandler {
-  constructor(
-    readonly vendorEvents: VendorScopedEvents,
-    readonly clock: Clock,
-  ) {}
-
-  async execute(command: PauseOnlineOrders): Promise<void> {
-    void command;
-  }
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -31,7 +11,7 @@ describe('Pause Online Orders', () => {
   });
 
   const pauseAt = (now: string, minutes: number) =>
-    new PauseOnlineOrdersHandler(new VendorScopedEvents(store), clockAt('2026-11-21', now))
+    new PauseOnlineOrdersHandler(new OnlineOrdersPauses(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
       .execute(new PauseOnlineOrders('vendor-id', 'market-id', '2026-11-21', minutes));
 
   it('pauses online orders for the minutes given, recording the instant the pause ends', async () => {
@@ -39,7 +19,7 @@ describe('Pause Online Orders', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
-        streamId: 'ordering-order-taking/vendor-id/market-id/2026-11-21',
+        streamId: 'ordering-online-orders-pause/vendor-id/market-id/2026-11-21',
         type: 'OnlineOrdersPaused',
         payload: {
           marketId: 'market-id',

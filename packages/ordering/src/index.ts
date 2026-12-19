@@ -26,6 +26,8 @@ export * from './refunds-payments-captured-by-hand';
 export * from './refunds-forfeited-orders';
 export * from './enter-code';
 export * from './hand-over-without-code';
+export * from './online-orders-pause';
+export * from './pause-online-orders';
 export * from './record-day-closed-by-hand';
 export * from './record-day-reopened';
 export * from './record-payment-taken';
