@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OrderRefundedSnapshot } from '@market-miam/ordering';
-
-class OrderRefundedEmail {
-  constructor(private readonly refunded: OrderRefundedSnapshot) {}
-
-  subject(): string {
-    return '';
-  }
-
-  text(): string {
-    return '';
-  }
-
-  html(): string {
-    return '';
-  }
-}
+import { OrderRefundedEmail } from './order-refunded-email';
 
 const STATUS_PAGE = 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id';
 
