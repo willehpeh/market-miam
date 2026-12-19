@@ -57,6 +57,17 @@ describe('Order', () => {
     expect(order.followed()).toEqual(AWAITING_ANSWER);
   });
 
+  it('forgets the order it held once it follows another, until that one answers', () => {
+    visit();
+    order.follow(ORDER_PAGE);
+    answer({ ...AWAITING_ANSWER, state: 'paid', code: '123456' });
+
+    order.follow({ ...ORDER_PAGE, orderId: 'order-2' });
+
+    expect(order.followed()).toEqual({ state: 'not-yet-known' });
+    httpCtrl.expectOne(({ url }) => url.endsWith('/orders/belleville/2026-06-23/order-2')).flush(AWAITING_ANSWER);
+  });
+
   it.each<[string, object]>([
     ['awaits an answer', AWAITING_ANSWER],
     ['is paid', { ...AWAITING_ANSWER, state: 'paid', code: '123456' }],
