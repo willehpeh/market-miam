@@ -76,6 +76,10 @@ describe('A market day at Sceaux, three vendors at once', () => {
   const codes: Partial<Record<CustomerName, string>> = {};
 
   const stallOf = (name: CustomerName) => vendors[customers[name].stall];
+  const endedEmailsSent = async () =>
+    production.brevo.sent()
+      .filter(({ tags }) => tags?.includes('order-ended'))
+      .map(({ to: [{ email }], sender }) => [email, sender.name]);
   const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
   beforeAll(async () => {
@@ -154,6 +158,12 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(await eventually(async () => stripe.releasedHoldsOn(stallOf('Tom').accountId), (holds) => holds.length === 1)).toHaveLength(1);
   });
 
+  it('emails Tom, under the stall’s name, that the refused order ended', async () => {
+    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);
+  });
+
   it('expires the order nobody answered on the expiries’ sweep ten minutes later, releasing its hold', async () => {
     clock.moveTo(`${TUESDAY}T07:41:00.000Z`);
 
@@ -162,6 +172,12 @@ describe('A market day at Sceaux, three vendors at once', () => {
     const orders = await eventually(() => stallOf('Zoé').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Zoé'] === 'expired');
     expect(statesOf(orders)).toEqual({ Sami: 'paid', Zoé: 'expired' });
     expect(await eventually(async () => stripe.releasedHoldsOn(stallOf('Zoé').accountId), (holds) => holds.length === 1)).toHaveLength(1);
+  });
+
+  it('emails Zoé, under the stall’s name, that the expired order ended', async () => {
+    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 2);
+
+    expect(sent).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name], [customers.Zoé.email, stalls[customers.Zoé.stall].name]]);
   });
 
   it('refuses the next customer a dish its vendor marked sold out as its last portion went', async () => {
