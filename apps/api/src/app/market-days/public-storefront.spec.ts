@@ -316,6 +316,29 @@ describe('Public storefront', () => {
     });
   });
 
+  it("lists today's dish with every variant sold out among the sold-out dishes", async () => {
+    await seedStorefront([opened, infoEdited, coverSet, published]);
+    await seedSchedule([scheduleRegistered]);
+    await seedCatalogue([
+      { type: 'ItemAddedToCatalogue', payload: { itemId: 'pizza', name: 'Pizza', description: '', variants: [
+        { id: 'petite-id', name: 'Petite', description: '', price: 900 },
+        { id: 'grande-id', name: 'Grande', description: '', price: 1200 },
+      ] }, version: 1 },
+    ]);
+    await seedMarketDay('market-1', '2026-06-23', [
+      { type: 'MarketDayMenuSet', payload: { itemIds: ['pizza'], marketId: 'market-1', date: '2026-06-23' }, version: 1 },
+      { type: 'VariantMarkedAsSoldOut', payload: { itemId: 'pizza', variantId: 'petite-id', marketId: 'market-1', date: '2026-06-23', time: '09:00' }, version: 1 },
+      { type: 'VariantMarkedAsSoldOut', payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: '2026-06-23', time: '09:30' }, version: 2 },
+    ]);
+
+    const res = await request(app.getHttpServer()).get('/public/storefront/acme').expect(200);
+    expect(res.body.upcomingMarkets[0]).toMatchObject({
+      date: '2026-06-23',
+      soldOutItemIds: ['pizza'],
+      soldOutVariantIds: { pizza: ['petite-id', 'grande-id'] },
+    });
+  });
+
   it("answers today's market's online orders paused, with the time they resume", async () => {
     await seedStorefront([opened, infoEdited, coverSet, published]);
     await seedSchedule([scheduleRegistered]);
