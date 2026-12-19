@@ -148,6 +148,14 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     }]);
   });
 
+  it('sends each refund of one order under a key of its own', async () => {
+    await emails.refundMade(refundMade('re_first'));
+
+    await emails.refundMade(refundMade('re_second'));
+
+    expect(brevo.sent()).toHaveLength(2);
+  });
+
   it('gives no reply address for a stall with none', async () => {
     await emails.orderReceived(orderReceived('order-id', new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'))));
 
