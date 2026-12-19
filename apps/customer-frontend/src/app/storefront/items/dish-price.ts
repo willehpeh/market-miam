@@ -24,13 +24,14 @@ export class FlatPrice implements DishPrice {
   }
 }
 
-type PricedFormat = { id: string; name: string; price: Euros };
+type PricedFormat = { id: string; name: string; price: Euros; soldOut?: boolean };
 
 export class PricePerVariant implements DishPrice {
   constructor(private readonly formats: PricedFormat[]) {}
 
   label(): string {
-    return `dès ${Euros.ofCents(Math.min(...this.formats.map((format) => format.price.inCents()))).label()}`;
+    const onSale = this.formats.filter((format) => !format.soldOut);
+    return `dès ${Euros.ofCents(Math.min(...onSale.map((format) => format.price.inCents()))).label()}`;
   }
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
