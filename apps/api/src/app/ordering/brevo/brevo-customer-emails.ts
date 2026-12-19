@@ -45,7 +45,7 @@ export class BrevoCustomerEmails implements CustomerEmails {
 
   async orderRefunded(refunded: OrderRefunded): Promise<void> {
     const snapshot = refunded.value();
-    await this.send(new BrevoEmail('order-refunded', snapshot, new OrderRefundedEmail(snapshot)));
+    await this.send(new BrevoEmail('order-refunded', snapshot, new OrderRefundedEmail(snapshot), IdempotencyKey.of(snapshot.orderId, 'order-refunded', snapshot.refundId)));
   }
 
   async refundMade(made: RefundMade): Promise<void> {
