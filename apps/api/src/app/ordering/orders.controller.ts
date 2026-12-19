@@ -4,7 +4,19 @@ import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, HandOverWithoutCode, ListedOrder, RefuseOrder } from '@market-miam/ordering';
+import {
+  AcceptOrder,
+  CodeEntry,
+  EnterCode,
+  FindOnlineOrdersPause,
+  FindTodaysOrders,
+  HandOverWithoutCode,
+  ListedOrder,
+  OnlineOrdersPauseView,
+  PauseForMinutes,
+  PauseOnlineOrders,
+  RefuseOrder,
+} from '@market-miam/ordering';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
@@ -17,6 +29,8 @@ import { TooManyAttemptsFilter } from './too-many-attempts.filter';
 const TodaysOrdersQuery = z.object({ market: z.string() });
 
 const CodeEntryRequest = z.object({ code: z.string() });
+
+const PauseRequest = z.object({ minutes: z.number().optional() });
 
 @Controller('orders')
 @UseFilters(UnknownOrderFilter, OrderAlreadyAcceptedFilter, OrderClosedFilter, OrderNotPaidFilter, TooManyAttemptsFilter)
@@ -35,6 +49,25 @@ export class OrdersController {
     @Query(shapeOf(TodaysOrdersQuery)) { market }: z.infer<typeof TodaysOrdersQuery>,
   ): Promise<ListedOrder[]> {
     return this.queries.execute(new FindTodaysOrders(vendor.vendorId.value(), market));
+  }
+
+  @Post('today/:marketId/pause')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  pause(
+    @CurrentVendor() vendor: VerifiedVendor,
+    @Param('marketId') marketId: string,
+    @Body(shapeOf(PauseRequest)) { minutes }: z.infer<typeof PauseRequest>,
+  ): Promise<void> {
+    return this.commands.execute(
+      new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), new PauseForMinutes(minutes ?? 0)),
+    );
+  }
+
+  @Get('today/:marketId/pause')
+  @UseGuards(JwtAuthGuard)
+  onlineOrdersPause(@CurrentVendor() vendor: VerifiedVendor, @Param('marketId') marketId: string): Promise<OnlineOrdersPauseView> {
+    return this.queries.execute(new FindOnlineOrdersPause(vendor.vendorId.value(), marketId, this.clock.todayInParis().value()));
   }
 
   @Post('today/:marketId/:orderId/accept')
