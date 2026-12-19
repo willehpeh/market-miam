@@ -22,6 +22,10 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   data union crossing the port. Its address is read from the order's `OrderPlaced` in the day's book, through the store
   that decrypts it. `OrderNotPlaced` records the address under the day's key during its day only: one recorded after
   midnight, Paris time, holds none and sends nothing. Its email sends the customer to the status page for the reason.
+- **The order paid sends its code** (2026-12-19), `orderPaid(OrderPaid)` on `PaymentTaken`, where the code first exists
+  and the money is captured: the code in pairs with the status page's own sentence, the address from the day's book.
+  A code no longer readable sends nothing. Every email's value object holds an `OrderEmail`, the order, address,
+  stall, day and status page they share.
 - **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, so an order's
   received and ended emails each go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
   taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
@@ -43,7 +47,8 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 
 Recording each email as an event, still twice on a crash between the send and the record; an email per ending event,
 six alike; a view keyed by order holding the address, personal data outside its stream; the address copied into every
-ending event; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
+ending event; the paid email on `OrderAccepted`, with no code yet and a second email to carry it; the amount debited in
+it, the receipt's to carry; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
 not placed, six to keep in step with the page; Brevo's templates, outside
 review and specs; Market Miam's no-reply as the sender; retrying every refusal, one bad address holding every email;
 skipping every failure, an outage losing them; the api alone sending, outside the use-case specs; Ordering reading
