@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OrderEmailSnapshot } from '@market-miam/ordering';
-
-class OrderHandedOverWithoutCodeEmail {
-  constructor(private readonly handedOver: OrderEmailSnapshot) {}
-
-  subject(): string {
-    return '';
-  }
-
-  text(): string {
-    return '';
-  }
-
-  html(): string {
-    return '';
-  }
-}
+import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
 
 const STATUS_PAGE = 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id';
 
