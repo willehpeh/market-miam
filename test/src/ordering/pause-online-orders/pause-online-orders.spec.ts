@@ -43,6 +43,20 @@ describe('Pause Online Orders', () => {
     ]);
   });
 
+  it('replaces an earlier pause with the new one', async () => {
+    await pauseAt('2026-11-21T10:00:00.000Z', new PauseUntilResumed());
+
+    await pauseAt('2026-11-21T10:05:00.000Z', new PauseForMinutes(20));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'OnlineOrdersPaused' }),
+      expect.objectContaining({
+        type: 'OnlineOrdersPaused',
+        payload: expect.objectContaining({ pausedAt: '2026-11-21T10:05:00.000Z', until: '2026-11-21T10:25:00.000Z' }),
+      }),
+    ]);
+  });
+
   it.each([0, -20, 1.5])('refuses a pause of %s minutes', (minutes) => {
     expect(() => new PauseForMinutes(minutes)).toThrow(InvalidPauseLengthError);
   });
