@@ -5,6 +5,7 @@ export * from './order-paid';
 export * from './order-handed-over-without-code';
 export * from './order-left-uncollected';
 export * from './order-refunded';
+export * from './refund-made';
 export * from './customer-emails';
 export * from './in-memory-customer-emails';
 export * from './customer-emails-unreachable.error';

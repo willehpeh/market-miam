@@ -212,6 +212,10 @@ export class OrderBook extends Aggregate {
     return this.placedOrder(orderId).customerEmail;
   }
 
+  isEndedByRefund(orderId: OrderId): boolean {
+    return this.placedOrder(orderId).isEndedByRefund();
+  }
+
   receiptFor(orderId: OrderId): Receipt {
     return this.placedOrder(orderId).receipt();
   }

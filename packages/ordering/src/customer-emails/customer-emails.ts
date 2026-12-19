@@ -4,6 +4,7 @@ import { OrderLeftUncollected } from './order-left-uncollected';
 import { OrderPaid } from './order-paid';
 import { OrderReceived } from './order-received';
 import { OrderRefunded } from './order-refunded';
+import { RefundMade } from './refund-made';
 
 export abstract class CustomerEmails {
   abstract orderReceived(email: OrderReceived): Promise<void>;
@@ -17,4 +18,6 @@ export abstract class CustomerEmails {
   abstract orderLeftUncollected(email: OrderLeftUncollected): Promise<void>;
 
   abstract orderRefunded(email: OrderRefunded): Promise<void>;
+
+  abstract refundMade(email: RefundMade): Promise<void>;
 }
