@@ -77,7 +77,10 @@ export class EmailsCustomers implements Processor {
   }
 
   private async orderNotPlaced(payload: OrderNotPlaced['payload']): Promise<void> {
-    await this.emailEnded(payload, 'not-placed', new Email(payload.customerEmail ?? ''));
+    if (payload.customerEmail === undefined) {
+      return;
+    }
+    await this.emailEnded(payload, 'not-placed', new Email(payload.customerEmail));
   }
 
   private async emailEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason, to: Email): Promise<void> {
