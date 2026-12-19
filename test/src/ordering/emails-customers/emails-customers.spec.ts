@@ -194,6 +194,8 @@ describe('Emails Customers', () => {
   it.each([
     { kind: 'order-handed-over-without-code', after: orderCollectedWithoutCode() },
     { kind: 'order-left-uncollected', after: orderNotCollected() },
+    { kind: 'order-refunded', after: paymentRefunded({ amount: 1850 }) },
+    { kind: 'refund-made', after: paymentRefunded({ amount: 450 }) },
   ])('emails nothing of kind $kind once the customer’s address can no longer be read', async ({ kind, after }) => {
     given(orderPlaced({ customerEmail: SHREDDED }), orderAccepted(), paymentTaken(), after);
 
