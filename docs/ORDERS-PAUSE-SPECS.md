@@ -34,6 +34,31 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - Whether the vendor can take orders at all (`takesOrders`, from the legal identity and the VAT rates) stays in
   `FindLiveMarketDay`: it moves when the legal identity has a context of its own (*Held for a trigger*).
 
+## Decided while building (2026-12-19)
+
+- The aggregate is `OnlineOrdersPause`, its repository `OnlineOrdersPauses`, its stream
+  `ordering-online-orders-pause/{vendor}/{market}/{date}`, in `packages/ordering/src/online-orders-pause`. Rejected:
+  `OrderTaking`, which names nothing a vendor says; `OnlineOrdering`, stuttering in Ordering; `OrderIntake`, a new
+  word; `OrderWindow`, read as a time window.
+- `PauseOnlineOrders` takes its length as a value, a `PauseLength` (`endFrom(start)`), chosen where the command is
+  built: `PauseForMinutes` or `PauseUntilResumed`. Rejected: an optional number of minutes; `TimedPause` and
+  `OpenEndedPause`, kept for a pause in force, which the read may need.
+- An invalid length is refused by `PauseForMinutes`'s constructor with `InvalidPauseLengthError` (ADR 0007), so its
+  specs build the value rather than run the command. One row, one red: no minutes, below zero, a fraction of one.
+- The handler takes the repository and a `Clock`, as `AcceptOrderHandler` does.
+- A red whose test needs a class that doesn't exist declares it in the spec, a stand-in failing on the assertion;
+  where an existing signature would have to widen, a refactor under a green bar comes first.
+
+## Where building stands
+
+Spec 1, in `test/src/ordering/pause-online-orders/pause-online-orders.spec.ts`: built, the pause for minutes, the
+pause until resumed, the refusal of no minutes. Next, each its own red: a length below zero; a fraction of a minute; a
+new pause replacing an earlier one, and a day not yet opened, both likely passing early; the three refusals asked of
+`TradingDays`. Then specs 2 to 9 and the deletion.
+
+Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
+specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
+
 ## Specs
 
 Ordering, `test/src/ordering`:

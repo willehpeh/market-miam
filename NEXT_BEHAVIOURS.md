@@ -68,7 +68,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    it, each frontend combining the two contexts (`docs/ORDERS-PAUSE-SPECS.md`, decided 2026-12-19); free while
    production holds no pause event
 2. Ordering's order and merchant events carrying the vendor in metadata only (ADR 0014, decided 2026-12-19), the five
-   readers of a payload's `vendorId` moving to `vendorIdFrom`; before item 3, while production holds no Ordering event
+   readers of a payload's `vendorId` moving to `vendorIdFrom`; before item 3, while production holds no Ordering event; its reds edit the shared event
+   builders, their rule open (`docs/STRUCTURE-REVIEW.md`)
 3. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 4. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
@@ -140,6 +141,9 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
+
+From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): a payment stream
+split out of `OrderBook`, free only before item 3 of *Ordering*; a Vendors context; what only a wipe allows.
 
 ## Product
 
