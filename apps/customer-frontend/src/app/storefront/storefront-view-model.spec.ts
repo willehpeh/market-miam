@@ -7,6 +7,7 @@ type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;
 type Market = PublishedStorefront['upcomingMarkets'][number];
 
 const margherita = { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) };
+const margheritaOnSale = { ...margherita, soldOut: false };
 
 const dish = { itemId: 'boeuf', name: 'Bourguignon', description: '', price: 1300, imageReference: '', allergens: ['gluten', 'milk'] };
 
@@ -20,6 +21,7 @@ const market = (date: string, marketName: string, items: Market['items']): Marke
   inProgress: false,
   items,
   soldOutItemIds: [],
+  soldOutVariantIds: {},
 });
 
 const withMarkets = (upcomingMarkets: Market[]): CustomerStorefront => ({
@@ -291,6 +293,7 @@ describe('toViewModel', () => {
             },
           ],
           soldOutItemIds: ['pizza'],
+          soldOutVariantIds: {},
         },
       ],
     };
@@ -303,17 +306,41 @@ describe('toViewModel', () => {
         itemId: 'pizza',
         name: 'Pizza',
         description: '',
-        price: new PricePerVariant([margherita]),
+        price: new PricePerVariant([margheritaOnSale]),
         photo: null,
         allergens: 'Renseignez-vous auprès du traiteur',
-        variants: [margherita],
-        // A variant dish greys whole (decision 9): sold-out is per item until a pilot
-        // vendor puts a variant dish on a live menu.
+        variants: [margheritaOnSale],
         soldOut: true,
       },
     ]);
     // The carte carries no availability — soldOut is a market-day fact only.
     expect(view.items.every(item => item.soldOut === undefined)).toBe(true);
+  });
+
+  describe('a dish with variants on a market day', () => {
+    const pizza = {
+      itemId: 'pizza',
+      name: 'Pizza',
+      description: '',
+      imageReference: '',
+      allergens: null,
+      variants: [
+        { id: 'margherita-id', name: 'Margherita', description: '', price: 900 },
+        { id: 'pepperoni-id', name: 'Pepperoni', description: '', price: 1200 },
+      ],
+    };
+    const featuredWith = (soldOutVariantIds: Record<string, string[]>) => {
+      const today: Market = { ...market('2026-06-23', 'Belleville', [pizza]), soldOutVariantIds };
+      const view = toViewModel(withMarkets([today])) as Extract<StorefrontViewModel, { status: 'published' }>;
+      return view.upcomingMarkets[0].items[0];
+    };
+
+    it('reads a variant sold out when the day lists it, the dish’s others on sale', () => {
+      expect(featuredWith({ pizza: ['margherita-id'] }).variants).toMatchObject([
+        { id: 'margherita-id', soldOut: true },
+        { id: 'pepperoni-id', soldOut: false },
+      ]);
+    });
   });
 
   // The featured card is where the trip is decided — before leaving home, which is exactly

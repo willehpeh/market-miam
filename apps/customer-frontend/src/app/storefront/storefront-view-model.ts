@@ -4,10 +4,11 @@ import { CatalogueItem } from './items/catalogue-item';
 import { UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
 import { DishPrice, priceOf } from './items/dish-price';
+import { NO_AVAILABILITY, SoldOutVariants, VariantAvailability } from './items/variant-availability';
 import { Euros } from '../core/euros';
 import { Weekday } from '@market-miam/common';
 
-export type FormatViewModel = { id: string; name: string; description: string; price?: Euros };
+export type FormatViewModel = { id: string; name: string; description: string; price?: Euros; soldOut?: boolean };
 
 export type ItemViewModel = {
   itemId: string;
@@ -23,7 +24,7 @@ export type ItemViewModel = {
   // What the sheet says under "Allergènes": their names, none of the 14, or ask the traiteur.
   allergens: string;
   // Only ever set on a market day's items — the carte has no availability to speak of.
-  // A variant dish greys whole (decision 9).
+  // A variant dish greys whole once every variant is sold out, Market Days listing it (decision 9).
   soldOut?: boolean;
 };
 
@@ -94,7 +95,7 @@ export function toViewModel(storefront: CustomerStorefront): StorefrontViewModel
     phone: storefront.phone,
     coverReference: storefront.coverPhoto,
     socialImageUrl: storefront.coverPhoto ? cloudinaryUrl(storefront.coverPhoto, 'c_fill,w_1200,h_630,q_auto,f_auto') : null,
-    items: storefront.items.map((item) => toItemViewModel(item, storefront.cartePricesVisible)),
+    items: storefront.items.map((item) => toItemViewModel(item, storefront.cartePricesVisible, NO_AVAILABILITY)),
     // Index 0 is the featured day, as featuredMarket() reads it. That card is where the trip
     // gets decided — at home, before setting out, which is exactly when a price is worth knowing.
     upcomingMarkets: storefront.upcomingMarkets.map((market, index) => toMarketViewModel(market, index === 0)),
@@ -123,7 +124,7 @@ function itemPhoto(reference: string): { src: string; srcset: string } {
 // One mapping for both the carte and a market day's menu — they are the same catalogue
 // items, and an item must not read differently depending on which section it lands in,
 // beyond whether a market is charging for it there.
-function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
+function toItemViewModel(item: CatalogueItem, priced: boolean, availability: VariantAvailability): ItemViewModel {
   const photo = item.imageReference ? itemPhoto(item.imageReference) : null;
   return {
     itemId: item.itemId,
@@ -131,7 +132,7 @@ function toItemViewModel(item: CatalogueItem, priced: boolean): ItemViewModel {
     description: item.description,
     photo,
     allergens: allergensLine(item.allergens),
-    ...priceOf(item, priced),
+    ...priceOf(item, priced, availability),
   };
 }
 
@@ -158,7 +159,7 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     inProgress: market.inProgress,
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
-    items: market.items.map(item => ({ ...toItemViewModel(item, featured), soldOut: market.soldOutItemIds.includes(item.itemId) })),
+    items: market.items.map(item => ({ ...toItemViewModel(item, featured, new SoldOutVariants(market.soldOutVariantIds[item.itemId] ?? [])), soldOut: market.soldOutItemIds.includes(item.itemId) })),
     pause: market.pause && { resumesAt: formatHour(market.pause.until) || null },
   };
 }

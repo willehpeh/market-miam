@@ -20,11 +20,11 @@ const storefront = {
   upcomingMarkets: [{
     marketId: 'market-1', date: today, weekday, marketName: 'Marché des Lices',
     startTime: '08:00', endTime: '13:00', street: 'Place des Lices', town: 'Rennes',
-    cancelled: false, inProgress: true, items, soldOutItemIds: [],
+    cancelled: false, inProgress: true, items, soldOutItemIds: [], soldOutVariantIds: {},
   }, ...(process.env.STUB_LATER_MARKET ? [{
     marketId: 'market-2', date: '2099-01-06', weekday: 'TUE', marketName: 'Marché Sainte-Thérèse',
     startTime: '07:30', endTime: '12:30', street: 'Place Sainte-Thérèse', town: 'Rennes',
-    cancelled: false, inProgress: false, items, soldOutItemIds: [],
+    cancelled: false, inProgress: false, items, soldOutItemIds: [], soldOutVariantIds: {},
   }] : [])],
   editeur: process.env.STUB_NO_EDITEUR ? null : {
     legalName: 'Acme Traiteur', address: '1 place des Lices, 35000 Rennes', siret: '73282932000074',
