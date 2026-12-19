@@ -30,6 +30,7 @@ describe('A day its vendor closed by hand', () => {
   let vendor: VendorTakingOrders;
   let lea: Shopper;
   let hugo: Shopper;
+  let nina: Shopper;
   const paymentIds = new Map<string, string>();
   let code: string;
 
@@ -42,6 +43,7 @@ describe('A day its vendor closed by hand', () => {
     ({ app, stripe } = production);
     lea = new Shopper(production, 'Léa', 'lea@example.test', '203.0.113.1');
     hugo = new Shopper(production, 'Hugo', 'hugo@example.test', '203.0.113.2');
+    nina = new Shopper(production, 'Nina', 'nina@example.test', '203.0.113.4');
     vendor = await VendorTakingOrders.onboard(app, stripe, rose);
     await vendor.api.setMenu(bourgLaReine.id, SATURDAY, ['gratin']).expect(200);
   });
@@ -77,12 +79,26 @@ describe('A day its vendor closed by hand', () => {
     expect(refusal.body).toEqual({ refused: 'closed' });
   });
 
+  it('takes an order again once the vendor reopens the day, and refuses it when she closes the day again', async () => {
+    clock.moveTo(`${SATURDAY}T08:40:00.000Z`);
+    await vendor.api.reopenDay(bourgLaReine.id, SATURDAY).expect(200);
+    await eventually(async () => (await vendor.api.marketDay(bourgLaReine.id, SATURDAY)).body, (day) => day.closed === false);
+    paymentIds.set('Nina', `pi_fake_${(await nina.checksOut(vendor, bourgLaReine.id, [{ dishId: 'gratin', quantity: 1 }])).value()}`);
+    expect(statesOf(await eventually(listed, (orders) => orders.length === 3))).toEqual({ Léa: 'paid', Hugo: 'refused-by-closing', Nina: 'awaiting-answer' });
+
+    clock.moveTo(`${SATURDAY}T08:45:00.000Z`);
+    await vendor.api.closeDay(bourgLaReine.id, SATURDAY).expect(200);
+
+    expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Nina'] === 'refused-by-closing'))).toEqual({ Léa: 'paid', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
+    expect(await eventually(async () => stripe.releasedHoldsOn(vendor.accountId), (holds) => holds.length === 2)).toEqual([paymentIds.get('Hugo'), paymentIds.get('Nina')]);
+  });
+
   it('forfeits the paid order nobody collected at the day’s end, refunding its payment', async () => {
     clock.moveTo(`${SATURDAY}T12:35:00.000Z`);
 
     sweeps.endUncollectedOrders();
 
-    expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Léa'] === 'forfeited'))).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing' });
+    expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Léa'] === 'forfeited'))).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
     const refund = await eventually(
       async () => stripe.refundsOn(vendor.accountId),
       (refunds) => refunds.length === 1,
@@ -94,6 +110,6 @@ describe('A day its vendor closed by hand', () => {
     const entry = await vendor.api.enterCode(bourgLaReine.id, code).expect(200);
 
     expect(entry.body).toEqual({ outcome: 'forfeited', order: expect.objectContaining({ lines: [{ name: 'Gratin dauphinois', quantity: 1 }] }) });
-    expect(statesOf(await listed())).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing' });
+    expect(statesOf(await listed())).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
   });
 });
