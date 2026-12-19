@@ -30,8 +30,14 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   left uncollected may still be handed over: `orderHandedOverWithoutCode` on `OrderCollectedWithoutCode`, so a false
   hand-over shows to the real customer, and `orderLeftUncollected` on `OrderNotCollected`, stating only the fact. Both
   ask the customer to reply, which reaches the stall. A hand-over with the code sends nothing.
-- **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, so an order's
-  received and ended emails each go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
+- **Every refund that goes through emails the customer its amount** (2026-12-19), on `PaymentRefunded`, one email per
+  refund, a forfeited order's and a payment captured by hand's included: `orderRefunded(OrderRefunded)` for a refund
+  that ended the order, the one completing a refund in full before collection or any of an order forfeited or captured
+  by hand, which the day's book records as it applies each refund, so a refund handled late reads as it was;
+  `refundMade(RefundMade)` for any other. An order not placed, its payment captured by hand, has no address in the book
+  and sends nothing.
+- **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, and a refund's ID
+  for a refund's email, so an order's received and ended emails, and each refund's, go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
   taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
 - **The words live in the repo**: each email a class in the api building its subject, text and plain HTML, every value
   escaped, wording that agrees with no vendor-written name. Sent from the stall's name on `CUSTOMER_EMAILS_SENDER`,
@@ -54,7 +60,10 @@ six alike; a view keyed by order holding the address, personal data outside its 
 ending event; the paid email on `OrderAccepted`, with no code yet and a second email to carry it; the amount debited in
 it, the receipt's to carry; an email for a hand-over with the code, which the customer witnessed; replies to a
 hand-over without the code going to Market Miam, with no one to answer them; the no-show saying the payment stands,
-ahead of the lawyer; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
+ahead of the lawyer; the refund emailed on the events ending the order, before the money moves, a failed refund
+announced; one refund kind with a flag; the total refunded in the email ending the order, matching no line of the
+statement; the book read as it stands when a refund's email goes, wrong after a catch-up; a not-placed order's address
+kept for its refund; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
 not placed, six to keep in step with the page; Brevo's templates, outside
 review and specs; Market Miam's no-reply as the sender; retrying every refusal, one bad address holding every email;
 skipping every failure, an outage losing them; the api alone sending, outside the use-case specs; Ordering reading
