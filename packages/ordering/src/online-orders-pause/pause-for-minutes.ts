@@ -4,7 +4,7 @@ import { PauseLength } from './pause-length';
 
 export class PauseForMinutes implements PauseLength {
   constructor(private readonly _minutes: number) {
-    if (_minutes <= 0) {
+    if (_minutes <= 0 || !Number.isInteger(_minutes)) {
       throw new InvalidPauseLengthError();
     }
   }
