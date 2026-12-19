@@ -18,7 +18,7 @@ export const orderFeature = createFeature({
   name: 'order',
   reducer: createReducer<OrderState>(
     initialState,
-    on(FollowOrder, (state, { address }): OrderState => ({ ...state, address, followed: NOT_YET_KNOWN })),
+    on(FollowOrder, (state, { address }): OrderState => ({ ...state, address, followed: NOT_YET_KNOWN, cancellation: 'idle' })),
     on(OrderAnswered, (state, { order }): OrderState => ({ ...state, followed: order })),
     on(CancelOrder, (state): OrderState => ({ ...state, cancellation: 'sending' })),
     on(CancelTooLate, (state): OrderState => ({ ...state, cancellation: 'too-late' })),
