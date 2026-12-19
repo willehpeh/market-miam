@@ -73,23 +73,23 @@ export class EmailsCustomers implements Processor {
 
   private async orderEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason): Promise<void> {
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
-    await this.emailEnded(payload, reason, new Email(book.customerEmailOf(new OrderId(payload.orderId))));
+    await this.emailEnded(payload, reason, book.customerEmailOf(new OrderId(payload.orderId)));
   }
 
   private async orderNotPlaced(payload: OrderNotPlaced['payload']): Promise<void> {
-    if (payload.customerEmail === undefined) {
-      return;
-    }
-    await this.emailEnded(payload, 'not-placed', new Email(payload.customerEmail));
+    await this.emailEnded(payload, 'not-placed', payload.customerEmail);
   }
 
-  private async emailEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason, to: Email): Promise<void> {
+  private async emailEnded(payload: VendorMarketDaySnapshot & { orderId: string }, reason: OrderEndedReason, to?: string): Promise<void> {
+    if (to === undefined || to === SHREDDED) {
+      return;
+    }
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
     const stall = await this.stalls.on(day);
     await this.emails.orderEnded(new OrderEnded(
       orderId,
-      to,
+      new Email(to),
       stall,
       day,
       reason,
