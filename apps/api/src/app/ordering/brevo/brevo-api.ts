@@ -1,4 +1,5 @@
 import { Url } from '@market-miam/common';
+import { CustomerEmailsUnreachableError } from '@market-miam/ordering';
 import { BrevoKey } from './brevo-key';
 
 export class BrevoApi {
@@ -9,11 +10,16 @@ export class BrevoApi {
   ) {}
 
   async send(email: object): Promise<void> {
-    await fetch(new URL('v3/smtp/email', this.baseUrl.value()), {
+    const response = await fetch(new URL('v3/smtp/email', this.baseUrl.value()), {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...this.key.header() },
       body: JSON.stringify(email),
       signal: AbortSignal.timeout(this.timeoutMs),
+    }).catch(() => {
+      throw new CustomerEmailsUnreachableError();
     });
+    if (response.status === 429 || response.status >= 500) {
+      throw new CustomerEmailsUnreachableError();
+    }
   }
 }
