@@ -5,6 +5,8 @@ import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { PauseLength } from './pause-length';
 
 export class OnlineOrdersPause extends Aggregate {
+  private _paused = false;
+
   constructor(private readonly _day: VendorMarketDay) {
     super();
   }
@@ -14,7 +16,9 @@ export class OnlineOrdersPause extends Aggregate {
   }
 
   end(resumedAt: Instant) {
-    this.raise(this.resumed(resumedAt));
+    if (this._paused) {
+      this.raise(this.resumed(resumedAt));
+    }
   }
 
   streamId(): string {
@@ -22,7 +26,7 @@ export class OnlineOrdersPause extends Aggregate {
   }
 
   apply(): void {
-    return;
+    this._paused = true;
   }
 
   private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
