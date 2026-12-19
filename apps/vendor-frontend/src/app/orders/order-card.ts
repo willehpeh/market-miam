@@ -111,6 +111,7 @@ import { OrdersFacade } from './orders.facade';
               <li>{{ line.quantity }} × {{ line.name }}</li>
             }
           </ul>
+          <p class="text-ink-soft">Le client en est prévenu par email.</p>
           <div class="grid grid-cols-[1fr_2fr] gap-2">
             <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
             <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
