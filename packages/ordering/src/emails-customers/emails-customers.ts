@@ -1,7 +1,8 @@
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { CustomerEmails, OrderEnded, OrderEndedReason, OrderReceived } from '../customer-emails';
+import { CustomerEmails, OrderEnded, OrderEndedReason, OrderPaid, OrderReceived } from '../customer-emails';
 import {
+  CollectionCode,
   OrderBooks,
   OrderCancelled,
   OrderExpired,
@@ -12,6 +13,7 @@ import {
   OrderRefusedByClosing,
   OrderReleased,
   OrderWithdrawn,
+  PaymentTaken,
   VendorMarketDay,
   VendorMarketDaySnapshot,
 } from '../order';
@@ -40,7 +42,7 @@ export class EmailsCustomers implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding>): Promise<void> {
+  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken>): Promise<void> {
     switch (event.type) {
       case 'OrderPlaced':
         return this.orderReceived(event.payload);
@@ -53,11 +55,13 @@ export class EmailsCustomers implements Processor {
       case 'OrderWithdrawn':
       case 'OrderReleased':
         return this.orderEnded(event.payload, ENDINGS[event.type]);
+      case 'PaymentTaken':
+        return this.orderPaid(event.payload);
     }
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS)];
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken'];
   }
 
   private async orderReceived(payload: OrderPlaced['payload']): Promise<void> {
@@ -80,6 +84,20 @@ export class EmailsCustomers implements Processor {
   private async orderEnded(payload: OrderOfTheDay, reason: OrderEndedReason): Promise<void> {
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
     await this.emailEnded(payload, reason, book.customerEmailOf(new OrderId(payload.orderId)));
+  }
+
+  private async orderPaid(payload: PaymentTaken['payload']): Promise<void> {
+    const day = VendorMarketDay.from(payload);
+    const orderId = new OrderId(payload.orderId);
+    const [stall, book] = await Promise.all([this.stalls.on(day), this.orderBooks.forDay(day)]);
+    await this.emails.orderPaid(new OrderPaid(
+      orderId,
+      new Email(book.customerEmailOf(orderId)),
+      stall,
+      day,
+      new CollectionCode(payload.code),
+      this.addresses.orderPageAt(stall.subdomain(), day, orderId),
+    ));
   }
 
   private async emailEnded(payload: OrderOfTheDay, reason: OrderEndedReason, to?: string): Promise<void> {
