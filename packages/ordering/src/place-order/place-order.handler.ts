@@ -1,6 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
 import { Merchants } from '../merchant';
+import { OnlineOrdersPauses } from '../online-orders-pause';
 import { OrderBooks } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { CheckoutId, Payments } from '../payments';
@@ -13,6 +14,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
     private readonly payments: Payments,
     private readonly orderBooks: OrderBooks,
     private readonly tradingDays: TradingDays,
+    private readonly pauses: OnlineOrdersPauses,
     private readonly merchants: Merchants,
   ) {}
 

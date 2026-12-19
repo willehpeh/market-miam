@@ -1,6 +1,6 @@
 import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPayments, InMemoryTradingDays, Merchants, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
+import { InMemoryPayments, InMemoryTradingDays, Merchants, OnlineOrdersPauses, OrderBooks, PlaceOrderHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, accountEnabled, merchantStream, registrationConfirmed, registrationStarted } from '../merchant-events';
 import { orderPlaced, orderNotPlaced, orderBookStream } from '../order-events';
@@ -24,7 +24,7 @@ describe('Place Order', () => {
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
     const events = new VendorScopedEvents(store);
-    handler = new PlaceOrderHandler(payments, new OrderBooks(events), tradingDays, new Merchants(events));
+    handler = new PlaceOrderHandler(payments, new OrderBooks(events), tradingDays, new OnlineOrdersPauses(events), new Merchants(events));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
