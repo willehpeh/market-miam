@@ -104,4 +104,15 @@ describe('OrderPage', () => {
 
     expect(order.timesCancelled()).toBe(1);
   });
+
+  it('brings the cancel back to its first tap once the customer keeps the order, cancelling nothing', async () => {
+    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const page = await open(order);
+
+    page.startCancelling().keepTheOrder();
+
+    expect(page.offersTheCancel()).toBe(true);
+    expect(page.asksToConfirmTheCancel()).toBe(false);
+    expect(order.timesCancelled()).toBe(0);
+  });
 });

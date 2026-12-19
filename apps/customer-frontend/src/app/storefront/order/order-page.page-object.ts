@@ -56,6 +56,10 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return this.press(this.confirmButton()).detectChanges();
   }
 
+  keepTheOrder(): this {
+    return this.press(screen.getByRole('button', { name: 'Garder ma commande' })).detectChanges();
+  }
+
   asksToConfirmTheCancel(): boolean {
     return screen.queryByRole('button', { name: 'Oui, annuler' }) !== null;
   }
