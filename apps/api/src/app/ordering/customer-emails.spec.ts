@@ -1,24 +1,33 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { Subject } from 'rxjs';
 import { InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
+import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
+import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { TUESDAY } from '../testing/planned-tuesday';
 import { customerEmail, TuesdayAtBelleville } from './tuesday-at-belleville';
+import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './uncollected-orders-sweep';
 
 describe('Emailing customers', () => {
   let app: INestApplication;
   let emails: InMemoryCustomerEmails;
   let belleville: TuesdayAtBelleville;
   let vendor: VendorApi;
+  let clock: FakeClock;
+  let sweepTicks: Subject<void>;
 
   beforeEach(async () => {
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     emails = new InMemoryCustomerEmails();
-    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts, customerEmails: emails });
+    clock = new FakeClock(FIXED_NOW);
+    sweepTicks = new Subject<void>();
+    app = await startApp(
+      apiTestModule({ clock, payments, paymentAccounts, customerEmails: emails }).overrideProvider(UNCOLLECTED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
+    );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
