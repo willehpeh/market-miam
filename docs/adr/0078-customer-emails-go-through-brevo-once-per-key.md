@@ -1,0 +1,42 @@
+# 0078. Customer emails go through Brevo, once per email by its idempotency key
+
+Date: 2026-12-19 · Status: Accepted
+
+Builds on ADR 0015 (polling subscriptions), ADR 0069 (the Stripe adapter's contract) and ADR 0073 (the customer
+details under the day's key).
+
+## Context
+
+The customer is emailed at each step of an order (`ORDERING-PLAN.md`, *Customer emails*), through Brevo, decided
+2026-10-31. Its address rides on `OrderPlaced`, encrypted under the day's key until midnight. A processor moves its
+checkpoint on only once it has handled an event, so a crash between a send and the checkpoint hands the event back.
+
+## Decision
+
+- **Ordering reacts and the api sends**: `EmailsCustomers` handles `OrderPlaced` through the `CustomerEmails` port, one
+  method per email, each taking its own value object (`OrderReceived`); the stall's name, its market, its storefront's
+  subdomain and its reply address come through the `Stalls` port, which the api answers from Market Days'
+  `FindStall`, the one query Ordering's contract with Market Days gains. An address no longer readable sends nothing.
+- **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, sent as
+  `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
+  taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
+- **The words live in the repo**: each email a class in the api building its subject, text and plain HTML, every value
+  escaped, wording that agrees with no vendor-written name. Sent from the stall's name on `CUSTOMER_EMAILS_SENDER`,
+  replies to the contact email of the vendor's mentions légales, none without one.
+- **A timeout, a 5xx or a 429 throws** `CustomerEmailsUnreachableError` and the subscription retries; any other refusal
+  is recorded on the trace as `email refused` and skipped, so one bad address holds up no other email.
+- **One contract**, on `FakeBrevo` with every push and in Brevo's sandbox mode nightly under `BREVO_SANDBOX_KEY`, as
+  Stripe's is (ADR 0069). Development holds the emails in memory.
+
+## Consequences
+
+- Each later email is a port method, a value object, an email class and its rows; the plumbing stays.
+- A resend past 30 minutes, a crash then an outage on the market day, reaches the customer twice.
+- The api needs `BREVO_API_KEY` at boot.
+
+## Rejected
+
+Recording each email as an event, still twice on a crash between the send and the record; Brevo's templates, outside
+review and specs; Market Miam's no-reply as the sender; retrying every refusal, one bad address holding every email;
+skipping every failure, an outage losing them; the api alone sending, outside the use-case specs; Ordering reading
+three of Market Days' views.
