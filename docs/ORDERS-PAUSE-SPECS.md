@@ -1,0 +1,63 @@
+# The pause of online orders moves to Ordering: specs
+
+Temporary: `NEXT_BEHAVIOURS.md`, *Ordering*, item 1, points here; deleted when the item lands. Today the pause is
+Market Days': `OnlineOrdersPaused` and `OnlineOrdersResumed` on the market day's stream, read through
+`FindLiveMarketDay`, `market_day_views` and the customer storefront's view. Production holds no pause event and no
+Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable.
+
+## Decisions (2026-12-19)
+
+- The pause is Ordering's fact: its only meaning is whether an order may be placed. Market Days loses the two events,
+  their commands and every read of them. Rejected: leaving it in Market Days, a rule of Ordering's kept there and
+  repeated in `Stand`.
+- It lives on a stream of its own per vendor's market day, in a small aggregate holding only paused or not. A pause
+  shares no invariant with orders: it touches none already placed. Rejected: the order book's stream, which orders
+  the pause strictly against placements, at the cost of `StartCheckout` loading the book on every attempt, the
+  vendor's tap contending with customers and webhooks, and a larger `OrderBook`.
+- An order held just as the pause lands can slip through, as a dish sold out a moment before can (ADR 0066): the
+  vendor answers every order.
+- The screens read the pause from Ordering, by folding the day's stream on each call, as `FindOrderForCustomer` reads
+  the book. The question is one stream's by its key, and nothing asks for pauses as a set. Rejected: a projection and
+  a table, the house style, for the parts it costs; the pause carried on the order list's view, unverified that the
+  live screen shares its poll.
+- Each frontend combines the two contexts (ADR 0066): the storefront through `GET public/storefront/:subdomain/ordering`,
+  the vendor's live screen through a read of its own. Rejected: an api controller adding Ordering's pause to Market
+  Days' answer.
+- Ordering's events carry the vendor in metadata only (ADR 0014), the pause's from the start; the order and merchant
+  events follow in item 2. The payload: the market, the date, the instant of the pause and, when timed, the instant it
+  ends. Rejected: the vendor in the payload, as Ordering's events have it today.
+- The names `OnlineOrdersPaused` and `OnlineOrdersResumed` are kept. The command's three refusals are kept, asked of
+  `TradingDays`: a day that is not today, one whose market has ended, one closed by hand.
+- The read answers the pause's end as an instant; each frontend shows it in Paris time. Today the api answers `11:30`.
+- The api and the two frontends deploy separately and no compatibility step is planned: the live client does not use
+  the pause yet.
+- Whether the vendor can take orders at all (`takesOrders`, from the legal identity and the VAT rates) stays in
+  `FindLiveMarketDay`: it moves when the legal identity has a context of its own (*Held for a trigger*).
+
+## Specs
+
+Ordering, `test/src/ordering`:
+
+1. Pause Online Orders, carried over from Market Days' specs: pauses for the minutes given, recording the instant the
+   pause ends; pauses until resumed when given no minutes; pauses a day whose market has not yet opened; refuses a day
+   that is not today, one whose market has ended, one closed by hand.
+2. Resume Online Orders: resumes a paused day.
+3. The pause's read: answers a pause until an instant, and one until resumed; answers no pause on a day never paused,
+   after a resume, and once a timed pause has run out.
+4. Start Checkout: its three `paused` rows, seeded from the pause's own stream rather than the trading day's fake,
+   pinning the order of refusals: taking no orders wins over paused, paused over sold out.
+5. Place Order: an order held before a pause landed is recorded as not placed, reason `paused`.
+
+The api, `apps/api/src/app/ordering`, last:
+
+6. The pause and resume routes under Ordering, and the vendor's read of the day's pause.
+7. `GET public/storefront/:subdomain/ordering` answers the live day's pause beside `canTakePayments`.
+
+The frontends:
+
+8. The storefront's ordering state carries the pause; the market card reads it there.
+9. The vendor's live screen reads and sends the pause through Ordering.
+
+Then deleted from Market Days: the two events, their commands and specs, `Pause` and `PauseDuration`, the pause in
+`MarketDay`, `Stand`, `LiveMarketDay` and both views, `paused` in `ScheduledTradingDay`, and the
+`market_day_views.paused` column by a new migration.

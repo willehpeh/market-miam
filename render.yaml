@@ -37,7 +37,7 @@ projects:
                   name: event-store
                   property: connectionString
               # Stripe's API, and the keys of production's own sandbox until live payments open
-              # (NEXT_BEHAVIOURS item 1); set both keys in the dashboard, from the same account.
+              # (NEXT_BEHAVIOURS item 3); set both keys in the dashboard, from the same account.
               - key: STRIPE_API_URL
                 value: https://api.stripe.com/
               - key: STRIPE_SECRET_KEY

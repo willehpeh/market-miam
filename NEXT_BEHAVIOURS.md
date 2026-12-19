@@ -15,10 +15,10 @@ As of 2026-12-19.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 3, the customer emails' receipt; item 2a, the admin app's alarm, waits on the owner's design; item 1, the
-  swap to live keys, on the gates below it
+  item 1, the pause of online orders moving to Ordering; then item 5, the customer emails' receipt; item 4a, the admin
+  app's alarm, waits on the owner's design; item 3, the swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 3); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -64,13 +64,18 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
+1. the pause of online orders moving from Market Days to Ordering, on a stream of its own per day, read by folding
+   it, each frontend combining the two contexts (`docs/ORDERS-PAUSE-SPECS.md`, decided 2026-12-19); free while
+   production holds no pause event
+2. Ordering's order and merchant events carrying the vendor in metadata only (ADR 0014, decided 2026-12-19), the five
+   readers of a payload's `vendorId` moving to `vendorIdFrom`; before item 3, while production holds no Ordering event
+3. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
-2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
+4. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+5. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slice left: the receipt, next
    (decided 2026-12-19); a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the receipt by email only, its seller's identity as it stood on the day of the sale, from
@@ -100,6 +105,8 @@ Held for a trigger:
 * the vendor told of a refund that failed — when the pilot sees one
 * the storefront saying before the market opens that it takes orders from its opening — when the pilot shows
   customers coming early
+* whether a vendor can take orders at all (`takesOrders`) decided by Ordering, from facts it asks for — when the
+  legal identity has a context of its own (decided 2026-12-19)
 * a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
   *5, erasure*) — when a vendor taking orders asks to be erased (pushed back 2026-12-14)
 
