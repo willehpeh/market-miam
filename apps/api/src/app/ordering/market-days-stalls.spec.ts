@@ -25,4 +25,10 @@ describe('Stalls, from Market Days', () => {
     expect(stall.value()).toEqual({ name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' });
     expect(stall.subdomain().value()).toBe('chez-marie');
   });
+
+  it('gives no reply address for a stall with no legal contact', async () => {
+    const stall = await stallOf({ name: 'Chez Marie', subdomain: 'chez-marie', market: 'Marché de Belleville' });
+
+    expect(stall.value()).toEqual({ name: 'Chez Marie', market: 'Marché de Belleville' });
+  });
 });
