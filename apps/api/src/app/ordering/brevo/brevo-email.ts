@@ -12,15 +12,19 @@ export interface CustomerEmailWords {
 }
 
 export class BrevoEmail {
+  private readonly key: IdempotencyKey;
+
   constructor(
     private readonly kind: string,
     private readonly addressed: Addressed,
     private readonly words: CustomerEmailWords,
-    private readonly key = IdempotencyKey.of(addressed.orderId, kind),
-  ) {}
+    ...alsoKeyedBy: string[]
+  ) {
+    this.key = IdempotencyKey.of(addressed.orderId, kind, ...alsoKeyedBy);
+  }
 
   sentBy(sender: Email): object {
-    const { orderId, to, stall } = this.addressed;
+    const { to, stall } = this.addressed;
     return {
       sender: { name: stall.name, email: sender.value() },
       ...(stall.replyTo && { replyTo: { email: stall.replyTo } }),
