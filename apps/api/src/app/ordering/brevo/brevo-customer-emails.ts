@@ -1,5 +1,5 @@
 import { Email } from '@market-miam/common';
-import { CustomerEmails, OrderEnded, OrderHandedOverWithoutCode, OrderPaid, OrderReceived } from '@market-miam/ordering';
+import { CustomerEmails, OrderEnded, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived } from '@market-miam/ordering';
 import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { BrevoEmail } from './brevo-email';
@@ -29,6 +29,10 @@ export class BrevoCustomerEmails implements CustomerEmails {
   }
 
   async orderHandedOverWithoutCode(_handedOver: OrderHandedOverWithoutCode): Promise<void> {
+    return;
+  }
+
+  async orderLeftUncollected(_leftUncollected: OrderLeftUncollected): Promise<void> {
     return;
   }
 
