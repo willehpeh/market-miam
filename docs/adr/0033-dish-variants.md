@@ -151,3 +151,15 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
   revision is sent. A variant deleted, or a dish turned to one price, asks nothing.
 - **Rejected:** minting at save for rows without an ID, a retry recorded twice replacing new variants and their
   marks; market prices named by variant ID, for now; a line under the renamed row, under the keyboard on a phone.
+
+## Amendment (2026-12-19): the storefront shows a sold-out variant
+
+- **The customer storefront lists a dish with every variant sold out in `soldOutItemIds`**, by the rule the live day
+  reads, so the storefront greys it whole as any sold-out dish; `soldOutVariantIds` still names each variant. The
+  other read models keep whole-dish marks only in `soldOutItemIds`.
+- **The storefront keeps a sold-out variant in place**: disabled in the dish's sheet, with its *Épuisé* pill; a
+  chosen one sold out at the refresh says so where *Ajouter au panier* stood; *dès X* reads the lowest price still on
+  sale, the lowest of all once every variant is sold out; a basket line of a sold-out variant reads as a sold-out
+  dish's.
+- **Rejected:** the storefront working out a dish sold out from its variants, a second copy of the rule; hiding a
+  sold-out variant; dropping its basket line unsaid; clearing a chosen variant that sells out.
