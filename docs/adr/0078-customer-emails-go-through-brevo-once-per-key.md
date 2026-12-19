@@ -26,6 +26,10 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   and the money is captured: the code in pairs with the status page's own sentence, the address from the day's book.
   A code no longer readable sends nothing. Every email's value object holds an `OrderEmail`, the order, address,
   stall, day and status page they share.
+- **A hand-over without the code, and the no-show, email the customer** (2026-12-19), each its own kind, since an order
+  left uncollected may still be handed over: `orderHandedOverWithoutCode` on `OrderCollectedWithoutCode`, so a false
+  hand-over shows to the real customer, and `orderLeftUncollected` on `OrderNotCollected`, stating only the fact. Both
+  ask the customer to reply, which reaches the stall. A hand-over with the code sends nothing.
 - **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, so an order's
   received and ended emails each go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
   taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
@@ -48,7 +52,9 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 Recording each email as an event, still twice on a crash between the send and the record; an email per ending event,
 six alike; a view keyed by order holding the address, personal data outside its stream; the address copied into every
 ending event; the paid email on `OrderAccepted`, with no code yet and a second email to carry it; the amount debited in
-it, the receipt's to carry; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
+it, the receipt's to carry; an email for a hand-over with the code, which the customer witnessed; replies to a
+hand-over without the code going to Market Miam, with no one to answer them; the no-show saying the payment stands,
+ahead of the lawyer; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
 not placed, six to keep in step with the page; Brevo's templates, outside
 review and specs; Market Miam's no-reply as the sender; retrying every refusal, one bad address holding every email;
 skipping every failure, an outage losing them; the api alone sending, outside the use-case specs; Ordering reading
