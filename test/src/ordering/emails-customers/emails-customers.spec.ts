@@ -190,4 +190,14 @@ describe('Emails Customers', () => {
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
     }]);
   });
+
+  it.each([
+    { kind: 'order-handed-over-without-code', after: orderCollectedWithoutCode() },
+    { kind: 'order-left-uncollected', after: orderNotCollected() },
+  ])('emails nothing of kind $kind once the customer’s address can no longer be read', async ({ kind, after }) => {
+    given(orderPlaced({ customerEmail: SHREDDED }), orderAccepted(), paymentTaken(), after);
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent(kind)).toEqual([]);
+  });
 });
