@@ -2,13 +2,13 @@ import { Instant } from '@market-miam/common';
 import { OrderReceivedSnapshot } from '@market-miam/ordering';
 import { CustomerEmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
-import { EmailPage } from './email-page';
+import { EmailPage, Paragraph } from './email-page';
 
 export class OrderReceivedEmail implements CustomerEmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly received: OrderReceivedSnapshot) {
-    this.page = new EmailPage('Commande reçue', [this.receivedLine(), this.holdLine()], 'Suivre ma commande', received.statusPage);
+    this.page = new EmailPage('Commande reçue', [new Paragraph(this.receivedLine()), new Paragraph(this.holdLine())], 'Suivre ma commande', received.statusPage);
   }
 
   subject(): string {
