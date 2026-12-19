@@ -7,6 +7,7 @@ export class FakeOrderFacade implements OrderFacade {
   readonly followed = this.held.asReadonly();
   private readonly addresses: OrderAddress[] = [];
   private leaves = 0;
+  private cancels = 0;
 
   holding(order: FollowedOrder): this {
     this.held.set(order);
@@ -19,6 +20,14 @@ export class FakeOrderFacade implements OrderFacade {
 
   leave(): void {
     this.leaves += 1;
+  }
+
+  cancel(): void {
+    this.cancels += 1;
+  }
+
+  timesCancelled(): number {
+    return this.cancels;
   }
 
   followedAt(): OrderAddress[] {

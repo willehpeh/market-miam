@@ -3,4 +3,6 @@ import { FollowedOrder, OrderAddress } from './order';
 
 export const FollowOrder = createAction('[Order] Follow Order', props<{ address: OrderAddress }>());
 export const LeaveOrder = createAction('[Order] Leave Order');
+export const CancelOrder = createAction('[Order] Cancel Order');
+export const OrderCancelled = createAction('[Order] Order Cancelled');
 export const OrderAnswered = createAction('[Order] Order Answered', props<{ order: FollowedOrder }>());

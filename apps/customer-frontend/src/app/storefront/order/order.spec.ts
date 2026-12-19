@@ -18,8 +18,6 @@ const AWAITING_ANSWER = {
 
 const ACCEPTED = { ...AWAITING_ANSWER, state: 'accepted' };
 
-type CancellingOrderFacade = OrderFacade & { cancel(): void };
-
 const isCancel = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1/cancel');
 
 const isOrderRead = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1');
@@ -170,7 +168,7 @@ describe('Order', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => vi.useRealTimers());
 
-    const cancel = (): void => (order as CancellingOrderFacade).cancel();
+    const cancel = (): void => order.cancel();
 
     it('cancels the order it follows, holds it cancelled with its lines, and asks no more', () => {
       visit();

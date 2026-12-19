@@ -44,6 +44,10 @@ export function givenUpAfter(order: FollowedOrder, waitedMs: number): FollowedOr
   return order.state === 'not-yet-known' && waitedMs >= GIVE_UP_AFTER_MS ? { state: 'not-found' } : order;
 }
 
+export function cancelled(order: FollowedOrder): FollowedOrder {
+  return 'lines' in order ? { ...order, state: 'cancelled' } : order;
+}
+
 export function contentsOf(order: FollowedOrder): OrderContents | null {
   return 'lines' in order ? { lines: order.lines, total: order.total } : null;
 }
@@ -55,4 +59,5 @@ export function codeInPairs(order: FollowedOrder): string | null {
 
 export abstract class Orders {
   abstract at(subdomain: string, address: OrderAddress): Observable<FollowedOrder>;
+  abstract cancel(subdomain: string, address: OrderAddress): Observable<void>;
 }
