@@ -90,9 +90,13 @@ export class EmailsCustomers implements Processor {
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
     const [stall, book] = await Promise.all([this.stalls.on(day), this.orderBooks.forDay(day)]);
+    const to = book.customerEmailOf(orderId);
+    if (to === SHREDDED || payload.code === SHREDDED) {
+      return;
+    }
     await this.emails.orderPaid(new OrderPaid(
       orderId,
-      new Email(book.customerEmailOf(orderId)),
+      new Email(to),
       stall,
       day,
       new CollectionCode(payload.code),
