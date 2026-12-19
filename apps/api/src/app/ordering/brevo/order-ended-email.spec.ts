@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OrderEndedReason, OrderEndedSnapshot } from '@market-miam/ordering';
-
-class OrderEndedEmail {
-  constructor(private readonly ended: OrderEndedSnapshot) {}
-
-  subject(): string {
-    return '';
-  }
-
-  text(): string {
-    return '';
-  }
-
-  html(): string {
-    return '';
-  }
-}
+import { OrderEndedEmail } from './order-ended-email';
 
 const STATUS_PAGE = 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id';
 
