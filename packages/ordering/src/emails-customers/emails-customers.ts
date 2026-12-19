@@ -93,7 +93,7 @@ export class EmailsCustomers implements Processor {
     const amount = new Amount(payload.amount);
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
     await this.sendTo(payload, book.customerEmailOf(orderId), (order) =>
-      book.isEndedByRefund(orderId) ? this.emails.orderRefunded(new OrderRefunded(order, refundId, amount)) : this.emails.refundMade(new RefundMade(order, refundId, amount)),
+      book.isEndingRefund(orderId, refundId) ? this.emails.orderRefunded(new OrderRefunded(order, refundId, amount)) : this.emails.refundMade(new RefundMade(order, refundId, amount)),
     );
   }
 

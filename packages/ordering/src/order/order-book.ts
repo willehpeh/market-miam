@@ -212,8 +212,8 @@ export class OrderBook extends Aggregate {
     return this.placedOrder(orderId).customerEmail;
   }
 
-  isEndedByRefund(orderId: OrderId): boolean {
-    return this.placedOrder(orderId).isEndedByRefund();
+  isEndingRefund(orderId: OrderId, refundId: RefundId): boolean {
+    return this.placedOrder(orderId).isEndedWith(refundId);
   }
 
   receiptFor(orderId: OrderId): Receipt {
@@ -306,9 +306,16 @@ export class OrderBook extends Aggregate {
       case 'DayReopened':
         this._closedByHand = false;
         break;
-      case 'PaymentRefunded':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).refund(new RefundId(event.payload.refundId), new Amount(event.payload.amount));
+      case 'PaymentRefunded': {
+        const refundId = new RefundId(event.payload.refundId);
+        const payment = this.capturedPaymentOf(new OrderId(event.payload.orderId));
+        payment.refund(refundId, new Amount(event.payload.amount));
+        const order = this.placedOrderOf(event.payload);
+        if (order.isEndedByRefund() || (order.isCollectable() && payment.isRefundedInFull())) {
+          order.endWith(refundId);
+        }
         break;
+      }
       case 'RefundFailed':
         this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
         break;
