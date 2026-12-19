@@ -4,7 +4,7 @@ import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { Instant, LocalDate } from '@market-miam/common';
-import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, VendorMarketDay } from '@market-miam/ordering';
+import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
@@ -105,5 +105,20 @@ describe('Trading days, from Market Days’ live day', () => {
 
   it('refuses the order as closed when Market Days reports no live day', async () => {
     expect((await tradingDayFor()).availabilityOf(new Basket(lines).lines())).toBe('closed');
+  });
+
+  it.each<[string, LiveMarketDay['phase']]>([
+    ['still to come', 'future'],
+    ['past', 'past'],
+  ])('refuses a pause as not today when Market Days reports the day %s', async (_, phase) => {
+    const day = await tradingDayFor({ ...trading, phase });
+
+    expect(() => day.refusePause()).toThrow(MarketDayNotTodayError);
+  });
+
+  it('takes a pause on today’s day due to open', async () => {
+    const day = await tradingDayFor({ ...trading, phase: 'due' });
+
+    expect(() => day.refusePause()).not.toThrow();
   });
 });
