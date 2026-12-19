@@ -46,23 +46,27 @@ export class EmailsCustomers implements Processor {
 
   async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollectedWithoutCode | OrderNotCollected>): Promise<void> {
     switch (event.type) {
-      case 'OrderPlaced':
-        return this.orderReceived(event.payload);
+      case 'OrderPlaced': {
+        const placed = event.payload;
+        return this.sendTo(placed, placed.customerEmail, (order) => this.emails.orderReceived(new OrderReceived(order, new Instant(placed.answerBy))));
+      }
       case 'OrderNotPlaced':
-        return this.emailEnded(event.payload, 'not-placed', event.payload.customerEmail);
+        return this.sendTo(event.payload, event.payload.customerEmail, (order) => this.emails.orderEnded(new OrderEnded(order, 'not-placed')));
       case 'OrderRefused':
       case 'OrderRefusedByClosing':
       case 'OrderExpired':
       case 'OrderCancelled':
       case 'OrderWithdrawn':
-      case 'OrderReleased':
-        return this.orderEnded(event.payload, ENDINGS[event.type]);
+      case 'OrderReleased': {
+        const reason = ENDINGS[event.type];
+        return this.sendToCustomerOf(event.payload, (order) => this.emails.orderEnded(new OrderEnded(order, reason)));
+      }
       case 'PaymentTaken':
         return this.orderPaid(event.payload);
       case 'OrderCollectedWithoutCode':
-        return this.orderHandedOverWithoutCode(event.payload);
+        return this.sendToCustomerOf(event.payload, (order) => this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(order)));
       case 'OrderNotCollected':
-        return this.orderLeftUncollected(event.payload);
+        return this.sendToCustomerOf(event.payload, (order) => this.emails.orderLeftUncollected(new OrderLeftUncollected(order)));
     }
   }
 
@@ -70,57 +74,26 @@ export class EmailsCustomers implements Processor {
     return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollectedWithoutCode', 'OrderNotCollected'];
   }
 
-  private async orderReceived(payload: OrderPlaced['payload']): Promise<void> {
-    if (payload.customerEmail === SHREDDED) {
-      return;
-    }
-    await this.emails.orderReceived(new OrderReceived(await this.orderEmail(payload, payload.customerEmail), new Instant(payload.answerBy)));
-  }
-
-  private async orderEnded(payload: OrderOfTheDay, reason: OrderEndedReason): Promise<void> {
-    await this.emailEnded(payload, reason, await this.customerEmailOf(payload));
-  }
-
-  private async emailEnded(payload: OrderOfTheDay, reason: OrderEndedReason, to?: string): Promise<void> {
-    if (to === undefined || to === SHREDDED) {
-      return;
-    }
-    await this.emails.orderEnded(new OrderEnded(await this.orderEmail(payload, to), reason));
-  }
-
   private async orderPaid(payload: PaymentTaken['payload']): Promise<void> {
-    const to = await this.customerEmailOf(payload);
-    if (to === SHREDDED || payload.code === SHREDDED) {
+    if (payload.code === SHREDDED) {
       return;
     }
-    await this.emails.orderPaid(new OrderPaid(await this.orderEmail(payload, to), new CollectionCode(payload.code)));
+    const code = new CollectionCode(payload.code);
+    await this.sendToCustomerOf(payload, (order) => this.emails.orderPaid(new OrderPaid(order, code)));
   }
 
-  private async orderHandedOverWithoutCode(payload: OrderOfTheDay): Promise<void> {
-    const to = await this.customerEmailOf(payload);
-    if (to === SHREDDED) {
-      return;
-    }
-    await this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(await this.orderEmail(payload, to)));
-  }
-
-  private async orderLeftUncollected(payload: OrderOfTheDay): Promise<void> {
-    const to = await this.customerEmailOf(payload);
-    if (to === SHREDDED) {
-      return;
-    }
-    await this.emails.orderLeftUncollected(new OrderLeftUncollected(await this.orderEmail(payload, to)));
-  }
-
-  private async customerEmailOf(payload: OrderOfTheDay): Promise<string> {
+  private async sendToCustomerOf(payload: OrderOfTheDay, send: (order: OrderEmail) => Promise<void>): Promise<void> {
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
-    return book.customerEmailOf(new OrderId(payload.orderId));
+    await this.sendTo(payload, book.customerEmailOf(new OrderId(payload.orderId)), send);
   }
 
-  private async orderEmail(payload: OrderOfTheDay, to: string): Promise<OrderEmail> {
+  private async sendTo(payload: OrderOfTheDay, address: string | undefined, send: (order: OrderEmail) => Promise<void>): Promise<void> {
+    if (address === undefined || address === SHREDDED) {
+      return;
+    }
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
     const stall = await this.stalls.on(day);
-    return new OrderEmail(orderId, new Email(to), stall, day, this.addresses.orderPageAt(stall.subdomain(), day, orderId));
+    await send(new OrderEmail(orderId, new Email(address), stall, day, this.addresses.orderPageAt(stall.subdomain(), day, orderId)));
   }
 }
