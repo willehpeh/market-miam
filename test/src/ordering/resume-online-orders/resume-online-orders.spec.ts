@@ -37,4 +37,10 @@ describe('Resume Online Orders', () => {
       }),
     ]);
   });
+
+  it('records nothing for a day never paused', async () => {
+    await resumeAt('2026-11-21T10:10:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
