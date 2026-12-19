@@ -29,6 +29,7 @@ import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
 import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.module';
 import { DevelopmentStripeModule } from '../ordering/stripe/development-stripe.module';
+import { DevelopmentBrevoModule } from '../ordering/brevo/development-brevo.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from '../persistence/in-memory-persistence.module';
 import { globalFilters } from '../global-filters';
@@ -102,6 +103,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       InMemoryPersistenceModule,
       DevelopmentAccountsModule,
       DevelopmentStripeModule,
+      DevelopmentBrevoModule,
       EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
       OrderingModule,
