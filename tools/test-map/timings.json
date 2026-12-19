@@ -124,6 +124,11 @@
       "ms": 3553,
       "takenAt": "2026-12-16",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 3473,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/dev-seed.spec.ts": [
@@ -275,6 +280,11 @@
       "ms": 5715,
       "takenAt": "2026-12-16",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 11527,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/market-days/catalogue-burst.scenario.ts": [
@@ -286,6 +296,11 @@
     {
       "ms": 2429,
       "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 2703,
+      "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
     }
   ],
@@ -793,6 +808,13 @@
       "machine": "a cloud session"
     }
   ],
+  "apps/api/src/app/ordering/brevo/brevo-api.sandbox.ts": [
+    {
+      "ms": 1019,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
+    }
+  ],
   "apps/api/src/app/ordering/checkout-attempts.spec.ts": [
     {
       "ms": 4,
@@ -1079,6 +1101,11 @@
       "ms": 840,
       "takenAt": "2026-12-16",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 676,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-event-destinations.spec.ts": [
@@ -1115,6 +1142,11 @@
       "ms": 89042,
       "takenAt": "2026-12-16",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 96713,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-payment-accounts.spec.ts": [
@@ -1150,6 +1182,11 @@
     {
       "ms": 66022,
       "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 67310,
+      "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
     }
   ],
@@ -1242,6 +1279,11 @@
       "ms": 4721,
       "takenAt": "2026-12-16",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 4602,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/request-shape.spec.ts": [
@@ -1292,6 +1334,13 @@
       "machine": "a cloud session"
     }
   ],
+  "apps/api/src/app/stripe-troubles.scenario.ts": [
+    {
+      "ms": 5605,
+      "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
+    }
+  ],
   "apps/api/src/app/token-verifier.factory.spec.ts": [
     {
       "ms": 6,
@@ -1313,6 +1362,11 @@
     {
       "ms": 19737,
       "takenAt": "2026-12-16",
+      "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 8415,
+      "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
     }
   ],
