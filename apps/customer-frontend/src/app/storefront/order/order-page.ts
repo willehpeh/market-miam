@@ -29,7 +29,7 @@ import { OrderFacade } from './order.facade';
             <p class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
             @if (confirmingTheCancel()) {
               <div class="flex items-center gap-3">
-                <button type="button" class="flex-1 bg-danger py-3 text-base hover:bg-danger" (click)="cancel()">Oui, annuler</button>
+                <button type="button" class="flex-1 bg-danger py-3 text-base hover:bg-danger" [disabled]="cancelSending()" (click)="cancel()">Oui, annuler</button>
                 <button type="button" class="quiet flex-1" (click)="confirmingTheCancel.set(false)">Garder ma commande</button>
               </div>
             } @else {
@@ -130,6 +130,7 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
   protected readonly paidFor = computed(() => isPaidFor(this.frame()));
   protected readonly confirmingTheCancel = signal(false);
+  protected readonly cancelSending = computed(() => this.order.cancellation() === 'sending');
 
   constructor() {
     inject(BasketFacade).ordered();
