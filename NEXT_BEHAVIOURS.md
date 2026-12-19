@@ -14,7 +14,7 @@ As of 2026-12-19.
 
 **Now**
 
-* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first: next,
+* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
   item 3, the customer emails' slice 2, the order ending unpaid; item 2a, the admin app's alarm, waits on the owner's design; item 1, the
   swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
