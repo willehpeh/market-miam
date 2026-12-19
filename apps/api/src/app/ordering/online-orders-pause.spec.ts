@@ -40,4 +40,14 @@ describe('Pausing today’s online orders over HTTP', () => {
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
     expect(response.body).toEqual({ kind: 'none' });
   });
+
+  it.each([
+    ['of no minutes', 0],
+    ['holding a fraction of a minute', 20.5],
+  ])('answers 400 to a pause %s, recording nothing', async (_, minutes) => {
+    await vendor.pauseTodaysOnlineOrders('market-1', minutes).expect(400);
+
+    const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
+    expect(response.body).toEqual({ kind: 'none' });
+  });
 });
