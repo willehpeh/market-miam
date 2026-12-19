@@ -6,6 +6,7 @@ import { PauseLength } from './pause-length';
 
 export class OnlineOrdersPause extends Aggregate {
   private _paused = false;
+  private _until?: Instant;
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -16,7 +17,7 @@ export class OnlineOrdersPause extends Aggregate {
   }
 
   end(resumedAt: Instant) {
-    if (this._paused) {
+    if (this._paused && (this._until === undefined || resumedAt.isBefore(this._until))) {
       this.raise(this.resumed(resumedAt));
     }
   }
@@ -27,6 +28,7 @@ export class OnlineOrdersPause extends Aggregate {
 
   apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
     this._paused = event.type === 'OnlineOrdersPaused';
+    this._until = event.type === 'OnlineOrdersPaused' && event.payload.until ? new Instant(event.payload.until) : undefined;
   }
 
   private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
