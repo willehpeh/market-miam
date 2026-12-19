@@ -43,8 +43,8 @@ describe('FindCustomerStorefront', () => {
     await storefronts.publish('vendor-id');
   });
 
-  const findStorefront = () => {
-    const upcoming = new FindUpcomingMarketDaysHandler(schedules, menus, catalogues, new InMemoryMarketPricesViews(), clockAt('2024-02-05', '2024-02-05T00:00:00.000Z'));
+  const findStorefront = (now = '2024-02-05T00:00:00.000Z') => {
+    const upcoming = new FindUpcomingMarketDaysHandler(schedules, menus, catalogues, new InMemoryMarketPricesViews(), clockAt('2024-02-05', now));
     return new FindCustomerStorefrontHandler(registry, storefronts, catalogues, upcoming, new InMemoryVendorLegalIdentityViews())
       .execute(new FindCustomerStorefront('acme-bakery'));
   };
@@ -65,6 +65,29 @@ describe('FindCustomerStorefront', () => {
     expect(await findStorefront()).toMatchObject({
       items: [{ itemId: 'pizza', variants }],
       upcomingMarkets: [{ date: '2024-02-10', items: [{ itemId: 'pizza', variants }] }],
+    });
+  });
+
+  describe('while the market trades', () => {
+    beforeEach(async () => {
+      await catalogues.addItemToCatalogue(pizza, 'vendor-id');
+      await schedules.recordSchedule({
+        scheduleId: 'schedule-1',
+        marketId: 'market-1',
+        market: { name: 'Marché de Belleville', codePostal: '75011', town: 'Paris' },
+        startDate: '2024-02-05',
+        days: [{ day: 'MON', startTime: '08:00', endTime: '14:00' }],
+        frequency: 'once',
+      }, 'vendor-id');
+      await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'] }, 'vendor-id');
+    });
+
+    it('answers the live market’s online orders paused until a time', async () => {
+      await menus.pause({ marketId: 'market-1', date: '2024-02-05', until: '11:30' }, 'vendor-id');
+
+      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
+        upcomingMarkets: [{ marketId: 'market-1', inProgress: true, pause: { until: '11:30' } }],
+      });
     });
   });
 });
