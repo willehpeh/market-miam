@@ -117,6 +117,14 @@ describe('A market day at Sceaux, three vendors at once', () => {
     });
   });
 
+  it('emails each customer that their stall received the order, under the stall’s name, replies going to its vendor', async () => {
+    const sent = await eventually(async () => production.brevo.sent(), (emails) => emails.length === names.length);
+
+    expect(sent.map(({ to: [{ email }], sender, replyTo }) => [email, sender.name, replyTo?.email]).sort()).toEqual(
+      names.map((name) => [customers[name].email, stalls[customers[name].stall].name, stalls[customers[name].stall].email]).sort(),
+    );
+  });
+
   it('lets the vendors answer in parallel, each accepted order paid with a code, the refused one’s hold released', async () => {
     await Promise.all(
       vendors.map(async (vendor, stall) => {
