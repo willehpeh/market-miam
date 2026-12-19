@@ -60,10 +60,14 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   harmless on any day. A timed pause holds while the instant is before its end, so a resume at the end itself records
   nothing. The aggregate holds a `PauseInForce` (`holdsAt(instant)`): `NoPause`, `OpenEndedPause` or `TimedPause`,
   chosen where the event is applied.
+- The read, `FindOnlineOrdersPause`, answers a data union (2026-12-19): `{ kind: 'timed', until }`, an instant,
+  `{ kind: 'until-resumed' }` or `{ kind: 'none' }`; each `PauseInForce` answers its own view. Rejected:
+  `{ until? } | undefined`, Market Days' shape, where `{}` meaning "paused with no end" is a trap. The screens change
+  either way: Market Days' `until` is a local time, Ordering's an instant.
 
 ## Where building stands
 
-Specs 1 and 2: built. Next, spec 3, then specs 4 to 9 and the deletion.
+Specs 1 to 3: built. Next, spec 4, then specs 5 to 9 and the deletion.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
