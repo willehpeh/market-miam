@@ -72,7 +72,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slices left, each landing on its own: handed
-   over with or without the code and the no-show, next, refunds, then the receipt (decided 2026-12-19);
+   over without the code and the no-show, next, specs in [`docs/CUSTOMER-EMAILS-SPECS.md`](docs/CUSTOMER-EMAILS-SPECS.md), refunds, then the receipt (decided 2026-12-19);
    a payment captured by hand told to the vendor by push and by email, and to the customer by the refund email; frame 8's
    sentence telling the vendor the customer is emailed of a hand-over without the code (decided 2026-12-17); the
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
