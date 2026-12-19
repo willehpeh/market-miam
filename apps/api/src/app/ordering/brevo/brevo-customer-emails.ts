@@ -1,5 +1,5 @@
 import { Email } from '@market-miam/common';
-import { CustomerEmails, OrderReceived } from '@market-miam/ordering';
+import { CustomerEmails, OrderEnded, OrderReceived } from '@market-miam/ordering';
 import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { OrderReceivedEmail } from './order-received-email';
@@ -16,7 +16,7 @@ export class BrevoCustomerEmails implements CustomerEmails {
     answer.recordIfRefused({ 'order.id': snapshot.orderId, 'email.kind': 'order-received' });
   }
 
-  async orderEnded(): Promise<void> {
+  async orderEnded(_ended: OrderEnded): Promise<void> {
     return;
   }
 }
