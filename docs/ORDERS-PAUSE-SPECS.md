@@ -39,8 +39,9 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 Ordering, `test/src/ordering`:
 
 1. Pause Online Orders, carried over from Market Days' specs: pauses for the minutes given, recording the instant the
-   pause ends; pauses until resumed when given no minutes; pauses a day whose market has not yet opened; refuses a day
-   that is not today, one whose market has ended, one closed by hand.
+   pause ends; pauses until resumed when given no minutes; pauses a day whose market has not yet opened; replaces an earlier pause,
+   timed or until resumed, with the new one; refuses a pause of no minutes, below zero or holding a fraction of one;
+   refuses a day that is not today, one whose market has ended, one closed by hand.
 2. Resume Online Orders: resumes a paused day.
 3. The pause's read: answers a pause until an instant, and one until resumed; answers no pause on a day never paused,
    after a resume, and once a timed pause has run out.
