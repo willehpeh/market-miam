@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -231,5 +231,13 @@ describe('Emails Customers', () => {
       refundId: 're_part',
       amount: 450,
     }]);
+  });
+
+  it('tells the customer of an order forfeited by its vendor, once its refund goes through, that it was refunded', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor(), paymentRefunded({ refundId: 're_forfeited', amount: 1850 }));
+
+    await subscription.poll();
+
+    expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_forfeited' })]);
   });
 });
