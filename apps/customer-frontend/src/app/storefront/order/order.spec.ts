@@ -193,5 +193,18 @@ describe('Order', () => {
       expect(order.cancellation()).toBe('sending');
       httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 204, statusText: 'No Content' });
     });
+
+    it('asks for the order again at once when the cancel comes too late, holding its answer and the cancel as too late', () => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+      cancel();
+
+      httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 409, statusText: 'Conflict' });
+      answer(ACCEPTED);
+
+      expect(order.followed()).toEqual(ACCEPTED);
+      expect(order.cancellation()).toBe('too-late');
+    });
   });
 });
