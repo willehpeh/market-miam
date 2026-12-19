@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
+import { EventStore } from '@market-miam/event-sourcing';
 import { eventually } from './testing/api-postgres-app';
 import { FakeClock } from './testing/fake-clock';
 import { FakeStripe } from './testing/fake-stripe';
@@ -35,6 +36,8 @@ describe('A day its vendor closed by hand', () => {
   let code: string;
 
   const listed = () => vendor.todaysOrders(bourgLaReine.id);
+  const holdsTheBookRecordsReleased = async () =>
+    (await app.get(EventStore).load(`ordering-order-book/${vendor.id}/${bourgLaReine.id}/${SATURDAY}`)).filter(({ type }) => type === 'HoldReleased').map(({ payload }) => payload['paymentId']);
   const statesOf = (orders: ListedOrder[]) => Object.fromEntries(orders.map(({ customerName, state }) => [customerName, state]));
 
   beforeAll(async () => {
@@ -91,6 +94,7 @@ describe('A day its vendor closed by hand', () => {
 
     expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Nina'] === 'refused-by-closing'))).toEqual({ Léa: 'paid', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
     expect(await eventually(async () => stripe.releasedHoldsOn(vendor.accountId), (holds) => holds.length === 2)).toEqual([paymentIds.get('Hugo'), paymentIds.get('Nina')]);
+    expect(await eventually(holdsTheBookRecordsReleased, (holds) => holds.length === 2)).toEqual([paymentIds.get('Hugo'), paymentIds.get('Nina')]);
   });
 
   it('forfeits the paid order nobody collected at the day’s end, refunding its payment', async () => {
