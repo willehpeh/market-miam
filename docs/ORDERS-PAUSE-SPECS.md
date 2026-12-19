@@ -64,10 +64,21 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   `{ kind: 'until-resumed' }` or `{ kind: 'none' }`; each `PauseInForce` answers its own view. Rejected:
   `{ until? } | undefined`, Market Days' shape, where `{}` meaning "paused with no end" is a trap. The screens change
   either way: Market Days' `until` is a local time, Ordering's an instant.
+- The handler loads the pause and hands it to the day (2026-12-19): `day.pausedBy(pause, instant)` answers a trading
+  day paused when the pause holds, so `availabilityOf` keeps the whole order of refusals, and `quote` and
+  `OrderBook.place` do not change. The day takes `Pause` (`holdsAt(instant)`), an interface in `order/` that the
+  aggregate implements, since the two folders would otherwise import each other. Rejected: two messages to the day
+  with the pause between them, which writes the order out again in `OrderBook` for Place Order.
+- Cross-aggregate, known and accepted: Start Checkout and Place Order decide from a read of the pause's stream that
+  the order book's version check does not cover. A pause landing between the read and the append is missed, and the
+  order is placed; the vendor can refuse it.
 
 ## Where building stands
 
-Specs 1 to 3: built. Next, spec 4, then specs 5 to 9 and the deletion.
+Specs 1 to 4: built. Next, spec 5, then specs 6 to 9 and the deletion.
+
+Until Place Order's rows have moved (spec 5), `pausedBy` keeps the stand's own `paused` beside the pause's answer;
+the deletion takes `Stand.paused` and the fake's `pause()` away.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
