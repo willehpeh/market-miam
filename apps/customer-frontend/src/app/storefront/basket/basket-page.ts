@@ -11,6 +11,7 @@ import { BasketLineRow } from './basket-line-row';
 import { CapWarning } from './cap-warning';
 import { ORDER_CAP } from './order-cap';
 import { PricedLine } from './priced-line';
+import { formatHour } from '../storefront-view-model';
 
 @Component({
   selector: 'app-basket-page',
@@ -94,8 +95,15 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
-          @if (ordering.paused(); as pause) {
-            <p id="paused" class="mt-4 text-base font-semibold text-ink">Commandes en ligne en pause jusqu'à {{ pause.until?.replace(':', 'h') }}.</p>
+          @if (ordering.paused()) {
+            <p id="paused" class="mt-4 rounded-field border border-line bg-surface px-4 py-3 text-base text-ink">
+              @if (resumesAt(); as time) {
+                {{ storefront()?.name }} a mis les commandes en ligne en pause jusqu'à {{ time }}.
+              } @else {
+                {{ storefront()?.name }} a mis les commandes en ligne en pause pour le moment.
+              }
+              Gardez votre panier : vous pourrez commander à la reprise.
+            </p>
           }
           <button
             type="submit"
@@ -128,6 +136,7 @@ export class BasketPage {
   protected readonly aDishSoldOut = computed(() => this.basket.lines().some((line) => line.soldOut));
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly pressedOverCap = linkedSignal({ source: this.aLineAtTheCap, computation: () => false });
+  protected readonly resumesAt = computed(() => formatHour(this.ordering.paused()?.until) || null);
   protected readonly termsRefused = computed(() => this.checkout.accepted().touched() && this.checkout.accepted().invalid());
 
   protected raisingOverCap(line: PricedLine): boolean {
