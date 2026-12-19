@@ -3,20 +3,24 @@ import { OrderEnded, OrderEndedSnapshot } from './order-ended';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
 
 export class InMemoryCustomerEmails implements CustomerEmails {
-  private readonly delivered: (OrderReceivedSnapshot | OrderEndedSnapshot)[] = [];
+  private readonly delivered = new Map<string, OrderReceivedSnapshot | OrderEndedSnapshot>();
 
   async orderReceived(email: OrderReceived): Promise<void> {
-    const sending = email.value();
-    if (!this.delivered.some(({ orderId }) => orderId === sending.orderId)) {
-      this.delivered.push(sending);
-    }
+    this.deliverOnce('order-received', email.value());
   }
 
   async orderEnded(email: OrderEnded): Promise<void> {
-    this.delivered.push(email.value());
+    this.deliverOnce('order-ended', email.value());
   }
 
   sent(): (OrderReceivedSnapshot | OrderEndedSnapshot)[] {
-    return [...this.delivered];
+    return [...this.delivered.values()];
+  }
+
+  private deliverOnce(kind: string, email: OrderReceivedSnapshot | OrderEndedSnapshot): void {
+    const key = `${email.orderId}/${kind}`;
+    if (!this.delivered.has(key)) {
+      this.delivered.set(key, email);
+    }
   }
 }
