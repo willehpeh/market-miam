@@ -10,13 +10,13 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-18.
+As of 2026-12-19.
 
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first: next,
-  item 3, the storefront's slice (c1), sold-out variants; item 2a, the admin app's alarm, waits on the owner's design; item 1, the swap to
-  live keys, on the gates below it
+  item 3, the customer emails and the vendor's pushes; item 2a, the admin app's alarm, waits on the owner's design; item 1, the
+  swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -69,10 +69,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the storefront's status page, its last slice, (c1): a sold-out variant shown as such, from `soldOutVariantIds`,
-   matched by each variant's `id`, and a dish with every variant sold out greyed whole; specs in
-   [`docs/SOLD-OUT-VARIANTS-SPECS.md`](docs/SOLD-OUT-VARIANTS-SPECS.md)
-4. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); frame 8's
    sentence telling the vendor the customer is emailed of a hand-over without the code (decided 2026-12-17); the
