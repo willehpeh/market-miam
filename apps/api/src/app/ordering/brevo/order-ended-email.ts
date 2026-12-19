@@ -1,10 +1,28 @@
+import { Email } from '@market-miam/common';
 import { OrderEndedSnapshot } from '@market-miam/ordering';
+import { IdempotencyKey } from './idempotency-key';
 import { SafeHtml } from './safe-html';
+
+const KIND = 'order-ended';
 
 const DAY = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 export class OrderEndedEmail {
   constructor(private readonly ended: OrderEndedSnapshot) {}
+
+  sentBy(sender: Email): object {
+    const { orderId, to, stall } = this.ended;
+    return {
+      sender: { name: stall.name, email: sender.value() },
+      ...(stall.replyTo && { replyTo: { email: stall.replyTo } }),
+      to: [{ email: to }],
+      subject: this.subject(),
+      textContent: this.text(),
+      htmlContent: this.html(),
+      headers: { idempotencyKey: IdempotencyKey.of(orderId, KIND).value() },
+      tags: [KIND],
+    };
+  }
 
   subject(): string {
     return `${this.title()} · ${this.ended.stall.name}`;
