@@ -31,7 +31,8 @@ export class PricePerVariant implements DishPrice {
 
   label(): string {
     const onSale = this.formats.filter((format) => !format.soldOut);
-    return `dès ${Euros.ofCents(Math.min(...onSale.map((format) => format.price.inCents()))).label()}`;
+    const priced = onSale.length > 0 ? onSale : this.formats;
+    return `dès ${Euros.ofCents(Math.min(...priced.map((format) => format.price.inCents()))).label()}`;
   }
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
