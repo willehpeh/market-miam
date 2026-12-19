@@ -81,6 +81,10 @@ export class PlacedOrder {
     return this.awaitsAnswer() && this.isPastAnswerByAt(at);
   }
 
+  isEndedByRefund(): boolean {
+    return this._ending === 'refunded';
+  }
+
   isCollectable(): boolean {
     return this._code !== undefined && !this.isCollected() && !this._ending;
   }
