@@ -256,4 +256,13 @@ describe('Emails Customers', () => {
 
     expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_after', amount: 1850 })]);
   });
+
+  it('emails the customer once for each refund of an order, each handled twice', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_first', amount: 450 }), paymentRefunded({ refundId: 're_second', amount: 300 }));
+
+    await subscription.poll();
+    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+
+    expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_first' }), expect.objectContaining({ refundId: 're_second' })]);
+  });
 });
