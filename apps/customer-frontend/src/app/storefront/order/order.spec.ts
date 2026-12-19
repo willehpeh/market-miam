@@ -18,6 +18,8 @@ const AWAITING_ANSWER = {
 
 const ACCEPTED = { ...AWAITING_ANSWER, state: 'accepted' };
 
+type FollowingTheCancel = OrderFacade & { cancellation(): string };
+
 const isCancel = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1/cancel');
 
 const isOrderRead = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1');
@@ -181,6 +183,17 @@ describe('Order', () => {
       expect(order.followed()).toEqual({ ...AWAITING_ANSWER, state: 'cancelled' });
       vi.advanceTimersByTime(30_000);
       httpCtrl.expectNone(({ url }) => isOrderRead(url));
+    });
+
+    it('holds the cancel as sending until the api answers', () => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+
+      cancel();
+
+      expect((order as FollowingTheCancel).cancellation()).toBe('sending');
+      httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 204, statusText: 'No Content' });
     });
   });
 });
