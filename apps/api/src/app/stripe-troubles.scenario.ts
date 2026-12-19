@@ -59,6 +59,10 @@ describe('A market day’s troubles with Stripe', () => {
   const listedAs = async (name: CustomerName, state: string) => stateOf(await eventually(listed, (orders) => stateOf(orders, name) === state), name);
   const recorded = async (type: string, name: CustomerName) =>
     (await app.get(EventStore).load(`ordering-order-book/${vendor.id}/${antony.id}/${THURSDAY}`)).filter((event) => event.type === type && event.payload['orderId'] === orderOf(name)).map(({ payload }) => payload);
+  const emailsSent = (kind: string) => async () =>
+    production.brevo.sent()
+      .filter(({ tags }) => tags?.includes(kind))
+      .map(({ to: [{ email }], sender }) => [email, sender.name]);
   const recordedOnce = (type: string, name: CustomerName) => eventually(() => recorded(type, name), (events) => events.length === 1);
 
   beforeAll(async () => {
@@ -96,6 +100,12 @@ describe('A market day’s troubles with Stripe', () => {
     await vendor.api.handOverWithoutCode(antony.id, orderOf('Léa')).expect(409, { refused: 'refunded' });
   });
 
+  it('emails Léa, under the stall’s name, that the order was refunded', async () => {
+    const sent = await eventually(emailsSent('order-refunded'), (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Léa.email, odile.name]]);
+  });
+
   it('records the amount of a refund in part, the order still collected with its code, then that refund failing', async () => {
     await dashboard.refundsPartOf(paymentOf('Hugo'), 400);
 
@@ -107,6 +117,12 @@ describe('A market day’s troubles with Stripe', () => {
 
     expect(await recordedOnce('RefundFailed', 'Hugo')).toEqual([expect.objectContaining({ paymentId: paymentOf('Hugo'), amount: 400 })]);
     expect(await listedAs('Hugo', 'collected')).toBe('collected');
+  });
+
+  it('emails Hugo, under the stall’s name, the refund in part made', async () => {
+    const sent = await eventually(emailsSent('refund-made'), (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Hugo.email, odile.name]]);
   });
 
   it('ends the paid order disputed before collection as disputed, refusing its hand-over, then records the dispute lost', async () => {
@@ -140,6 +156,12 @@ describe('A market day’s troubles with Stripe', () => {
     expect(await listedAs('Sami', 'captured-by-hand')).toBe('captured-by-hand');
     expect(await eventually(async () => stripe.refundsOn(vendor.accountId), (refunds) => refunds.includes(paymentOf('Sami')))).toContain(paymentOf('Sami'));
     await vendor.api.acceptOrder(antony.id, orderOf('Sami')).expect(409, { refused: 'captured-by-hand' });
+  });
+
+  it('emails Sami, under the stall’s name, once the payment captured by hand is refunded, that the order was refunded', async () => {
+    const sent = await eventually(emailsSent('order-refunded'), (emails) => emails.length === 2);
+
+    expect(sent).toEqual([[customers.Léa.email, odile.name], [customers.Sami.email, odile.name]]);
   });
 
   it('ends the order awaiting an answer whose hold expires at Stripe as released', async () => {
