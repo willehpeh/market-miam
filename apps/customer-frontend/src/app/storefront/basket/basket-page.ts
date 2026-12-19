@@ -94,7 +94,17 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
-          <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander et payer</button>
+          @if (ordering.paused(); as pause) {
+            <p id="paused" class="mt-4 text-base font-semibold text-ink">Commandes en ligne en pause jusqu'à {{ pause.until?.replace(':', 'h') }}.</p>
+          }
+          <button
+            type="submit"
+            class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
+            [disabled]="ordering.paused() !== null"
+            [attr.aria-describedby]="ordering.paused() ? 'paused' : null"
+          >
+            Commander et payer
+          </button>
         </form>
       } @else {
         <app-basket-emptied class="mt-4 block" />
