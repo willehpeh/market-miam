@@ -52,7 +52,7 @@ Ordering, emails customers, `test/src/ordering/emails-customers`:
 5. A refund after collection emails *refund made*.
 6. Two refunds of one order each email, a refund repeated emailing once; two refunds ending one order, a failed one
    then one made again, each email too.
-7. Pin: refunds in part adding up to the whole, the last emails *order refunded* with its own amount.
+7. Refunds in part adding up to the whole: the last emails *order refunded* with its own amount.
 8. Pin: a refund whose address can no longer be read emails nothing.
 8a. A refund of a payment captured by hand on an order not placed is recorded, and emails nothing.
 
