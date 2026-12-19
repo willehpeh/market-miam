@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -275,5 +275,13 @@ describe('Emails Customers', () => {
 
     expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_first', amount: 450 })]);
     expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_last', amount: 1400 })]);
+  });
+
+  it('emails the customer once for each refund ending an order, the one that failed and the one made again', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor(), paymentRefunded({ refundId: 're_failed' }), refundFailed({ refundId: 're_failed' }), paymentRefunded({ refundId: 're_again' }));
+
+    await subscription.poll();
+
+    expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_failed' }), expect.objectContaining({ refundId: 're_again' })]);
   });
 });
