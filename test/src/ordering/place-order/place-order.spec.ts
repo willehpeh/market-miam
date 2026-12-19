@@ -243,6 +243,21 @@ describe('Place Order', () => {
     ]);
   });
 
+  it('keeps the customer’s email with an order not placed during its day', async () => {
+    payments.complete('cs_test_1', TestCompletedCheckout.with({ customerEmail: 'marie@example.test' }));
+    tradingDays.markSoldOut('another-dish-id');
+
+    await handler.execute(TestPlaceOrder.valid());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        type: 'OrderNotPlaced',
+        payload: expect.objectContaining({ customerEmail: 'marie@example.test' }),
+      }),
+    ]);
+  });
+
   it('records nothing when Stripe sends a placed order’s hold again after its dish sold out', async () => {
     given(orderPlaced());
     tradingDays.markSoldOut('another-dish-id');
