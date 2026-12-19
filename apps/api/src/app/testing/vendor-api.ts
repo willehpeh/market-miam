@@ -88,6 +88,14 @@ export class VendorApi {
     return this.call('post', `/market-days/${marketId}/${date}/resume`);
   }
 
+  pauseTodaysOnlineOrders(marketId: string, minutes?: number): Test {
+    return this.call('post', `/orders/today/${marketId}/pause`).send(minutes === undefined ? {} : { minutes });
+  }
+
+  todaysOnlineOrdersPause(marketId: string): Test {
+    return this.call('get', `/orders/today/${marketId}/pause`);
+  }
+
   marketDay(marketId: string, date: string): Test {
     return this.call('get', `/market-days/${marketId}/${date}`);
   }

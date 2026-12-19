@@ -1,0 +1,27 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INestApplication } from '@nestjs/common';
+import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
+import { VendorApi } from '../testing/vendor-api';
+import { PlannedTuesday } from '../testing/planned-tuesday';
+
+describe('Pausing today’s online orders over HTTP', () => {
+  let app: INestApplication;
+  let vendor: VendorApi;
+
+  beforeEach(async () => {
+    app = await bootApiTestApp({ clock: fixedClock });
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    await new PlannedTuesday(app, vendor).plan();
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  it('pauses online orders for the minutes given, answering 204, the day’s pause answering the instant it ends', async () => {
+    await vendor.pauseTodaysOnlineOrders('market-1', 20).expect(204);
+
+    const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
+    expect(response.body).toEqual({ kind: 'timed', until: fixedClock.now().plusMinutes(20).value() });
+  });
+});
