@@ -9,7 +9,7 @@ export class BrevoApi {
     private readonly timeoutMs = 10_000,
   ) {}
 
-  async send(email: object): Promise<void> {
+  async send(email: object): Promise<Response> {
     const response = await fetch(new URL('v3/smtp/email', this.baseUrl.value()), {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...this.key.header() },
@@ -21,5 +21,6 @@ export class BrevoApi {
     if (response.status === 429 || response.status >= 500) {
       throw new CustomerEmailsUnreachableError();
     }
+    return response;
   }
 }

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { Email } from '@market-miam/common';
 import { CustomerEmails, OrderReceived } from '@market-miam/ordering';
 import { BrevoApi } from './brevo-api';
+import { BrevoRefusal } from './brevo-refusal';
 import { OrderReceivedEmail } from './order-received-email';
 
 function idempotencyKeyFor(orderId: string, kind: string): string {
@@ -21,7 +22,7 @@ export class BrevoCustomerEmails implements CustomerEmails {
   async orderReceived(received: OrderReceived): Promise<void> {
     const { orderId, to, stall } = received.value();
     const email = new OrderReceivedEmail(received.value());
-    await this.api.send({
+    const response = await this.api.send({
       sender: { name: stall.name, email: this.sender.value() },
       ...(stall.replyTo && { replyTo: { email: stall.replyTo } }),
       to: [{ email: to }],
@@ -31,5 +32,8 @@ export class BrevoCustomerEmails implements CustomerEmails {
       headers: { idempotencyKey: idempotencyKeyFor(orderId, 'order-received') },
       tags: ['order-received'],
     });
+    if (!response.ok) {
+      (await BrevoRefusal.readFrom(response)).recordAs('email refused', 'email-refused', { 'order.id': orderId, 'email.kind': 'order-received' });
+    }
   }
 }
