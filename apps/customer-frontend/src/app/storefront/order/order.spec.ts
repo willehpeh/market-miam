@@ -2,7 +2,7 @@ import { onTestFinished, vi } from 'vitest';
 import { PLATFORM_ID } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { StorefrontHost } from '../../core/storefront-host';
 import { provideNgrx } from '../../core/ngrx.providers';
 import { OrderFacade } from './order.facade';
@@ -205,6 +205,22 @@ describe('Order', () => {
 
       expect(order.followed()).toEqual(ACCEPTED);
       expect(order.cancellation()).toBe('too-late');
+    });
+
+    it.each<[string, (request: TestRequest) => void]>([
+      ['a lost connection', (request) => request.error(new ProgressEvent('error'))],
+      ['a server error', (request) => request.flush(null, { status: 500, statusText: 'Server Error' })],
+      ['too many attempts', (request) => request.flush(null, { status: 429, statusText: 'Too Many Requests' })],
+    ])('keeps the order it holds and the cancel as not sent after %s', (_, fail) => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+      cancel();
+
+      fail(httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)));
+
+      expect(order.followed()).toEqual(AWAITING_ANSWER);
+      expect(order.cancellation()).toBe('not-sent');
     });
   });
 });
