@@ -6,6 +6,7 @@ import { OrderEnding } from './order-ending';
 import { OrderContents, OrderForCustomer, OrderProgress } from './order-for-customer';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
+import { CapturedPayment } from './captured-payment';
 import { Receipt } from './receipt';
 import { RefundId } from './refund-id';
 import { OrderAtTheStall } from './order-at-the-stall';
@@ -83,16 +84,14 @@ export class PlacedOrder {
     return this.awaitsAnswer() && this.isPastAnswerByAt(at);
   }
 
-  endWith(refundId: RefundId) {
-    this._endingRefunds.add(refundId.value());
+  refund(refundId: RefundId, payment: CapturedPayment) {
+    if (this.isEndedForRefund() || (this.isCollectable() && payment.isRefundedInFull())) {
+      this._endingRefunds.add(refundId.value());
+    }
   }
 
   isEndedWith(refundId: RefundId): boolean {
     return this._endingRefunds.has(refundId.value());
-  }
-
-  isEndedForRefund(): boolean {
-    return this._ending === 'forfeited' || this.isClosed('captured-by-hand');
   }
 
   isCollectable(): boolean {
@@ -167,6 +166,10 @@ export class PlacedOrder {
     if (!this._code) {
       throw new OrderNotPaidError();
     }
+  }
+
+  private isEndedForRefund(): boolean {
+    return this._ending === 'forfeited' || this.isClosed('captured-by-hand');
   }
 
   private isPastAnswerByAt(at: Instant): boolean {
