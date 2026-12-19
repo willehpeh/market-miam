@@ -89,5 +89,19 @@ describe('FindCustomerStorefront', () => {
         upcomingMarkets: [{ marketId: 'market-1', inProgress: true, pause: { until: '11:30' } }],
       });
     });
+
+    it('answers the live market’s online orders paused until resumed, with no time', async () => {
+      await menus.pause({ marketId: 'market-1', date: '2024-02-05' }, 'vendor-id');
+
+      const [market] = (await findStorefront('2024-02-05T10:00:00.000Z') as { upcomingMarkets: { pause?: object }[] }).upcomingMarkets;
+      expect(market.pause).toEqual({});
+    });
+
+    it('answers no pause once a timed pause’s time has passed, the vendor not having resumed', async () => {
+      await menus.pause({ marketId: 'market-1', date: '2024-02-05', until: '11:30' }, 'vendor-id');
+
+      const [market] = (await findStorefront('2024-02-05T10:31:00.000Z') as { upcomingMarkets: { pause?: object }[] }).upcomingMarkets;
+      expect(market.pause).toBeUndefined();
+    });
   });
 });
