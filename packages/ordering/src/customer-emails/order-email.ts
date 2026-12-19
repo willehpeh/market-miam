@@ -2,7 +2,7 @@ import { Email, Url } from '@market-miam/common';
 import { OrderId, VendorMarketDay } from '../order';
 import { Stall, StallSnapshot } from '../stalls';
 
-export type EmailedOrderSnapshot = {
+export type OrderEmailSnapshot = {
   orderId: string;
   to: string;
   stall: StallSnapshot;
@@ -10,7 +10,7 @@ export type EmailedOrderSnapshot = {
   statusPage: string;
 };
 
-export class EmailedOrder {
+export class OrderEmail {
   constructor(
     private readonly _orderId: OrderId,
     private readonly _to: Email,
@@ -19,7 +19,7 @@ export class EmailedOrder {
     private readonly _statusPage: Url,
   ) {}
 
-  value(): EmailedOrderSnapshot {
+  value(): OrderEmailSnapshot {
     return {
       orderId: this._orderId.value(),
       to: this._to.value(),

@@ -1,11 +1,11 @@
 import { Instant } from '@market-miam/common';
-import { EmailedOrder, EmailedOrderSnapshot } from './emailed-order';
+import { OrderEmail, OrderEmailSnapshot } from './order-email';
 
-export type OrderReceivedSnapshot = EmailedOrderSnapshot & { answerBy: string };
+export type OrderReceivedSnapshot = OrderEmailSnapshot & { answerBy: string };
 
 export class OrderReceived {
   constructor(
-    private readonly _order: EmailedOrder,
+    private readonly _order: OrderEmail,
     private readonly _answerBy: Instant,
   ) {}
 
