@@ -3,8 +3,10 @@ import { OrderEnded, OrderEndedSnapshot } from './order-ended';
 import { OrderPaid, OrderPaidSnapshot } from './order-paid';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
 
+type SentEmail = OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot;
+
 export class InMemoryCustomerEmails implements CustomerEmails {
-  private readonly delivered = new Map<string, OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot>();
+  private readonly delivered = new Map<string, { kind: string; email: SentEmail }>();
 
   async orderReceived(email: OrderReceived): Promise<void> {
     this.deliverOnce('order-received', email.value());
@@ -18,14 +20,14 @@ export class InMemoryCustomerEmails implements CustomerEmails {
     this.deliverOnce('order-paid', email.value());
   }
 
-  sent(): (OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot)[] {
-    return [...this.delivered.values()];
+  sent(kind?: string): SentEmail[] {
+    return [...this.delivered.values()].filter((sent) => kind === undefined || sent.kind === kind).map(({ email }) => email);
   }
 
-  private deliverOnce(kind: string, email: OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot): void {
+  private deliverOnce(kind: string, email: SentEmail): void {
     const key = `${email.orderId}/${kind}`;
     if (!this.delivered.has(key)) {
-      this.delivered.set(key, email);
+      this.delivered.set(key, { kind, email });
     }
   }
 }
