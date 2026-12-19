@@ -1,5 +1,5 @@
 import { Email } from '@market-miam/common';
-import { CustomerEmails, OrderEnded, OrderPaid, OrderReceived } from '@market-miam/ordering';
+import { CustomerEmails, OrderEnded, OrderHandedOverWithoutCode, OrderPaid, OrderReceived } from '@market-miam/ordering';
 import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { BrevoEmail } from './brevo-email';
@@ -26,6 +26,10 @@ export class BrevoCustomerEmails implements CustomerEmails {
   async orderPaid(paid: OrderPaid): Promise<void> {
     const snapshot = paid.value();
     await this.send(new BrevoEmail('order-paid', snapshot, new OrderPaidEmail(snapshot)));
+  }
+
+  async orderHandedOverWithoutCode(_handedOver: OrderHandedOverWithoutCode): Promise<void> {
+    return;
   }
 
   private async send(email: BrevoEmail): Promise<void> {
