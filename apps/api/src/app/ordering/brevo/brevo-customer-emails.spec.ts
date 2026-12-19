@@ -2,10 +2,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
 import { CustomerEmailsUnreachableError, OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
+import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { OrderReceivedEmail } from './order-received-email';
+
+const exporter = registerSpanCapture();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -26,6 +29,7 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
   let emails: BrevoCustomerEmails;
 
   beforeEach(async () => {
+    exporter.reset();
     brevo = new FakeBrevo();
     const api = new BrevoApi(new Url(await brevo.start()), new BrevoKey(FAKE_BREVO_KEY));
     emails = new BrevoCustomerEmails(api, new Email('commandes@marketmiam.fr'));
@@ -76,5 +80,24 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
 
     await expect(emails.orderReceived(orderReceived())).rejects.toThrow(CustomerEmailsUnreachableError);
     await brevo.start();
+  });
+
+  it('records an email Brevo refuses on its trace, with Brevo’s answer, and goes on', async () => {
+    brevo.runOutOfCredits();
+
+    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
+    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
+      {
+        name: 'email refused',
+        attributes: {
+          'order.id': 'order-id',
+          'email.kind': 'order-received',
+          'brevo.status': 400,
+          'brevo.error.code': 'not_enough_credits',
+          'brevo.error.message': expect.any(String),
+          'exception.slug': 'email-refused',
+        },
+      },
+    ]);
   });
 });
