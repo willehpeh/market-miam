@@ -1,12 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryTradingDays, InvalidPauseLengthError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
+import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { DomainError } from '@market-miam/common';
 import { clockAt } from '../../clock-at';
-
-class MarketDayClosedError extends DomainError {
-  override readonly name = 'MarketDayClosedError';
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;

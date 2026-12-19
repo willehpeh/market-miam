@@ -1,4 +1,4 @@
-import { Choice, EndingDay, Menu, NoTradingDay, Offering, ScheduledTradingDay, Stand, TradingDay, VendorMarketDay } from '../order';
+import { Choice, EndingDay, PausableDay, Menu, NoTradingDay, Offering, ScheduledTradingDay, Stand, TradingDay, VendorMarketDay } from '../order';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
@@ -81,7 +81,7 @@ export class InMemoryTradingDays implements TradingDays {
     this.scheduled = false;
   }
 
-  async on(day: VendorMarketDay): Promise<TradingDay & EndingDay> {
+  async on(day: VendorMarketDay): Promise<TradingDay & EndingDay & PausableDay> {
     if (!this.scheduled) {
       return new NoTradingDay();
     }

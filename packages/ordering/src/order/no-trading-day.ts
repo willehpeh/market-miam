@@ -4,8 +4,9 @@ import { BasketRefusedError } from './basket-refused.error';
 import { Quote } from './quote';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
+import { PausableDay } from './pausable-day';
 
-export class NoTradingDay implements TradingDay, EndingDay {
+export class NoTradingDay implements TradingDay, EndingDay, PausableDay {
   availabilityOf(): Availability {
     return 'closed';
   }
@@ -16,6 +17,10 @@ export class NoTradingDay implements TradingDay, EndingDay {
 
   answerBy(heldAt: Instant): Instant {
     return heldAt;
+  }
+
+  refusePause(): void {
+    return;
   }
 
   hasEnded(): boolean {

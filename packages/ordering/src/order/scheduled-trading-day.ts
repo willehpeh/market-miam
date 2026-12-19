@@ -7,6 +7,8 @@ import { Menu } from './menu';
 import { Quote } from './quote';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
+import { MarketDayClosedError } from './market-day-closed.error';
+import { PausableDay } from './pausable-day';
 
 export type Stand = {
   menu: Menu;
@@ -18,7 +20,7 @@ export type Stand = {
   endsAt: Instant;
 };
 
-export class ScheduledTradingDay implements TradingDay, EndingDay {
+export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
   private static readonly MINUTES_TO_ANSWER = 10;
 
   constructor(private readonly stand: Stand) {}
@@ -54,6 +56,12 @@ export class ScheduledTradingDay implements TradingDay, EndingDay {
   answerBy(heldAt: Instant): Instant {
     const answerWindowEnd = heldAt.plusMinutes(ScheduledTradingDay.MINUTES_TO_ANSWER);
     return this.stand.endsAt.isBefore(answerWindowEnd) ? this.stand.endsAt : answerWindowEnd;
+  }
+
+  refusePause(): void {
+    if (this.stand.closed) {
+      throw new MarketDayClosedError();
+    }
   }
 
   hasEnded(): boolean {
