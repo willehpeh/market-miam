@@ -1,6 +1,6 @@
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { CustomerEmails, OrderEnded, OrderEndedReason, OrderPaid, OrderReceived } from '../customer-emails';
+import { CustomerEmails, EmailedOrder, OrderEnded, OrderEndedReason, OrderPaid, OrderReceived } from '../customer-emails';
 import {
   CollectionCode,
   OrderBooks,
@@ -68,56 +68,37 @@ export class EmailsCustomers implements Processor {
     if (payload.customerEmail === SHREDDED) {
       return;
     }
-    const day = VendorMarketDay.from(payload);
-    const orderId = new OrderId(payload.orderId);
-    const stall = await this.stalls.on(day);
-    await this.emails.orderReceived(new OrderReceived(
-      orderId,
-      new Email(payload.customerEmail),
-      stall,
-      day,
-      new Instant(payload.answerBy),
-      this.addresses.orderPageAt(stall.subdomain(), day, orderId),
-    ));
+    await this.emails.orderReceived(new OrderReceived(await this.emailedOrder(payload, payload.customerEmail), new Instant(payload.answerBy)));
   }
 
   private async orderEnded(payload: OrderOfTheDay, reason: OrderEndedReason): Promise<void> {
-    const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
-    await this.emailEnded(payload, reason, book.customerEmailOf(new OrderId(payload.orderId)));
-  }
-
-  private async orderPaid(payload: PaymentTaken['payload']): Promise<void> {
-    const day = VendorMarketDay.from(payload);
-    const orderId = new OrderId(payload.orderId);
-    const [stall, book] = await Promise.all([this.stalls.on(day), this.orderBooks.forDay(day)]);
-    const to = book.customerEmailOf(orderId);
-    if (to === SHREDDED || payload.code === SHREDDED) {
-      return;
-    }
-    await this.emails.orderPaid(new OrderPaid(
-      orderId,
-      new Email(to),
-      stall,
-      day,
-      new CollectionCode(payload.code),
-      this.addresses.orderPageAt(stall.subdomain(), day, orderId),
-    ));
+    await this.emailEnded(payload, reason, await this.customerEmailOf(payload));
   }
 
   private async emailEnded(payload: OrderOfTheDay, reason: OrderEndedReason, to?: string): Promise<void> {
     if (to === undefined || to === SHREDDED) {
       return;
     }
+    await this.emails.orderEnded(new OrderEnded(await this.emailedOrder(payload, to), reason));
+  }
+
+  private async orderPaid(payload: PaymentTaken['payload']): Promise<void> {
+    const to = await this.customerEmailOf(payload);
+    if (to === SHREDDED || payload.code === SHREDDED) {
+      return;
+    }
+    await this.emails.orderPaid(new OrderPaid(await this.emailedOrder(payload, to), new CollectionCode(payload.code)));
+  }
+
+  private async customerEmailOf(payload: OrderOfTheDay): Promise<string> {
+    const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
+    return book.customerEmailOf(new OrderId(payload.orderId));
+  }
+
+  private async emailedOrder(payload: OrderOfTheDay, to: string): Promise<EmailedOrder> {
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
     const stall = await this.stalls.on(day);
-    await this.emails.orderEnded(new OrderEnded(
-      orderId,
-      new Email(to),
-      stall,
-      day,
-      reason,
-      this.addresses.orderPageAt(stall.subdomain(), day, orderId),
-    ));
+    return new EmailedOrder(orderId, new Email(to), stall, day, this.addresses.orderPageAt(stall.subdomain(), day, orderId));
   }
 }
