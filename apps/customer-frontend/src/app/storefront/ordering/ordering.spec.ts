@@ -114,16 +114,16 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
   });
 
-  it.each<[string, { until?: string }]>([
-    ['until a time', { until: '11:20' }],
-    ['until resumed', {}],
-  ])('holds the live market’s online orders paused %s', (_, pause) => {
+  it.each<[string, { until?: string }, { resumesAt: string | null }]>([
+    ['until a time', { until: '11:20' }, { resumesAt: '11h20' }],
+    ['until resumed', {}, { resumesAt: null }],
+  ])('holds the live market’s online orders paused %s', (_, pause, held) => {
     visit();
     storefrontAnswers(chezMarieAt(belleville({ pause })));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
-    expect(ordering.paused()).toEqual(pause);
+    expect(ordering.paused()).toEqual(held);
   });
 
   it('holds no pause once the storefront, asked again, answers none', () => {
@@ -300,7 +300,7 @@ describe('Ordering', () => {
     (await checkoutRequest()).flush({ refused: 'paused' }, { status: 409, statusText: 'Conflict' });
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ pause: { until: '11:20' } })));
 
-    expect(ordering.paused()).toEqual({ until: '11:20' });
+    expect(ordering.paused()).toEqual({ resumesAt: '11h20' });
   });
 
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
