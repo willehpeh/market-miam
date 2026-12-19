@@ -118,4 +118,14 @@ describe('Emails Customers', () => {
     await expect(subscription.poll()).resolves.toBeUndefined();
     expect(emails.sent()).toEqual([]);
   });
+
+  it.each([
+    { order: 'refused', history: [orderPlaced({ customerEmail: SHREDDED }), orderRefused()] },
+    { order: 'not placed', history: [orderNotPlaced({ customerEmail: SHREDDED })] },
+  ])('emails nothing that an order $order ended once the customer’s address can no longer be read', async ({ history }) => {
+    given(...history);
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent()).toEqual([]);
+  });
 });
