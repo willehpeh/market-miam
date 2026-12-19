@@ -98,11 +98,17 @@ export class EmailsCustomers implements Processor {
 
   private async orderHandedOverWithoutCode(payload: OrderOfTheDay): Promise<void> {
     const to = await this.customerEmailOf(payload);
+    if (to === SHREDDED) {
+      return;
+    }
     await this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(await this.orderEmail(payload, to)));
   }
 
   private async orderLeftUncollected(payload: OrderOfTheDay): Promise<void> {
     const to = await this.customerEmailOf(payload);
+    if (to === SHREDDED) {
+      return;
+    }
     await this.emails.orderLeftUncollected(new OrderLeftUncollected(await this.orderEmail(payload, to)));
   }
 
