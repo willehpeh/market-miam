@@ -9,6 +9,8 @@ const LINES = [
   { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
 ];
 
+const AWAITING_ANSWER = { state: 'awaiting-answer', lines: LINES, total: 3800 } as const;
+
 describe('OrderPage', () => {
   const open = (order = new FakeOrderFacade()): Promise<OrderPageObject> =>
     OrderPageObject.render({ address: ORDER_PAGE, order, storefront: storefrontNamed('Chez Marie') });
@@ -37,7 +39,7 @@ describe('OrderPage', () => {
   });
 
   it.each([
-    ['awaiting an answer', { state: 'awaiting-answer', lines: LINES, total: 3800 }],
+    ['awaiting an answer', AWAITING_ANSWER],
     ['paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }],
     ['refunded', { state: 'refunded', lines: LINES, total: 3800 }],
   ] as const)('lists the lines and total of an order %s', async (_, held) => {
@@ -74,7 +76,7 @@ describe('OrderPage', () => {
   });
 
   it.each([
-    ['awaits the vendor’s answer', { state: 'awaiting-answer', lines: LINES, total: 3800 }, true],
+    ['awaits the vendor’s answer', AWAITING_ANSWER, true],
     ['is not known yet', { state: 'not-yet-known' }, false],
     ['is accepted', { state: 'accepted', lines: LINES, total: 3800 }, false],
     ['is paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }, false],
@@ -83,8 +85,6 @@ describe('OrderPage', () => {
 
     expect(page.offersTheCancel()).toBe(offered);
   });
-
-  const AWAITING_ANSWER = { state: 'awaiting-answer', lines: LINES, total: 3800 } as const;
 
   it('asks to confirm the cancel at the first tap, cancelling nothing', async () => {
     const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
