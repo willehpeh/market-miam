@@ -7,6 +7,7 @@ import { OrderContents, OrderForCustomer, OrderProgress } from './order-for-cust
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { Receipt } from './receipt';
+import { RefundId } from './refund-id';
 import { OrderAtTheStall } from './order-at-the-stall';
 import { VendorMarketDay } from './vendor-market-day';
 
@@ -19,6 +20,7 @@ export class PlacedOrder {
   private _collected?: Collected;
   private _notCollected = false;
   private _ending?: OrderEnding;
+  private readonly _endingRefunds = new Set<string>();
 
   constructor(
     readonly id: OrderId,
@@ -79,6 +81,14 @@ export class PlacedOrder {
 
   isOverdueAt(at: Instant): boolean {
     return this.awaitsAnswer() && this.isPastAnswerByAt(at);
+  }
+
+  endWith(refundId: RefundId) {
+    this._endingRefunds.add(refundId.value());
+  }
+
+  isEndedWith(refundId: RefundId): boolean {
+    return this._endingRefunds.has(refundId.value());
   }
 
   isEndedByRefund(): boolean {
