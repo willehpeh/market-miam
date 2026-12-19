@@ -25,8 +25,8 @@ export class OnlineOrdersPause extends Aggregate {
     return `ordering-online-orders-pause/${this._day.id()}`;
   }
 
-  apply(): void {
-    this._paused = true;
+  apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
+    this._paused = event.type === 'OnlineOrdersPaused';
   }
 
   private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
