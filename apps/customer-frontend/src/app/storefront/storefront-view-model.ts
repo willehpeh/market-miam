@@ -165,7 +165,7 @@ function marketHours(market: UpcomingMarket): string {
   return start && end ? `${start} – ${end}` : start || end;
 }
 
-function formatHour(time?: string): string {
+export function formatHour(time?: string): string {
   if (!time) {
     return '';
   }
