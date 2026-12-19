@@ -28,7 +28,10 @@ import { OrderFacade } from './order.facade';
             <p class="text-lg text-ink">{{ vendor }} a 10 minutes pour accepter.</p>
             <p class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
             @if (confirmingTheCancel()) {
-              <button type="button" class="bg-danger py-3 text-base hover:bg-danger" (click)="cancel()">Oui, annuler</button>
+              <div class="flex items-center gap-3">
+                <button type="button" class="flex-1 bg-danger py-3 text-base hover:bg-danger" (click)="cancel()">Oui, annuler</button>
+                <button type="button" class="quiet flex-1" (click)="confirmingTheCancel.set(false)">Garder ma commande</button>
+              </div>
             } @else {
               <button type="button" class="quiet" (click)="confirmingTheCancel.set(true)">Annuler la commande</button>
             }
