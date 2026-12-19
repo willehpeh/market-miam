@@ -15,6 +15,7 @@ import {
   OnlineOrdersPauseView,
   PauseForMinutes,
   PauseOnlineOrders,
+  PauseUntilResumed,
   RefuseOrder,
 } from '@market-miam/ordering';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';
@@ -60,7 +61,7 @@ export class OrdersController {
     @Body(shapeOf(PauseRequest)) { minutes }: z.infer<typeof PauseRequest>,
   ): Promise<void> {
     return this.commands.execute(
-      new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), new PauseForMinutes(minutes ?? 0)),
+      new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), minutes === undefined ? new PauseUntilResumed() : new PauseForMinutes(minutes)),
     );
   }
 
