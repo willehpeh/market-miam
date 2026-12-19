@@ -69,7 +69,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the storefront's status page, its two slices left (decided 2026-12-18): (b) the customer's cancel, from frame 2 of
+3. the storefront's status page, its two slices left (decided 2026-12-18): (b) the customer's cancel, specs in `docs/CANCEL-SPECS.md`, from frame 2 of
    [`design/storefront-status-wireframes.html`](docs/design/storefront-status-wireframes.html), its dashed button; (c) a
    sold-out variant shown as such, from `soldOutVariantIds`, matched by each variant's `id`, and a dish with every
    variant sold out greyed whole; the basket refused as `paused`, saying until when from the live day's `pause`
