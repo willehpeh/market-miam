@@ -310,10 +310,7 @@ export class OrderBook extends Aggregate {
         const refundId = new RefundId(event.payload.refundId);
         const payment = this.capturedPaymentOf(new OrderId(event.payload.orderId));
         payment.refund(refundId, new Amount(event.payload.amount));
-        const order = this.placedOrderOf(event.payload);
-        if (order.isEndedForRefund() || (order.isCollectable() && payment.isRefundedInFull())) {
-          order.endWith(refundId);
-        }
+        this._placedOrders.get(event.payload.orderId)?.refund(refundId, payment);
         break;
       }
       case 'RefundFailed':
