@@ -1,16 +1,14 @@
-import { Email } from '@market-miam/common';
 import { VendorMarketDay } from '../order';
-import { Subdomain } from '../published-storefronts';
-import { Stall } from './stall';
+import { Stall, StallDetails } from './stall';
 import { Stalls } from './stalls';
 
-type StallSeed = { vendorId: string; marketId: string; name: string; market: string; subdomain: string; replyTo?: string };
+type StallSeed = StallDetails & { vendorId: string; marketId: string };
 
 export class InMemoryStalls implements Stalls {
   private readonly stalls = new Map<string, Stall>();
 
-  open({ vendorId, marketId, name, market, subdomain, replyTo }: StallSeed): void {
-    this.stalls.set(`${vendorId}/${marketId}`, new Stall(name, market, new Subdomain(subdomain), replyTo === undefined ? undefined : new Email(replyTo)));
+  open({ vendorId, marketId, ...details }: StallSeed): void {
+    this.stalls.set(`${vendorId}/${marketId}`, Stall.from(details));
   }
 
   async on(day: VendorMarketDay): Promise<Stall> {
