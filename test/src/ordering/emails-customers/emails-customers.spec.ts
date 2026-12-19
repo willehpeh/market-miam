@@ -43,4 +43,13 @@ describe('Emails Customers', () => {
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
     }]);
   });
+
+  it('gives no reply address for a stall with none', async () => {
+    stalls.open({ vendorId: 'vendor-id', marketId: 'market-id', name: 'Chez Marie', market: 'Marché de Belleville', subdomain: 'chez-marie' });
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    expect(emails.received().map(({ stall }) => stall)).toEqual([{ name: 'Chez Marie', market: 'Marché de Belleville' }]);
+  });
 });
