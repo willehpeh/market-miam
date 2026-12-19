@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrderAddress } from './order';
-import { FollowOrder, LeaveOrder } from './order.actions';
+import { CancelOrder, FollowOrder, LeaveOrder } from './order.actions';
 import { OrderFacade } from './order.facade';
 import { orderFeature } from './order.state';
 
@@ -17,5 +17,9 @@ export class StoreOrderFacade implements OrderFacade {
 
   leave(): void {
     this.store.dispatch(LeaveOrder());
+  }
+
+  cancel(): void {
+    this.store.dispatch(CancelOrder());
   }
 }

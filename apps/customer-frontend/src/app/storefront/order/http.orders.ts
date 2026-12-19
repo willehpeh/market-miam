@@ -8,13 +8,21 @@ import { FollowedOrder, OrderAddress, Orders } from './order';
 export class HttpOrders implements Orders {
   private readonly http = inject(HttpClient);
 
-  at(subdomain: string, { marketId, date, orderId }: OrderAddress): Observable<FollowedOrder> {
+  at(subdomain: string, address: OrderAddress): Observable<FollowedOrder> {
     return this.http
-      .get<FollowedOrder>(`${environment.apiBaseUrl}/api/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}`)
+      .get<FollowedOrder>(this.addressOf(subdomain, address))
       .pipe(
         catchError((response: HttpErrorResponse) =>
           response.status === HttpStatusCode.NotFound ? of({ state: 'not-yet-known' } as const) : throwError(() => response),
         ),
       );
+  }
+
+  cancel(subdomain: string, address: OrderAddress): Observable<void> {
+    return this.http.post<void>(`${this.addressOf(subdomain, address)}/cancel`, null);
+  }
+
+  private addressOf(subdomain: string, { marketId, date, orderId }: OrderAddress): string {
+    return `${environment.apiBaseUrl}/api/public/storefront/${subdomain}/orders/${marketId}/${date}/${orderId}`;
   }
 }
