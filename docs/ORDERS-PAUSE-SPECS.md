@@ -51,7 +51,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 
 - The day refuses the pause itself (2026-12-19): the handler sends `refusePause()` to the trading day, through the
   `PausableDay` interface, and knows no reasons. `ScheduledTradingDay` throws `MarketDayNotTodayError`,
-  `MarketDayClosedError` or `MarketDayEndedError`, in that order. `Stand` says whether its day is today, filled by the
+  `MarketDayClosedError` or `MarketDayEndedError`, in that order; `NoTradingDay`, a day the calendar does not hold, throws the first. `Stand` says whether its day is today, filled by the
   api's `MarketDaysTradingDays` from the phase (`future` and `past` are another day). Rejected: the handler reading
   today from the `Clock`, two answers to one question around midnight; no refusals in Ordering, a stray request could
   leave a future day paused from its first minute.
@@ -61,8 +61,6 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 
 Spec 1, in `test/src/ordering/pause-online-orders/pause-online-orders.spec.ts`: built. Next, spec 2, then specs 3 to 9
 and the deletion.
-
-Open, for the owner: `NoTradingDay`, a day the calendar does not hold, refuses no pause; no spec asks it to.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.

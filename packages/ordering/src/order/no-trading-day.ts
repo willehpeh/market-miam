@@ -4,6 +4,7 @@ import { BasketRefusedError } from './basket-refused.error';
 import { Quote } from './quote';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
+import { MarketDayNotTodayError } from './market-day-not-today.error';
 import { PausableDay } from './pausable-day';
 
 export class NoTradingDay implements TradingDay, EndingDay, PausableDay {
@@ -20,7 +21,7 @@ export class NoTradingDay implements TradingDay, EndingDay, PausableDay {
   }
 
   refusePause(): void {
-    return;
+    throw new MarketDayNotTodayError();
   }
 
   hasEnded(): boolean {
