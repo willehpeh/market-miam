@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -247,5 +247,13 @@ describe('Emails Customers', () => {
     await subscription.poll();
 
     expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_captured' })]);
+  });
+
+  it('tells the customer of a refund in full after collection how much went back to their card, the order still collected', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderCollected(), paymentRefunded({ refundId: 're_after', amount: 1850 }));
+
+    await subscription.poll();
+
+    expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_after', amount: 1850 })]);
   });
 });
