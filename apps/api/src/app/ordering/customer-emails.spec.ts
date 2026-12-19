@@ -11,6 +11,8 @@ import { TUESDAY } from '../testing/planned-tuesday';
 import { customerEmail, TuesdayAtBelleville } from './tuesday-at-belleville';
 import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './uncollected-orders-sweep';
 
+const AFTER_THE_DAYS_END = '2026-06-23T12:31:00.000Z';
+
 describe('Emailing customers', () => {
   let app: INestApplication;
   let emails: InMemoryCustomerEmails;
@@ -68,5 +70,18 @@ describe('Emailing customers', () => {
     await app.get(Subscriptions).drain();
 
     expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-1', to: customerEmail, code }));
+  });
+
+  it.each([
+    { kind: 'order-handed-over-without-code', after: () => vendor.handOverWithoutCode('market-1', 'order-1').expect(204) },
+    { kind: 'order-left-uncollected', after: () => { clock.moveTo(AFTER_THE_DAYS_END); sweepTicks.next(); } },
+  ])('emails the customer of an order paid then $kind', async ({ kind, after }) => {
+    await belleville.payAnOrder();
+    await app.get(Subscriptions).drain();
+
+    await after();
+    await app.get(Subscriptions).drain();
+
+    expect(emails.sent(kind)).toEqual([expect.objectContaining({ orderId: 'order-1', to: customerEmail })]);
   });
 });
