@@ -70,7 +70,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
+   *Customer emails*, *Vendor pushes*); the customer emails in six slices, the first, the order received, specs in
+   [`docs/CUSTOMER-EMAILS-SPECS.md`](docs/CUSTOMER-EMAILS-SPECS.md); a payment captured by hand told to the vendor by push and by email, and to
    the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); frame 8's
    sentence telling the vendor the customer is emailed of a hand-over without the code (decided 2026-12-17); the
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
