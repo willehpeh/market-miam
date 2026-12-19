@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Alert } from '../../core/alert';
 import { Euros } from '../../core/euros';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
@@ -11,12 +12,15 @@ import { OrderFacade } from './order.facade';
 @Component({
   selector: 'app-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       @let vendor = storefront.name;
       <app-back-to-storefront-header [name]="vendor" />
       <div class="flex flex-col gap-4 px-5 py-6 lg:px-8 lg:py-10">
+        @if (cancelTooLate()) {
+          <app-alert>Trop tard pour annuler : votre commande a changé entre-temps.</app-alert>
+        }
         @switch (frame()) {
           @case ('sending') {
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande en route</h1>
@@ -131,6 +135,7 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly paidFor = computed(() => isPaidFor(this.frame()));
   protected readonly confirmingTheCancel = signal(false);
   protected readonly cancelSending = computed(() => this.order.cancellation() === 'sending');
+  protected readonly cancelTooLate = computed(() => this.order.cancellation() === 'too-late');
 
   constructor() {
     inject(BasketFacade).ordered();
