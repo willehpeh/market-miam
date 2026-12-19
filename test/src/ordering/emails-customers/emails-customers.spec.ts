@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, StorefrontAddresses } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from '../order-events';
 
@@ -51,5 +51,12 @@ describe('Emails Customers', () => {
     await subscription.poll();
 
     expect(emails.received().map(({ stall }) => stall)).toEqual([{ name: 'Chez Marie', market: 'Marché de Belleville' }]);
+  });
+
+  it('emails nothing once the customer’s address can no longer be read', async () => {
+    given(orderPlaced({ customerEmail: SHREDDED }));
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.received()).toEqual([]);
   });
 });

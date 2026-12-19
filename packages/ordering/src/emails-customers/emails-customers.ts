@@ -1,5 +1,5 @@
 import { Email, Instant } from '@market-miam/common';
-import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { CustomerEmails, OrderReceived } from '../customer-emails';
 import { OrderId, OrderPlaced, VendorMarketDay } from '../order';
 import { StorefrontAddresses } from '../published-storefronts';
@@ -14,6 +14,9 @@ export class EmailsCustomers implements Processor {
   ) {}
 
   async handle({ payload }: StoredEvent<OrderPlaced>): Promise<void> {
+    if (payload.customerEmail === SHREDDED) {
+      return;
+    }
     const day = VendorMarketDay.from(payload);
     const orderId = new OrderId(payload.orderId);
     const stall = await this.stalls.on(day);
