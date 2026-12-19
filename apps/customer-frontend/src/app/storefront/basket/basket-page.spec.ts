@@ -294,6 +294,20 @@ describe('BasketPage', () => {
     expect(ordering.checkOuts()).toBe(0);
   });
 
+  it('says the pause rather than the refusal once Ordering refused the order as paused', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).refuseTheOrder('paused');
+    const page = await open(CHEZ_MARIE, basket, ordering);
+    page.acceptTerms().order();
+
+    ordering.pauseOnlineOrders({ until: '11:20' });
+    page.detectChanges();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(page.orderButton()).toHaveAccessibleDescription(/11h20/);
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
