@@ -4,6 +4,8 @@ import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { BrevoEmail } from './brevo-email';
 import { OrderEndedEmail } from './order-ended-email';
+import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
+import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
 
@@ -28,12 +30,14 @@ export class BrevoCustomerEmails implements CustomerEmails {
     await this.send(new BrevoEmail('order-paid', snapshot, new OrderPaidEmail(snapshot)));
   }
 
-  async orderHandedOverWithoutCode(_handedOver: OrderHandedOverWithoutCode): Promise<void> {
-    return;
+  async orderHandedOverWithoutCode(handedOver: OrderHandedOverWithoutCode): Promise<void> {
+    const snapshot = handedOver.value();
+    await this.send(new BrevoEmail('order-handed-over-without-code', snapshot, new OrderHandedOverWithoutCodeEmail(snapshot)));
   }
 
-  async orderLeftUncollected(_leftUncollected: OrderLeftUncollected): Promise<void> {
-    return;
+  async orderLeftUncollected(leftUncollected: OrderLeftUncollected): Promise<void> {
+    const snapshot = leftUncollected.value();
+    await this.send(new BrevoEmail('order-left-uncollected', snapshot, new OrderLeftUncollectedEmail(snapshot)));
   }
 
   private async send(email: BrevoEmail): Promise<void> {
