@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { CustomerEmailsUnreachableError, OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
@@ -63,5 +63,18 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
 
     await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
     expect(brevo.sent()).toHaveLength(1);
+  });
+
+  it.each([500, 503, 429])('throws for the subscription to try again when Brevo answers %i', async (status) => {
+    brevo.answerEveryCallWith(status);
+
+    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(CustomerEmailsUnreachableError);
+  });
+
+  it('throws for the subscription to try again when Brevo cannot be reached', async () => {
+    await brevo.stop();
+
+    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(CustomerEmailsUnreachableError);
+    await brevo.start();
   });
 });
