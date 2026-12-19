@@ -222,5 +222,32 @@ describe('Order', () => {
       expect(order.followed()).toEqual(AWAITING_ANSWER);
       expect(order.cancellation()).toBe('not-sent');
     });
+
+    it('forgets a cancel that was not sent once it cancels again', () => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+      cancel();
+      httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).error(new ProgressEvent('error'));
+
+      cancel();
+
+      expect(order.cancellation()).toBe('sending');
+      httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 204, statusText: 'No Content' });
+    });
+
+    it('forgets a cancel that came too late once it follows another order', () => {
+      visit();
+      order.follow(ORDER_PAGE);
+      answer(AWAITING_ANSWER);
+      cancel();
+      httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 409, statusText: 'Conflict' });
+      answer(ACCEPTED);
+
+      order.follow({ ...ORDER_PAGE, orderId: 'order-2' });
+
+      expect(order.cancellation()).toBe('idle');
+      httpCtrl.expectOne(({ url }) => url.endsWith('/orders/belleville/2026-06-23/order-2')).flush(AWAITING_ANSWER);
+    });
   });
 });
