@@ -1,7 +1,14 @@
+import { Instant } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
+
+class PauseUntilResumed implements PauseLength {
+  endFrom(start: Instant): Instant {
+    return start;
+  }
+}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -28,6 +35,17 @@ describe('Pause Online Orders', () => {
           until: '2026-11-21T10:20:00.000Z',
         },
         metadata: expect.objectContaining({ vendorId: 'vendor-id' }),
+      }),
+    ]);
+  });
+
+  it('pauses online orders until resumed, recording no end', async () => {
+    await pauseAt('2026-11-21T10:00:00.000Z', new PauseUntilResumed());
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'OnlineOrdersPaused',
+        payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z' },
       }),
     ]);
   });
