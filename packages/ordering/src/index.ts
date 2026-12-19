@@ -51,3 +51,4 @@ export * from './personal-data';
 export * from './customer-details-erasures';
 export * from './erase-customer-details';
 export * from './resume-online-orders';
+export * from './find-online-orders-pause';

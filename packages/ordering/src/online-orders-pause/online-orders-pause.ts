@@ -3,6 +3,7 @@ import { Aggregate } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
 import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { NoPause } from './no-pause';
+import { OnlineOrdersPauseView } from './online-orders-pause-view';
 import { OpenEndedPause } from './open-ended-pause';
 import { PauseInForce } from './pause-in-force';
 import { PauseLength } from './pause-length';
@@ -23,6 +24,10 @@ export class OnlineOrdersPause extends Aggregate {
     if (this._inForce.holdsAt(resumedAt)) {
       this.raise(this.resumed(resumedAt));
     }
+  }
+
+  viewAt(instant: Instant): OnlineOrdersPauseView {
+    return this._inForce.viewAt(instant);
   }
 
   streamId(): string {
