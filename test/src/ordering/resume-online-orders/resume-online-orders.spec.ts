@@ -19,6 +19,12 @@ describe('Resume Online Orders', () => {
     version: 1,
   });
 
+  const pausedUntil = (until: string): OnlineOrdersPaused => ({
+    type: 'OnlineOrdersPaused',
+    payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z', until },
+    version: 1,
+  });
+
   const resumed = (): OnlineOrdersResumed => ({
     type: 'OnlineOrdersResumed',
     payload: { marketId: 'market-id', date: '2026-11-21', resumedAt: '2026-11-21T10:05:00.000Z' },
@@ -52,6 +58,14 @@ describe('Resume Online Orders', () => {
 
   it('records nothing for a day resumed already', async () => {
     given(pausedUntilResumed(), resumed());
+
+    await resumeAt('2026-11-21T10:10:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('records nothing for a day whose timed pause has run out', async () => {
+    given(pausedUntil('2026-11-21T10:10:00.000Z'));
 
     await resumeAt('2026-11-21T10:10:00.000Z');
 
