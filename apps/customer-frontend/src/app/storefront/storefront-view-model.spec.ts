@@ -341,6 +341,10 @@ describe('toViewModel', () => {
         { id: 'pepperoni-id', soldOut: false },
       ]);
     });
+
+    it('prices the dish from the lowest of the variants still on sale', () => {
+      expect(featuredWith({ pizza: ['margherita-id'] }).price.label()).toBe('dès 12,00 €');
+    });
   });
 
   // The featured card is where the trip is decided — before leaving home, which is exactly
