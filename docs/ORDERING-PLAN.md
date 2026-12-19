@@ -404,7 +404,10 @@ Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's sc
   agreed 2026-12-18): nine frames by what happened to the order and the customer's money, a cancelled order's reason
   by what the customer can do next, the code in three pairs with the order's lines and total; the page asks again every
   30 seconds while the order can change on its own and when it comes back into view, gives a 404 up after 2 minutes, and
-  keeps what it shows through a failed request. The emails, when they come, link to it rather than replace it.
+  keeps what it shows through a failed request. The emails, when they come, link to it rather than replace it. The
+  customer's cancel, built 2026-12-19, only while the order awaits the vendor's answer: two taps in place, no
+  optimistic update since a cancel racing the acceptance is refused as a matter of course; too late, the order asked
+  again and the customer alerted; not sent, the customer alerted and the order left as it was.
   Wireframes of the basket, lo-fi, their third draft agreed for slice 1 on 2026-11-29: [`design/storefront-basket-wireframes.html`](design/storefront-basket-wireframes.html) (font inlined), rendered as `design/storefront-basket-wireframes-01-vitrine.png` to `-13-vide.png`, with `-02b-fiche-panier.png` and `-03b-fiche-variantes-panier.png` added on 2026-12-04. Decided: a dish is added only from its sheet; on 2026-11-29, slice 1's choices: no message on adding, a floating basket button with the number of dishes and the total, nothing new before the market opens, and the basket as a page of its own, led back from by the storefront's own header, empty when opened directly; and copy that agrees with no dish's name. The page lists the choices still open, each decided with its behaviour; the copy before *Commander* waits on the lawyer's A1.
 - Allergens per dish (INCO 1169/2011 art. 14).
 - Per-vendor CGV page; prices TTC.
