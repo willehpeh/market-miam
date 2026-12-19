@@ -3,6 +3,7 @@ import { CustomerEmails, OrderEnded, OrderHandedOverWithoutCode, OrderLeftUncoll
 import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { BrevoEmail } from './brevo-email';
+import { IdempotencyKey } from './idempotency-key';
 import { OrderEndedEmail } from './order-ended-email';
 import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
 import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
@@ -49,7 +50,7 @@ export class BrevoCustomerEmails implements CustomerEmails {
 
   async refundMade(made: RefundMade): Promise<void> {
     const snapshot = made.value();
-    await this.send(new BrevoEmail('refund-made', snapshot, new RefundMadeEmail(snapshot)));
+    await this.send(new BrevoEmail('refund-made', snapshot, new RefundMadeEmail(snapshot), IdempotencyKey.of(snapshot.orderId, 'refund-made', snapshot.refundId)));
   }
 
   private async send(email: BrevoEmail): Promise<void> {
