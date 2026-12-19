@@ -1,21 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { OrderEmailSnapshot } from '@market-miam/ordering';
-
-class OrderLeftUncollectedEmail {
-  constructor(private readonly leftUncollected: OrderEmailSnapshot) {}
-
-  subject(): string {
-    return '';
-  }
-
-  text(): string {
-    return '';
-  }
-
-  html(): string {
-    return '';
-  }
-}
+import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 
 const STATUS_PAGE = 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id';
 
