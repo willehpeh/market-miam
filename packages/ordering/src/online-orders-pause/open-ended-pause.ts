@@ -7,6 +7,6 @@ export class OpenEndedPause implements PauseInForce {
   }
 
   viewAt(): OnlineOrdersPauseView {
-    return { kind: 'none' };
+    return { kind: 'until-resumed' };
   }
 }
