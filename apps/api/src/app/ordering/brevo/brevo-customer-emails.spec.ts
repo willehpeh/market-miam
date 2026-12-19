@@ -57,4 +57,11 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
 
     expect(brevo.sent()[0]).not.toHaveProperty('replyTo');
   });
+
+  it('takes an email Brevo already has under its key as sent', async () => {
+    await emails.orderReceived(orderReceived());
+
+    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
+    expect(brevo.sent()).toHaveLength(1);
+  });
 });
