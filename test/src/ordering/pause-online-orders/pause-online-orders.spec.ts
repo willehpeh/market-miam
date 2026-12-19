@@ -1,7 +1,12 @@
+import { DomainError } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
+
+class InvalidPauseLengthError extends DomainError {
+  override readonly name = 'InvalidPauseLengthError';
+}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -41,5 +46,9 @@ describe('Pause Online Orders', () => {
         payload: { marketId: 'market-id', date: '2026-11-21', pausedAt: '2026-11-21T10:00:00.000Z' },
       }),
     ]);
+  });
+
+  it('refuses a pause of no minutes', () => {
+    expect(() => new PauseForMinutes(0)).toThrow(InvalidPauseLengthError);
   });
 });
