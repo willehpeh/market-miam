@@ -52,7 +52,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 ## Where building stands
 
 Spec 1, in `test/src/ordering/pause-online-orders/pause-online-orders.spec.ts`: built, the pause for minutes, the
-pause until resumed, the refusal of no minutes. Next, each its own red: a length below zero; a fraction of a minute; a
+pause until resumed, and the refused lengths as one table (none, below zero, a fraction). Next, each its own red: a
 new pause replacing an earlier one, and a day not yet opened, both likely passing early; the three refusals asked of
 `TradingDays`. Then specs 2 to 9 and the deletion.
 
