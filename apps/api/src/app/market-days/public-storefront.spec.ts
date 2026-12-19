@@ -316,6 +316,18 @@ describe('Public storefront', () => {
     });
   });
 
+  it("answers today's market's online orders paused, with the time they resume", async () => {
+    await seedStorefront([opened, infoEdited, coverSet, published]);
+    await seedSchedule([scheduleRegistered]);
+    await seedMarketDay('market-1', '2026-06-23', [
+      { type: 'MarketDayMenuSet', payload: { itemIds: [], marketId: 'market-1', date: '2026-06-23' }, version: 1 },
+      { type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date: '2026-06-23', time: '10:55', until: '11:20' }, version: 1 },
+    ]);
+
+    const res = await request(app.getHttpServer()).get('/public/storefront/acme').expect(200);
+    expect(res.body.upcomingMarkets[0]).toMatchObject({ date: '2026-06-23', pause: { until: '11:20' } });
+  });
+
   it('answers each variant’s id, on the carte and a market day’s menu', async () => {
     await seedStorefront([opened, infoEdited, coverSet, published]);
     await seedSchedule([scheduleRegistered]);
