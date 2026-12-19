@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, StorefrontAddresses } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -65,5 +65,20 @@ describe('Emails Customers', () => {
     await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent()).toHaveLength(1);
+  });
+
+  it('tells the customer of an order refused that it ended, at the address it was placed with', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderRefused());
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual({
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      reason: 'refused',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    });
   });
 });
