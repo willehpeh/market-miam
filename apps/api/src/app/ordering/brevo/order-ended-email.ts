@@ -59,7 +59,7 @@ export class OrderEndedEmail implements CustomerEmailWords {
       case 'released':
         return `Votre banque a levé la réservation de votre carte : votre commande pour ${day} est annulée.`;
       case 'not-placed':
-        return `${stall.name} n'a pas pu prendre votre commande pour ${day} : la carte a changé pendant votre paiement.`;
+        return `${stall.name} n'a pas pu prendre votre commande pour ${day}. Votre page de commande vous dit pourquoi.`;
       default:
         return reason satisfies never;
     }
