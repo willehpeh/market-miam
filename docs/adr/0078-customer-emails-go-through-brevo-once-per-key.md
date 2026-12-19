@@ -17,8 +17,13 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   method per email, each taking its own value object (`OrderReceived`); the stall's name, its market, its storefront's
   subdomain and its reply address come through the `Stalls` port, which the api answers from Market Days'
   `FindStall`, the one query Ordering's contract with Market Days gains. An address no longer readable sends nothing.
-- **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, sent as
-  `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
+- **One email for every unpaid ending** (2026-12-19), `orderEnded(OrderEnded)`, its reason a value (`refused`,
+  `closed`, `expired`, `cancelled`, `withdrawn`, `released`, `not-placed`) the api words by an exhaustive `switch`, a
+  data union crossing the port. Its address is read from the order's `OrderPlaced` in the day's book, through the store
+  that decrypts it. `OrderNotPlaced` records the address under the day's key during its day only: one recorded after
+  midnight, Paris time, holds none and sends nothing. Its email sends the customer to the status page for the reason.
+- **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, so an order's
+  received and ended emails each go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
   taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
 - **The words live in the repo**: each email a class in the api building its subject, text and plain HTML, every value
   escaped, wording that agrees with no vendor-written name. Sent from the stall's name on `CUSTOMER_EMAILS_SENDER`,
@@ -36,7 +41,10 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 
 ## Rejected
 
-Recording each email as an event, still twice on a crash between the send and the record; Brevo's templates, outside
+Recording each email as an event, still twice on a crash between the send and the record; an email per ending event,
+six alike; a view keyed by order holding the address, personal data outside its stream; the address copied into every
+ending event; no email for an order not placed, the customer perhaps closing the status page first; a line per reason
+not placed, six to keep in step with the page; Brevo's templates, outside
 review and specs; Market Miam's no-reply as the sender; retrying every refusal, one bad address holding every email;
 skipping every failure, an outage losing them; the api alone sending, outside the use-case specs; Ordering reading
 three of Market Days' views.
