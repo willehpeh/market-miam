@@ -34,4 +34,8 @@ describe('Find Online Orders Pause', () => {
 
     expect(await pauseAt('2026-11-21T10:20:00.000Z')).toEqual({ kind: 'none' });
   });
+
+  it('answers no pause on a day never paused', async () => {
+    expect(await pauseAt('2026-11-21T10:10:00.000Z')).toEqual({ kind: 'none' });
+  });
 });
