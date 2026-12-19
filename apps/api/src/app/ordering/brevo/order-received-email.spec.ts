@@ -24,4 +24,10 @@ describe('The order received email', () => {
       expect(body).toContain('12 h 52');
     }
   });
+
+  it('escapes the vendor’s own words in its HTML', () => {
+    const email = new OrderReceivedEmail(received({ stall: { name: 'Chez <b>Marie</b>', market: 'Marché "Belleville" & co' } }));
+
+    expect(email.html()).not.toMatch(/<b>|"Belleville"| & co/);
+  });
 });
