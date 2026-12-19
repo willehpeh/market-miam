@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderNotPlaced, orderPlaced, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -169,6 +169,20 @@ describe('Emails Customers', () => {
     await subscription.poll();
 
     expect(emails.sent('order-handed-over-without-code')).toEqual([{
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    }]);
+  });
+
+  it('tells the customer of an order left uncollected that its stall recorded no hand-over, at the address it was placed with', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken(), orderNotCollected());
+
+    await subscription.poll();
+
+    expect(emails.sent('order-left-uncollected')).toEqual([{
       orderId: 'order-id',
       to: 'marie@example.test',
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
