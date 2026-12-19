@@ -128,4 +128,13 @@ describe('Emails Customers', () => {
     await expect(subscription.poll()).resolves.toBeUndefined();
     expect(emails.sent()).toEqual([]);
   });
+
+  it('emails the customer once that the stall received the order and once that it ended, both handled twice', async () => {
+    given(orderPlaced(), orderRefused());
+
+    await subscription.poll();
+    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+
+    expect(emails.sent()).toHaveLength(2);
+  });
 });
