@@ -1,4 +1,5 @@
 import { OrderEnded } from './order-ended';
+import { OrderHandedOverWithoutCode } from './order-handed-over-without-code';
 import { OrderPaid } from './order-paid';
 import { OrderReceived } from './order-received';
 
@@ -8,4 +9,6 @@ export abstract class CustomerEmails {
   abstract orderEnded(email: OrderEnded): Promise<void>;
 
   abstract orderPaid(email: OrderPaid): Promise<void>;
+
+  abstract orderHandedOverWithoutCode(email: OrderHandedOverWithoutCode): Promise<void>;
 }

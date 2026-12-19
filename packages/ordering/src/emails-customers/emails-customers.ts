@@ -1,10 +1,11 @@
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderPaid, OrderReceived } from '../customer-emails';
+import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderPaid, OrderReceived } from '../customer-emails';
 import {
   CollectionCode,
   OrderBooks,
   OrderCancelled,
+  OrderCollectedWithoutCode,
   OrderExpired,
   OrderId,
   OrderNotPlaced,
@@ -42,7 +43,7 @@ export class EmailsCustomers implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken>): Promise<void> {
+  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollectedWithoutCode>): Promise<void> {
     switch (event.type) {
       case 'OrderPlaced':
         return this.orderReceived(event.payload);
@@ -57,11 +58,13 @@ export class EmailsCustomers implements Processor {
         return this.orderEnded(event.payload, ENDINGS[event.type]);
       case 'PaymentTaken':
         return this.orderPaid(event.payload);
+      case 'OrderCollectedWithoutCode':
+        return this.orderHandedOverWithoutCode(event.payload);
     }
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken'];
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollectedWithoutCode'];
   }
 
   private async orderReceived(payload: OrderPlaced['payload']): Promise<void> {
@@ -88,6 +91,11 @@ export class EmailsCustomers implements Processor {
       return;
     }
     await this.emails.orderPaid(new OrderPaid(await this.orderEmail(payload, to), new CollectionCode(payload.code)));
+  }
+
+  private async orderHandedOverWithoutCode(payload: OrderOfTheDay): Promise<void> {
+    const to = await this.customerEmailOf(payload);
+    await this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(await this.orderEmail(payload, to)));
   }
 
   private async customerEmailOf(payload: OrderOfTheDay): Promise<string> {
