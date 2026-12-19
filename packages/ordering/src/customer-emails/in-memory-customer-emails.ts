@@ -5,10 +5,11 @@ import { OrderHandedOverWithoutCode } from './order-handed-over-without-code';
 import { OrderLeftUncollected } from './order-left-uncollected';
 import { OrderPaid, OrderPaidSnapshot } from './order-paid';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
-import { OrderRefunded, OrderRefundedSnapshot } from './order-refunded';
-import { RefundMade, RefundMadeSnapshot } from './refund-made';
+import { OrderRefunded } from './order-refunded';
+import { RefundEmailSnapshot } from './refund-email';
+import { RefundMade } from './refund-made';
 
-type SentEmail = OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot | OrderEmailSnapshot | OrderRefundedSnapshot | RefundMadeSnapshot;
+type SentEmail = OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot | OrderEmailSnapshot | RefundEmailSnapshot;
 
 export class InMemoryCustomerEmails implements CustomerEmails {
   private readonly delivered = new Map<string, { kind: string; email: SentEmail }>();

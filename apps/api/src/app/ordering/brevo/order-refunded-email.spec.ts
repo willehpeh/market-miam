@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { OrderRefundedSnapshot } from '@market-miam/ordering';
+import { RefundEmailSnapshot } from '@market-miam/ordering';
 import { OrderRefundedEmail } from './order-refunded-email';
 
 const STATUS_PAGE = 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id';
 
-const refunded = (): OrderRefundedSnapshot => ({
+const refunded = (): RefundEmailSnapshot => ({
   orderId: 'order-id',
   to: 'customer@example.test',
   stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },

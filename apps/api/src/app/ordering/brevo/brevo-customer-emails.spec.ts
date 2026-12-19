@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { Amount, CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { Amount, CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
@@ -38,9 +38,9 @@ const orderEnded = (): OrderEnded => new OrderEnded(orderEmail(), 'refused');
 
 const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
 
-const orderRefunded = (refundId = 're_full'): OrderRefunded => new OrderRefunded(orderEmail(), new RefundId(refundId), new Amount(1850));
+const orderRefunded = (refundId = 're_full'): OrderRefunded => new OrderRefunded(new RefundEmail(orderEmail(), new RefundId(refundId), new Amount(1850)));
 
-const refundMade = (refundId = 're_part'): RefundMade => new RefundMade(orderEmail(), new RefundId(refundId), new Amount(450));
+const refundMade = (refundId = 're_part'): RefundMade => new RefundMade(new RefundEmail(orderEmail(), new RefundId(refundId), new Amount(450)));
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
   let brevo: FakeBrevo;

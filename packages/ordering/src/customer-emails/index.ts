@@ -4,6 +4,7 @@ export * from './order-ended';
 export * from './order-paid';
 export * from './order-handed-over-without-code';
 export * from './order-left-uncollected';
+export * from './refund-email';
 export * from './order-refunded';
 export * from './refund-made';
 export * from './customer-emails';
