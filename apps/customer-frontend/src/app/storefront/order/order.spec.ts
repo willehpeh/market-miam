@@ -18,8 +18,6 @@ const AWAITING_ANSWER = {
 
 const ACCEPTED = { ...AWAITING_ANSWER, state: 'accepted' };
 
-type FollowingTheCancel = OrderFacade & { cancellation(): string };
-
 const isCancel = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1/cancel');
 
 const isOrderRead = (url: string) => url.endsWith('/api/public/storefront/acme/orders/belleville/2026-06-23/order-1');
@@ -192,7 +190,7 @@ describe('Order', () => {
 
       cancel();
 
-      expect((order as FollowingTheCancel).cancellation()).toBe('sending');
+      expect(order.cancellation()).toBe('sending');
       httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 204, statusText: 'No Content' });
     });
   });

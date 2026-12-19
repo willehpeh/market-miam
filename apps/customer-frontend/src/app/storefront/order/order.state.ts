@@ -1,15 +1,17 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { cancelled, FollowedOrder, NOT_YET_KNOWN, OrderAddress } from './order';
-import { FollowOrder, OrderAnswered, OrderCancelled } from './order.actions';
+import { Cancellation, cancelled, FollowedOrder, NOT_YET_KNOWN, OrderAddress } from './order';
+import { CancelOrder, FollowOrder, OrderAnswered, OrderCancelled } from './order.actions';
 
 export interface OrderState {
   address: OrderAddress | null;
   followed: FollowedOrder;
+  cancellation: Cancellation;
 }
 
 export const initialState: OrderState = {
   address: null,
   followed: NOT_YET_KNOWN,
+  cancellation: 'idle',
 };
 
 export const orderFeature = createFeature({
@@ -18,6 +20,7 @@ export const orderFeature = createFeature({
     initialState,
     on(FollowOrder, (state, { address }): OrderState => ({ ...state, address, followed: NOT_YET_KNOWN })),
     on(OrderAnswered, (state, { order }): OrderState => ({ ...state, followed: order })),
-    on(OrderCancelled, (state): OrderState => ({ ...state, followed: cancelled(state.followed) })),
+    on(CancelOrder, (state): OrderState => ({ ...state, cancellation: 'sending' })),
+    on(OrderCancelled, (state): OrderState => ({ ...state, followed: cancelled(state.followed), cancellation: 'idle' })),
   ),
 });

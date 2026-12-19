@@ -30,6 +30,8 @@ export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
 export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' } | { state: 'not-found' };
 
+export type Cancellation = 'idle' | 'sending';
+
 export const NOT_YET_KNOWN: FollowedOrder = { state: 'not-yet-known' };
 
 const GIVE_UP_AFTER_MS = 2 * 60_000;
