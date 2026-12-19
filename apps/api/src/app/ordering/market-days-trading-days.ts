@@ -18,6 +18,7 @@ import { VatRate } from '@market-miam/shared-kernel';
 
 const NOT_YET_OPEN_PHASES = ['due', 'future'];
 const ENDED_PHASES = ['over', 'past'];
+const OTHER_DAY_PHASES = ['future', 'past'];
 
 @Injectable()
 export class MarketDaysTradingDays implements TradingDays {
@@ -30,6 +31,7 @@ export class MarketDaysTradingDays implements TradingDays {
       return new NoTradingDay();
     }
     return new ScheduledTradingDay({
+      today: !OTHER_DAY_PHASES.includes(liveDay.phase),
       closed: liveDay.closed,
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),

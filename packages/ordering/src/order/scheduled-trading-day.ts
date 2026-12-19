@@ -13,6 +13,7 @@ import { PausableDay } from './pausable-day';
 
 export type Stand = {
   menu: Menu;
+  today: boolean;
   closed: boolean;
   opened: boolean;
   ended: boolean;
