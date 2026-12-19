@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Euros } from '../../core/euros';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
@@ -27,7 +27,11 @@ import { OrderFacade } from './order.facade';
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">En attente de {{ vendor }}</h1>
             <p class="text-lg text-ink">{{ vendor }} a 10 minutes pour accepter.</p>
             <p class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
-            <button type="button" class="quiet">Annuler la commande</button>
+            @if (confirmingTheCancel()) {
+              <button type="button" class="bg-danger py-3 text-base hover:bg-danger" (click)="cancel()">Oui, annuler</button>
+            } @else {
+              <button type="button" class="quiet" (click)="confirmingTheCancel.set(true)">Annuler la commande</button>
+            }
           }
           @case ('accepted') {
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande acceptée</h1>
@@ -122,6 +126,7 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
   protected readonly paidFor = computed(() => isPaidFor(this.frame()));
+  protected readonly confirmingTheCancel = signal(false);
 
   constructor() {
     inject(BasketFacade).ordered();
@@ -133,6 +138,10 @@ export class OrderPage implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.order.leave();
+  }
+
+  protected cancel(): void {
+    this.order.cancel();
   }
 
   protected euros(cents: number): string {
