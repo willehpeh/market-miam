@@ -72,13 +72,20 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - Cross-aggregate, known and accepted: Start Checkout and Place Order decide from a read of the pause's stream that
   the order book's version check does not cover. A pause landing between the read and the append is missed, and the
   order is placed; the vendor can refuse it.
+- Place Order asks the pause at the command's `placedAt`, the payment notice's own instant (2026-12-19): the handler
+  has no `Clock`, and a retried notice decides the same way each time.
+- The routes follow Ordering's own, on today (2026-12-19, by convention, not grilled): `POST orders/today/:marketId/pause`
+  with `{ minutes? }`, `POST orders/today/:marketId/resume`, `GET orders/today/:marketId/pause`. The route chooses
+  `PauseForMinutes` or `PauseUntilResumed`. A refusal answers 400 through the global `DomainErrorFilter`.
 
 ## Where building stands
 
-Specs 1 to 4: built. Next, spec 5, then specs 6 to 9 and the deletion.
+Specs 1 to 6: built. Next, spec 7, then specs 8 and 9 and the deletion.
 
-Until Place Order's rows have moved (spec 5), `pausedBy` keeps the stand's own `paused` beside the pause's answer;
-the deletion takes `Stand.paused` and the fake's `pause()` away.
+Temporary until the deletion: `pausedBy` keeps the stand's own `paused` beside the pause's answer, which the api's
+bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's
+(`pauseTodaysOnlineOrders`, `resumeTodaysOnlineOrders`, `todaysOnlineOrdersPause`), and the checkout api spec still
+pauses through the old ones.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
@@ -97,7 +104,8 @@ Ordering, `test/src/ordering`:
    after a resume, and once a timed pause has run out.
 4. Start Checkout: its three `paused` rows, seeded from the pause's own stream rather than the trading day's fake,
    pinning the order of refusals: taking no orders wins over paused, paused over sold out.
-5. Place Order: an order held before a pause landed is recorded as not placed, reason `paused`.
+5. Place Order: an order is not placed, reason `paused`, when the vendor paused while the customer paid. A new row;
+   the spec had none.
 
 The api, `apps/api/src/app/ordering`, last:
 
