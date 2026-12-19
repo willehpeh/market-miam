@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { orderAccepted, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, paymentTaken, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -136,5 +136,30 @@ describe('Emails Customers', () => {
     await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent()).toHaveLength(2);
+  });
+
+  it('tells the customer of an order paid its code, at the address it was placed with', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken({ code: '654321' }));
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual({
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      code: '654321',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    });
+  });
+
+  it.each([
+    { unreadable: 'address', history: [orderPlaced({ customerEmail: SHREDDED }), orderAccepted(), paymentTaken()] },
+    { unreadable: 'code', history: [orderPlaced(), orderAccepted(), paymentTaken({ code: SHREDDED })] },
+  ])('emails no code for an order paid once its $unreadable can no longer be read', async ({ history }) => {
+    given(...history);
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent().filter((email) => 'code' in email)).toEqual([]);
   });
 });

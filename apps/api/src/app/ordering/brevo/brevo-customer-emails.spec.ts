@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { CustomerEmailsUnreachableError, OrderEnded, OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderId, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { OrderEndedEmail } from './order-ended-email';
+import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
 
 const exporter = registerSpanCapture();
@@ -15,25 +16,23 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 const CHEZ_MARIE = new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'), new Email('contact@chezmarie.test'));
 
-const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
-  new OrderReceived(
+const BELLEVILLE = VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' });
+
+const orderEmail = (orderId = 'order-id', stall = CHEZ_MARIE): OrderEmail =>
+  new OrderEmail(
     new OrderId(orderId),
     new Email('customer@example.test'),
     stall,
-    VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' }),
-    new Instant('2026-11-21T11:52:00.000Z'),
+    BELLEVILLE,
     new Url(`https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/${orderId}`),
   );
 
-const orderEnded = (): OrderEnded =>
-  new OrderEnded(
-    new OrderId('order-id'),
-    new Email('customer@example.test'),
-    CHEZ_MARIE,
-    VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' }),
-    'refused',
-    new Url('https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id'),
-  );
+const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
+  new OrderReceived(orderEmail(orderId, stall), new Instant('2026-11-21T11:52:00.000Z'));
+
+const orderEnded = (): OrderEnded => new OrderEnded(orderEmail(), 'refused');
+
+const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
   let brevo: FakeBrevo;
@@ -82,6 +81,24 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       htmlContent: email.html(),
       headers: { idempotencyKey: expect.stringMatching(UUID) },
       tags: ['order-ended'],
+    }]);
+  });
+
+  it('sends the order paid from the stall’s name under a key of its own, apart from the same order’s received email', async () => {
+    const email = new OrderPaidEmail(orderPaid().value());
+    await emails.orderReceived(orderReceived());
+
+    await emails.orderPaid(orderPaid());
+
+    expect(brevo.sent()).toEqual([expect.anything(), {
+      sender: { name: 'Chez Marie', email: 'commandes@marketmiam.fr' },
+      replyTo: { email: 'contact@chezmarie.test' },
+      to: [{ email: 'customer@example.test' }],
+      subject: email.subject(),
+      textContent: email.text(),
+      htmlContent: email.html(),
+      headers: { idempotencyKey: expect.stringMatching(UUID) },
+      tags: ['order-paid'],
     }]);
   });
 
