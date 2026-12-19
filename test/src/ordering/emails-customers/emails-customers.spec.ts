@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced, orderRefused } from '../order-events';
+import { orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -81,5 +81,19 @@ describe('Emails Customers', () => {
       reason: 'refused',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
     });
+  });
+
+  it.each([
+    { ending: orderRefusedByClosing(), reason: 'closed' },
+    { ending: orderExpired(), reason: 'expired' },
+    { ending: orderCancelled(), reason: 'cancelled' },
+    { ending: orderWithdrawn(), reason: 'withdrawn' },
+    { ending: orderReleased(), reason: 'released' },
+  ])('tells the customer of an order ended by $ending.type that it ended, as $reason', async ({ ending, reason }) => {
+    given(orderPlaced(), ending);
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-id', to: 'customer@example.test', reason }));
   });
 });
