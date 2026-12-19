@@ -22,5 +22,6 @@ export type UpcomingMarket = {
   // Which of those items sold out during service — suppressed with the menu when the
   // vendor is away, and may name an id the catalogue join dropped, which readers ignore.
   soldOutItemIds: string[];
+  soldOutVariantIds: Record<string, string[]>;
   pause?: OnlineOrdersPause;
 };

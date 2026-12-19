@@ -49,6 +49,7 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
         },
       ],
       soldOutItemIds: [],
+      soldOutVariantIds: {},
     },
   ],
 };

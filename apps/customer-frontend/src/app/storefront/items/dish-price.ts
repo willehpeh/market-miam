@@ -3,6 +3,7 @@ import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
 import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 import { CatalogueItem } from './catalogue-item';
+import { VariantAvailability } from './variant-availability';
 
 type PricedDish = Pick<ItemViewModel, 'name' | 'soldOut'>;
 
@@ -48,9 +49,9 @@ export class HiddenPrice implements DishPrice {
   }
 }
 
-export function priceOf(item: CatalogueItem, shown: boolean): { price: DishPrice; variants?: FormatViewModel[] } {
+export function priceOf(item: CatalogueItem, shown: boolean, availability: VariantAvailability): { price: DishPrice; variants?: FormatViewModel[] } {
   if (item.variants) {
-    const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price) }));
+    const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price), ...availability.of(variant.id) }));
     return shown
       ? { price: new PricePerVariant(formats), variants: formats }
       : { price: new HiddenPrice(), variants: formats.map(({ id, name, description }) => ({ id, name, description })) };
