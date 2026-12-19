@@ -1,7 +1,7 @@
 import { Instant } from '@market-miam/common';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
-import { OnlineOrdersPaused } from './events';
+import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { PauseLength } from './pause-length';
 
 export class OnlineOrdersPause extends Aggregate {
@@ -11,6 +11,10 @@ export class OnlineOrdersPause extends Aggregate {
 
   begin(pausedAt: Instant, length: PauseLength) {
     this.raise(this.paused(pausedAt, length.endFrom(pausedAt)));
+  }
+
+  end(resumedAt: Instant) {
+    this.raise(this.resumed(resumedAt));
   }
 
   streamId(): string {
@@ -28,5 +32,10 @@ export class OnlineOrdersPause extends Aggregate {
       payload: { marketId, date, pausedAt: pausedAt.value(), until: until?.value() },
       version: 1,
     };
+  }
+
+  private resumed(resumedAt: Instant): OnlineOrdersResumed {
+    const { marketId, date } = this._day.value();
+    return { type: 'OnlineOrdersResumed', payload: { marketId, date, resumedAt: resumedAt.value() }, version: 1 };
   }
 }

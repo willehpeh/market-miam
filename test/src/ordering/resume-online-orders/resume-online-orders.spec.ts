@@ -1,27 +1,7 @@
-import { Clock } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OnlineOrdersPaused, OnlineOrdersPauses } from '@market-miam/ordering';
+import { OnlineOrdersPaused, OnlineOrdersPauses, ResumeOnlineOrders, ResumeOnlineOrdersHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-
-class ResumeOnlineOrders {
-  constructor(
-    readonly vendorId: string,
-    readonly marketId: string,
-    readonly date: string,
-  ) {}
-}
-
-class ResumeOnlineOrdersHandler {
-  constructor(
-    private readonly pauses: OnlineOrdersPauses,
-    private readonly clock: Clock,
-  ) {}
-
-  async execute(command: ResumeOnlineOrders): Promise<void> {
-    void command;
-  }
-}
 
 describe('Resume Online Orders', () => {
   const STREAM = 'ordering-online-orders-pause/vendor-id/market-id/2026-11-21';

@@ -50,3 +50,4 @@ export * from './order-list';
 export * from './personal-data';
 export * from './customer-details-erasures';
 export * from './erase-customer-details';
+export * from './resume-online-orders';
