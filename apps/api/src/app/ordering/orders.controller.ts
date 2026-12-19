@@ -17,6 +17,7 @@ import {
   PauseOnlineOrders,
   PauseUntilResumed,
   RefuseOrder,
+  ResumeOnlineOrders,
 } from '@market-miam/ordering';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { shapeOf } from '../shape-of.pipe';
@@ -63,6 +64,13 @@ export class OrdersController {
     return this.commands.execute(
       new PauseOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), minutes === undefined ? new PauseUntilResumed() : new PauseForMinutes(minutes)),
     );
+  }
+
+  @Post('today/:marketId/resume')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  resume(@CurrentVendor() vendor: VerifiedVendor, @Param('marketId') marketId: string): Promise<void> {
+    return this.commands.execute(new ResumeOnlineOrders(vendor.vendorId.value(), marketId, this.clock.todayInParis().value()));
   }
 
   @Get('today/:marketId/pause')
