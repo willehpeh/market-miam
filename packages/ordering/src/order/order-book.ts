@@ -208,6 +208,10 @@ export class OrderBook extends Aggregate {
     }
   }
 
+  customerEmailOf(orderId: OrderId): string {
+    return this.placedOrder(orderId).customerEmail;
+  }
+
   receiptFor(orderId: OrderId): Receipt {
     return this.placedOrder(orderId).receipt();
   }
@@ -230,7 +234,7 @@ export class OrderBook extends Aggregate {
         const { orderId, paymentId, accountId, answerBy } = event.payload;
         const hold = { paymentId, accountId };
         this._holds.set(orderId, hold);
-        this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload)));
+        this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload), event.payload.customerEmail));
         break;
       }
       case 'OrderNotPlaced':
@@ -591,6 +595,7 @@ export class OrderBook extends Aggregate {
         paymentId: held.paymentId.value(),
         accountId: held.accountId.value(),
         reason,
+        customerEmail: this._day.isOverAt(notPlacedAt) ? undefined : held.customerEmail.value(),
         notPlacedAt: notPlacedAt.value(),
       },
       version: 1,

@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
-import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, StorefrontAddresses } from '@market-miam/ordering';
-import { orderBookStream, orderPlaced } from '../order-events';
+import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
+import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
@@ -21,7 +22,7 @@ describe('Emails Customers', () => {
       subdomain: 'chez-marie',
       replyTo: 'contact@chezmarie.test',
     });
-    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
+    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'), new OrderBooks(new VendorScopedEvents(store)));
     subscription = new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
   });
 
@@ -65,5 +66,75 @@ describe('Emails Customers', () => {
     await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent()).toHaveLength(1);
+  });
+
+  it('tells the customer of an order refused that it ended, at the address it was placed with', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderRefused());
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual({
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      reason: 'refused',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    });
+  });
+
+  it.each([
+    { ending: orderRefusedByClosing(), reason: 'closed' },
+    { ending: orderExpired(), reason: 'expired' },
+    { ending: orderCancelled(), reason: 'cancelled' },
+    { ending: orderWithdrawn(), reason: 'withdrawn' },
+    { ending: orderReleased(), reason: 'released' },
+  ])('tells the customer of an order ended by $ending.type that it ended, as $reason', async ({ ending, reason }) => {
+    given(orderPlaced(), ending);
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-id', to: 'customer@example.test', reason }));
+  });
+
+  it('tells the customer of an order not placed that it ended, at the address it records', async () => {
+    given(orderNotPlaced({ customerEmail: 'marie@example.test' }));
+
+    await subscription.poll();
+
+    expect(emails.sent()).toEqual([{
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      reason: 'not-placed',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    }]);
+  });
+
+  it('emails nothing for an order not placed once its day was over, which records no address', async () => {
+    given(orderNotPlaced({ customerEmail: undefined }));
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent()).toEqual([]);
+  });
+
+  it.each([
+    { order: 'refused', history: [orderPlaced({ customerEmail: SHREDDED }), orderRefused()] },
+    { order: 'not placed', history: [orderNotPlaced({ customerEmail: SHREDDED })] },
+  ])('emails nothing that an order $order ended once the customer’s address can no longer be read', async ({ history }) => {
+    given(...history);
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent()).toEqual([]);
+  });
+
+  it('emails the customer once that the stall received the order and once that it ended, both handled twice', async () => {
+    given(orderPlaced(), orderRefused());
+
+    await subscription.poll();
+    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+
+    expect(emails.sent()).toHaveLength(2);
   });
 });

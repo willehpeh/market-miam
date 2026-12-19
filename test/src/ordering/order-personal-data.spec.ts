@@ -8,7 +8,7 @@ import {
   orderPersonalDataFields,
 } from '@market-miam/ordering';
 import { clockAt } from '../clock-at';
-import { orderBookStream, orderPlaced, paymentTaken } from './order-events';
+import { orderBookStream, orderNotPlaced, orderPlaced, paymentTaken } from './order-events';
 
 describe('Order personal data', () => {
   let keys: InMemoryMarketDayKeyStore;
@@ -40,6 +40,13 @@ describe('Order personal data', () => {
 
     expect((await inner.load(orderBookStream()))[1].payload['code']).toMatch(/^enc:v2:/);
     expect((await store.load(orderBookStream()))[1].payload['code']).toBe('123456');
+  });
+
+  it('encrypts the email of an order not placed at rest, and decrypts it on reading', async () => {
+    await store.append(orderBookStream(), [orderNotPlaced({ orderId: 'not-placed-order-id' })], 1, { vendorId: 'vendor-id' });
+
+    expect((await inner.load(orderBookStream()))[1].payload['customerEmail']).toMatch(/^enc:v2:/);
+    expect((await store.load(orderBookStream()))[1].payload['customerEmail']).toBe('customer@example.test');
   });
 
   it('erases a market day’s customer details on the first sweep after its date', async () => {

@@ -139,8 +139,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     { provide: Stalls, useClass: MarketDaysStalls },
     {
       provide: EmailsCustomers,
-      useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses) => new EmailsCustomers(emails, stalls, addresses),
-      inject: [CustomerEmails, Stalls, StorefrontAddresses],
+      useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses, orderBooks: OrderBooks) =>
+        new EmailsCustomers(emails, stalls, addresses, orderBooks),
+      inject: [CustomerEmails, Stalls, StorefrontAddresses, OrderBooks],
     },
     {
       provide: PaymentAccountRequests,

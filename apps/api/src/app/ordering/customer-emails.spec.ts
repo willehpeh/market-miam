@@ -12,13 +12,15 @@ describe('Emailing customers', () => {
   let app: INestApplication;
   let emails: InMemoryCustomerEmails;
   let belleville: TuesdayAtBelleville;
+  let vendor: VendorApi;
 
   beforeEach(async () => {
     const payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     emails = new InMemoryCustomerEmails();
     app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts, customerEmails: emails });
-    belleville = new TuesdayAtBelleville(app, new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value()), paymentAccounts, payments);
+    vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
+    belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
 
   afterEach(async () => {
@@ -39,5 +41,15 @@ describe('Emailing customers', () => {
         statusPage: `https://acme.marketmiam.test/commande/market-1/${TUESDAY}/order-1`,
       }),
     ]);
+  });
+
+  it('tells the customer of an order refused that it ended', async () => {
+    const accountId = await belleville.holdAnOrder();
+    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
+
+    await vendor.refuseOrder('market-1', 'order-1').expect(204);
+    await app.get(Subscriptions).drain();
+
+    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-1', to: customerEmail, reason: 'refused' }));
   });
 });

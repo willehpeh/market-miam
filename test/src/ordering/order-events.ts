@@ -18,7 +18,7 @@ export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): Or
 
 export const orderNotPlaced = (overrides: Partial<OrderNotPlaced['payload']> = {}): OrderNotPlaced => ({
   type: 'OrderNotPlaced',
-  payload: { ...order, accountId, reason: 'sold-out', notPlacedAt: placedAt, ...overrides },
+  payload: { ...order, accountId, reason: 'sold-out', customerEmail, notPlacedAt: placedAt, ...overrides },
   version: 1,
 });
 
