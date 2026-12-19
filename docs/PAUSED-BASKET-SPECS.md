@@ -41,3 +41,5 @@ Storefront, basket page spec:
 11. Once *Check out* was refused as `paused`, the pause's note rather than the generic refusal.
 
 Markup: the note above *Commander*, screenshots before and after, the words checked by hand.
+
+Built 2026-12-19, every spec green; waiting on the owner to land.
