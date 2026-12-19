@@ -23,7 +23,7 @@ export class BrevoCustomerEmails implements CustomerEmails {
     const email = new OrderReceivedEmail(received.value());
     await this.api.send({
       sender: { name: stall.name, email: this.sender.value() },
-      replyTo: { email: stall.replyTo },
+      ...(stall.replyTo && { replyTo: { email: stall.replyTo } }),
       to: [{ email: to }],
       subject: email.subject(),
       textContent: email.text(),

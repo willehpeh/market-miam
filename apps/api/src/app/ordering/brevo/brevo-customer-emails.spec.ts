@@ -9,11 +9,13 @@ import { OrderReceivedEmail } from './order-received-email';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
-const orderReceived = (orderId = 'order-id'): OrderReceived =>
+const CHEZ_MARIE = new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'), new Email('contact@chezmarie.test'));
+
+const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
   new OrderReceived(
     new OrderId(orderId),
     new Email('customer@example.test'),
-    new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'), new Email('contact@chezmarie.test')),
+    stall,
     VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' }),
     new Instant('2026-11-21T11:52:00.000Z'),
     new Url(`https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/${orderId}`),
@@ -48,5 +50,11 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       headers: { idempotencyKey: expect.stringMatching(UUID) },
       tags: ['order-received'],
     }]);
+  });
+
+  it('gives no reply address for a stall with none', async () => {
+    await emails.orderReceived(orderReceived('order-id', new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'))));
+
+    expect(brevo.sent()[0]).not.toHaveProperty('replyTo');
   });
 });
