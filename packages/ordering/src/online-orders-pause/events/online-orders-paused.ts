@@ -4,5 +4,5 @@ export type OnlineOrdersPaused = DomainEvent<'OnlineOrdersPaused', {
   marketId: string;
   date: string;
   pausedAt: string;
-  until: string;
+  until?: string;
 }>

@@ -21,11 +21,11 @@ export class OnlineOrdersPause extends Aggregate {
     return;
   }
 
-  private paused(pausedAt: Instant, until: Instant): OnlineOrdersPaused {
+  private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
     const { marketId, date } = this._day.value();
     return {
       type: 'OnlineOrdersPaused',
-      payload: { marketId, date, pausedAt: pausedAt.value(), until: until.value() },
+      payload: { marketId, date, pausedAt: pausedAt.value(), until: until?.value() },
       version: 1,
     };
   }

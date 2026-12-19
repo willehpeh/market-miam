@@ -1,14 +1,7 @@
-import { Instant } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/ordering';
+import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-
-class PauseUntilResumed implements PauseLength {
-  endFrom(start: Instant): Instant {
-    return start;
-  }
-}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
