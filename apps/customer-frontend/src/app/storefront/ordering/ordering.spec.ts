@@ -126,6 +126,17 @@ describe('Ordering', () => {
     expect(ordering.paused()).toEqual(pause);
   });
 
+  it('holds no pause once the storefront, asked again, answers none', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    storefrontAnswers(chezMarieAt(belleville()));
+
+    expect(ordering.paused()).toBeNull();
+  });
+
   it('takes orders once Ordering says the vendor can take payments while their market is in progress', () => {
     visit();
     storefrontAnswers(chezMarieAt(belleville()));
