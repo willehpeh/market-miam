@@ -31,7 +31,7 @@ describe('Emailing customers', () => {
     await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await app.get(Subscriptions).drain();
 
-    expect(emails.received()).toEqual([
+    expect(emails.sent()).toEqual([
       expect.objectContaining({
         orderId: 'order-1',
         to: customerEmail,

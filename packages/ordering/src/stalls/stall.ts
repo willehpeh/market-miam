@@ -3,6 +3,8 @@ import { Subdomain } from '../published-storefronts';
 
 export type StallSnapshot = { name: string; market: string; replyTo?: string };
 
+export type StallDetails = StallSnapshot & { subdomain: string };
+
 export class Stall {
   constructor(
     private readonly _name: string,
@@ -10,6 +12,10 @@ export class Stall {
     private readonly _subdomain: Subdomain,
     private readonly _replyTo?: Email,
   ) {}
+
+  static from({ name, market, subdomain, replyTo }: StallDetails): Stall {
+    return new Stall(name, market, new Subdomain(subdomain), replyTo === undefined ? undefined : new Email(replyTo));
+  }
 
   subdomain(): Subdomain {
     return this._subdomain;

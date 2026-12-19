@@ -32,7 +32,7 @@ describe('Emails Customers', () => {
 
     await subscription.poll();
 
-    expect(emails.received()).toEqual([{
+    expect(emails.sent()).toEqual([{
       orderId: 'order-id',
       to: 'customer@example.test',
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
@@ -48,14 +48,14 @@ describe('Emails Customers', () => {
 
     await subscription.poll();
 
-    expect(emails.received().map(({ stall }) => stall)).toEqual([{ name: 'Chez Marie', market: 'Marché de Belleville' }]);
+    expect(emails.sent().map(({ stall }) => stall)).toEqual([{ name: 'Chez Marie', market: 'Marché de Belleville' }]);
   });
 
   it('emails nothing once the customer’s address can no longer be read', async () => {
     given(orderPlaced({ customerEmail: SHREDDED }));
 
     await expect(subscription.poll()).resolves.toBeUndefined();
-    expect(emails.received()).toEqual([]);
+    expect(emails.sent()).toEqual([]);
   });
 
   it('emails the customer once for an order placed handled twice', async () => {
@@ -64,6 +64,6 @@ describe('Emails Customers', () => {
     await subscription.poll();
     await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
-    expect(emails.received()).toHaveLength(1);
+    expect(emails.sent()).toHaveLength(1);
   });
 });
