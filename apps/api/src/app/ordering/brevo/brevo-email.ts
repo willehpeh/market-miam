@@ -16,6 +16,7 @@ export class BrevoEmail {
     private readonly kind: string,
     private readonly addressed: Addressed,
     private readonly words: CustomerEmailWords,
+    private readonly key = IdempotencyKey.of(addressed.orderId, kind),
   ) {}
 
   sentBy(sender: Email): object {
@@ -27,7 +28,7 @@ export class BrevoEmail {
       subject: this.words.subject(),
       textContent: this.words.text(),
       htmlContent: this.words.html(),
-      headers: { idempotencyKey: IdempotencyKey.of(orderId, this.kind).value() },
+      headers: { idempotencyKey: this.key.value() },
       tags: [this.kind],
     };
   }
