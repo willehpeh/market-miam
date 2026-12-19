@@ -3,6 +3,7 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock } from '@market-miam/common';
 import { Merchants } from '../merchant';
 import { MarketId } from '@market-miam/shared-kernel';
+import { OnlineOrdersPauses } from '../online-orders-pause';
 import { AcceptedTermsOfSale, Basket, CustomerName, OrderId, VendorMarketDay } from '../order';
 import { Payments } from '../payments';
 import { PublishedStorefronts, StorefrontAddresses, Subdomain } from '../published-storefronts';
@@ -17,6 +18,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
     private readonly storefronts: PublishedStorefronts,
     private readonly payments: Payments,
     private readonly tradingDays: TradingDays,
+    private readonly pauses: OnlineOrdersPauses,
     private readonly merchants: Merchants,
     private readonly clock: Clock,
     private readonly addresses: StorefrontAddresses,

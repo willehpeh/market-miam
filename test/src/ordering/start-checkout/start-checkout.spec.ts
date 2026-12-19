@@ -11,6 +11,7 @@ import {
   MalformedBasketError,
   MerchantCannotTakePaymentsError,
   Merchants,
+  OnlineOrdersPauses,
   RefusalReason,
   StartCheckout,
   StartCheckoutHandler,
@@ -46,7 +47,7 @@ describe('Start Checkout', () => {
     storefronts = new InMemoryPublishedStorefronts();
     storefronts.publishAt('acme-bakery', 'vendor-id');
     storefronts.publishAt('other-bakery', 'vendor-2');
-    handler = new StartCheckoutHandler(storefronts, payments, tradingDays, new Merchants(new VendorScopedEvents(store)), clockAt(TODAY, NOW), new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
+    handler = new StartCheckoutHandler(storefronts, payments, tradingDays, new OnlineOrdersPauses(new VendorScopedEvents(store)), new Merchants(new VendorScopedEvents(store)), clockAt(TODAY, NOW), new StorefrontAddresses('https://{subdomain}.marketmiam.test'));
   });
 
   it('starts a checkout for a basket of today’s dishes, under the terms of sale its customer accepted, on the account of the vendor publishing at the subdomain, and answers its address', async () => {

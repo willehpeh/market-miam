@@ -31,6 +31,7 @@ import {
   Merchants,
   MerchantViewProjection,
   MerchantViewStore,
+  OnlineOrdersPauses,
   OrderBooks,
   OrderListProjection,
   OrderListViewStore,
@@ -118,6 +119,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     { provide: CustomerOrderAttempts, useFactory: (clock: Clock) => new CustomerOrderAttempts(clock), inject: [Clock] },
     { provide: CodeEntryAttempts, useFactory: (clock: Clock) => new CodeEntryAttempts(clock), inject: [Clock] },
     { provide: OrderBooks, useFactory: (events: VendorScopedEvents) => new OrderBooks(events), inject: [VendorScopedEvents] },
+    { provide: OnlineOrdersPauses, useFactory: (events: VendorScopedEvents) => new OnlineOrdersPauses(events), inject: [VendorScopedEvents] },
     { provide: PaymentAccountNotices, useFactory: (store: EventStore) => new PaymentAccountNotices(store), inject: [EventStore] },
     { provide: PublishedStorefronts, useClass: MarketDaysPublishedStorefronts },
     {
