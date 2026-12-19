@@ -1,7 +1,8 @@
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived } from '../customer-emails';
+import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded } from '../customer-emails';
 import {
+  Amount,
   CollectionCode,
   OrderBooks,
   OrderCancelled,
@@ -15,7 +16,9 @@ import {
   OrderRefusedByClosing,
   OrderReleased,
   OrderWithdrawn,
+  PaymentRefunded,
   PaymentTaken,
+  RefundId,
   VendorMarketDay,
   VendorMarketDaySnapshot,
 } from '../order';
@@ -44,7 +47,7 @@ export class EmailsCustomers implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollectedWithoutCode | OrderNotCollected>): Promise<void> {
+  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded>): Promise<void> {
     switch (event.type) {
       case 'OrderPlaced': {
         const placed = event.payload;
@@ -67,11 +70,15 @@ export class EmailsCustomers implements Processor {
         return this.sendToCustomerOf(event.payload, (order) => this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(order)));
       case 'OrderNotCollected':
         return this.sendToCustomerOf(event.payload, (order) => this.emails.orderLeftUncollected(new OrderLeftUncollected(order)));
+      case 'PaymentRefunded': {
+        const refunded = event.payload;
+        return this.sendToCustomerOf(refunded, (order) => this.emails.orderRefunded(new OrderRefunded(order, new RefundId(refunded.refundId), new Amount(refunded.amount))));
+      }
     }
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollectedWithoutCode', 'OrderNotCollected'];
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollectedWithoutCode', 'OrderNotCollected', 'PaymentRefunded'];
   }
 
   private async orderPaid(payload: PaymentTaken['payload']): Promise<void> {
