@@ -1,5 +1,7 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { ListedOrderView } from './listed-order';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { OrderAct, VendorActs } from './vendor-acts';
+import { CodeAnswer, CodeEntry } from './code-entry';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -11,14 +13,29 @@ export const LoadTodaysOrdersSuccess = createAction(
 
 export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure', props<{ marketId: string }>());
 
+export const HoldAnswer = createAction('[Orders] Hold Answer', props<{ marketId: string; orderId: string; answer: HeldAnswer }>());
+export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ orderId: string }>());
+export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ orderId: string; answer: HeldAnswer }>());
+export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ orderId: string; refused: string }>());
+export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ orderId: string }>());
+export const HandOverWithoutCode = createAction('[Orders] Hand Over Without Code', props<{ marketId: string; orderId: string }>());
+export const HandOverUnsent = createAction('[Orders] Hand Over Unsent', props<{ orderId: string }>());
+export const EnterCode = createAction('[Orders] Enter Code', props<{ marketId: string; code: string }>());
+export const CodeAnswered = createAction('[Orders] Code Answered', props<{ marketId: string; code: string; answer: CodeAnswer }>());
+export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
+
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
+  acts: Record<string, OrderAct>;
+  codeEntries: Record<string, CodeEntry>;
 }
 
 export const initialState: OrdersState = {
   listedAt: {},
   failedAt: {},
+  acts: {},
+  codeEntries: {},
 };
 
 export const ordersFeature = createFeature({
@@ -26,15 +43,30 @@ export const ordersFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(LoadTodaysOrdersSuccess, (state, { marketId, orders }) => ({
+      ...state,
       listedAt: { ...state.listedAt, [marketId]: orders },
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
+    on(HoldAnswer, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).held(orderId, answer) })),
+    on(TakeBackAnswer, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).takenBack(orderId) })),
+    on(AnswerTaken, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).taken(orderId, answer) })),
+    on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, acts: new VendorActs(state.acts).refused(orderId, refused) })),
+    on(AnswerUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
+    on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
+    on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
+    on(CodeAnswered, (state, { marketId, code, answer }) => ({ ...state, codeEntries: { ...state.codeEntries, [marketId]: { code, ...answer } } })),
+    on(HandOverUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt }) => ({
-    selectTodayOf: (marketId: string) => createSelector(selectListedAt, (listedAt) => listedAt[marketId] ?? []),
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectActs, selectCodeEntries }) => ({
+    selectTodayOf: (marketId: string) =>
+      createSelector(selectListedAt, selectActs, (listedAt, acts) => new VendorActs(acts).over(listedAt[marketId] ?? [])),
     selectNewOrderCountOf: (marketId: string) =>
-      createSelector(selectListedAt, (listedAt) => (listedAt[marketId] ?? []).length),
+      createSelector(
+        selectListedAt,
+        (listedAt) => (listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length,
+      ),
+    selectCodeEntryOf: (marketId: string) => createSelector(selectCodeEntries, (codeEntries): CodeEntry | undefined => codeEntries[marketId]),
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
 });
@@ -43,9 +75,10 @@ export const selectMarketsOpenForOrders = createSelector(
   selectMarketDays,
   selectMarketDaySlot,
   paymentAccountFeature.selectCanTakePayments,
-  (days, slot, canTakePayments) => {
+  ordersFeature.selectListedAt,
+  (days, slot, canTakePayments, listedAt) => {
     const shown = slot.status === 'found' ? [...days, slot.day] : days;
     const open = shown.filter((day) => day.isToday() && day.isOpenForOrders()).map((day) => day.marketId());
-    return canTakePayments ? [...new Set(open)] : [];
+    return [...new Set(open)].filter((marketId) => canTakePayments || (listedAt[marketId] ?? []).length > 0);
   },
 );

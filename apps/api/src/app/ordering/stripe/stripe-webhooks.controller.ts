@@ -31,12 +31,13 @@ const commandsFor: Record<PaymentEvent['type'], (objectId: string, accountId: st
   'v1.charge.dispute.closed': (disputeId, accountId, sentAt) => [new RecordDisputeWon(accountId, disputeId, sentAt), new RecordDisputeLost(accountId, disputeId, sentAt)],
 };
 
-const CONFLICT_RETRIES = new ConflictRetries(5);
-
 @Controller('webhooks/stripe')
 @UseGuards(StripeSignatureGuard)
 export class StripeWebhooksController {
-  constructor(private readonly commands: CommandGateway) {}
+  constructor(
+    private readonly commands: CommandGateway,
+    private readonly conflicts: ConflictRetries,
+  ) {}
 
   @Post('accounts')
   @DeliveredTo('accounts')
@@ -51,7 +52,7 @@ export class StripeWebhooksController {
   @HttpCode(HttpStatus.OK)
   async paymentEvent(@Body(shapeOf(PaymentEvent)) event: PaymentEvent): Promise<void> {
     for (const command of commandsFor[event.type](event.related_object.id, event.context, event.created)) {
-      await CONFLICT_RETRIES.run(() => this.commands.execute(command));
+      await this.conflicts.run(() => this.commands.execute(command));
     }
   }
 }

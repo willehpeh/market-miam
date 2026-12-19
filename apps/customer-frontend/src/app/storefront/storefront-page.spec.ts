@@ -5,7 +5,7 @@ import { basketFor, FakeBasketFacade } from './basket/fake.basket.facade';
 import { ItemSheetPageObject } from './items/item-sheet.page-object';
 import { storefrontOf } from './fake.storefront.facade';
 import { FakeOrderingFacade } from './ordering/fake.ordering.facade';
-import { StorefrontViewModel } from './storefront-view-model';
+import { featuredMarket, StorefrontViewModel } from './storefront-view-model';
 import { StorefrontPageObject } from './storefront-page.page-object';
 
 const PIZZA_FORMATS = [
@@ -89,6 +89,13 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
       ],
     },
   ],
+};
+
+const withPizzaSoldOutIn = (format: string): StorefrontViewModel => {
+  const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
+  const [pizza] = market.items;
+  const variants = PIZZA_FORMATS.map((each) => ({ ...each, soldOut: each.id === format }));
+  return { ...ACME_LIVE_WITH_PIZZA_BY_FORMAT, upcomingMarkets: [{ ...market, items: [{ ...pizza, price: new PricePerVariant(variants), variants }] }] };
 };
 
 const ACME_BOURGUIGNON_OFF_THE_MENU: StorefrontViewModel = {
@@ -622,6 +629,16 @@ describe('StorefrontPage', () => {
     expect(sheet.formatChoices()).toEqual([]);
   });
 
+  it('keeps a sold-out format in place, not to be chosen, described as sold out', async () => {
+    const page = await open(withPizzaSoldOutIn('margherita-id'), new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.formatChoice('Margherita')).toBeDisabled();
+    expect(sheet.formatChoice('Margherita')).toHaveAccessibleDescription(/\S/);
+    expect(sheet.formatChoice('Pepperoni')).toBeEnabled();
+  });
+
   it('offers no quantity and nothing to add for a dish sold by format, until a format can be chosen', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
 
@@ -677,6 +694,34 @@ describe('StorefrontPage', () => {
 
     expect(sheet.dialog()).toHaveTextContent('Bœuf bourguignon');
     expect(sheet.dialog()).toHaveTextContent("Ce plat est épuisé pour aujourd'hui.");
+  });
+
+  it('keeps a chosen format that sells out checked at the next refresh, offering nothing to add, saying so', async () => {
+    const storefront = storefrontOf(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true) });
+    const sheet = page.openDish('Pizza').chooseFormat('Margherita');
+
+    storefront.refreshedTo(withPizzaSoldOutIn('margherita-id'));
+    page.detectChanges();
+
+    expect(sheet.formatChoice('Margherita')).toBeChecked();
+    expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
+    expect(sheet.queryStatus()).toBeInTheDocument();
+  });
+
+  it('gives the stepper of a format in the basket over to saying it sold out, at the next refresh', async () => {
+    const storefront = storefrontOf(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
+    basket.add({ itemId: 'pizza', quantity: 1, variantId: 'margherita-id' });
+    const page = await StorefrontPageObject.render({ storefront, ordering: new FakeOrderingFacade(true), basket });
+    const sheet = page.openDish('Pizza').chooseFormat('Margherita');
+
+    storefront.refreshedTo(withPizzaSoldOutIn('margherita-id'));
+    basket.menuChangesTo(featuredMarket(withPizzaSoldOutIn('margherita-id'))?.items ?? []);
+    page.detectChanges();
+
+    expect(sheet.queryQuantity()).not.toBeInTheDocument();
+    expect(sheet.queryStatus()).toBeInTheDocument();
   });
 
   it('keeps the upcoming list to names and prices, without item cards', async () => {

@@ -43,6 +43,7 @@ describe('Today’s orders over HTTP', () => {
           ],
           total: 3800,
           receivedAt: '11:00',
+          answerBy: '11:10',
           state: 'awaiting-answer',
         },
       ]);
@@ -58,6 +59,16 @@ describe('Today’s orders over HTTP', () => {
     const response = await vendor.todaysOrders('market-1').expect(200);
 
     expect(response.body).toEqual([expect.objectContaining({ orderId: 'order-1', state: 'accepted' })]);
+  });
+
+  it('lists each order with when it was accepted and handed over', async () => {
+    await belleville.payAnOrder();
+    await vendor.handOverWithoutCode('market-1', 'order-1').expect(204);
+    await app.get(Subscriptions).drain();
+
+    const response = await vendor.todaysOrders('market-1').expect(200);
+
+    expect(response.body).toEqual([expect.objectContaining({ orderId: 'order-1', acceptedAt: '11:00', collectedAt: '11:00' })]);
   });
 
   it('lists each order with the name its customer gave', async () => {

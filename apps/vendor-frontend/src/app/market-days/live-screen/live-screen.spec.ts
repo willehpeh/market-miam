@@ -10,11 +10,23 @@ import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-acc
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
 import { ListedOrderView } from '../../orders/listed-order';
 import { listedOrder } from '../../orders/listed-order.builder';
+import { Now } from '../../core/now';
+import { FakeNow } from '../../core/fake.now';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
-// Market days whose one day has already arrived.
-function showing(view: MarketDayView): FakeMarketDayFacade {
+const samoussas = (): CatalogueItemView =>
+  catalogueItem({
+    itemId: 'item-1',
+    name: 'Samoussas',
+    price: undefined,
+    variants: [
+      { id: 'six', name: '6 pièces', description: '', price: 600 },
+      { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
+    ],
+  });
+
+function arrived(view: MarketDayView): FakeMarketDayFacade {
   const marketDays = new FakeMarketDayFacade();
   marketDays.showing(view);
   return marketDays;
@@ -32,8 +44,14 @@ function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   return facade;
 }
 
-function openOnATradingDay(orders: FakeOrdersFacade): Promise<LiveScreenPageObject> {
-  return LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders });
+function at(time: string): FakeNow {
+  const now = new FakeNow();
+  now.isAt(time);
+  return now;
+}
+
+function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
 }
 
 describe('LiveScreen', () => {
@@ -44,7 +62,7 @@ describe('LiveScreen', () => {
   });
 
   it('waits while the catalogue is still arriving', async () => {
-    const marketDays = showing(day({ phase: 'due' }));
+    const marketDays = arrived(day({ phase: 'due' }));
     const catalogue = catalogueOf();
     catalogue.loading.set(true);
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -53,7 +71,7 @@ describe('LiveScreen', () => {
   });
 
   it('asks for the catalogue its rows are named from', async () => {
-    const marketDays = showing(day({ phase: 'due' }));
+    const marketDays = arrived(day({ phase: 'due' }));
     const catalogue = catalogueOf();
     await LiveScreenPageObject.render({ marketDays, catalogue });
 
@@ -61,22 +79,52 @@ describe('LiveScreen', () => {
   });
 
   it('opens on its orders for a vendor who takes orders', async () => {
-    const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })), paymentAccount: takingOrders() });
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders() });
 
     expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
   });
 
   it('shows no tabs to a vendor who takes no orders', async () => {
-    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'trading' })) });
+    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })) });
 
     expect(screen.queryByRole('tablist')).toBeNull();
+  });
+
+  it('keeps its tabs once the account stops taking payments, while the day lists orders', async () => {
+    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
+
+    expect(screen.queryByRole('tablist')).toBeInTheDocument();
+  });
+
+  it('says above its tabs that payments are blocked, once the account stops taking them', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
+
+    const blocked = page.queryPaymentsBlocked();
+    expect(blocked).toBeInTheDocument();
+    expect(blocked?.compareDocumentPosition(screen.getByRole('tablist'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('says nothing of blocked payments while the account takes them', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+
+    expect(page.queryPaymentsBlocked()).toBeNull();
+  });
+
+  it('opens the vendor’s Stripe from the word that payments are blocked', async () => {
+    const paymentAccount = new FakePaymentAccountFacade();
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount, orders: todaysOrders({ number: 12, state: 'paid' }) });
+    expect(page.queryOpenStripeButton()).toBeInTheDocument();
+
+    page.openStripe();
+
+    expect(paymentAccount.openingStripe()).toBe(true);
   });
 
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
   ])('shows no tabs once the day has ended, %s', async (_, ended) => {
-    await LiveScreenPageObject.render({ marketDays: showing(ended), paymentAccount: takingOrders() });
+    await LiveScreenPageObject.render({ marketDays: arrived(ended), paymentAccount: takingOrders() });
 
     expect(screen.queryByRole('tablist')).toBeNull();
   });
@@ -92,12 +140,6 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
 
     expect(within(page.orders()[0]).getByRole('heading', { name: /14/ })).toBeTruthy();
-  });
-
-  it('says when each order was received', async () => {
-    const page = await openOnATradingDay(todaysOrders({ receivedAt: '11:42' }));
-
-    expect(within(page.orders()[0]).getByText(/11h42/)).toBeTruthy();
   });
 
   it('names the customer who gave a name with their order', async () => {
@@ -123,6 +165,469 @@ describe('LiveScreen', () => {
 
     expect(within(page.newOrders()).getAllByRole('article')).toHaveLength(2);
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
+  });
+
+  it('offers to refuse or accept an order awaiting an answer, under Nouvelles', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+  });
+
+  it('holds an accept a few seconds, offering Annuler in place of the answers', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.accept(order);
+
+    expect(page.queryTakeBackButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeNull();
+    expect(page.queryRefuseButton(order)).toBeNull();
+  });
+
+  it('holds a refuse a few seconds, offering Annuler in place of the answers', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.refuse(order);
+
+    expect(page.queryTakeBackButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeNull();
+    expect(page.queryRefuseButton(order)).toBeNull();
+  });
+
+  it('gives the answers back once a held answer is taken back', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.accept(order).takeBack(order);
+
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+    expect(page.queryTakeBackButton(order)).toBeNull();
+  });
+
+  it.each(['cancelled', 'expired'])('keeps an order %s under Nouvelles, with no answer to give, until the vendor says they understood', async (state) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeNull();
+    expect(page.queryRefuseButton(order)).toBeNull();
+  });
+
+  it('gives the answers back, saying so on the card, when a held answer could not be sent', async () => {
+    const orders = todaysOrders({ number: 14 });
+    const page = await openOnATradingDay(orders);
+    page.accept(within(page.newOrders()).getByRole('article'));
+
+    orders.goUnreachable();
+    orders.sendHeldAnswers();
+    page.detectChanges();
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(page.queryAlert(order)).toBeInTheDocument();
+    expect(page.queryAcceptButton(order)).toBeInTheDocument();
+    expect(page.queryRefuseButton(order)).toBeInTheDocument();
+  });
+
+  it('says no more that an answer could not be sent once the vendor answers again', async () => {
+    const orders = todaysOrders({ number: 14 });
+    const page = await openOnATradingDay(orders);
+    page.accept(within(page.newOrders()).getByRole('article'));
+    orders.goUnreachable();
+    orders.sendHeldAnswers();
+    page.detectChanges();
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.accept(order).takeBack(order);
+
+    expect(page.queryAlert(order)).toBeNull();
+  });
+
+  it('takes an order cancelled away once the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'cancelled' }));
+
+    page.dismiss(within(page.newOrders()).getByRole('article'));
+
+    expect(page.orders()).toEqual([]);
+  });
+
+  it('puts an order accepted under À remettre, with nothing to do yet', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'accepted' }));
+
+    expect(page.queryNewOrders()).toBeNull();
+    expect(within(page.ordersToHandOver()).queryAllByRole('button')).toEqual([]);
+  });
+
+  it.each([
+    'not-collected',
+    'refused',
+    'refused-by-closing',
+    'forfeited',
+    'refunded',
+    'disputed',
+  ])('shows no order %s', async (state) => {
+    const page = await openOnATradingDay(todaysOrders({ state }));
+
+    expect(page.orders()).toEqual([]);
+  });
+
+  it('offers to hand a paid order over without its code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    const order = within(page.ordersToHandOver()).getByRole('article');
+
+    expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
+  });
+
+  it('asks to confirm a hand-over without the code, showing the order’s number and dishes', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid', lines: [{ name: 'Curry de légumes', quantity: 1 }] }));
+
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+
+    expect(page.queryConfirmation()).toHaveTextContent(/12/);
+    expect(page.queryConfirmation()).toHaveTextContent(/Curry de légumes/);
+  });
+
+  it('leaves an order to hand over once the vendor cancels its hand-over without the code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+    expect(page.queryCancelHandOverButton()).toBeInTheDocument();
+
+    page.cancelHandOver();
+
+    expect(page.queryConfirmation()).toBeNull();
+    expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(/12/);
+  });
+
+  it('moves an order handed over without the code from À remettre into Remises', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article'));
+    expect(page.queryConfirmHandOverButton()).toBeInTheDocument();
+
+    page.confirmHandOver();
+
+    expect(page.queryOrdersToHandOver()).toBeNull();
+    expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(/12/);
+  });
+
+  it('keeps the orders handed over folded away under Remises', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'collected' }));
+
+    expect(within(page.handedOver()).getByRole('article')).not.toBeVisible();
+  });
+
+  it('counts the orders handed over under Remises', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 11, state: 'collected' }, { number: 12, state: 'collected-without-code' }));
+
+    expect(within(page.handedOver()).getByRole('heading', { level: 2 })).toHaveTextContent(/2/);
+  });
+
+  it('says an order handed over without the code was, in place of when it was received', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'collected-without-code', receivedAt: '11:31' }));
+    const order = within(page.handedOver()).getByRole('article');
+
+    expect(order).toHaveTextContent(/remise sans code/);
+    expect(order).not.toHaveTextContent(/11h31/);
+  });
+
+  it('leaves an order to hand over, saying so on the card, when its hand-over could not be sent', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    const page = await openOnATradingDay(orders);
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
+
+    orders.goUnreachable();
+    orders.sendHandOvers();
+    page.detectChanges();
+
+    const order = within(page.ordersToHandOver()).getByRole('article');
+    expect(page.queryAlert(order)).toBeInTheDocument();
+    expect(page.queryHandOverWithoutCodeButton(order)).toBeInTheDocument();
+  });
+
+  it('says when an order awaiting an answer was received and must be answered by', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, receivedAt: '11:42', answerBy: '11:52' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/reçue à 11h42 · réponse avant 11h52/);
+  });
+
+  it.each([
+    ['accepted', 'paiement en cours'],
+    ['paid', 'payée'],
+  ])('says when an order %s was accepted, before its payment', async (state, payment) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state, acceptedAt: '11:40' }));
+
+    expect(within(page.ordersToHandOver()).getByRole('article')).toHaveTextContent(`acceptée à 11h40 · ${payment}`);
+  });
+
+  it('says when the customer cancelled an order', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 15, state: 'cancelled', cancelledAt: '11:47' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Annulée par le client à 11h47\./);
+  });
+
+  it('says an order left unanswered was refused at its deadline', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'expired', answerBy: '11:52' }));
+
+    expect(within(page.newOrders()).getByRole('article')).toHaveTextContent(/Sans réponse à 11h52 : refusée\./);
+  });
+
+  it.each([
+    ['collected', 'remise à 11h58'],
+    ['collected-without-code', 'remise sans code à 11h58'],
+  ])('says when an order %s was handed over', async (state, handedOver) => {
+    const page = await openOnATradingDay(todaysOrders({ number: 11, state, collectedAt: '11:58' }));
+
+    expect(within(page.handedOver()).getByRole('article')).toHaveTextContent(handedOver);
+  });
+
+  it('lists the orders handed over newest first', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 10, state: 'collected', collectedAt: '11:50' }, { number: 11, state: 'collected-without-code', collectedAt: '11:58' }),
+    );
+
+    expect(page.orderNumbers(page.handedOver())).toEqual(['11', '10']);
+  });
+
+  it('lists an order just handed over first under Remises, before its time is listed', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 10, state: 'collected', collectedAt: '11:50' }, { number: 12, state: 'paid' }));
+
+    page.handOverWithoutCode(within(page.ordersToHandOver()).getByRole('article')).confirmHandOver();
+
+    expect(page.orderNumbers(page.handedOver())).toEqual(['12', '10']);
+  });
+
+  it('marks strong the deadline of an order awaiting an answer, 3 minutes or less from it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:49'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toHaveTextContent('réponse avant 11h52');
+  });
+
+  it('leaves unmarked the deadline of an order more than 3 minutes from it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:48'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
+  });
+
+  it('marks a deadline strong as time passes, with no new read', async () => {
+    const now = at('11:48');
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), now);
+
+    now.isAt('11:49');
+    page.detectChanges();
+
+    expect(within(page.newOrders()).queryByRole('strong')).toHaveTextContent('réponse avant 11h52');
+  });
+
+  it('no longer marks the deadline of an order whose answer is held', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:49'));
+
+    page.accept(within(page.newOrders()).getByRole('article'));
+
+    expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
+  });
+
+  it('keeps an order awaiting an answer whose payment Stripe released under Nouvelles, saying so, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'released' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Paiement annulé. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('keeps an accepted order whose payment Stripe released under À remettre, saying so, until the vendor says they understood', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'released', acceptedAt: '11:40' }));
+
+    expect(page.queryOrdersToHandOver()).toBeInTheDocument();
+    const order = within(page.ordersToHandOver()).getByRole('article');
+    expect(order).toHaveTextContent('Paiement annulé. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('counts only the orders still to hand over under À remettre', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }, { number: 13, state: 'released', acceptedAt: '11:40' }));
+
+    expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 })).toHaveTextContent('À remettre · 1');
+  });
+
+  it('keeps an order whose payment was captured by hand under Nouvelles, saying why it was refunded', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'captured-by-hand' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Encaissée depuis Stripe sans avoir été acceptée : remboursée.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('keeps an order withdrawn as the account stopped taking payments under Nouvelles, saying so', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'withdrawn' }));
+
+    expect(page.queryNewOrders()).toBeInTheDocument();
+    const order = within(page.newOrders()).getByRole('article');
+    expect(order).toHaveTextContent('Retirée : votre compte ne prend plus de paiements. Rien n’est débité.');
+    expect(page.queryDismissButton(order)).toBeInTheDocument();
+  });
+
+  it('counts nothing under À remettre while no order is left to hand over', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'released', acceptedAt: '11:40' }));
+
+    expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 }).textContent?.trim()).toBe('À remettre');
+  });
+
+  it('opens the keypad from Saisir un code', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    expect(page.queryEnterCodeButton()).toBeInTheDocument();
+
+    page.openKeypad();
+
+    expect(page.queryKeypad()).toBeInTheDocument();
+  });
+
+  it('shows the digits typed in pairs', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad();
+    expect(page.queryKey('1')).toBeInTheDocument();
+
+    page.typeCode('12345');
+
+    expect(page.codeTyped()).toHaveTextContent('12 34 5');
+  });
+
+  it('takes back the last digit typed on Effacer', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad().typeCode('123');
+    expect(page.queryKey('Effacer')).toBeInTheDocument();
+
+    page.erase();
+
+    expect(page.codeTyped()).toHaveTextContent(/^12$/);
+  });
+
+  it('shows the order a code hands over, its number and dishes, the keypad emptied', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryFoundOrder()).toHaveTextContent('n° 12 · remise');
+    expect(page.queryFoundOrder()).toHaveTextContent('1 × Curry de légumes');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
+  it('starts a new code with the next digit, the last order no longer shown, the keypad still open', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+    page.openKeypad().typeCode('123456');
+
+    page.typeCode('6');
+
+    expect(page.queryFoundOrder()).toBeNull();
+    expect(page.codeTyped()).toHaveTextContent(/^6$/);
+    expect(page.queryKeypad()).toBeInTheDocument();
+  });
+
+  it('says an order was already handed over, its digits cleared', async () => {
+    const orders = todaysOrders({ number: 12, state: 'collected' });
+    orders.answeringCode('123456', { outcome: 'already-collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryFoundOrder()).toHaveTextContent('n° 12 · déjà remise');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
+  it.each([
+    ['refunded', 'n° 12 · remboursée.'],
+    ['disputed', 'n° 12 · paiement contesté par le client.'],
+    ['forfeited', 'n° 12 · remboursée à la fermeture du stand.'],
+  ] as const)('says an order %s is not to be handed over, its digits cleared', async (outcome, said) => {
+    const orders = todaysOrders({ number: 12, state: outcome });
+    orders.answeringCode('123456', { outcome, order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryFoundOrder()).toHaveTextContent(said);
+    expect(page.queryFoundOrder()).toHaveTextContent('Ne pas remettre.');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
+  it('says a code matches no paid order, its digits kept to be corrected', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryCodeAlert()).toBeInTheDocument();
+    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+  });
+
+  it('says too many codes were tried, the digits kept', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.limitingCodes();
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryCodeAlert()).toBeInTheDocument();
+    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+  });
+
+  it('says a code could not be checked, the digits kept', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.goUnreachable();
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.queryCodeAlert()).toBeInTheDocument();
+    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+  });
+
+  it('returns to the list once the keypad is closed', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
+    page.openKeypad();
+    expect(page.queryCloseKeypadButton()).toBeInTheDocument();
+
+    page.closeKeypad();
+
+    expect(page.queryKeypad()).toBeNull();
+  });
+
+  it('counts only the orders awaiting an answer under Nouvelles', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
+
+    expect(within(page.newOrders()).getByRole('heading', { level: 2 })).toHaveTextContent(/1/);
+  });
+
+  it('says an accepted order’s payment is under way, in place of when it was received', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 13, state: 'accepted', receivedAt: '11:38' }));
+    const order = within(page.ordersToHandOver()).getByRole('article');
+
+    expect(order).toHaveTextContent(/paiement en cours/);
+    expect(order).not.toHaveTextContent(/11h38/);
+  });
+
+  it('says a paid order is paid, in place of when it was received', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid', receivedAt: '11:31' }));
+    const order = within(page.ordersToHandOver()).getByRole('article');
+
+    expect(order).toHaveTextContent(/payée/);
+    expect(order).not.toHaveTextContent(/11h31/);
+  });
+
+  it('puts paid orders before those whose payment is under way, each by number', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 11, state: 'accepted' }, { number: 12, state: 'paid' }, { number: 13, state: 'accepted' }, { number: 14, state: 'paid' }),
+    );
+
+    expect(page.orderNumbers(page.ordersToHandOver())).toEqual(['12', '14', '11', '13']);
   });
 
   it('says no order has arrived yet, in place of the group of new orders', async () => {
@@ -173,7 +678,7 @@ describe('LiveScreen', () => {
 
   it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
     const page = await LiveScreenPageObject.render({
-      marketDays: showing(day({ phase: 'trading', itemIds: ['item-1'] })),
+      marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
       paymentAccount: takingOrders(),
     });
@@ -185,17 +690,15 @@ describe('LiveScreen', () => {
   });
 
   it('names the day it is standing in', async () => {
-    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'due' })) });
+    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })) });
 
     expect(screen.getByRole('heading', { name: /samedi 15 août/i })).toBeTruthy();
     expect(screen.getByText(/Marché de la Croix-Rousse/)).toBeTruthy();
   });
 
-  // Unlike the editor, which offers the whole catalogue to tick, the live screen shows
-  // only what the vendor brought — the rows are the day's menu, in catalogue order.
   it("lists the day's menu, not the whole catalogue", async () => {
     await LiveScreenPageObject.render({
-      marketDays: showing(day({ phase: 'due', itemIds: ['item-3', 'item-1'] })),
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-3', 'item-1'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Rôti'), item('item-3', 'Tatin')),
     });
 
@@ -204,17 +707,13 @@ describe('LiveScreen', () => {
     expect(screen.queryByText('Rôti')).toBeNull();
   });
 
-  // Decision 41's guard state: the commands this screen fires are refused for any day
-  // but today, so the screen refuses the same thing — a reactive branch, not a route guard.
   it('says so when the day is not today', async () => {
-    await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'future', itemIds: ['item-1'] })) });
+    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'future', itemIds: ['item-1'] })) });
 
     expect(screen.getByText(/ce marché n.a pas lieu aujourd.hui/i)).toBeTruthy();
     expect(screen.queryByText('Bourguignon')).toBeNull();
   });
 
-  // A stale bookmark or a hand-typed URL — the editor's "n'est plus programmé" precedent.
-  // The API answers 404 and the slot says missing, which lands in the same branch.
   it('says so when the day is unknown', async () => {
     const marketDays = new FakeMarketDayFacade();
     marketDays.day.set({ status: 'missing' });
@@ -223,8 +722,6 @@ describe('LiveScreen', () => {
     expect(screen.getByText(/ce marché n.a pas lieu aujourd.hui/i)).toBeTruthy();
   });
 
-  // Decision 58: one day by id, never the 56-day window. The list drops a day at endTime,
-  // which is mid-afternoon on the very screen the vendor ran the market on.
   it('says the market could not be loaded when the day failed to arrive', async () => {
     const marketDays = new FakeMarketDayFacade();
     marketDays.day.set({ status: 'failed' });
@@ -235,7 +732,7 @@ describe('LiveScreen', () => {
   });
 
   it('says the market could not be loaded when the catalogue failed to arrive', async () => {
-    const marketDays = showing(day({ phase: 'trading', itemIds: ['item-1'] }));
+    const marketDays = arrived(day({ phase: 'trading', itemIds: ['item-1'] }));
     const catalogue = catalogueOf();
     catalogue.failed.set(true);
     await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -265,14 +762,11 @@ describe('LiveScreen', () => {
     expect(marketDays.loaded).toBe(false);
   });
 
-  // Today, with Bourguignon and Tatin on the menu: both fakes, ready for render.
   const aLiveDay = (soldOutItemIds: string[] = [], overrides: Partial<MarketDayView> = {}) => ({
-    marketDays: showing(day({ phase: 'due', itemIds: ['item-1', 'item-2'], soldOutItemIds, ...overrides })),
+    marketDays: arrived(day({ phase: 'due', itemIds: ['item-1', 'item-2'], soldOutItemIds, ...overrides })),
     catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin')),
   });
 
-  // Decision 7: marking is one fast tap on a full-width row, and the row moving into the
-  // épuisé group is the receipt — no toast, no confirm.
   it('marks a dish sold out with one tap, the row moving as the receipt', async () => {
     const { marketDays, catalogue } = aLiveDay();
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -285,8 +779,6 @@ describe('LiveScreen', () => {
     expect(page.soldOutDish('Bourguignon')).toBeTruthy();
   });
 
-  // Decision 7's undo: restore is a tap inside the épuisé group, not a toggle next to
-  // the action it undoes.
   it('restores a dish with a tap inside the épuisé group', async () => {
     const { marketDays, catalogue } = aLiveDay(['item-2']);
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -312,8 +804,6 @@ describe('LiveScreen', () => {
     expect(page.querySoldOutGroup()).toBeNull();
   });
 
-  // Decision 20: the page mutates under a screen reader with no visible cue it can read —
-  // the move is announced, politely.
   it('announces the move', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay());
 
@@ -324,20 +814,15 @@ describe('LiveScreen', () => {
     expect(screen.getByText('Bourguignon disponible')).toBeTruthy();
   });
 
-  // Decision 37: the broadcast receipt — the one change on this screen the vendor did not
-  // cause — ends the header's line, where the day's phase is read; which phase, the market
-  // day says (2026-12-06).
   it('says the day’s phase in its header', async () => {
     const page = await LiveScreenPageObject.render({
-      marketDays: showing(day({ phase: 'trading', itemIds: ['item-1', 'item-2'] })),
+      marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1', 'item-2'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon'), item('item-2', 'Tatin')),
     });
 
     expect(page.header()).toHaveTextContent(/en direct/i);
   });
 
-  // Decision 20: the tapped row's element is destroyed when it changes group, which
-  // strands keyboard and switch-control focus — so focus follows the row.
   it('moves focus with the row it moved', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay());
 
@@ -346,8 +831,6 @@ describe('LiveScreen', () => {
     await waitFor(() => expect(page.soldOutDish('Bourguignon')).toHaveFocus());
   });
 
-  // Decision 38: no confirm dialog — the placement is the mistap protection, at the foot
-  // of the page, furthest from the rows tapped all morning.
   it('closes the stand with a tap at the foot', async () => {
     const { marketDays, catalogue } = aLiveDay([], { phase: 'trading' });
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -357,8 +840,6 @@ describe('LiveScreen', () => {
     expect(marketDays.closures).toEqual([{ marketId: 'market-1', date: '2026-08-15', closed: true }]);
   });
 
-  // Decision 38: the closed screen is a full state, not a disabled one — the banner slot
-  // says what the customer now sees, and Rouvrir sits exactly where Fermer stood.
   it('says the stand is closed and offers to reopen it', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading', closed: true }));
 
@@ -368,8 +849,6 @@ describe('LiveScreen', () => {
     expect(page.queryCloseStandButton()).toBeNull();
   });
 
-  // Close is more reversible than sold-out (decision 38), so the door back is one tap in
-  // the place the door out was — no confirm either.
   it('reopens the stand with a tap on Rouvrir', async () => {
     const { marketDays, catalogue } = aLiveDay([], { phase: 'trading', closed: true });
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -379,37 +858,26 @@ describe('LiveScreen', () => {
     expect(marketDays.closures).toEqual([{ marketId: 'market-1', date: '2026-08-15', closed: false }]);
   });
 
-  // Decision 10: the editor must stay reachable during the market — *j'ai apporté une
-  // plaque de plus* is real, and setMenu only ever guarded past days.
   it('keeps the editor reachable with a discreet link', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading' }));
 
     expect(page.editMenuLink().getAttribute('href')).toBe('/dashboard/market/market-1/2026-08-15/menu');
   });
 
-  // Decision 38: the closed screen is a full state, not a disabled one. Decision 29 makes
-  // the domain refuse setMenu once the stand is shut, so a link still offering it would
-  // buy the vendor a 400 on the first mistap.
   it('takes the editor link away once the stand is closed', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading', closed: true }));
 
     expect(page.queryEditMenuLink()).toBeNull();
   });
 
-  // Decision 63: the screen stops offering the editor once the market is over, while the
-  // domain keeps accepting the edit — the same split decision 60 makes for the rows one
-  // line above. A menu edited at 15h rewrites the set 2b is about to ask the vendor to
-  // judge, and nothing on this screen should invite that.
   it('takes the editor link away once the market is over', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
 
     expect(page.queryEditMenuLink()).toBeNull();
   });
 
-  // Decision 48: inert means the rows stop being availability controls, not that they stop
-  // being rows — they keep their markup and both groups keep their split, which is what
-  // decision 70 left standing when the bilan took its own route. Asserted as disabled rather than by clicking: fireEvent
-  // dispatches straight to the listener, where a browser suppresses activation entirely.
+  // Asserted as disabled rather than by clicking: fireEvent dispatches straight to the listener,
+  // where a browser suppresses activation entirely.
   it('stops the rows being availability controls once the stand is closed', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], { phase: 'trading', closed: true }));
 
@@ -417,8 +885,6 @@ describe('LiveScreen', () => {
     expect(page.soldOutDish('Tatin')).toBeDisabled();
   });
 
-  // A backgrounded phone fires no timer, which is what this is for: the vendor puts the
-  // phone in their apron at 11h and takes it out at 13h30.
   it('asks again when the tab comes back', async () => {
     const { marketDays, catalogue } = aLiveDay([], { phase: 'trading' });
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -437,10 +903,6 @@ describe('LiveScreen', () => {
     expect(marketDays.loadedDays).toHaveLength(1);
   });
 
-  // Decision 60: `over` is a full state, not the else-branch of the foot. Before the point
-  // lookup an ended day could not reach this screen at all; now it stays open on it all
-  // afternoon, and the foot would otherwise offer *je ne peux pas venir* at 13h05 to a
-  // vendor who traded all morning.
   it('offers neither close nor call-off once the clock has ended the day', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
 
@@ -448,9 +910,6 @@ describe('LiveScreen', () => {
     expect(page.queryCallOffButton()).toBeNull();
   });
 
-  // Decision 48's treatment, for the same reason one phase later: *épuisé* is a claim
-  // about a stall that is no longer there, and decision 49 reads these marks back as a
-  // rating. The rows stay rows; the bilan is a link at the foot, not a mode on them.
   it('stops the rows being availability controls once the market is over', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], { phase: 'over' }));
 
@@ -458,16 +917,12 @@ describe('LiveScreen', () => {
     expect(page.soldOutDish('Tatin')).toBeDisabled();
   });
 
-  // Decision 70: the bilan took its own route, so the foot decision 60 left empty carries
-  // the door to it rather than the rating itself.
   it('offers the bilan once the market is over', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
 
     expect(page.bilanLink().getAttribute('href')).toBe('/dashboard/market/market-1/2026-08-15/bilan');
   });
 
-  // A closed day is finished whatever the clock says (decision 69), so the vendor who
-  // packed up at 11h can judge the morning without waiting for endTime.
   it('offers the bilan on a stand the vendor closed early', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading', closed: true }));
 
@@ -475,9 +930,6 @@ describe('LiveScreen', () => {
     expect(page.reopenStandButton()).toBeTruthy();
   });
 
-  // Decision 75: *je ne peux pas venir* before the market opened calls the day off — the
-  // rows stay dead, because a closed stand takes no marks, but there is no morning to look
-  // back on and the domain would refuse the bilan.
   it('offers no bilan on a stand called off before the market opened', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'due', closed: true, calledOff: true }));
 
@@ -486,25 +938,18 @@ describe('LiveScreen', () => {
     expect(page.reopenStandButton()).toBeTruthy();
   });
 
-  // The domain refuses a bilan for a day still being traded, and the screen declines the
-  // same thing rather than offering a door onto a refusal.
   it('offers no bilan while the stand is still open', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading' }));
 
     expect(page.queryBilanLink()).toBeNull();
   });
 
-  // A live defect the moment `over` can reach the screen: decision 50 makes reopen raise
-  // MarketDayEndedError past endTime, and the failure path is a silent snap-back — a
-  // button that does nothing.
   it('offers no reopen once the clock has ended the day', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over', closed: true }));
 
     expect(page.queryReopenStandButton()).toBeNull();
   });
 
-  // Decision 52: the verb flips at startTime because a door is an offer, not a record —
-  // *je ne peux pas venir* is what the vendor means at 7h, *fermer le stand* at 9h.
   it('offers the call-off before the market starts', async () => {
     const { marketDays, catalogue } = aLiveDay();
     const page = await LiveScreenPageObject.render({ marketDays, catalogue });
@@ -522,11 +967,266 @@ describe('LiveScreen', () => {
     expect(page.queryCallOffButton()).toBeNull();
   });
 
-  // The door is gated on today, not on a menu: decision 16's guard is *today*, and an empty
-  // menu makes the sentence no less true. The banner is the half that needs a menu.
   it('offers the call-off with no menu at all', async () => {
-    const page = await LiveScreenPageObject.render({ marketDays: showing(day({ phase: 'due' })) });
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })) });
 
     expect(page.callOffButton()).toBeTruthy();
+  });
+
+  it('offers Pause in its header while the day takes orders', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade());
+
+    expect(page.queryPauseButton()?.closest('header')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['before the market opens', day({ phase: 'due' }), takingOrders()],
+    ['shut by hand', day({ phase: 'trading', closed: true }), takingOrders()],
+    ['while the account takes no payments', day({ phase: 'trading' }), new FakePaymentAccountFacade()],
+  ])('offers no Pause while the day takes no orders, %s', async (_, view, paymentAccount) => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(view), paymentAccount });
+
+    expect(page.queryPauseButton()).toBeNull();
+  });
+
+  it('opens the pause’s sheet from Pause, for 15 minutes from the phone’s time', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+
+    page.openPause();
+
+    expect(page.queryPauseSheet()).toBeInTheDocument();
+    expect(page.pauseFor()).toBeChecked();
+    expect(page.pauseMinutes()).toHaveTextContent('15');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/12h05/);
+  });
+
+  it('steps the pause by 5 minutes, never below 5', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+    page.openPause();
+
+    page.lengthenPause().lengthenPause();
+    expect(page.pauseMinutes()).toHaveTextContent('25');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/12h15/);
+
+    page.shortenPause().shortenPause().shortenPause().shortenPause().shortenPause();
+    expect(page.pauseFor()).toHaveAccessibleDescription(/11h55/);
+  });
+
+  it('stops the pause’s stepper at the day’s end time, the pause lasting to the end of the market', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('12:40'));
+    page.openPause();
+
+    page.lengthenPause().lengthenPause().lengthenPause();
+
+    expect(page.pauseMinutes()).toHaveTextContent('20');
+    expect(page.pauseFor()).toHaveAccessibleDescription(/fin du marché/);
+  });
+
+  it('sends the minutes chosen on Mettre en pause, the sheet closing', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), now: at('11:50') });
+    page.openPause().lengthenPause();
+    expect(page.queryConfirmPauseButton()).toBeInTheDocument();
+
+    page.confirmPause();
+
+    expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: 20 }]);
+    expect(page.queryPauseSheet()).toBeNull();
+  });
+
+  it('sends a pause with no end once Jusqu’à ce que je reprenne is chosen', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), now: at('11:50') });
+    page.openPause();
+    expect(page.queryPauseUntilResumed()).toBeInTheDocument();
+
+    page.pauseUntilResumed().confirmPause();
+
+    expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: undefined }]);
+  });
+
+  it('closes the pause’s sheet on Annuler, sending nothing', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+    page.openPause();
+
+    page.cancelPause();
+
+    expect(page.queryPauseSheet()).toBeNull();
+    expect(marketDays.pauses).toEqual([]);
+  });
+
+  it('says a paused day’s orders are paused until their end, offering Reprendre in place of Pause', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
+      paymentAccount: takingOrders(),
+      now: at('11:50'),
+    });
+
+    expect(page.queryPauseBanner()).toHaveTextContent('en pause jusqu’à 12h');
+    expect(page.queryResumeButton()).toBeInTheDocument();
+    expect(page.queryPauseButton()).toBeNull();
+  });
+
+  it('says an open-ended pause’s orders are paused, with no end', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', pause: {} })), paymentAccount: takingOrders() });
+
+    expect(page.queryPauseBanner()).not.toHaveTextContent('jusqu’à');
+  });
+
+  it('sends a resumption on Reprendre', async () => {
+    const marketDays = arrived(day({ phase: 'trading', pause: {} }));
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+
+    page.resume();
+
+    expect(marketDays.resumptions).toEqual([{ marketId: 'market-1', date: '2026-08-15' }]);
+  });
+
+  it('takes a timed pause’s word away once the phone’s clock reaches its end, Pause back', async () => {
+    const now = at('11:59');
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
+      paymentAccount: takingOrders(),
+      now,
+    });
+    expect(page.queryPauseBanner()).toBeInTheDocument();
+
+    now.isAt('12:00');
+    page.detectChanges();
+
+    expect(page.queryPauseBanner()).toBeNull();
+    expect(page.queryPauseButton()).toBeInTheDocument();
+  });
+
+  it('says the orders are paused beside blocked payments, once the account stops taking them', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading', pause: {} })),
+      orders: todaysOrders({ number: 12, state: 'paid' }),
+    });
+
+    expect(page.queryPaymentsBlocked()).toBeInTheDocument();
+    expect(page.queryPauseBanner()).toBeInTheDocument();
+  });
+
+  it('greys out + once the pause lasts to the end of the market', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('12:40'));
+    page.openPause();
+
+    page.lengthenPause();
+
+    expect(page.lengthenPauseButton()).toBeDisabled();
+  });
+
+  it('greys out – once the pause is down to 5 minutes', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade(), at('11:50'));
+    page.openPause();
+
+    page.shortenPause().shortenPause();
+
+    expect(page.shortenPauseButton()).toBeDisabled();
+  });
+
+  it('lists a row per variant of a dish with variants, named after the dish, in the dish’s order', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'] })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    const six = page.queryDish('Samoussas · 6 pièces');
+    const twelve = page.queryDish('Samoussas · 12 pièces');
+    expect(six).toBeInTheDocument();
+    expect(six?.compareDocumentPosition(twelve as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('marks a variant sold out with one tap, its row moving under Épuisés, the dish’s other variants staying', async () => {
+    const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'] }));
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+    page.markSoldOut('Samoussas · 6 pièces');
+
+    expect(marketDays.variantAvailabilityChanges).toEqual([
+      { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: true },
+    ]);
+    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeInTheDocument();
+    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeNull();
+  });
+
+  it('restores a sold-out variant with a tap inside the épuisé group', async () => {
+    const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'], soldOutVariantIds: { 'item-1': ['six'] } }));
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+    page.restore('Samoussas · 6 pièces');
+
+    expect(marketDays.variantAvailabilityChanges).toEqual([
+      { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: false },
+    ]);
+    expect(page.querySoldOutGroup()).toBeNull();
+  });
+
+  it('opens a variant the day reports sold out under Épuisés, the dish’s other variants staying', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'], soldOutVariantIds: { 'item-1': ['twelve'] } })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    expect(page.querySoldOutDish('Samoussas · 12 pièces')).toBeInTheDocument();
+    expect(page.querySoldOutDish('Samoussas · 6 pièces')).toBeNull();
+  });
+
+  it('moves focus with the variant’s row, announcing the move', async () => {
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'due', itemIds: ['item-1'] })),
+      catalogue: catalogueOf(samoussas()),
+    });
+
+    page.markSoldOut('Samoussas · 6 pièces');
+
+    await waitFor(() => expect(page.querySoldOutDish('Samoussas · 6 pièces')).toHaveFocus());
+    expect(screen.getByText('Samoussas · 6 pièces épuisé')).toBeTruthy();
+  });
+
+  it('greys out Fermer le stand while an order awaits an answer, described by a notice naming it', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+
+    expect(page.closeStandButton()).toBeDisabled();
+    expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s14/);
+  });
+
+  it('names the orders to hand over in the notice, offering to open the vendor’s Stripe', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }, { orderId: 'o13', number: 13, state: 'accepted', acceptedAt: '11:36' }));
+
+    expect(page.closeStandButton()).toBeDisabled();
+    expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s12.*n°\s13/);
+    expect(page.queryCloseStandStripeButton()).toBeInTheDocument();
+  });
+
+  it('offers no Stripe in the notice without an order to hand over', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+
+    expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s14/);
+    expect(page.queryCloseStandStripeButton()).toBeNull();
+  });
+
+  it('opens the vendor’s Stripe from the notice', async () => {
+    const paymentAccount = takingOrders();
+    const page = await LiveScreenPageObject.render({
+      marketDays: arrived(day({ phase: 'trading' })),
+      paymentAccount,
+      orders: todaysOrders({ number: 12, state: 'paid' }),
+    });
+
+    page.openStripeToRefund();
+
+    expect(paymentAccount.openingStripe()).toBe(true);
+  });
+
+  it('leaves Fermer le stand live once the list is clear, orders handed over or awaiting J’ai compris included', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders({ number: 12, state: 'collected', collectedAt: '11:50' }, { orderId: 'o13', number: 13, state: 'released', acceptedAt: '11:36' }),
+    );
+
+    expect(page.closeStandButton()).toBeEnabled();
+    expect(page.closeStandButton()).not.toHaveAccessibleDescription();
   });
 });

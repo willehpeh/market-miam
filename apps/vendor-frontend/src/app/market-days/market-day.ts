@@ -1,11 +1,12 @@
 import { formatTime, longDate, timeRange } from '../core/french-date';
 import { ItemOutcome, MarketDayView } from './market-days';
 import { Dish } from '../catalogue/dish';
+import { offeringsOf } from './offering';
 
 /**
  * One market on one date, as the server says it stands. Every question a screen asks of a
  * day is answered here, off the server-said phase and the facts the vendor set: the device
- * clock decides nothing on the vendor's side (decisions 21, 27).
+ * clock decides nothing the vendor can do, only when a pause's banner goes (decisions 21, 27, 77).
  */
 export type DayPhase = { kind: 'opensAt'; time: string } | { kind: 'live' } | { kind: 'ended' } | { kind: 'none' };
 
@@ -39,6 +40,10 @@ export class MarketDay {
 
   opensAt(): string {
     return this.view.startTime ? formatTime(this.view.startTime) : '';
+  }
+
+  endsAt(): string | undefined {
+    return this.view.endTime;
   }
 
   nextPhaseInMs(): number | undefined {
@@ -76,6 +81,16 @@ export class MarketDay {
   // Three of decision 56's five phases are today, either side of the market's hours.
   isToday(): boolean {
     return this.view.phase === 'due' || this.view.phase === 'trading' || this.view.phase === 'over';
+  }
+
+  isPausedAt(time: string): boolean {
+    const pause = this.view.pause;
+    return pause !== undefined && (pause.until === undefined || pause.until > time);
+  }
+
+  pausedUntil(): string | undefined {
+    const until = this.view.pause?.until;
+    return until && formatTime(until);
   }
 
   isTrading(): boolean {
@@ -135,11 +150,18 @@ export class MarketDay {
     return this.view.soldOutItemIds.includes(itemId);
   }
 
-  // The service log's sold-out marks, under the recorded bilan, which outranks them: a vendor
-  // who already overrode a mark should not meet it again on a second visit (decisions 49, 72).
-  outcomesSoFar(): Record<string, ItemOutcome> {
+  isVariantSoldOut(itemId: string, variantId: string): boolean {
+    return this.view.soldOutVariantIds[itemId]?.includes(variantId) ?? false;
+  }
+
+  // The service log's sold-out marks, a dish with variants once every variant sold out,
+  // under the recorded bilan, which outranks them: a vendor who already overrode a mark
+  // should not meet it again on a second visit (decisions 49, 72).
+  outcomesSoFar(menu: readonly Dish[]): Record<string, ItemOutcome> {
     const soldOut = Object.fromEntries(
-      this.view.soldOutItemIds.map((itemId): [string, ItemOutcome] => [itemId, 'sold_out']),
+      menu
+        .filter((dish) => offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
+        .map((dish): [string, ItemOutcome] => [dish.itemId(), 'sold_out']),
     );
     return { ...soldOut, ...this.view.outcomes };
   }
@@ -151,6 +173,14 @@ export class MarketDay {
   withAvailability(itemId: string, { soldOut }: { soldOut: boolean }): MarketDay {
     const others = this.view.soldOutItemIds.filter((id) => id !== itemId);
     return new MarketDay({ ...this.view, soldOutItemIds: soldOut ? [...others, itemId] : others });
+  }
+
+  withVariantAvailability(itemId: string, variantId: string, { soldOut }: { soldOut: boolean }): MarketDay {
+    const others = (this.view.soldOutVariantIds[itemId] ?? []).filter((id) => id !== variantId);
+    return new MarketDay({
+      ...this.view,
+      soldOutVariantIds: { ...this.view.soldOutVariantIds, [itemId]: soldOut ? [...others, variantId] : others },
+    });
   }
 
   withClosure({ closed }: { closed: boolean }): MarketDay {

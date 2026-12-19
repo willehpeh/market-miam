@@ -10,25 +10,26 @@ import { PaymentAccountFacade } from '../../payment-account/payment-account.faca
 import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../../orders/orders.facade';
 import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
+import { Now } from '../../core/now';
+import { FakeNow } from '../../core/fake.now';
 
-// The live screen as the vendor runs it on the morning: the rows they tap, the épuisé group
-// the rows move into, and the doors at the foot (ADR 0062).
 export class LiveScreenPageObject extends PageObject<LiveScreen> {
   private constructor(view: RenderResult<LiveScreen>) {
     super(view);
   }
 
-  // Stands on the Saturday the market-day builder stages.
   static async render({
     marketDays = new FakeMarketDayFacade(),
     catalogue = new FakeCatalogueFacade(),
     paymentAccount = new FakePaymentAccountFacade(),
     orders = new FakeOrdersFacade(),
+    now = new FakeNow(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
     paymentAccount?: PaymentAccountFacade;
     orders?: OrdersFacade;
+    now?: Now;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -38,6 +39,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: PaymentAccountFacade, useValue: paymentAccount },
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
         { provide: OrdersFacade, useValue: orders },
+        { provide: Now, useValue: now },
       ],
     });
     return new LiveScreenPageObject(view);
@@ -59,8 +61,160 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('tabpanel', { name: /commandes/i });
   }
 
+  ordersToHandOver(): HTMLElement {
+    return screen.getByRole('region', { name: /à remettre/i });
+  }
+
+  queryOrdersToHandOver(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /à remettre/i });
+  }
+
+  handedOver(): HTMLElement {
+    return screen.getByRole('region', { name: /remises/i });
+  }
+
+  orderNumbers(group: HTMLElement): string[] {
+    return within(group)
+      .getAllByRole('heading', { level: 3 })
+      .map((heading) => heading.textContent?.match(/n° (\d+)/)?.[1] ?? '');
+  }
+
   queryNewOrders(): HTMLElement | null {
     return screen.queryByRole('region', { name: /nouvelles/i });
+  }
+
+  queryRefuseButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Refuser' });
+  }
+
+  queryAcceptButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Accepter' });
+  }
+
+  queryTakeBackButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Annuler' });
+  }
+
+  queryHandOverWithoutCodeButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Remis sans code' });
+  }
+
+  queryConfirmation(): HTMLElement | null {
+    return screen.queryByRole('dialog');
+  }
+
+  private confirmation(): HTMLElement {
+    return screen.getByRole('dialog');
+  }
+
+  queryCancelHandOverButton(): HTMLElement | null {
+    const confirmation = this.queryConfirmation();
+    return confirmation && within(confirmation).queryByRole('button', { name: 'Annuler' });
+  }
+
+  cancelHandOver(): this {
+    return this.press(within(this.confirmation()).getByRole('button', { name: 'Annuler' }));
+  }
+
+  queryConfirmHandOverButton(): HTMLElement | null {
+    const confirmation = this.queryConfirmation();
+    return confirmation && within(confirmation).queryByRole('button', { name: 'Remettre sans code' });
+  }
+
+  confirmHandOver(): this {
+    return this.press(within(this.confirmation()).getByRole('button', { name: 'Remettre sans code' }));
+  }
+
+  handOverWithoutCode(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Remis sans code' }));
+  }
+
+  queryAlert(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('alert');
+  }
+
+  queryDismissButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'J’ai compris' });
+  }
+
+  dismiss(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'J’ai compris' }));
+  }
+
+  accept(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Accepter' }));
+  }
+
+  refuse(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Refuser' }));
+  }
+
+  takeBack(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Annuler' }));
+  }
+
+  queryPaymentsBlocked(): HTMLElement | null {
+    return screen.queryByRole('alert');
+  }
+
+  queryOpenStripeButton(): HTMLElement | null {
+    const blocked = this.queryPaymentsBlocked();
+    return blocked && within(blocked).queryByRole('button', { name: 'Ouvrir mon Stripe' });
+  }
+
+  openStripe(): this {
+    return this.press(within(screen.getByRole('alert')).getByRole('button', { name: 'Ouvrir mon Stripe' }));
+  }
+
+  queryEnterCodeButton(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Saisir un code' });
+  }
+
+  openKeypad(): this {
+    return this.press(screen.getByRole('button', { name: 'Saisir un code' }));
+  }
+
+  queryKeypad(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Code du client' });
+  }
+
+  queryKey(key: string): HTMLElement | null {
+    const keypad = this.queryKeypad();
+    return keypad && within(keypad).queryByRole('button', { name: key });
+  }
+
+  typeCode(digits: string): this {
+    [...digits].forEach((digit) => this.press(within(this.keypad()).getByRole('button', { name: digit })));
+    return this;
+  }
+
+  erase(): this {
+    return this.press(within(this.keypad()).getByRole('button', { name: 'Effacer' }));
+  }
+
+  codeTyped(): HTMLElement {
+    return within(this.keypad()).getByRole('status', { name: 'Code saisi' });
+  }
+
+  queryFoundOrder(): HTMLElement | null {
+    return within(this.keypad()).queryByRole('article');
+  }
+
+  queryCodeAlert(): HTMLElement | null {
+    return within(this.keypad()).queryByRole('alert');
+  }
+
+  queryCloseKeypadButton(): HTMLElement | null {
+    const keypad = this.queryKeypad();
+    return keypad && within(keypad).queryByRole('button', { name: 'Fermer' });
+  }
+
+  closeKeypad(): this {
+    return this.press(within(this.keypad()).getByRole('button', { name: 'Fermer' }));
+  }
+
+  private keypad(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Code du client' });
   }
 
   ordersTab(): HTMLElement {
@@ -83,10 +237,12 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('status', { name: /chargement/i });
   }
 
-  // The rows, found by the dish they name. `dish` finds the row in either group.
-
   dish(name: string): HTMLElement {
     return screen.getByRole('button', { name });
+  }
+
+  queryDish(name: string): HTMLElement | null {
+    return screen.queryByRole('button', { name });
   }
 
   private soldOutGroup(): HTMLElement {
@@ -102,7 +258,8 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   querySoldOutDish(name: string): HTMLElement | null {
-    return within(this.soldOutGroup()).queryByRole('button', { name });
+    const group = this.querySoldOutGroup();
+    return group && within(group).queryByRole('button', { name });
   }
 
   markSoldOut(dish: string): this {
@@ -112,8 +269,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   restore(dish: string): this {
     return this.press(this.soldOutDish(dish));
   }
-
-  // The links
 
   editMenuLink(): HTMLElement {
     return screen.getByRole('link', { name: 'Modifier le menu' });
@@ -131,9 +286,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('link', { name: 'Faire le bilan' });
   }
 
-  // The door at the foot: one verb before the market starts, another once it runs, Rouvrir
-  // in their place once the stand is shut.
-
   callOffButton(): HTMLElement {
     return screen.getByRole('button', { name: "Je ne peux pas venir aujourd'hui" });
   }
@@ -144,6 +296,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   closeStandButton(): HTMLElement {
     return screen.getByRole('button', { name: 'Fermer le stand' });
+  }
+
+  queryCloseStandStripeButton(): HTMLElement | null {
+    const notice = document.getElementById(this.closeStandButton().getAttribute('aria-describedby') ?? '');
+    return notice && within(notice).queryByRole('button', { name: 'Ouvrir mon Stripe' });
+  }
+
+  openStripeToRefund(): this {
+    return this.press(this.queryCloseStandStripeButton() as HTMLElement);
   }
 
   queryCloseStandButton(): HTMLElement | null {
@@ -170,7 +331,85 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.reopenStandButton());
   }
 
-  // The phone coming out of the apron: the tab is shown again.
+  queryPauseButton(): HTMLElement | null {
+    return screen.queryByRole('button', { name: 'Pause' });
+  }
+
+  openPause(): this {
+    return this.press(screen.getByRole('button', { name: 'Pause' }));
+  }
+
+  queryPauseSheet(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: 'Mettre les commandes en pause' });
+  }
+
+  pauseFor(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('radio', { name: 'Pendant' });
+  }
+
+  pauseMinutes(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('status');
+  }
+
+  lengthenPauseButton(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de plus' });
+  }
+
+  lengthenPause(): this {
+    return this.press(this.lengthenPauseButton());
+  }
+
+  shortenPauseButton(): HTMLElement {
+    return within(this.pauseSheet()).getByRole('button', { name: 'Cinq minutes de moins' });
+  }
+
+  shortenPause(): this {
+    return this.press(this.shortenPauseButton());
+  }
+
+  queryPauseUntilResumed(): HTMLElement | null {
+    const sheet = this.queryPauseSheet();
+    return sheet && within(sheet).queryByRole('radio', { name: 'Jusqu’à ce que je reprenne' });
+  }
+
+  pauseUntilResumed(): this {
+    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Jusqu’à ce que je reprenne' }));
+  }
+
+  cancelPause(): this {
+    return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Annuler' }));
+  }
+
+  queryConfirmPauseButton(): HTMLElement | null {
+    const sheet = this.queryPauseSheet();
+    return sheet && within(sheet).queryByRole('button', { name: 'Mettre en pause' });
+  }
+
+  confirmPause(): this {
+    return this.press(within(this.pauseSheet()).getByRole('button', { name: 'Mettre en pause' }));
+  }
+
+  private pauseSheet(): HTMLElement {
+    return screen.getByRole('dialog', { name: 'Mettre les commandes en pause' });
+  }
+
+  queryPauseBanner(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /en pause/i });
+  }
+
+  resume(): this {
+    return this.press(within(this.pauseBanner()).getByRole('button', { name: 'Reprendre' }));
+  }
+
+  private pauseBanner(): HTMLElement {
+    return screen.getByRole('region', { name: /en pause/i });
+  }
+
+  queryResumeButton(): HTMLElement | null {
+    const banner = this.queryPauseBanner();
+    return banner && within(banner).queryByRole('button', { name: 'Reprendre' });
+  }
+
   leaveTab(): this {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));

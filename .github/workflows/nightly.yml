@@ -18,6 +18,8 @@ name: Nightly
 # Payments contract pays on the account onboarded by hand for it, the
 # STRIPE_SANDBOX_PAYMENTS_ACCOUNT repository variable, which the PaymentAccounts contract reads.
 # The notices contracts check that Stripe raises the notices FakeStripe raises for the scenarios.
+# The same run holds Brevo's send contract, in its sandbox mode, which delivers nothing, with a key
+# kept for it as the BREVO_SANDBOX_KEY secret; FakeBrevo answers as it does.
 on:
   schedule:
     - cron: '17 3 * * *'
@@ -65,6 +67,7 @@ jobs:
     env:
       STRIPE_SANDBOX_KEY: ${{ secrets.STRIPE_SANDBOX_KEY }}
       STRIPE_SANDBOX_PAYMENTS_ACCOUNT: ${{ vars.STRIPE_SANDBOX_PAYMENTS_ACCOUNT }}
+      BREVO_SANDBOX_KEY: ${{ secrets.BREVO_SANDBOX_KEY }}
 
     steps:
       - uses: actions/checkout@v4

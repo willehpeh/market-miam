@@ -2,19 +2,23 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, EMPTY, map, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MarketDays } from '../market-days';
 import { ErrorRaised } from '../../core/notifications/notifications.state';
 import { selectMarketDays } from './market-day.state';
 import {
   ChangeItemAvailability,
-  ChangeItemAvailabilityFailure, ChangeItemAvailabilitySuccess,
+  ChangeItemAvailabilityFailure, ChangeAvailabilitySuccess,
   ChangeStandClosure,
+  ChangeVariantAvailability,
+  ChangeVariantAvailabilityFailure,
   ChangeStandClosureFailure, ChangeStandClosureSuccess, LoadMarketDay, LoadMarketDayFailure, LoadMarketDays,
   LoadMarketDaysFailure, LoadMarketDaysSuccess, LoadMarketDaySuccess,
   LoadUnratedMarketDays,
   LoadUnratedMarketDaysFailure, LoadUnratedMarketDaysSuccess,
+  PauseOnlineOrders,
+  ResumeOnlineOrders,
   RecordBilan,
   RecordBilanFailure,
   RecordBilanSuccess, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
@@ -92,15 +96,26 @@ export class MarketDayEffects {
   // silently fatal for rapid taps. Queued, each request completes before the next loads
   // the aggregate, so a single client cannot 409 itself.
   changeAvailability$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(ChangeItemAvailability),
-      concatMap(({ marketId, date, itemId, soldOut }) =>
-        this.marketDays.changeAvailability(marketId, date, itemId, soldOut).pipe(
-          map(() => ChangeItemAvailabilitySuccess()),
-          catchError(() => of(ChangeItemAvailabilityFailure({ marketId, date, itemId, soldOut }))),
+    merge(
+      this.actions$.pipe(
+        ofType(ChangeItemAvailability),
+        map(({ marketId, date, itemId, soldOut }) => () =>
+          this.marketDays.changeAvailability(marketId, date, itemId, soldOut).pipe(
+            map(() => ChangeAvailabilitySuccess()),
+            catchError(() => of(ChangeItemAvailabilityFailure({ marketId, date, itemId, soldOut }))),
+          ),
         ),
       ),
-    ),
+      this.actions$.pipe(
+        ofType(ChangeVariantAvailability),
+        map(({ marketId, date, itemId, variantId, soldOut }) => () =>
+          this.marketDays.changeVariantAvailability(marketId, date, itemId, variantId, soldOut).pipe(
+            map(() => ChangeAvailabilitySuccess()),
+            catchError(() => of(ChangeVariantAvailabilityFailure({ marketId, date, itemId, variantId, soldOut }))),
+          ),
+        ),
+      ),
+    ).pipe(concatMap((send) => send())),
   );
 
   // Queued like the availability pair, and for the same reason: close then reopen must
@@ -112,6 +127,30 @@ export class MarketDayEffects {
         this.marketDays.changeClosure(marketId, date, closed).pipe(
           map(() => ChangeStandClosureSuccess()),
           catchError(() => of(ChangeStandClosureFailure({ marketId, date, closed }))),
+        ),
+      ),
+    ),
+  );
+
+  pause$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PauseOnlineOrders),
+      concatMap(({ marketId, date, minutes }) =>
+        this.marketDays.pause(marketId, date, minutes).pipe(
+          map(() => LoadMarketDay({ marketId, date })),
+          catchError(() => of(ErrorRaised({ message: "La pause n'a pas été enregistrée. Veuillez réessayer." }))),
+        ),
+      ),
+    ),
+  );
+
+  resume$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResumeOnlineOrders),
+      concatMap(({ marketId, date }) =>
+        this.marketDays.resume(marketId, date).pipe(
+          map(() => LoadMarketDay({ marketId, date })),
+          catchError(() => of(ErrorRaised({ message: "La reprise n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
       ),
     ),

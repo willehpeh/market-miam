@@ -10,13 +10,13 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-16.
+As of 2026-12-19.
 
 **Now**
 
-* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first:
-  next, item 2a, the admin app's alarm, once the owner has designed it, else item 3, the vendor app; item 1, the swap to
-  live keys, waits on the gates below it
+* ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0077), inner layers first: next,
+  item 3, the customer emails and the vendor's pushes; item 2a, the admin app's alarm, waits on the owner's design; item 1, the
+  swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -69,29 +69,12 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the vendor app: a tap answered 409 as a webhook appends to the day's book at once, tried again (found 2026-12-16,
-   ADR 0067); accept and refuse, each held 5 seconds, a bar emptying beside *Annuler*; *paiement en cours*, then
-   *payée*, and only then *Remis sans code* (frames 3, 4); a refused order greyed in place until *J’ai compris* (frame
-   5), and one whose hold Stripe released greyed as cancelled, though not by the customer, *paiement annulé*, and one
-   whose payment the vendor captured by hand shown refunded, saying why; one withdrawn as the account stopped taking
-   payments greyed in place, beside the account's banner (decided 2026-12-13); the code input, typed in three pairs,
-   *12 34 56*, the order found shown handed over, with no *Remettre la commande* (frame 6 redrawn, decided
-   2026-12-16), a code matching no paid order said above the keypad, its digits kept, and one whose order was already
-   collected said so, showing the order (frames 6, 7), and one refunded in full or disputed said so; *remis sans code*
-   (frame 8); the pause (frames 9, 10), from `FindMarketDay`'s `pause`, its default duration decided there; a dish
-   with variants marked variant by variant, and the forms minting each variant's ID and sending it back on a revision;
-   closing the day after a confirmation counting what awaits an answer and what is uncollected (frame 11) (decided
-   2026-12-05); unscheduling the open day warning the vendor first when it holds paid orders not collected, which
-   Ordering answers; a forfeited order's code said so (decided 2026-12-13)
-4. the storefront's status page, showing the code once paid, in three pairs, and the customer's cancel, no receipt
-   (decided 2026-12-16), Checkout returning the customer to `/commande/:marketId/:date/:orderId`, the page asking
-   again every few seconds while the order answers 404 (decided 2026-12-16); an order whose hold was
-   released, or withdrawn, shown cancelled, nothing charged (plan, *3a, 3b*); a sold-out variant shown as such, from
-   `soldOutVariantIds`, matched by each variant's `id`, and a dish with every variant sold out greyed whole; the
-   basket refused as `paused`, saying until when from the live day's `pause`
-5. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*); a payment captured by hand told to the vendor by push and by email, and to
-   the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); the
+3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+   *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slices left, each landing on its own: the order
+   ending unpaid (refused, no answer in time, cancelled, withdrawn), paid with the code, handed over with or without
+   it and the no-show, refunds, then the receipt (decided 2026-12-19); a payment captured by hand told to the vendor by push and by email, and to
+   the customer by the refund email; an order withdrawn told to the customer by email (decided 2026-12-13); frame 8's
+   sentence telling the vendor the customer is emailed of a hand-over without the code (decided 2026-12-17); the
    setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the refund email worded from the book, a refund in full before
    collection, on `OrderRefundedInFull`, as the vendor cancelling and refunding, a partial one as the amount refunded
@@ -99,6 +82,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    Market Days' history (decided 2026-12-16)
 
 Held for a trigger:
+* a card jumping into the paid group as its payment lands, moved by view transitions or held still after a touch —
+  when a pilot vendor reports a mistap, *Remis sans code*'s confirmation naming the order meanwhile (decided
+  2026-12-17)
 * a day's key living until midnight after the market ends — when a market may end after midnight
 * a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe
   answers Q5, since the sandbox can't refuse one
@@ -198,4 +184,5 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 * a checkpoint conflict answered, not thrown — when `subscription-poll-failed` gets an alert (CLAUDE.md)
 * ops transport for `rebuild` — `docs/ADMIN-PLAN.md` slice 6
 * one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
-* the vendor's poll answered `304` when nothing changed — when poll volume shows in Honeycomb (decided 2026-12-05)
+* the vendor's poll answered `304` when nothing changed, or its 5 seconds lengthened — when poll volume shows in
+  Honeycomb (decided 2026-12-05, the 5 seconds kept 2026-12-16)

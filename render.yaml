@@ -37,7 +37,7 @@ projects:
                   name: event-store
                   property: connectionString
               # Stripe's API, and the keys of production's own sandbox until live payments open
-              # (NEXT_BEHAVIOURS item 3); set both keys in the dashboard, from the same account.
+              # (NEXT_BEHAVIOURS item 1); set both keys in the dashboard, from the same account.
               - key: STRIPE_API_URL
                 value: https://api.stripe.com/
               - key: STRIPE_SECRET_KEY
@@ -54,6 +54,14 @@ projects:
               # webhook takes; its signing secret is the one above. Production's sandbox's.
               - key: STRIPE_PAYMENTS_EVENT_DESTINATION
                 value: ed_test_61Vuzx8GGlkwgBpJ216Vuz2pK5DPZcidKX9TrkPtA4FE
+              # Brevo's transactional API, which sends the customers' emails, its key set in the
+              # dashboard; and the address they come from, under the stall's name.
+              - key: BREVO_API_URL
+                value: https://api.brevo.com/
+              - key: BREVO_API_KEY
+                sync: false
+              - key: CUSTOMER_EMAILS_SENDER
+                value: commandes@marketmiam.fr
               # Where Stripe's page sends a customer back to: each storefront's own address.
               - key: STOREFRONT_ADDRESS_PATTERN
                 value: https://{subdomain}.marketmiam.fr

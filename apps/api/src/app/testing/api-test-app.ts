@@ -14,7 +14,7 @@ import {
   vendorKeyScopes,
   VendorAccounts,
 } from '@market-miam/market-days';
-import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
+import { CustomerEmails, InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
 import { StaticTokenVerifier, type VerifiedVendor } from '@market-miam/auth';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { MarketDaysModule } from '../market-days/market-days.module';
@@ -29,6 +29,7 @@ import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
 import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.module';
 import { DevelopmentStripeModule } from '../ordering/stripe/development-stripe.module';
+import { DevelopmentBrevoModule } from '../ordering/brevo/development-brevo.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { InMemoryPersistenceModule } from '../persistence/in-memory-persistence.module';
 import { globalFilters } from '../global-filters';
@@ -64,6 +65,7 @@ export interface ApiTestOptions {
   paymentAccounts?: PaymentAccounts;
   eventDestinations?: FakeEventDestinations;
   payments?: Payments;
+  customerEmails?: CustomerEmails;
 }
 
 export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilder {
@@ -77,6 +79,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     paymentAccounts = new InMemoryPaymentAccounts(),
     payments = new InMemoryPayments(),
     eventDestinations = new FakeEventDestinations(),
+    customerEmails = new InMemoryCustomerEmails(),
   } = options;
   const builder = Test.createTestingModule({
     imports: [
@@ -100,6 +103,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       InMemoryPersistenceModule,
       DevelopmentAccountsModule,
       DevelopmentStripeModule,
+      DevelopmentBrevoModule,
       EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
       OrderingModule,
@@ -119,6 +123,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
   builder.overrideProvider(PaymentAccounts).useValue(paymentAccounts);
   builder.overrideProvider(Payments).useValue(payments);
   builder.overrideProvider(EventDestinations).useValue(eventDestinations);
+  builder.overrideProvider(CustomerEmails).useValue(customerEmails);
   if (clock) {
     builder.overrideProvider(Clock).useValue(clock);
   }

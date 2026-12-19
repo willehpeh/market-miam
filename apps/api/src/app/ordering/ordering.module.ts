@@ -18,6 +18,8 @@ import {
   OpenPaymentDashboardHandler,
   CustomerDetailsErasures,
   CreatesPaymentAccounts,
+  CustomerEmails,
+  EmailsCustomers,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
   EraseCustomerDetailsHandler,
@@ -54,6 +56,7 @@ import {
   RecordRefundFailedHandler,
   StartCheckoutHandler,
   StartPaymentAccountRegistrationHandler,
+  Stalls,
   StorefrontAddresses,
   TradingDays,
   UnansweredOrders,
@@ -67,9 +70,11 @@ import {
 import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
+import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
 import { MarketDaysPaymentAccountRequests } from './market-days-payment-account-requests';
 import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
+import { MarketDaysStalls } from './market-days-stalls';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutAttempts } from './checkout-attempts';
@@ -96,6 +101,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
   imports: [ClockModule],
   controllers: [PaymentAccountController, StripeWebhooksController, CheckoutController, CustomerOrderController, StorefrontOrderingController, OrdersController],
   providers: [
+    ConflictRetries,
     { provide: Merchants, useFactory: (events: VendorScopedEvents) => new Merchants(events), inject: [VendorScopedEvents] },
     {
       provide: STRIPE_EVENT_DESTINATIONS,
@@ -130,6 +136,12 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [ConfigService],
     },
     { provide: TradingDays, useClass: MarketDaysTradingDays },
+    { provide: Stalls, useClass: MarketDaysStalls },
+    {
+      provide: EmailsCustomers,
+      useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses) => new EmailsCustomers(emails, stalls, addresses),
+      inject: [CustomerEmails, Stalls, StorefrontAddresses],
+    },
     {
       provide: PaymentAccountRequests,
       useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>

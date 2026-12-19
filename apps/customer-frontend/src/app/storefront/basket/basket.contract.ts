@@ -49,6 +49,7 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
         },
       ],
       soldOutItemIds: [],
+      soldOutVariantIds: {},
     },
   ],
 };
@@ -248,6 +249,22 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       });
 
       expect(basket.lines().map((line) => [line.name, line.soldOut])).toEqual([['Bœuf bourguignon', true]]);
+    });
+
+    it("marks a line sold out once its variant sells out, the dish's other variants' lines on sale", () => {
+      const { basket, menuChangesTo } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
+      basket.add({ itemId: 'pizza', variantId: 'margherita-id', quantity: 1 });
+      basket.add({ itemId: 'pizza', variantId: 'pepperoni-id', quantity: 1 });
+
+      menuChangesTo({
+        ...CHEZ_MARIE_LIVE_AT_BELLEVILLE,
+        upcomingMarkets: CHEZ_MARIE_LIVE_AT_BELLEVILLE.upcomingMarkets.map((market) => ({ ...market, soldOutVariantIds: { pizza: ['margherita-id'] } })),
+      });
+
+      expect(basket.lines().map((line) => [line.name, line.soldOut])).toEqual([
+        ['Pizza · Margherita', true],
+        ['Pizza · Pepperoni', false],
+      ]);
     });
 
     it('empties once orders stop', () => {

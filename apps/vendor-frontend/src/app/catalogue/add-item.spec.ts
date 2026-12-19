@@ -2,6 +2,9 @@ import { screen } from '@testing-library/angular';
 import { AddItemPageObject } from './add-item.page-object';
 import { catalogueOf, FakeCatalogueFacade } from './fake.catalogue.facade';
 import { CatalogueItemView } from './catalogue';
+import { pricesOf } from '../market-prices/fake.market-prices.facade';
+import { schedulesOf } from '../markets/fake.market-schedule.facade';
+import { MarketScheduleView } from '../markets/market-schedules';
 
 const anImage = () => new File(['bytes'], 'plat.jpg', { type: 'image/jpeg' });
 
@@ -21,10 +24,19 @@ const pizza: CatalogueItemView = {
   imageReference: '',
   allergens: ['gluten', 'milk'],
   variants: [
-    { name: 'Margherita', description: 'tomato', price: 900 },
-    { name: 'Pepperoni', description: 'spicy', price: 1200 },
+    { id: 'margherita', name: 'Margherita', description: 'tomato', price: 900 },
+    { id: 'pepperoni', name: 'Pepperoni', description: 'spicy', price: 1200 },
   ],
 };
+
+const schedule = (marketId: string, name: string): MarketScheduleView => ({
+  scheduleId: `schedule-${marketId}`,
+  marketId,
+  market: { name, codePostal: '75011', town: 'Paris' },
+  startDate: '2026-07-15',
+  days: [{ day: 'TUE', startTime: '08:00', endTime: '13:00' }],
+  frequency: { weeks: 1 },
+});
 
 describe('AddItem', () => {
   it('starts a fresh item, clearing any leftover photo state', async () => {
@@ -153,11 +165,28 @@ describe('AddItem', () => {
       description: '',
       allergens: [],
       variants: [
-        { name: 'Petite', description: '', price: 950 },
-        { name: 'Grande', description: '', price: 1600 },
+        { id: expect.any(String), name: 'Petite', description: '', price: 950 },
+        { id: expect.any(String), name: 'Grande', description: '', price: 1600 },
       ],
       imageReference: undefined,
     });
+  });
+
+  it('sends each format of a new dish with an ID of its own', async () => {
+    const catalogue = new FakeCatalogueFacade();
+    const page = await AddItemPageObject.render({ catalogue });
+    page
+      .enterName('Pizza')
+      .chooseSeveralFormats()
+      .enterFormat(1, 'Petite', '9,50')
+      .enterFormat(2, 'Grande', '16,00')
+      .declareNoAllergens();
+
+    page.add();
+
+    const ids = catalogue.addedItem?.variants?.map((variant) => variant.id);
+    expect(ids).toEqual([expect.stringMatching(/.+/), expect.stringMatching(/.+/)]);
+    expect(new Set(ids).size).toBe(2);
   });
 
   it('adds and removes format rows, keeping at least two', async () => {
@@ -326,8 +355,8 @@ describe('AddItem', () => {
     page.add();
 
     expect(catalogue.addedItem?.variants).toEqual([
-      { name: 'Petite', description: '250 g', price: 950 },
-      { name: 'Grande', description: '', price: 1600 },
+      { id: expect.any(String), name: 'Petite', description: '250 g', price: 950 },
+      { id: expect.any(String), name: 'Grande', description: '', price: 1600 },
     ]);
   });
 
@@ -629,6 +658,144 @@ describe('AddItem', () => {
 
       expect(catalogue.revisedItem).toEqual({ itemId: 'item-1', name: 'Bœuf mode', description: 'Mijoté maison', price: 1400, allergens: ['gluten', 'milk'] });
       expect(catalogue.addedItem).toBeUndefined();
+    });
+
+    it('sends back each format’s ID as listed, a format added getting a new one', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.addFormat().enterFormat(3, 'Calzone', '11,00');
+
+      page.save();
+
+      const ids = catalogue.revisedItem?.variants?.map((variant) => variant.id);
+      expect(ids?.slice(0, 2)).toEqual(['margherita', 'pepperoni']);
+      expect(ids?.[2]).toMatch(/.+/);
+      expect(ids?.[2]).not.toMatch(/margherita|pepperoni/);
+    });
+
+    it('keeps a renamed format’s ID', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.enterFormat(1, 'Reine');
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['margherita', 'pepperoni']);
+    });
+
+    it('keeps a moved format’s ID', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.moveFormatDown(1);
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['pepperoni', 'margherita']);
+    });
+
+    it('gives a new ID to a format deleted and added again under the same name', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.addFormat().askToDeleteFormat(1).confirmFormatDelete(1).enterFormat(2, 'Margherita', '9,00');
+
+      page.save();
+
+      const ids = catalogue.revisedItem?.variants?.map((variant) => variant.id);
+      expect(ids?.[0]).toBe('pepperoni');
+      expect(ids?.[1]).not.toBe('margherita');
+    });
+
+    it('keeps the formats’ IDs through a switch to one price and back', async () => {
+      const catalogue = catalogueOf(pizza);
+      const page = await AddItemPageObject.render({ catalogue, itemId: 'item-1' });
+      page.chooseSinglePrice().chooseSeveralFormats();
+
+      page.save();
+
+      expect(catalogue.revisedItem?.variants?.map((variant) => variant.id)).toEqual(['margherita', 'pepperoni']);
+    });
+
+    describe('a renamed format a market prices', () => {
+      const priced = () => ({
+        catalogue: catalogueOf(pizza),
+        prices: pricesOf({ 'market-1': { 'item-1': { Margherita: 1000 } } }),
+        schedules: schedulesOf(schedule('market-1', 'Marché de Belleville')),
+        itemId: 'item-1',
+      });
+
+      it('asks to confirm the save, sending nothing yet', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine');
+
+        page.save();
+
+        expect(page.queryPriceLossSheet()).toBeInTheDocument();
+        expect(feeds.catalogue.revisedItem).toBeUndefined();
+      });
+
+      it('lists each renamed format with its old name and the markets that priced it', async () => {
+        const page = await AddItemPageObject.render({
+          catalogue: catalogueOf(pizza),
+          prices: pricesOf({
+            'market-1': { 'item-1': { Margherita: 1000 } },
+            'market-2': { 'item-1': { Margherita: 1100, Pepperoni: 1300 } },
+            'market-3': { 'item-1': { Pepperoni: 1250 } },
+          }),
+          schedules: schedulesOf(
+            schedule('market-1', 'Marché de Belleville'),
+            schedule('market-2', 'Marché des Halles'),
+            schedule('market-3', 'Marché d’Aligre'),
+          ),
+          itemId: 'item-1',
+        });
+        page.enterFormat(1, 'Reine');
+
+        page.save();
+
+        const losses = page.priceLosses();
+        expect(losses).toHaveLength(1);
+        expect(losses[0]).toHaveTextContent(/Reine.*Margherita.*Marché de Belleville.*Marché des Halles/);
+        expect(losses[0]).not.toHaveTextContent('Aligre');
+      });
+
+      it('sends the revision on Enregistrer quand même', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine').save();
+        expect(page.querySaveAnywayButton()).toBeInTheDocument();
+
+        page.saveAnyway();
+
+        expect(feeds.catalogue.revisedItem?.variants?.[0]).toMatchObject({ id: 'margherita', name: 'Reine' });
+      });
+
+      it('closes the sheet on Annuler, sending nothing, the form as typed', async () => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        page.enterFormat(1, 'Reine').save();
+        expect(page.queryCancelPriceLossButton()).toBeInTheDocument();
+
+        page.cancelPriceLoss();
+
+        expect(page.queryPriceLossSheet()).toBeNull();
+        expect(feeds.catalogue.revisedItem).toBeUndefined();
+        expect(page.formatNames()[0]).toHaveValue('Reine');
+      });
+
+      it.each([
+        ['a renamed format no market prices', (page: AddItemPageObject) => page.enterFormat(2, 'Diavola')],
+        ['a deleted format a market priced', (page: AddItemPageObject) => page.addFormat().enterFormat(3, 'Calzone', '11,00').askToDeleteFormat(1).confirmFormatDelete(1)],
+      ])('saves with no sheet for %s', async (_, change) => {
+        const feeds = priced();
+        const page = await AddItemPageObject.render(feeds);
+        change(page);
+
+        page.save();
+
+        expect(page.queryPriceLossSheet()).toBeNull();
+        expect(feeds.catalogue.revisedItem).toBeDefined();
+      });
     });
 
     it('uploads a newly picked photo under the existing item id', async () => {

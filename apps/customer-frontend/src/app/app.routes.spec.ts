@@ -1,7 +1,7 @@
 import { FakeKeptBasket } from './storefront/basket/fake.kept-basket';
 import { KeptBasket } from './storefront/basket/kept-basket';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse, provideHttpClient } from '@angular/common/http';
 import { Meta, Title } from '@angular/platform-browser';
@@ -12,6 +12,7 @@ import { StorefrontHost } from './core/storefront-host';
 import { provideNgrx } from './core/ngrx.providers';
 import { provideStorefront } from './storefront/storefront.providers';
 import { provideOrdering } from './storefront/ordering/ordering.providers';
+import { provideOrder } from './storefront/order/order.providers';
 import { provideBasket } from './storefront/basket/basket.providers';
 import { BasketFacade } from './storefront/basket/basket.facade';
 import { CustomerStorefront, Editeur } from './storefront/customer-storefront';
@@ -31,7 +32,7 @@ const ACME: CustomerStorefront = {
     { itemId: 'item-2', name: 'Tarte tatin', description: 'Aux pommes', price: 600, imageReference: '', allergens: null },
   ],
   upcomingMarkets: [
-    { marketId: 'saint-antoine', date: '2026-06-18', weekday: 'THU', marketName: 'Marché Saint-Antoine', startTime: '08:00', endTime: '13:30', street: 'Quai Saint-Antoine', town: 'Lyon', cancelled: false, inProgress: false, items: [], soldOutItemIds: [] },
+    { marketId: 'saint-antoine', date: '2026-06-18', weekday: 'THU', marketName: 'Marché Saint-Antoine', startTime: '08:00', endTime: '13:30', street: 'Quai Saint-Antoine', town: 'Lyon', cancelled: false, inProgress: false, items: [], soldOutItemIds: [], soldOutVariantIds: {} },
   ],
 };
 
@@ -62,7 +63,17 @@ class FakeApi implements HttpBackend {
 
   handle(request: HttpRequest<unknown>): Observable<HttpEvent<unknown>> {
     this.fetched.push(request.url);
-    return of(new HttpResponse({ body: request.url.endsWith('/ordering') ? { canTakePayments: true } : this.body }));
+    return of(new HttpResponse({ body: this.answerTo(request.url) }));
+  }
+
+  private answerTo(url: string): unknown {
+    if (url.endsWith('/ordering')) {
+      return { canTakePayments: true };
+    }
+    if (url.includes('/orders/')) {
+      return { state: 'awaiting-answer', lines: [], total: 0 };
+    }
+    return this.body;
   }
 }
 
@@ -73,10 +84,11 @@ describe('storefront routes', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter(appRoutes),
+        provideRouter(appRoutes, withComponentInputBinding()),
         provideNgrx(),
         provideStorefront(),
         provideOrdering(),
+        provideOrder(),
         provideBasket(),
         { provide: KeptBasket, useValue: new FakeKeptBasket() },
         provideHttpClient(),
@@ -159,7 +171,7 @@ describe('storefront routes', () => {
     expect(metaContent('name="robots"')).toBe('noindex');
   });
 
-  it.each(['/panier', '/commande'])('keeps %s out of search engines', async (url) => {
+  it.each(['/panier', '/commande/saint-antoine/2026-06-18/order-1'])('keeps %s out of search engines', async (url) => {
     await start();
     await navigateTo(url);
 
@@ -228,7 +240,7 @@ describe('storefront routes', () => {
 
   it('leads a customer whose card is held from their order page back to the storefront', async () => {
     await start(ACME_LIVE);
-    await navigateTo('/commande');
+    await navigateTo('/commande/saint-antoine/2026-06-18/order-1');
 
     expect(screen.getByRole('link', { name: 'Acme Bakery' })).toHaveAttribute('href', '/');
   });
@@ -238,7 +250,7 @@ describe('storefront routes', () => {
     await navigateTo('/');
     TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
 
-    await navigateTo('/commande');
+    await navigateTo('/commande/saint-antoine/2026-06-18/order-1');
     await navigateTo('/');
 
     expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();

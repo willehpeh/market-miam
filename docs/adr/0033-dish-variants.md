@@ -129,3 +129,37 @@ separately). Storefront is display-only today (dish-card → dish-sheet, no cart
 - **Rejected:** a route per direction, two shapes for one act at dish and variant level; the dish's route taking an
   optional variant ID, the controller choosing by a field.
 
+## Amendment (2026-12-18): a variant marked in the vendor app
+
+- **The live screen's *Plats* lists a row per variant**, named as an order line names it, *Samoussas · 6 pièces*: one
+  tap marks it sold out or available on the variant's route, the row moving under *Épuisés* on the tap, queued with
+  the dish marks and snapped back silently on failure, as a dish's row is. A variant without an ID is named by its
+  name, as the api names it, until the forms send IDs.
+- **The bilan prefills *Épuisé* for a dish whose every variant sold out**, as the live day counts a dish sold out.
+- **Rejected:** the dish's name as a heading over its variants, greyed in place, two behaviours on one screen and no
+  receipt by the move; a sheet of the dish's variants, two taps in a rush; prefilling a dish with any variant sold
+  out, claiming the whole dish on one variant.
+
+## Amendment (2026-12-18): the forms mint a variant's ID
+
+- **A variant's ID is minted when its row is created** in the dish's form, as a dish's `itemId` is, and a variant
+  already listed keeps the ID the listing gave it, its name for one recorded before IDs. The ID goes with the row:
+  renamed or moved, it keeps it; deleted, it goes, so a row added again under the same name is a new variant. A save
+  retried after a timeout sends the same IDs.
+- **A renamed variant a market prices is confirmed at save.** Market prices name a variant by its name (ADR 0052), so
+  a rename drops them; a sheet names each renamed variant, its old name and the markets that priced it, before the
+  revision is sent. A variant deleted, or a dish turned to one price, asks nothing.
+- **Rejected:** minting at save for rows without an ID, a retry recorded twice replacing new variants and their
+  marks; market prices named by variant ID, for now; a line under the renamed row, under the keyboard on a phone.
+
+## Amendment (2026-12-19): the storefront shows a sold-out variant
+
+- **The customer storefront lists a dish with every variant sold out in `soldOutItemIds`**, by the rule the live day
+  reads, so the storefront greys it whole as any sold-out dish; `soldOutVariantIds` still names each variant. The
+  other read models keep whole-dish marks only in `soldOutItemIds`.
+- **The storefront keeps a sold-out variant in place**: disabled in the dish's sheet, with its *Épuisé* pill; a
+  chosen one sold out at the refresh says so where *Ajouter au panier* stood; *dès X* reads the lowest price still on
+  sale, the lowest of all once every variant is sold out; a basket line of a sold-out variant reads as a sold-out
+  dish's.
+- **Rejected:** the storefront working out a dish sold out from its variants, a second copy of the rule; hiding a
+  sold-out variant; dropping its basket line unsaid; clearing a chosen variant that sells out.

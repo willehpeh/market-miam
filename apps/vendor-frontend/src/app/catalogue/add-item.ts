@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, ElementRef, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { applyEach, applyWhen, form, FormField, required, validate } from '@angular/forms/signals';
 import { ITEM_PHOTO_PREVIEW_TRANSFORMATION } from '@market-miam/common';
@@ -15,8 +15,12 @@ import { Dish } from './dish';
 import { NamedFormat, Pricing, TypedFormat } from './pricing';
 import { Euros } from '../core/euros';
 import { ALLERGENS } from './allergens';
+import { ListedVariant } from './catalogue';
+import { MarketPricesFacade } from '../market-prices/market-prices.facade';
+import { DishMarketPrices } from '../market-prices/dish-market-price';
+import { MarketScheduleFacade } from '../markets/market-schedule.facade';
 
-type FormatModel = { name: string; price: string; description: string };
+type FormatModel = { id: string; name: string; price: string; description: string };
 // Named because the model signal below is a linkedSignal whose computation returns its
 // own previous value — inference has nothing to bite on without it.
 type ItemModel = { name: string; price: string; description: string; variants: FormatModel[] };
@@ -355,12 +359,33 @@ type ItemModel = { name: string; price: string; description: string; variants: F
         }
       </form>
       }
+      <dialog #priceLoss aria-labelledby="price-loss-heading" class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40">
+        <div class="flex flex-col gap-4 p-5 pb-8">
+          <h2 id="price-loss-heading" class="text-2xl leading-8 text-ink">Ces tarifs ne s’appliqueront plus</h2>
+          <p class="text-ink-soft">
+            Vous avez renommé des formats qui ont leur propre prix sur certains marchés. Une fois enregistrés, ils y seront vendus au prix de la carte&nbsp;:
+          </p>
+          <ul class="flex list-disc flex-col gap-2 pl-5 text-ink">
+            @for (rename of renamesLosingPrices(); track rename.formerName) {
+              <li><strong>{{ rename.name }}</strong> (avant {{ rename.formerName }})&nbsp;: {{ rename.pricedAt.join(', ') }}</li>
+            }
+          </ul>
+          <p class="text-ink-soft">Pour leur redonner un prix à part, passez par les <strong>Tarifs</strong> de chaque marché.</p>
+          <div class="grid grid-cols-[1fr_2fr] gap-2">
+            <button type="button" class="quiet" (click)="priceLoss.close()">Annuler</button>
+            <button type="button" (click)="send()">Enregistrer quand même</button>
+          </div>
+        </div>
+      </dialog>
     </mm-card>
   `,
 })
 export class AddItem {
   private readonly catalogue = inject(CatalogueFacade);
+  private readonly prices = inject(MarketPricesFacade);
+  private readonly schedules = inject(MarketScheduleFacade);
   private readonly route = inject(ActivatedRoute);
+  private readonly priceLossSheet = viewChild.required<ElementRef<HTMLDialogElement>>('priceLoss');
 
   // The route decides which screen this is, not the store: a link naming a dish is an
   // edit even before the dish has arrived. Deciding it from store contents is what let a
@@ -473,6 +498,31 @@ export class AddItem {
     this.catalogue.beginItem();
     // Warm-only in the facade. No guard does this for the screen any more.
     this.catalogue.load();
+    if (this.isEditing) {
+      this.prices.load();
+      this.schedules.load();
+    }
+  }
+
+  protected readonly renamesLosingPrices = computed(() => {
+    const dish = this.dish();
+    if (!dish || this.mode() !== 'variants') {
+      return [];
+    }
+    const formerNames = new Map(dish.variants().map((variant) => [variant.id, variant.name]));
+    return this.fields()
+      .value()
+      .variants.filter((row) => formerNames.has(row.id) && formerNames.get(row.id) !== row.name.trim())
+      .map((row) => ({ name: row.name.trim(), formerName: formerNames.get(row.id) ?? '' }))
+      .map((rename) => ({ ...rename, pricedAt: this.marketsPricing(dish, rename.formerName) }))
+      .filter((rename) => rename.pricedAt.length > 0);
+  });
+
+  private marketsPricing(dish: Dish, variantName: string): string[] {
+    const markets = new Map(this.schedules.schedules().map((schedule) => [schedule.marketId, schedule.market.name]));
+    return [...markets]
+      .filter(([marketId]) => DishMarketPrices.read(this.prices.pricesFor(marketId)()[dish.itemId()]).forVariant(variantName) !== undefined)
+      .map(([, name]) => name);
   }
 
   protected formatNameFlagged(index: number): boolean {
@@ -529,10 +579,18 @@ export class AddItem {
     if (this.uploading() || this.fields().invalid()) {
       return;
     }
-    const allergens = this.allergens();
-    if (allergens === null) {
+    if (this.allergens() === null) {
       return;
     }
+    if (this.renamesLosingPrices().length) {
+      this.priceLossSheet().nativeElement.showModal();
+      return;
+    }
+    this.send();
+  }
+
+  protected send(): void {
+    const allergens = this.allergens() ?? [];
     const pricing = this.typedPricing();
     const { name, description } = this.fields().value();
     const details = { itemId: this.itemId(), name, description, allergens, ...pricing.value() };
@@ -548,12 +606,16 @@ export class AddItem {
     const { price, variants } = this.fields().value();
     return this.mode() === 'single'
       ? Pricing.flat(Euros.fromTyped(price))
-      : Pricing.byVariant(variants.map((row) => new NamedFormat(row.name, row.description, Euros.fromTyped(row.price))));
+      : Pricing.byVariant(variants.map((row) => new NamedFormat(row.id, row.name, row.description, Euros.fromTyped(row.price))));
   }
 }
 
 function emptyFormat(): FormatModel {
-  return { name: '', price: '', description: '' };
+  return { id: crypto.randomUUID(), name: '', price: '', description: '' };
+}
+
+function rowOf(variant: ListedVariant): FormatModel {
+  return { id: variant.id, name: variant.name, description: variant.description, price: Euros.ofCents(variant.price).asTyped() };
 }
 
 function typedFormatsOf(dish: Dish | undefined): TypedFormat[] {
@@ -572,6 +634,6 @@ function modelOf(dish: Dish | undefined): ItemModel {
     name: dish?.name() ?? '',
     price: named ? '' : (own?.price ?? ''),
     description: dish?.description() ?? '',
-    variants: named ? formats : [emptyFormat(), emptyFormat()],
+    variants: named ? (dish?.variants() ?? []).map(rowOf) : [emptyFormat(), emptyFormat()],
   };
 }

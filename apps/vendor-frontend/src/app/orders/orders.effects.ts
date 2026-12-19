@@ -1,10 +1,11 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, distinctUntilChanged, EMPTY, exhaustMap, groupBy, map, merge, mergeMap, of, switchMap } from 'rxjs';
+import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -27,6 +28,54 @@ export class OrdersEffects {
           ),
         ),
       ),
+    ),
+  );
+
+  sendHeldAnswer$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HoldAnswer),
+      mergeMap(({ marketId, orderId, answer }) =>
+        timer(5000).pipe(
+          takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.orderId === orderId))),
+          switchMap(() => this.orders.send(marketId, orderId, answer)),
+          map(() => AnswerTaken({ orderId, answer })),
+          catchError((error: HttpErrorResponse) =>
+            of(error.status === 409 ? AnswerRefused({ orderId, refused: error.error.refused }) : AnswerUnsent({ orderId })),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  handOverWithoutCode$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HandOverWithoutCode),
+      mergeMap(({ marketId, orderId }) =>
+        this.orders.handOverWithoutCode(marketId, orderId).pipe(
+          ignoreElements(),
+          catchError(() => of(HandOverUnsent({ orderId }))),
+        ),
+      ),
+    ),
+  );
+
+  enterCode$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EnterCode),
+      mergeMap(({ marketId, code }) =>
+        this.orders.enterCode(marketId, code).pipe(
+          catchError((error: HttpErrorResponse) => of({ outcome: error.status === 429 ? ('too-many' as const) : ('unsent' as const) })),
+          map((answer) => CodeAnswered({ marketId, code, answer })),
+        ),
+      ),
+    ),
+  );
+
+  readOnceCollected$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CodeAnswered),
+      filter(({ answer }) => answer.outcome === 'collected'),
+      map(({ marketId }) => LoadTodaysOrders({ marketId })),
     ),
   );
 

@@ -10,6 +10,7 @@ import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { DayMenus, dayMenus, menuFor } from './day-menus';
 import { scheduledDays } from './scheduled-days';
 import { calledOff, notYetEnded, opensAt, standingOf } from './market-day-clock';
+import { pauseOf } from '../market-day/pause';
 
 @QueryHandler(FindUpcomingMarketDays)
 export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcomingMarketDays> {
@@ -45,7 +46,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
       .filter(day => notYetEnded(day, now))
       // Ended days are gone by here (decision 57), so this list never carries `over` or
       // `past` — the point lookup is where those arrive.
-      .map(day => ({ ...day, ...standingOf(day, now) }))
+      .map(day => ({ ...day, ...standingOf(day, now), pause: pauseOf(day.pause).viewAt(now.time()) }))
       // First-by-start-time is what makes "the first occurrence" the market the vendor is
       // standing at, and marketId makes the order total (decision 25).
       .sort((a, b) =>
@@ -83,6 +84,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
         soldOutItemIds: menu?.soldOutItemIds ?? [],
         soldOutVariantIds: menu?.soldOutVariantIds ?? {},
         outcomes: menu?.outcomes ?? {},
+        pause: menu?.pause,
         closed: day?.closed ?? false,
         calledOff: calledOff(occurrence, day?.closedAt),
         market: schedule.market,

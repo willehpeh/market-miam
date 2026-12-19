@@ -13,7 +13,7 @@ export class OpenPaymentDashboardHandler implements ICommandHandler<OpenPaymentD
 
   async execute({ vendorId }: OpenPaymentDashboard): Promise<string> {
     const merchant = await this.merchants.forVendor(new VendorId(vendorId));
-    const link = await merchant.dashboardLink(this.accounts);
+    const link = await this.accounts.dashboardLinkFor(merchant.paymentAccount());
     return link.value();
   }
 }

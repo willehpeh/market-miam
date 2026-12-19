@@ -3,11 +3,12 @@ import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { OrderEnding } from './order-ending';
-import { OrderForCustomer } from './order-for-customer';
+import { OrderContents, OrderForCustomer, OrderProgress } from './order-for-customer';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { Receipt } from './receipt';
 import { OrderAtTheStall } from './order-at-the-stall';
+import { VendorMarketDay } from './vendor-market-day';
 
 export type Hold = { paymentId: string; accountId: string };
 
@@ -118,7 +119,11 @@ export class PlacedOrder {
     }
   }
 
-  forCustomerAt(at: Instant, dayIsOver: boolean): OrderForCustomer {
+  forCustomerAt(at: Instant, day: VendorMarketDay): OrderForCustomer {
+    return { ...this.progressAt(at, day), ...this.contents() };
+  }
+
+  private progressAt(at: Instant, day: VendorMarketDay): OrderProgress {
     const closure = this._closure ?? this._ending;
     if (closure) {
       return { state: closure };
@@ -128,12 +133,19 @@ export class PlacedOrder {
     }
     if (this._code) {
       const state = this._notCollected ? 'not-collected' : 'paid';
-      return dayIsOver ? { state } : { state, code: this._code };
+      return day.isOverAt(at) ? { state } : { state, code: this._code };
     }
     if (this._accepted) {
       return { state: 'accepted' };
     }
     return { state: this.isPastAnswerByAt(at) ? 'expired' : 'awaiting-answer' };
+  }
+
+  private contents(): OrderContents {
+    return {
+      lines: this._receipt.lines.map(({ name, variant, quantity, total }) => ({ name, variant, quantity, total })),
+      total: this._receipt.total,
+    };
   }
 
   private refuseIfNotPaid() {

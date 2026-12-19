@@ -5,8 +5,11 @@ import { ItemOutcome } from './market-days';
 import { marketDayFeature, selectMarketDays, selectMarketDaySlot, selectUnratedMarketDays } from './store/market-day.state';
 import {
   ChangeItemAvailability,
-  ChangeStandClosure, LoadMarketDay, LoadMarketDays,
+  ChangeStandClosure,
+  ChangeVariantAvailability, LoadMarketDay, LoadMarketDays,
   LoadUnratedMarketDays,
+  PauseOnlineOrders,
+  ResumeOnlineOrders,
   RecordBilan, SetMarketDayMenu
 } from './store/market-day.actions';
 
@@ -56,12 +59,28 @@ export class StoreMarketDayFacade implements MarketDayFacade {
     this.store.dispatch(ChangeItemAvailability({ marketId, date, itemId, soldOut: false }));
   }
 
+  markVariantSoldOut(marketId: string, date: string, itemId: string, variantId: string): void {
+    this.store.dispatch(ChangeVariantAvailability({ marketId, date, itemId, variantId, soldOut: true }));
+  }
+
+  markVariantAvailable(marketId: string, date: string, itemId: string, variantId: string): void {
+    this.store.dispatch(ChangeVariantAvailability({ marketId, date, itemId, variantId, soldOut: false }));
+  }
+
   close(marketId: string, date: string): void {
     this.store.dispatch(ChangeStandClosure({ marketId, date, closed: true }));
   }
 
   reopen(marketId: string, date: string): void {
     this.store.dispatch(ChangeStandClosure({ marketId, date, closed: false }));
+  }
+
+  pause(marketId: string, date: string, minutes?: number): void {
+    this.store.dispatch(PauseOnlineOrders({ marketId, date, minutes }));
+  }
+
+  resume(marketId: string, date: string): void {
+    this.store.dispatch(ResumeOnlineOrders({ marketId, date }));
   }
 
   recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>, complete: boolean): void {

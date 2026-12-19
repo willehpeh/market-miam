@@ -11,6 +11,16 @@ import { catalogueItem } from '../../catalogue/catalogue-item.builder';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 
+const samoussas = catalogueItem({
+  itemId: 'item-3',
+  name: 'Samoussas',
+  price: undefined,
+  variants: [
+    { id: 'six', name: '6 pièces', description: '', price: 600 },
+    { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
+  ],
+});
+
 const carte = [item('item-1', 'Bourguignon'), item('item-2', 'Rôti'), item('item-3', 'Tatin')];
 
 async function renderBilan(setup: (marketDays: FakeMarketDayFacade, catalogue: FakeCatalogueFacade) => void) {
@@ -132,6 +142,24 @@ describe('Bilan', () => {
 
     expect(chosen('Bourguignon')).toEqual(['Épuisé']);
     expect(chosen('Rôti')).toEqual([]);
+  });
+
+  it('prefills épuisé for a dish whose every variant sold out during service', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six', 'twelve'] } }));
+      catalogue.holding(samoussas);
+    });
+
+    expect(chosen('Samoussas')).toEqual(['Épuisé']);
+  });
+
+  it('leaves unanswered a dish with only some of its variants sold out', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six'] } }));
+      catalogue.holding(samoussas);
+    });
+
+    expect(chosen('Samoussas')).toEqual([]);
   });
 
   // A re-submit replaces, so a second sitting reads back what was recorded rather than

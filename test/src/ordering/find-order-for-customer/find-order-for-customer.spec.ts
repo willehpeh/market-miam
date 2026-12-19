@@ -4,6 +4,19 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
+const TODAY = '2026-11-21';
+const LINES = [
+  { dishId: 'bourguignon-id', name: 'Bœuf bourguignon', quantity: 2, unitPrice: 1300 },
+  { dishId: 'pizza-id', variantId: 'pepperoni-id', name: 'Pizza', variant: 'Pepperoni', quantity: 1, unitPrice: 1200 },
+];
+const CONTENTS = {
+  lines: [
+    { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
+    { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
+  ],
+  total: 3800,
+};
+
 describe('Find Order For Customer', () => {
   let store: InMemoryEventStore;
   let storefronts: InMemoryPublishedStorefronts;
@@ -17,33 +30,52 @@ describe('Find Order For Customer', () => {
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
   const findAt = (now: string, subdomain = 'acme-bakery') =>
-    new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
-      .execute(new FindOrderForCustomer(subdomain, 'market-id', '2026-11-21', 'order-id'));
+    new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt(TODAY, now))
+      .execute(new FindOrderForCustomer(subdomain, 'market-id', TODAY, 'order-id'));
 
-  const find = () => findAt('2026-11-21T11:45:00.000Z');
+  const find = () => findAt(`${TODAY}T11:45:00.000Z`);
 
   it('answers an order awaiting an answer', async () => {
     given(orderPlaced());
 
-    expect(await find()).toEqual({ state: 'awaiting-answer' });
+    expect(await find()).toMatchObject({ state: 'awaiting-answer' });
+  });
+
+  it('answers an order awaiting an answer with its lines, each priced in total, and its total', async () => {
+    given(orderPlaced({ lines: LINES }));
+
+    expect(await find()).toMatchObject(CONTENTS);
+  });
+
+  it.each([
+    ['accepted', [orderAccepted()]],
+    ['paid, with its code', [orderAccepted(), paymentTaken()]],
+    ['collected', [orderAccepted(), paymentTaken(), orderCollected()]],
+    ['not collected', [orderAccepted(), paymentTaken(), orderNotCollected()]],
+    ['refused', [orderRefused()]],
+    ['refunded', [orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
+  ])('keeps the lines and total of an order %s', async (_, history) => {
+    given(orderPlaced({ lines: LINES }), ...history);
+
+    expect(await find()).toMatchObject(CONTENTS);
   });
 
   it('answers an order accepted, its payment not yet taken', async () => {
     given(orderPlaced(), orderAccepted());
 
-    expect(await find()).toEqual({ state: 'accepted' });
+    expect(await find()).toMatchObject({ state: 'accepted' });
   });
 
   it('answers an order paid, with its code', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken({ code: '123456' }));
 
-    expect(await find()).toEqual({ state: 'paid', code: '123456' });
+    expect(await find()).toMatchObject({ state: 'paid', code: '123456' });
   });
 
   it('answers a no-show, with its code', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken({ code: '123456' }), orderNotCollected());
 
-    expect(await find()).toEqual({ state: 'not-collected', code: '123456' });
+    expect(await find()).toMatchObject({ state: 'not-collected', code: '123456' });
   });
 
   it.each([
@@ -52,7 +84,9 @@ describe('Find Order For Customer', () => {
   ])('answers an order %s, and no code', async (state, collection) => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), collection);
 
-    expect(await find()).toEqual({ state });
+    const answer = await find();
+    expect(answer).toMatchObject({ state });
+    expect(answer).not.toHaveProperty('code');
   });
 
   it.each([
@@ -69,13 +103,15 @@ describe('Find Order For Customer', () => {
   ])('answers an order ended as %s, and no code', async (state, history) => {
     given(...history);
 
-    expect(await find()).toEqual({ state });
+    const answer = await find();
+    expect(answer).toMatchObject({ state });
+    expect(answer).not.toHaveProperty('code');
   });
 
   it('answers an order past its deadline as expired, before the sweep records it', async () => {
-    given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+    given(orderPlaced({ answerBy: `${TODAY}T11:52:00.000Z` }));
 
-    expect(await findAt('2026-11-21T11:53:00.000Z')).toEqual({ state: 'expired' });
+    expect(await findAt(`${TODAY}T11:53:00.000Z`)).toMatchObject({ state: 'expired' });
   });
 
   it('answers an order not placed, with its reason', async () => {
@@ -87,7 +123,9 @@ describe('Find Order For Customer', () => {
   it('answers no code from midnight, Paris time, as the day’s key is shredded', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), orderNotCollected());
 
-    expect(await findAt('2026-11-21T23:00:00.000Z')).toEqual({ state: 'not-collected' });
+    const answer = await findAt(`${TODAY}T23:00:00.000Z`);
+    expect(answer).toMatchObject({ state: 'not-collected' });
+    expect(answer).not.toHaveProperty('code');
   });
 
   it('refuses an order the book never heard of', async () => {
@@ -99,6 +137,6 @@ describe('Find Order For Customer', () => {
   it('refuses a storefront not published', async () => {
     given(orderPlaced());
 
-    await expect(findAt('2026-11-21T11:45:00.000Z', 'nobody')).rejects.toThrow(StorefrontNotPublishedError);
+    await expect(findAt(`${TODAY}T11:45:00.000Z`, 'nobody')).rejects.toThrow(StorefrontNotPublishedError);
   });
 });

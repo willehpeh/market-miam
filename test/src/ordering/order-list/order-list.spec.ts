@@ -56,8 +56,62 @@ describe('OrderList', () => {
         ],
         total: 3400,
         receivedAt: '12:42',
+        answerBy: '12:52',
         state: 'awaiting-answer',
       },
+    ]);
+  });
+
+  it('lists the time a placed order must be answered by, in Paris', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', answerBy: '12:52' }),
+    ]);
+  });
+
+  it('lists when an accepted order was accepted, in Paris', async () => {
+    given(orderPlaced(), orderAccepted());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', acceptedAt: '12:45' }),
+    ]);
+  });
+
+  it('keeps when a paid order was accepted', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', acceptedAt: '12:45' }),
+    ]);
+  });
+
+  it('lists when a cancelled order was cancelled, in Paris', async () => {
+    given(orderPlaced(), orderCancelled());
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', cancelledAt: '12:44' }),
+    ]);
+  });
+
+  it.each([
+    ['with its code', orderCollected()],
+    ['without its code', orderCollectedWithoutCode()],
+  ])('lists when an order collected %s was collected, in Paris', async (_, collected) => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), collected);
+
+    await subscription.poll();
+
+    expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
+      expect.objectContaining({ orderId: 'order-id', collectedAt: '12:50' }),
     ]);
   });
 

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { ListedOrder, ListedOrderView } from './listed-order';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ListedOrder } from './listed-order';
+import { OrdersFacade } from './orders.facade';
 import { OrderCard } from './order-card';
 
 @Component({
@@ -8,12 +9,36 @@ import { OrderCard } from './order-card';
   imports: [OrderCard],
   template: `
     @if (listedOrders().length) {
-      <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-        <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles · {{ listedOrders().length }}</h2>
-        @for (order of listedOrders(); track order.number()) {
-          <mm-order-card [order]="order" />
-        }
-      </section>
+      @if (newOrders().length) {
+        <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
+          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
+          @for (order of newOrders(); track order.number()) {
+            <mm-order-card [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
+      @if (ordersToHandOver().length) {
+        <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
+          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre@if (ordersAwaitingHandOver()) { · {{ ordersAwaitingHandOver() }}}</h2>
+          @for (order of ordersToHandOver(); track order.number()) {
+            <mm-order-card [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
+      @if (handedOverOrders().length) {
+        <section aria-labelledby="handed-over-heading">
+          <details>
+            <summary class="mt-2 cursor-pointer text-muted">
+              <h2 id="handed-over-heading" class="inline text-sm font-bold tracking-wide uppercase">Remises · {{ handedOverOrders().length }}</h2>
+            </summary>
+            <div class="mt-2 flex flex-col gap-2">
+              @for (order of handedOverOrders(); track order.number()) {
+                <mm-order-card [marketId]="marketId()" [order]="order" />
+              }
+            </div>
+          </details>
+        </section>
+      }
     } @else {
       <div role="status" class="flex flex-col items-center gap-2 px-8 py-16 text-center">
         <span class="mb-2 grid size-16 place-items-center rounded-full bg-surface-sunk text-muted">
@@ -27,7 +52,23 @@ import { OrderCard } from './order-card';
   `,
 })
 export class TodaysOrders {
-  readonly orders = input.required<ListedOrderView[]>();
+  private readonly orders = inject(OrdersFacade);
 
-  protected readonly listedOrders = computed(() => this.orders().map((order) => new ListedOrder(order)));
+  readonly marketId = input.required<string>();
+
+  private readonly today = computed(() => this.orders.today(this.marketId()));
+  protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
+  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || (order.awaitsDismissal() && !order.wasAccepted())));
+  protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
+  protected readonly ordersToHandOver = computed(() => [
+    ...this.listedOrders().filter((order) => order.isPaid()),
+    ...this.listedOrders().filter((order) => order.awaitsPayment()),
+    ...this.listedOrders().filter((order) => order.awaitsDismissal() && order.wasAccepted()),
+  ]);
+  protected readonly ordersAwaitingHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()).length);
+  protected readonly handedOverOrders = computed(() =>
+    this.listedOrders()
+      .filter((order) => order.wasCollected())
+      .sort((order, other) => order.newestHandedOverFirst(other)),
+  );
 }

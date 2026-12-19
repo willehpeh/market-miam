@@ -265,6 +265,49 @@ describe('BasketPage', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+  it('disables Commander while online orders are paused, described by when they resume', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: '11h20' }));
+
+    expect(page.orderButton()).toBeDisabled();
+    expect(page.orderButton()).toHaveAccessibleDescription(/11h20/);
+  });
+
+  it('disables Commander while online orders are paused until resumed, described with no time', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: null }));
+
+    expect(page.orderButton()).toBeDisabled();
+    expect(page.orderButton()).toHaveAccessibleDescription(/^\D+$/);
+  });
+
+  it('checks nothing out when Commander is pressed while online orders are paused', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: '11h20' });
+    const page = await open(CHEZ_MARIE, basket, ordering);
+
+    page.acceptTerms().order();
+
+    expect(ordering.checkOuts()).toBe(0);
+  });
+
+  it('says the pause rather than the refusal once Ordering refused the order as paused', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const ordering = new FakeOrderingFacade(true).refuseTheOrder('paused');
+    const page = await open(CHEZ_MARIE, basket, ordering);
+    page.acceptTerms().order();
+
+    ordering.pauseOnlineOrders({ resumesAt: '11h20' });
+    page.detectChanges();
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(page.orderButton()).toHaveAccessibleDescription(/11h20/);
+  });
+
   it('says there is no right of withdrawal before the order', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });

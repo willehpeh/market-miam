@@ -9,6 +9,8 @@ import { LoadMarketDaySuccess, LoadMarketDaysSuccess } from '../market-days/stor
 import { paymentAccountFeature, LoadPaymentAccountSuccess } from '../payment-account/payment-account.state';
 import { testMarketDayView as day } from '../market-days/test-market-day-view.builder';
 import { MarketDayView } from '../market-days/market-days';
+import { ListedOrderView } from './listed-order';
+import { listedOrder } from './listed-order.builder';
 
 class TodaysOrdersPolling {
   readonly changes = new FakeOrderChanges();
@@ -42,6 +44,11 @@ class TodaysOrdersPolling {
 
   onTheDashboard(...views: MarketDayView[]): this {
     this.store.dispatch(LoadMarketDaysSuccess({ days: views }));
+    return this;
+  }
+
+  listing(marketId: string, orders: ListedOrderView[]): this {
+    this.api.expectOne(`/api/orders/today?market=${marketId}`).flush(orders);
     return this;
   }
 
@@ -86,5 +93,14 @@ describe('Today’s orders, polled', () => {
     polling.changes.change();
 
     expect(polling.readsSinceLastAsked('market-1')).toBe(0);
+  });
+
+  it('keeps reading a market whose list holds orders once the account stops taking payments', () => {
+    const polling = new TodaysOrdersPolling().takingPayments(true).onTheLiveScreen(open).listing('market-1', [listedOrder({ state: 'paid' })]);
+
+    polling.takingPayments(false);
+    polling.changes.change();
+
+    expect(polling.readsSinceLastAsked('market-1')).toBe(1);
   });
 });

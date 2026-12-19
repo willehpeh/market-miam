@@ -34,6 +34,7 @@ const day: Omit<MarketDayView, 'itemIds'> = {
   closed: false,
   calledOff: false,
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   outcomes: {},
   market: { name: 'Marché de la Croix-Rousse', town: 'Lyon', codePostal: '69004' },
 };
@@ -483,6 +484,60 @@ describe('MarketDays', () => {
     expect(facade.days()[0].isSoldOut('item-1')).toBe(true);
   });
 
+  describe('a variant’s mark', () => {
+    const variantAvailability = (variantId: string) => `/api/market-days/market-1/2026-08-15/items/item-1/variants/${variantId}/availability`;
+
+    it('puts the variant sold out on its own route, its ID URL-encoded', () => {
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', '6 pièces');
+
+      const req = httpCtrl.expectOne(variantAvailability('6%20pi%C3%A8ces'));
+      expect(req.request.method).toBe('PUT');
+      expect(req.request.body).toEqual({ soldOut: true });
+      req.flush(null);
+    });
+
+    it('restores the variant through the same route', () => {
+      facade.markVariantAvailable('market-1', '2026-08-15', 'item-1', 'six');
+
+      const req = httpCtrl.expectOne(variantAvailability('six'));
+      expect(req.request.body).toEqual({ soldOut: false });
+      req.flush(null);
+    });
+
+    it('moves the variant before the request settles, and never refetches', () => {
+      facade.load();
+      httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([{ itemId: 'item-1' }]));
+
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'six');
+
+      expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(true);
+      httpCtrl.expectOne(variantAvailability('six')).flush(null);
+      expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(true);
+      httpCtrl.expectNone('/api/market-days/upcoming');
+    });
+
+    it('snaps the variant back when its mark fails', () => {
+      facade.load();
+      httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([{ itemId: 'item-1' }]));
+
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'six');
+      httpCtrl.expectOne(variantAvailability('six')).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.days()[0].isVariantSoldOut('item-1', 'six')).toBe(false);
+    });
+
+    it('queues behind the marks in flight, a dish’s included', () => {
+      facade.markSoldOut('market-1', '2026-08-15', 'item-2');
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'six');
+      facade.markVariantSoldOut('market-1', '2026-08-15', 'item-1', 'twelve');
+
+      expect(httpCtrl.match(variantAvailability('six'))).toEqual([]);
+      httpCtrl.expectOne(availability('item-2')).flush(null);
+      httpCtrl.expectOne(variantAvailability('six')).flush(null);
+      httpCtrl.expectOne(variantAvailability('twelve')).flush(null);
+    });
+  });
+
   // Availability's shape for the same reasons (decision 44): a vendor packing up on bad
   // market signal retries, and {closed: true} twice is safe.
   // Two markets can share a date (decision 25's overlap), so a tap on one stall's dish must
@@ -571,6 +626,50 @@ describe('MarketDays', () => {
 
   // Its own route, not a widening of the upcoming list: that one looks forward and drops a
   // day at endTime, which is the whole reason the prompt exists (decision 65).
+  describe('the pause', () => {
+    const today = '/api/market-days/market-1/2026-08-15';
+    const pause = `${today}/pause`;
+
+    it('posts a pause’s minutes, then reads the day again', () => {
+      facade.pause('market-1', '2026-08-15', 20);
+
+      const req = httpCtrl.expectOne(pause);
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ minutes: 20 });
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: { until: '12:10' }, items: [] });
+    });
+
+    it('posts no minutes for an open-ended pause', () => {
+      facade.pause('market-1', '2026-08-15');
+
+      const req = httpCtrl.expectOne(pause);
+      expect(JSON.parse(JSON.stringify(req.request.body))).toEqual({});
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: {}, items: [] });
+    });
+
+    it('posts a resumption, then reads the day again', () => {
+      facade.resume('market-1', '2026-08-15');
+
+      const req = httpCtrl.expectOne(`${today}/resume`);
+      expect(req.request.method).toBe('POST');
+      req.flush(null);
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
+    });
+
+    it.each([
+      ['pause', () => facade.pause('market-1', '2026-08-15', 15)],
+      ['resume', () => facade.resume('market-1', '2026-08-15')],
+    ])('says so in the error notice when a %s fails', (route, send) => {
+      send();
+
+      httpCtrl.expectOne(`${today}/${route}`).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(TestBed.inject(NotificationsFacade).message()).toBeTruthy();
+    });
+  });
+
   it('reads the unrated days from their own route', async () => {
     facade.loadUnrated();
 
@@ -692,7 +791,7 @@ describe('MarketDays', () => {
     facade.recordBilan('market-1', '2026-08-15', { 'item-1': 'did_well' }, true);
     httpCtrl.expectOne(bilan).flush(null);
 
-    await waitFor(() => expect(facade.days()[0].outcomesSoFar()).toEqual({ 'item-1': 'did_well' }));
+    await waitFor(() => expect(facade.days()[0].outcomesSoFar([])).toEqual({ 'item-1': 'did_well' }));
     httpCtrl.expectNone('/api/market-days/upcoming');
   });
 

@@ -58,6 +58,13 @@ export class TuesdayAtBelleville {
     return accountId;
   }
 
+  holdASecondOrder(): void {
+    this.payments.complete('cs_test_2', {
+      vendorId: 'acme-bakery',
+      order: { orderId: 'order-2', marketId: 'market-1', date: TUESDAY, lines, paymentId: 'pi_test_2', acceptedTermsOfSale, customerEmail },
+    });
+  }
+
   async payAnOrder(): Promise<{ accountId: string; code: string }> {
     const accountId = await this.holdAnOrder();
     await new StripeEvents(this.app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);

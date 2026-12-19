@@ -7,7 +7,7 @@ export type Checkout = {
   customerName?: string;
 };
 
-export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders';
+export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders' | 'paused';
 
 export class CheckoutFailure {
   constructor(readonly refused: RefusalReason | null) {}

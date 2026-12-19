@@ -34,18 +34,19 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
       this.merchants.forVendor(vendor),
     ]);
     const quote = day.quote(basket);
-    const address = await merchant.startCheckout(
+    const orderId = new OrderId(randomUUID());
+    const address = await this.payments.startCheckout(
+      merchant.accountTakingPayments(),
       {
-        orderId: new OrderId(randomUUID()),
+        orderId,
         marketDay,
         lines: quote.lines(),
         expiresAt: this.clock.now().plusMinutes(CHECKOUT_LIFETIME_IN_MINUTES),
         acceptedTermsOfSale: termsOfSale,
         customerName: name,
-        successAddress: this.addresses.orderPageAt(storefront),
+        successAddress: this.addresses.orderPageAt(storefront, marketDay, orderId),
         cancelAddress: this.addresses.basketAt(storefront),
       },
-      this.payments,
     );
     return address.value();
   }

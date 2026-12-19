@@ -2,10 +2,13 @@ import { Observable } from 'rxjs';
 import { SignedUpload } from '../storefront/signed-upload';
 
 export interface VariantView {
+  id?: string;
   name: string;
   description: string;
   price: number;
 }
+
+export type ListedVariant = VariantView & { id: string };
 
 export interface CatalogueItemView {
   itemId: string;

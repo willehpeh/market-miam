@@ -3,6 +3,7 @@ import { BasketLine } from '../basket/basket-line';
 import { PricedLine } from '../basket/priced-line';
 import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
 import { CatalogueItem } from './catalogue-item';
+import { VariantAvailability } from './variant-availability';
 
 type PricedDish = Pick<ItemViewModel, 'name' | 'soldOut'>;
 
@@ -23,18 +24,20 @@ export class FlatPrice implements DishPrice {
   }
 }
 
-type PricedFormat = { id: string; name: string; price: Euros };
+type PricedFormat = { id: string; name: string; price: Euros; soldOut?: boolean };
 
 export class PricePerVariant implements DishPrice {
   constructor(private readonly formats: PricedFormat[]) {}
 
   label(): string {
-    return `dès ${Euros.ofCents(Math.min(...this.formats.map((format) => format.price.inCents()))).label()}`;
+    const onSale = this.formats.filter((format) => !format.soldOut);
+    const priced = onSale.length > 0 ? onSale : this.formats;
+    return `dès ${Euros.ofCents(Math.min(...priced.map((format) => format.price.inCents()))).label()}`;
   }
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
     const format = this.formats.find((each) => each.id === line.variantId);
-    return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, dish.soldOut ?? false) : null;
+    return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, (dish.soldOut || format.soldOut) ?? false) : null;
   }
 }
 
@@ -48,9 +51,9 @@ export class HiddenPrice implements DishPrice {
   }
 }
 
-export function priceOf(item: CatalogueItem, shown: boolean): { price: DishPrice; variants?: FormatViewModel[] } {
+export function priceOf(item: CatalogueItem, shown: boolean, availability: VariantAvailability): { price: DishPrice; variants?: FormatViewModel[] } {
   if (item.variants) {
-    const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price) }));
+    const formats = item.variants.map((variant) => ({ ...variant, price: Euros.ofCents(variant.price), ...availability.of(variant.id) }));
     return shown
       ? { price: new PricePerVariant(formats), variants: formats }
       : { price: new HiddenPrice(), variants: formats.map(({ id, name, description }) => ({ id, name, description })) };

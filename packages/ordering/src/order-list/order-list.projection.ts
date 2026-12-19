@@ -1,5 +1,5 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
-import { LocalDate } from '@market-miam/common';
+import { Instant, LocalDate } from '@market-miam/common';
 import { CustomerDetailsErased } from '../customer-details-erasures';
 import {
   OrderAccepted,
@@ -22,7 +22,7 @@ import {
   PaymentTaken,
   VendorMarketDay,
 } from '../order';
-import { ListedOrder } from './listed-order';
+import { ListedOrder, ListedOrderTimes } from './listed-order';
 import { OrderListViewStore } from './order-list-view.store';
 
 @CheckpointedProjection('order-list')
@@ -48,13 +48,13 @@ export class OrderListProjection implements Projection {
   >({
     OrderPlaced: ({ payload }) =>
       this.store.add(VendorMarketDay.from(payload), new ListedOrder(payload)),
-    OrderAccepted: this.movesTo('accepted'),
+    OrderAccepted: this.movesAt('accepted', 'acceptedAt'),
     PaymentTaken: this.movesTo('paid'),
     OrderNotCollected: this.movesTo('not-collected'),
-    OrderCollected: this.movesTo('collected'),
-    OrderCollectedWithoutCode: this.movesTo('collected-without-code'),
+    OrderCollected: this.movesAt('collected', 'collectedAt'),
+    OrderCollectedWithoutCode: this.movesAt('collected-without-code', 'collectedAt'),
     OrderRefused: this.movesTo('refused'),
-    OrderCancelled: this.movesTo('cancelled'),
+    OrderCancelled: this.movesAt('cancelled', 'cancelledAt'),
     OrderExpired: this.movesTo('expired'),
     OrderWithdrawn: this.movesTo('withdrawn'),
     OrderReleased: this.movesTo('released'),
@@ -82,5 +82,10 @@ export class OrderListProjection implements Projection {
 
   private movesTo(state: OrderState) {
     return ({ payload }: { payload: { orderId: string } }) => this.store.changeState(new OrderId(payload.orderId), state);
+  }
+
+  private movesAt<Time extends keyof ListedOrderTimes>(state: OrderState, time: Time) {
+    return ({ payload }: { payload: { orderId: string } & Record<Time, string> }) =>
+      this.store.changeState(new OrderId(payload.orderId), state, { [time]: new Instant(payload[time]).inParis().time().value() });
   }
 }

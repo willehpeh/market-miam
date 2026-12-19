@@ -88,3 +88,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0075](0075-a-vendors-vat-rates-live-on-their-catalogue.md) | A vendor's VAT rates live on their catalogue | 2026-12-09 |
 | [0076](0076-the-api-sets-its-stripe-destinations-events-at-boot.md) | The api sets its Stripe destination's events at boot | 2026-12-15 |
 | [0077](0077-a-sweep-is-a-provider-pair-its-token-a-symbol.md) | A sweep is a pair of providers, its token a Symbol | 2026-12-16 |
+| [0078](0078-customer-emails-go-through-brevo-once-per-key.md) | Customer emails go through Brevo, once per email by its idempotency key | 2026-12-19 |

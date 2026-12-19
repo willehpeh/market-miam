@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { KINDS, kindTotals } from './kinds.mjs';
 import { lineCounts, PACKAGES_SUITE } from './line-counts.mjs';
 import { timingOf, timingsTaken } from './timings.mjs';
+import { storyOf } from './scenarios.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -399,6 +400,7 @@ function rolesOf(absPath, src) {
 
 const TIMINGS = resolve(HERE, 'timings.json');
 const timings = existsSync(TIMINGS) ? JSON.parse(readFileSync(TIMINGS, 'utf8')) : {};
+const scenarioDescriptions = JSON.parse(readFileSync(resolve(HERE, 'scenario-descriptions.json'), 'utf8'));
 
 const data = [];
 let totalTests = 0;
@@ -425,6 +427,7 @@ for (const { rel, text, calls } of sources.values()) {
   };
 }
 
+const story = storyOf(data, scenarioDescriptions);
 const model = {
   contexts: [
     ...CONTEXTS.map(c => ({ name: c.name, supporting: false })),
@@ -435,7 +438,8 @@ const model = {
   kindTotals: kindTotals(data),
   lines: lineCounts(gitFiles('*.ts', '*.html').map(f => ({ path: f.slice(ROOT.length + 1), source: readFileSync(f, 'utf8') }))),
   timingsTaken: timingsTaken(timings),
-  files: data,
+  files: data.filter(f => !story.some(s => s.file === f.file)),
+  scenarios: story,
   repo: REPO_URL,
   commit,
 };

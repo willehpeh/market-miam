@@ -6,6 +6,8 @@ import { VendorStorefrontViews } from '../vendor-storefront-view';
 import { CatalogueViewItem, CatalogueViews } from '../catalogue-view';
 import { VendorLegalIdentityView, VendorLegalIdentityViews } from '../vendor-legal-identity-view';
 import { FindUpcomingMarketDays, FindUpcomingMarketDaysHandler, MarketDayOccurrence } from '../market-schedule-view';
+import { ItemId, VariantId } from '../catalogue';
+import { DishAvailability } from '../market-day/dish-availability';
 
 const MAX_UPCOMING = 5;
 
@@ -83,10 +85,20 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       // field has always documented — never true for an absent day — lands here instead.
       inProgress: !day.absent && day.phase === 'trading',
       items: day.items.map(item => this.asCustomerItem(item)),
-      soldOutItemIds: day.soldOutItemIds,
+      soldOutItemIds: day.items.filter(item => availabilityOf(item, day).isSoldOutAcross(variantIdsOf(item))).map(item => item.itemId),
       soldOutVariantIds: day.soldOutVariantIds,
+      pause: day.pause,
     };
   }
+}
+
+function availabilityOf({ itemId }: CatalogueViewItem, day: MarketDayOccurrence): DishAvailability {
+  const soldOutVariants = (day.soldOutVariantIds[itemId] ?? []).map(variantId => new VariantId(variantId));
+  return new DishAvailability(new ItemId(itemId), day.soldOutItemIds.includes(itemId), soldOutVariants);
+}
+
+function variantIdsOf({ variants = [] }: CatalogueViewItem): VariantId[] {
+  return variants.map(({ id }) => new VariantId(id));
 }
 
 // CompanyDetails and Mediator are all-or-nothing in the domain, so one field stands for each.

@@ -33,10 +33,12 @@ export interface MarketDayView {
   // there is nothing to look back on and no bilan to be had (decision 75). Said by the
   // server like the phase above — the device clock decides nothing here either.
   calledOff: boolean;
+  pause?: { until?: string };
   itemIds: string[];
   // Which of the day's items sold out during service — may name an id the catalogue has
   // since retired, which readers ignore, mirroring the API's own contract.
   soldOutItemIds: string[];
+  soldOutVariantIds: Record<string, string[]>;
   // The bilan the vendor recorded for the day: how each dish sold, replaced whole on
   // every submit (decision 72). Empty until they judge it, and cleared by a reopen.
   outcomes: Record<string, ItemOutcome>;
@@ -74,6 +76,9 @@ export abstract class MarketDays {
   abstract day(marketId: string, date: string): Observable<MarketDayView>;
   abstract setMenu(marketId: string, date: string, itemIds: string[]): Observable<void>;
   abstract changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): Observable<void>;
+  abstract changeVariantAvailability(marketId: string, date: string, itemId: string, variantId: string, soldOut: boolean): Observable<void>;
   abstract changeClosure(marketId: string, date: string, closed: boolean): Observable<void>;
+  abstract pause(marketId: string, date: string, minutes?: number): Observable<void>;
+  abstract resume(marketId: string, date: string): Observable<void>;
   abstract recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>): Observable<void>;
 }

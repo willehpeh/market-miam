@@ -34,7 +34,7 @@ import { PricedLine } from './priced-line';
         }
         @if (aDishSoldOut()) {
           <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
-        } @else if (ordering.refused()) {
+        } @else if (ordering.refused() && !ordering.paused()) {
           <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
         <ul class="mt-6">
@@ -94,7 +94,24 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
-          <button type="submit" class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white">Commander et payer</button>
+          @if (ordering.paused(); as pause) {
+            <p id="paused" class="mt-4 rounded-field border border-line bg-surface px-4 py-3 text-base text-ink">
+              @if (pause.resumesAt; as time) {
+                {{ storefront()?.name }} a mis les commandes en ligne en pause jusqu'à {{ time }}.
+              } @else {
+                {{ storefront()?.name }} a mis les commandes en ligne en pause pour le moment.
+              }
+              Gardez votre panier : vous pourrez commander à la reprise.
+            </p>
+          }
+          <button
+            type="submit"
+            class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
+            [disabled]="ordering.paused() !== null"
+            [attr.aria-describedby]="ordering.paused() ? 'paused' : null"
+          >
+            Commander et payer
+          </button>
         </form>
       } @else {
         <app-basket-emptied class="mt-4 block" />

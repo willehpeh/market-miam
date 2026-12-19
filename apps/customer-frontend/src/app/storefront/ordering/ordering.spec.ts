@@ -30,6 +30,7 @@ const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => 
   inProgress: true,
   items: [{ itemId: 'item-1', name: 'Bœuf bourguignon', description: '', price: 1300, imageReference: '', allergens: null }],
   soldOutItemIds: [],
+  soldOutVariantIds: {},
   ...overrides,
 });
 
@@ -112,6 +113,29 @@ describe('Ordering', () => {
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+  });
+
+  it.each<[string, { until?: string }, { resumesAt: string | null }]>([
+    ['until a time', { until: '11:20' }, { resumesAt: '11h20' }],
+    ['until resumed', {}, { resumesAt: null }],
+  ])('holds the live market’s online orders paused %s', (_, pause, held) => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville({ pause })));
+
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    expect(ordering.paused()).toEqual(held);
+  });
+
+  it('holds no pause once the storefront, asked again, answers none', () => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    storefrontAnswers(chezMarieAt(belleville()));
+
+    expect(ordering.paused()).toBeNull();
   });
 
   it('takes orders once Ordering says the vendor can take payments while their market is in progress', () => {
@@ -268,6 +292,16 @@ describe('Ordering', () => {
     (await checkoutRequest()).flush({ refused: 'sold-out' }, { status: 409, statusText: 'Conflict' });
 
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ soldOutItemIds: ['item-1'] })));
+  });
+
+  it('learns the pause from the storefront, fetched again once Ordering refuses the order as paused', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush({ refused: 'paused' }, { status: 409, statusText: 'Conflict' });
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+
+    expect(ordering.paused()).toEqual({ resumesAt: '11h20' });
   });
 
   it('accepts the CGV by the SHA-256 of their text as written', async () => {

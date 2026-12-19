@@ -10,6 +10,7 @@ import { FakeTokenVerifier } from './fake-token-verifier';
 import { SweepsByHand } from './sweeps-by-hand';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { FakeAuth0 } from './fake-auth0';
+import { FAKE_BREVO_KEY, FakeBrevo } from './fake-brevo';
 import { FAKE_STRIPE_KEY, FakeStripe } from './fake-stripe';
 import { StripeDelivery } from './stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
@@ -18,7 +19,7 @@ export type FakedTime = { clock: Clock; sweeps: SweepsByHand };
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as `auth0`; Cloudinary, which the
-// api only signs for; Stripe, as `stripe`; time, as the clock, and the sweeps' timers. Configuration
+// api only signs for; Stripe, as `stripe`; Brevo, as `brevo`; time, as the clock, and the sweeps' timers. Configuration
 // arrives as production's does, through the environment.
 export class Production {
   private constructor(
@@ -27,6 +28,7 @@ export class Production {
     readonly auth0: FakeAuth0,
     readonly stripe: FakeStripe,
     readonly stripeUrl: string,
+    readonly brevo: FakeBrevo,
   ) {}
 
   static async boot(time: FakedTime): Promise<Production> {
@@ -35,20 +37,22 @@ export class Production {
     const stripe = new FakeStripe();
     const stripeUrl = await stripe.start();
     stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
-    const app = await assemble(postgres.connectionString, await auth0.start(), stripeUrl, time);
+    const brevo = new FakeBrevo();
+    const app = await assemble(postgres.connectionString, await auth0.start(), stripeUrl, await brevo.start(), time);
     stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, time.clock));
-    return new Production(app, postgres, auth0, stripe, stripeUrl);
+    return new Production(app, postgres, auth0, stripe, stripeUrl, brevo);
   }
 
   async stop(): Promise<void> {
     await this.app.close();
     await this.auth0.stop();
     await this.stripe.stop();
+    await this.brevo.stop();
     await this.postgres.stop();
   }
 }
 
-async function assemble(connectionString: string, auth0Issuer: string, stripeUrl: string, { clock, sweeps }: FakedTime): Promise<INestApplication> {
+async function assemble(connectionString: string, auth0Issuer: string, stripeUrl: string, brevoUrl: string, { clock, sweeps }: FakedTime): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.
@@ -64,6 +68,9 @@ async function assemble(connectionString: string, auth0Issuer: string, stripeUrl
     STRIPE_ACCOUNTS_WEBHOOK_SECRET: STRIPE_ACCOUNTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_WEBHOOK_SECRET: STRIPE_PAYMENTS_SIGNING_SECRET,
     STRIPE_PAYMENTS_EVENT_DESTINATION: PAYMENTS_EVENT_DESTINATION,
+    BREVO_API_URL: brevoUrl,
+    BREVO_API_KEY: FAKE_BREVO_KEY,
+    CUSTOMER_EMAILS_SENDER: 'commandes@marketmiam.test',
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
     VENDOR_APP_URL: 'https://vendor.marketmiam.test',
   });

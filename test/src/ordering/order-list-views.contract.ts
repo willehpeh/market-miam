@@ -40,6 +40,21 @@ export function orderListViewsContract(name: string, create: () => Store): void 
       ]);
     });
 
+    it('keeps the times an order was accepted, cancelled and collected through its later states', async () => {
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(1));
+      await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), listedOrder(2));
+
+      await store.changeState(new OrderId('order-1'), 'accepted', { acceptedAt: '10:03' });
+      await store.changeState(new OrderId('order-1'), 'paid');
+      await store.changeState(new OrderId('order-1'), 'collected', { collectedAt: '10:20' });
+      await store.changeState(new OrderId('order-2'), 'cancelled', { cancelledAt: '10:05' });
+
+      expect(await store.forMarketDay(vendorMarketDay('v1', 'market-1', '2026-11-21'))).toEqual([
+        { ...listedOrder(1), state: 'collected', acceptedAt: '10:03', collectedAt: '10:20' },
+        { ...listedOrder(2), state: 'cancelled', cancelledAt: '10:05' },
+      ]);
+    });
+
     it('lists an order with the name its customer gave', async () => {
       await store.add(vendorMarketDay('v1', 'market-1', '2026-11-21'), { ...listedOrder(1), customerName: 'Marie' });
 

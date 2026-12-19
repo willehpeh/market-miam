@@ -14,5 +14,26 @@ ordersContract('the fake', () => {
       orders.goUnreachable();
       orders.load(marketId);
     },
+    answerTaken: () => {
+      orders.goReachable();
+      orders.sendHeldAnswers();
+    },
+    answerRefused: (_marketId, _orderId, refused) => {
+      orders.goReachable();
+      orders.refusingAnswers(refused);
+      orders.sendHeldAnswers();
+    },
+    answerFailed: () => {
+      orders.goUnreachable();
+      orders.sendHeldAnswers();
+    },
+    handOverFailed: () => {
+      orders.goUnreachable();
+      orders.sendHandOvers();
+    },
+    answeringCode: (code, answer) => orders.answeringCode(code, answer),
+    limitingCodes: () => orders.limitingCodes(),
+    codesUnreachable: () => orders.goUnreachable(),
+    codeAnswered: () => undefined,
   };
 });

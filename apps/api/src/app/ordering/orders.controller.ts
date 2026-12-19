@@ -5,6 +5,7 @@ import type { VerifiedVendor } from '@market-miam/auth';
 import { Clock } from '@market-miam/common';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import { AcceptOrder, CodeEntry, EnterCode, FindTodaysOrders, HandOverWithoutCode, ListedOrder, RefuseOrder } from '@market-miam/ordering';
+import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { shapeOf } from '../shape-of.pipe';
 import { OrderAlreadyAcceptedFilter } from './order-already-accepted.filter';
 import { OrderClosedFilter } from './order-closed.filter';
@@ -24,6 +25,7 @@ export class OrdersController {
     private readonly queries: QueryGateway,
     private readonly commands: CommandGateway,
     private readonly clock: Clock,
+    private readonly conflicts: ConflictRetries,
   ) {}
 
   @Get('today')
@@ -43,7 +45,9 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
+    return this.conflicts.run(() =>
+      this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
+    );
   }
 
   @Post('today/:marketId/:orderId/refuse')
@@ -54,7 +58,9 @@ export class OrdersController {
     @Param('marketId') marketId: string,
     @Param('orderId') orderId: string,
   ): Promise<void> {
-    return this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId));
+    return this.conflicts.run(() =>
+      this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
+    );
   }
 
   @Post('today/:marketId/enter-code')

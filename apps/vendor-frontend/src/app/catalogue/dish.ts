@@ -1,12 +1,14 @@
-import { CatalogueItemView } from './catalogue';
+import { CatalogueItemView, ListedVariant } from './catalogue';
 import { Pricing } from './pricing';
 
 // One dish on the vendor's carte.
 export class Dish {
+  private readonly _variants: ListedVariant[] | undefined;
   private readonly _pricing: Pricing;
 
   constructor(private readonly view: CatalogueItemView) {
-    this._pricing = Pricing.of(view);
+    this._variants = view.variants?.map((variant) => ({ ...variant, id: variant.id ?? variant.name }));
+    this._pricing = Pricing.of({ price: view.price, variants: this._variants });
   }
 
   itemId(): string {
@@ -41,5 +43,9 @@ export class Dish {
 
   allergensDeclared(): boolean {
     return this.view.allergens !== null;
+  }
+
+  variants(): readonly ListedVariant[] {
+    return this._variants ?? [];
   }
 }

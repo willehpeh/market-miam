@@ -1,6 +1,6 @@
 import { LocalDate } from '@market-miam/common';
 import { OrderId, OrderState, VendorMarketDay } from '../order';
-import { ListedOrder } from './listed-order';
+import { ListedOrder, ListedOrderTimes } from './listed-order';
 import { OrderListViews } from './order-list-views';
 import { OrderListViewStore } from './order-list-view.store';
 
@@ -16,9 +16,9 @@ export class InMemoryOrderListViews implements OrderListViews, OrderListViewStor
     this.marketDays.set(day.id(), { day, orders });
   }
 
-  async changeState(orderId: OrderId, state: OrderState): Promise<void> {
+  async changeState(orderId: OrderId, state: OrderState, times: ListedOrderTimes = {}): Promise<void> {
     for (const [id, { day, orders }] of this.marketDays) {
-      this.marketDays.set(id, { day, orders: orders.map((order) => (order.orderId === orderId.value() ? { ...order, state } : order)) });
+      this.marketDays.set(id, { day, orders: orders.map((order) => (order.orderId === orderId.value() ? { ...order, ...times, state } : order)) });
     }
   }
 

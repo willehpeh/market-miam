@@ -46,8 +46,23 @@ export class HttpMarketDays implements MarketDays {
     );
   }
 
+  changeVariantAvailability(marketId: string, date: string, itemId: string, variantId: string, soldOut: boolean): Observable<void> {
+    return this.http.put<void>(
+      `${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/items/${itemId}/variants/${encodeURIComponent(variantId)}/availability`,
+      { soldOut },
+    );
+  }
+
   changeClosure(marketId: string, date: string, closed: boolean): Observable<void> {
     return this.http.put<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/closed`, { closed });
+  }
+
+  pause(marketId: string, date: string, minutes?: number): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/pause`, { minutes });
+  }
+
+  resume(marketId: string, date: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/resume`, {});
   }
 
   // The whole set in one body, setMenu's shape rather than the availability pair's

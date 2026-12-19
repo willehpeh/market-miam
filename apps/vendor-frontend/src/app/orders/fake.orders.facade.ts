@@ -1,20 +1,29 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
-import { ListedOrderView } from './listed-order';
+import { OrderAct, VendorActs } from './vendor-acts';
+import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { CodeAnswer, CodeEntry } from './code-entry';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
   private readonly listedAt = signal<Record<string, ListedOrderView[]>>({});
   private readonly failedAt = signal<Record<string, boolean>>({});
   private unreachable = false;
-  private readonly heldAt = new Map<string, ListedOrderView[]>();
+  private limiting = false;
+  private refusedAs?: string;
+  private readonly servedAt = new Map<string, ListedOrderView[]>();
+  private readonly acts = signal<Record<string, OrderAct>>({});
+  private readonly toSend = new Map<string, HeldAnswer>();
+  private readonly handOversToSend = new Set<string>();
+  private readonly answeredCodes = new Map<string, CodeAnswer>();
+  private readonly entries = signal<Record<string, CodeEntry>>({});
 
   today(marketId: string): Signal<ListedOrderView[]> {
-    return computed(() => this.listedAt()[marketId] ?? []);
+    return computed(() => new VendorActs(this.acts()).over(this.listedAt()[marketId] ?? []));
   }
 
   newOrderCount(marketId: string): Signal<number> {
-    return computed(() => (this.listedAt()[marketId] ?? []).length);
+    return computed(() => (this.listedAt()[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length);
   }
 
   failed(marketId: string): Signal<boolean> {
@@ -29,14 +38,88 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.unreachable = false;
   }
 
+  answeringCode(code: string, answer: CodeAnswer): void {
+    this.answeredCodes.set(code, answer);
+  }
+
+  limitingCodes(): void {
+    this.limiting = true;
+  }
+
+  enterCode(marketId: string, code: string): void {
+    const answer = this.answerTo(code);
+    this.entries.update((entries) => ({ ...entries, [marketId]: { code, ...answer } }));
+  }
+
+  codeEntry(marketId: string): Signal<CodeEntry | undefined> {
+    return computed(() => this.entries()[marketId]);
+  }
+
   holding(marketId: string, orders: ListedOrderView[]): void {
-    this.heldAt.set(marketId, orders);
+    this.servedAt.set(marketId, orders);
+  }
+
+  refusingAnswers(refused: string): void {
+    this.refusedAs = refused;
+  }
+
+  accept(_marketId: string, orderId: string): void {
+    this.hold(orderId, 'accept');
+  }
+
+  refuse(_marketId: string, orderId: string): void {
+    this.hold(orderId, 'refuse');
+  }
+
+  takeBack(orderId: string): void {
+    this.toSend.delete(orderId);
+    this.acts.update((acts) => new VendorActs(acts).takenBack(orderId));
+  }
+
+  sendHeldAnswers(): void {
+    this.toSend.forEach((answer, orderId) => this.acts.update((acts) => this.sent(new VendorActs(acts), orderId, answer)));
+    this.toSend.clear();
+  }
+
+  handOverWithoutCode(_marketId: string, orderId: string): void {
+    this.handOversToSend.add(orderId);
+    this.acts.update((acts) => new VendorActs(acts).handedOver(orderId));
+  }
+
+  sendHandOvers(): void {
+    if (this.unreachable) {
+      this.handOversToSend.forEach((orderId) => this.acts.update((acts) => new VendorActs(acts).unsent(orderId)));
+    }
+    this.handOversToSend.clear();
+  }
+
+  dismiss(orderId: string): void {
+    this.acts.update((acts) => new VendorActs(acts).dismissed(orderId));
   }
 
   load(marketId: string): void {
     this.failedAt.update((failedAt) => ({ ...failedAt, [marketId]: this.unreachable }));
     if (!this.unreachable) {
-      this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.heldAt.get(marketId) ?? [] }));
+      this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
+  }
+
+  private answerTo(code: string): CodeAnswer {
+    if (this.unreachable) {
+      return { outcome: 'unsent' };
+    }
+    return this.limiting ? { outcome: 'too-many' } : (this.answeredCodes.get(code) ?? { outcome: 'unmatched' });
+  }
+
+  private hold(orderId: string, answer: HeldAnswer): void {
+    this.toSend.set(orderId, answer);
+    this.acts.update((acts) => new VendorActs(acts).held(orderId, answer));
+  }
+
+  private sent(acts: VendorActs, orderId: string, answer: HeldAnswer): Record<string, OrderAct> {
+    if (this.unreachable) {
+      return acts.unsent(orderId);
+    }
+    return this.refusedAs ? acts.refused(orderId, this.refusedAs) : acts.taken(orderId, answer);
   }
 }
