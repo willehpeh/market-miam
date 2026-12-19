@@ -46,4 +46,8 @@ describe('Pause Online Orders', () => {
   it('refuses a pause of no minutes', () => {
     expect(() => new PauseForMinutes(0)).toThrow(InvalidPauseLengthError);
   });
+
+  it('refuses a pause below zero', () => {
+    expect(() => new PauseForMinutes(-20)).toThrow(InvalidPauseLengthError);
+  });
 });
