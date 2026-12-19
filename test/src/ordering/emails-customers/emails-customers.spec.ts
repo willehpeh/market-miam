@@ -216,4 +216,20 @@ describe('Emails Customers', () => {
       amount: 1850,
     }]);
   });
+
+  it('tells the customer of a refund in part before collection how much went back to their card', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_part', amount: 450 }));
+
+    await subscription.poll();
+
+    expect(emails.sent('refund-made')).toEqual([{
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      refundId: 're_part',
+      amount: 450,
+    }]);
+  });
 });
