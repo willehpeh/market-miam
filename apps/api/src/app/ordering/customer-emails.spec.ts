@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { Subject } from 'rxjs';
-import { InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
+import { InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { FakeClock } from '../testing/fake-clock';
@@ -20,9 +20,10 @@ describe('Emailing customers', () => {
   let vendor: VendorApi;
   let clock: FakeClock;
   let sweepTicks: Subject<void>;
+  let payments: InMemoryPayments;
 
   beforeEach(async () => {
-    const payments = new InMemoryPayments();
+    payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     emails = new InMemoryCustomerEmails();
     clock = new FakeClock(FIXED_NOW);
@@ -83,5 +84,16 @@ describe('Emailing customers', () => {
     await app.get(Subscriptions).drain();
 
     expect(emails.sent(kind)).toEqual([expect.objectContaining({ orderId: 'order-1', to: customerEmail })]);
+  });
+
+  it('emails the customer of an order paid then refunded in full from Stripe’s Dashboard that it was refunded', async () => {
+    const { accountId } = await belleville.payAnOrder();
+    await app.get(Subscriptions).drain();
+    await payments.refund(new PaymentAccountId(accountId), new PaymentId('pi_test_1'));
+
+    await new StripeEvents(app).refundChanged('evt_test_4', 'v1.refund.updated', payments.refundOf(new PaymentId('pi_test_1')).value(), accountId).expect(200);
+    await app.get(Subscriptions).drain();
+
+    expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ orderId: 'order-1', to: customerEmail, refundId: 're_1' })]);
   });
 });
