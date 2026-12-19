@@ -1,5 +1,7 @@
 import { CatalogueItem } from '../items/catalogue-item';
 
+export type OnlineOrdersPause = { until?: string };
+
 export type UpcomingMarket = {
   marketId: string;
   date: string;
@@ -20,4 +22,5 @@ export type UpcomingMarket = {
   // Which of those items sold out during service — suppressed with the menu when the
   // vendor is away, and may name an id the catalogue join dropped, which readers ignore.
   soldOutItemIds: string[];
+  pause?: OnlineOrdersPause;
 };

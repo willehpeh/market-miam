@@ -52,4 +52,6 @@ export const selectTakingOrders = createSelector(
 
 export const selectUnsent = createSelector(orderingFeature.selectFailure, (failure) => failure !== null && failure.refused === null);
 
+export const selectPaused = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.pause ?? null);
+
 export const selectRefused = createSelector(orderingFeature.selectFailure, (failure) => failure?.refused ?? null);
