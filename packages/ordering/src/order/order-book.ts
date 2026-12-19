@@ -208,8 +208,8 @@ export class OrderBook extends Aggregate {
     }
   }
 
-  customerEmailOf(orderId: OrderId): string {
-    return this.placedOrder(orderId).customerEmail;
+  customerEmailOf(orderId: OrderId): string | undefined {
+    return this._placedOrders.get(orderId.value())?.customerEmail;
   }
 
   isEndingRefund(orderId: OrderId, refundId: RefundId): boolean {
