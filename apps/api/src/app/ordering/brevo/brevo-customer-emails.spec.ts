@@ -38,7 +38,7 @@ const orderEnded = (): OrderEnded => new OrderEnded(orderEmail(), 'refused');
 
 const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
 
-const orderRefunded = (): OrderRefunded => new OrderRefunded(orderEmail(), new RefundId('re_full'), new Amount(1850));
+const orderRefunded = (refundId = 're_full'): OrderRefunded => new OrderRefunded(orderEmail(), new RefundId(refundId), new Amount(1850));
 
 const refundMade = (refundId = 're_part'): RefundMade => new RefundMade(orderEmail(), new RefundId(refundId), new Amount(450));
 
@@ -148,10 +148,13 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     }]);
   });
 
-  it('sends each refund of one order under a key of its own', async () => {
-    await emails.refundMade(refundMade('re_first'));
+  it.each([
+    { kind: 'order-refunded', send: (emails: BrevoCustomerEmails, refundId: string) => emails.orderRefunded(orderRefunded(refundId)) },
+    { kind: 'refund-made', send: (emails: BrevoCustomerEmails, refundId: string) => emails.refundMade(refundMade(refundId)) },
+  ])('sends each $kind email of one order under its refund’s own key', async ({ send }) => {
+    await send(emails, 're_first');
 
-    await emails.refundMade(refundMade('re_second'));
+    await send(emails, 're_second');
 
     expect(brevo.sent()).toHaveLength(2);
   });
