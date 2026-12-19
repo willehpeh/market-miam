@@ -2,11 +2,14 @@ import { Instant } from '@market-miam/common';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
 import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
+import { NoPause } from './no-pause';
+import { OpenEndedPause } from './open-ended-pause';
+import { PauseInForce } from './pause-in-force';
 import { PauseLength } from './pause-length';
+import { TimedPause } from './timed-pause';
 
 export class OnlineOrdersPause extends Aggregate {
-  private _paused = false;
-  private _until?: Instant;
+  private _inForce: PauseInForce = new NoPause();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -17,7 +20,7 @@ export class OnlineOrdersPause extends Aggregate {
   }
 
   end(resumedAt: Instant) {
-    if (this._paused && (this._until === undefined || resumedAt.isBefore(this._until))) {
+    if (this._inForce.holdsAt(resumedAt)) {
       this.raise(this.resumed(resumedAt));
     }
   }
@@ -27,8 +30,14 @@ export class OnlineOrdersPause extends Aggregate {
   }
 
   apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
-    this._paused = event.type === 'OnlineOrdersPaused';
-    this._until = event.type === 'OnlineOrdersPaused' && event.payload.until ? new Instant(event.payload.until) : undefined;
+    switch (event.type) {
+      case 'OnlineOrdersPaused':
+        this._inForce = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new OpenEndedPause();
+        break;
+      case 'OnlineOrdersResumed':
+        this._inForce = new NoPause();
+        break;
+    }
   }
 
   private paused(pausedAt: Instant, until?: Instant): OnlineOrdersPaused {
