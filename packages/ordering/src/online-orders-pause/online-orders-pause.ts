@@ -2,14 +2,15 @@ import { Instant } from '@market-miam/common';
 import { Aggregate } from '@market-miam/event-sourcing';
 import { VendorMarketDay } from '../order';
 import { OnlineOrdersPaused } from './events';
+import { PauseLength } from './pause-length';
 
 export class OnlineOrdersPause extends Aggregate {
   constructor(private readonly _day: VendorMarketDay) {
     super();
   }
 
-  begin(pausedAt: Instant, minutes: number) {
-    this.raise(this.paused(pausedAt, pausedAt.plusMinutes(minutes)));
+  begin(pausedAt: Instant, length: PauseLength) {
+    this.raise(this.paused(pausedAt, length.endFrom(pausedAt)));
   }
 
   streamId(): string {

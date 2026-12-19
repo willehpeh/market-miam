@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { OnlineOrdersPauses, PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/ordering';
+import { OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 
@@ -10,12 +10,12 @@ describe('Pause Online Orders', () => {
     store = new InMemoryEventStore();
   });
 
-  const pauseAt = (now: string, minutes: number) =>
+  const pauseAt = (now: string, length: PauseLength) =>
     new PauseOnlineOrdersHandler(new OnlineOrdersPauses(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
-      .execute(new PauseOnlineOrders('vendor-id', 'market-id', '2026-11-21', minutes));
+      .execute(new PauseOnlineOrders('vendor-id', 'market-id', '2026-11-21', length));
 
   it('pauses online orders for the minutes given, recording the instant the pause ends', async () => {
-    await pauseAt('2026-11-21T10:00:00.000Z', 20);
+    await pauseAt('2026-11-21T10:00:00.000Z', new PauseForMinutes(20));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({

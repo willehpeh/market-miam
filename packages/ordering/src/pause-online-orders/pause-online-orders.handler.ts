@@ -11,10 +11,10 @@ export class PauseOnlineOrdersHandler implements ICommandHandler<PauseOnlineOrde
     private readonly clock: Clock,
   ) {}
 
-  async execute({ vendorId, marketId, date, minutes }: PauseOnlineOrders): Promise<void> {
+  async execute({ vendorId, marketId, date, length }: PauseOnlineOrders): Promise<void> {
     const day = VendorMarketDay.from({ vendorId, marketId, date });
     const pause = await this.pauses.forDay(day);
-    pause.begin(this.clock.now(), minutes);
+    pause.begin(this.clock.now(), length);
     await this.pauses.save(pause, day.vendorId());
   }
 }
