@@ -110,6 +110,15 @@ describe('A day its vendor closed by hand', () => {
     expect(refund).toEqual([paymentIds.get('Léa')]);
   });
 
+  it('emails Léa, under the stall’s name, once the forfeited order’s refund goes through, that the order was refunded', async () => {
+    const sent = await eventually(
+      async () => production.brevo.sent().filter(({ tags }) => tags?.includes('order-refunded')).map(({ to: [{ email }], sender }) => [email, sender.name]),
+      (emails) => emails.length === 1,
+    );
+
+    expect(sent).toEqual([['lea@example.test', rose.name]]);
+  });
+
   it('answers the forfeited order’s code typed at the stall as forfeited, collecting nothing', async () => {
     const entry = await vendor.api.enterCode(bourgLaReine.id, code).expect(200);
 
