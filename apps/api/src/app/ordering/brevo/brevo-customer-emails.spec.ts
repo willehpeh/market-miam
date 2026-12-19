@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { CustomerEmailsUnreachableError, OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { CustomerEmailsUnreachableError, OrderEnded, OrderId, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
+import { OrderEndedEmail } from './order-ended-email';
 import { OrderReceivedEmail } from './order-received-email';
 
 const exporter = registerSpanCapture();
@@ -22,6 +23,16 @@ const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived 
     VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' }),
     new Instant('2026-11-21T11:52:00.000Z'),
     new Url(`https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/${orderId}`),
+  );
+
+const orderEnded = (): OrderEnded =>
+  new OrderEnded(
+    new OrderId('order-id'),
+    new Email('customer@example.test'),
+    CHEZ_MARIE,
+    VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' }),
+    'refused',
+    new Url('https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id'),
   );
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
@@ -53,6 +64,24 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       htmlContent: email.html(),
       headers: { idempotencyKey: expect.stringMatching(UUID) },
       tags: ['order-received'],
+    }]);
+  });
+
+  it('sends the order ended from the stall’s name under a key of its own, apart from the same order’s received email', async () => {
+    const email = new OrderEndedEmail(orderEnded().value());
+    await emails.orderReceived(orderReceived());
+
+    await emails.orderEnded(orderEnded());
+
+    expect(brevo.sent()).toEqual([expect.anything(), {
+      sender: { name: 'Chez Marie', email: 'commandes@marketmiam.fr' },
+      replyTo: { email: 'contact@chezmarie.test' },
+      to: [{ email: 'customer@example.test' }],
+      subject: email.subject(),
+      textContent: email.text(),
+      htmlContent: email.html(),
+      headers: { idempotencyKey: expect.stringMatching(UUID) },
+      tags: ['order-ended'],
     }]);
   });
 
