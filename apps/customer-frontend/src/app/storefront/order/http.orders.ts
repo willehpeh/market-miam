@@ -1,8 +1,8 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
-import { catchError, Observable, of, throwError } from 'rxjs';
+import { catchError, map, Observable, of, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { FollowedOrder, OrderAddress, Orders } from './order';
+import { CancelAnswer, FollowedOrder, OrderAddress, Orders } from './order';
 
 @Injectable()
 export class HttpOrders implements Orders {
@@ -18,8 +18,13 @@ export class HttpOrders implements Orders {
       );
   }
 
-  cancel(subdomain: string, address: OrderAddress): Observable<void> {
-    return this.http.post<void>(`${this.addressOf(subdomain, address)}/cancel`, null);
+  cancel(subdomain: string, address: OrderAddress): Observable<CancelAnswer> {
+    return this.http.post<void>(`${this.addressOf(subdomain, address)}/cancel`, null).pipe(
+      map((): CancelAnswer => 'cancelled'),
+      catchError((response: HttpErrorResponse) =>
+        response.status === HttpStatusCode.Conflict ? of<CancelAnswer>('too-late') : throwError(() => response),
+      ),
+    );
   }
 
   private addressOf(subdomain: string, { marketId, date, orderId }: OrderAddress): string {

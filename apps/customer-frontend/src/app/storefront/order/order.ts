@@ -30,7 +30,9 @@ export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
 export type FollowedOrder = PlacedOrder | NotPlacedOrder | { state: 'not-yet-known' } | { state: 'not-found' };
 
-export type Cancellation = 'idle' | 'sending';
+export type Cancellation = 'idle' | 'sending' | 'too-late';
+
+export type CancelAnswer = 'cancelled' | 'too-late';
 
 export const NOT_YET_KNOWN: FollowedOrder = { state: 'not-yet-known' };
 
@@ -61,5 +63,5 @@ export function codeInPairs(order: FollowedOrder): string | null {
 
 export abstract class Orders {
   abstract at(subdomain: string, address: OrderAddress): Observable<FollowedOrder>;
-  abstract cancel(subdomain: string, address: OrderAddress): Observable<void>;
+  abstract cancel(subdomain: string, address: OrderAddress): Observable<CancelAnswer>;
 }
