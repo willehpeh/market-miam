@@ -129,4 +129,19 @@ describe('OrderPage', () => {
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
+
+  it('alerts that the cancel was not sent, and offers its first tap again', async () => {
+    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const page = await open(order);
+    page.startCancelling().confirmTheCancel();
+
+    order.cancelIs('sending');
+    page.detectChanges();
+    order.cancelIs('not-sent');
+    page.detectChanges();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(page.offersTheCancel()).toBe(true);
+    expect(page.asksToConfirmTheCancel()).toBe(false);
+  });
 });
