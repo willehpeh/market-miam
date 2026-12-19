@@ -34,7 +34,8 @@ export class InMemoryCustomerEmails implements CustomerEmails {
   }
 
   async orderRefunded(email: OrderRefunded): Promise<void> {
-    this.deliverOnce('order-refunded', email.value());
+    const refunded = email.value();
+    this.deliverOnce('order-refunded', refunded, `${refunded.orderId}/order-refunded/${refunded.refundId}`);
   }
 
   async refundMade(email: RefundMade): Promise<void> {
