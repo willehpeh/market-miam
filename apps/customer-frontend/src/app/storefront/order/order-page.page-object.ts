@@ -48,6 +48,10 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
   }
 
+  offersTheCancel(): boolean {
+    return screen.queryByRole('button', { name: 'Annuler la commande' }) !== null;
+  }
+
   hasLines(): boolean {
     return screen.queryByRole('list') !== null;
   }
