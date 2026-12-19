@@ -186,7 +186,7 @@ describe('Start Checkout', () => {
     ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
     ['paused', 'while the vendor has paused online orders', () => givenOnlineOrdersPaused()],
     ['paused', 'while paused, before a dish sold out', days => { givenOnlineOrdersPaused(); days.markSoldOut('another-dish-id'); }],
-    ['not-taking-orders', 'while taking no orders, before a pause', days => { days.pause(); days.stopTakingOrders(); }],
+    ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.stopTakingOrders(); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 
