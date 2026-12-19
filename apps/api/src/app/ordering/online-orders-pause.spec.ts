@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
-import { PlannedTuesday } from '../testing/planned-tuesday';
+import { Subscriptions } from '../event-sourcing/subscriptions';
+import { PlannedTuesday, TUESDAY } from '../testing/planned-tuesday';
 
 describe('Pausing today’s online orders over HTTP', () => {
   let app: INestApplication;
@@ -46,6 +47,16 @@ describe('Pausing today’s online orders over HTTP', () => {
     ['holding a fraction of a minute', 20.5],
   ])('answers 400 to a pause %s, recording nothing', async (_, minutes) => {
     await vendor.pauseTodaysOnlineOrders('market-1', minutes).expect(400);
+
+    const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
+    expect(response.body).toEqual({ kind: 'none' });
+  });
+
+  it('answers 400 to a pause on a day closed by hand, recording nothing', async () => {
+    await vendor.closeDay('market-1', TUESDAY).expect(200);
+    await app.get(Subscriptions).drain();
+
+    await vendor.pauseTodaysOnlineOrders('market-1', 20).expect(400);
 
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
     expect(response.body).toEqual({ kind: 'none' });
