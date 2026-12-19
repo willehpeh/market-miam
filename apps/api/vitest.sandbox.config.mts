@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import swc from 'unplugin-swc';
 
-// Contracts run against Stripe's sandbox, nightly and by hand: they need a sandbox key
+// Contracts run against Stripe's sandbox and Brevo's sandbox mode, nightly and by hand: they need their keys
 // and the network, so neither `nx test api` nor CI on a push runs them.
 export default defineConfig(() => ({
   root: __dirname,
