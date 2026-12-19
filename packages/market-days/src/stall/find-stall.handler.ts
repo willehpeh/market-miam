@@ -26,6 +26,6 @@ export class FindStallHandler implements IQueryHandler<FindStall> {
     if (!storefront || !subdomain || !schedule) {
       return undefined;
     }
-    return { name: storefront.name, subdomain, market: schedule.market.name, contactEmail: identity?.contactEmail };
+    return { name: storefront.name, subdomain, market: schedule.market.name, ...(identity && { contactEmail: identity.contactEmail }) };
   }
 }
