@@ -14,6 +14,10 @@ export class BrevoRefusal {
     return new BrevoRefusal(response.status, (await response.json()) as BrevoAnswer);
   }
 
+  isOfAnEmailAlreadySent(): boolean {
+    return this.answer.code === 'duplicate_parameter';
+  }
+
   recordAs(name: string, slug: string, about: Attributes): void {
     tracer
       .startSpan(name, {

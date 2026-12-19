@@ -100,4 +100,12 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       },
     ]);
   });
+
+  it('records no refusal for an email Brevo already has under its key', async () => {
+    await emails.orderReceived(orderReceived());
+
+    await emails.orderReceived(orderReceived());
+
+    expect(exporter.getFinishedSpans()).toEqual([]);
+  });
 });
