@@ -5,8 +5,9 @@ import { OrderHandedOverWithoutCode } from './order-handed-over-without-code';
 import { OrderLeftUncollected } from './order-left-uncollected';
 import { OrderPaid, OrderPaidSnapshot } from './order-paid';
 import { OrderReceived, OrderReceivedSnapshot } from './order-received';
+import { OrderRefunded, OrderRefundedSnapshot } from './order-refunded';
 
-type SentEmail = OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot | OrderEmailSnapshot;
+type SentEmail = OrderReceivedSnapshot | OrderEndedSnapshot | OrderPaidSnapshot | OrderEmailSnapshot | OrderRefundedSnapshot;
 
 export class InMemoryCustomerEmails implements CustomerEmails {
   private readonly delivered = new Map<string, { kind: string; email: SentEmail }>();
@@ -29,6 +30,10 @@ export class InMemoryCustomerEmails implements CustomerEmails {
 
   async orderLeftUncollected(email: OrderLeftUncollected): Promise<void> {
     this.deliverOnce('order-left-uncollected', email.value());
+  }
+
+  async orderRefunded(email: OrderRefunded): Promise<void> {
+    this.deliverOnce('order-refunded', email.value());
   }
 
   sent(kind?: string): SentEmail[] {
