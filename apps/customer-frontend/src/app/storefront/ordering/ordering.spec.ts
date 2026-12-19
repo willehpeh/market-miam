@@ -293,6 +293,16 @@ describe('Ordering', () => {
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ soldOutItemIds: ['item-1'] })));
   });
 
+  it('learns the pause from the storefront, fetched again once Ordering refuses the order as paused', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush({ refused: 'paused' }, { status: 409, statusText: 'Conflict' });
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+
+    expect(ordering.paused()).toEqual({ until: '11:20' });
+  });
+
   it('accepts the CGV by the SHA-256 of their text as written', async () => {
     readyToCheckOut();
 
