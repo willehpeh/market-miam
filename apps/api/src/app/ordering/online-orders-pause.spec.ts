@@ -24,4 +24,11 @@ describe('Pausing today’s online orders over HTTP', () => {
     const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
     expect(response.body).toEqual({ kind: 'timed', until: fixedClock.now().plusMinutes(20).value() });
   });
+
+  it('pauses online orders until resumed when given no minutes', async () => {
+    await vendor.pauseTodaysOnlineOrders('market-1').expect(204);
+
+    const response = await vendor.todaysOnlineOrdersPause('market-1').expect(200);
+    expect(response.body).toEqual({ kind: 'until-resumed' });
+  });
 });
