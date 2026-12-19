@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, OnDestroy, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Alert } from '../../core/alert';
 import { Euros } from '../../core/euros';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
-import { codeInPairs, contentsOf } from './order';
+import { Cancellation, codeInPairs, contentsOf } from './order';
 import { frameOf, isPaidFor, leadsBackToTheStorefront } from './order-frame';
 import { OrderFacade } from './order.facade';
 
@@ -20,6 +20,9 @@ import { OrderFacade } from './order.facade';
       <div class="flex flex-col gap-4 px-5 py-6 lg:px-8 lg:py-10">
         @if (cancelTooLate()) {
           <app-alert>Trop tard pour annuler : votre commande a changé entre-temps.</app-alert>
+        }
+        @if (cancelNotSent()) {
+          <app-alert>L'annulation n'est pas partie. Vérifiez votre connexion, puis réessayez.</app-alert>
         }
         @switch (frame()) {
           @case ('sending') {
@@ -133,9 +136,13 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
   protected readonly paidFor = computed(() => isPaidFor(this.frame()));
-  protected readonly confirmingTheCancel = signal(false);
+  protected readonly confirmingTheCancel = linkedSignal<Cancellation, boolean>({
+    source: this.order.cancellation,
+    computation: (cancellation, previous) => cancellation === 'sending' && (previous?.value ?? false),
+  });
   protected readonly cancelSending = computed(() => this.order.cancellation() === 'sending');
   protected readonly cancelTooLate = computed(() => this.order.cancellation() === 'too-late');
+  protected readonly cancelNotSent = computed(() => this.order.cancellation() === 'not-sent');
 
   constructor() {
     inject(BasketFacade).ordered();
