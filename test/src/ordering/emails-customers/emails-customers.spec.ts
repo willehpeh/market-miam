@@ -1,0 +1,46 @@
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, StorefrontAddresses } from '@market-miam/ordering';
+import { orderBookStream, orderPlaced } from '../order-events';
+
+describe('Emails Customers', () => {
+  let store: InMemoryEventStore;
+  let emails: InMemoryCustomerEmails;
+  let stalls: InMemoryStalls;
+  let subscription: PollingSubscription;
+
+  beforeEach(() => {
+    store = new InMemoryEventStore();
+    emails = new InMemoryCustomerEmails();
+    stalls = new InMemoryStalls();
+    stalls.open({
+      vendorId: 'vendor-id',
+      marketId: 'market-id',
+      name: 'Chez Marie',
+      market: 'Marché de Belleville',
+      subdomain: 'chez-marie',
+      replyTo: 'contact@chezmarie.test',
+    });
+    subscription = new PollingSubscription(
+      store,
+      new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test')),
+      new InMemoryCheckpoint('emails-customers'),
+    );
+  });
+
+  const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  it('tells the customer of an order placed that the stall received it, and where to follow it', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    expect(emails.received()).toEqual([{
+      orderId: 'order-id',
+      to: 'customer@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      answerBy: '2026-11-21T11:52:00.000Z',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    }]);
+  });
+});
