@@ -268,7 +268,7 @@ describe('BasketPage', () => {
   it('disables Commander while online orders are paused, described by when they resume', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ until: '11:20' }));
+    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: '11h20' }));
 
     expect(page.orderButton()).toBeDisabled();
     expect(page.orderButton()).toHaveAccessibleDescription(/11h20/);
@@ -277,7 +277,7 @@ describe('BasketPage', () => {
   it('disables Commander while online orders are paused until resumed, described with no time', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({}));
+    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: null }));
 
     expect(page.orderButton()).toBeDisabled();
     expect(page.orderButton()).toHaveAccessibleDescription(/^\D+$/);
@@ -286,7 +286,7 @@ describe('BasketPage', () => {
   it('checks nothing out when Commander is pressed while online orders are paused', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
-    const ordering = new FakeOrderingFacade(true).pauseOnlineOrders({ until: '11:20' });
+    const ordering = new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: '11h20' });
     const page = await open(CHEZ_MARIE, basket, ordering);
 
     page.acceptTerms().order();
@@ -301,7 +301,7 @@ describe('BasketPage', () => {
     const page = await open(CHEZ_MARIE, basket, ordering);
     page.acceptTerms().order();
 
-    ordering.pauseOnlineOrders({ until: '11:20' });
+    ordering.pauseOnlineOrders({ resumesAt: '11h20' });
     page.detectChanges();
 
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();

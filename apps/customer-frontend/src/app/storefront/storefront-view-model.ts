@@ -1,7 +1,7 @@
 import { environment } from '../../environments/environment';
 import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
-import { UpcomingMarket, OnlineOrdersPause } from './markets/upcoming-market';
+import { UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
 import { DishPrice, priceOf } from './items/dish-price';
 import { Euros } from '../core/euros';
@@ -45,8 +45,12 @@ export type MarketViewModel = {
   // same sheet. The upcoming list draws only their names — only the featured market's items
   // are priced, so there is no figure for those rows to have drawn.
   items: ItemViewModel[];
-  pause?: OnlineOrdersPause;
+  // Online orders paused on the live day, and when they resume, in the hours' format; null for a pause until the
+  // vendor resumes.
+  pause?: PauseViewModel;
 };
+
+export type PauseViewModel = { resumesAt: string | null };
 
 export type StorefrontViewModel =
   | {
@@ -155,7 +159,7 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
     items: market.items.map(item => ({ ...toItemViewModel(item, featured), soldOut: market.soldOutItemIds.includes(item.itemId) })),
-    pause: market.pause,
+    pause: market.pause && { resumesAt: formatHour(market.pause.until) || null },
   };
 }
 
@@ -165,7 +169,7 @@ function marketHours(market: UpcomingMarket): string {
   return start && end ? `${start} – ${end}` : start || end;
 }
 
-export function formatHour(time?: string): string {
+function formatHour(time?: string): string {
   if (!time) {
     return '';
   }
