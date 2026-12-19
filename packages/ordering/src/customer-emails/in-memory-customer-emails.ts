@@ -38,15 +38,15 @@ export class InMemoryCustomerEmails implements CustomerEmails {
   }
 
   async refundMade(email: RefundMade): Promise<void> {
-    this.deliverOnce('refund-made', email.value());
+    const made = email.value();
+    this.deliverOnce('refund-made', made, `${made.orderId}/refund-made/${made.refundId}`);
   }
 
   sent(kind?: string): SentEmail[] {
     return [...this.delivered.values()].filter((sent) => kind === undefined || sent.kind === kind).map(({ email }) => email);
   }
 
-  private deliverOnce(kind: string, email: SentEmail): void {
-    const key = `${email.orderId}/${kind}`;
+  private deliverOnce(kind: string, email: SentEmail, key = `${email.orderId}/${kind}`): void {
     if (!this.delivered.has(key)) {
       this.delivered.set(key, { kind, email });
     }
