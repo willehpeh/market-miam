@@ -1,7 +1,12 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryTradingDays, InvalidPauseLengthError, MarketDayClosedError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { DomainError } from '@market-miam/common';
 import { clockAt } from '../../clock-at';
+
+class MarketDayEndedError extends DomainError {
+  override readonly name = 'MarketDayEndedError';
+}
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
@@ -67,6 +72,14 @@ describe('Pause Online Orders', () => {
     tradingDays.close();
 
     await expect(pauseAt('2026-11-21T10:00:00.000Z', new PauseForMinutes(20))).rejects.toThrow(MarketDayClosedError);
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses to pause a day whose market has ended', async () => {
+    tradingDays.end();
+
+    await expect(pauseAt('2026-11-21T10:00:00.000Z', new PauseForMinutes(20))).rejects.toThrow(MarketDayEndedError);
 
     expect(store.newEvents()).toEqual([]);
   });
