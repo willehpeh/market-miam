@@ -92,6 +92,10 @@ export class VendorApi {
     return this.call('post', `/orders/today/${marketId}/pause`).send(minutes === undefined ? {} : { minutes });
   }
 
+  resumeTodaysOnlineOrders(marketId: string): Test {
+    return this.call('post', `/orders/today/${marketId}/resume`);
+  }
+
   todaysOnlineOrdersPause(marketId: string): Test {
     return this.call('get', `/orders/today/${marketId}/pause`);
   }
