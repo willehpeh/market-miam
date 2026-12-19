@@ -41,3 +41,5 @@ Storefront, page spec (a fake facade recording `cancel()`, its `cancellation` se
 
 Markup: the button in frame 2's dashed place and its confirm state, screenshots before and after, the words checked by
 hand.
+
+Built 2026-12-19, every spec green; waiting on the owner to land.
