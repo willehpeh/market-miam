@@ -10,6 +10,7 @@ export class StoreOrderFacade implements OrderFacade {
   private readonly store = inject(Store);
 
   readonly followed = this.store.selectSignal(orderFeature.selectFollowed);
+  readonly cancellation = this.store.selectSignal(orderFeature.selectCancellation);
 
   follow(address: OrderAddress): void {
     this.store.dispatch(FollowOrder({ address }));
