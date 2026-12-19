@@ -72,4 +72,15 @@ describe('OrderPage', () => {
 
     expect(page.waysBackToTheStorefront()).toBe(1);
   });
+
+  it.each([
+    ['awaits the vendor’s answer', { state: 'awaiting-answer', lines: LINES, total: 3800 }, true],
+    ['is not known yet', { state: 'not-yet-known' }, false],
+    ['is accepted', { state: 'accepted', lines: LINES, total: 3800 }, false],
+    ['is paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }, false],
+  ] as const)('offers the cancel only while the order awaits the vendor’s answer: an order that %s', async (_, held, offered) => {
+    const page = await open(new FakeOrderFacade().holding(held));
+
+    expect(page.offersTheCancel()).toBe(offered);
+  });
 });
