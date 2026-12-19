@@ -284,4 +284,12 @@ describe('Emails Customers', () => {
 
     expect(emails.sent('order-refunded')).toEqual([expect.objectContaining({ refundId: 're_failed' }), expect.objectContaining({ refundId: 're_again' })]);
   });
+
+  it('emails nothing of a refund of a payment captured by hand on an order not placed', async () => {
+    given(orderNotPlaced(), paymentCapturedByHand(), paymentRefunded());
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent('order-refunded')).toEqual([]);
+    expect(emails.sent('refund-made')).toEqual([]);
+  });
 });
