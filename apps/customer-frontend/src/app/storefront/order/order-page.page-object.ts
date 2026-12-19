@@ -48,6 +48,22 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
   }
 
+  startCancelling(): this {
+    return this.press(screen.getByRole('button', { name: 'Annuler la commande' })).detectChanges();
+  }
+
+  confirmTheCancel(): this {
+    return this.press(this.confirmButton()).detectChanges();
+  }
+
+  asksToConfirmTheCancel(): boolean {
+    return screen.queryByRole('button', { name: 'Oui, annuler' }) !== null;
+  }
+
+  confirmButton(): HTMLElement {
+    return screen.getByRole('button', { name: 'Oui, annuler' });
+  }
+
   offersTheCancel(): boolean {
     return screen.queryByRole('button', { name: 'Annuler la commande' }) !== null;
   }
