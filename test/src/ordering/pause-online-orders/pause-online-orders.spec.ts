@@ -1,17 +1,19 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InvalidPauseLengthError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
+import { InMemoryTradingDays, InvalidPauseLengthError, OnlineOrdersPauses, PauseForMinutes, PauseLength, PauseOnlineOrders, PauseOnlineOrdersHandler, PauseUntilResumed } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 
 describe('Pause Online Orders', () => {
   let store: InMemoryEventStore;
+  let tradingDays: InMemoryTradingDays;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
+    tradingDays = new InMemoryTradingDays();
   });
 
   const pauseAt = (now: string, length: PauseLength) =>
-    new PauseOnlineOrdersHandler(new OnlineOrdersPauses(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
+    new PauseOnlineOrdersHandler(new OnlineOrdersPauses(new VendorScopedEvents(store)), tradingDays, clockAt('2026-11-21', now))
       .execute(new PauseOnlineOrders('vendor-id', 'market-id', '2026-11-21', length));
 
   it('pauses online orders for the minutes given, recording the instant the pause ends', async () => {
