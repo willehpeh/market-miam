@@ -1,16 +1,9 @@
-import { Amount, RefundId } from '../order';
-import { OrderEmail, OrderEmailSnapshot } from './order-email';
-
-export type OrderRefundedSnapshot = OrderEmailSnapshot & { refundId: string; amount: number };
+import { RefundEmail, RefundEmailSnapshot } from './refund-email';
 
 export class OrderRefunded {
-  constructor(
-    private readonly _order: OrderEmail,
-    private readonly _refundId: RefundId,
-    private readonly _amount: Amount,
-  ) {}
+  constructor(private readonly _refund: RefundEmail) {}
 
-  value(): OrderRefundedSnapshot {
-    return { ...this._order.value(), refundId: this._refundId.value(), amount: this._amount.value() };
+  value(): RefundEmailSnapshot {
+    return this._refund.value();
   }
 }

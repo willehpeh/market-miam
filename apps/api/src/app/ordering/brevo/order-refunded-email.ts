@@ -1,4 +1,4 @@
-import { OrderRefundedSnapshot } from '@market-miam/ordering';
+import { RefundEmailSnapshot } from '@market-miam/ordering';
 import { CustomerEmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { EmailPage, Paragraph } from './email-page';
@@ -7,7 +7,7 @@ import { Euros } from './euros';
 export class OrderRefundedEmail implements CustomerEmailWords {
   private readonly page: EmailPage;
 
-  constructor(private readonly refunded: OrderRefundedSnapshot) {
+  constructor(private readonly refunded: RefundEmailSnapshot) {
     const { stall, date, amount, statusPage } = refunded;
     this.page = new EmailPage(
       'Commande remboursée',

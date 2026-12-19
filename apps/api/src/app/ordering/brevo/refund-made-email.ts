@@ -1,4 +1,4 @@
-import { RefundMadeSnapshot } from '@market-miam/ordering';
+import { RefundEmailSnapshot } from '@market-miam/ordering';
 import { CustomerEmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { EmailPage, Paragraph } from './email-page';
@@ -8,7 +8,7 @@ export class RefundMadeEmail implements CustomerEmailWords {
   private readonly page: EmailPage;
   private readonly amount: string;
 
-  constructor(private readonly made: RefundMadeSnapshot) {
+  constructor(private readonly made: RefundEmailSnapshot) {
     const { stall, date, statusPage } = made;
     this.amount = new Euros(made.amount).value();
     this.page = new EmailPage(

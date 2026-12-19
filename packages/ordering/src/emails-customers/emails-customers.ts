@@ -1,6 +1,6 @@
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
-import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundMade } from '../customer-emails';
+import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundEmail, RefundMade } from '../customer-emails';
 import {
   Amount,
   CollectionCode,
@@ -71,7 +71,7 @@ export class EmailsCustomers implements Processor {
       case 'OrderNotCollected':
         return this.sendToCustomerOf(event.payload, (order) => this.emails.orderLeftUncollected(new OrderLeftUncollected(order)));
       case 'PaymentRefunded':
-        return this.refunded(event.payload);
+        return this.paymentRefunded(event.payload);
     }
   }
 
@@ -87,14 +87,15 @@ export class EmailsCustomers implements Processor {
     await this.sendToCustomerOf(payload, (order) => this.emails.orderPaid(new OrderPaid(order, code)));
   }
 
-  private async refunded(payload: PaymentRefunded['payload']): Promise<void> {
+  private async paymentRefunded(payload: PaymentRefunded['payload']): Promise<void> {
     const orderId = new OrderId(payload.orderId);
     const refundId = new RefundId(payload.refundId);
     const amount = new Amount(payload.amount);
     const book = await this.orderBooks.forDay(VendorMarketDay.from(payload));
-    await this.sendTo(payload, book.customerEmailOf(orderId), (order) =>
-      book.isEndingRefund(orderId, refundId) ? this.emails.orderRefunded(new OrderRefunded(order, refundId, amount)) : this.emails.refundMade(new RefundMade(order, refundId, amount)),
-    );
+    await this.sendTo(payload, book.customerEmailOf(orderId), (order) => {
+      const refund = new RefundEmail(order, refundId, amount);
+      return book.isEndingRefund(orderId, refundId) ? this.emails.orderRefunded(new OrderRefunded(refund)) : this.emails.refundMade(new RefundMade(refund));
+    });
   }
 
   private async sendToCustomerOf(payload: OrderOfTheDay, send: (order: OrderEmail) => Promise<void>): Promise<void> {
