@@ -83,4 +83,25 @@ describe('OrderPage', () => {
 
     expect(page.offersTheCancel()).toBe(offered);
   });
+
+  const AWAITING_ANSWER = { state: 'awaiting-answer', lines: LINES, total: 3800 } as const;
+
+  it('asks to confirm the cancel at the first tap, cancelling nothing', async () => {
+    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const page = await open(order);
+
+    page.startCancelling();
+
+    expect(page.asksToConfirmTheCancel()).toBe(true);
+    expect(order.timesCancelled()).toBe(0);
+  });
+
+  it('cancels once the cancel is confirmed', async () => {
+    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const page = await open(order);
+
+    page.startCancelling().confirmTheCancel();
+
+    expect(order.timesCancelled()).toBe(1);
+  });
 });
