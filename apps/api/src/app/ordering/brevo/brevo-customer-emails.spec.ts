@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { Amount, CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
@@ -11,6 +11,8 @@ import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-cod
 import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
+import { OrderRefundedEmail } from './order-refunded-email';
+import { RefundMadeEmail } from './refund-made-email';
 
 const exporter = registerSpanCapture();
 
@@ -35,6 +37,10 @@ const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived 
 const orderEnded = (): OrderEnded => new OrderEnded(orderEmail(), 'refused');
 
 const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
+
+const orderRefunded = (): OrderRefunded => new OrderRefunded(orderEmail(), new RefundId('re_full'), new Amount(1850));
+
+const refundMade = (refundId = 're_part'): RefundMade => new RefundMade(orderEmail(), new RefundId(refundId), new Amount(450));
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
   let brevo: FakeBrevo;
@@ -114,6 +120,16 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       kind: 'order-left-uncollected',
       send: (emails: BrevoCustomerEmails) => emails.orderLeftUncollected(new OrderLeftUncollected(orderEmail())),
       email: new OrderLeftUncollectedEmail(orderEmail().value()),
+    },
+    {
+      kind: 'order-refunded',
+      send: (emails: BrevoCustomerEmails) => emails.orderRefunded(orderRefunded()),
+      email: new OrderRefundedEmail(orderRefunded().value()),
+    },
+    {
+      kind: 'refund-made',
+      send: (emails: BrevoCustomerEmails) => emails.refundMade(refundMade()),
+      email: new RefundMadeEmail(refundMade().value()),
     },
   ])('sends the $kind email from the stall’s name under a key of its own, apart from the same order’s received email', async ({ kind, send, email }) => {
     await emails.orderReceived(orderReceived());
