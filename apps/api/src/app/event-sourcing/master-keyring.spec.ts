@@ -1,19 +1,25 @@
 import { randomBytes } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { describe, expect, it } from 'vitest';
+import { MasterKeyring } from '@market-miam/event-sourcing';
 import { masterKeyring } from './master-keyring';
 
 const configWith = (values: Record<string, string>): ConfigService =>
   ({ get: (name: string) => values[name] }) as unknown as ConfigService;
 
 const key = () => randomBytes(32).toString('base64');
+const ringOf = (version: number, base64: string) =>
+  new MasterKeyring(new Map([[version, Buffer.from(base64, 'base64')]]), version);
 
 describe('masterKeyring', () => {
   it('builds a version-1 ring from a lone MASTER_KEY', () => {
-    const ring = masterKeyring(configWith({ MASTER_KEY: key() }));
+    const masterKey = key();
+    const dataKey = randomBytes(32);
 
-    expect(ring.current).toBe(1);
-    expect(ring.currentKey()).toHaveLength(32);
+    const wrapped = masterKeyring(configWith({ MASTER_KEY: masterKey })).wrap(dataKey, 'owner');
+
+    expect(ringOf(1, masterKey).unwrap(wrapped, 'owner').equals(dataKey)).toBe(true);
+    expect(ringOf(1, masterKey).hasRotatedSince(wrapped)).toBe(false);
   });
 
   it('rejects a MASTER_KEY that is not 32 bytes', () => {
@@ -26,13 +32,15 @@ describe('masterKeyring', () => {
   });
 
   it('parses a MASTER_KEYS ring and MASTER_KEY_CURRENT', () => {
-    const ring = masterKeyring(
-      configWith({ MASTER_KEYS: `1:${key()};2:${key()}`, MASTER_KEY_CURRENT: '2' }),
-    );
+    const [first, second] = [key(), key()];
+    const dataKey = randomBytes(32);
+    const ring = masterKeyring(configWith({ MASTER_KEYS: `1:${first};2:${second}`, MASTER_KEY_CURRENT: '2' }));
 
-    expect(ring.current).toBe(2);
-    expect(ring.keyFor(1)).toHaveLength(32);
-    expect(ring.keyFor(2)).toHaveLength(32);
+    const underTheFirst = ringOf(1, first).wrap(dataKey, 'owner');
+
+    expect(ring.unwrap(underTheFirst, 'owner').equals(dataKey)).toBe(true);
+    expect(ring.hasRotatedSince(underTheFirst)).toBe(true);
+    expect(ringOf(2, second).unwrap(ring.wrap(dataKey, 'owner'), 'owner').equals(dataKey)).toBe(true);
   });
 
   it('requires MASTER_KEY_CURRENT when MASTER_KEYS is set', () => {

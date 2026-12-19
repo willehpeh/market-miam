@@ -8,13 +8,6 @@ import { SerializedAppend } from './serialized-append';
 import { PostgresUnitOfWork } from './postgres.unit-of-work';
 
 export class PostgresEventStore implements EventStore, Events {
-  // The unit of work decides where every statement lands. An append issued inside
-  // unitOfWork.transaction(...) joins that transaction — a processor's command
-  // appends commit atomically with its checkpoint — and reads inside one see its
-  // own uncommitted appends; outside a transaction everything falls back to the
-  // pool. Construction with only a Pool (tests, and any standalone use) gets a
-  // private unit of work that never has an ambient transaction: unchanged
-  // one-transaction-per-append behaviour.
   constructor(
     pool: Pool,
     private readonly unitOfWork: PostgresUnitOfWork = new PostgresUnitOfWork(pool),
@@ -26,7 +19,7 @@ export class PostgresEventStore implements EventStore, Events {
     expectedStreamPosition: number,
     metadata?: Record<string, unknown>,
   ): Promise<void> {
-    return this.unitOfWork.inTransaction((client) =>
+    return this.unitOfWork.onOneConnection((client) =>
       new SerializedAppend(client, streamId).execute(events, expectedStreamPosition, metadata),
     );
   }
@@ -48,8 +41,6 @@ export class PostgresEventStore implements EventStore, Events {
   }
 
   async head(): Promise<number> {
-    // COALESCE so an empty log reads 0 rather than null; Number() because MAX over a
-    // bigint column comes back as a string.
     const { rows } = await this.unitOfWork.query<{ head: string }>(
       'SELECT COALESCE(MAX(global_position), 0) AS head FROM events',
     );

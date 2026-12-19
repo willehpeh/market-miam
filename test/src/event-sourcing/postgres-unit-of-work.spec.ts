@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool, PoolClient, QueryResult } from 'pg';
-import { PostgresUnitOfWork } from '@market-miam/event-sourcing';
+import { PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/event-sourcing';
 
 // A pg Pool faked at the wire: every statement lands in `statements`, and COMMIT's
 // command tag is scriptable — Postgres resolves COMMIT on an aborted transaction
@@ -58,22 +58,22 @@ describe('PostgresUnitOfWork', () => {
     expect(releasedTimes()).toBe(1);
   });
 
-  it('throws when COMMIT resolves with a ROLLBACK tag instead of reporting success', async () => {
+  it('refuses a COMMIT that resolves with a ROLLBACK tag instead of reporting success', async () => {
     // An error swallowed inside the transaction aborts it without rethrowing; the
     // verified commit (ADR 0034) is the only thing that stops that reading as durable.
     const { pool, releasedTimes } = fakePool('ROLLBACK');
 
     await expect(new PostgresUnitOfWork(pool).transaction(async () => 'done')).rejects.toThrow(
-      'unit of work was rolled back: COMMIT returned ROLLBACK',
+      UnitOfWorkRolledBackError,
     );
     expect(releasedTimes()).toBe(1);
   });
 
-  it('inTransaction outside a transaction owns one: BEGIN, the work, verified COMMIT', async () => {
+  it('onOneConnection outside a transaction owns one: BEGIN, the work, verified COMMIT', async () => {
     const { pool, client, statements, releasedTimes } = fakePool();
     const handed: PoolClient[] = [];
 
-    await new PostgresUnitOfWork(pool).inTransaction(async (c) => {
+    await new PostgresUnitOfWork(pool).onOneConnection(async (c) => {
       handed.push(c);
       await c.query('WORK');
     });
@@ -83,12 +83,12 @@ describe('PostgresUnitOfWork', () => {
     expect(releasedTimes()).toBe(1);
   });
 
-  it('inTransaction inside a transaction joins it: same client, no second BEGIN/COMMIT', async () => {
+  it('onOneConnection inside a transaction joins it: same client, no second BEGIN/COMMIT', async () => {
     const { pool, client, statements } = fakePool();
     const uow = new PostgresUnitOfWork(pool);
 
     await uow.transaction(async () => {
-      await uow.inTransaction(async (c) => {
+      await uow.onOneConnection(async (c) => {
         expect(c).toBe(client);
         await c.query('WORK');
       });
@@ -143,11 +143,11 @@ describe('PostgresUnitOfWork', () => {
     expect(statements).toEqual(['pool:OUTSIDE', 'BEGIN', 'INSIDE', 'COMMIT']);
   });
 
-  it('rolls back an owned inTransaction when the work throws', async () => {
+  it('rolls back an owned onOneConnection when the work throws', async () => {
     const { pool, statements, releasedTimes } = fakePool();
 
     await expect(
-      new PostgresUnitOfWork(pool).inTransaction(async () => {
+      new PostgresUnitOfWork(pool).onOneConnection(async () => {
         throw new Error('append failed');
       }),
     ).rejects.toThrow('append failed');

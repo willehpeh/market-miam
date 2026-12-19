@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { randomBytes } from 'node:crypto';
-import { MasterKeyring } from '@market-miam/event-sourcing';
+import { DataKey, MasterKeyring } from '@market-miam/event-sourcing';
 import { PostgresMarketDayKeyStore, VendorMarketDay } from '@market-miam/ordering';
 import { marketDayKeyStoreContract } from '../market-day-key-store.contract';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
@@ -28,8 +28,10 @@ describe('PostgresMarketDayKeyStore envelope encryption', () => {
     const day = VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' });
     const key = await new PostgresMarketDayKeyStore(pg.pool, MasterKeyring.single(MASTER_KEY)).getOrCreateKeyFor(day);
 
+    const encrypted = key.encrypt('personal data', Buffer.from('container'));
+
     const { rows } = await pg.pool.query<{ wrapped_key: Buffer }>('SELECT wrapped_key FROM market_day_keys');
 
-    expect(rows[0].wrapped_key.includes(key)).toBe(false);
+    expect(() => new DataKey(rows[0].wrapped_key.subarray(12 + 16)).decrypt(encrypted, Buffer.from('container'))).toThrow();
   });
 });

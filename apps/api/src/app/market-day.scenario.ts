@@ -57,6 +57,7 @@ const customers = {
   Tom: { email: 'tom@example.test', address: '203.0.113.4', stall: 1, basket: [{ dishId: 'flan', quantity: 2 }] },
   Sami: { email: 'sami@example.test', address: '203.0.113.5', stall: 2, basket: [{ dishId: 'couscous', quantity: 1 }] },
   Zoé: { email: 'zoe@example.test', address: '203.0.113.6', stall: 2, basket: [{ dishId: 'baklava', quantity: 3 }] },
+  Max: { email: 'max@example.test', address: '203.0.113.8', stall: 0, basket: [{ dishId: 'bourguignon', quantity: 1 }] },
 };
 
 type CustomerName = keyof typeof customers;
@@ -76,6 +77,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   const codes: Partial<Record<CustomerName, string>> = {};
 
   const stallOf = (name: CustomerName) => vendors[customers[name].stall];
+  const namesAt = (stall: number) => names.filter((name) => customers[name].stall === stall);
   const endedEmailsSent = async () =>
     production.brevo.sent()
       .filter(({ tags }) => tags?.includes('order-ended'))
@@ -114,10 +116,10 @@ describe('A market day at Sceaux, three vendors at once', () => {
   it('takes orders at the three stalls in parallel, each vendor listing only their own, numbered from 1', async () => {
     await Promise.all(names.map((name) => shoppers[name].checksOut(stallOf(name), sceaux.id, customers[name].basket)));
 
-    const lists = await Promise.all(vendors.map((vendor) => eventually(() => vendor.todaysOrders(sceaux.id), (orders) => orders.length === 2)));
+    const lists = await Promise.all(vendors.map((vendor, stall) => eventually(() => vendor.todaysOrders(sceaux.id), (orders) => orders.length === namesAt(stall).length)));
     lists.forEach((orders, stall) => {
-      expect(orders.map(({ customerName }) => customerName).sort()).toEqual(names.filter((name) => customers[name].stall === stall).sort());
-      expect(orders.map(({ number }) => number).sort()).toEqual([1, 2]);
+      expect(orders.map(({ customerName }) => customerName).sort()).toEqual(namesAt(stall).sort());
+      expect(orders.map(({ number }) => number).sort()).toEqual(namesAt(stall).map((_, index) => index + 1));
     });
   });
 
@@ -129,10 +131,28 @@ describe('A market day at Sceaux, three vendors at once', () => {
     );
   });
 
+  it('cancels the order its customer gives up before the stall answers, releasing its hold', async () => {
+    const marie = stallOf('Max');
+    const orderId = await marie.orderIdOf(sceaux.id, 'Max');
+
+    await shoppers.Max.cancels(marie, sceaux.id, TUESDAY, orderId);
+
+    const orders = await eventually(() => marie.todaysOrders(sceaux.id), (listed) => statesOf(listed)['Max'] === 'cancelled');
+    expect(statesOf(orders)).toEqual({ Léa: 'awaiting-answer', Hugo: 'awaiting-answer', Max: 'cancelled' });
+    expect(await shoppers.Max.orderAt(marie, sceaux.id, TUESDAY, orderId)).toMatchObject({ state: 'cancelled' });
+    expect(await eventually(async () => stripe.releasedHoldsOn(marie.accountId), (holds) => holds.length === 1)).toHaveLength(1);
+  });
+
+  it('emails Max, under the stall’s name, that the cancelled order ended', async () => {
+    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 1);
+
+    expect(sent).toEqual([[customers.Max.email, stalls[customers.Max.stall].name]]);
+  });
+
   it('lets the vendors answer in parallel, each accepted order paid with a code, the refused one’s hold released', async () => {
     await Promise.all(
       vendors.map(async (vendor, stall) => {
-        for (const name of names.filter((candidate) => customers[candidate].stall === stall)) {
+        for (const name of namesAt(stall)) {
           if (accepted.includes(name)) {
             await vendor.api.acceptOrder(sceaux.id, await vendor.orderIdOf(sceaux.id, name)).expect(204);
           }
@@ -151,7 +171,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
         ),
       ),
     );
-    expect(statesOf(lists.flat())).toEqual({ Léa: 'paid', Hugo: 'paid', Inès: 'paid', Tom: 'refused', Sami: 'paid', Zoé: 'awaiting-answer' });
+    expect(statesOf(lists.flat())).toEqual({ Léa: 'paid', Hugo: 'paid', Inès: 'paid', Tom: 'refused', Sami: 'paid', Zoé: 'awaiting-answer', Max: 'cancelled' });
     for (const name of accepted) {
       codes[name] = await shoppers[name].codeFrom(stallOf(name), sceaux.id, TUESDAY, await stallOf(name).orderIdOf(sceaux.id, name));
     }
@@ -159,9 +179,9 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('emails Tom, under the stall’s name, that the refused order ended', async () => {
-    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 1);
+    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 2);
 
-    expect(sent).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);
+    expect(sent.slice(1)).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);
   });
 
   it('expires the order nobody answered on the expiries’ sweep ten minutes later, releasing its hold', async () => {
@@ -175,9 +195,9 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('emails Zoé, under the stall’s name, that the expired order ended', async () => {
-    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 2);
+    const sent = await eventually(endedEmailsSent, (emails) => emails.length === 3);
 
-    expect(sent).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name], [customers.Zoé.email, stalls[customers.Zoé.stall].name]]);
+    expect(sent.slice(2)).toEqual([[customers.Zoé.email, stalls[customers.Zoé.stall].name]]);
   });
 
   it('refuses the next customer a dish its vendor marked sold out as its last portion went', async () => {
@@ -213,7 +233,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
     await marie.api.handOverWithoutCode(sceaux.id, await marie.orderIdOf(sceaux.id, 'Hugo')).expect(204);
 
     const orders = await eventually(() => marie.todaysOrders(sceaux.id), (listed) => statesOf(listed)['Hugo'] === 'collected-without-code');
-    expect(statesOf(orders)).toEqual({ Léa: 'collected', Hugo: 'collected-without-code' });
+    expect(statesOf(orders)).toEqual({ Léa: 'collected', Hugo: 'collected-without-code', Max: 'cancelled' });
   });
 
   it('records the paid order nobody collected as not collected on the day’s-end sweep after the market ends', async () => {

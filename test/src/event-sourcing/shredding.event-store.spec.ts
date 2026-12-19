@@ -1,15 +1,20 @@
-import { createCipheriv, randomBytes } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import {
   DataEncryptionKeyStore,
+  DataKey,
   DomainEvent,
+  FoundKeys,
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   PersonalDataEncryption,
+  PersonalDataAuthenticationError,
   PersonalDataFields,
+  PersonalDataNotTextError,
+  PersonalDataSubjectMissingError,
   SHREDDED,
   ShreddingEventStore,
   SubjectKeys,
+  KeyName,
 } from '@market-miam/event-sourcing';
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
@@ -93,7 +98,7 @@ describe('ShreddingEventStore', () => {
     const { store, keys } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
-    await keys.shred('v1');
+    await keys.shred(new KeyName('v1'));
 
     const [loaded] = await store.load('vendor-v1');
     expect(loaded.payload).toEqual({
@@ -123,7 +128,7 @@ describe('ShreddingEventStore', () => {
       const { store, keys } = scopedStore();
       await store.append('vendor-v1', [registered('vendor@example.com'), recorded], 0, v1);
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const loaded = await store.load('vendor-v1');
       expect(loaded.map((event) => event.payload)).toEqual([
@@ -136,7 +141,7 @@ describe('ShreddingEventStore', () => {
       const { store, keys } = scopedStore();
       await store.append('vendor-v1', [registered('vendor@example.com'), recorded], 0, v1);
 
-      await keys.shred('v1:legal');
+      await keys.shred(new KeyName('v1', 'legal'));
 
       const loaded = await store.load('vendor-v1');
       expect(loaded.map((event) => event.payload)).toEqual([
@@ -154,20 +159,20 @@ describe('ShreddingEventStore', () => {
     expect(loaded.payload['email']).toBe('plain@example.com');
   });
 
-  it('rejects an append that carries PII with no vendorId in metadata', async () => {
+  it('refuses an append that carries personal data with no subject in metadata', async () => {
     const { store, inner } = shreddingOver();
 
     await expect(store.append('vendor-v1', [registered('vendor@example.com')], 0)).rejects.toThrow(
-      /ShreddingEventStore: no vendorId/,
+      PersonalDataSubjectMissingError,
     );
     expect(await inner.load('vendor-v1')).toEqual([]);
   });
 
-  it('rejects a PII append whose subject id is empty', async () => {
+  it('refuses a personal data append whose subject is empty', async () => {
     const { store } = shreddingOver();
 
     await expect(store.append('vendor-v1', [registered('vendor@example.com')], 0, { vendorId: '' })).rejects.toThrow(
-      /ShreddingEventStore: no vendorId/,
+      PersonalDataSubjectMissingError,
     );
   });
 
@@ -223,21 +228,21 @@ describe('ShreddingEventStore', () => {
 
       constructor(private readonly keys: DataEncryptionKeyStore = new InMemoryDataEncryptionKeyStore()) {}
 
-      getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
-        return this.keys.getOrCreateKeyFor(subjectId);
+      getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
+        return this.keys.getOrCreateKeyFor(name);
       }
 
-      findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+      findKeysFor(names: KeyName[]): Promise<FoundKeys> {
         this.found++;
-        return this.keys.findKeysFor(subjectIds);
+        return this.keys.findKeysFor(names);
       }
 
-      shred(subjectId: string): Promise<void> {
-        return this.keys.shred(subjectId);
+      shred(name: KeyName): Promise<void> {
+        return this.keys.shred(name);
       }
 
-      scheduleShred(subjectId: string, at: Date): Promise<void> {
-        return this.keys.scheduleShred(subjectId, at);
+      scheduleShred(name: KeyName, at: Date): Promise<void> {
+        return this.keys.scheduleShred(name, at);
       }
 
       shredDue(now: Date): Promise<void> {
@@ -282,7 +287,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.load('vendor-v1');
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const [loaded] = await store.load('vendor-v1');
       expect(loaded.payload['name']).toBe(SHREDDED);
@@ -295,7 +300,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A')], 0, v1);
       await store.loadFrom(0, 10);
 
-      await keys.shred('v1');
+      await keys.shred(new KeyName('v1'));
 
       const [loaded] = await store.loadFrom(0, 10);
       expect(loaded.payload['name']).toBe(SHREDDED);
@@ -313,10 +318,10 @@ describe('ShreddingEventStore', () => {
     expect(loaded).toBe(stored);
   });
 
-  it('rejects encrypting a PII field whose value is not a string', async () => {
+  it('refuses to encrypt a personal data field that is not text', async () => {
     const { store } = shreddingOver();
 
-    await expect(store.append('vendor-v1', [registered(123)], 0, v1)).rejects.toThrow(/must be a string/);
+    await expect(store.append('vendor-v1', [registered(123)], 0, v1)).rejects.toThrow(PersonalDataNotTextError);
   });
 
   it('passes a null PII field through untouched on append and load', async () => {
@@ -337,6 +342,28 @@ describe('ShreddingEventStore', () => {
 
     const [stored] = await inner.load('vendor-v1');
     stored.metadata = { vendorId: '' };
+
+    const [loaded] = await store.load('vendor-v1');
+    expect(loaded.payload['email']).toBe(SHREDDED);
+  });
+
+  it('reads personal data as SHREDDED when a stored event carries a blank subject', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+
+    const [stored] = await inner.load('vendor-v1');
+    stored.metadata = { vendorId: '   ' };
+
+    const [loaded] = await store.load('vendor-v1');
+    expect(loaded.payload['email']).toBe(SHREDDED);
+  });
+
+  it('reads personal data as SHREDDED when a stored event carries a subject with a colon', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+
+    const [stored] = await inner.load('vendor-v1');
+    stored.metadata = { vendorId: 'v1:other' };
 
     const [loaded] = await store.load('vendor-v1');
     expect(loaded.payload['email']).toBe(SHREDDED);
@@ -366,7 +393,7 @@ describe('ShreddingEventStore', () => {
     expect(fromCatchUp.map((e) => e.payload['email'])).toEqual([SHREDDED, 'other@example.com']);
   });
 
-  it('throws on load when a ciphertext has been tampered with', async () => {
+  it('refuses to load a ciphertext that has been tampered with', async () => {
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
@@ -376,7 +403,7 @@ describe('ShreddingEventStore', () => {
     bytes[0] ^= 0xff;
     stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('detects a ciphertext swapped between two same-type events in one stream', async () => {
@@ -389,7 +416,7 @@ describe('ShreddingEventStore', () => {
     first.payload['email'] = second.payload['email'];
     second.payload['email'] = swapped;
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('detects a ciphertext moved to a same-position event in another stream', async () => {
@@ -403,12 +430,12 @@ describe('ShreddingEventStore', () => {
     const [theirs] = await inner.load('vendor-v1-other');
     ours.payload['email'] = theirs.payload['email'];
 
-    await expect(store.load('vendor-v1')).rejects.toThrow(/authentication failed/);
+    await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('still decrypts values encrypted under the enc:v1 envelope', async () => {
     const { store, inner, keys } = shreddingOver();
-    const key = await keys.getOrCreateKeyFor('v1');
+    const key = await keys.getOrCreateKeyFor(new KeyName('v1'));
     const encrypted = encryptV1('legacy@example.com', key, 'vendor-v1', 'VendorRegistered', 'email');
     await inner.append('vendor-v1', [{ type: 'VendorRegistered', payload: { vendorId: 'v1', email: encrypted }, version: 1 }], 0, v1);
 
@@ -419,10 +446,6 @@ describe('ShreddingEventStore', () => {
 
 // Encrypts a value the way the pre-v2 write path did: 3-part NUL-separated AAD,
 // enc:v1 prefix. Pins that historical ciphertexts stay readable forever.
-function encryptV1(value: string, key: Buffer, streamId: string, eventType: string, field: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', key, iv);
-  cipher.setAAD(Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8'));
-  const ciphertext = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return `enc:v1:${iv.toString('base64')}:${cipher.getAuthTag().toString('base64')}:${ciphertext.toString('base64')}`;
+function encryptV1(value: string, key: DataKey, streamId: string, eventType: string, field: string): string {
+  return `enc:v1:${key.encrypt(value, Buffer.from(`${streamId}\u0000${eventType}\u0000${field}`, 'utf8'))}`;
 }

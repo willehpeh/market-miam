@@ -8,7 +8,7 @@ import { LineageIds } from '../domain/lineage-ids';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { SpanMetadata } from './span-metadata';
-import { producerLinks } from './traceparent';
+import { Traceparent } from './traceparent';
 import { traced } from './with-span';
 
 const subscriptionTracer = trace.getTracer('subscription');
@@ -90,7 +90,7 @@ export class PollingSubscription implements Subscription {
       handlerTracer,
       'event-handler handle',
       'event-handler-failed',
-      { root: true, links: producerLinks(event.metadata) },
+      { root: true, links: Traceparent.carriedBy(event).links() },
       unsuppressTracing(context.active()),
       async (span) => {
         span.setAttributes({
@@ -99,7 +99,7 @@ export class PollingSubscription implements Subscription {
           ...this.spanMetadata.attributesFrom(event.metadata),
           // The same names the dispatch spans carry, so one correlation-id
           // query follows a request across the commit boundary.
-          ...LineageIds.carriedBy(event).spanAttributes(),
+          ...LineageIds.spanAttributesCarriedBy(event),
         });
         return this.handler.handle(event);
       },

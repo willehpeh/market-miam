@@ -1,4 +1,4 @@
-import { InMemoryCheckpoint, InMemoryDataEncryptionKeyStore, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryDataEncryptionKeyStore, InMemoryEventStore, PollingSubscription, KeyName, KeyShreddedError } from '@market-miam/event-sourcing';
 import {
   EraseVendor,
   EraseVendorHandler,
@@ -28,8 +28,8 @@ describe('Erases Vendors', () => {
       payload: { vendorId: 'vendor-id', registeredAt: '2026-09-01T08:00:00.000Z', email: 'marie@example.fr' },
       version: 1,
     }], { vendorId: 'vendor-id' });
-    await keys.getOrCreateKeyFor('vendor-id');
-    await keys.getOrCreateKeyFor('vendor-id:legal');
+    await keys.getOrCreateKeyFor(new KeyName('vendor-id'));
+    await keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'));
     await subdomains.register('chez-marie', 'vendor-id');
   });
 
@@ -42,16 +42,16 @@ describe('Erases Vendors', () => {
   it("shreds the erased vendor's key", async () => {
     await erase();
 
-    expect((await keys.findKeysFor(['vendor-id'])).has('vendor-id')).toBe(false);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id'))).rejects.toThrow(KeyShreddedError);
   });
 
   it('keeps their legal identity key until five years after the erasure, then lets it go', async () => {
     await erase();
 
     await keys.shredDue(new Date('2031-10-04T08:59:59.999Z'));
-    expect((await keys.findKeysFor(['vendor-id:legal'])).has('vendor-id:legal')).toBe(true);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).resolves.toBeDefined();
     await keys.shredDue(new Date('2031-10-04T09:00:00.000Z'));
-    expect((await keys.findKeysFor(['vendor-id:legal'])).has('vendor-id:legal')).toBe(false);
+    await expect(keys.getOrCreateKeyFor(new KeyName('vendor-id', 'legal'))).rejects.toThrow(KeyShreddedError);
   });
 
   it('frees their subdomain', async () => {

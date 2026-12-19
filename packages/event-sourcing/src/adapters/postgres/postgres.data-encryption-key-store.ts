@@ -1,7 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import type { Pool } from 'pg';
+import { DataKey } from '../../domain/data-key';
+import { FoundKeys } from '../../domain/found-keys';
+import { KeyName } from '../../domain/key-name';
+import { KeyShreddedError } from '../../domain/key-shredded.error';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { MasterKeyring } from './master-keyring';
+import { WrappedKey } from './wrapped-key';
 
 // Data keys are AES-256-GCM data keys, stored envelope-encrypted under a master
 // key from the keyring: the row holds `iv(12) || authTag(16) || ciphertext` plus
@@ -28,46 +33,51 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
     private readonly keyring: MasterKeyring,
   ) {}
 
-  async getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
-    const existing = (await this.findKeysFor([subjectId])).get(subjectId);
+  async getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
+    const stored = name.value();
+    const existing = (await this.liveKeys([name])).get(stored);
     if (existing) {
-      return existing;
+      return new DataKey(existing);
     }
-    const wrapped = this.keyring.wrap(randomBytes(32), subjectId);
+    const wrapped = this.keyring.wrap(randomBytes(32), stored);
     await this.pool.query(
       'INSERT INTO data_keys (subject_id, wrapped_key, key_version) VALUES ($1, $2, $3) ON CONFLICT (subject_id) DO NOTHING',
-      [subjectId, wrapped, this.keyring.current],
+      [stored, wrapped.bytes, wrapped.version],
     );
     // A concurrent minter may have won the ON CONFLICT race — re-read so both callers
     // return the one key that actually persisted.
-    const key = (await this.findKeysFor([subjectId])).get(subjectId);
+    const key = (await this.liveKeys([name])).get(stored);
     if (key === undefined) {
       // The INSERT hit a tombstone, or a shred() raced this mint. Either way the subject
       // is erased: fail loudly rather than encrypt PII under a key no one may hold.
-      throw new Error(`PostgresDataEncryptionKeyStore: the key for "${subjectId}" was shredded`);
+      throw new KeyShreddedError(name);
     }
-    return key;
+    return new DataKey(key);
   }
 
-  async findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+  async findKeysFor(names: KeyName[]): Promise<FoundKeys> {
+    return new FoundKeys(await this.liveKeys(names));
+  }
+
+  private async liveKeys(names: KeyName[]): Promise<Map<string, Buffer>> {
     const { rows } = await this.pool.query<LiveKey>(
       'SELECT subject_id, wrapped_key, key_version FROM data_keys WHERE subject_id = ANY($1) AND wrapped_key IS NOT NULL',
-      [[...new Set(subjectIds)]],
+      [[...new Set(names.map((name) => name.value()))]],
     );
     return new Map(await Promise.all(rows.map(async (row) => [row.subject_id, await this.unwrapped(row)] as const)));
   }
 
-  async shred(subjectId: string): Promise<void> {
+  async shred(name: KeyName): Promise<void> {
     await this.pool.query(
       'UPDATE data_keys SET wrapped_key = NULL, key_version = NULL, shredded_at = now() WHERE subject_id = $1 AND shredded_at IS NULL',
-      [subjectId],
+      [name.value()],
     );
   }
 
-  async scheduleShred(subjectId: string, at: Date): Promise<void> {
+  async scheduleShred(name: KeyName, at: Date): Promise<void> {
     await this.pool.query(
       'UPDATE data_keys SET shred_after = $2 WHERE subject_id = $1 AND shredded_at IS NULL',
-      [subjectId, at],
+      [name.value(), at],
     );
   }
 
@@ -79,9 +89,10 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   }
 
   private async unwrapped({ subject_id, wrapped_key, key_version }: LiveKey): Promise<Buffer> {
-    const dataKey = this.keyring.unwrap(wrapped_key, key_version, subject_id);
-    if (key_version !== this.keyring.current) {
-      await this.rewrap(subject_id, dataKey, key_version);
+    const wrapped = new WrappedKey(wrapped_key, key_version);
+    const dataKey = this.keyring.unwrap(wrapped, subject_id);
+    if (this.keyring.hasRotatedSince(wrapped)) {
+      await this.rewrap(subject_id, dataKey, wrapped);
     }
     return dataKey;
   }
@@ -91,10 +102,11 @@ export class PostgresDataEncryptionKeyStore implements DataEncryptionKeyStore {
   // its wrapping. The key_version guard makes this a compare-and-set: a
   // concurrent re-wrap is a no-op, and a racing shred wins — the tombstone's null
   // key_version matches no version, so an erased key is never resurrected.
-  private async rewrap(subjectId: string, dataKey: Buffer, fromVersion: number): Promise<void> {
+  private async rewrap(subjectId: string, dataKey: Buffer, stale: WrappedKey): Promise<void> {
+    const current = this.keyring.wrap(dataKey, subjectId);
     await this.pool.query(
       'UPDATE data_keys SET wrapped_key = $1, key_version = $2 WHERE subject_id = $3 AND key_version = $4',
-      [this.keyring.wrap(dataKey, subjectId), this.keyring.current, subjectId, fromVersion],
+      [current.bytes, current.version, subjectId, stale.version],
     );
   }
 }

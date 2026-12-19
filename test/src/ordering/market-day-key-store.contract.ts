@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { LocalDate } from '@market-miam/common';
+import { SHREDDED } from '@market-miam/event-sourcing';
 import { MarketDayKeyStore, VendorMarketDay } from '@market-miam/ordering';
 
 const day = (date: string): VendorMarketDay => VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date });
+const text = 'personal data';
+const bound = Buffer.from('contract');
 
 export function marketDayKeyStoreContract(name: string, create: () => MarketDayKeyStore): void {
   describe(`MarketDayKeyStore contract: ${name}`, () => {
@@ -12,38 +15,44 @@ export function marketDayKeyStoreContract(name: string, create: () => MarketDayK
       keys = create();
     });
 
+    async function encryptedOn(date: string): Promise<string> {
+      return (await keys.getOrCreateKeyFor(day(date))).encrypt(text, bound);
+    }
+
     it('finds the key it minted for a market day', async () => {
-      const minted = await keys.getOrCreateKeyFor(day('2026-11-21'));
+      const encrypted = await encryptedOn('2026-11-21');
 
       const found = await keys.findKeysFor([day('2026-11-21')]);
 
-      expect(minted).toHaveLength(32);
-      expect(found.get(day('2026-11-21').id())?.equals(minted)).toBe(true);
+      expect(found.keyFor(day('2026-11-21')).decrypt(encrypted, bound)).toBe(text);
     });
 
     it('returns the same key when asked again for a market day', async () => {
-      const minted = await keys.getOrCreateKeyFor(day('2026-11-21'));
+      const encrypted = await encryptedOn('2026-11-21');
 
-      await expect(keys.getOrCreateKeyFor(day('2026-11-21'))).resolves.toEqual(minted);
+      expect((await keys.getOrCreateKeyFor(day('2026-11-21'))).decrypt(encrypted, bound)).toBe(text);
     });
 
-    it('finds the keys of several market days at once, leaving out a day it has none for', async () => {
-      const first = await keys.getOrCreateKeyFor(day('2026-11-20'));
-      const second = await keys.getOrCreateKeyFor(day('2026-11-21'));
+    it('finds the keys of several market days at once, a shredded key for a day it has none for', async () => {
+      const first = await encryptedOn('2026-11-20');
+      const second = await encryptedOn('2026-11-21');
 
       const found = await keys.findKeysFor([day('2026-11-20'), day('2026-11-21'), day('2026-11-22')]);
 
-      expect(found).toEqual(new Map([[day('2026-11-20').id(), first], [day('2026-11-21').id(), second]]));
+      expect(found.keyFor(day('2026-11-20')).decrypt(first, bound)).toBe(text);
+      expect(found.keyFor(day('2026-11-21')).decrypt(second, bound)).toBe(text);
+      expect(found.keyFor(day('2026-11-22')).decrypt(first, bound)).toBe(SHREDDED);
     });
 
     it('deletes the keys of market days before a date, keeping that date’s', async () => {
-      await keys.getOrCreateKeyFor(day('2026-11-20'));
-      await keys.getOrCreateKeyFor(day('2026-11-21'));
+      const before = await encryptedOn('2026-11-20');
+      const onTheDate = await encryptedOn('2026-11-21');
 
       await keys.deleteBefore(new LocalDate('2026-11-21'));
 
       const found = await keys.findKeysFor([day('2026-11-20'), day('2026-11-21')]);
-      expect([...found.keys()]).toEqual([day('2026-11-21').id()]);
+      expect(found.keyFor(day('2026-11-20')).decrypt(before, bound)).toBe(SHREDDED);
+      expect(found.keyFor(day('2026-11-21')).decrypt(onTheDate, bound)).toBe(text);
     });
   });
 }

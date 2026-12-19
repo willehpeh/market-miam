@@ -140,7 +140,7 @@ One instance under both tokens:
 ### 3.4 Appending
 
 `PostgresEventStore.append` runs a `SerializedAppend` through
-`unitOfWork.inTransaction(...)` — joining the ambient transaction when one
+`unitOfWork.onOneConnection(...)` — joining the ambient transaction when one
 exists, owning a fresh BEGIN … tag-verified COMMIT when none does (ADR 0034/0035):
 
 1. `SELECT pg_advisory_xact_lock(4827193)` — one global lock so
@@ -337,12 +337,12 @@ events, never a source of ordering.
 
 Simultaneously the transaction boundary and the query router:
 
-- `transaction(fn)` — delegates to `inTransaction`: a **nested `transaction()`
+- `transaction(fn)` — delegates to `onOneConnection`: a **nested `transaction()`
   joins the ambient transaction** rather than opening an independent one
   (ADR 0037); the owner's COMMIT alone decides durability, and its command tag
   is verified — Postgres resolves COMMIT on an aborted transaction as ROLLBACK
   (ADR 0034).
-- `inTransaction(work)` — run multi-statement work on the ambient client, else
+- `onOneConnection(work)` — run multi-statement work on the ambient client, else
   own a fresh transaction. The append path's seam (ADR 0035).
 - `query(text, params)` — routes to the ambient client, else the pool.
 
@@ -444,7 +444,7 @@ Wrapping uses the ring's current version; unwrapping selects by the row's; a row
 read under an old version is lazily re-wrapped (compare-and-set on
 `key_version`; a shred's tombstone nulls `key_version`, so it wins — an erased
 key is never resurrected). Rotation is config: add a key, flip `MASTER_KEY_CURRENT`, deploy;
-retire a version once no row references it. Config shapes: `MASTER_KEY=<base64>`
+retire a version once no row references it, in `data_keys` or in `market_day_keys`. Config shapes: `MASTER_KEY=<base64>`
 (single, version 1) or `MASTER_KEYS="1:<b64>;2:<b64>"` + `MASTER_KEY_CURRENT`.
 On Render they live in a Secret File read off disk, never `process.env`. The
 ring validates at boot.

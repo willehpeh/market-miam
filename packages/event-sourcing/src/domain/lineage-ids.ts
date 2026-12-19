@@ -1,3 +1,4 @@
+import { EventMetadata } from './event-metadata';
 import { StoredEvent } from './stored-event';
 import { LineageNotOpenError } from './lineage-not-open.error';
 
@@ -7,7 +8,6 @@ export interface LineageIds {
   stampedOn(metadata: Metadata): Metadata;
   spanAttributes(): Record<string, string>;
   forOperator(operatorId: string): LineageIds;
-  causedBy(event: StoredEvent): LineageIds;
 }
 
 class OpenLineage implements LineageIds {
@@ -33,10 +33,6 @@ class OpenLineage implements LineageIds {
   forOperator(operatorId: string): LineageIds {
     return new OpenLineage(this.correlationId, this.causationId, operatorId);
   }
-
-  causedBy(event: StoredEvent): LineageIds {
-    return new OpenLineage(this.correlationId, event.id);
-  }
 }
 
 class NoLineage implements LineageIds {
@@ -51,10 +47,6 @@ class NoLineage implements LineageIds {
   forOperator(): LineageIds {
     throw new LineageNotOpenError();
   }
-
-  causedBy(event: StoredEvent): LineageIds {
-    return LineageIds.root(event.id);
-  }
 }
 
 const NO_LINEAGE = new NoLineage();
@@ -64,11 +56,13 @@ export const LineageIds = {
     return new OpenLineage(id, id);
   },
 
-  carriedBy(event: StoredEvent): LineageIds {
-    const correlationId = event.metadata?.['correlationId'] as string | undefined;
-    return correlationId
-      ? new OpenLineage(correlationId, event.metadata?.['causationId'] as string)
-      : NO_LINEAGE;
+  continuedFrom(event: StoredEvent): LineageIds {
+    return new OpenLineage(EventMetadata.of(event).text('correlationId') ?? event.id, event.id);
+  },
+
+  spanAttributesCarriedBy(event: StoredEvent): Record<string, string | undefined> {
+    const metadata = EventMetadata.of(event);
+    return { 'app.correlation_id': metadata.text('correlationId'), 'app.causation_id': metadata.text('causationId') };
   },
 
   none(): LineageIds {

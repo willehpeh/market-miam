@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { UnitOfWork } from '../../ports/unit-of-work';
 import { Queryable } from './queryable';
+import { UnitOfWorkRolledBackError } from './unit-of-work-rolled-back.error';
 
 // A UnitOfWork backed by a real pg transaction, and the Queryable the pg adapters
 // run through. transaction() opens BEGIN/COMMIT on a pooled client stashed in
@@ -17,14 +18,12 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
   // second, independent one (ADR 0037): the owner's verified COMMIT alone decides
   // durability, and an outer rollback discards inner work.
   transaction<T>(fn: () => Promise<T>): Promise<T> {
-    return this.inTransaction(() => fn());
+    return this.onOneConnection(() => fn());
   }
 
-  // The tell for multi-statement work that must pin one connection (an append:
-  // lock, check, INSERT): run it in the ambient transaction when one exists — its
-  // owner's COMMIT decides durability — or in a fresh one when none does. The
-  // caller hands over the work and never learns which case applied.
-  inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
+  // Joins the ambient transaction when one exists, whose owner's COMMIT decides
+  // durability, or owns a fresh one.
+  onOneConnection<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const ambient = this.active.getStore();
     return ambient ? work(ambient) : this.ownTransaction(work);
   }
@@ -38,19 +37,23 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
     try {
       await client.query('BEGIN');
       const result = await this.active.run(client, () => fn(client));
-      // Postgres resolves COMMIT on an aborted transaction successfully, with a ROLLBACK
-      // command tag — an error swallowed inside fn would otherwise read as a durable unit
-      // of work (verified commit, ADR 0034).
-      const commit = await client.query('COMMIT');
-      if (commit.command !== 'COMMIT') {
-        throw new Error(`unit of work was rolled back: COMMIT returned ${commit.command}`);
-      }
+      await this.commitVerified(client);
       return result;
     } catch (error) {
       await client.query('ROLLBACK').catch(() => undefined);
       throw error;
     } finally {
       client.release();
+    }
+  }
+
+  // Postgres resolves COMMIT on an aborted transaction successfully, with a ROLLBACK
+  // command tag: an error swallowed inside the work would otherwise read as a durable
+  // unit of work (ADR 0034).
+  private async commitVerified(client: PoolClient): Promise<void> {
+    const commit = await client.query('COMMIT');
+    if (commit.command !== 'COMMIT') {
+      throw new UnitOfWorkRolledBackError(commit.command);
     }
   }
 }

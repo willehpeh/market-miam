@@ -5,7 +5,7 @@ import { EventStore } from '../ports/event-store';
 import { Lineage } from '../ports/lineage';
 import { StoredEvent } from '../domain/stored-event';
 import { SpanMetadata } from './span-metadata';
-import { traceparentOf } from './traceparent';
+import { Traceparent } from './traceparent';
 import { traced } from './with-span';
 
 const tracer = trace.getTracer('event-store');
@@ -40,9 +40,7 @@ export class ApplicationEventStore implements EventStore, Events {
   }
 
   private mergedMetadata(span: Span, metadata: Record<string, unknown> | undefined) {
-    const stamped = this.lineage.current().stampedOn(metadata);
-    const traceparent = traceparentOf(span);
-    return traceparent ? { ...stamped, traceparent } : stamped;
+    return Traceparent.of(span).stampedOn(this.lineage.current().stampedOn(metadata));
   }
 
   load(streamId: string): Promise<StoredEvent[]> {

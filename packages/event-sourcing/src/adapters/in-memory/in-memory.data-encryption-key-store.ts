@@ -1,4 +1,8 @@
 import { randomBytes } from 'node:crypto';
+import { DataKey } from '../../domain/data-key';
+import { FoundKeys } from '../../domain/found-keys';
+import { KeyName } from '../../domain/key-name';
+import { KeyShreddedError } from '../../domain/key-shredded.error';
 import { DataEncryptionKeyStore } from '../../ports/data-encryption-key-store';
 import { DataEncryptionKeyStoreUnreachableError } from './data-encryption-key-store-unreachable.error';
 
@@ -8,46 +12,49 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
   private readonly shredAfter = new Map<string, Date>();
   private reachable = true;
 
-  getOrCreateKeyFor(subjectId: string): Promise<Buffer> {
+  getOrCreateKeyFor(name: KeyName): Promise<DataKey> {
     return this.whenReachable(() => {
-      let key = this.keys.get(subjectId);
+      const stored = name.value();
+      let key = this.keys.get(stored);
       if (key === null) {
-        return Promise.reject(new Error(`InMemoryDataEncryptionKeyStore: the key for "${subjectId}" was shredded`));
+        return Promise.reject(new KeyShreddedError(name));
       }
       if (!key) {
         key = randomBytes(32);
-        this.keys.set(subjectId, key);
+        this.keys.set(stored, key);
       }
-      return Promise.resolve(key);
+      return Promise.resolve(new DataKey(key));
     });
   }
 
-  findKeysFor(subjectIds: string[]): Promise<Map<string, Buffer>> {
+  findKeysFor(names: KeyName[]): Promise<FoundKeys> {
     return this.whenReachable(() => {
       const found = new Map<string, Buffer>();
-      for (const subjectId of subjectIds) {
-        const key = this.keys.get(subjectId);
+      for (const stored of names.map((name) => name.value())) {
+        const key = this.keys.get(stored);
         if (key) {
-          found.set(subjectId, key);
+          found.set(stored, key);
         }
       }
-      return Promise.resolve(found);
+      return Promise.resolve(new FoundKeys(found));
     });
   }
 
-  shred(subjectId: string): Promise<void> {
+  shred(name: KeyName): Promise<void> {
     return this.whenReachable(() => {
-      if (this.keys.has(subjectId)) {
-        this.keys.set(subjectId, null);
+      const stored = name.value();
+      if (this.keys.has(stored)) {
+        this.keys.set(stored, null);
       }
       return Promise.resolve();
     });
   }
 
-  scheduleShred(subjectId: string, at: Date): Promise<void> {
+  scheduleShred(name: KeyName, at: Date): Promise<void> {
     return this.whenReachable(() => {
-      if (this.keys.get(subjectId)) {
-        this.shredAfter.set(subjectId, at);
+      const stored = name.value();
+      if (this.keys.get(stored)) {
+        this.shredAfter.set(stored, at);
       }
       return Promise.resolve();
     });
@@ -55,10 +62,10 @@ export class InMemoryDataEncryptionKeyStore implements DataEncryptionKeyStore {
 
   shredDue(now: Date): Promise<void> {
     return this.whenReachable(() => {
-      for (const [subjectId, at] of this.shredAfter) {
+      for (const [stored, at] of this.shredAfter) {
         if (at <= now) {
-          this.keys.set(subjectId, null);
-          this.shredAfter.delete(subjectId);
+          this.keys.set(stored, null);
+          this.shredAfter.delete(stored);
         }
       }
       return Promise.resolve();
