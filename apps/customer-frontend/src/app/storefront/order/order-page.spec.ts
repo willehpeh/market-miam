@@ -123,4 +123,10 @@ describe('OrderPage', () => {
 
     expect(page.confirmButton()).toBeDisabled();
   });
+
+  it('alerts that the cancel came too late, over the order’s new frame', async () => {
+    await open(new FakeOrderFacade().holding({ state: 'accepted', lines: LINES, total: 3800 }).cancelIs('too-late'));
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
 });
