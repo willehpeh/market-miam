@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderId, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { OrderEndedEmail } from './order-ended-email';
+import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
+import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
 
@@ -99,6 +101,34 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       htmlContent: email.html(),
       headers: { idempotencyKey: expect.stringMatching(UUID) },
       tags: ['order-paid'],
+    }]);
+  });
+
+  it.each([
+    {
+      kind: 'order-handed-over-without-code',
+      send: (emails: BrevoCustomerEmails) => emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(orderEmail())),
+      email: new OrderHandedOverWithoutCodeEmail(orderEmail().value()),
+    },
+    {
+      kind: 'order-left-uncollected',
+      send: (emails: BrevoCustomerEmails) => emails.orderLeftUncollected(new OrderLeftUncollected(orderEmail())),
+      email: new OrderLeftUncollectedEmail(orderEmail().value()),
+    },
+  ])('sends the $kind email from the stall’s name under a key of its own, apart from the same order’s received email', async ({ kind, send, email }) => {
+    await emails.orderReceived(orderReceived());
+
+    await send(emails);
+
+    expect(brevo.sent()).toEqual([expect.anything(), {
+      sender: { name: 'Chez Marie', email: 'commandes@marketmiam.fr' },
+      replyTo: { email: 'contact@chezmarie.test' },
+      to: [{ email: 'customer@example.test' }],
+      subject: email.subject(),
+      textContent: email.text(),
+      htmlContent: email.html(),
+      headers: { idempotencyKey: expect.stringMatching(UUID) },
+      tags: [kind],
     }]);
   });
 
