@@ -17,6 +17,13 @@ sent by `BrevoCustomerEmails` once per order and kind of email.
   (a refund in part, any refund after collection) gets `refundMade(RefundMade)`, kind `refund-made`. Rejected: one
   kind with a flag; `partOfOrderRefunded`, wrong for a refund in full after collection; `orderPaymentRefunded`, beside
   the event `PaymentRefunded`.
+- The day's book records the refunds that ended their order as it applies each: the one completing a refund in full
+  before collection, any of an order forfeited or captured by hand; so a refund handled late, after a later one ended
+  the order, still reads as made. Rejected: the book read as it stands when the email goes, which a catch-up gets
+  wrong; the book read as of the event's position, which `OrderBooks` can't do (2026-12-19, while building).
+- A refund of a payment captured by hand on an order not placed emails nothing: the book has no address for an order
+  it never placed. Rejected: keeping a not-placed order's address for it, its email saying *Commande remboursée* where
+  the status page says not placed (2026-12-19, while building).
 - Both give the refund's amount, so each matches a line of the customer's statement. Rejected: the amount only when
   the order stands.
 - Refunds in part adding up to the whole: the last one's email is *order refunded*, with its own amount. Rejected:
@@ -43,9 +50,11 @@ Ordering, emails customers, `test/src/ordering/emails-customers`:
 3. A payment captured by hand, once refunded, emails *order refunded*.
 4. A refund in part before collection emails *refund made*, with its refund and amount.
 5. A refund after collection emails *refund made*.
-6. Two refunds of one order each email, a refund repeated emailing once.
+6. Two refunds of one order each email, a refund repeated emailing once; two refunds ending one order, a failed one
+   then one made again, each email too.
 7. Pin: refunds in part adding up to the whole, the last emails *order refunded* with its own amount.
 8. Pin: a refund whose address can no longer be read emails nothing.
+8a. A refund of a payment captured by hand on an order not placed is recorded, and emails nothing.
 
 The api, `apps/api/src/app`:
 
