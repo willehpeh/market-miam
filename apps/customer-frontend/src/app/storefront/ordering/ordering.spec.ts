@@ -18,7 +18,11 @@ import { BasketFacade } from '../basket/basket.facade';
 import { provideBasket } from '../basket/basket.providers';
 import { provideOrdering } from './ordering.providers';
 
-const belleville = (overrides: Partial<UpcomingMarket> = {}): UpcomingMarket => ({
+type PausableMarket = UpcomingMarket & { pause?: { until?: string } };
+
+type PauseHoldingFacade = OrderingFacade & { paused(): unknown };
+
+const belleville = (overrides: Partial<PausableMarket> = {}): PausableMarket => ({
   marketId: 'belleville',
   date: '2026-06-23',
   weekday: 'TUE',
@@ -112,6 +116,18 @@ describe('Ordering', () => {
     storefrontAnswers(chezMarieAt(belleville()));
 
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+  });
+
+  it.each<[string, { until?: string }]>([
+    ['until a time', { until: '11:20' }],
+    ['until resumed', {}],
+  ])('holds the live market’s online orders paused %s', (_, pause) => {
+    visit();
+    storefrontAnswers(chezMarieAt(belleville({ pause })));
+
+    httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
+
+    expect((ordering as PauseHoldingFacade).paused()).toEqual(pause);
   });
 
   it('takes orders once Ordering says the vendor can take payments while their market is in progress', () => {
