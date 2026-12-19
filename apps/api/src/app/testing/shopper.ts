@@ -28,6 +28,14 @@ export class Shopper {
     return order.code;
   }
 
+  async cancels(vendor: VendorTakingOrders, marketId: string, date: string, orderId: string): Promise<void> {
+    await this.visitor().cancelOrder(vendor.subdomain, marketId, date, orderId).expect(204);
+  }
+
+  async orderAt(vendor: VendorTakingOrders, marketId: string, date: string, orderId: string): Promise<{ state: string }> {
+    return (await this.visitor().order(vendor.subdomain, marketId, date, orderId).expect(200)).body;
+  }
+
   private visitor(): Visitor {
     return Visitor.at(this.production.app, this.address);
   }
