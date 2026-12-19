@@ -37,7 +37,7 @@ export class PricePerVariant implements DishPrice {
 
   priced(dish: PricedDish, line: BasketLine): PricedLine | null {
     const format = this.formats.find((each) => each.id === line.variantId);
-    return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, dish.soldOut ?? false) : null;
+    return format ? new PricedLine(line, `${dish.name} · ${format.name}`, format.price, (dish.soldOut || format.soldOut) ?? false) : null;
   }
 }
 
