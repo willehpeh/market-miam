@@ -29,6 +29,16 @@ rides on `OrderPlaced`, encrypted under the day's key; nothing sends email from 
 - Checked against Brevo by a contract in its sandbox mode, nightly beside Stripe's, and by one send by hand settling
   whether the idempotency key holds for a single send and where it goes. Rejected: by hand only; nothing.
 
+Found building (2026-12-19), put back to the owner:
+
+- Ordering's contract with Market Days grows by one query, `FindStall(vendorId, marketId)`, answering the storefront's
+  name and subdomain, the market's name and the legal contact, rather than three of Market Days' views.
+- The stall carries its storefront's subdomain, which the status link needs and `OrderPlaced` doesn't record.
+- The HTML escapes every value put into it, the vendor's names included.
+- The market goes in brackets after the day, so the words agree with no vendor-written name.
+- Before landing: `BREVO_API_KEY` set on Render, which the api now requires at boot; a key for the nightly contract as
+  the `BREVO_SANDBOX_KEY` GitHub secret, without which the nightly's sandbox run fails.
+
 ## Specs
 
 0. By hand: a send to the owner's address, twice under one idempotency key. Done 2026-12-19: the key, a UUID in the
