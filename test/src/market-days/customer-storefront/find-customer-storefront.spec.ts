@@ -97,6 +97,15 @@ describe('FindCustomerStorefront', () => {
       expect(market.pause).toEqual({});
     });
 
+    it('lists a dish with every variant sold out among the sold-out dishes', async () => {
+      await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'margherita-id' }, 'vendor-id');
+      await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'pepperoni-id' }, 'vendor-id');
+
+      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
+        upcomingMarkets: [{ marketId: 'market-1', soldOutItemIds: ['pizza'] }],
+      });
+    });
+
     it('answers no pause once a timed pause’s time has passed, the vendor not having resumed', async () => {
       await menus.pause({ marketId: 'market-1', date: '2024-02-05', until: '11:30' }, 'vendor-id');
 
