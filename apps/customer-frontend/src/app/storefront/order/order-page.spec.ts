@@ -115,4 +115,12 @@ describe('OrderPage', () => {
     expect(page.asksToConfirmTheCancel()).toBe(false);
     expect(order.timesCancelled()).toBe(0);
   });
+
+  it('disables the confirm while the cancel is on its way', async () => {
+    const page = await open(new FakeOrderFacade().holding(AWAITING_ANSWER).cancelIs('sending'));
+
+    page.startCancelling();
+
+    expect(page.confirmButton()).toBeDisabled();
+  });
 });
