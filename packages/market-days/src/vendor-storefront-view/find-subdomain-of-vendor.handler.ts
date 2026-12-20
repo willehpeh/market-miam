@@ -1,16 +1,16 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { SubdomainRegistry } from '../subdomain-registry';
-import { FindSubdomainOf } from './find-subdomain-of';
+import { FindSubdomainOfVendor } from './find-subdomain-of-vendor';
 import { VendorStorefrontViews } from './vendor-storefront-views';
 
-@QueryHandler(FindSubdomainOf)
-export class FindSubdomainOfHandler implements IQueryHandler<FindSubdomainOf> {
+@QueryHandler(FindSubdomainOfVendor)
+export class FindSubdomainOfVendorHandler implements IQueryHandler<FindSubdomainOfVendor> {
   constructor(
     private readonly registry: SubdomainRegistry,
     private readonly storefronts: VendorStorefrontViews,
   ) {}
 
-  async execute({ vendorId }: FindSubdomainOf): Promise<string | undefined> {
+  async execute({ vendorId }: FindSubdomainOfVendor): Promise<string | undefined> {
     return (await this.storefronts.findByVendor(vendorId))?.published ? this.registry.subdomainFor(vendorId) : undefined;
   }
 }

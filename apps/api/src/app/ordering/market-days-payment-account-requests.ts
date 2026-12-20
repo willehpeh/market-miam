@@ -1,5 +1,5 @@
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindSubdomainOf } from '@market-miam/market-days';
+import { FindSubdomainOfVendor } from '@market-miam/market-days';
 import {
   DeliverableRequest,
   PaymentAccountRequest,
@@ -21,7 +21,7 @@ export class MarketDaysPaymentAccountRequests implements PaymentAccountRequests 
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
-    const subdomain = await this.queries.execute(new FindSubdomainOf(started.vendorId));
+    const subdomain = await this.queries.execute(new FindSubdomainOfVendor(started.vendorId));
     return subdomain === undefined
       ? new UndeliverableRequest(started, this.failures)
       : new DeliverableRequest(started, this.addresses.home(new Subdomain(subdomain)), this.accounts, this.failures);
