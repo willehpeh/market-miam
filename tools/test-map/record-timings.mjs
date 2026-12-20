@@ -43,5 +43,6 @@ for (const log of process.argv.slice(2)) {
   const text = readFileSync(log, 'utf8');
   timings = recordRun(timings, { takenAt: /\d{4}-\d{2}-\d{2}/.exec(text)[0], machine: 'GitHub’s runner', durations: logDurations(text, NIGHTLY_PROJECTS) });
 }
+timings = Object.fromEntries(Object.entries(timings).filter(([file]) => existsSync(join(ROOT, file))));
 writeFileSync(TIMINGS, `${JSON.stringify(Object.fromEntries(Object.entries(timings).sort()), null, 2)}\n`);
 console.log(`${Object.keys(fast).length} files timed here, ${Object.keys(timings).length} in ${TIMINGS}`);
