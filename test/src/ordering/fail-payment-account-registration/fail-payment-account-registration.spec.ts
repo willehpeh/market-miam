@@ -25,7 +25,7 @@ describe('Fail Payment Account Registration', () => {
       expect.objectContaining({
         streamId: merchantStream(),
         type: 'PaymentAccountRegistrationFailed',
-        payload: { vendorId: 'vendor-id', registrationId: 'registration-id', failedAt: FAILED_AT },
+        payload: { registrationId: 'registration-id', failedAt: FAILED_AT },
       }),
     ]);
   });
