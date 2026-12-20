@@ -24,6 +24,17 @@ const soleTrader: VendorLegalIdentityView = {
   legalRepresentative: null,
 };
 
+const company: VendorLegalIdentityView = {
+  ...soleTrader,
+  legalName: 'Acme Bakery SAS',
+  legalForm: 'SAS',
+  shareCapital: '10 000 €',
+  registryCity: 'Paris',
+  legalRepresentative: 'Marie Dupont',
+  mediatorName: 'CM2C',
+  mediatorUrl: 'https://www.cm2c.net',
+};
+
 describe('FindLegalNotice', () => {
   let identities: InMemoryVendorLegalIdentityViews;
   let handler: FindLegalNoticeHandler;
@@ -47,6 +58,17 @@ describe('FindLegalNotice', () => {
       vatNumber: 'FR44732829320',
       company: null,
       mediator: null,
+    });
+  });
+
+  it("names a company's legal representative as publication director, with its registration and mediator", async () => {
+    await identities.provide('vendor-id', company);
+
+    expect(await handler.execute(new FindLegalNotice('vendor-id'))).toMatchObject({
+      legalName: 'Acme Bakery SAS',
+      publicationDirector: 'Marie Dupont',
+      company: { legalForm: 'SAS', shareCapital: '10 000 €', registryCity: 'Paris', siren: '732829320' },
+      mediator: { name: 'CM2C', url: 'https://www.cm2c.net' },
     });
   });
 
