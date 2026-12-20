@@ -35,5 +35,14 @@ ordersContract('the fake', () => {
     limitingCodes: () => orders.limitingCodes(),
     codesUnreachable: () => orders.goUnreachable(),
     codeAnswered: () => undefined,
+    pauseRead: (marketId, pause) => {
+      orders.goReachable();
+      orders.pausing(marketId, pause);
+      orders.load(marketId);
+    },
+    pauseReadFailed: (marketId) => {
+      orders.goUnreachable();
+      orders.load(marketId);
+    },
   };
 });

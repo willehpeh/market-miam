@@ -10,6 +10,8 @@ import { FakeOrderChanges } from './fake.order-changes';
 import { marketDayFeature } from '../market-days/store/market-day.state';
 import { CodeAnswer } from './code-entry';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
 class TodaysOrdersOverHttp {
   readonly orders: OrdersFacade;
@@ -22,6 +24,7 @@ class TodaysOrdersOverHttp {
         provideState(marketDayFeature),
         provideState(paymentAccountFeature),
         provideOrders(),
+        provideNotifications(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
         provideHttpClientTesting(),
       ],
@@ -48,6 +51,22 @@ class TodaysOrdersOverHttp {
 
   codesSent(): { url: string; body: unknown }[] {
     return this.api.match((request) => request.url.endsWith('/enter-code')).map((sent) => ({ url: sent.request.url, body: sent.request.body }));
+  }
+
+  pauseRequestFor(marketId: string): TestRequest {
+    return this.api.expectOne({ method: 'GET', url: `/api/orders/today/${marketId}/pause` });
+  }
+
+  pauseSentFor(marketId: string): TestRequest {
+    return this.api.expectOne({ method: 'POST', url: `/api/orders/today/${marketId}/pause` });
+  }
+
+  resumptionSentFor(marketId: string): TestRequest {
+    return this.api.expectOne({ method: 'POST', url: `/api/orders/today/${marketId}/resume` });
+  }
+
+  pauseReadsOf(marketId: string): number {
+    return this.api.match({ method: 'GET', url: `/api/orders/today/${marketId}/pause` }).length;
   }
 
   postsSent(): string[] {
@@ -97,6 +116,14 @@ ordersContract('the store', () => {
         entry.flush(answers.get(entry.request.body.code) ?? { outcome: 'unmatched' });
       }
     },
+    pauseRead: (marketId, pause) => {
+      http.orders.load(marketId);
+      http.pauseRequestFor(marketId).flush(pause);
+    },
+    pauseReadFailed: (marketId) => {
+      http.orders.load(marketId);
+      http.pauseRequestFor(marketId).flush(null, { status: 500, statusText: 'Server Error' });
+    },
   };
 });
 
@@ -120,6 +147,56 @@ describe('Today’s orders, read over HTTP', () => {
     http.requestFor('market-1').flush([listedOrder({ customerName: 'Marie' })]);
 
     expect(http.orders.today('market-1')()).toEqual([listedOrder({ customerName: 'Marie' })]);
+  });
+});
+
+describe('The pause of online orders, over HTTP', () => {
+  it('reads the pause beside today’s orders on load', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    http.orders.load('market-1');
+
+    expect(http.pauseReadsOf('market-1')).toBe(1);
+  });
+
+  it('posts a pause’s minutes, then reads the pause again', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    http.orders.pauseOnlineOrders('market-1', 20);
+
+    const sent = http.pauseSentFor('market-1');
+    expect(sent.request.body).toEqual({ minutes: 20 });
+    sent.flush(null);
+    http.pauseRequestFor('market-1').flush({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
+    expect(http.orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
+  });
+
+  it('posts no minutes for a pause until resumed', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    http.orders.pauseOnlineOrders('market-1');
+
+    expect(JSON.parse(JSON.stringify(http.pauseSentFor('market-1').request.body))).toEqual({});
+  });
+
+  it('posts a resumption, then reads the pause again', () => {
+    const http = new TodaysOrdersOverHttp();
+
+    http.orders.resumeOnlineOrders('market-1');
+
+    http.resumptionSentFor('market-1').flush(null);
+    expect(http.pauseReadsOf('market-1')).toBe(1);
+  });
+
+  it.each<[string, (http: TodaysOrdersOverHttp) => TestRequest]>([
+    ['pause', (http) => (http.orders.pauseOnlineOrders('market-1', 15), http.pauseSentFor('market-1'))],
+    ['resumption', (http) => (http.orders.resumeOnlineOrders('market-1'), http.resumptionSentFor('market-1'))],
+  ])('says so in the error notice when a %s fails', (_, send) => {
+    const http = new TodaysOrdersOverHttp();
+
+    send(http).flush(null, { status: 500, statusText: 'Server Error' });
+
+    expect(TestBed.inject(NotificationsFacade).message()).toBeTruthy();
   });
 });
 

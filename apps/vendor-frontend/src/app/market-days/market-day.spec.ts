@@ -41,7 +41,6 @@ const day: Omit<MarketDayView, 'itemIds'> = {
 
 const availability = (itemId: string) => `/api/market-days/market-1/2026-08-15/items/${itemId}/availability`;
 const closure = '/api/market-days/market-1/2026-08-15/closed';
-const todaysPause = '/api/orders/today/market-1/pause';
 const bilan = '/api/market-days/market-1/2026-08-15/bilan';
 
 const asSent = (items: Record<string, unknown>[]) => ({ marketDays: [{ ...day, items }] });
@@ -124,7 +123,6 @@ describe('MarketDays', () => {
     ])('%s', (_, sent, phase) => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, ...sent });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       const slot = facade.day();
       expect(slot.status === 'found' && slot.day.phase()).toEqual(phase);
@@ -141,12 +139,10 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(60_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('waits for the whole phase, counted from the answer, so a tap in the meantime does not restart it', () => {
@@ -154,7 +150,6 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', nextPhaseInMs: 60_000, items: [{ itemId: 'item-1' }] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(30_000);
       httpCtrl.expectNone(point);
@@ -163,7 +158,6 @@ describe('MarketDays', () => {
       vi.advanceTimersByTime(30_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [{ itemId: 'item-1' }] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('counts from the latest answer, not one an earlier ask set', () => {
@@ -171,15 +165,12 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 30_000, items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(30_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('sets no timer on a day that carries no countdown', () => {
@@ -187,7 +178,6 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(24 * 60 * 60_000);
 
@@ -274,37 +264,9 @@ describe('MarketDays', () => {
 
     // The slot is a second copy of one day, and it is the copy the live screen renders —
     // so the optimistic patches the vendor's taps make have to reach it (decision 58).
-    it('reads today’s day with the pause Ordering holds, its end read in Paris', () => {
-      facade.loadDay('market-1', '2026-08-15');
-      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
-
-      expect(facade.day()).toEqual({
-        status: 'found',
-        day: new MarketDay({ ...day, phase: 'trading', itemIds: [], pause: { until: '12:10' } }),
-      });
-    });
-
-    it('reads a pause until resumed as a pause with no end', () => {
-      facade.loadDay('market-1', '2026-08-15');
-      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'until-resumed' });
-
-      expect(facade.day()).toEqual({ status: 'found', day: new MarketDay({ ...day, phase: 'trading', itemIds: [], pause: {} }) });
-    });
-
-    it('reads today’s day with no pause when Ordering’s read fails', () => {
-      facade.loadDay('market-1', '2026-08-15');
-      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush(null, { status: 500, statusText: 'Server Error' });
-
-      expect(facade.day()).toEqual({ status: 'found', day: new MarketDay({ ...day, phase: 'trading', itemIds: [] }) });
-    });
-
     it('moves the row in the slot too, not only in the list', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [{ itemId: 'item-1' }] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       facade.markSoldOut('market-1', '2026-08-15', 'item-1');
 
@@ -323,7 +285,6 @@ describe('MarketDays', () => {
         phase: 'trading',
         items: [{ itemId: 'item-1', name: 'Bourguignon', description: '', price: 1300, imageReference: 'v1/x' }],
       });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       expect(facade.day()).toEqual({
         status: 'found',
@@ -665,54 +626,6 @@ describe('MarketDays', () => {
 
   // Its own route, not a widening of the upcoming list: that one looks forward and drops a
   // day at endTime, which is the whole reason the prompt exists (decision 65).
-  describe('the pause', () => {
-    const today = '/api/market-days/market-1/2026-08-15';
-    const pause = '/api/orders/today/market-1/pause';
-    const resume = '/api/orders/today/market-1/resume';
-
-    it('posts a pause’s minutes to Ordering, then reads the day again', () => {
-      facade.pause('market-1', '2026-08-15', 20);
-
-      const req = httpCtrl.expectOne(pause);
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({ minutes: 20 });
-      req.flush(null);
-      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
-    });
-
-    it('posts no minutes for an open-ended pause', () => {
-      facade.pause('market-1', '2026-08-15');
-
-      const req = httpCtrl.expectOne(pause);
-      expect(JSON.parse(JSON.stringify(req.request.body))).toEqual({});
-      req.flush(null);
-      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
-    });
-
-    it('posts a resumption to Ordering, then reads the day again', () => {
-      facade.resume('market-1', '2026-08-15');
-
-      const req = httpCtrl.expectOne(resume);
-      expect(req.request.method).toBe('POST');
-      req.flush(null);
-      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
-      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
-    });
-
-    it.each([
-      ['pause', pause, () => facade.pause('market-1', '2026-08-15', 15)],
-      ['resume', resume, () => facade.resume('market-1', '2026-08-15')],
-    ])('says so in the error notice when a %s fails', (_, route, send) => {
-      send();
-
-      httpCtrl.expectOne(route).flush(null, { status: 500, statusText: 'Server Error' });
-
-      expect(TestBed.inject(NotificationsFacade).message()).toBeTruthy();
-    });
-  });
-
   it('reads the unrated days from their own route', async () => {
     facade.loadUnrated();
 

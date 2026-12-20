@@ -83,16 +83,6 @@ export class MarketDay {
     return this.view.phase === 'due' || this.view.phase === 'trading' || this.view.phase === 'over';
   }
 
-  isPausedAt(time: string): boolean {
-    const pause = this.view.pause;
-    return pause !== undefined && (pause.until === undefined || pause.until > time);
-  }
-
-  pausedUntil(): string | undefined {
-    const until = this.view.pause?.until;
-    return until && formatTime(until);
-  }
-
   isTrading(): boolean {
     return this.view.phase === 'trading';
   }

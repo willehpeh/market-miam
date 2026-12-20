@@ -92,20 +92,21 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   where other days carry no pause at all.
 - The storefront reads the pause's end in Paris time (`Intl.DateTimeFormat`, `Europe/Paris`) into the `resumesAt` its
   pages already showed; its facade and pages did not change.
-- The vendor app combines at its http edge (2026-12-20): `HttpMarketDays` posts to `orders/today/:marketId/pause` and
-  `…/resume`, and after fetching a day in one of today's phases asks `GET orders/today/:marketId/pause`, putting the
-  answer on the day's view in the shape the app already read. A failing read leaves the day with no pause. The store,
-  facade, `MarketDay`, the live screen and its page spec did not change. Only the one-day read joins the pause, the
-  live screen's; the upcoming list does not. Rejected for now: the pause held in the orders feature and refreshed with
-  its polling, a possible item of its own.
+- The vendor app holds the pause in its `orders/` feature (2026-12-20, replacing a first cut that joined it onto the
+  day's view at the http edge): `OrdersFacade` answers `onlineOrdersPause(marketId)` in Ordering's shape and takes
+  `pauseOnlineOrders` and `resumeOnlineOrders`; `orders.contract.ts` holds the fake to the store for the read. The
+  pause is read when the screen loads the orders, the tab's return included, and again after each command, with no
+  optimistic patch and no guard on the day; a failed read holds no pause; a failed command raises the error notice.
+  The fake records the commands. The live screen combines the day and the pause. Rejected: a feature of its own; a
+  slice left in `market-days/`; reading with the 5-second poll; the pause inside today's orders' answer.
 
 ## Where building stands
 
 Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
 refactor sweep.
 
-Left for the sweep: the vendor app's day view still types Market Days' `pause`, filled only by its http adapter; `tools/test-map/timings.json` names two
-deleted pause specs.
+Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs. Open: whether a phase change re-reads
+the pause, the phase timer being an effect of `market-days/` the screen does not see.
 
 Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the builds.
 
@@ -139,8 +140,10 @@ The frontends:
 
 8. The storefront reads Ordering's shape of the pause on its market: until an instant, read in Paris; until resumed;
    none.
-9. The vendor app sends the pause and the resume to Ordering's routes, and reads today's day with Ordering's pause:
-   until an instant, read in Paris; until resumed; none; no pause when Ordering's read fails.
+9. The vendor app's orders hold the pause of each market: none before it loads; what its read answered, timed or
+   until resumed; each market's apart; none when the read fails. Over http: read beside today's orders on load; a
+   pause's minutes posted, then read again; no minutes for a pause until resumed; a resumption posted, then read
+   again; a failed command says so in the error notice. The live screen's pause rows seed the orders' fake.
 
 Then deleted from Market Days: the two events, their commands and specs, `Pause` and `PauseDuration`, the pause in
 `MarketDay`, `Stand`, `LiveMarketDay` and both views, `paused` in `ScheduledTradingDay`, and the

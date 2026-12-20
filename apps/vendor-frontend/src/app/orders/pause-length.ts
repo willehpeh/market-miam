@@ -1,4 +1,4 @@
-import { formatTime } from '../../core/french-date';
+import { formatTime } from '../core/french-date';
 
 const STEP = 5;
 

@@ -3,6 +3,7 @@ import { OrdersFacade } from './orders.facade';
 import { ListedOrderView } from './listed-order';
 import { listedOrder } from './listed-order.builder';
 import { CodeAnswer } from './code-entry';
+import { OnlineOrdersPauseView } from './online-orders-pause';
 
 export interface OrdersUnderTest {
   orders: OrdersFacade;
@@ -16,6 +17,8 @@ export interface OrdersUnderTest {
   limitingCodes(): void;
   codesUnreachable(): void;
   codeAnswered(marketId: string): void;
+  pauseRead(marketId: string, pause: OnlineOrdersPauseView): void;
+  pauseReadFailed(marketId: string): void;
 }
 
 const BOURGUIGNON = listedOrder();
@@ -28,6 +31,40 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
     afterEach(() => {
       vi.useRealTimers();
+    });
+
+    it('holds no pause of online orders before it loads', () => {
+      const { orders } = create();
+
+      expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'none' });
+    });
+
+    it.each<[string, OnlineOrdersPauseView]>([
+      ['timed', { kind: 'timed', until: '2026-08-15T10:10:00.000Z' }],
+      ['until resumed', { kind: 'until-resumed' }],
+    ])('holds the pause its market’s read answered, %s', (_, pause) => {
+      const { orders, pauseRead } = create();
+
+      pauseRead('market-1', pause);
+
+      expect(orders.onlineOrdersPause('market-1')()).toEqual(pause);
+    });
+
+    it('keeps each market’s pause apart', () => {
+      const { orders, pauseRead } = create();
+
+      pauseRead('market-1', { kind: 'until-resumed' });
+
+      expect(orders.onlineOrdersPause('market-2')()).toEqual({ kind: 'none' });
+    });
+
+    it('holds no pause when its read fails', () => {
+      const { orders, pauseRead, pauseReadFailed } = create();
+      pauseRead('market-1', { kind: 'until-resumed' });
+
+      pauseReadFailed('market-1');
+
+      expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'none' });
     });
 
     it('holds no orders before it loads', () => {

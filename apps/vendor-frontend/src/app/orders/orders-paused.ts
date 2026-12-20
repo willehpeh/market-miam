@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
-import { MarketDayFacade } from '../market-day.facade';
-import { MarketDay } from '../market-day';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { OrdersFacade } from './orders.facade';
+import { OnlineOrdersPause } from './online-orders-pause';
 
 @Component({
   selector: 'mm-orders-paused',
@@ -12,7 +12,7 @@ import { MarketDay } from '../market-day';
         <path d="M9 5v14M15 5v14" />
       </svg>
       <p id="orders-paused" class="grow font-bold text-ink">
-        @if (day().pausedUntil(); as until) {
+        @if (pause().until(); as until) {
           Commandes en pause jusqu’à&nbsp;{{ until }}
         } @else {
           Commandes en pause
@@ -23,11 +23,13 @@ import { MarketDay } from '../market-day';
   `,
 })
 export class OrdersPaused {
-  private readonly marketDays = inject(MarketDayFacade);
+  private readonly orders = inject(OrdersFacade);
 
-  readonly day = input.required<MarketDay>();
+  readonly marketId = input.required<string>();
+
+  protected readonly pause = computed(() => new OnlineOrdersPause(this.orders.onlineOrdersPause(this.marketId())()));
 
   protected resume(): void {
-    this.marketDays.resume(this.day().marketId(), this.day().date());
+    this.orders.resumeOnlineOrders(this.marketId());
   }
 }

@@ -50,6 +50,16 @@ function at(time: string): FakeNow {
   return now;
 }
 
+function pausedUntilNoon(orders = new FakeOrdersFacade()): FakeOrdersFacade {
+  orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T10:00:00.000Z' });
+  return orders;
+}
+
+function pausedUntilResumed(orders = new FakeOrdersFacade()): FakeOrdersFacade {
+  orders.pausing('market-1', { kind: 'until-resumed' });
+  return orders;
+}
+
 function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
 }
@@ -1023,45 +1033,41 @@ describe('LiveScreen', () => {
   });
 
   it('sends the minutes chosen on Mettre en pause, the sheet closing', async () => {
-    const marketDays = arrived(day({ phase: 'trading' }));
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), now: at('11:50') });
+    const orders = new FakeOrdersFacade();
+    const page = await openOnATradingDay(orders, at('11:50'));
     page.openPause().lengthenPause();
     expect(page.queryConfirmPauseButton()).toBeInTheDocument();
 
     page.confirmPause();
 
-    expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: 20 }]);
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: 20 }]);
     expect(page.queryPauseSheet()).toBeNull();
   });
 
   it('sends a pause with no end once Jusqu’à ce que je reprenne is chosen', async () => {
-    const marketDays = arrived(day({ phase: 'trading' }));
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), now: at('11:50') });
+    const orders = new FakeOrdersFacade();
+    const page = await openOnATradingDay(orders, at('11:50'));
     page.openPause();
     expect(page.queryPauseUntilResumed()).toBeInTheDocument();
 
     page.pauseUntilResumed().confirmPause();
 
-    expect(marketDays.pauses).toEqual([{ marketId: 'market-1', date: '2026-08-15', minutes: undefined }]);
+    expect(orders.pauses()).toEqual([{ marketId: 'market-1', minutes: undefined }]);
   });
 
   it('closes the pause’s sheet on Annuler, sending nothing', async () => {
-    const marketDays = arrived(day({ phase: 'trading' }));
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+    const orders = new FakeOrdersFacade();
+    const page = await openOnATradingDay(orders);
     page.openPause();
 
     page.cancelPause();
 
     expect(page.queryPauseSheet()).toBeNull();
-    expect(marketDays.pauses).toEqual([]);
+    expect(orders.pauses()).toEqual([]);
   });
 
   it('says a paused day’s orders are paused until their end, offering Reprendre in place of Pause', async () => {
-    const page = await LiveScreenPageObject.render({
-      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
-      paymentAccount: takingOrders(),
-      now: at('11:50'),
-    });
+    const page = await openOnATradingDay(pausedUntilNoon(), at('11:50'));
 
     expect(page.queryPauseBanner()).toHaveTextContent('en pause jusqu’à 12h');
     expect(page.queryResumeButton()).toBeInTheDocument();
@@ -1069,27 +1075,23 @@ describe('LiveScreen', () => {
   });
 
   it('says an open-ended pause’s orders are paused, with no end', async () => {
-    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', pause: {} })), paymentAccount: takingOrders() });
+    const page = await openOnATradingDay(pausedUntilResumed());
 
     expect(page.queryPauseBanner()).not.toHaveTextContent('jusqu’à');
   });
 
   it('sends a resumption on Reprendre', async () => {
-    const marketDays = arrived(day({ phase: 'trading', pause: {} }));
-    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders() });
+    const orders = pausedUntilResumed();
+    const page = await openOnATradingDay(orders);
 
     page.resume();
 
-    expect(marketDays.resumptions).toEqual([{ marketId: 'market-1', date: '2026-08-15' }]);
+    expect(orders.resumptions()).toEqual([{ marketId: 'market-1' }]);
   });
 
   it('takes a timed pause’s word away once the phone’s clock reaches its end, Pause back', async () => {
     const now = at('11:59');
-    const page = await LiveScreenPageObject.render({
-      marketDays: arrived(day({ phase: 'trading', pause: { until: '12:00' } })),
-      paymentAccount: takingOrders(),
-      now,
-    });
+    const page = await openOnATradingDay(pausedUntilNoon(), now);
     expect(page.queryPauseBanner()).toBeInTheDocument();
 
     now.isAt('12:00');
@@ -1101,8 +1103,8 @@ describe('LiveScreen', () => {
 
   it('says the orders are paused beside blocked payments, once the account stops taking them', async () => {
     const page = await LiveScreenPageObject.render({
-      marketDays: arrived(day({ phase: 'trading', pause: {} })),
-      orders: todaysOrders({ number: 12, state: 'paid' }),
+      marketDays: arrived(day({ phase: 'trading' })),
+      orders: pausedUntilResumed(todaysOrders({ number: 12, state: 'paid' })),
     });
 
     expect(page.queryPaymentsBlocked()).toBeInTheDocument();

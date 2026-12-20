@@ -5,7 +5,8 @@ import { Store } from '@ngrx/store';
 import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderChanges } from './order-changes';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, selectMarketsOpenForOrders } from './orders.state';
+import { ErrorRaised } from '../core/notifications/notifications.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, selectMarketsOpenForOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
@@ -76,6 +77,42 @@ export class OrdersEffects {
       ofType(CodeAnswered),
       filter(({ answer }) => answer.outcome === 'collected'),
       map(({ marketId }) => LoadTodaysOrders({ marketId })),
+    ),
+  );
+
+  loadOnlineOrdersPause$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadOnlineOrdersPause),
+      mergeMap(({ marketId }) =>
+        this.orders.onlineOrdersPause(marketId).pipe(
+          map((pause) => LoadOnlineOrdersPauseSuccess({ marketId, pause })),
+          catchError(() => of(LoadOnlineOrdersPauseFailure({ marketId }))),
+        ),
+      ),
+    ),
+  );
+
+  pauseOnlineOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(PauseOnlineOrders),
+      mergeMap(({ marketId, minutes }) =>
+        this.orders.pauseOnlineOrders(marketId, minutes).pipe(
+          map(() => LoadOnlineOrdersPause({ marketId })),
+          catchError(() => of(ErrorRaised({ message: "La pause n'a pas été enregistrée. Veuillez réessayer." }))),
+        ),
+      ),
+    ),
+  );
+
+  resumeOnlineOrders$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ResumeOnlineOrders),
+      mergeMap(({ marketId }) =>
+        this.orders.resumeOnlineOrders(marketId).pipe(
+          map(() => LoadOnlineOrdersPause({ marketId })),
+          catchError(() => of(ErrorRaised({ message: "La reprise n'a pas été enregistrée. Veuillez réessayer." }))),
+        ),
+      ),
     ),
   );
 

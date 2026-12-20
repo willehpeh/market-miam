@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, map, Observable, of, switchMap } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { ItemOutcome, MarketDays, MarketDayView, UnratedMarketDayView } from './market-days';
 import { environment } from '../../environments/environment';
 
@@ -9,22 +9,6 @@ type SentDay = Omit<MarketDayView, 'itemIds'> & { items: { itemId: string }[] };
 type UpcomingResponse = { marketDays: SentDay[] };
 
 // The API joins the catalogue onto the menu; nothing here renders that join.
-type OrderingsPause = { kind: 'timed'; until: string } | { kind: 'until-resumed' } | { kind: 'none' };
-
-const TODAYS_PHASES = ['due', 'trading', 'over'];
-const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
-
-const pauseOf = (pause: OrderingsPause): MarketDayView['pause'] => {
-  switch (pause.kind) {
-    case 'timed':
-      return { until: PARIS_TIME.format(new Date(pause.until)) };
-    case 'until-resumed':
-      return {};
-    case 'none':
-      return undefined;
-  }
-};
-
 const withItemIds = ({ items, ...day }: SentDay): MarketDayView => ({ ...day, itemIds: items.map(item => item.itemId) });
 
 @Injectable()
@@ -48,19 +32,7 @@ export class HttpMarketDays implements MarketDays {
   day(marketId: string, date: string): Observable<MarketDayView> {
     return this.http
       .get<SentDay>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}`)
-      .pipe(
-        map(withItemIds),
-        switchMap(day => (TODAYS_PHASES.includes(day.phase) ? this.withTodaysPause(day) : of(day))),
-      );
-  }
-
-  private withTodaysPause(day: MarketDayView): Observable<MarketDayView> {
-    return this.http
-      .get<OrderingsPause>(`${environment.apiBaseUrl}/api/orders/today/${day.marketId}/pause`)
-      .pipe(
-        map(pause => ({ ...day, pause: pauseOf(pause) })),
-        catchError(() => of(day)),
-      );
+      .pipe(map(withItemIds));
   }
 
   setMenu(marketId: string, date: string, itemIds: string[]): Observable<void> {
@@ -83,14 +55,6 @@ export class HttpMarketDays implements MarketDays {
 
   changeClosure(marketId: string, date: string, closed: boolean): Observable<void> {
     return this.http.put<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/closed`, { closed });
-  }
-
-  pause(marketId: string, minutes?: number): Observable<void> {
-    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/pause`, { minutes });
-  }
-
-  resume(marketId: string): Observable<void> {
-    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/resume`, {});
   }
 
   // The whole set in one body, setMenu's shape rather than the availability pair's

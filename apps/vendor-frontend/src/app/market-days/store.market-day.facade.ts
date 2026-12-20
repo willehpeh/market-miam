@@ -8,8 +8,6 @@ import {
   ChangeStandClosure,
   ChangeVariantAvailability, LoadMarketDay, LoadMarketDays,
   LoadUnratedMarketDays,
-  PauseOnlineOrders,
-  ResumeOnlineOrders,
   RecordBilan, SetMarketDayMenu
 } from './store/market-day.actions';
 
@@ -73,14 +71,6 @@ export class StoreMarketDayFacade implements MarketDayFacade {
 
   reopen(marketId: string, date: string): void {
     this.store.dispatch(ChangeStandClosure({ marketId, date, closed: false }));
-  }
-
-  pause(marketId: string, date: string, minutes?: number): void {
-    this.store.dispatch(PauseOnlineOrders({ marketId, date, minutes }));
-  }
-
-  resume(marketId: string, date: string): void {
-    this.store.dispatch(ResumeOnlineOrders({ marketId, date }));
   }
 
   recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>, complete: boolean): void {

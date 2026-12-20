@@ -2,6 +2,7 @@ import { createAction, createFeature, createReducer, createSelector, on, props }
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 import { OrderAct, VendorActs } from './vendor-acts';
 import { CodeAnswer, CodeEntry } from './code-entry';
+import { NO_PAUSE, OnlineOrdersPauseView } from './online-orders-pause';
 import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
@@ -23,12 +24,21 @@ export const HandOverUnsent = createAction('[Orders] Hand Over Unsent', props<{ 
 export const EnterCode = createAction('[Orders] Enter Code', props<{ marketId: string; code: string }>());
 export const CodeAnswered = createAction('[Orders] Code Answered', props<{ marketId: string; code: string; answer: CodeAnswer }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
+export const LoadOnlineOrdersPause = createAction('[Orders] Load Online Orders Pause', props<{ marketId: string }>());
+export const LoadOnlineOrdersPauseSuccess = createAction(
+  '[Orders] Load Online Orders Pause Success',
+  props<{ marketId: string; pause: OnlineOrdersPauseView }>(),
+);
+export const LoadOnlineOrdersPauseFailure = createAction('[Orders] Load Online Orders Pause Failure', props<{ marketId: string }>());
+export const PauseOnlineOrders = createAction('[Orders] Pause Online Orders', props<{ marketId: string; minutes?: number }>());
+export const ResumeOnlineOrders = createAction('[Orders] Resume Online Orders', props<{ marketId: string }>());
 
 export interface OrdersState {
   listedAt: Record<string, ListedOrderView[]>;
   failedAt: Record<string, boolean>;
   acts: Record<string, OrderAct>;
   codeEntries: Record<string, CodeEntry>;
+  pausedAt: Record<string, OnlineOrdersPauseView>;
 }
 
 export const initialState: OrdersState = {
@@ -36,6 +46,7 @@ export const initialState: OrdersState = {
   failedAt: {},
   acts: {},
   codeEntries: {},
+  pausedAt: {},
 };
 
 export const ordersFeature = createFeature({
@@ -56,9 +67,12 @@ export const ordersFeature = createFeature({
     on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
     on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
     on(CodeAnswered, (state, { marketId, code, answer }) => ({ ...state, codeEntries: { ...state.codeEntries, [marketId]: { code, ...answer } } })),
+    on(LoadOnlineOrdersPauseSuccess, (state, { marketId, pause }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: pause } })),
+    on(LoadOnlineOrdersPauseFailure, (state, { marketId }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: NO_PAUSE } })),
     on(HandOverUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
   ),
-  extraSelectors: ({ selectListedAt, selectFailedAt, selectActs, selectCodeEntries }) => ({
+  extraSelectors: ({ selectListedAt, selectFailedAt, selectActs, selectCodeEntries, selectPausedAt }) => ({
+    selectOnlineOrdersPauseOf: (marketId: string) => createSelector(selectPausedAt, (pausedAt) => pausedAt[marketId] ?? NO_PAUSE),
     selectTodayOf: (marketId: string) =>
       createSelector(selectListedAt, selectActs, (listedAt, acts) => new VendorActs(acts).over(listedAt[marketId] ?? [])),
     selectNewOrderCountOf: (marketId: string) =>

@@ -3,6 +3,7 @@ import { OrdersFacade } from './orders.facade';
 import { OrderAct, VendorActs } from './vendor-acts';
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 import { CodeAnswer, CodeEntry } from './code-entry';
+import { NO_PAUSE, OnlineOrdersPauseView } from './online-orders-pause';
 
 @Injectable()
 export class FakeOrdersFacade implements OrdersFacade {
@@ -17,6 +18,10 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly handOversToSend = new Set<string>();
   private readonly answeredCodes = new Map<string, CodeAnswer>();
   private readonly entries = signal<Record<string, CodeEntry>>({});
+  private readonly servedPauses = new Map<string, OnlineOrdersPauseView>();
+  private readonly pausedAt = signal<Record<string, OnlineOrdersPauseView>>({});
+  private readonly sentPauses: { marketId: string; minutes?: number }[] = [];
+  private readonly sentResumptions: { marketId: string }[] = [];
 
   today(marketId: string): Signal<ListedOrderView[]> {
     return computed(() => new VendorActs(this.acts()).over(this.listedAt()[marketId] ?? []));
@@ -102,6 +107,32 @@ export class FakeOrdersFacade implements OrdersFacade {
     if (!this.unreachable) {
       this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
+    const pause = this.unreachable ? NO_PAUSE : (this.servedPauses.get(marketId) ?? NO_PAUSE);
+    this.pausedAt.update((pausedAt) => ({ ...pausedAt, [marketId]: pause }));
+  }
+
+  pausing(marketId: string, pause: OnlineOrdersPauseView): void {
+    this.servedPauses.set(marketId, pause);
+  }
+
+  onlineOrdersPause(marketId: string): Signal<OnlineOrdersPauseView> {
+    return computed(() => this.pausedAt()[marketId] ?? NO_PAUSE);
+  }
+
+  pauseOnlineOrders(marketId: string, minutes?: number): void {
+    this.sentPauses.push({ marketId, minutes });
+  }
+
+  resumeOnlineOrders(marketId: string): void {
+    this.sentResumptions.push({ marketId });
+  }
+
+  pauses(): { marketId: string; minutes?: number }[] {
+    return this.sentPauses;
+  }
+
+  resumptions(): { marketId: string }[] {
+    return this.sentResumptions;
   }
 
   private answerTo(code: string): CodeAnswer {

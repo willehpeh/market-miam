@@ -19,8 +19,9 @@ import { OrdersInHandNotice } from '../../orders/orders-in-hand-notice';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../../core/now';
 import { MarketDay } from '../market-day';
-import { PauseOrders } from '../pause/pause-orders';
-import { OrdersPaused } from '../pause/orders-paused';
+import { PauseOrders } from '../../orders/pause-orders';
+import { OrdersPaused } from '../../orders/orders-paused';
+import { OnlineOrdersPause } from '../../orders/online-orders-pause';
 
 @Component({
   selector: 'mm-live-screen',
@@ -55,7 +56,7 @@ import { OrdersPaused } from '../pause/orders-paused';
           }
         </header>
         @if (ordersPaused()) {
-          <mm-orders-paused [day]="marketDay" />
+          <mm-orders-paused [marketId]="marketDay.marketId()" />
         }
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
@@ -228,7 +229,8 @@ export class LiveScreen {
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   private readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
-  private readonly paused = computed(() => this.today()?.isPausedAt(this.now.time()()) ?? false);
+  private readonly pause = this.orders.onlineOrdersPause(this.marketId);
+  private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).holdsAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
