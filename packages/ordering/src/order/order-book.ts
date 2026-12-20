@@ -413,7 +413,7 @@ export class OrderBook extends Aggregate {
   private orderCancelled(order: PlacedOrder, cancelledAt: Instant): OrderCancelled {
     return {
       type: 'OrderCancelled',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, cancelledAt: cancelledAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, cancelledAt: cancelledAt.value() },
       version: 1,
     };
   }

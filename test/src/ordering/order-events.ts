@@ -69,7 +69,6 @@ export const orderRefused = (overrides: Partial<OrderRefused['payload']> = {}): 
 export const orderCancelled = (overrides: Partial<OrderCancelled['payload']> = {}): OrderCancelled => ({
   type: 'OrderCancelled',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
