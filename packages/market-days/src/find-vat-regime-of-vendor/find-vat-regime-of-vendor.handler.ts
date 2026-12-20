@@ -9,6 +9,6 @@ export class FindVatRegimeOfVendorHandler implements IQueryHandler<FindVatRegime
 
   async execute({ vendorId }: FindVatRegimeOfVendor): Promise<string | undefined> {
     const vendor = await this.vendors.forVendor(new VendorId(vendorId));
-    return vendor.hasCompleteLegalIdentity() ? vendor.vatRegime().value() : undefined;
+    return vendor.vatRegime();
   }
 }

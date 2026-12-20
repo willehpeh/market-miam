@@ -1,5 +1,4 @@
 export * from './vendors';
-export * from './recorded-vendor-legal-identities';
 export * from './vendor';
 export * from './vendor-personal-data-fields';
 export * from './siret';
@@ -13,6 +12,4 @@ export * from './vendor-not-registered.error';
 export * from './vendor-erased.error';
 export * from './vendor-not-erased.error';
 export * from './vendor-not-invited.error';
-export * from './vat-regime';
-export * from './vendor-under-franchise.error';
-export * from './vat-regime-not-declared.error';
+export { InvalidVatRegimeError } from './vat-regime';

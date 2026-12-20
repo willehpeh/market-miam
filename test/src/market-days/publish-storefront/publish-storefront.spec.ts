@@ -1,18 +1,20 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Calendars, Catalogues, InMemorySubdomainRegistry, PublishStorefrontHandler, RecordedVendorLegalIdentities, StorefrontNotReadyToPublish, StorefrontPublication, Storefronts, Vendors } from '@market-miam/market-days';
+import { Calendars, Catalogues, InMemoryVendorLegalIdentities, InMemoryVendorSubdomains, PublishStorefrontHandler, StorefrontNotReadyToPublish, StorefrontPublication, Storefronts } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { TestPublishStorefront } from './test-data';
 
 describe('Publish Storefront', () => {
   let store: InMemoryEventStore;
-  let registry: InMemorySubdomainRegistry;
+  let subdomains: InMemoryVendorSubdomains;
+  let legalIdentities: InMemoryVendorLegalIdentities;
   let handler: PublishStorefrontHandler;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
-    registry = new InMemorySubdomainRegistry();
+    subdomains = new InMemoryVendorSubdomains();
+    legalIdentities = new InMemoryVendorLegalIdentities();
     const events = new VendorScopedEvents(store);
-    handler = new PublishStorefrontHandler(new Storefronts(events), new Catalogues(events), new Calendars(events), new RecordedVendorLegalIdentities(new Vendors(events)), registry, new StorefrontPublication());
+    handler = new PublishStorefrontHandler(new Storefronts(events), new Catalogues(events), new Calendars(events), legalIdentities, subdomains, new StorefrontPublication());
   });
 
   it('rejects publishing a storefront that is not ready', async () => {
@@ -82,8 +84,7 @@ describe('Publish Storefront', () => {
     openStorefrontWithCover();
     addItem();
     addSchedule();
-    await assignSubdomain();
-    registerVendor();
+    assignSubdomain();
 
     const failure = await handler.execute(TestPublishStorefront.valid()).catch((e: unknown) => e);
 
@@ -95,7 +96,7 @@ describe('Publish Storefront', () => {
     openStorefrontWithCover();
     addItem();
     addSchedule();
-    await assignSubdomain();
+    assignSubdomain();
     provideLegalIdentity();
 
     await handler.execute(TestPublishStorefront.valid());
@@ -109,7 +110,7 @@ describe('Publish Storefront', () => {
     openStorefrontWithCover({ description: '' });
     addItem();
     addSchedule();
-    await assignSubdomain();
+    assignSubdomain();
     provideLegalIdentity();
 
     await handler.execute(TestPublishStorefront.valid());
@@ -123,7 +124,7 @@ describe('Publish Storefront', () => {
     publishedStorefront();
     addItem();
     addSchedule();
-    await assignSubdomain();
+    assignSubdomain();
     provideLegalIdentity();
 
     await handler.execute(TestPublishStorefront.valid());
@@ -131,43 +132,12 @@ describe('Publish Storefront', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  function registerVendor() {
-    store.seedWith('vendor-vendor-id', [
-      { type: 'VendorRegistered', payload: { vendorId: 'vendor-id', registeredAt: '2026-09-01T08:00:00.000Z', email: 'demo@example.fr' }, version: 1 },
-    ], { vendorId: 'vendor-id' });
-  }
-
   function provideLegalIdentity() {
-    registerVendor();
-    store.seedWith('vendor-vendor-id', [
-      {
-        type: 'VendorLegalIdentityProvided',
-        payload: {
-          vendorId: 'vendor-id',
-          siret: '73282932000074',
-          legalName: 'Marie Dupont',
-          street: '12 rue des Halles',
-          codePostal: '92330',
-          town: 'Sceaux',
-          contactEmail: 'contact@chez-demo.fr',
-          phone: '0102030405',
-          vatRegime: 'franchise',
-          siren: '732829320',
-          vatNumber: null,
-          mediatorName: null,
-          mediatorUrl: null,
-          legalForm: null,
-          shareCapital: null,
-          registryCity: null,
-          legalRepresentative: null,
-        },
-        version: 1,
-      },
-    ], { vendorId: 'vendor-id' });
+    legalIdentities.provide('vendor-id', 'franchise');
   }
 
   function assignSubdomain() {
-    return registry.register('chez-demo', 'vendor-id');
+    subdomains.assignTo('vendor-id');
   }
 
   function publishedStorefront() {

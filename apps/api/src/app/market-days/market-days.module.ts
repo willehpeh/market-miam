@@ -71,7 +71,9 @@ import {
   Storefronts,
   VendorAccounts,
   VendorLegalIdentities,
-  RecordedVendorLegalIdentities,
+  VendorSubdomains,
+  FindVatRegimeOfVendorHandler,
+  HasCompleteLegalIdentityHandler,
   Vendors,
   VendorLegalIdentityViewProjection,
   VendorLegalIdentityViewStore,
@@ -90,7 +92,8 @@ import { MarketScheduleController } from './market-schedule.controller';
 import { MarketPricesController } from './market-prices.controller';
 import { SellingRecordController } from './selling-record.controller';
 import { ShredSweep } from './shred-sweep';
-
+import { VendorsLegalIdentities } from './vendors-legal-identities';
+import { VendorsSubdomains } from './vendors-subdomains';
 const signedUploads = [
   { provide: SignedUploads, useFactory: signedUploadsFor, inject: [ConfigService, Clock] },
 ];
@@ -99,9 +102,9 @@ const repositories = [
   { provide: Vendors, useFactory: (events: VendorScopedEvents) => new Vendors(events), inject: [VendorScopedEvents] },
   {
     provide: VendorLegalIdentities,
-    useFactory: (vendors: Vendors) => new RecordedVendorLegalIdentities(vendors),
-    inject: [Vendors],
+    useClass: VendorsLegalIdentities,
   },
+  { provide: VendorSubdomains, useClass: VendorsSubdomains },
   { provide: Catalogues, useFactory: (events: VendorScopedEvents) => new Catalogues(events), inject: [VendorScopedEvents] },
   { provide: Calendars, useFactory: (events: VendorScopedEvents) => new Calendars(events), inject: [VendorScopedEvents] },
   { provide: Storefronts, useFactory: (events: VendorScopedEvents) => new Storefronts(events), inject: [VendorScopedEvents] },
@@ -210,7 +213,7 @@ const commandHandlers = [
 
 const domainServices = [StorefrontPublication];
 
-const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorLegalIdentityHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindSubdomainOfVendorHandler, FindVendorAtSubdomainHandler, FindLegalNoticeHandler, FindMarketPricesHandler, FindSellingRecordHandler, HasPublishedStorefrontHandler];
+const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorLegalIdentityHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindSubdomainOfVendorHandler, FindVendorAtSubdomainHandler, FindLegalNoticeHandler, HasCompleteLegalIdentityHandler, FindVatRegimeOfVendorHandler, FindMarketPricesHandler, FindSellingRecordHandler, HasPublishedStorefrontHandler];
 
 // VendorScopedEvents / CommandGateway / QueryGateway come from the global
 // EventSourcingModule; the view stores from the global persistence module the
