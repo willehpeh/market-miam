@@ -509,7 +509,7 @@ export class OrderBook extends Aggregate {
   private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: Amount, capturedAt: Instant): PaymentCapturedByHand {
     return {
       type: 'PaymentCapturedByHand',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
       version: 1,
     };
   }
