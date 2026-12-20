@@ -28,6 +28,8 @@ export class InMemoryTradingDays implements TradingDays {
   private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true };
   private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
+  private vatRegime: string | undefined = 'assujetti';
+  private usualVatRateSet = true;
   private endsAt?: Instant;
 
   offer(dishId: string, name: string, unitPrice: number, vatRate?: VatRate): void {
@@ -75,6 +77,14 @@ export class InMemoryTradingDays implements TradingDays {
 
   stopTakingOrders(): void {
     this.stand.takingOrders = false;
+  }
+
+  declareVatRegime(regime: string | undefined): void {
+    this.vatRegime = regime;
+  }
+
+  withoutUsualVatRate(): void {
+    this.usualVatRateSet = false;
   }
 
   unschedule(): void {
