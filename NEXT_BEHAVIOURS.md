@@ -15,10 +15,10 @@ As of 2026-12-20.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 1, the vendor in metadata only; then item 4, the customer emails' receipt; item 3a,
-  the admin app's alarm, on the owner's design; item 2, the swap to live keys, on the gates below it
+  item 3, the customer emails' receipt; then item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 2); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -64,16 +64,13 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-1. Ordering's order and merchant events carrying the vendor in metadata only (ADR 0014, decided 2026-12-19), the five
-   readers of a payload's `vendorId` moving to `vendorIdFrom`; before item 2, while production holds no Ordering event; its reds edit the shared event
-   builders, one event type each (`docs/VENDOR-IN-METADATA-SPECS.md`, decided 2026-12-20)
-2. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
+1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
-3. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
+2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-4. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
+3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slice left: the receipt, next
    (decided 2026-12-19); a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18); the receipt by email only, its seller's identity as it stood on the day of the sale, from
@@ -140,7 +137,7 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     chosen in the adapter (found 2026-12-16)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): a payment stream
-split out of `OrderBook`, free only before item 2 of *Ordering*; a Vendors context; what only a wipe allows.
+split out of `OrderBook`, free only before item 1 of *Ordering*; a Vendors context; what only a wipe allows.
 
 ## Product
 
