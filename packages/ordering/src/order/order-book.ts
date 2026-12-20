@@ -485,7 +485,7 @@ export class OrderBook extends Aggregate {
   private orderNotCollected(orderId: OrderId, notCollectedAt: Instant): OrderNotCollected {
     return {
       type: 'OrderNotCollected',
-      payload: { ...this._day.value(), orderId: orderId.value(), notCollectedAt: notCollectedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), notCollectedAt: notCollectedAt.value() },
       version: 1,
     };
   }

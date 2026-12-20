@@ -213,7 +213,6 @@ export const dayReopened = (overrides: Partial<DayReopened['payload']> = {}): Da
 export const orderNotCollected = (overrides: Partial<OrderNotCollected['payload']> = {}): OrderNotCollected => ({
   type: 'OrderNotCollected',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
