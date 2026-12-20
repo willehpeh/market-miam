@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindVendorPublishingAt, HasPublishedStorefront } from '@market-miam/market-days';
+import { FindVendorAtSubdomain, HasPublishedStorefront } from '@market-miam/market-days';
 import { PublishedStorefronts, StorefrontNotPublishedError, Subdomain } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 
@@ -15,10 +15,11 @@ export class MarketDaysPublishedStorefronts implements PublishedStorefronts {
   }
 
   async vendorPublishingAt(subdomain: Subdomain): Promise<VendorId> {
-    const vendorId = await this.queries.execute(new FindVendorPublishingAt(subdomain.value()));
+    const vendorId = await this.queries.execute(new FindVendorAtSubdomain(subdomain.value()));
     if (vendorId === undefined) {
       throw new StorefrontNotPublishedError();
     }
+    await this.requirePublished(new VendorId(vendorId));
     return new VendorId(vendorId);
   }
 }
