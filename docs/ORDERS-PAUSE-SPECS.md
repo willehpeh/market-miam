@@ -77,10 +77,15 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - The routes follow Ordering's own, on today (2026-12-19, by convention, not grilled): `POST orders/today/:marketId/pause`
   with `{ minutes? }`, `POST orders/today/:marketId/resume`, `GET orders/today/:marketId/pause`. The route chooses
   `PauseForMinutes` or `PauseUntilResumed`. A refusal answers 400 through the global `DomainErrorFilter`.
+- The storefront's route takes the market (2026-12-19): `GET public/storefront/:subdomain/ordering?market=…` answers
+  `{ canTakePayments, pause }` for that market today, through `FindOnlineOrdersPauseAtStorefront`. Rejected: a route
+  of its own, two calls where one would do; Ordering answering every market's pause, a new query to Market Days for a
+  list the storefront has. `market` is optional for now, the answer then carrying no pause: the storefront and the
+  scenarios' harness still ask without one.
 
 ## Where building stands
 
-Specs 1 to 6: built. Next, spec 7, then specs 8 and 9 and the deletion.
+Specs 1 to 7: built. Next, spec 8, then spec 9 and the deletion.
 
 Temporary until the deletion: `pausedBy` keeps the stand's own `paused` beside the pause's answer, which the api's
 bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's
