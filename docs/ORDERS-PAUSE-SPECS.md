@@ -84,7 +84,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   `PauseForMinutes` or `PauseUntilResumed`. A refusal answers 400 through the global `DomainErrorFilter`.
 - The storefront's own route carries the pause, its controller combining the two reads (2026-12-20, replacing the
   frontend combining and `…/ordering?market=`): `GET public/storefront/:subdomain` asks Market Days for the storefront
-  and Ordering, through `FindOnlineOrdersPauseAtStorefront`, for the pause of each market dated today, which then
+  and Ordering, through `FindOnlineOrdersPauseForCustomer`, for the pause of each market dated today, which then
   carries `pause` in Ordering's shape, `{ kind: 'none' }` included. ADR 0066 allows it: "the frontend combines them, or
   an api controller at most". One request, the pause in the server-rendered page, the storefront still asking Ordering
   once per page view. The controller, its spec and `PublicStorefrontModule` live in `apps/api/src/app/public-storefront/`, which

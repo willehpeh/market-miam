@@ -6,7 +6,7 @@ import { Clock } from '@market-miam/common';
 import { CommandGateway, EventStore, QueryGateway } from '@market-miam/event-sourcing';
 import {
   AcceptOrderHandler,
-  FindOnlineOrdersPauseAtStorefrontHandler,
+  FindOnlineOrdersPauseForCustomerHandler,
   FindOnlineOrdersPauseHandler,
   PauseOnlineOrdersHandler,
   ResumeOnlineOrdersHandler,
@@ -194,7 +194,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     PauseOnlineOrdersHandler,
     ResumeOnlineOrdersHandler,
     FindOnlineOrdersPauseHandler,
-    FindOnlineOrdersPauseAtStorefrontHandler,
+    FindOnlineOrdersPauseForCustomerHandler,
     AcceptOrderHandler,
     RefuseOrderHandler,
     EnterCodeHandler,

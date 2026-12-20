@@ -1,10 +1,10 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOnlineOrdersPauseAtStorefront, FindOnlineOrdersPauseAtStorefrontHandler, InMemoryPublishedStorefronts, OnlineOrdersPauses } from '@market-miam/ordering';
+import { FindOnlineOrdersPauseForCustomer, FindOnlineOrdersPauseForCustomerHandler, InMemoryPublishedStorefronts, OnlineOrdersPauses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { pausedUntil, pauseStream } from '../pause-events';
 
-describe('Find Online Orders Pause At Storefront', () => {
+describe('Find Online Orders Pause For Customer', () => {
   let store: InMemoryEventStore;
   let storefronts: InMemoryPublishedStorefronts;
 
@@ -15,8 +15,8 @@ describe('Find Online Orders Pause At Storefront', () => {
   });
 
   const pauseAt = (now: string, subdomain = 'acme-bakery') =>
-    new FindOnlineOrdersPauseAtStorefrontHandler(storefronts, new OnlineOrdersPauses(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
-      .execute(new FindOnlineOrdersPauseAtStorefront(subdomain, 'market-id'));
+    new FindOnlineOrdersPauseForCustomerHandler(storefronts, new OnlineOrdersPauses(new VendorScopedEvents(store)), clockAt('2026-11-21', now))
+      .execute(new FindOnlineOrdersPauseForCustomer(subdomain, 'market-id'));
 
   it('answers today’s pause at the market, for the vendor publishing at the subdomain', async () => {
     store.seedWith(pauseStream(), [pausedUntil('2026-11-21T10:20:00.000Z')], { vendorId: 'vendor-id' });

@@ -2,7 +2,7 @@ import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 import { Clock } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { CustomerStorefront, FindCustomerStorefront } from '@market-miam/market-days';
-import { FindOnlineOrdersPauseAtStorefront, OnlineOrdersPauseView } from '@market-miam/ordering';
+import { FindOnlineOrdersPauseForCustomer, OnlineOrdersPauseView } from '@market-miam/ordering';
 
 type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;
 type MarketWithItsPause = PublishedStorefront['upcomingMarkets'][number] & { pause?: OnlineOrdersPauseView };
@@ -28,7 +28,7 @@ export class PublicStorefrontController {
     const upcomingMarkets = await Promise.all(
       storefront.upcomingMarkets.map(async (market): Promise<MarketWithItsPause> => ({
         ...market,
-        pause: market.date === today ? await this.queries.execute(new FindOnlineOrdersPauseAtStorefront(subdomain, market.marketId)) : undefined,
+        pause: market.date === today ? await this.queries.execute(new FindOnlineOrdersPauseForCustomer(subdomain, market.marketId)) : undefined,
       })),
     );
     return { ...storefront, upcomingMarkets };
