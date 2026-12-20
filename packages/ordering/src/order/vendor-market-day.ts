@@ -22,6 +22,14 @@ export class VendorMarketDay {
     return this._vendorId;
   }
 
+  marketId(): MarketId {
+    return this._marketId;
+  }
+
+  date(): LocalDate {
+    return this._date;
+  }
+
   id(): string {
     return [this._vendorId.value(), this._marketId.value(), this._date.value()].join('/');
   }

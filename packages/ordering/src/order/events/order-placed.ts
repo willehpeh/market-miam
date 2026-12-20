@@ -2,7 +2,6 @@ import { DomainEvent } from '@market-miam/event-sourcing';
 import { OrderLineSnapshot } from '../order-line';
 
 export type OrderPlaced = DomainEvent<'OrderPlaced', {
-  vendorId: string;
   orderId: string;
   marketId: string;
   date: string;
