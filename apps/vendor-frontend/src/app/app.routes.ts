@@ -4,6 +4,7 @@ import { catalogueRoutes } from './catalogue/catalogue.routes';
 import { marketsRoutes } from './markets/markets.routes';
 import { vatRatesRoutes } from './vat-rates/vat-rates.routes';
 import { marketDaysRoutes } from './market-days/market-days.routes';
+import { liveStandRoutes } from './live-stand/live-stand.routes';
 
 export const appRoutes: Route[] = [
   {
@@ -46,7 +47,7 @@ export const appRoutes: Route[] = [
       },
       {
         path: 'market/:marketId/:date',
-        children: marketDaysRoutes,
+        children: [...marketDaysRoutes, ...liveStandRoutes],
       },
       {
         path: 'market-prices/:marketId',

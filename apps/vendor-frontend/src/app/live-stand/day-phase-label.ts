@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { DayPhase } from '../market-day';
+import { DayPhase } from '../market-days/market-day';
 
 @Component({
   selector: 'mm-day-phase-label',

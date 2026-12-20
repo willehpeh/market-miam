@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { provideState, provideStore, Store } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideOrders } from './orders.providers';
-import { OrderChanges } from './order-changes';
-import { FakeOrderChanges } from './fake.order-changes';
+import { provideOrders } from '../orders/orders.providers';
+import { OrderChanges } from '../orders/order-changes';
+import { FakeOrderChanges } from '../orders/fake.order-changes';
 import { marketDayFeature } from '../market-days/store/market-day.state';
 import { LoadMarketDaySuccess, LoadMarketDaysSuccess } from '../market-days/store/market-day.actions';
 import { paymentAccountFeature, LoadPaymentAccountSuccess } from '../payment-account/payment-account.state';
 import { testMarketDayView as day } from '../market-days/test-market-day-view.builder';
 import { MarketDayView } from '../market-days/market-days';
-import { ListedOrderView } from './listed-order';
-import { listedOrder } from './listed-order.builder';
+import { ListedOrderView } from '../orders/listed-order';
+import { listedOrder } from '../orders/listed-order.builder';
+import { provideLiveStand } from './live-stand.providers';
 
 class TodaysOrdersPolling {
   readonly changes = new FakeOrderChanges();
@@ -24,6 +25,7 @@ class TodaysOrdersPolling {
         provideState(marketDayFeature),
         provideState(paymentAccountFeature),
         provideOrders(),
+        provideLiveStand(),
         { provide: OrderChanges, useValue: this.changes },
         provideHttpClientTesting(),
       ],

@@ -1,19 +1,15 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
-import { catchError, distinctUntilChanged, EMPTY, exhaustMap, filter, groupBy, ignoreElements, map, merge, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
+import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
 import { Orders } from './orders';
-import { OrderChanges } from './order-changes';
 import { ErrorRaised } from '../core/notifications/notifications.state';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, selectMarketsOpenForOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
   private readonly actions$ = inject(Actions);
-  private readonly store = inject(Store);
   private readonly orders = inject(Orders);
-  private readonly orderChanges = inject(OrderChanges);
 
   loadTodaysOrders$ = createEffect(() =>
     this.actions$.pipe(
@@ -113,16 +109,6 @@ export class OrdersEffects {
           catchError(() => of(ErrorRaised({ message: "La reprise n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
       ),
-    ),
-  );
-
-  pollMarketsOpenForOrders$ = createEffect(() =>
-    this.store.select(selectMarketsOpenForOrders).pipe(
-      distinctUntilChanged((before, after) => before.join() === after.join()),
-      switchMap((marketIds) =>
-        marketIds.length ? merge(of(undefined), this.orderChanges.changes()).pipe(map(() => marketIds)) : EMPTY,
-      ),
-      mergeMap((marketIds) => marketIds.map((marketId) => LoadTodaysOrders({ marketId }))),
     ),
   );
 }

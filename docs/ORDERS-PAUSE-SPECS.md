@@ -98,7 +98,9 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   pause is read once today's day has loaded, which covers screen open, the tab's return and a phase change, by an
   effect in a third folder, `live-stand/`, that knows both features; and again after each command, with no optimistic
   patch; a failed read holds no pause; a failed command raises the error notice.
-  The fake records the commands. The live screen combines the day and the pause. Rejected: a feature of its own; a
+  The fake records the commands. `live-stand/` is the vendor app's home for one stand on one day as the vendor runs it:
+  a composition that owns no facts. It holds the live screen, its route, the pause's read above and the poll of
+  markets open for orders with its selector; `market-days/` and `orders/` no longer import each other. Rejected: a feature of its own; a
   slice left in `market-days/`; reading with the 5-second poll; the pause inside today's orders' answer.
 
 ## Where building stands
@@ -106,7 +108,8 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
 refactor sweep.
 
-Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs.
+Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs and the moved live screen's and poll's
+old paths.
 
 Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the builds.
 

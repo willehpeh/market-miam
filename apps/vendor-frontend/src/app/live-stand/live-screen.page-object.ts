@@ -1,17 +1,17 @@
 import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { PageObject } from '../../core/page-object';
+import { PageObject } from '../core/page-object';
 import { LiveScreen } from './live-screen';
-import { MarketDayFacade } from '../market-day.facade';
-import { FakeMarketDayFacade } from '../fake.market-day.facade';
-import { CatalogueFacade } from '../../catalogue/catalogue.facade';
-import { FakeCatalogueFacade } from '../../catalogue/fake.catalogue.facade';
-import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
-import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
-import { OrdersFacade } from '../../orders/orders.facade';
-import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
-import { Now } from '../../core/now';
-import { FakeNow } from '../../core/fake.now';
+import { MarketDayFacade } from '../market-days/market-day.facade';
+import { FakeMarketDayFacade } from '../market-days/fake.market-day.facade';
+import { CatalogueFacade } from '../catalogue/catalogue.facade';
+import { FakeCatalogueFacade } from '../catalogue/fake.catalogue.facade';
+import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
+import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
+import { OrdersFacade } from '../orders/orders.facade';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { Now } from '../core/now';
+import { FakeNow } from '../core/fake.now';
 
 export class LiveScreenPageObject extends PageObject<LiveScreen> {
   private constructor(view: RenderResult<LiveScreen>) {

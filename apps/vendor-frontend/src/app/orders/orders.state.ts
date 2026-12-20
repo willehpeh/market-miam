@@ -3,8 +3,6 @@ import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
 import { OrderAct, VendorActs } from './vendor-acts';
 import { CodeAnswer, CodeEntry } from './code-entry';
 import { NO_PAUSE, OnlineOrdersPauseView } from './online-orders-pause';
-import { selectMarketDays, selectMarketDaySlot } from '../market-days/store/market-day.state';
-import { paymentAccountFeature } from '../payment-account/payment-account.state';
 
 export const LoadTodaysOrders = createAction('[Orders] Load Today’s Orders', props<{ marketId: string }>());
 export const LoadTodaysOrdersSuccess = createAction(
@@ -84,15 +82,3 @@ export const ordersFeature = createFeature({
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),
 });
-
-export const selectMarketsOpenForOrders = createSelector(
-  selectMarketDays,
-  selectMarketDaySlot,
-  paymentAccountFeature.selectCanTakePayments,
-  ordersFeature.selectListedAt,
-  (days, slot, canTakePayments, listedAt) => {
-    const shown = slot.status === 'found' ? [...days, slot.day] : days;
-    const open = shown.filter((day) => day.isToday() && day.isOpenForOrders()).map((day) => day.marketId());
-    return [...new Set(open)].filter((marketId) => canTakePayments || (listedAt[marketId] ?? []).length > 0);
-  },
-);

@@ -2,26 +2,26 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementR
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Card } from '../../core/card';
-import { Spinner } from '../../core/spinner';
-import { CatalogueFacade } from '../../catalogue/catalogue.facade';
-import { MarketDayFacade } from '../market-day.facade';
-import { ClosedNotice } from '../closed-notice';
-import { ReopenStand } from '../reopen-stand';
-import { Offering, offeringsOf } from '../offering';
-import { PaymentAccountFacade } from '../../payment-account/payment-account.facade';
-import { PaymentsBlocked } from '../../payment-account/payments-blocked';
-import { OrdersFacade } from '../../orders/orders.facade';
-import { TodaysOrders } from '../../orders/todays-orders';
-import { CodeKeypad } from '../../orders/code-keypad';
-import { OrdersInHand } from '../../orders/orders-in-hand';
-import { OrdersInHandNotice } from '../../orders/orders-in-hand-notice';
+import { Card } from '../core/card';
+import { Spinner } from '../core/spinner';
+import { CatalogueFacade } from '../catalogue/catalogue.facade';
+import { MarketDayFacade } from '../market-days/market-day.facade';
+import { ClosedNotice } from '../market-days/closed-notice';
+import { ReopenStand } from '../market-days/reopen-stand';
+import { Offering, offeringsOf } from '../market-days/offering';
+import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
+import { PaymentsBlocked } from '../payment-account/payments-blocked';
+import { OrdersFacade } from '../orders/orders.facade';
+import { TodaysOrders } from '../orders/todays-orders';
+import { CodeKeypad } from '../orders/code-keypad';
+import { OrdersInHand } from '../orders/orders-in-hand';
+import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 import { DayPhaseLabel } from './day-phase-label';
-import { Now } from '../../core/now';
-import { MarketDay } from '../market-day';
-import { PauseOrders } from '../../orders/pause-orders';
-import { OrdersPaused } from '../../orders/orders-paused';
-import { OnlineOrdersPause } from '../../orders/online-orders-pause';
+import { Now } from '../core/now';
+import { MarketDay } from '../market-days/market-day';
+import { PauseOrders } from '../orders/pause-orders';
+import { OrdersPaused } from '../orders/orders-paused';
+import { OnlineOrdersPause } from '../orders/online-orders-pause';
 
 @Component({
   selector: 'mm-live-screen',
@@ -52,7 +52,7 @@ import { OnlineOrdersPause } from '../../orders/online-orders-pause';
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
           @if (offersPause()) {
-            <mm-pause-orders [day]="marketDay" />
+            <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
         </header>
         @if (ordersPaused()) {

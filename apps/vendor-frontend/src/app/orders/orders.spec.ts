@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideState, provideStore } from '@ngrx/store';
+import { provideStore } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { ordersContract } from './orders.contract';
 import { OrdersFacade } from './orders.facade';
@@ -7,9 +7,7 @@ import { provideOrders } from './orders.providers';
 import { listedOrder } from './listed-order.builder';
 import { OrderChanges } from './order-changes';
 import { FakeOrderChanges } from './fake.order-changes';
-import { marketDayFeature } from '../market-days/store/market-day.state';
 import { CodeAnswer } from './code-entry';
-import { paymentAccountFeature } from '../payment-account/payment-account.state';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { NotificationsFacade } from '../core/notifications/notifications.facade';
 
@@ -21,8 +19,6 @@ class TodaysOrdersOverHttp {
     TestBed.configureTestingModule({
       providers: [
         provideStore(),
-        provideState(marketDayFeature),
-        provideState(paymentAccountFeature),
         provideOrders(),
         provideNotifications(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },

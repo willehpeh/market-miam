@@ -1,17 +1,17 @@
 import { screen, waitFor, within } from '@testing-library/angular';
 import { LiveScreenPageObject } from './live-screen.page-object';
-import { FakeMarketDayFacade } from '../fake.market-day.facade';
-import { testMarketDayView as day } from '../test-market-day-view.builder';
-import { MarketDayView } from '../market-days';
-import { catalogueOf } from '../../catalogue/fake.catalogue.facade';
-import { CatalogueItemView } from '../../catalogue/catalogue';
-import { catalogueItem } from '../../catalogue/catalogue-item.builder';
-import { FakePaymentAccountFacade } from '../../payment-account/fake.payment-account.facade';
-import { FakeOrdersFacade } from '../../orders/fake.orders.facade';
-import { ListedOrderView } from '../../orders/listed-order';
-import { listedOrder } from '../../orders/listed-order.builder';
-import { Now } from '../../core/now';
-import { FakeNow } from '../../core/fake.now';
+import { FakeMarketDayFacade } from '../market-days/fake.market-day.facade';
+import { testMarketDayView as day } from '../market-days/test-market-day-view.builder';
+import { MarketDayView } from '../market-days/market-days';
+import { catalogueOf } from '../catalogue/fake.catalogue.facade';
+import { CatalogueItemView } from '../catalogue/catalogue';
+import { catalogueItem } from '../catalogue/catalogue-item.builder';
+import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
+import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { ListedOrderView } from '../orders/listed-order';
+import { listedOrder } from '../orders/listed-order.builder';
+import { Now } from '../core/now';
+import { FakeNow } from '../core/fake.now';
 
 const item = (itemId: string, name: string): CatalogueItemView => catalogueItem({ itemId, name });
 

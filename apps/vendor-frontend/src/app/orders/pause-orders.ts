@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { MarketDay } from '../market-days/market-day';
 import { Now } from '../core/now';
 import { OrdersFacade } from './orders.facade';
 import { PauseLength } from './pause-length';
@@ -54,15 +53,16 @@ export class PauseOrders {
   private readonly now = inject(Now);
   private readonly orders = inject(OrdersFacade);
 
-  readonly day = input.required<MarketDay>();
+  readonly marketId = input.required<string>();
+  readonly marketEndsAt = input<string>();
 
   private readonly chosen = signal(PauseLength.OFFERED_FIRST);
   protected readonly untilResumed = signal(false);
 
-  protected readonly length = computed(() => new PauseLength(this.chosen(), this.now.time()(), this.day().endsAt()));
+  protected readonly length = computed(() => new PauseLength(this.chosen(), this.now.time()(), this.marketEndsAt()));
 
   protected pause(): void {
-    this.orders.pauseOnlineOrders(this.day().marketId(), this.untilResumed() ? undefined : this.length().minutes());
+    this.orders.pauseOnlineOrders(this.marketId(), this.untilResumed() ? undefined : this.length().minutes());
   }
 
   protected shorten(): void {
