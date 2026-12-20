@@ -1,19 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Vendors } from '@market-miam/market-days';
+import { FindVatRegimeOfVendor, FindVatRegimeOfVendorHandler, Vendors } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
-
-class FindVatRegimeOfVendor {
-  constructor(public readonly vendorId: string) {}
-}
-
-class FindVatRegimeOfVendorHandler {
-  constructor(private readonly vendors: Vendors) {}
-
-  async execute(query: FindVatRegimeOfVendor): Promise<string | undefined> {
-    return undefined;
-  }
-}
 
 describe('FindVatRegimeOfVendor', () => {
   let store: InMemoryEventStore;
