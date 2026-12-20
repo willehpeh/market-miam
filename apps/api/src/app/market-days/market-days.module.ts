@@ -69,6 +69,8 @@ import {
   RecordVendorAccountClosedHandler,
   Storefronts,
   VendorAccounts,
+  VendorLegalIdentities,
+  RecordedVendorLegalIdentities,
   Vendors,
   VendorLegalIdentityViewProjection,
   VendorLegalIdentityViewStore,
@@ -94,6 +96,11 @@ const signedUploads = [
 
 const repositories = [
   { provide: Vendors, useFactory: (events: VendorScopedEvents) => new Vendors(events), inject: [VendorScopedEvents] },
+  {
+    provide: VendorLegalIdentities,
+    useFactory: (vendors: Vendors) => new RecordedVendorLegalIdentities(vendors),
+    inject: [Vendors],
+  },
   { provide: Catalogues, useFactory: (events: VendorScopedEvents) => new Catalogues(events), inject: [VendorScopedEvents] },
   { provide: Calendars, useFactory: (events: VendorScopedEvents) => new Calendars(events), inject: [VendorScopedEvents] },
   { provide: Storefronts, useFactory: (events: VendorScopedEvents) => new Storefronts(events), inject: [VendorScopedEvents] },

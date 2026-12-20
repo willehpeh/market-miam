@@ -1,4 +1,5 @@
 export * from './vendors';
+export * from './recorded-vendor-legal-identities';
 export * from './vendor';
 export * from './vendor-personal-data-fields';
 export * from './siret';

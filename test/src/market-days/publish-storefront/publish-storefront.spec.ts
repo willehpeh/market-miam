@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Calendars, Catalogues, InMemorySubdomainRegistry, PublishStorefrontHandler, StorefrontNotReadyToPublish, StorefrontPublication, Storefronts, Vendors } from '@market-miam/market-days';
+import { Calendars, Catalogues, InMemorySubdomainRegistry, PublishStorefrontHandler, RecordedVendorLegalIdentities, StorefrontNotReadyToPublish, StorefrontPublication, Storefronts, Vendors } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { TestPublishStorefront } from './test-data';
 
@@ -12,7 +12,7 @@ describe('Publish Storefront', () => {
     store = new InMemoryEventStore();
     registry = new InMemorySubdomainRegistry();
     const events = new VendorScopedEvents(store);
-    handler = new PublishStorefrontHandler(new Storefronts(events), new Catalogues(events), new Calendars(events), new Vendors(events), registry, new StorefrontPublication());
+    handler = new PublishStorefrontHandler(new Storefronts(events), new Catalogues(events), new Calendars(events), new RecordedVendorLegalIdentities(new Vendors(events)), registry, new StorefrontPublication());
   });
 
   it('rejects publishing a storefront that is not ready', async () => {
