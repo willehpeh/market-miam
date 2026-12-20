@@ -4,7 +4,7 @@ import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { Instant, LocalDate } from '@market-miam/common';
-import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, VendorMarketDay } from '@market-miam/ordering';
+import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, OnlineOrdersPause, PauseUntilResumed, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 import { MarketDaysTradingDays } from './market-days-trading-days';
 
@@ -35,8 +35,11 @@ const trading: LiveMarketDay = {
   endsAt: `${DATE}T13:00:00.000Z`,
 };
 
+const VENDOR_MARKET_DAY = new VendorMarketDay(new VendorId('vendor-1'), new MarketId('market-1'), new LocalDate(DATE));
+const NOON = new Instant(`${DATE}T11:00:00.000Z`);
+
 const tradingDayFor = (liveDay?: LiveMarketDay) =>
-  new MarketDaysTradingDays(new StubQueryGateway(liveDay)).on(new VendorMarketDay(new VendorId('vendor-1'), new MarketId('market-1'), new LocalDate(DATE)));
+  new MarketDaysTradingDays(new StubQueryGateway(liveDay)).on(VENDOR_MARKET_DAY);
 
 describe('Trading days, from Market Days’ live day', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
@@ -111,12 +114,16 @@ describe('Trading days, from Market Days’ live day', () => {
   ])('refuses a pause as not today when Market Days reports the day %s', async (_, phase) => {
     const day = await tradingDayFor({ ...trading, phase });
 
-    expect(() => day.refusePause()).toThrow(MarketDayNotTodayError);
+    expect(() => day.pause(new OnlineOrdersPause(VENDOR_MARKET_DAY), NOON, new PauseUntilResumed())).toThrow(MarketDayNotTodayError);
   });
 
   it('takes a pause on today’s day due to open', async () => {
     const day = await tradingDayFor({ ...trading, phase: 'due' });
 
-    expect(() => day.refusePause()).not.toThrow();
+    const orders = new OnlineOrdersPause(VENDOR_MARKET_DAY);
+
+    day.pause(orders, NOON, new PauseUntilResumed());
+
+    expect(orders.holdsAt(NOON)).toBe(true);
   });
 });

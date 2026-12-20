@@ -49,8 +49,10 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - A red whose test needs a class that doesn't exist declares it in the spec, a stand-in failing on the assertion;
   where an existing signature would have to widen, a refactor under a green bar comes first.
 
-- The day refuses the pause itself (2026-12-19): the handler sends `refusePause()` to the trading day, through the
-  `PausableDay` interface, and knows no reasons. `ScheduledTradingDay` throws `MarketDayNotTodayError`,
+- The day pauses the orders (2026-12-19, reshaped 2026-12-20): the handler sends `pause(orders, pausedAt, length)` to
+  the trading day, through the `PausableDay` interface, and knows no reasons; the day refuses or tells the orders to
+  begin, through `PausableOrders` in `order/`, where `PauseLength` now lives. Rejected: a guard, `refusePause()`, sent
+  before the handler began the pause itself. `ScheduledTradingDay` throws `MarketDayNotTodayError`,
   `MarketDayClosedError` or `MarketDayEndedError`, in that order; `NoTradingDay`, a day the calendar does not hold, throws the first. `Stand` says whether its day is today, filled by the
   api's `MarketDaysTradingDays` from the phase (`future` and `past` are another day). Rejected: the handler reading
   today from the `Clock`, two answers to one question around midnight; no refusals in Ordering, a stray request could

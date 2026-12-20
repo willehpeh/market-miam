@@ -1,5 +1,5 @@
 import { Command } from '@nestjs/cqrs';
-import { PauseLength } from '../online-orders-pause';
+import { PauseLength } from '../order';
 
 export class PauseOnlineOrders extends Command<void> {
   constructor(

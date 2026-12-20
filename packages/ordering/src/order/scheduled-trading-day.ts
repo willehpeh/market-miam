@@ -11,6 +11,8 @@ import { MarketDayClosedError } from './market-day-closed.error';
 import { MarketDayEndedError } from './market-day-ended.error';
 import { MarketDayNotTodayError } from './market-day-not-today.error';
 import { PausableDay } from './pausable-day';
+import { PausableOrders } from './pausable-orders';
+import { PauseLength } from './pause-length';
 
 export type Stand = {
   menu: Menu;
@@ -67,7 +69,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     return new ScheduledTradingDay(this.stand, paused);
   }
 
-  refusePause(): void {
+  pause(orders: PausableOrders, pausedAt: Instant, length: PauseLength): void {
     if (!this.stand.today) {
       throw new MarketDayNotTodayError();
     }
@@ -77,6 +79,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (this.stand.ended) {
       throw new MarketDayEndedError();
     }
+    orders.begin(pausedAt, length);
   }
 
   hasEnded(): boolean {
