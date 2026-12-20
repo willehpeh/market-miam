@@ -501,7 +501,7 @@ export class OrderBook extends Aggregate {
   private unmatchedCodeEntered(enteredAt: Instant): UnmatchedCodeEntered {
     return {
       type: 'UnmatchedCodeEntered',
-      payload: { ...this._day.value(), enteredAt: enteredAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), enteredAt: enteredAt.value() },
       version: 1,
     };
   }

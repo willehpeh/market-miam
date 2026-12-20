@@ -58,7 +58,7 @@ describe('At the stall over HTTP', () => {
     await vendor.enterCode('market-1', '123456').expect(200, { outcome: 'unmatched' });
 
     expect(await new EventLog(app).ofType('UnmatchedCodeEntered')).toEqual([
-      expect.objectContaining({ payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, enteredAt: FIXED_NOW } }),
+      expect.objectContaining({ payload: { marketId: 'market-1', date: TUESDAY, enteredAt: FIXED_NOW } }),
     ]);
   });
 
