@@ -6,8 +6,7 @@ import {
   RegisterMarketScheduleHandler,
   ScheduleAlreadyRegisteredError
 } from '@market-miam/market-days';
-import { EmptyValueError, InvalidTimeError } from '@market-miam/common';
-import { InvalidPostalCodeError } from '@market-miam/market-days';
+import { EmptyValueError, InvalidPostalCodeError, InvalidTimeError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 
 describe('Register Market Schedule', () => {

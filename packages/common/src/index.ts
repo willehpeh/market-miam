@@ -15,3 +15,5 @@ export * from './week';
 export * from './weekday';
 export * from './sign-in-address';
 export * from './non-empty-text';
+export * from './postal-code';
+export * from './town';

@@ -1,4 +1,4 @@
-import { DomainError } from '@market-miam/common';
+import { DomainError } from './domain.error';
 
 export class InvalidPostalCodeError extends DomainError {
   override readonly name = 'InvalidPostalCodeError';

@@ -1,12 +1,14 @@
-import { EmptyValueError } from '@market-miam/common';
+import { InvalidPostalCodeError } from './errors';
 
-export class Town {
+const FIVE_DIGITS = /^\d{5}$/;
+
+export class PostalCode {
   private readonly _value: string;
 
   constructor(value: string) {
     const trimmed = value.trim();
-    if (!trimmed) {
-      throw new EmptyValueError();
+    if (!FIVE_DIGITS.test(trimmed)) {
+      throw new InvalidPostalCodeError();
     }
     this._value = trimmed;
   }
