@@ -88,7 +88,6 @@ import { MarketDayController } from './market-day.controller';
 import { MarketScheduleController } from './market-schedule.controller';
 import { MarketPricesController } from './market-prices.controller';
 import { SellingRecordController } from './selling-record.controller';
-import { PublicStorefrontController } from './public-storefront.controller';
 import { ShredSweep } from './shred-sweep';
 
 const signedUploads = [
@@ -214,7 +213,7 @@ const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandle
 // composition root picked. Nothing here knows which profile is running.
 @Module({
   imports: [ClockModule],
-  controllers: [VendorsController, StorefrontController, LegalIdentityController, CatalogueController, MarketScheduleController, MarketDayController, MarketPricesController, SellingRecordController, PublicStorefrontController],
+  controllers: [VendorsController, StorefrontController, LegalIdentityController, CatalogueController, MarketScheduleController, MarketDayController, MarketPricesController, SellingRecordController],
   providers: [
     ...signedUploads,
     ...repositories,

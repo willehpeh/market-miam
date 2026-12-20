@@ -20,6 +20,7 @@ import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { MarketDaysModule } from '../market-days/market-days.module';
 import { OpsModule } from '../ops/ops.module';
 import { OrderingModule } from '../ordering/ordering.module';
+import { StorefrontModule } from '../storefront/storefront.module';
 import { orderPersonalData } from '../ordering/order-personal-data';
 import { CUSTOMER_DETAILS_SWEEP_TICKS } from '../ordering/customer-details-sweep';
 import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
@@ -107,6 +108,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
       OrderingModule,
+      StorefrontModule,
       OpsModule,
     ],
     providers: [...globalFilters],
