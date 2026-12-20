@@ -101,3 +101,11 @@ import (`apps/api/eslint.config.mjs`).
   in-process bus, ADR 0066's triggers not having fired and an in-process bus losing events; a processor in the api,
   tested only through HTTP; integration events published by Market Days, worth it once a second consumer appears or
   `MarketDayClosed` must change shape. `MarketDaysTradingDays` may move into the bridge, as a refactor of its own.
+
+## Amendment (2026-12-20): Vendors is a context, and a published language replaces a bridge
+
+Ordering also asks Vendors, through `FindVatRegimeOfVendor`, `FindSubdomainOfVendor`, `FindVendorAtSubdomain` and
+`FindVendorLegalIdentity`; `FindSubdomainOf` and `FindVendorPublishingAt` are gone, the api's adapters asking
+Market Days separately whether the storefront is published. A reaction to another context's event now imports it
+from that context's published language package (ADR 0080); `ForwardsMarketDayClosures` moves into Ordering that
+way when it is next touched.

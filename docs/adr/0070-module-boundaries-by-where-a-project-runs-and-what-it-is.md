@@ -82,3 +82,9 @@ A bridge package translates one context's events into another's commands (ADR 00
 `type:platform`, `type:kernel` and `type:context`; apps and the test project may depend on a bridge. No context may
 depend on one, so the contexts still never meet but there. Rejected: the bridge's processor in the api, where only
 HTTP would test it; a bridge tagged `type:app`, which would let it import other apps' code.
+
+## Amendment (2026-12-20): published language packages
+
+`vendors` is a `type:context`. `vendors-published-language` is a `type:published-language`: it depends on
+`type:util`, `type:platform` and `type:kernel`, and a context, a bridge and an app may depend on it. A context
+still never depends on another context (ADR 0080).

@@ -12,12 +12,9 @@ allow? Apart from *Decided*, it is recommended, not decided.
 
 ## Recommended, not decided
 
-1. **A Vendors context.** Invitation, registration, the Auth0 account, erasure, the subdomain and the legal identity
-   have the operator as actor and a lifecycle of their own, and both contexts need them (`FindSubdomainOf`). A package
-   move: event types and `vendor-{id}` streams keep their names, imports change, no red.
-2. **The close by hand** stays Market Days' fact, forwarded by the bridge; an integration event published by Market
-   Days once a second consumer appears (ADR 0066, amended 2026-12-14).
-3. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
+1. **The close by hand** reaches Ordering through Market Days' published language, `ForwardsMarketDayClosures`
+   moving into Ordering and the bridge package going (ADR 0080).
+2. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
    (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
    marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
    both contexts in four places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
@@ -25,12 +22,12 @@ allow? Apart from *Decided*, it is recommended, not decided.
    owning the running part with Ordering's pause would answer it from one side.
    - Against: the live events share `market-day/{vendor}/{market}/{date}` with `MarketDayMenuSet` and
      `MarketDayBilanRecorded`, and production is taken to hold them (not checked), so the split needs a second stream and an upcaster or a
-     copy; the sold-out marks are checked against the menu, which is planning; `takesOrders` would still come from
-     the legal identity.
+     copy; the sold-out marks are checked against the menu, which is planning; whether the vendor takes orders would still
+     depend on Vendors' VAT regime.
    - The other reading, kept for now: the contexts are right and each app has a named place that combines them,
      owning no facts, which `public-storefront/` and `live-stand/` now are.
    - A trigger to look again: a third rule over the running day that both contexts must read, or the close by hand
-     gaining a second consumer (item 2).
+     gaining a second consumer (item 1).
 
 ## Needing a wipe, or an upcaster
 
