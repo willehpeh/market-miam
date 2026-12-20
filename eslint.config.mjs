@@ -5,7 +5,7 @@ import { noAccessorsRule } from './eslint-rules/no-accessors.mjs';
 import { currentVendorGuardedRule } from './eslint-rules/current-vendor-guarded.mjs';
 import { operatorLineageGuardedRule } from './eslint-rules/operator-lineage-guarded.mjs';
 
-const LIBRARY_TYPES = ['type:util', 'type:platform', 'type:kernel', 'type:published-language', 'type:auth', 'type:context', 'type:bridge'];
+const LIBRARY_TYPES = ['type:util', 'type:platform', 'type:kernel', 'type:published-language', 'type:auth', 'type:context'];
 const TEST_FILES = ['**/*.spec.ts', '**/*.scenario.ts', '**/*.tenant.ts', '**/*.sandbox.ts', '**/testing/**'];
 
 const dependencyRules = ({ appsMayUseTheTestProject }) => [
@@ -18,10 +18,6 @@ const dependencyRules = ({ appsMayUseTheTestProject }) => [
   { sourceTag: 'type:auth', onlyDependOnLibsWithTags: ['type:util', 'type:kernel', 'type:auth'] },
   { sourceTag: 'type:published-language', onlyDependOnLibsWithTags: ['type:util', 'type:platform', 'type:kernel'] },
   { sourceTag: 'type:context', onlyDependOnLibsWithTags: ['type:util', 'type:platform', 'type:kernel', 'type:published-language'] },
-  {
-    sourceTag: 'type:bridge',
-    onlyDependOnLibsWithTags: ['type:util', 'type:platform', 'type:kernel', 'type:published-language', 'type:context'],
-  },
   { sourceTag: 'type:testing', onlyDependOnLibsWithTags: [...LIBRARY_TYPES, 'type:testing'] },
   {
     sourceTag: 'type:app',

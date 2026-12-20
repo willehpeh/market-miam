@@ -1,7 +1,9 @@
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { CheckpointedProcessor, CommandGateway, EventHandlers, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days';
-import { RecordDayClosedByHand, RecordDayReopened, VendorMarketDay } from '@market-miam/ordering';
+import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days-published-language';
+import { VendorMarketDay } from '../order';
+import { RecordDayClosedByHand } from '../record-day-closed-by-hand';
+import { RecordDayReopened } from '../record-day-reopened';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 
 @CheckpointedProcessor('forwards-market-day-closures')

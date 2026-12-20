@@ -28,8 +28,8 @@
       "@market-miam/ordering": [
         "packages/ordering/src/index.ts"
       ],
-      "@market-miam/market-days-to-ordering": [
-        "packages/market-days-to-ordering/src/index.ts"
+      "@market-miam/market-days-published-language": [
+        "packages/market-days-published-language/src/index.ts"
       ],
       "@market-miam/event-sourcing": [
         "packages/event-sourcing/src/index.ts"

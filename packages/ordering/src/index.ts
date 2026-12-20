@@ -53,3 +53,4 @@ export * from './erase-customer-details';
 export * from './resume-online-orders';
 export * from './find-online-orders-pause';
 export * from './find-online-orders-pause-for-customer';
+export * from './forwards-market-day-closures';

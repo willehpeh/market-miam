@@ -1,0 +1,11 @@
+{
+  "name": "market-days-published-language",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/market-days-published-language/src",
+  "projectType": "library",
+  "tags": ["scope:server", "type:published-language"],
+  "// targets": "to see all targets run: nx show project market-days-published-language --web",
+  "targets": {
+    "typecheck": {}
+  }
+}
