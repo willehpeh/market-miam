@@ -139,7 +139,6 @@ export const orderWithdrawn = (overrides: Partial<OrderWithdrawn['payload']> = {
 export const orderCollected = (overrides: Partial<OrderCollected['payload']> = {}): OrderCollected => ({
   type: 'OrderCollected',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
