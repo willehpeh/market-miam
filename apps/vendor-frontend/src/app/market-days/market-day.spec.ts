@@ -293,6 +293,14 @@ describe('MarketDays', () => {
       expect(facade.day()).toEqual({ status: 'found', day: new MarketDay({ ...day, phase: 'trading', itemIds: [], pause: {} }) });
     });
 
+    it('reads today’s day with no pause when Ordering’s read fails', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.day()).toEqual({ status: 'found', day: new MarketDay({ ...day, phase: 'trading', itemIds: [] }) });
+    });
+
     it('moves the row in the slot too, not only in the list', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [{ itemId: 'item-1' }] });
