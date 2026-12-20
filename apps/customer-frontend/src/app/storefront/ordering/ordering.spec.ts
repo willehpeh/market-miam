@@ -117,7 +117,7 @@ describe('Ordering', () => {
 
   it.each<[string, UpcomingMarket['pause'], { resumesAt: string | null }]>([
     ['until an instant, read in Paris', { kind: 'timed', until: '2026-06-23T09:20:00.000Z' }, { resumesAt: '11h20' }],
-    ['until resumed', {}, { resumesAt: null }],
+    ['until resumed', { kind: 'until-resumed' }, { resumesAt: null }],
   ])('holds the live market’s online orders paused %s', (_, pause, held) => {
     visit();
     storefrontAnswers(chezMarieAt(belleville({ pause })));
