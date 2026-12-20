@@ -1,7 +1,7 @@
 import { environment } from '../../environments/environment';
 import { CustomerStorefront, Editeur } from './customer-storefront';
 import { CatalogueItem } from './items/catalogue-item';
-import { UpcomingMarket } from './markets/upcoming-market';
+import { OnlineOrdersPause, UpcomingMarket } from './markets/upcoming-market';
 import { allergensLine } from './items/allergens';
 import { DishPrice, priceOf } from './items/dish-price';
 import { NO_AVAILABILITY, SoldOutVariants, VariantAvailability } from './items/variant-availability';
@@ -138,6 +138,7 @@ function toItemViewModel(item: CatalogueItem, priced: boolean, availability: Var
 
 // ponytail: French single-region labels, keyed off the DTO's own weekday + date parts
 // (no Date parsing → no timezone drift). Localise via Intl only when a second locale appears.
+const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const MONTHS = ['JANV', 'FÉVR', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
 
 function badgeFor(code: string): string {
@@ -160,8 +161,18 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
     items: market.items.map(item => ({ ...toItemViewModel(item, featured, new SoldOutVariants(market.soldOutVariantIds[item.itemId] ?? [])), soldOut: market.soldOutItemIds.includes(item.itemId) })),
-    pause: market.pause && !('kind' in market.pause) ? { resumesAt: formatHour(market.pause.until) || null } : undefined,
+    pause: pauseOf(market.pause),
   };
+}
+
+function pauseOf(pause?: OnlineOrdersPause): PauseViewModel | undefined {
+  if (!pause) {
+    return undefined;
+  }
+  if (!('kind' in pause)) {
+    return { resumesAt: formatHour(pause.until) || null };
+  }
+  return pause.kind === 'timed' ? { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))) } : undefined;
 }
 
 function marketHours(market: UpcomingMarket): string {
