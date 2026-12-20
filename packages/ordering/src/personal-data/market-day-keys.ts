@@ -6,7 +6,8 @@ import {
   DomainEvent,
   StoredEvent,
 } from '@market-miam/event-sourcing';
-import { VendorMarketDay, VendorMarketDaySnapshot } from '../order';
+import { vendorIdFrom } from '@market-miam/shared-kernel';
+import { marketDayFrom, VendorMarketDay } from '../order';
 import { MarketDayKeyStore } from './market-day-key-store';
 import { MarketDayOverError } from './market-day-over.error';
 
@@ -16,8 +17,8 @@ export class MarketDayKeys implements DataEncryptionKeys {
     private readonly clock: Clock,
   ) {}
 
-  async toEncrypt(event: DomainEvent): Promise<DataKey> {
-    const day = this.dayOf(event);
+  async toEncrypt(event: DomainEvent, metadata?: Record<string, unknown>): Promise<DataKey> {
+    const day = this.dayOf({ ...event, metadata });
     if (day.isOverAt(this.clock.now())) {
       throw new MarketDayOverError(day);
     }
@@ -30,7 +31,7 @@ export class MarketDayKeys implements DataEncryptionKeys {
     return days.map((day) => found.keyFor(day));
   }
 
-  private dayOf({ payload }: DomainEvent): VendorMarketDay {
-    return VendorMarketDay.from(payload as VendorMarketDaySnapshot);
+  private dayOf(event: Pick<StoredEvent, 'type' | 'payload' | 'metadata'>): VendorMarketDay {
+    return marketDayFrom(event.payload as { marketId: string; date: string }, vendorIdFrom(event));
   }
 }

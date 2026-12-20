@@ -1,4 +1,5 @@
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { PaymentAccountRegistrationStarted } from '../merchant/events';
 import { AccountToken, RegistrationId } from '../payment-accounts';
 import { PaymentAccountRequests } from './payment-account-requests';
@@ -7,8 +8,9 @@ import { PaymentAccountRequests } from './payment-account-requests';
 export class CreatesPaymentAccounts implements Processor {
   constructor(private readonly accountRequests: PaymentAccountRequests) {}
 
-  async handle({ payload: { vendorId, registrationId, accountToken } }: StoredEvent<PaymentAccountRegistrationStarted>): Promise<void> {
-    const started = { vendorId, registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
+  async handle(event: StoredEvent<PaymentAccountRegistrationStarted>): Promise<void> {
+    const { registrationId, accountToken } = event.payload;
+    const started = { vendorId: vendorIdFrom(event), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
     await (await this.accountRequests.prepare(started)).send();
   }
 

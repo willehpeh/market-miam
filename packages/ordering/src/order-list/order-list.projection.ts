@@ -1,5 +1,6 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { Instant, LocalDate } from '@market-miam/common';
+import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { CustomerDetailsErased } from '../customer-details-erasures';
 import {
   OrderAccepted,
@@ -20,7 +21,7 @@ import {
   OrderState,
   OrderWithdrawn,
   PaymentTaken,
-  VendorMarketDay,
+  marketDayFrom,
 } from '../order';
 import { ListedOrder, ListedOrderTimes } from './listed-order';
 import { OrderListViewStore } from './order-list-view.store';
@@ -46,8 +47,8 @@ export class OrderListProjection implements Projection {
     | OrderDisputed
     | CustomerDetailsErased
   >({
-    OrderPlaced: ({ payload }) =>
-      this.store.add(VendorMarketDay.from(payload), new ListedOrder(payload)),
+    OrderPlaced: (event) =>
+      this.store.add(marketDayFrom(event.payload, vendorIdFrom(event)), new ListedOrder(event.payload)),
     OrderAccepted: this.movesAt('accepted', 'acceptedAt'),
     PaymentTaken: this.movesTo('paid'),
     OrderNotCollected: this.movesTo('not-collected'),
