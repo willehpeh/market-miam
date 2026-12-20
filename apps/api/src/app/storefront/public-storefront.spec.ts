@@ -169,6 +169,7 @@ describe('Public storefront', () => {
       startTime: '07:00', endTime: '14:30',
       street: 'Boulevard de Belleville', town: 'Paris', pitch: 'B12',
       cancelled: false, inProgress: true, items: [], soldOutItemIds: [], soldOutVariantIds: {},
+      pause: { kind: 'none' },
     });
   });
 
