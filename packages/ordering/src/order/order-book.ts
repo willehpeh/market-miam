@@ -573,7 +573,7 @@ export class OrderBook extends Aggregate {
   private orderReleased(orderId: OrderId, { paymentId }: Hold, releasedAt: Instant): OrderReleased {
     return {
       type: 'OrderReleased',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
       version: 1,
     };
   }

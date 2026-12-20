@@ -330,7 +330,6 @@ export const orderRefundedInFull = (overrides: Partial<OrderRefundedInFull['payl
 export const orderReleased = (overrides: Partial<OrderReleased['payload']> = {}): OrderReleased => ({
   type: 'OrderReleased',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
