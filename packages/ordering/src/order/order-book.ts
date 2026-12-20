@@ -372,8 +372,7 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderPlaced',
       payload: {
-        marketId: this._day.marketId().value(),
-        date: this._day.date().value(),
+        ...this._day.marketDay(),
         orderId: held.orderId.value(),
         lines: held.lines.map((line) => line.snapshot()),
         number: this._placedOrders.size + 1,
@@ -392,7 +391,7 @@ export class OrderBook extends Aggregate {
   private orderAccepted(order: PlacedOrder, acceptedAt: Instant): OrderAccepted {
     return {
       type: 'OrderAccepted',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, acceptedAt: acceptedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, acceptedAt: acceptedAt.value() },
       version: 1,
     };
   }
@@ -405,7 +404,7 @@ export class OrderBook extends Aggregate {
   private orderRefused(order: PlacedOrder, refusedAt: Instant): OrderRefused {
     return {
       type: 'OrderRefused',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
       version: 1,
     };
   }
@@ -413,7 +412,7 @@ export class OrderBook extends Aggregate {
   private orderCancelled(order: PlacedOrder, cancelledAt: Instant): OrderCancelled {
     return {
       type: 'OrderCancelled',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, cancelledAt: cancelledAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, cancelledAt: cancelledAt.value() },
       version: 1,
     };
   }
@@ -421,7 +420,7 @@ export class OrderBook extends Aggregate {
   private orderExpired(order: PlacedOrder, expiredAt: Instant): OrderExpired {
     return {
       type: 'OrderExpired',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, expiredAt: expiredAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, expiredAt: expiredAt.value() },
       version: 1,
     };
   }
@@ -429,7 +428,7 @@ export class OrderBook extends Aggregate {
   private orderWithdrawn(order: PlacedOrder, withdrawnAt: Instant): OrderWithdrawn {
     return {
       type: 'OrderWithdrawn',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, withdrawnAt: withdrawnAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, withdrawnAt: withdrawnAt.value() },
       version: 1,
     };
   }
@@ -437,7 +436,7 @@ export class OrderBook extends Aggregate {
   private paymentTaken(orderId: OrderId, code: CollectionCode, amount: Amount, takenAt: Instant): PaymentTaken {
     return {
       type: 'PaymentTaken',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
       version: 1,
     };
   }
@@ -445,7 +444,7 @@ export class OrderBook extends Aggregate {
   private orderCollected(orderId: OrderId, collectedAt: Instant): OrderCollected {
     return {
       type: 'OrderCollected',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };
   }
@@ -453,7 +452,7 @@ export class OrderBook extends Aggregate {
   private orderCollectedWithoutCode(orderId: OrderId, collectedAt: Instant): OrderCollectedWithoutCode {
     return {
       type: 'OrderCollectedWithoutCode',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };
   }
@@ -461,7 +460,7 @@ export class OrderBook extends Aggregate {
   private dayClosedByHand(closedAt: Instant): DayClosedByHand {
     return {
       type: 'DayClosedByHand',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), closedAt: closedAt.value() },
+      payload: { ...this._day.marketDay(), closedAt: closedAt.value() },
       version: 1,
     };
   }
@@ -469,7 +468,7 @@ export class OrderBook extends Aggregate {
   private dayReopened(reopenedAt: Instant): DayReopened {
     return {
       type: 'DayReopened',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), reopenedAt: reopenedAt.value() },
+      payload: { ...this._day.marketDay(), reopenedAt: reopenedAt.value() },
       version: 1,
     };
   }
@@ -477,7 +476,7 @@ export class OrderBook extends Aggregate {
   private orderRefusedByClosing(order: PlacedOrder, refusedAt: Instant): OrderRefusedByClosing {
     return {
       type: 'OrderRefusedByClosing',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
       version: 1,
     };
   }
@@ -485,7 +484,7 @@ export class OrderBook extends Aggregate {
   private orderNotCollected(orderId: OrderId, notCollectedAt: Instant): OrderNotCollected {
     return {
       type: 'OrderNotCollected',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), notCollectedAt: notCollectedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), notCollectedAt: notCollectedAt.value() },
       version: 1,
     };
   }
@@ -493,7 +492,7 @@ export class OrderBook extends Aggregate {
   private orderForfeitedByVendor(order: PlacedOrder, forfeitedAt: Instant): OrderForfeitedByVendor {
     return {
       type: 'OrderForfeitedByVendor',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, forfeitedAt: forfeitedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, forfeitedAt: forfeitedAt.value() },
       version: 1,
     };
   }
@@ -501,7 +500,7 @@ export class OrderBook extends Aggregate {
   private unmatchedCodeEntered(enteredAt: Instant): UnmatchedCodeEntered {
     return {
       type: 'UnmatchedCodeEntered',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), enteredAt: enteredAt.value() },
+      payload: { ...this._day.marketDay(), enteredAt: enteredAt.value() },
       version: 1,
     };
   }
@@ -509,7 +508,7 @@ export class OrderBook extends Aggregate {
   private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: Amount, capturedAt: Instant): PaymentCapturedByHand {
     return {
       type: 'PaymentCapturedByHand',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
       version: 1,
     };
   }
@@ -517,7 +516,7 @@ export class OrderBook extends Aggregate {
   private paymentRefunded(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, refundedAt: Instant): PaymentRefunded {
     return {
       type: 'PaymentRefunded',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), refundedAt: refundedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), refundedAt: refundedAt.value() },
       version: 1,
     };
   }
@@ -525,7 +524,7 @@ export class OrderBook extends Aggregate {
   private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, failedAt: Instant): RefundFailed {
     return {
       type: 'RefundFailed',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
       version: 1,
     };
   }
@@ -533,7 +532,7 @@ export class OrderBook extends Aggregate {
   private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: Amount, disputedAt: Instant): PaymentDisputed {
     return {
       type: 'PaymentDisputed',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
       version: 1,
     };
   }
@@ -541,7 +540,7 @@ export class OrderBook extends Aggregate {
   private disputeWon(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, wonAt: Instant): DisputeWon {
     return {
       type: 'DisputeWon',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
       version: 1,
     };
   }
@@ -549,7 +548,7 @@ export class OrderBook extends Aggregate {
   private disputeLost(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, lostAt: Instant): DisputeLost {
     return {
       type: 'DisputeLost',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), lostAt: lostAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), lostAt: lostAt.value() },
       version: 1,
     };
   }
@@ -557,7 +556,7 @@ export class OrderBook extends Aggregate {
   private orderRefundedInFull(orderId: OrderId, { paymentId }: Hold, refundedAt: Instant): OrderRefundedInFull {
     return {
       type: 'OrderRefundedInFull',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, refundedAt: refundedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundedAt: refundedAt.value() },
       version: 1,
     };
   }
@@ -565,7 +564,7 @@ export class OrderBook extends Aggregate {
   private holdReleased(orderId: OrderId, { paymentId }: Hold, releasedAt: Instant): HoldReleased {
     return {
       type: 'HoldReleased',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
       version: 1,
     };
   }
@@ -573,7 +572,7 @@ export class OrderBook extends Aggregate {
   private orderReleased(orderId: OrderId, { paymentId }: Hold, releasedAt: Instant): OrderReleased {
     return {
       type: 'OrderReleased',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
       version: 1,
     };
   }
@@ -581,7 +580,7 @@ export class OrderBook extends Aggregate {
   private orderCapturedByHand(orderId: OrderId, { paymentId }: Hold, capturedAt: Instant): OrderCapturedByHand {
     return {
       type: 'OrderCapturedByHand',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
       version: 1,
     };
   }
@@ -589,7 +588,7 @@ export class OrderBook extends Aggregate {
   private orderDisputed(orderId: OrderId, { paymentId }: Hold, disputedAt: Instant): OrderDisputed {
     return {
       type: 'OrderDisputed',
-      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputedAt: disputedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputedAt: disputedAt.value() },
       version: 1,
     };
   }
@@ -598,8 +597,7 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderNotPlaced',
       payload: {
-        marketId: this._day.marketId().value(),
-        date: this._day.date().value(),
+        ...this._day.marketDay(),
         orderId: held.orderId.value(),
         lines: held.lines.map((line) => line.snapshot()),
         paymentId: held.paymentId.value(),

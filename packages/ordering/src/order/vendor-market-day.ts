@@ -1,10 +1,13 @@
 import { Instant, LocalDate } from '@market-miam/common';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
 
-export type VendorMarketDaySnapshot = {
-  vendorId: string;
+export type MarketDaySnapshot = {
   marketId: string;
   date: string;
+};
+
+export type VendorMarketDaySnapshot = MarketDaySnapshot & {
+  vendorId: string;
 };
 
 export class VendorMarketDay {
@@ -22,14 +25,6 @@ export class VendorMarketDay {
     return this._vendorId;
   }
 
-  marketId(): MarketId {
-    return this._marketId;
-  }
-
-  date(): LocalDate {
-    return this._date;
-  }
-
   id(): string {
     return [this._vendorId.value(), this._marketId.value(), this._date.value()].join('/');
   }
@@ -42,7 +37,11 @@ export class VendorMarketDay {
     return this.isBefore(at.inParis().date());
   }
 
+  marketDay(): MarketDaySnapshot {
+    return { marketId: this._marketId.value(), date: this._date.value() };
+  }
+
   value(): VendorMarketDaySnapshot {
-    return { vendorId: this._vendorId.value(), marketId: this._marketId.value(), date: this._date.value() };
+    return { vendorId: this._vendorId.value(), ...this.marketDay() };
   }
 }
