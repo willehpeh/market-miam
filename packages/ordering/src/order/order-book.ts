@@ -461,7 +461,7 @@ export class OrderBook extends Aggregate {
   private dayClosedByHand(closedAt: Instant): DayClosedByHand {
     return {
       type: 'DayClosedByHand',
-      payload: { ...this._day.value(), closedAt: closedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), closedAt: closedAt.value() },
       version: 1,
     };
   }
