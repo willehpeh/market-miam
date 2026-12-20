@@ -50,7 +50,7 @@ describe('Observe Payment Account', () => {
   });
 
   it('records nothing for a registration other than the open one', async () => {
-    given(registrationStarted('vendor-id', { registrationId: 'another-registration-id' }));
+    given(registrationStarted({ registrationId: 'another-registration-id' }));
 
     await handler.execute(TestObservePaymentAccount.valid());
 
@@ -75,8 +75,8 @@ describe('Observe Payment Account', () => {
 
   it('records nothing about an account left over from a registration that failed', async () => {
     given(
-      registrationStarted('vendor-id', { registrationId: 'failed-registration-id' }),
-      registrationFailed('vendor-id', { registrationId: 'failed-registration-id' }),
+      registrationStarted({ registrationId: 'failed-registration-id' }),
+      registrationFailed({ registrationId: 'failed-registration-id' }),
       registrationStarted(),
       registrationConfirmed(),
     );

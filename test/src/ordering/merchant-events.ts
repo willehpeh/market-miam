@@ -18,7 +18,6 @@ const noticed = TestDetectPaymentAccountUpdate.valid();
 export const merchantStream = (vendorId = registration.vendorId): string => `ordering-merchant-${vendorId}`;
 
 export const registrationStarted = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountRegistrationStarted['payload']> = {},
 ): PaymentAccountRegistrationStarted => ({
   type: 'PaymentAccountRegistrationStarted',
@@ -32,7 +31,6 @@ export const registrationStarted = (
 });
 
 export const registrationFailed = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountRegistrationFailed['payload']> = {},
 ): PaymentAccountRegistrationFailed => ({
   type: 'PaymentAccountRegistrationFailed',
@@ -41,7 +39,6 @@ export const registrationFailed = (
 });
 
 export const registrationConfirmed = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountRegistrationConfirmed['payload']> = {},
 ): PaymentAccountRegistrationConfirmed => ({
   type: 'PaymentAccountRegistrationConfirmed',
@@ -55,7 +52,6 @@ export const registrationConfirmed = (
 });
 
 export const accountEnabled = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountEnabled['payload']> = {},
 ): PaymentAccountEnabled => ({
   type: 'PaymentAccountEnabled',
@@ -64,7 +60,6 @@ export const accountEnabled = (
 });
 
 export const accountDisabled = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountDisabled['payload']> = {},
 ): PaymentAccountDisabled => ({
   type: 'PaymentAccountDisabled',
@@ -73,7 +68,6 @@ export const accountDisabled = (
 });
 
 export const issueDetected = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountIssueDetected['payload']> = {},
 ): PaymentAccountIssueDetected => ({
   type: 'PaymentAccountIssueDetected',
@@ -82,7 +76,6 @@ export const issueDetected = (
 });
 
 export const issueResolved = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountIssueResolved['payload']> = {},
 ): PaymentAccountIssueResolved => ({
   type: 'PaymentAccountIssueResolved',
@@ -91,7 +84,6 @@ export const issueResolved = (
 });
 
 export const detailsAwaited = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountDetailsAwaited['payload']> = {},
 ): PaymentAccountDetailsAwaited => ({
   type: 'PaymentAccountDetailsAwaited',
@@ -100,7 +92,6 @@ export const detailsAwaited = (
 });
 
 export const detailsProvided = (
-  vendorId = registration.vendorId,
   overrides: Partial<PaymentAccountDetailsProvided['payload']> = {},
 ): PaymentAccountDetailsProvided => ({
   type: 'PaymentAccountDetailsProvided',

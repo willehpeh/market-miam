@@ -160,11 +160,11 @@ describe('Start Checkout', () => {
 
   it.each<[string, DomainEvent[]]>([
     ['has no payment account', []],
-    ['is still registering its account', [registrationStarted('vendor-2')]],
-    ['has an account not yet taking card payments', [registrationStarted('vendor-2'), registrationConfirmed('vendor-2')]],
+    ['is still registering its account', [registrationStarted()]],
+    ['has an account not yet taking card payments', [registrationStarted(), registrationConfirmed()]],
     [
       'had its account disabled',
-      [registrationStarted('vendor-2'), registrationConfirmed('vendor-2'), accountEnabled('vendor-2'), accountDisabled('vendor-2')],
+      [registrationStarted(), registrationConfirmed(), accountEnabled(), accountDisabled()],
     ],
   ])('refuses to start a checkout when the vendor %s', async (_, history) => {
     store.seedWith(merchantStream('vendor-2'), history, { vendorId: 'vendor-2' });

@@ -82,7 +82,7 @@ describe('Start Payment Account Registration', () => {
     await handler.execute(TestStartPaymentAccountRegistration.with({ registrationId: 'another-registration-id' }));
 
     expect(store.newEvents()).toEqual([
-      expect.objectContaining(registrationStarted('vendor-id', { registrationId: 'another-registration-id' })),
+      expect.objectContaining(registrationStarted({ registrationId: 'another-registration-id' })),
     ]);
   });
 

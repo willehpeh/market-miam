@@ -42,7 +42,7 @@ describe('Fail Payment Account Registration', () => {
     given(
       registrationStarted(),
       registrationFailed(),
-      registrationStarted('vendor-id', { registrationId: 'another-registration-id' }),
+      registrationStarted({ registrationId: 'another-registration-id' }),
     );
 
     await handler.execute(new FailPaymentAccountRegistration('vendor-id', 'registration-id', FAILED_AT));
