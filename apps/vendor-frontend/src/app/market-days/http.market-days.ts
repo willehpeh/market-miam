@@ -58,7 +58,7 @@ export class HttpMarketDays implements MarketDays {
   }
 
   pause(marketId: string, date: string, minutes?: number): Observable<void> {
-    return this.http.post<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/pause`, { minutes });
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/pause`, { minutes });
   }
 
   resume(marketId: string, date: string): Observable<void> {
