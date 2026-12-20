@@ -102,8 +102,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
 refactor sweep.
 
-Left for the sweep: the vendor app's day view still types Market Days' `pause`, filled only by its http adapter; the
-vendor app's `pause` and `resume` still take a date they no longer send; `tools/test-map/timings.json` names two
+Left for the sweep: the vendor app's day view still types Market Days' `pause`, filled only by its http adapter; `tools/test-map/timings.json` names two
 deleted pause specs.
 
 Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the storefront's

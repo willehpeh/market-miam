@@ -136,7 +136,7 @@ export class MarketDayEffects {
     this.actions$.pipe(
       ofType(PauseOnlineOrders),
       concatMap(({ marketId, date, minutes }) =>
-        this.marketDays.pause(marketId, date, minutes).pipe(
+        this.marketDays.pause(marketId, minutes).pipe(
           map(() => LoadMarketDay({ marketId, date })),
           catchError(() => of(ErrorRaised({ message: "La pause n'a pas été enregistrée. Veuillez réessayer." }))),
         ),
@@ -148,7 +148,7 @@ export class MarketDayEffects {
     this.actions$.pipe(
       ofType(ResumeOnlineOrders),
       concatMap(({ marketId, date }) =>
-        this.marketDays.resume(marketId, date).pipe(
+        this.marketDays.resume(marketId).pipe(
           map(() => LoadMarketDay({ marketId, date })),
           catchError(() => of(ErrorRaised({ message: "La reprise n'a pas été enregistrée. Veuillez réessayer." }))),
         ),

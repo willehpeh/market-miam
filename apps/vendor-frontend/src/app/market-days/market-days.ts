@@ -78,7 +78,7 @@ export abstract class MarketDays {
   abstract changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): Observable<void>;
   abstract changeVariantAvailability(marketId: string, date: string, itemId: string, variantId: string, soldOut: boolean): Observable<void>;
   abstract changeClosure(marketId: string, date: string, closed: boolean): Observable<void>;
-  abstract pause(marketId: string, date: string, minutes?: number): Observable<void>;
-  abstract resume(marketId: string, date: string): Observable<void>;
+  abstract pause(marketId: string, minutes?: number): Observable<void>;
+  abstract resume(marketId: string): Observable<void>;
   abstract recordBilan(marketId: string, date: string, outcomes: Record<string, ItemOutcome>): Observable<void>;
 }
