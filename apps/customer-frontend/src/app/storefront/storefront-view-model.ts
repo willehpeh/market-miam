@@ -169,9 +169,6 @@ function pauseOf(pause?: OnlineOrdersPause): PauseViewModel | undefined {
   if (!pause) {
     return undefined;
   }
-  if (!('kind' in pause)) {
-    return { resumesAt: formatHour(pause.until) || null };
-  }
   switch (pause.kind) {
     case 'timed':
       return { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))) };
