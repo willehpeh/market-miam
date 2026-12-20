@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindLiveMarketDay, LiveDish, LiveMarketDay } from '@market-miam/market-days';
+import { FindLiveMarketDay, FindVatRegimeOfVendor, LiveDish, LiveMarketDay } from '@market-miam/market-days';
 import { Instant, LocalDate } from '@market-miam/common';
 import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, OnlineOrdersPause, PauseUntilResumed, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
@@ -11,9 +11,15 @@ import { MarketDaysTradingDays } from './market-days-trading-days';
 const DATE = '2026-11-21';
 
 class StubQueryGateway implements QueryGateway {
-  constructor(private readonly liveDay?: LiveMarketDay) {}
+  constructor(
+    private readonly liveDay: LiveMarketDay | undefined,
+    private readonly vatRegime: string | undefined,
+  ) {}
 
   async execute<R>(query: Query<R>): Promise<R> {
+    if (isDeepStrictEqual(query, new FindVatRegimeOfVendor('vendor-1'))) {
+      return this.vatRegime as R;
+    }
     const asked = isDeepStrictEqual(query, new FindLiveMarketDay('vendor-1', 'market-1', DATE));
     return (asked ? this.liveDay : undefined) as R;
   }
@@ -31,15 +37,17 @@ const trading: LiveMarketDay = {
   dishes: [dishOne, dishTwo],
   closed: false,
   phase: 'trading',
-  takesOrders: true,
+  usualVatRateSet: true,
   endsAt: `${DATE}T13:00:00.000Z`,
 };
 
 const VENDOR_MARKET_DAY = new VendorMarketDay(new VendorId('vendor-1'), new MarketId('market-1'), new LocalDate(DATE));
 const NOON = new Instant(`${DATE}T11:00:00.000Z`);
 
-const tradingDayFor = (liveDay?: LiveMarketDay) =>
-  new MarketDaysTradingDays(new StubQueryGateway(liveDay)).on(VENDOR_MARKET_DAY);
+const tradingDayOf = (vatRegime: string | undefined, liveDay?: LiveMarketDay) =>
+  new MarketDaysTradingDays(new StubQueryGateway(liveDay, vatRegime)).on(VENDOR_MARKET_DAY);
+
+const tradingDayFor = (liveDay?: LiveMarketDay) => tradingDayOf('assujetti', liveDay);
 
 describe('Trading days, from Market Days’ live day', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
@@ -99,9 +107,13 @@ describe('Trading days, from Market Days’ live day', () => {
     ['ended', 'the day past', { phase: 'past' }],
     ['closed', 'the day closed by hand', { closed: true }],
     ['sold-out', 'one of its dishes sold out', { dishes: [dishOne, { ...dishTwo, soldOut: true }] }],
-    ['not-taking-orders', 'the vendor takes no orders', { takesOrders: false }],
+    ['not-taking-orders', 'no usual VAT rate set', { usualVatRateSet: false }],
   ])('refuses the order as %s when Market Days reports %s', async (availability, _, report) => {
     expect((await tradingDayFor({ ...trading, ...report })).availabilityOf(new Basket(lines).lines())).toBe(availability);
+  });
+
+  it('refuses the order as not-taking-orders when the vendor has declared no VAT regime', async () => {
+    expect((await tradingDayOf(undefined, trading)).availabilityOf(new Basket(lines).lines())).toBe('not-taking-orders');
   });
 
   it('refuses the order as closed when Market Days reports no live day', async () => {

@@ -10,10 +10,6 @@ allow? Apart from *Decided*, it is recommended, not decided.
 - A wipe would also need Auth0's users, Stripe's sandbox accounts, Cloudinary's folders and the live client's
   `vendorId` handled by hand: the client re-invited, or its ID re-seeded.
 
-## Decided
-
-- `takesOrders` moves to Ordering when the legal identity has a context of its own (*Held for a trigger*).
-
 ## Recommended, not decided
 
 1. **A Vendors context.** Invitation, registration, the Auth0 account, erasure, the subdomain and the legal identity

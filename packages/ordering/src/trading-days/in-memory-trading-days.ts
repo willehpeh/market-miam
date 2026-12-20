@@ -25,7 +25,7 @@ class OfferedDish {
 }
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Omit<Stand, 'endsAt' | 'menu' | 'vatRegime'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true };
+  private readonly stand: Omit<Stand, 'endsAt' | 'menu' | 'vatRegime'> = { today: true, closed: false, opened: true, ended: false };
   private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
   private vatRegime: string | undefined = 'assujetti';
@@ -73,10 +73,6 @@ export class InMemoryTradingDays implements TradingDays {
 
   beforeOpening(): void {
     this.stand.opened = false;
-  }
-
-  stopTakingOrders(): void {
-    this.stand.takingOrders = false;
   }
 
   declareVatRegime(regime: string | undefined): void {

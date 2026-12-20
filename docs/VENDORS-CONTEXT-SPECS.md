@@ -26,7 +26,9 @@ Temporary: deleted when the item lands. Decided with the owner on 2026-12-20.
    `HasCompleteLegalIdentity(vendorId)` and `FindVatRegimeOfVendor(vendorId)` are new, the last two read from the stream.
    `FindVatRegimeOfVendor` answers none before a regime is declared, and Market Days' adapter raises
    `VatRegimeNotDeclaredError`.
-8. **It lands in steps, each a commit under a green bar**, and on `main` as one item.
+8. **Ordering decides whether a vendor takes orders** (decided 2026-12-19, built here): from the VAT regime Vendors
+   answers and whether Market Days holds a usual VAT rate; under the franchise, lines carry no VAT rate.
+9. **It lands in steps, each a commit under a green bar**, and on `main` as one item.
 
 ## Rejected
 

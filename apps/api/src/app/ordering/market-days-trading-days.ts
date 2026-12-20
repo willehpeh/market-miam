@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Instant } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindLiveMarketDay, LiveDish } from '@market-miam/market-days';
+import { FindLiveMarketDay, FindVatRegimeOfVendor, LiveDish } from '@market-miam/market-days';
 import {
   Choice,
   EndingDay,
@@ -27,7 +27,10 @@ export class MarketDaysTradingDays implements TradingDays {
 
   async on(day: VendorMarketDay): Promise<TradingDay & EndingDay & PausableDay> {
     const { vendorId, marketId, date } = day.value();
-    const liveDay = await this.queries.execute(new FindLiveMarketDay(vendorId, marketId, date));
+    const [liveDay, vatRegime] = await Promise.all([
+      this.queries.execute(new FindLiveMarketDay(vendorId, marketId, date)),
+      this.queries.execute(new FindVatRegimeOfVendor(vendorId)),
+    ]);
     if (!liveDay) {
       return new NoTradingDay();
     }
@@ -36,8 +39,7 @@ export class MarketDaysTradingDays implements TradingDays {
       closed: liveDay.closed,
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),
-      takingOrders: liveDay.takesOrders,
-      vatRegime: VatRegimes.from('assujetti', true),
+      vatRegime: VatRegimes.from(vatRegime, liveDay.usualVatRateSet),
       endsAt: new Instant(liveDay.endsAt),
       menu: new Menu(liveDay.dishes.flatMap(dish => this.offeringsOf(dish))),
     });
