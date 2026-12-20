@@ -1,6 +1,6 @@
 import { OrderEvent } from './events';
 
-export interface OrderBookPart {
+export interface OrderBookChildEntity {
   raisedEvents(): OrderEvent[];
   purgeRaisedEvents(): void;
 }

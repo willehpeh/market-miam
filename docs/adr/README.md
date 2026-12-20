@@ -89,4 +89,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0076](0076-the-api-sets-its-stripe-destinations-events-at-boot.md) | The api sets its Stripe destination's events at boot | 2026-12-15 |
 | [0077](0077-a-sweep-is-a-provider-pair-its-token-a-symbol.md) | A sweep is a pair of providers, its token a Symbol | 2026-12-16 |
 | [0078](0078-customer-emails-go-through-brevo-once-per-key.md) | Customer emails go through Brevo, once per email by its idempotency key | 2026-12-19 |
-| [0079](0079-a-part-of-an-aggregate-holds-its-events-the-root-raises-them.md) | A part of an aggregate decides and holds its events; the root raises them | 2026-12-20 |
+| [0079](0079-a-child-entity-of-an-aggregate-holds-its-events-the-root-raises-them.md) | A child entity of an aggregate decides and holds its events; the root raises them | 2026-12-20 |
