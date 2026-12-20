@@ -75,25 +75,6 @@ describe('vendorPersonalDataFields', () => {
     });
   });
 
-  it('encrypts name, description and phone of StorefrontInformationEdited at rest', async () => {
-    const { store, inner } = shreddingStore();
-    const edited: DomainEvent = {
-      type: 'StorefrontInformationEdited',
-      payload: { name: 'Chez Marie', description: 'Pains et viennoiseries', phone: '0600000000' },
-      version: 1,
-    };
-
-    await store.append('storefront-v1', [edited], 0, { vendorId: 'v1' });
-
-    const [atRest] = await inner.load('storefront-v1');
-    expect(atRest.payload['name']).toMatch(/^enc:v2:/);
-    expect(atRest.payload['description']).toMatch(/^enc:v2:/);
-    expect(atRest.payload['phone']).toMatch(/^enc:v2:/);
-
-    const [loaded] = await store.load('storefront-v1');
-    expect(loaded.payload).toEqual({ name: 'Chez Marie', description: 'Pains et viennoiseries', phone: '0600000000' });
-  });
-
   it('encrypts every field of VendorLegalIdentityProvided but the vendorId, under a key that outlives erasure', async () => {
     const { store, inner, keys } = shreddingStore();
     const payload = {

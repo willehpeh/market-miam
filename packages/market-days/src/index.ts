@@ -62,3 +62,4 @@ export * from './vendor-accounts';
 export * from './customer-storefront';
 export * from './live-market-day';
 export * from './stall';
+export * from './market-days-personal-data-fields';

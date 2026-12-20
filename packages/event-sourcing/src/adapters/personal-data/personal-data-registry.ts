@@ -5,6 +5,10 @@ import { Envelope } from './envelope';
 
 export type PersonalDataFields = Record<string, string[]>;
 
+export type PersonalDataFieldsOf<E extends DomainEvent> = {
+  [K in E['type']]: (keyof Extract<E, { type: K }>['payload'] & string)[];
+};
+
 export class PersonalDataRegistry {
   constructor(private readonly fields: PersonalDataFields) {}
 
