@@ -7,8 +7,6 @@ import {
   InMemoryMarketDayViews,
   InMemoryMarketPricesViews,
   InMemoryMarketScheduleViews,
-  InMemorySubdomainRegistry,
-  InMemoryVendorLegalIdentityViews,
   InMemoryVendorStorefrontViews,
 } from '@market-miam/market-days';
 import { clockAt } from '../../clock-at';
@@ -26,27 +24,24 @@ const pizza: CatalogueViewItem = {
 };
 
 describe('FindCustomerStorefront', () => {
-  let registry: InMemorySubdomainRegistry;
   let storefronts: InMemoryVendorStorefrontViews;
   let catalogues: InMemoryCatalogueViews;
   let schedules: InMemoryMarketScheduleViews;
   let menus: InMemoryMarketDayViews;
 
   beforeEach(async () => {
-    registry = new InMemorySubdomainRegistry();
     storefronts = new InMemoryVendorStorefrontViews();
     catalogues = new InMemoryCatalogueViews();
     schedules = new InMemoryMarketScheduleViews();
     menus = new InMemoryMarketDayViews();
-    await registry.register('acme-bakery', 'vendor-id');
     await storefronts.open('vendor-id');
     await storefronts.publish('vendor-id');
   });
 
   const findStorefront = (now = '2024-02-05T00:00:00.000Z') => {
     const upcoming = new FindUpcomingMarketDaysHandler(schedules, menus, catalogues, new InMemoryMarketPricesViews(), clockAt('2024-02-05', now));
-    return new FindCustomerStorefrontHandler(registry, storefronts, catalogues, upcoming, new InMemoryVendorLegalIdentityViews())
-      .execute(new FindCustomerStorefront('acme-bakery'));
+    return new FindCustomerStorefrontHandler(storefronts, catalogues, upcoming)
+      .execute(new FindCustomerStorefront('vendor-id'));
   };
 
   it('gives each variant its ID, on the carte and on a market day’s menu', async () => {

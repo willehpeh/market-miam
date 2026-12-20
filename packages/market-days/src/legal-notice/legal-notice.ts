@@ -1,3 +1,5 @@
+// The vendor as éditeur of their storefront (LCEN art. 6-III-1 and 19, ADR 0054), with
+// what the page derives already applied: who directs publication, and which lines exist.
 export type LegalNotice = {
   legalName: string;
   address: string;
