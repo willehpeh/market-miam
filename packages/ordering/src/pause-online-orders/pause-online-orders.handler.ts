@@ -15,8 +15,8 @@ export class PauseOnlineOrdersHandler implements ICommandHandler<PauseOnlineOrde
 
   async execute({ vendorId, marketId, date, length }: PauseOnlineOrders): Promise<void> {
     const day = VendorMarketDay.from({ vendorId, marketId, date });
-    const [tradingDay, pause] = await Promise.all([this.tradingDays.on(day), this.pauses.forDay(day)]);
-    tradingDay.pause(pause, this.clock.now(), length);
-    await this.pauses.save(pause, day.vendorId());
+    const [tradingDay, orders] = await Promise.all([this.tradingDays.on(day), this.pauses.forDay(day)]);
+    tradingDay.pause(orders, this.clock.now(), length);
+    await this.pauses.save(orders, day.vendorId());
   }
 }

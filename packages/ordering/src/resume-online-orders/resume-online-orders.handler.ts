@@ -13,8 +13,8 @@ export class ResumeOnlineOrdersHandler implements ICommandHandler<ResumeOnlineOr
 
   async execute({ vendorId, marketId, date }: ResumeOnlineOrders): Promise<void> {
     const day = VendorMarketDay.from({ vendorId, marketId, date });
-    const pause = await this.pauses.forDay(day);
-    pause.end(this.clock.now());
-    await this.pauses.save(pause, day.vendorId());
+    const orders = await this.pauses.forDay(day);
+    orders.resume(this.clock.now());
+    await this.pauses.save(orders, day.vendorId());
   }
 }

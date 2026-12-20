@@ -15,11 +15,11 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
     super();
   }
 
-  begin(pausedAt: Instant, length: PauseLength) {
+  pause(pausedAt: Instant, length: PauseLength) {
     this.raise(this.paused(pausedAt, length.endFrom(pausedAt)));
   }
 
-  end(resumedAt: Instant) {
+  resume(resumedAt: Instant) {
     if (this.holdsAt(resumedAt)) {
       this.raise(this.resumed(resumedAt));
     }
