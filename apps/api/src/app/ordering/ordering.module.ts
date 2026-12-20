@@ -71,8 +71,8 @@ import {
   UncollectedOrdersStore,
   VendorAppAddresses,
   WithdrawsHeldOrders,
+  ForwardsMarketDayClosures,
 } from '@market-miam/ordering';
-import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';

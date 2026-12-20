@@ -255,7 +255,7 @@ function contractTests(specPath, src) {
 const CONTEXTS = [
   { name: 'Market Days', dirs: ['market-days', 'signed-uploads'] },
   { name: 'Vendors', dirs: ['vendors'] },
-  { name: 'Ordering', dirs: ['ordering', 'market-days-to-ordering'] },
+  { name: 'Ordering', dirs: ['ordering'] },
 ];
 const SUPPORTING = [
   { name: 'Event Sourcing', dirs: ['event-sourcing', 'persistence', 'lineage'] },

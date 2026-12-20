@@ -1,10 +1,9 @@
 import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days';
-import { ForwardsMarketDayClosures } from '@market-miam/market-days-to-ordering';
-import { OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, RecordDayReopened, RecordDayReopenedHandler } from '@market-miam/ordering';
+import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days-published-language';
+import { ForwardsMarketDayClosures, OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, RecordDayReopened, RecordDayReopenedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { FakeCommandGateway } from '../fake-command-gateway';
-import { dayClosedByHand, dayReopened, orderBookStream, orderPlaced, orderRefusedByClosing } from '../ordering/order-events';
+import { FakeCommandGateway } from '../../fake-command-gateway';
+import { dayClosedByHand, dayReopened, orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
 
 const marketDayStream = ['market-day', 'vendor-id', 'market-id', '2026-11-21'].join('/');
 
@@ -14,7 +13,7 @@ const marketDayClosed = (time: string): MarketDayClosed =>
 const marketDayReopened = (time: string): MarketDayReopened =>
   ({ type: 'MarketDayReopened', payload: { marketId: 'market-id', date: '2026-11-21', time }, version: 1 });
 
-describe('Market Days to Ordering', () => {
+describe('Forwards market day closures', () => {
   let store: InMemoryEventStore;
   let subscription: PollingSubscription;
 
