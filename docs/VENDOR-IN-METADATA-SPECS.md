@@ -26,7 +26,7 @@ events and 9 merchant events also carry `vendorId` in their payload. Production 
 ## Where building stands
 
 The readers, the nine merchant events and the 27 order events are built: no Ordering event's payload carries the
-vendor. The book writes each payload's market and date from `VendorMarketDay.marketId()` and `date()`. The sweep is
+vendor. The book writes each payload's market and date from `VendorMarketDay.marketDay()`. The sweep is
 left.
 
 ## Specs

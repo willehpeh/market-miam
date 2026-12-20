@@ -7,7 +7,7 @@ import {
   StoredEvent,
 } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { marketDayFrom, VendorMarketDay } from '../order';
+import { MarketDaySnapshot, marketDayFrom, VendorMarketDay } from '../order';
 import { MarketDayKeyStore } from './market-day-key-store';
 import { MarketDayOverError } from './market-day-over.error';
 
@@ -32,6 +32,6 @@ export class MarketDayKeys implements DataEncryptionKeys {
   }
 
   private dayOf(event: Pick<StoredEvent, 'type' | 'payload' | 'metadata'>): VendorMarketDay {
-    return marketDayFrom(event.payload as { marketId: string; date: string }, vendorIdFrom(event));
+    return marketDayFrom(event.payload as MarketDaySnapshot, vendorIdFrom(event));
   }
 }
