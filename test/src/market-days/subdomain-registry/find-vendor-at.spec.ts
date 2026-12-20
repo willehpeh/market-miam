@@ -1,16 +1,4 @@
-import { InMemorySubdomainRegistry, SubdomainRegistry } from '@market-miam/market-days';
-
-class FindVendorAt {
-  constructor(public readonly subdomain: string) {}
-}
-
-class FindVendorAtHandler {
-  constructor(private readonly registry: SubdomainRegistry) {}
-
-  async execute(query: FindVendorAt): Promise<string | undefined> {
-    return undefined;
-  }
-}
+import { FindVendorAt, FindVendorAtHandler, InMemorySubdomainRegistry } from '@market-miam/market-days';
 
 describe('FindVendorAt', () => {
   let registry: InMemorySubdomainRegistry;

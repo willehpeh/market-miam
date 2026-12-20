@@ -6,3 +6,5 @@ export * from './subdomain-taken.error';
 export * from './subdomain-already-assigned.error';
 export { InMemorySubdomainRegistry } from './in-memory-subdomain-registry';
 export { PostgresSubdomainRegistry } from './postgres-subdomain-registry';
+export * from './find-vendor-at';
+export * from './find-vendor-at.handler';
