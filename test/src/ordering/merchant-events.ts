@@ -59,7 +59,7 @@ export const accountEnabled = (
   overrides: Partial<PaymentAccountEnabled['payload']> = {},
 ): PaymentAccountEnabled => ({
   type: 'PaymentAccountEnabled',
-  payload: { vendorId, enabledAt: '2026-11-16T09:01:00.000Z', ...overrides },
+  payload: { enabledAt: '2026-11-16T09:01:00.000Z', ...overrides },
   version: 1,
 });
 
