@@ -1,19 +1,17 @@
 # Structure review, 2026-12-19
 
 A review of the commands, queries and events of both contexts, asked as: what would a wiped production database
-allow? The decided part is in `NEXT_BEHAVIOURS.md`, *Ordering*, item 1; the rest is recommended, not decided.
+allow? Apart from *Decided*, it is recommended, not decided.
 
 ## What production holds (the owner, 2026-12-19)
 
 - No Ordering event, and no `OnlineOrdersPaused` or `OnlineOrdersResumed`. Not checked by a query from a session.
-- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (item 2).
+- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (`NEXT_BEHAVIOURS.md`, *Ordering*, item 1).
 - A wipe would also need Auth0's users, Stripe's sandbox accounts, Cloudinary's folders and the live client's
   `vendorId` handled by hand: the client re-invited, or its ID re-seeded.
 
 ## Decided
 
-- Ordering's events carry the vendor in metadata only, ADR 0014 (item 1, `docs/VENDOR-IN-METADATA-SPECS.md`): one
-  event type per red, by its shared builder; seven readers of a payload's `vendorId`, not five, move first.
 - `takesOrders` moves to Ordering when the legal identity has a context of its own (*Held for a trigger*).
 
 ## Recommended, not decided

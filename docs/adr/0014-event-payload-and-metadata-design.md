@@ -26,3 +26,12 @@ event metadata, attached by repositories at append time and read via
 - Metadata is the designated home for further cross-cutting context
   (causation, correlation, actor) without payload churn.
 - The duplication costs a few bytes per event; irrelevant at this volume.
+
+## Amendment, 2026-12-20: Ordering follows it
+
+Ordering's order and merchant events carried the vendor in their payloads as well. They no longer do, changed with
+no upcaster while production held no Ordering event (the owner's word, not checked by a query). `OrderBook` writes a
+payload's market and date from `VendorMarketDay.marketDay()`, and a reader rebuilds the day at its edge with
+`marketDayFrom(event.payload, vendorIdFrom(event))`. Stripe's own order metadata still names the vendor: it is not
+an event. Market Days' `Vendor` events and `StorefrontOpened` still carry it in their payloads, which production
+is taken to hold.
