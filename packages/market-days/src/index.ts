@@ -54,6 +54,7 @@ export * from './vendor-storefront-view';
 export * from './vendor-legal-identities';
 export * from './legal-notice';
 export * from './has-complete-legal-identity';
+export * from './find-vat-regime-of-vendor';
 export * from './vendor-legal-identity-view';
 export * from './subdomain-registry';
 export * from './vendor-accounts';
