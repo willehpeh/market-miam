@@ -172,7 +172,14 @@ function pauseOf(pause?: OnlineOrdersPause): PauseViewModel | undefined {
   if (!('kind' in pause)) {
     return { resumesAt: formatHour(pause.until) || null };
   }
-  return pause.kind === 'timed' ? { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))) } : undefined;
+  switch (pause.kind) {
+    case 'timed':
+      return { resumesAt: formatHour(PARIS_TIME.format(new Date(pause.until))) };
+    case 'until-resumed':
+      return { resumesAt: null };
+    case 'none':
+      return undefined;
+  }
 }
 
 function marketHours(market: UpcomingMarket): string {
