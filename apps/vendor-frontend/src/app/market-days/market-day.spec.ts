@@ -629,7 +629,7 @@ describe('MarketDays', () => {
   describe('the pause', () => {
     const today = '/api/market-days/market-1/2026-08-15';
     const pause = '/api/orders/today/market-1/pause';
-    const resume = `${today}/resume`;
+    const resume = '/api/orders/today/market-1/resume';
 
     it('posts a pause’s minutes to Ordering, then reads the day again', () => {
       facade.pause('market-1', '2026-08-15', 20);
@@ -650,7 +650,7 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: {}, items: [] });
     });
 
-    it('posts a resumption, then reads the day again', () => {
+    it('posts a resumption to Ordering, then reads the day again', () => {
       facade.resume('market-1', '2026-08-15');
 
       const req = httpCtrl.expectOne(resume);
