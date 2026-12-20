@@ -13,6 +13,7 @@ import { MarketDayNotTodayError } from './market-day-not-today.error';
 import { PausableDay } from './pausable-day';
 import { PausableOrders } from './pausable-orders';
 import { PauseLength } from './pause-length';
+import { VatRegime } from './vat-regime';
 
 export type Stand = {
   menu: Menu;
@@ -21,6 +22,7 @@ export type Stand = {
   opened: boolean;
   ended: boolean;
   takingOrders: boolean;
+  vatRegime: VatRegime;
   endsAt: Instant;
 };
 
@@ -42,7 +44,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (this.stand.ended) {
       return 'ended';
     }
-    if (!this.stand.takingOrders) {
+    if (!this.stand.takingOrders || !this.stand.vatRegime.takesOrders()) {
       return 'not-taking-orders';
     }
     if (this.paused) {
