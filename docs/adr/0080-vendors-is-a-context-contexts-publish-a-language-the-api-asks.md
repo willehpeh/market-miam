@@ -37,8 +37,8 @@ vendor who provides the legal identity and publishes at once is not refused by a
 
 **A value that crosses is plain, and each context has its own object for it.** The VAT regime crosses as a
 string. Vendors' `VatRegime` validates it and derives the VAT number; Market Days' refuses rates under the
-franchise or before a regime is declared; Ordering's kinds decide whether a vendor takes orders and whether its
-lines carry a rate.
+franchise or before a regime is declared; Ordering's `VatStanding` decides whether a vendor takes orders and whether
+its lines carry a rate.
 
 **Ordering decides whether a vendor takes orders**, from the regime Vendors answers and whether Market Days holds
 a usual VAT rate. `FindLiveMarketDay` no longer reads the legal identity.

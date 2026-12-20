@@ -7,7 +7,7 @@ import { FindVatRegimeOfVendor } from '@market-miam/vendors';
 import { Instant, LocalDate } from '@market-miam/common';
 import { Availability, Basket, BasketLineSnapshot, BasketRefusedError, MarketDayNotTodayError, OnlineOrdersPause, PauseUntilResumed, VendorMarketDay } from '@market-miam/ordering';
 import { MarketId, VendorId } from '@market-miam/shared-kernel';
-import { MarketDaysTradingDays } from './market-days-trading-days';
+import { UpstreamTradingDays } from './upstream-trading-days';
 
 const DATE = '2026-11-21';
 
@@ -46,11 +46,11 @@ const VENDOR_MARKET_DAY = new VendorMarketDay(new VendorId('vendor-1'), new Mark
 const NOON = new Instant(`${DATE}T11:00:00.000Z`);
 
 const tradingDayOf = (vatRegime: string | undefined, liveDay?: LiveMarketDay) =>
-  new MarketDaysTradingDays(new StubQueryGateway(liveDay, vatRegime)).on(VENDOR_MARKET_DAY);
+  new UpstreamTradingDays(new StubQueryGateway(liveDay, vatRegime)).on(VENDOR_MARKET_DAY);
 
 const tradingDayFor = (liveDay?: LiveMarketDay) => tradingDayOf('assujetti', liveDay);
 
-describe('Trading days, from Market Days’ live day', () => {
+describe('Trading days, from Market Days’ live day and the vendor’s VAT regime', () => {
   it('takes an order on a trading day whose menu has its dishes', async () => {
     expect((await tradingDayFor(trading)).availabilityOf(new Basket(lines).lines())).toBe('available');
   });

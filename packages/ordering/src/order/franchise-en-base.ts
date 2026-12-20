@@ -1,7 +1,7 @@
 import { OrderLine } from './order-line';
-import { VatRegime } from './vat-regime';
+import { VatStanding } from './vat-standing';
 
-export class FranchiseEnBase implements VatRegime {
+export class FranchiseEnBase implements VatStanding {
   takesOrders(): boolean {
     return true;
   }

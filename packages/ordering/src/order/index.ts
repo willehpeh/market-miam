@@ -57,5 +57,5 @@ export * from './order-for-customer';
 export * from './order-state';
 export * from './listed-order-line';
 export * from './order-at-the-stall';
-export * from './vat-regime';
-export * from './vat-regimes';
+export * from './vat-standing';
+export * from './vat-standings';

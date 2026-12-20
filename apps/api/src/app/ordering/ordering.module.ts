@@ -77,10 +77,10 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
-import { MarketDaysPaymentAccountRequests } from './market-days-payment-account-requests';
-import { MarketDaysPublishedStorefronts } from './market-days-published-storefronts';
-import { MarketDaysStalls } from './market-days-stalls';
-import { MarketDaysTradingDays } from './market-days-trading-days';
+import { UpstreamPaymentAccountRequests } from './upstream-payment-account-requests';
+import { UpstreamPublishedStorefronts } from './upstream-published-storefronts';
+import { UpstreamStalls } from './upstream-stalls';
+import { UpstreamTradingDays } from './upstream-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
 import { CheckoutAttempts } from './checkout-attempts';
 import { CheckoutController } from './checkout.controller';
@@ -125,7 +125,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     { provide: OrderBooks, useFactory: (events: VendorScopedEvents) => new OrderBooks(events), inject: [VendorScopedEvents] },
     { provide: OnlineOrdersPauses, useFactory: (events: VendorScopedEvents) => new OnlineOrdersPauses(events), inject: [VendorScopedEvents] },
     { provide: PaymentAccountNotices, useFactory: (store: EventStore) => new PaymentAccountNotices(store), inject: [EventStore] },
-    { provide: PublishedStorefronts, useClass: MarketDaysPublishedStorefronts },
+    { provide: PublishedStorefronts, useClass: UpstreamPublishedStorefronts },
     {
       provide: StorefrontAddresses,
       useFactory: (config: ConfigService) => new StorefrontAddresses(config.getOrThrow<string>('STOREFRONT_ADDRESS_PATTERN')),
@@ -141,8 +141,8 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (config: ConfigService) => new VendorAppAddresses(config.getOrThrow<string>('VENDOR_APP_URL')),
       inject: [ConfigService],
     },
-    { provide: TradingDays, useClass: MarketDaysTradingDays },
-    { provide: Stalls, useClass: MarketDaysStalls },
+    { provide: TradingDays, useClass: UpstreamTradingDays },
+    { provide: Stalls, useClass: UpstreamStalls },
     {
       provide: EmailsCustomers,
       useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses, orderBooks: OrderBooks) =>
@@ -152,7 +152,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     {
       provide: PaymentAccountRequests,
       useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new MarketDaysPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(commands, clock)),
+        new UpstreamPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(commands, clock)),
       inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, CommandGateway, Clock],
     },
     {
