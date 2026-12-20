@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { VendorAccounts } from '@market-miam/market-days';
+import { VendorAccounts } from '@market-miam/vendors';
 import { Accounts } from './accounts';
 import { Auth0Accounts } from './auth0-accounts';
 import { Auth0ManagementApi } from './auth0-management-api';

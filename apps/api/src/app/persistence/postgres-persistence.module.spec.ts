@@ -8,13 +8,15 @@ import {
   MarketScheduleViews,
   PostgresCatalogueViews,
   PostgresMarketScheduleViews,
-  PostgresSubdomainRegistry,
   PostgresVendorStorefrontViews,
+  VendorStorefrontViews,
+} from '@market-miam/market-days';
+import {
+  PostgresSubdomainRegistry,
   SubdomainRegistry,
   vendorPersonalDataFields,
   vendorKeyScopes,
-  VendorStorefrontViews,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { StaticTokenVerifier } from '@market-miam/auth';
 import { AuthModule } from '@market-miam/auth-nestjs';
 import { ApplicationEventStore } from '@market-miam/event-sourcing';

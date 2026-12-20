@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { Clock, SignInAddress } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { InviteVendor } from '@market-miam/market-days';
+import { InviteVendor } from '@market-miam/vendors';
 import { Accounts } from './accounts/accounts';
 
 export class EmailInUseError extends Error {

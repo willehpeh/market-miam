@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { EventStore } from '@market-miam/event-sourcing';
-import { InMemorySubdomainRegistry } from '@market-miam/market-days';
+import { InMemorySubdomainRegistry } from '@market-miam/vendors';
 import { bootApiTestApp, openStorefrontFor } from '../testing/api-test-app';
 
 describe('Publishing a storefront over HTTP', () => {

@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CommandGateway, DomainEvent, EventStore } from '@market-miam/event-sourcing';
-import { InMemorySubdomainRegistry, MarkItemAsSoldOut, SetMarketDayMenu } from '@market-miam/market-days';
+import { MarkItemAsSoldOut, SetMarketDayMenu } from '@market-miam/market-days';
+import { InMemorySubdomainRegistry } from '@market-miam/vendors';
 import { bootApiTestApp, fixedClock } from '../testing/api-test-app';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 

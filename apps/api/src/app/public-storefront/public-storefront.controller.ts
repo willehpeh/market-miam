@@ -1,7 +1,8 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common';
 import { Clock } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { CustomerStorefront, FindCustomerStorefront, FindLegalNotice, FindVendorAtSubdomain, LegalNotice } from '@market-miam/market-days';
+import { CustomerStorefront, FindCustomerStorefront } from '@market-miam/market-days';
+import { FindLegalNotice, FindVendorAtSubdomain, LegalNotice } from '@market-miam/vendors';
 import { FindOnlineOrdersPauseForCustomer, OnlineOrdersPauseView } from '@market-miam/ordering';
 
 type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;

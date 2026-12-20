@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindVatRegimeOfVendor, HasCompleteLegalIdentity, VatRegime, VendorLegalIdentities } from '@market-miam/market-days';
+import { VatRegime, VendorLegalIdentities } from '@market-miam/market-days';
+import { FindVatRegimeOfVendor, HasCompleteLegalIdentity } from '@market-miam/vendors';
 import { VendorId } from '@market-miam/shared-kernel';
 
 @Injectable()

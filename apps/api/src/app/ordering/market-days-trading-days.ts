@@ -1,7 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Instant } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindLiveMarketDay, FindVatRegimeOfVendor, LiveDish } from '@market-miam/market-days';
+import { FindLiveMarketDay, LiveDish } from '@market-miam/market-days';
+import { FindVatRegimeOfVendor } from '@market-miam/vendors';
 import {
   Choice,
   EndingDay,

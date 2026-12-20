@@ -9,19 +9,21 @@ import {
   InMemoryMarketScheduleViews,
   MarketDayViews,
   MarketDayViewStore,
-  InMemorySubdomainRegistry,
-  InMemoryVendorLegalIdentityViews,
   InMemoryVendorStorefrontViews,
   MarketPricesViews,
   MarketPricesViewStore,
   MarketScheduleViews,
   MarketScheduleViewStore,
-  SubdomainRegistry,
-  VendorLegalIdentityViews,
-  VendorLegalIdentityViewStore,
   VendorStorefrontViews,
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
+import {
+  InMemorySubdomainRegistry,
+  InMemoryVendorLegalIdentityViews,
+  SubdomainRegistry,
+  VendorLegalIdentityViews,
+  VendorLegalIdentityViewStore,
+} from '@market-miam/vendors';
 import {
   InMemoryMarketDayKeyStore,
   InMemoryMerchantViews,

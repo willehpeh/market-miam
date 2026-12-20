@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { InMemorySubdomainRegistry } from '@market-miam/market-days';
+import { InMemorySubdomainRegistry } from '@market-miam/vendors';
 import { bootApiTestApp } from './testing/api-test-app';
 import { seedDev } from './dev-seed';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { InMemorySubdomainRegistry } from '@market-miam/market-days';
+import { InMemorySubdomainRegistry } from '@market-miam/vendors';
 
 describe('InMemorySubdomainRegistry', () => {
   it('resolves a registered subdomain to its vendor', async () => {

@@ -1,4 +1,4 @@
-import { AccountOpening, Erasure, Invitation, VendorAccounts } from '@market-miam/market-days';
+import { AccountOpening, Erasure, Invitation, VendorAccounts } from '@market-miam/vendors';
 import { Auth0Users } from './auth0-users';
 
 // Vendors sign in on the passwordless email connection, and only there.

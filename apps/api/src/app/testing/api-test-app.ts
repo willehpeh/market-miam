@@ -6,15 +6,17 @@ import { Clock, Email, Instant, StubClock } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { EventStore } from '@market-miam/event-sourcing';
 import {
-  InMemorySubdomainRegistry,
-  InMemoryVendorAccounts,
   StorefrontOpened,
   StorefrontPublished,
   marketDaysPersonalDataFields,
+} from '@market-miam/market-days';
+import {
+  InMemorySubdomainRegistry,
+  InMemoryVendorAccounts,
   vendorPersonalDataFields,
   vendorKeyScopes,
   VendorAccounts,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { CustomerEmails, InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
 import { StaticTokenVerifier, type VerifiedVendor } from '@market-miam/auth';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';

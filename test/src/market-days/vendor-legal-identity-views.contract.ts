@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { VendorLegalIdentityView, VendorLegalIdentityViews, VendorLegalIdentityViewStore } from '@market-miam/market-days';
+import { VendorLegalIdentityView, VendorLegalIdentityViews, VendorLegalIdentityViewStore } from '@market-miam/vendors';
 
 type Store = VendorLegalIdentityViews & VendorLegalIdentityViewStore;
 

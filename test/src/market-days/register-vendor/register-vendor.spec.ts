@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { RegisterVendor, RegisterVendorHandler, VendorErasedError, VendorRegistered, Vendors } from '@market-miam/market-days';
+import { RegisterVendor, RegisterVendorHandler, VendorErasedError, VendorRegistered, Vendors } from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited, vendorRegistered, vendorStream } from '../vendor-events';
 import { TestRegisterVendor } from './test-data';

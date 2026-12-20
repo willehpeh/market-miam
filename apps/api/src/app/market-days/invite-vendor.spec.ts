@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { InMemoryVendorAccounts, InviteVendor } from '@market-miam/market-days';
+import { InMemoryVendorAccounts, InviteVendor } from '@market-miam/vendors';
 import { bootApiTestApp, FIXED_NOW } from '../testing/api-test-app';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 

@@ -1,5 +1,6 @@
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindSubdomainOfVendor, HasPublishedStorefront } from '@market-miam/market-days';
+import { HasPublishedStorefront } from '@market-miam/market-days';
+import { FindSubdomainOfVendor } from '@market-miam/vendors';
 import {
   DeliverableRequest,
   PaymentAccountRequest,

@@ -8,8 +8,14 @@ const commandBusOnlyInTheGateway = {
 
 const orderingAsksMarketDaysOnlyWhatItsContractNames = {
   name: '@market-miam/market-days',
-  allowImportNames: ['HasPublishedStorefront', 'FindVendorAtSubdomain', 'FindSubdomainOfVendor', 'FindLiveMarketDay', 'LiveMarketDay', 'LiveDish', 'FindStall', 'StallView', 'FindVendorLegalIdentity', 'FindVatRegimeOfVendor'],
+  allowImportNames: ['HasPublishedStorefront', 'FindLiveMarketDay', 'LiveMarketDay', 'LiveDish', 'FindStall', 'StallView'],
   message: 'Ordering reaches Market Days only through the queries Market Days offers it; add the query to this list when the contract grows.',
+};
+
+const orderingAsksVendorsOnlyWhatItsContractNames = {
+  name: '@market-miam/vendors',
+  allowImportNames: ['FindSubdomainOfVendor', 'FindVendorAtSubdomain', 'FindVendorLegalIdentity', 'FindVatRegimeOfVendor'],
+  message: 'Ordering reaches Vendors only through the queries Vendors offers it; add the query to this list when the contract grows.',
 };
 
 const marketDaysKnowsNothingOfOrdering = {
@@ -33,7 +39,7 @@ export default [
   {
     files: ['src/app/ordering/**/*.ts'],
     rules: {
-      ...restrictedImports(orderingAsksMarketDaysOnlyWhatItsContractNames),
+      ...restrictedImports(orderingAsksMarketDaysOnlyWhatItsContractNames, orderingAsksVendorsOnlyWhatItsContractNames),
       'no-restricted-syntax': ['error', spansOnlyThroughTraced, ...behaviourNeverChosenByType],
     },
   },

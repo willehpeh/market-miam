@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { EraseVendor } from '@market-miam/market-days';
+import { EraseVendor } from '@market-miam/vendors';
 import { bootApiTestApp, FIXED_NOW } from '../testing/api-test-app';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 

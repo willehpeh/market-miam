@@ -3,7 +3,7 @@ import {
   FindLegalNoticeHandler,
   InMemoryVendorLegalIdentityViews,
   VendorLegalIdentityView,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 
 const soleTrader: VendorLegalIdentityView = {
   siret: '73282932000074',

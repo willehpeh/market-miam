@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { HasCompleteLegalIdentity, HasCompleteLegalIdentityHandler, Vendors } from '@market-miam/market-days';
+import { HasCompleteLegalIdentity, HasCompleteLegalIdentityHandler, Vendors } from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
 

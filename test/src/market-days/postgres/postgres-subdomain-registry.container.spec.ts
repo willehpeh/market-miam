@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { PostgresSubdomainRegistry, SubdomainAlreadyAssignedError, SubdomainTakenError } from '@market-miam/market-days';
+import { PostgresSubdomainRegistry, SubdomainAlreadyAssignedError, SubdomainTakenError } from '@market-miam/vendors';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
 
 let pg: PostgresHarness;

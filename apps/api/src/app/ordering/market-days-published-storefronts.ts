@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindVendorAtSubdomain, HasPublishedStorefront } from '@market-miam/market-days';
+import { HasPublishedStorefront } from '@market-miam/market-days';
+import { FindVendorAtSubdomain } from '@market-miam/vendors';
 import { PublishedStorefronts, StorefrontNotPublishedError, Subdomain } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 

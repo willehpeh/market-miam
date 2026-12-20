@@ -8,7 +8,7 @@ import {
   SubjectKeys,
   KeyName,
 } from '@market-miam/event-sourcing';
-import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
+import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/vendors';
 
 // Guards the real registry against a silent typo: a mis-named field or event type
 // would leave PII plaintext at rest, and a plain round-trip test wouldn't notice

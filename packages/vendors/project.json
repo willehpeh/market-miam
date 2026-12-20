@@ -1,0 +1,11 @@
+{
+  "name": "vendors",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/vendors/src",
+  "projectType": "library",
+  "tags": ["scope:server", "type:context"],
+  "// targets": "to see all targets run: nx show project vendors --web",
+  "targets": {
+    "typecheck": {}
+  }
+}

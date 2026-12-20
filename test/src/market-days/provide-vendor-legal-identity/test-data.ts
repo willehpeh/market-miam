@@ -1,4 +1,4 @@
-import { ProvideVendorLegalIdentity } from '@market-miam/market-days';
+import { ProvideVendorLegalIdentity } from '@market-miam/vendors';
 
 export class TestProvideVendorLegalIdentity {
   static valid(): ProvideVendorLegalIdentity {

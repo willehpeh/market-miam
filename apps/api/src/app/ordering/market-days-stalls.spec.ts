@@ -2,7 +2,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { FindStall, FindSubdomainOfVendor, FindVendorLegalIdentity } from '@market-miam/market-days';
+import { FindStall } from '@market-miam/market-days';
+import { FindSubdomainOfVendor, FindVendorLegalIdentity } from '@market-miam/vendors';
 import { VendorMarketDay } from '@market-miam/ordering';
 import { MarketDaysStalls } from './market-days-stalls';
 
