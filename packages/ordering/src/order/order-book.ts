@@ -19,6 +19,7 @@ import { PaymentLedger } from './payment-ledger';
 import { Amount } from './amount';
 import { OrderForCustomer } from './order-for-customer';
 import { PlacedOrder } from './placed-order';
+import { OrderBookPart } from './order-book-part';
 import { CheckedOutOrder } from './checked-out-order';
 import { UnplacedOrder } from './unplaced-order';
 
@@ -111,7 +112,7 @@ export class OrderBook extends Aggregate {
 
   recordRefund(orderId: OrderId, refundId: RefundId, amount: Amount, refundedAt: Instant) {
     this._payments.recordRefund(orderId, refundId, amount, refundedAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
     if (this._payments.isRefundedInFull(orderId)) {
       this.checkedOutOrder(orderId).refundInFull(refundedAt);
     }
@@ -120,24 +121,24 @@ export class OrderBook extends Aggregate {
 
   recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: Amount, failedAt: Instant) {
     this._payments.recordRefundFailure(orderId, refundId, amount, failedAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
   }
 
   recordDispute(orderId: OrderId, disputeId: DisputeId, amount: Amount, disputedAt: Instant) {
     this._payments.recordDispute(orderId, disputeId, amount, disputedAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
     this.checkedOutOrder(orderId).dispute(disputedAt);
     this.raiseFromPlacedOrders();
   }
 
   recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
     this._payments.recordDisputeWon(orderId, disputeId, wonAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
   }
 
   recordDisputeLost(orderId: OrderId, disputeId: DisputeId, lostAt: Instant) {
     this._payments.recordDisputeLost(orderId, disputeId, lostAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
@@ -165,7 +166,7 @@ export class OrderBook extends Aggregate {
       return;
     }
     this._payments.recordHoldRelease(orderId, releasedAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
     this.checkedOutOrder(orderId).release(releasedAt);
     this.raiseFromPlacedOrders();
   }
@@ -253,21 +254,18 @@ export class OrderBook extends Aggregate {
 
   private recordCaptureByHand(orderId: OrderId, amount: Amount, capturedAt: Instant) {
     this._payments.recordCaptureByHand(orderId, amount, capturedAt);
-    this.raiseFromLedger();
+    this.raiseFrom(this._payments);
     this.checkedOutOrder(orderId).captureByHand(capturedAt);
     this.raiseFromPlacedOrders();
   }
 
   private raiseFromPlacedOrders() {
-    this.placedOrders().forEach((order) => {
-      order.raisedEvents().forEach((event) => this.raise(event));
-      order.purgeRaisedEvents();
-    });
+    this.placedOrders().forEach((order) => this.raiseFrom(order));
   }
 
-  private raiseFromLedger() {
-    this._payments.raisedEvents().forEach((event) => this.raise(event));
-    this._payments.purgeRaisedEvents();
+  private raiseFrom(part: OrderBookPart) {
+    part.raisedEvents().forEach((event) => this.raise(event));
+    part.purgeRaisedEvents();
   }
 
   private placedOrders(): PlacedOrder[] {
