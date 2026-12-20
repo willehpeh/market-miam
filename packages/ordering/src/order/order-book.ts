@@ -598,7 +598,8 @@ export class OrderBook extends Aggregate {
     return {
       type: 'OrderNotPlaced',
       payload: {
-        ...this._day.value(),
+        marketId: this._day.marketId().value(),
+        date: this._day.date().value(),
         orderId: held.orderId.value(),
         lines: held.lines.map((line) => line.snapshot()),
         paymentId: held.paymentId.value(),
