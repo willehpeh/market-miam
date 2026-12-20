@@ -142,9 +142,9 @@ describe('Recording a payment over HTTP', () => {
   });
 
   it.each([
-    ['won', 'DisputeWon', 'wonAt'],
-    ['lost', 'DisputeLost', 'lostAt'],
-  ] as const)('records a dispute %s from Stripe’s thin v1.charge.dispute.closed', async (state, type, time) => {
+    ['won', 'DisputeWon', 'wonAt', {}],
+    ['lost', 'DisputeLost', 'lostAt', { vendorId: 'acme-bakery' }],
+  ] as const)('records a dispute %s from Stripe’s thin v1.charge.dispute.closed', async (state, type, time, vendor) => {
     const accountId = await aPaymentTakenByHand();
     payments.showDispute({ disputeId: 'du_test_1', paymentId: 'pi_test_1', amount: 3800, state: 'open' });
     await new StripeEvents(app).disputeChanged('evt_test_4', 'v1.charge.dispute.funds_withdrawn', 'du_test_1', accountId).expect(200);
@@ -154,7 +154,7 @@ describe('Recording a payment over HTTP', () => {
 
     expect(await new EventLog(app).ofType(type)).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', disputeId: 'du_test_1', [time]: FIXED_NOW },
+        payload: { ...vendor, orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', disputeId: 'du_test_1', [time]: FIXED_NOW },
       }),
     ]);
   });
