@@ -9,6 +9,11 @@
       "ms": 159,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 151,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/admin-frontend/src/app/app.spec.ts": [
@@ -20,6 +25,11 @@
     {
       "ms": 31,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 50,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -33,6 +43,11 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/admin-frontend/src/app/core/auth/auth.spec.ts": [
@@ -44,6 +59,11 @@
     {
       "ms": 22,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 25,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -57,6 +77,11 @@
       "ms": 10,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/admin-frontend/src/app/erasures/erasures.spec.ts": [
@@ -68,6 +93,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -81,6 +111,11 @@
       "ms": 32,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 22,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/admin-frontend/src/app/operator/operator-fakes.spec.ts": [
@@ -92,6 +127,11 @@
     {
       "ms": 17,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -105,6 +145,11 @@
       "ms": 524,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 593,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/concurrency-conflict.spec.ts": [
@@ -116,6 +161,11 @@
     {
       "ms": 196,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 164,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -129,6 +179,11 @@
       "ms": 3473,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 3504,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/dev-seed.spec.ts": [
@@ -140,6 +195,11 @@
     {
       "ms": 267,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 323,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -153,6 +213,11 @@
       "ms": 10,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/event-sourcing/poll-schedule.spec.ts": [
@@ -164,6 +229,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -177,6 +247,11 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/event-sourcing/subscription-health.spec.ts": [
@@ -188,6 +263,11 @@
     {
       "ms": 308,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 231,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -201,6 +281,11 @@
       "ms": 198,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 160,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/event-sourcing/tracing/command-gateway.spec.ts": [
@@ -212,6 +297,11 @@
     {
       "ms": 526,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 377,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -225,6 +315,11 @@
       "ms": 187,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 164,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/event-sourcing/tracing/polling-subscription.tracing.spec.ts": [
@@ -236,6 +331,11 @@
     {
       "ms": 28,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 19,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -249,6 +349,11 @@
       "ms": 142,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 142,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/event-sourcing/tracing/query-gateway.spec.ts": [
@@ -260,6 +365,11 @@
     {
       "ms": 295,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 188,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -273,6 +383,11 @@
       "ms": 181,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 180,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-day.scenario.ts": [
@@ -284,6 +399,11 @@
     {
       "ms": 11527,
       "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 10844,
+      "takenAt": "2026-12-20",
       "machine": "GitHub’s runner"
     }
   ],
@@ -302,6 +422,11 @@
       "ms": 2703,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 2850,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/market-days/catalogue-photo-signature.spec.ts": [
@@ -313,6 +438,11 @@
     {
       "ms": 197,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 178,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -326,6 +456,11 @@
       "ms": 269,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 288,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/catalogue.spec.ts": [
@@ -338,41 +473,10 @@
       "ms": 1202,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/erase-vendor.spec.ts": [
-    {
-      "ms": 546,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 647,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/invite-vendor.spec.ts": [
-    {
-      "ms": 116,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 157,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/legal-identity.spec.ts": [
-    {
-      "ms": 378,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 471,
-      "takenAt": "2026-12-16",
+      "ms": 1154,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -386,6 +490,11 @@
       "ms": 576,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 505,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-day-bilan.spec.ts": [
@@ -397,6 +506,11 @@
     {
       "ms": 494,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 516,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -410,6 +524,11 @@
       "ms": 609,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 595,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-day-menu.spec.ts": [
@@ -422,17 +541,10 @@
       "ms": 399,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/market-day-pause.spec.ts": [
-    {
-      "ms": 415,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 433,
-      "takenAt": "2026-12-16",
+      "ms": 382,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -446,6 +558,11 @@
       "ms": 195,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 173,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-day-rebuild.spec.ts": [
@@ -457,6 +574,11 @@
     {
       "ms": 200,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 168,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -470,6 +592,11 @@
       "ms": 416,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 332,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-day-upcoming.spec.ts": [
@@ -481,6 +608,11 @@
     {
       "ms": 225,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 198,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -494,6 +626,11 @@
       "ms": 206,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 188,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-prices.spec.ts": [
@@ -505,6 +642,11 @@
     {
       "ms": 813,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 738,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -518,6 +660,11 @@
       "ms": 274,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 221,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/market-schedule.spec.ts": [
@@ -530,17 +677,10 @@
       "ms": 687,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/public-storefront.spec.ts": [
-    {
-      "ms": 968,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 1107,
-      "takenAt": "2026-12-16",
+      "ms": 628,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -554,17 +694,10 @@
       "ms": 354,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/shred-sweep.spec.ts": [
-    {
-      "ms": 125,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 160,
-      "takenAt": "2026-12-16",
+      "ms": 341,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -578,6 +711,11 @@
       "ms": 245,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 224,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/storefront-cover-photo-signature.spec.ts": [
@@ -589,6 +727,11 @@
     {
       "ms": 189,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 188,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -602,6 +745,11 @@
       "ms": 192,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 186,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/storefront-edit.spec.ts": [
@@ -613,6 +761,11 @@
     {
       "ms": 188,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 159,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -626,6 +779,11 @@
       "ms": 236,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 212,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/storefront-projection.spec.ts": [
@@ -637,6 +795,11 @@
     {
       "ms": 213,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 144,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -650,6 +813,11 @@
       "ms": 329,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 325,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/storefront-rebuild.spec.ts": [
@@ -661,6 +829,11 @@
     {
       "ms": 222,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 186,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -674,6 +847,11 @@
       "ms": 316,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 256,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/market-days/variant-ids.spec.ts": [
@@ -685,6 +863,11 @@
     {
       "ms": 211,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 174,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -698,17 +881,10 @@
       "ms": 310,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/market-days/vendor-registration.spec.ts": [
-    {
-      "ms": 139,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 243,
-      "takenAt": "2026-12-16",
+      "ms": 249,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -722,6 +898,11 @@
       "ms": 144,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 110,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ops/accounts/auth0-accounts.spec.ts": [
@@ -733,6 +914,11 @@
     {
       "ms": 139,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 90,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -746,6 +932,11 @@
       "ms": 114,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 78,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ops/accounts/auth0-vendor-accounts.spec.ts": [
@@ -757,6 +948,11 @@
     {
       "ms": 90,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 60,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -770,6 +966,11 @@
       "ms": 138,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 100,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ops/ops.spec.ts": [
@@ -781,6 +982,11 @@
     {
       "ms": 934,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 769,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -794,6 +1000,11 @@
       "ms": 966,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 903,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/attempt-windows.spec.ts": [
@@ -806,6 +1017,18 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/brevo-api.contract.spec.ts": [
+    {
+      "ms": 46,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/brevo/brevo-api.sandbox.ts": [
@@ -813,6 +1036,67 @@
       "ms": 1019,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 1181,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/brevo-customer-emails.spec.ts": [
+    {
+      "ms": 121,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-ended-email.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-handed-over-without-code-email.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-left-uncollected-email.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-paid-email.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-received-email.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/order-refunded-email.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/brevo/refund-made-email.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/checkout-attempts.spec.ts": [
@@ -824,6 +1108,11 @@
     {
       "ms": 8,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -837,6 +1126,11 @@
       "ms": 1725,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1551,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/closing-the-day.spec.ts": [
@@ -848,6 +1142,11 @@
     {
       "ms": 401,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 375,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -861,6 +1160,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/customer-details-erasure.spec.ts": [
@@ -872,6 +1176,18 @@
     {
       "ms": 272,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 228,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/customer-emails.spec.ts": [
+    {
+      "ms": 742,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -885,17 +1201,17 @@
       "ms": 1376,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/api/src/app/ordering/market-days-trading-days.spec.ts": [
-    {
-      "ms": 9,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 10,
-      "takenAt": "2026-12-16",
+      "ms": 1109,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/online-orders-pause.spec.ts": [
+    {
+      "ms": 378,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -909,6 +1225,11 @@
       "ms": 747,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 885,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/order-holds.spec.ts": [
@@ -920,6 +1241,11 @@
     {
       "ms": 698,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 598,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -933,6 +1259,11 @@
       "ms": 749,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 739,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/payment-account-registration.spec.ts": [
@@ -944,6 +1275,11 @@
     {
       "ms": 526,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 436,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -957,6 +1293,11 @@
       "ms": 662,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 736,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/payment-events-subscription.spec.ts": [
@@ -968,6 +1309,11 @@
     {
       "ms": 153,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 123,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -981,6 +1327,11 @@
       "ms": 1296,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1136,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/random-collection-codes.spec.ts": [
@@ -992,6 +1343,11 @@
     {
       "ms": 2,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1005,6 +1361,11 @@
       "ms": 311,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 268,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe-account-notices.spec.ts": [
@@ -1016,6 +1377,11 @@
     {
       "ms": 286,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 257,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1029,6 +1395,11 @@
       "ms": 2,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/fake-event-destinations.contract.spec.ts": [
@@ -1040,6 +1411,11 @@
     {
       "ms": 2,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1053,6 +1429,11 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/signing-secret.spec.ts": [
@@ -1064,6 +1445,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1077,6 +1463,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-event-destinations.contract.spec.ts": [
@@ -1088,6 +1479,11 @@
     {
       "ms": 33,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 30,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1106,6 +1502,11 @@
       "ms": 676,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 911,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-event-destinations.spec.ts": [
@@ -1118,6 +1519,11 @@
       "ms": 61,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 63,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-payment-accounts.contract.spec.ts": [
@@ -1129,6 +1535,11 @@
     {
       "ms": 118,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 106,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1147,6 +1558,11 @@
       "ms": 96713,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 89782,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-payment-accounts.spec.ts": [
@@ -1159,6 +1575,11 @@
       "ms": 274,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 224,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-payments.contract.spec.ts": [
@@ -1170,6 +1591,11 @@
     {
       "ms": 307,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 320,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1188,6 +1614,11 @@
       "ms": 67310,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 67101,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/ordering/stripe/stripe-payments.spec.ts": [
@@ -1199,6 +1630,11 @@
     {
       "ms": 662,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 476,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1212,6 +1648,11 @@
       "ms": 109,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 76,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/stripe/subscribes-to-payment-events.spec.ts": [
@@ -1223,6 +1664,11 @@
     {
       "ms": 224,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 212,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1236,6 +1682,11 @@
       "ms": 423,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 470,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/ordering/todays-orders.spec.ts": [
@@ -1247,6 +1698,25 @@
     {
       "ms": 480,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 569,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/upstream-stalls.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/ordering/upstream-trading-days.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1260,6 +1730,11 @@
       "ms": 229,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 225,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/persistence/postgres-persistence.module.spec.ts": [
@@ -1271,6 +1746,18 @@
     {
       "ms": 129,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 95,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/public-storefront/public-storefront.spec.ts": [
+    {
+      "ms": 1060,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1284,6 +1771,11 @@
       "ms": 4602,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 4643,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
     }
   ],
   "apps/api/src/app/request-shape.spec.ts": [
@@ -1295,6 +1787,11 @@
     {
       "ms": 1207,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 1059,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1308,6 +1805,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/signed-uploads/cloudinary-signature.spec.ts": [
@@ -1319,6 +1821,11 @@
     {
       "ms": 2,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1332,12 +1839,22 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/app/stripe-troubles.scenario.ts": [
     {
       "ms": 5605,
       "takenAt": "2026-12-19",
+      "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 5684,
+      "takenAt": "2026-12-20",
       "machine": "GitHub’s runner"
     }
   ],
@@ -1350,6 +1867,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1368,6 +1890,46 @@
       "ms": 8415,
       "takenAt": "2026-12-19",
       "machine": "GitHub’s runner"
+    },
+    {
+      "ms": 3531,
+      "takenAt": "2026-12-20",
+      "machine": "GitHub’s runner"
+    }
+  ],
+  "apps/api/src/app/vendors/erase-vendor.spec.ts": [
+    {
+      "ms": 563,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/vendors/invite-vendor.spec.ts": [
+    {
+      "ms": 154,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/vendors/legal-identity.spec.ts": [
+    {
+      "ms": 479,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/vendors/shred-sweep.spec.ts": [
+    {
+      "ms": 125,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/api/src/app/vendors/vendor-registration.spec.ts": [
+    {
+      "ms": 169,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/api/src/poll-sampler.spec.ts": [
@@ -1379,6 +1941,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1392,6 +1959,18 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/app.routes.server.spec.ts": [
+    {
+      "ms": 0,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/app.routes.spec.ts": [
@@ -1403,6 +1982,11 @@
     {
       "ms": 399,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 837,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1416,6 +2000,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/basket/basket-fakes.spec.ts": [
@@ -1427,6 +2016,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1440,6 +2034,11 @@
       "ms": 652,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 415,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/basket/basket.spec.ts": [
@@ -1451,6 +2050,11 @@
     {
       "ms": 113,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 133,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1464,6 +2068,11 @@
       "ms": 650,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 606,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/cgv/cgv-page.spec.ts": [
@@ -1475,6 +2084,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1488,6 +2102,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/layout/storefront-layout.spec.ts": [
@@ -1499,6 +2118,11 @@
     {
       "ms": 34,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 24,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1512,6 +2136,32 @@
       "ms": 62,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 32,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/order/order-frame.spec.ts": [
+    {
+      "ms": 1,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/order/order-page.spec.ts": [
+    {
+      "ms": 162,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/customer-frontend/src/app/storefront/order/order.spec.ts": [
+    {
+      "ms": 54,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/ordering/ordering.spec.ts": [
@@ -1523,6 +2173,11 @@
     {
       "ms": 632,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 686,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1536,6 +2191,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 17,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/storefront-page.spec.ts": [
@@ -1547,6 +2207,11 @@
     {
       "ms": 1342,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 1335,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1560,6 +2225,11 @@
       "ms": 15,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/customer-frontend/src/app/storefront/storefront.spec.ts": [
@@ -1571,6 +2241,11 @@
     {
       "ms": 49,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 52,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1584,6 +2259,11 @@
       "ms": 43,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 34,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/catalogue/add-item.spec.ts": [
@@ -1595,6 +2275,11 @@
     {
       "ms": 2394,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2793,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1608,6 +2293,11 @@
       "ms": 132,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 122,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/catalogue/catalogue-page.spec.ts": [
@@ -1619,6 +2309,11 @@
     {
       "ms": 31,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 25,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1632,6 +2327,11 @@
       "ms": 500,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 442,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/catalogue/reorder-items.spec.ts": [
@@ -1643,6 +2343,11 @@
     {
       "ms": 68,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 50,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1656,6 +2361,11 @@
       "ms": 10,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/core/auth/authenticated.guard.spec.ts": [
@@ -1667,6 +2377,11 @@
     {
       "ms": 27,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 18,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1680,6 +2395,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/core/cloudinary-url.pipe.spec.ts": [
@@ -1691,6 +2411,11 @@
     {
       "ms": 0,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 0,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1704,6 +2429,11 @@
       "ms": 44,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 35,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/core/layout.spec.ts": [
@@ -1715,6 +2445,11 @@
     {
       "ms": 50,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 37,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1728,6 +2463,18 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/core/web.now.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/dashboard/dashboard.spec.ts": [
@@ -1739,6 +2486,11 @@
     {
       "ms": 2066,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 1689,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1752,6 +2504,11 @@
       "ms": 26,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 25,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/legal-identity/legal-identity-form.spec.ts": [
@@ -1763,6 +2520,11 @@
     {
       "ms": 1867,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 1747,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1776,6 +2538,11 @@
       "ms": 48,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 41,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/legal-identity/recherche-entreprises.company-registry.spec.ts": [
@@ -1787,6 +2554,32 @@
     {
       "ms": 12,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/live-stand/live-screen.spec.ts": [
+    {
+      "ms": 2267,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/live-stand/live-stand.spec.ts": [
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "apps/vendor-frontend/src/app/live-stand/todays-orders.polling.spec.ts": [
+    {
+      "ms": 17,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1800,17 +2593,10 @@
       "ms": 202,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/vendor-frontend/src/app/market-days/live-screen/live-screen.spec.ts": [
-    {
-      "ms": 306,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 652,
-      "takenAt": "2026-12-16",
+      "ms": 125,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1824,6 +2610,11 @@
       "ms": 475,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 369,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/market-days/menu-editor.spec.ts": [
@@ -1835,6 +2626,11 @@
     {
       "ms": 266,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 186,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1848,6 +2644,11 @@
       "ms": 32,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 28,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/market-prices/price-editor.spec.ts": [
@@ -1859,6 +2660,11 @@
     {
       "ms": 258,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 283,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1872,6 +2678,11 @@
       "ms": 705,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 545,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/markets/market-schedule.spec.ts": [
@@ -1883,6 +2694,11 @@
     {
       "ms": 169,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 158,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1896,6 +2712,11 @@
       "ms": 98,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 67,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/onboarding/onboarding.launch.spec.ts": [
@@ -1907,6 +2728,11 @@
     {
       "ms": 265,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 195,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1920,6 +2746,11 @@
       "ms": 28,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 33,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/onboarding/welcome.spec.ts": [
@@ -1931,6 +2762,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1944,17 +2780,10 @@
       "ms": 1,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "apps/vendor-frontend/src/app/orders/orders.polling.spec.ts": [
-    {
-      "ms": 14,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 19,
-      "takenAt": "2026-12-16",
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1968,6 +2797,11 @@
       "ms": 19,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 119,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/payment-account/account-prefill.spec.ts": [
@@ -1979,6 +2813,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -1992,6 +2831,11 @@
       "ms": 20,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 19,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/payment-account/connect-stripe-screen.spec.ts": [
@@ -2003,6 +2847,11 @@
     {
       "ms": 75,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 84,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2016,6 +2865,11 @@
       "ms": 1,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/payment-account/payment-account.spec.ts": [
@@ -2027,6 +2881,11 @@
     {
       "ms": 71,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 50,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2040,6 +2899,11 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/qr-code/branded-qr-code.spec.ts": [
@@ -2051,6 +2915,11 @@
     {
       "ms": 152,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 115,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2064,6 +2933,11 @@
       "ms": 162,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 172,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/selling-record/selling-record.spec.ts": [
@@ -2075,6 +2949,11 @@
     {
       "ms": 27,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 20,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2088,6 +2967,11 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/storefront/photo-downscale.spec.ts": [
@@ -2099,6 +2983,11 @@
     {
       "ms": 1,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 0,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2112,6 +3001,11 @@
       "ms": 188,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 210,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/storefront/storefront.spec.ts": [
@@ -2123,6 +3017,11 @@
     {
       "ms": 150,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 70,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2136,6 +3035,11 @@
       "ms": 262,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 186,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "apps/vendor-frontend/src/app/vat-rates/vat-rates.routes.spec.ts": [
@@ -2147,6 +3051,11 @@
     {
       "ms": 30,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 25,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2160,6 +3069,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/auth/auth.integration.spec.ts": [
@@ -2171,6 +3085,11 @@
     {
       "ms": 162,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 106,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2184,6 +3103,11 @@
       "ms": 642,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 531,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/auth/auth0-token-verifier.spec.ts": [
@@ -2195,6 +3119,11 @@
     {
       "ms": 434,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 460,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2208,6 +3137,11 @@
       "ms": 79,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 65,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/auth/operator-auth.integration.spec.ts": [
@@ -2219,6 +3153,11 @@
     {
       "ms": 177,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 126,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2232,6 +3171,11 @@
       "ms": 85,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 53,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/common/date-clock.spec.ts": [
@@ -2243,6 +3187,11 @@
     {
       "ms": 2,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2256,6 +3205,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/common/image-reference.spec.ts": [
@@ -2267,6 +3221,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2280,6 +3239,11 @@
       "ms": 25,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 22,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/common/local-date-time.spec.ts": [
@@ -2291,6 +3255,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2304,6 +3273,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/common/local-time.spec.ts": [
@@ -2315,6 +3289,11 @@
     {
       "ms": 5,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2328,6 +3307,11 @@
       "ms": 2,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/common/url.spec.ts": [
@@ -2339,6 +3323,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2352,6 +3341,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 14,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/application.event-store.spec.ts": [
@@ -2363,6 +3357,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2376,6 +3375,11 @@
       "ms": 99,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 73,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/checkpointed-projection.decorator.spec.ts": [
@@ -2387,6 +3391,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2400,6 +3409,11 @@
       "ms": 6,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/in-memory-data-encryption-key-store.contract.spec.ts": [
@@ -2411,6 +3425,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2424,6 +3443,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/in-memory-event-store.contract.spec.ts": [
@@ -2435,6 +3459,11 @@
     {
       "ms": 12,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2448,6 +3477,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/in-memory-event-store.seeding.spec.ts": [
@@ -2459,6 +3493,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2472,6 +3511,18 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/event-sourcing/key-name.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/lineage.spec.ts": [
@@ -2483,6 +3534,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2496,6 +3552,11 @@
       "ms": 6,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/polling-subscription.contract.spec.ts": [
@@ -2507,6 +3568,11 @@
     {
       "ms": 11,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2520,6 +3586,11 @@
       "ms": 106,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 96,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/postgres-unit-of-work.spec.ts": [
@@ -2531,6 +3602,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 15,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2544,6 +3620,11 @@
       "ms": 513,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 426,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/postgres/postgres-event-store.container.spec.ts": [
@@ -2555,6 +3636,11 @@
     {
       "ms": 612,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 583,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2568,6 +3654,11 @@
       "ms": 1323,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 1251,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/postgres/postgres-subscription.container.spec.ts": [
@@ -2579,6 +3670,11 @@
     {
       "ms": 364,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 331,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2592,6 +3688,11 @@
       "ms": 31,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 28,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/event-sourcing/shredding-event-store.contract.spec.ts": [
@@ -2603,6 +3704,11 @@
     {
       "ms": 13,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2616,17 +3722,10 @@
       "ms": 26,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days-to-ordering/market-days-to-ordering.spec.ts": [
-    {
-      "ms": 14,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 9,
-      "takenAt": "2026-12-16",
+      "ms": 21,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2640,6 +3739,11 @@
       "ms": 18,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/amend-market-schedule/amend-market-schedule.spec.ts": [
@@ -2652,17 +3756,10 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/assign-subdomain/assign-subdomain.spec.ts": [
-    {
-      "ms": 12,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 19,
-      "takenAt": "2026-12-16",
+      "ms": 7,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2676,6 +3773,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/catalogue-view/catalogue-view.spec.ts": [
@@ -2687,6 +3789,11 @@
     {
       "ms": 12,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2700,6 +3807,11 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/catalogue-view/in-memory-catalogue-views.contract.spec.ts": [
@@ -2711,6 +3823,11 @@
     {
       "ms": 11,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2724,6 +3841,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/close-market-day/close-market-day.spec.ts": [
@@ -2736,17 +3858,10 @@
       "ms": 11,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/closes-vendor-accounts/closes-vendor-accounts.spec.ts": [
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 5,
-      "takenAt": "2026-12-16",
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2760,6 +3875,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/declare-absence/declare-absence.spec.ts": [
@@ -2771,6 +3891,11 @@
     {
       "ms": 8,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2784,29 +3909,17 @@
       "ms": 6,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/erase-vendor/erase-vendor.spec.ts": [
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
       "ms": 6,
-      "takenAt": "2026-12-16",
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
-  "test/src/market-days/erases-vendors/erases-vendors.spec.ts": [
+  "test/src/market-days/find-stall/find-stall.spec.ts": [
     {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 6,
-      "takenAt": "2026-12-16",
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2820,29 +3933,10 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/in-memory-vendor-accounts.contract.spec.ts": [
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/in-memory-vendor-legal-identity-views.contract.spec.ts": [
     {
       "ms": 4,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 6,
-      "takenAt": "2026-12-16",
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2856,17 +3950,10 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/invite-vendor/invite-vendor.spec.ts": [
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 6,
-      "takenAt": "2026-12-16",
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2880,6 +3967,11 @@
       "ms": 30,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 23,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/mark-item-as-available/mark-item-as-available.spec.ts": [
@@ -2891,6 +3983,11 @@
     {
       "ms": 15,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 15,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2904,6 +4001,11 @@
       "ms": 21,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 19,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/mark-variant-as-available/mark-variant-as-available.spec.ts": [
@@ -2915,6 +4017,11 @@
     {
       "ms": 16,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2928,6 +4035,11 @@
       "ms": 16,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 17,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/market-day-view/in-memory-market-day-views.contract.spec.ts": [
@@ -2939,6 +4051,11 @@
     {
       "ms": 12,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2952,6 +4069,18 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/market-days/market-days-personal-data-fields.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/market-prices-view/in-memory-market-prices-views.contract.spec.ts": [
@@ -2963,6 +4092,11 @@
     {
       "ms": 5,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -2976,6 +4110,11 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/market-schedule-view/find-market-day.spec.ts": [
@@ -2987,6 +4126,11 @@
     {
       "ms": 18,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 11,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3000,6 +4144,11 @@
       "ms": 19,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 16,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/market-schedule-view/find-upcoming-market-days.spec.ts": [
@@ -3011,6 +4160,11 @@
     {
       "ms": 46,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 32,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3024,6 +4178,11 @@
       "ms": 3,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/market-schedule-view/in-memory-market-schedule-views.contract.spec.ts": [
@@ -3035,6 +4194,11 @@
     {
       "ms": 7,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3048,6 +4212,11 @@
       "ms": 11,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/open-storefront/open-storefront.spec.ts": [
@@ -3059,6 +4228,11 @@
     {
       "ms": 5,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3072,29 +4246,10 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/opens-vendor-accounts/opens-vendor-accounts.spec.ts": [
-    {
-      "ms": 8,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 12,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/pause-online-orders/pause-online-orders.spec.ts": [
-    {
-      "ms": 14,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 20,
-      "takenAt": "2026-12-16",
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3108,6 +4263,11 @@
       "ms": 469,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 426,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/postgres/postgres-market-day-views.container.spec.ts": [
@@ -3119,6 +4279,11 @@
     {
       "ms": 646,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 506,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3132,6 +4297,11 @@
       "ms": 184,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 159,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/postgres/postgres-market-schedule-views.container.spec.ts": [
@@ -3144,29 +4314,10 @@
       "ms": 237,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/postgres/postgres-subdomain-registry.container.spec.ts": [
-    {
-      "ms": 198,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 321,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/postgres/postgres-vendor-legal-identity-views.container.spec.ts": [
-    {
-      "ms": 70,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 100,
-      "takenAt": "2026-12-16",
+      "ms": 251,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3180,6 +4331,11 @@
       "ms": 262,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 284,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/postgres/transactional-processor.container.spec.ts": [
@@ -3191,6 +4347,11 @@
     {
       "ms": 113,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 83,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3204,17 +4365,10 @@
       "ms": 147,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/provide-vendor-legal-identity/provide-vendor-legal-identity.spec.ts": [
-    {
-      "ms": 12,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 15,
-      "takenAt": "2026-12-16",
+      "ms": 130,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3228,6 +4382,11 @@
       "ms": 13,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 15,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/record-bilan/record-bilan.spec.ts": [
@@ -3240,29 +4399,10 @@
       "ms": 18,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/record-vendor-account-closed/record-vendor-account-closed.spec.ts": [
-    {
-      "ms": 8,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 9,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/record-vendor-account-opened/record-vendor-account-opened.spec.ts": [
-    {
-      "ms": 9,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 8,
-      "takenAt": "2026-12-16",
+      "ms": 14,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3276,17 +4416,10 @@
       "ms": 16,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/register-vendor/register-vendor.spec.ts": [
-    {
-      "ms": 5,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 6,
-      "takenAt": "2026-12-16",
+      "ms": 14,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3300,6 +4433,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/reorder-items/reorder-items.spec.ts": [
@@ -3312,17 +4450,10 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/resume-online-orders/resume-online-orders.spec.ts": [
-    {
-      "ms": 9,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 11,
-      "takenAt": "2026-12-16",
+      "ms": 7,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3336,6 +4467,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/revise-item/revise-item.spec.ts": [
@@ -3347,6 +4483,11 @@
     {
       "ms": 12,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3360,6 +4501,11 @@
       "ms": 10,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/set-market-day-menu/set-market-day-menu.spec.ts": [
@@ -3371,6 +4517,11 @@
     {
       "ms": 18,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 17,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3384,6 +4535,11 @@
       "ms": 17,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 15,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/set-storefront-cover-photo/set-storefront-cover-photo.spec.ts": [
@@ -3395,6 +4551,11 @@
     {
       "ms": 8,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3408,6 +4569,11 @@
       "ms": 10,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/market-days/show-carte-prices/show-carte-prices.spec.ts": [
@@ -3420,89 +4586,17 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/subdomain-registry/blueprint-hosts.spec.ts": [
-    {
-      "ms": 3,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
     },
     {
-      "ms": 4,
-      "takenAt": "2026-12-16",
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
-  "test/src/market-days/subdomain-registry/in-memory-subdomain-registry.spec.ts": [
-    {
-      "ms": 3,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 4,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/vendor-legal-identity-view/vendor-legal-identity-view.spec.ts": [
-    {
-      "ms": 4,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 7,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/vendor-personal-data-fields.spec.ts": [
-    {
-      "ms": 8,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 10,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/vendor-storefront-view/find-subdomain-of.spec.ts": [
+  "test/src/market-days/vendor-storefront-view/has-published-storefront.spec.ts": [
     {
       "ms": 2,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 3,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/vendor-storefront-view/find-vendor-publishing-at.spec.ts": [
-    {
-      "ms": 2,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 3,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    }
-  ],
-  "test/src/market-days/vendor-storefront-view/is-storefront-published.spec.ts": [
-    {
-      "ms": 2,
-      "takenAt": "2026-12-16",
-      "machine": "a cloud session"
-    },
-    {
-      "ms": 3,
-      "takenAt": "2026-12-16",
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3516,6 +4610,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/no-accessors.rule.spec.ts": [
@@ -3527,6 +4626,11 @@
     {
       "ms": 76,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 50,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3540,6 +4644,11 @@
       "ms": 13,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/cancel-order/cancel-order.spec.ts": [
@@ -3551,6 +4660,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 11,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3564,6 +4678,11 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/checks-payment-accounts/checks-payment-accounts.spec.ts": [
@@ -3575,6 +4694,11 @@
     {
       "ms": 5,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3588,6 +4712,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/creates-payment-accounts/creates-payment-accounts.spec.ts": [
@@ -3599,6 +4728,11 @@
     {
       "ms": 11,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3612,6 +4746,18 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/emails-customers/emails-customers.spec.ts": [
+    {
+      "ms": 29,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/end-uncollected-orders/end-uncollected-orders.spec.ts": [
@@ -3623,6 +4769,11 @@
     {
       "ms": 14,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3636,6 +4787,11 @@
       "ms": 15,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/erase-customer-details/erase-customer-details.spec.ts": [
@@ -3647,6 +4803,11 @@
     {
       "ms": 7,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3660,6 +4821,11 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/fail-payment-account-registration/fail-payment-account-registration.spec.ts": [
@@ -3671,6 +4837,25 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/find-online-orders-pause-for-customer/find-online-orders-pause-for-customer.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/find-online-orders-pause/find-online-orders-pause.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3684,6 +4869,11 @@
       "ms": 24,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 21,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/find-receipt/find-receipt.spec.ts": [
@@ -3695,6 +4885,18 @@
     {
       "ms": 11,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/forwards-market-day-closures/forwards-market-day-closures.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3708,6 +4910,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 14,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/in-memory-market-day-key-store.contract.spec.ts": [
@@ -3719,6 +4926,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3732,6 +4944,11 @@
       "ms": 7,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/in-memory-order-list-views.contract.spec.ts": [
@@ -3743,6 +4960,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3756,6 +4978,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/in-memory-payment-accounts.outage.spec.ts": [
@@ -3767,6 +4994,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3780,6 +5012,11 @@
       "ms": 14,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/in-memory-unanswered-orders.contract.spec.ts": [
@@ -3791,6 +5028,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3804,6 +5046,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/merchant-view/can-take-payments.spec.ts": [
@@ -3815,6 +5062,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3828,6 +5080,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/merchant-view/merchant-view.spec.ts": [
@@ -3839,6 +5096,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3852,6 +5114,11 @@
       "ms": 13,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/open-payment-dashboard/open-payment-dashboard.spec.ts": [
@@ -3863,6 +5130,11 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3876,6 +5148,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/order-list/order-list.spec.ts": [
@@ -3887,6 +5164,11 @@
     {
       "ms": 20,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 22,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3900,6 +5182,18 @@
       "ms": 12,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 17,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/pause-online-orders/pause-online-orders.spec.ts": [
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/place-order/place-order.spec.ts": [
@@ -3911,6 +5205,11 @@
     {
       "ms": 30,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 24,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3924,6 +5223,11 @@
       "ms": 100,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 87,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/postgres/postgres-merchant-views.container.spec.ts": [
@@ -3935,6 +5239,11 @@
     {
       "ms": 248,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 265,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3948,6 +5257,11 @@
       "ms": 112,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 136,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/postgres/postgres-unanswered-orders.container.spec.ts": [
@@ -3959,6 +5273,11 @@
     {
       "ms": 76,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 68,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3972,6 +5291,11 @@
       "ms": 44,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 56,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/record-day-closed-by-hand/record-day-closed-by-hand.spec.ts": [
@@ -3983,6 +5307,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -3996,6 +5325,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/record-dispute-lost/record-dispute-lost.spec.ts": [
@@ -4007,6 +5341,11 @@
     {
       "ms": 8,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4020,6 +5359,11 @@
       "ms": 11,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/record-hold-released/record-hold-released.spec.ts": [
@@ -4031,6 +5375,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4044,6 +5393,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/record-payment-refunded/record-payment-refunded.spec.ts": [
@@ -4055,6 +5409,11 @@
     {
       "ms": 14,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4068,6 +5427,11 @@
       "ms": 13,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 13,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/record-refund-failed/record-refund-failed.spec.ts": [
@@ -4079,6 +5443,11 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4092,6 +5461,11 @@
       "ms": 5,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/refunds-payments-captured-by-hand/refunds-payments-captured-by-hand.spec.ts": [
@@ -4103,6 +5477,11 @@
     {
       "ms": 7,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 9,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4116,6 +5495,11 @@
       "ms": 11,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/releases-holds/releases-holds.spec.ts": [
@@ -4127,6 +5511,18 @@
     {
       "ms": 9,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/ordering/resume-online-orders/resume-online-orders.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4140,6 +5536,11 @@
       "ms": 38,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 37,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/start-payment-account-registration/start-payment-account-registration.spec.ts": [
@@ -4151,6 +5552,11 @@
     {
       "ms": 10,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 10,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4164,6 +5570,11 @@
       "ms": 9,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/ordering/uncollected-orders/uncollected-orders.spec.ts": [
@@ -4175,6 +5586,11 @@
     {
       "ms": 6,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4188,6 +5604,11 @@
       "ms": 8,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/shared-kernel/market-id.spec.ts": [
@@ -4199,6 +5620,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4212,6 +5638,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/shared-kernel/vendor-id.spec.ts": [
@@ -4223,6 +5654,11 @@
     {
       "ms": 3,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ],
@@ -4236,6 +5672,11 @@
       "ms": 4,
       "takenAt": "2026-12-16",
       "machine": "a cloud session"
+    },
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
     }
   ],
   "test/src/shared-kernel/vendor-scoped-repository.spec.ts": [
@@ -4247,6 +5688,172 @@
     {
       "ms": 4,
       "takenAt": "2026-12-16",
+      "machine": "a cloud session"
+    },
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/assign-subdomain/assign-subdomain.spec.ts": [
+    {
+      "ms": 29,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/closes-vendor-accounts/closes-vendor-accounts.spec.ts": [
+    {
+      "ms": 16,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/erase-vendor/erase-vendor.spec.ts": [
+    {
+      "ms": 25,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/erases-vendors/erases-vendors.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/find-vat-regime-of-vendor/find-vat-regime-of-vendor.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/has-complete-legal-identity/has-complete-legal-identity.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/in-memory-vendor-accounts.contract.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/in-memory-vendor-legal-identity-views.contract.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/invite-vendor/invite-vendor.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/legal-notice/find-legal-notice.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/opens-vendor-accounts/opens-vendor-accounts.spec.ts": [
+    {
+      "ms": 7,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/postgres/postgres-subdomain-registry.container.spec.ts": [
+    {
+      "ms": 242,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/postgres/postgres-vendor-legal-identity-views.container.spec.ts": [
+    {
+      "ms": 86,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/provide-vendor-legal-identity/provide-vendor-legal-identity.spec.ts": [
+    {
+      "ms": 12,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/record-vendor-account-closed/record-vendor-account-closed.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/record-vendor-account-opened/record-vendor-account-opened.spec.ts": [
+    {
+      "ms": 6,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/register-vendor/register-vendor.spec.ts": [
+    {
+      "ms": 8,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/subdomain-registry/blueprint-hosts.spec.ts": [
+    {
+      "ms": 3,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/subdomain-registry/find-subdomain-of-vendor.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/subdomain-registry/find-vendor-at-subdomain.spec.ts": [
+    {
+      "ms": 2,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/subdomain-registry/in-memory-subdomain-registry.spec.ts": [
+    {
+      "ms": 4,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/vendor-legal-identity-view/vendor-legal-identity-view.spec.ts": [
+    {
+      "ms": 5,
+      "takenAt": "2026-12-20",
+      "machine": "a cloud session"
+    }
+  ],
+  "test/src/vendors/vendor-personal-data-fields.spec.ts": [
+    {
+      "ms": 21,
+      "takenAt": "2026-12-20",
       "machine": "a cloud session"
     }
   ]
