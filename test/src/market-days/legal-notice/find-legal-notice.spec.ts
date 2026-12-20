@@ -1,29 +1,9 @@
-import { InMemoryVendorLegalIdentityViews, VendorLegalIdentityView, VendorLegalIdentityViews } from '@market-miam/market-days';
-
-type LegalNotice = {
-  legalName: string;
-  address: string;
-  siret: string;
-  contactEmail: string;
-  phone: string;
-  publicationDirector: string;
-  vatRegime: string;
-  vatNumber: string | null;
-  company: { legalForm: string; shareCapital: string; registryCity: string; siren: string } | null;
-  mediator: { name: string; url: string } | null;
-};
-
-class FindLegalNotice {
-  constructor(public readonly vendorId: string) {}
-}
-
-class FindLegalNoticeHandler {
-  constructor(private readonly identities: VendorLegalIdentityViews) {}
-
-  async execute(query: FindLegalNotice): Promise<LegalNotice | undefined> {
-    return undefined;
-  }
-}
+import {
+  FindLegalNotice,
+  FindLegalNoticeHandler,
+  InMemoryVendorLegalIdentityViews,
+  VendorLegalIdentityView,
+} from '@market-miam/market-days';
 
 const soleTrader: VendorLegalIdentityView = {
   siret: '73282932000074',
