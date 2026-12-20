@@ -541,7 +541,7 @@ export class OrderBook extends Aggregate {
   private disputeWon(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, wonAt: Instant): DisputeWon {
     return {
       type: 'DisputeWon',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
       version: 1,
     };
   }
