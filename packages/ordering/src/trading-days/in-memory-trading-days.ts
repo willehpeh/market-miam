@@ -75,8 +75,12 @@ export class InMemoryTradingDays implements TradingDays {
     this.stand.opened = false;
   }
 
-  declareVatRegime(regime: string | undefined): void {
-    this.vatRegime = regime;
+  withoutVatRegime(): void {
+    this.vatRegime = undefined;
+  }
+
+  underTheFranchiseEnBase(): void {
+    this.vatRegime = 'franchise';
   }
 
   withoutUsualVatRate(): void {
