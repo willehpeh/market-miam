@@ -143,7 +143,7 @@ export class Merchant extends Aggregate {
   private registrationStarted(registrationId: RegistrationId, accountToken: AccountToken, startedAt: Instant): PaymentAccountRegistrationStarted {
     return {
       type: 'PaymentAccountRegistrationStarted',
-      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountToken: accountToken.value(), startedAt: startedAt.value() },
+      payload: { registrationId: registrationId.value(), accountToken: accountToken.value(), startedAt: startedAt.value() },
       version: 1,
     };
   }

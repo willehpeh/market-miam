@@ -23,7 +23,6 @@ export const registrationStarted = (
 ): PaymentAccountRegistrationStarted => ({
   type: 'PaymentAccountRegistrationStarted',
   payload: {
-    vendorId,
     registrationId: registration.registrationId,
     accountToken: registration.accountToken,
     startedAt: registration.startedAt,
