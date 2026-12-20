@@ -44,7 +44,7 @@ export default [
     },
   },
   {
-    files: ['src/app/market-days/**/*.ts'],
+    files: ['src/app/market-days/**/*.ts', 'src/app/vendors/**/*.ts'],
     rules: restrictedImports(marketDaysKnowsNothingOfOrdering),
   },
   {

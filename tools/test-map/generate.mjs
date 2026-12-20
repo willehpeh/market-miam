@@ -254,6 +254,7 @@ function contractTests(specPath, src) {
 // mapped by accident.
 const CONTEXTS = [
   { name: 'Market Days', dirs: ['market-days', 'signed-uploads'] },
+  { name: 'Vendors', dirs: ['vendors'] },
   { name: 'Ordering', dirs: ['ordering', 'market-days-to-ordering'] },
 ];
 const SUPPORTING = [
