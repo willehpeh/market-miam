@@ -183,12 +183,11 @@ describe('Start Checkout', () => {
     ['closed', 'when no schedule puts the vendor at the market today', days => days.unschedule()],
     ['sold-out', 'once one of its dishes has sold out', days => days.markSoldOut('another-dish-id')],
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
-    ['not-taking-orders', 'while the vendor takes no orders', days => days.stopTakingOrders()],
     ['not-taking-orders', 'from a vendor who has declared no VAT regime', days => days.declareVatRegime(undefined)],
     ['not-taking-orders', 'from a vendor who charges VAT and has set no usual rate', days => days.withoutUsualVatRate()],
     ['paused', 'while the vendor has paused online orders', () => givenOnlineOrdersPaused()],
     ['paused', 'while paused, before a dish sold out', days => { givenOnlineOrdersPaused(); days.markSoldOut('another-dish-id'); }],
-    ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.stopTakingOrders(); }],
+    ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.declareVatRegime(undefined); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 

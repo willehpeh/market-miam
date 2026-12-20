@@ -6,9 +6,7 @@ import {
   InMemoryCatalogueViews,
   InMemoryMarketPricesViews,
   InMemoryMarketScheduleViews,
-  InMemoryVendorLegalIdentityViews,
   MarketScheduleView,
-  VendorLegalIdentityView,
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
@@ -55,25 +53,6 @@ const chai: CatalogueViewItem = {
   vatBasisPoints: 1000,
 };
 
-const identityView = (vatRegime: string): VendorLegalIdentityView => ({
-  siret: '73282932000074',
-  siren: '732829320',
-  vatNumber: null,
-  legalName: 'Acme SARL',
-  street: '1 rue du Pain',
-  codePostal: '69004',
-  town: 'Lyon',
-  contactEmail: 'contact@acme.fr',
-  phone: '04 78 00 00 00',
-  vatRegime,
-  mediatorName: null,
-  mediatorUrl: null,
-  legalForm: null,
-  shareCapital: null,
-  registryCity: null,
-  legalRepresentative: null,
-});
-
 const MID_MARKET = `${TODAY}T09:00:00.000Z`;
 
 describe('Find Live Market Day', () => {
@@ -81,14 +60,12 @@ describe('Find Live Market Day', () => {
   let schedules: InMemoryMarketScheduleViews;
   let catalogues: InMemoryCatalogueViews;
   let prices: InMemoryMarketPricesViews;
-  let legalIdentities: InMemoryVendorLegalIdentityViews;
 
   beforeEach(async () => {
     store = new InMemoryEventStore();
     schedules = new InMemoryMarketScheduleViews();
     catalogues = new InMemoryCatalogueViews();
     prices = new InMemoryMarketPricesViews();
-    legalIdentities = new InMemoryVendorLegalIdentityViews();
     await schedules.recordSchedule(fridaysAtBelleville, 'vendor-1');
     await catalogues.addItemToCatalogue(bourguignon, 'vendor-1');
     await catalogues.addItemToCatalogue(pizza, 'vendor-1');
@@ -98,7 +75,7 @@ describe('Find Live Market Day', () => {
     store.seedWith(`market-day/vendor-1/market-1/${TODAY}`, history, { vendorId: 'vendor-1' });
 
   const findLiveDay = (now = MID_MARKET) =>
-    new FindLiveMarketDayHandler(new VendorScopedEvents(store), schedules, catalogues, prices, clockAt(now.slice(0, 10), now), legalIdentities)
+    new FindLiveMarketDayHandler(new VendorScopedEvents(store), schedules, catalogues, prices, clockAt(now.slice(0, 10), now))
       .execute(new FindLiveMarketDay('vendor-1', 'market-1', TODAY));
 
   it('names and prices its dishes as the storefront does, each marked sold out or not', async () => {
@@ -174,44 +151,6 @@ describe('Find Live Market Day', () => {
     given(menuSet(TODAY, 'item-1'));
 
     expect(await findLiveDay()).toMatchObject({ usualVatRateSet });
-  });
-
-  it('gives no VAT rate, usual or a dish’s own, to a vendor under the franchise en base who saved rates before declaring it', async () => {
-    await catalogues.addItemToCatalogue(chai, 'vendor-1');
-    await catalogues.setVatRates(550, {}, 'vendor-1');
-    await legalIdentities.provide('vendor-1', identityView('franchise'));
-    given(menuSet(TODAY, 'item-1', 'item-3'));
-
-    expect((await findLiveDay())?.dishes).toEqual([
-      { itemId: 'item-1', name: 'Bourguignon', price: 500, soldOut: false },
-      { itemId: 'item-3', name: 'Chaï', price: 350, soldOut: false },
-    ]);
-  });
-
-  it('takes no orders for a vendor who charges VAT and has saved no rates', async () => {
-    await legalIdentities.provide('vendor-1', identityView('assujetti'));
-    given(menuSet(TODAY, 'item-1'));
-
-    expect(await findLiveDay()).toMatchObject({ takesOrders: false });
-  });
-
-  it('takes no orders for a vendor who has provided no mentions légales, so no VAT regime', async () => {
-    given(menuSet(TODAY, 'item-1'));
-
-    expect(await findLiveDay()).toMatchObject({ takesOrders: false });
-  });
-
-  it.each<[string, () => Promise<void>]>([
-    ['a vendor under the franchise en base', () => legalIdentities.provide('vendor-1', identityView('franchise'))],
-    ['a vendor who charges VAT once their rates are saved', async () => {
-      await legalIdentities.provide('vendor-1', identityView('assujetti'));
-      await catalogues.setVatRates(550, {}, 'vendor-1');
-    }],
-  ])('takes orders for %s', async (_vendor, arrange) => {
-    await arrange();
-    given(menuSet(TODAY, 'item-1'));
-
-    expect(await findLiveDay()).toMatchObject({ takesOrders: true });
   });
 
   it('leaves out a dish on its menu that the catalogue doesn’t hold yet, so no price is guessed', async () => {

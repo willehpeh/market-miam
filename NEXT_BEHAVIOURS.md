@@ -100,8 +100,6 @@ Held for a trigger:
 * the vendor told of a refund that failed — when the pilot sees one
 * the storefront saying before the market opens that it takes orders from its opening — when the pilot shows
   customers coming early
-* whether a vendor can take orders at all (`takesOrders`) decided by Ordering, from facts it asks for — when the
-  legal identity has a context of its own (decided 2026-12-19)
 * a vendor erased with orders in flight: holds released, paid orders not collected refunded, customers emailed (plan,
   *5, erasure*) — when a vendor taking orders asks to be erased (pushed back 2026-12-14)
 

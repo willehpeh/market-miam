@@ -39,14 +39,13 @@ export class Stand {
     }
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean, endsAt: string): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, endsAt: string): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
         .map(item => this.dishFrom(item, usualVatBasisPoints)),
       closed: this._closed,
       phase,
-      takesOrders,
       usualVatRateSet: usualVatBasisPoints !== undefined,
       endsAt,
     };
