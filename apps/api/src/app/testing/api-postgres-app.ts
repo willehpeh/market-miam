@@ -7,6 +7,7 @@ import { AuthModule } from '@market-miam/auth-nestjs';
 import { marketDaysPersonalDataFields } from '@market-miam/market-days';
 import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/vendors';
 import { MarketDaysModule } from '../market-days/market-days.module';
+import { VendorsModule } from '../vendors/vendors.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { PostgresPersistenceModule } from '../persistence/postgres-persistence.module';
 import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.module';
@@ -52,6 +53,7 @@ export async function bootPostgresApp(
       DevelopmentAccountsModule,
       EventSourcingModule.forRoot({ ...vendorPersonalDataFields, ...marketDaysPersonalDataFields }, vendorKeyScopes),
       MarketDaysModule,
+      VendorsModule,
     ],
     providers: [...globalFilters],
   });

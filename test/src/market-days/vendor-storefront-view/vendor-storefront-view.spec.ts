@@ -16,7 +16,7 @@ import {
   storefrontPublished,
   storefrontStream,
 } from '../storefront-events';
-import { vendorErased, vendorStream } from '../vendor-events';
+import { vendorErased, vendorStream } from '../../vendors/vendor-events';
 
 describe('VendorStorefrontView', () => {
   let store: InMemoryEventStore;

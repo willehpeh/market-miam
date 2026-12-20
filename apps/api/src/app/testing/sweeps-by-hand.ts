@@ -1,6 +1,6 @@
 import { TestingModuleBuilder } from '@nestjs/testing';
 import { Subject } from 'rxjs';
-import { SHRED_SWEEP_TICKS } from '../market-days/shred-sweep';
+import { SHRED_SWEEP_TICKS } from '../vendors/shred-sweep';
 import { CUSTOMER_DETAILS_SWEEP_TICKS } from '../ordering/customer-details-sweep';
 import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
 import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from '../ordering/uncollected-orders-sweep';

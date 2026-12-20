@@ -7,7 +7,7 @@ import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorL
 import { apiTestModule, bootApiTestApp, FIXED_NOW, startApp } from '../testing/api-test-app';
 import { FakeClock } from '../testing/fake-clock';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { SHRED_SWEEP_TICKS } from './shred-sweep';
+import { SHRED_SWEEP_TICKS } from '../vendors/shred-sweep';
 
 const authed = (app: INestApplication, method: 'post' | 'put' | 'get', url: string) =>
   request(app.getHttpServer())[method](url).set('Authorization', 'Bearer any-token');

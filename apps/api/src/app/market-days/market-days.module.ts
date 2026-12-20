@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { CommandGateway, DataEncryptionKeyStore } from '@market-miam/event-sourcing';
+import { CommandGateway } from '@market-miam/event-sourcing';
 import { Clock } from '@market-miam/common';
 import {
   AddItemToCatalogueHandler,
@@ -59,41 +59,15 @@ import {
   VendorStorefrontViewProjection,
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
-import {
-  EraseVendorHandler,
-  AssignSubdomainHandler,
-  ErasesVendors,
-  FindLegalNoticeHandler,
-  FindVendorAtSubdomainHandler,
-  FindVendorLegalIdentityHandler,
-  FindSubdomainOfVendorHandler,
-  ProvideVendorLegalIdentityHandler,
-  SubdomainRegistry,
-  RegisterVendorHandler,
-  OpensVendorAccounts,
-  ClosesVendorAccounts,
-  InviteVendorHandler,
-  RecordVendorAccountOpenedHandler,
-  RecordVendorAccountClosedHandler,
-  VendorAccounts,
-  FindVatRegimeOfVendorHandler,
-  HasCompleteLegalIdentityHandler,
-  Vendors,
-  VendorLegalIdentityViewProjection,
-  VendorLegalIdentityViewStore,
-} from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
 import { SignedUploads, signedUploadsFor } from '../signed-uploads';
-import { VendorsController } from './vendors.controller';
 import { StorefrontController } from './storefront.controller';
-import { LegalIdentityController } from './legal-identity.controller';
 import { CatalogueController } from './catalogue.controller';
 import { MarketDayController } from './market-day.controller';
 import { MarketScheduleController } from './market-schedule.controller';
 import { MarketPricesController } from './market-prices.controller';
 import { SellingRecordController } from './selling-record.controller';
-import { ShredSweep } from './shred-sweep';
 import { VendorsLegalIdentities } from './vendors-legal-identities';
 import { VendorsSubdomains } from './vendors-subdomains';
 const signedUploads = [
@@ -101,7 +75,6 @@ const signedUploads = [
 ];
 
 const repositories = [
-  { provide: Vendors, useFactory: (events: VendorScopedEvents) => new Vendors(events), inject: [VendorScopedEvents] },
   {
     provide: VendorLegalIdentities,
     useClass: VendorsLegalIdentities,
@@ -125,11 +98,6 @@ const projections = [
     provide: VendorStorefrontViewProjection,
     useFactory: (store: VendorStorefrontViewStore) => new VendorStorefrontViewProjection(store),
     inject: [VendorStorefrontViewStore],
-  },
-  {
-    provide: VendorLegalIdentityViewProjection,
-    useFactory: (store: VendorLegalIdentityViewStore) => new VendorLegalIdentityViewProjection(store),
-    inject: [VendorLegalIdentityViewStore],
   },
   {
     provide: CatalogueViewProjection,
@@ -159,33 +127,9 @@ const processors = [
     useFactory: (gateway: CommandGateway) => new OpensStorefronts(gateway),
     inject: [CommandGateway],
   },
-  {
-    provide: ErasesVendors,
-    useFactory: (keys: DataEncryptionKeyStore, subdomains: SubdomainRegistry) => new ErasesVendors(keys, subdomains),
-    inject: [DataEncryptionKeyStore, SubdomainRegistry],
-  },
-  {
-    provide: OpensVendorAccounts,
-    useFactory: (vendors: Vendors, accounts: VendorAccounts, gateway: CommandGateway, appClock: Clock) =>
-      new OpensVendorAccounts(vendors, accounts, gateway, appClock),
-    inject: [Vendors, VendorAccounts, CommandGateway, Clock],
-  },
-  {
-    provide: ClosesVendorAccounts,
-    useFactory: (accounts: VendorAccounts, gateway: CommandGateway, appClock: Clock) =>
-      new ClosesVendorAccounts(accounts, gateway, appClock),
-    inject: [VendorAccounts, CommandGateway, Clock],
-  },
 ];
 
 const commandHandlers = [
-  InviteVendorHandler,
-  RegisterVendorHandler,
-  ProvideVendorLegalIdentityHandler,
-  EraseVendorHandler,
-  AssignSubdomainHandler,
-  RecordVendorAccountOpenedHandler,
-  RecordVendorAccountClosedHandler,
   AddItemToCatalogueHandler,
   ChangeItemPhotoHandler,
   ReorderItemsHandler,
@@ -215,14 +159,14 @@ const commandHandlers = [
 
 const domainServices = [StorefrontPublication];
 
-const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorLegalIdentityHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindSubdomainOfVendorHandler, FindVendorAtSubdomainHandler, FindLegalNoticeHandler, HasCompleteLegalIdentityHandler, FindVatRegimeOfVendorHandler, FindMarketPricesHandler, FindSellingRecordHandler, HasPublishedStorefrontHandler];
+const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindMarketPricesHandler, FindSellingRecordHandler, HasPublishedStorefrontHandler];
 
 // VendorScopedEvents / CommandGateway / QueryGateway come from the global
 // EventSourcingModule; the view stores from the global persistence module the
 // composition root picked. Nothing here knows which profile is running.
 @Module({
   imports: [ClockModule],
-  controllers: [VendorsController, StorefrontController, LegalIdentityController, CatalogueController, MarketScheduleController, MarketDayController, MarketPricesController, SellingRecordController],
+  controllers: [StorefrontController, CatalogueController, MarketScheduleController, MarketDayController, MarketPricesController, SellingRecordController],
   providers: [
     ...signedUploads,
     ...repositories,
@@ -231,7 +175,6 @@ const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandle
     ...domainServices,
     ...commandHandlers,
     ...queryHandlers,
-    ...ShredSweep,
   ],
 })
 export class MarketDaysModule {}

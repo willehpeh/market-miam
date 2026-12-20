@@ -22,6 +22,7 @@ import { AuthModule } from '@market-miam/auth-nestjs';
 import { ApplicationEventStore } from '@market-miam/event-sourcing';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { MarketDaysModule } from '../market-days/market-days.module';
+import { VendorsModule } from '../vendors/vendors.module';
 import { testVendor } from '../testing/api-test-app';
 import { PostgresPersistenceModule } from './postgres-persistence.module';
 import { Auth0AccountsModule } from '../ops/accounts/auth0-accounts.module';
@@ -68,6 +69,7 @@ describe('PostgresPersistenceModule', () => {
         Auth0AccountsModule,
         EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes),
         MarketDaysModule,
+        VendorsModule,
       ],
     }).compile();
 

@@ -21,6 +21,7 @@ import { CustomerEmails, InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemo
 import { StaticTokenVerifier, type VerifiedVendor } from '@market-miam/auth';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { MarketDaysModule } from '../market-days/market-days.module';
+import { VendorsModule } from '../vendors/vendors.module';
 import { OpsModule } from '../ops/ops.module';
 import { OrderingModule } from '../ordering/ordering.module';
 import { PublicStorefrontModule } from '../public-storefront/public-storefront.module';
@@ -110,6 +111,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       DevelopmentBrevoModule,
       EventSourcingModule.forRoot({ ...vendorPersonalDataFields, ...marketDaysPersonalDataFields }, vendorKeyScopes, [orderPersonalData]),
       MarketDaysModule,
+      VendorsModule,
       OrderingModule,
       PublicStorefrontModule,
       OpsModule,

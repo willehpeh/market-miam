@@ -12,7 +12,7 @@ import {
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { storefrontOpened, storefrontStream } from '../storefront-events';
-import { vendorRegistered, vendorStream } from '../vendor-events';
+import { vendorRegistered, vendorStream } from '../../vendors/vendor-events';
 
 describe('Opens Storefronts', () => {
   let store: InMemoryEventStore;
