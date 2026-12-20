@@ -124,6 +124,7 @@ describe('MarketDays', () => {
     ])('%s', (_, sent, phase) => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, ...sent });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       const slot = facade.day();
       expect(slot.status === 'found' && slot.day.phase()).toEqual(phase);
@@ -140,10 +141,12 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(60_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('waits for the whole phase, counted from the answer, so a tap in the meantime does not restart it', () => {
@@ -151,6 +154,7 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', nextPhaseInMs: 60_000, items: [{ itemId: 'item-1' }] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(30_000);
       httpCtrl.expectNone(point);
@@ -159,6 +163,7 @@ describe('MarketDays', () => {
       vi.advanceTimersByTime(30_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [{ itemId: 'item-1' }] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('counts from the latest answer, not one an earlier ask set', () => {
@@ -166,12 +171,15 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 60_000, items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'due', nextPhaseInMs: 30_000, items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(30_000);
 
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('sets no timer on a day that carries no countdown', () => {
@@ -179,6 +187,7 @@ describe('MarketDays', () => {
       onTestFinished(() => { vi.useRealTimers(); });
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'over', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       vi.advanceTimersByTime(24 * 60 * 60_000);
 
@@ -279,6 +288,7 @@ describe('MarketDays', () => {
     it('moves the row in the slot too, not only in the list', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [{ itemId: 'item-1' }] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       facade.markSoldOut('market-1', '2026-08-15', 'item-1');
 
@@ -297,6 +307,7 @@ describe('MarketDays', () => {
         phase: 'trading',
         items: [{ itemId: 'item-1', name: 'Bourguignon', description: '', price: 1300, imageReference: 'v1/x' }],
       });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
 
       expect(facade.day()).toEqual({
         status: 'found',
@@ -650,7 +661,8 @@ describe('MarketDays', () => {
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual({ minutes: 20 });
       req.flush(null);
-      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: { until: '12:10' }, items: [] });
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('posts no minutes for an open-ended pause', () => {
@@ -659,7 +671,8 @@ describe('MarketDays', () => {
       const req = httpCtrl.expectOne(pause);
       expect(JSON.parse(JSON.stringify(req.request.body))).toEqual({});
       req.flush(null);
-      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', pause: {}, items: [] });
+      httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it('posts a resumption to Ordering, then reads the day again', () => {
@@ -669,6 +682,7 @@ describe('MarketDays', () => {
       expect(req.request.method).toBe('POST');
       req.flush(null);
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'none' });
     });
 
     it.each([
