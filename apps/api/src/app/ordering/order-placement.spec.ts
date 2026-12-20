@@ -35,7 +35,6 @@ describe('Placing an order over HTTP', () => {
     expect(await new EventLog(app).ofType('OrderPlaced')).toEqual([
       expect.objectContaining({
         payload: {
-          vendorId: 'acme-bakery',
           orderId: 'order-1',
           marketId: 'market-1',
           date: TUESDAY,

@@ -4,14 +4,15 @@ import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
 const { accountId, placedAt } = TestPlaceOrder.valid();
-const { acceptedTermsOfSale, customerEmail, ...order } = { vendorId: checkout.vendorId, ...checkout.order };
+const { acceptedTermsOfSale, customerEmail, ...orderOnItsDay } = checkout.order;
+const order = { vendorId: checkout.vendorId, ...orderOnItsDay };
 
 export const orderBookStream = (): string =>
   ['ordering-order-book', checkout.vendorId, checkout.order.marketId, checkout.order.date].join('/');
 
 export const orderPlaced = (overrides: Partial<OrderPlaced['payload']> = {}): OrderPlaced => ({
   type: 'OrderPlaced',
-  payload: { ...order, accountId, acceptedTermsOfSale, customerEmail, number: 1, placedAt,
+  payload: { ...orderOnItsDay, accountId, acceptedTermsOfSale, customerEmail, number: 1, placedAt,
     answerBy: new Instant(placedAt).plusMinutes(10).value(), ...overrides },
   version: 1,
 });
