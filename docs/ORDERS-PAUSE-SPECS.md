@@ -77,15 +77,23 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - The routes follow Ordering's own, on today (2026-12-19, by convention, not grilled): `POST orders/today/:marketId/pause`
   with `{ minutes? }`, `POST orders/today/:marketId/resume`, `GET orders/today/:marketId/pause`. The route chooses
   `PauseForMinutes` or `PauseUntilResumed`. A refusal answers 400 through the global `DomainErrorFilter`.
-- The storefront's route takes the market (2026-12-19): `GET public/storefront/:subdomain/ordering?market=…` answers
-  `{ canTakePayments, pause }` for that market today, through `FindOnlineOrdersPauseAtStorefront`. Rejected: a route
-  of its own, two calls where one would do; Ordering answering every market's pause, a new query to Market Days for a
-  list the storefront has. `market` is optional for now, the answer then carrying no pause: the storefront and the
-  scenarios' harness still ask without one.
+- The storefront's own route carries the pause, its controller combining the two reads (2026-12-20, replacing the
+  frontend combining and `…/ordering?market=`): `GET public/storefront/:subdomain` asks Market Days for the storefront
+  and Ordering, through `FindOnlineOrdersPauseAtStorefront`, for the pause of each market dated today, which then
+  carries `pause` in Ordering's shape, `{ kind: 'none' }` included. ADR 0066 allows it: "the frontend combines them, or
+  an api controller at most". One request, the pause in the server-rendered page, the storefront still asking Ordering
+  once per page view. The controller, its spec and `StorefrontModule` live in `apps/api/src/app/storefront/`, which
+  belongs to neither context: the api's lint keeps `market-days/` off Ordering and `ordering/` to a named list of
+  Market Days' queries, and neither rule was loosened. Rejected: the frontend asking Ordering on every refresh; a
+  projection, which changes the read's cost and not the second request.
+- The union keeps its `kind`, `none` included (2026-12-20), though today's market then says "not paused" by name
+  where other days carry no pause at all.
+- The storefront reads the pause's end in Paris time (`Intl.DateTimeFormat`, `Europe/Paris`) into the `resumesAt` its
+  pages already showed; its facade and pages did not change.
 
 ## Where building stands
 
-Specs 1 to 7: built. Next, spec 8, then spec 9 and the deletion.
+Specs 1 to 8: built. Next, spec 9, then the deletion.
 
 Temporary until the deletion: `pausedBy` keeps the stand's own `paused` beside the pause's answer, which the api's
 bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's
@@ -115,11 +123,13 @@ Ordering, `test/src/ordering`:
 The api, `apps/api/src/app/ordering`, last:
 
 6. The pause and resume routes under Ordering, and the vendor's read of the day's pause.
-7. `GET public/storefront/:subdomain/ordering` answers the live day's pause beside `canTakePayments`.
+7. `GET public/storefront/:subdomain` answers today's markets with Ordering's pause; the use case behind it answers
+   today's pause at a storefront's market.
 
 The frontends:
 
-8. The storefront's ordering state carries the pause; the market card reads it there.
+8. The storefront reads Ordering's shape of the pause on its market: until an instant, read in Paris; until resumed;
+   none.
 9. The vendor's live screen reads and sends the pause through Ordering.
 
 Then deleted from Market Days: the two events, their commands and specs, `Pause` and `PauseDuration`, the pause in
