@@ -1,0 +1,11 @@
+{
+  "name": "vendors-published-language",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "packages/vendors-published-language/src",
+  "projectType": "library",
+  "tags": ["scope:server", "type:published-language"],
+  "// targets": "to see all targets run: nx show project vendors-published-language --web",
+  "targets": {
+    "typecheck": {}
+  }
+}

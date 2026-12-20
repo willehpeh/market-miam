@@ -2,7 +2,7 @@ import { VendorStorefrontViewStore } from './vendor-storefront-view.store';
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { StorefrontCoverPhotoSet, StorefrontEvent, StorefrontInformationEdited } from '../storefront/events';
-import { VendorErased } from '../vendor/events';
+import { VendorErased } from '@market-miam/vendors-published-language';
 
 @CheckpointedProjection('vendor-storefront-view')
 export class VendorStorefrontViewProjection implements Projection {

@@ -37,6 +37,9 @@
       "@market-miam/common": [
         "packages/common/src/index.ts"
       ],
+      "@market-miam/vendors-published-language": [
+        "packages/vendors-published-language/src/index.ts"
+      ],
       "@market-miam/shared-kernel": [
         "packages/shared-kernel/src/index.ts"
       ],
