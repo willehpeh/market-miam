@@ -5,6 +5,7 @@ import { clockAt } from '../../clock-at';
 import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentTaken } from '../order-events';
 
 describe('End Uncollected Orders', () => {
+  const vendorId = 'vendor-id';
   let store: InMemoryEventStore;
   let uncollected: InMemoryUncollectedOrders;
   let tradingDays: InMemoryTradingDays;
@@ -16,8 +17,8 @@ describe('End Uncollected Orders', () => {
   });
 
   const given = async (placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => {
-    store.seedWith(orderBookStream(), [placed, ...history], { vendorId: 'vendor-id' });
-    const { vendorId, marketId, date, orderId } = placed.payload;
+    store.seedWith(orderBookStream(), [placed, ...history], { vendorId });
+    const { marketId, date, orderId } = placed.payload;
     await uncollected.add({ vendorId, marketId, date, orderId });
   };
 
