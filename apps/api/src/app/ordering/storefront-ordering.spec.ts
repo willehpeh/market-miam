@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
-import { bootApiTestApp, testVendor } from '../testing/api-test-app';
+import { bootApiTestApp, fixedClock, testVendor } from '../testing/api-test-app';
 import { VendorApi } from '../testing/vendor-api';
 import { Visitor } from '../testing/visitor';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
@@ -16,7 +16,7 @@ describe('Asking over HTTP whether the vendor publishing a storefront can take p
   beforeEach(async () => {
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
-    app = await bootApiTestApp({ payments, paymentAccounts });
+    app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
   });
