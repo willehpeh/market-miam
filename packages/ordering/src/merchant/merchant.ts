@@ -211,7 +211,7 @@ export class Merchant extends Aggregate {
   private detailsProvided(providedAt: Instant): PaymentAccountDetailsProvided {
     return {
       type: 'PaymentAccountDetailsProvided',
-      payload: { vendorId: this._id.value(), providedAt: providedAt.value() },
+      payload: { providedAt: providedAt.value() },
       version: 1,
     };
   }
