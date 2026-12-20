@@ -174,7 +174,6 @@ export const orderCollectedWithoutCode = (overrides: Partial<OrderCollectedWitho
 export const dayClosedByHand = (overrides: Partial<DayClosedByHand['payload']> = {}): DayClosedByHand => ({
   type: 'DayClosedByHand',
   payload: {
-    vendorId: order.vendorId,
     marketId: order.marketId,
     date: order.date,
     closedAt: new Instant(placedAt).plusMinutes(3).value(),
