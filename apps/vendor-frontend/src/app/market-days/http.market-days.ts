@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, of, switchMap } from 'rxjs';
+import { catchError, map, Observable, of, switchMap } from 'rxjs';
 import { ItemOutcome, MarketDays, MarketDayView, UnratedMarketDayView } from './market-days';
 import { environment } from '../../environments/environment';
 
@@ -57,7 +57,10 @@ export class HttpMarketDays implements MarketDays {
   private withTodaysPause(day: MarketDayView): Observable<MarketDayView> {
     return this.http
       .get<OrderingsPause>(`${environment.apiBaseUrl}/api/orders/today/${day.marketId}/pause`)
-      .pipe(map(pause => ({ ...day, pause: pauseOf(pause) })));
+      .pipe(
+        map(pause => ({ ...day, pause: pauseOf(pause) })),
+        catchError(() => of(day)),
+      );
   }
 
   setMenu(marketId: string, date: string, itemIds: string[]): Observable<void> {
