@@ -15,7 +15,7 @@ As of 2026-12-20.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 4, the customer emails' receipt; item 1, the vendor in metadata only, waits on the rule for its reds; item 3a,
+  item 1, the vendor in metadata only; then item 4, the customer emails' receipt; item 3a,
   the admin app's alarm, on the owner's design; item 2, the swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 2); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -66,7 +66,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 1. Ordering's order and merchant events carrying the vendor in metadata only (ADR 0014, decided 2026-12-19), the five
    readers of a payload's `vendorId` moving to `vendorIdFrom`; before item 2, while production holds no Ordering event; its reds edit the shared event
-   builders, their rule open (`docs/STRUCTURE-REVIEW.md`)
+   builders, one event type each (`docs/VENDOR-IN-METADATA-SPECS.md`, decided 2026-12-20)
 2. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 3. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them

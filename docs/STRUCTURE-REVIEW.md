@@ -12,10 +12,8 @@ allow? The decided part is in `NEXT_BEHAVIOURS.md`, *Ordering*, item 1; the rest
 
 ## Decided
 
-- Ordering's events carry the vendor in metadata only, ADR 0014 (item 1). Its red is an edit to the shared builders
-  in `test/src/ordering/order-events.ts` and `merchant-events.ts`, which fails every spec asserting that event at
-  once. Open: the rule for those reds; proposed, one event type per red, many tests failing for one reason. Only the
-  five readers of a payload's `vendorId` (`VendorMarketDay.from(payload)`) get new tests.
+- Ordering's events carry the vendor in metadata only, ADR 0014 (item 1, `docs/VENDOR-IN-METADATA-SPECS.md`): one
+  event type per red, by its shared builder; seven readers of a payload's `vendorId`, not five, move first.
 - `takesOrders` moves to Ordering when the legal identity has a context of its own (*Held for a trigger*).
 
 ## Recommended, not decided
