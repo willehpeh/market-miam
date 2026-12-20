@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretError, MissingMediatorError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/market-days';
+import { IncompleteCompanyDetailsError, IncompleteMediatorError, InvalidSiretError, MissingMediatorError, InvalidVatRegimeError, ProvideVendorLegalIdentityHandler, VendorErasedError, VendorNotRegisteredError, Vendors } from '@market-miam/vendors';
 import { EmptyValueError, InvalidEmailError, InvalidPostalCodeError, InvalidUrlError } from '@market-miam/common';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited } from '../vendor-events';

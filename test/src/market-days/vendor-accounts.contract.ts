@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Invitation, VendorAccount, VendorAccounts } from '@market-miam/market-days';
+import { Invitation, VendorAccount, VendorAccounts } from '@market-miam/vendors';
 
 // example.com is reserved for examples (RFC 2606): safe should a real tenant ever mail it.
 const marie: Invitation = { vendorId: 'vendor-id', email: 'marie@example.com' };

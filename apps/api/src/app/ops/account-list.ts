@@ -1,4 +1,4 @@
-import type { SubdomainAssignment } from '@market-miam/market-days';
+import type { SubdomainAssignment } from '@market-miam/vendors';
 import type { Account } from './accounts/accounts';
 
 export interface AccountListing {

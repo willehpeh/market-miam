@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
-import { SubdomainAlreadyAssignedError, SubdomainTakenError } from '@market-miam/market-days';
+import { SubdomainAlreadyAssignedError, SubdomainTakenError } from '@market-miam/vendors';
 import { EmailInUseError } from './invitations';
 
 // The operator's requests that conflict with what is there already: an address an account has

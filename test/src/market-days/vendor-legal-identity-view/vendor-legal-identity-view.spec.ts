@@ -4,7 +4,7 @@ import {
   InMemoryEventStore,
   PollingSubscription,
 } from '@market-miam/event-sourcing';
-import { InMemoryVendorLegalIdentityViews, VendorLegalIdentityViewProjection } from '@market-miam/market-days';
+import { InMemoryVendorLegalIdentityViews, VendorLegalIdentityViewProjection } from '@market-miam/vendors';
 import { legalIdentityProvided, vendorErased, vendorRegistered, vendorStream } from '../vendor-events';
 
 describe('VendorLegalIdentityView', () => {

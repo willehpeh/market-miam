@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { OperatorAuthGuard } from '@market-miam/auth-nestjs';
 import { Clock } from '@market-miam/common';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { AssignSubdomain, EraseVendor, SubdomainRegistry } from '@market-miam/market-days';
+import { AssignSubdomain, EraseVendor, SubdomainRegistry } from '@market-miam/vendors';
 import { Accounts } from './accounts/accounts';
 import { accountList, AccountListing } from './account-list';
 import { shapeOf } from '../shape-of.pipe';

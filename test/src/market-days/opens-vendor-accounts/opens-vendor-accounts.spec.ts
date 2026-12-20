@@ -10,7 +10,7 @@ import {
   RecordVendorAccountOpenedHandler,
   VendorAccounts,
   Vendors,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';

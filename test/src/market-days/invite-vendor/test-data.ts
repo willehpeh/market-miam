@@ -1,4 +1,4 @@
-import { InviteVendor } from '@market-miam/market-days';
+import { InviteVendor } from '@market-miam/vendors';
 
 export class TestInviteVendor {
   static valid(): InviteVendor {

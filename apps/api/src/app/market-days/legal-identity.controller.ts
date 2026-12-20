@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
-import { FindVendorLegalIdentity, ProvideVendorLegalIdentity } from '@market-miam/market-days';
+import { FindVendorLegalIdentity, ProvideVendorLegalIdentity } from '@market-miam/vendors';
 import { shapeOf } from '../shape-of.pipe';
 
 // Shape only (ADR 0046): what a SIRET, a TVA regime or a médiateur pair must be is the

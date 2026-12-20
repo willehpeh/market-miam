@@ -5,7 +5,7 @@ import {
   ErasesVendors,
   InMemorySubdomainRegistry,
   Vendors,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 
 describe('Erases Vendors', () => {

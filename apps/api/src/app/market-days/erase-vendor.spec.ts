@@ -3,7 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { Subject } from 'rxjs';
 import { CommandGateway, DataEncryptionKeyStore, EventStore, SHREDDED, KeyName, KeyShreddedError } from '@market-miam/event-sourcing';
-import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorLegalIdentityProvided } from '@market-miam/market-days';
+import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorLegalIdentityProvided } from '@market-miam/vendors';
 import { apiTestModule, bootApiTestApp, FIXED_NOW, startApp } from '../testing/api-test-app';
 import { FakeClock } from '../testing/fake-clock';
 import { Subscriptions } from '../event-sourcing/subscriptions';

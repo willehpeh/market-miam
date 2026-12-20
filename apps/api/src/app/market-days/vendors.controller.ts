@@ -3,7 +3,7 @@ import { Clock } from '@market-miam/common';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { RegisterVendor } from '@market-miam/market-days';
+import { RegisterVendor } from '@market-miam/vendors';
 
 @Controller('vendors')
 export class VendorsController {

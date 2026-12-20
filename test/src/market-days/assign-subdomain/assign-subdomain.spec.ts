@@ -10,7 +10,7 @@ import {
   VendorErasedError,
   VendorNotInvitedError,
   Vendors,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorErased, vendorInvited, vendorRegistered, vendorStream, vendorSubdomainAssigned } from '../vendor-events';
 

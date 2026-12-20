@@ -1,4 +1,4 @@
-import { FindSubdomainOfVendor, FindSubdomainOfVendorHandler, InMemorySubdomainRegistry } from '@market-miam/market-days';
+import { FindSubdomainOfVendor, FindSubdomainOfVendorHandler, InMemorySubdomainRegistry } from '@market-miam/vendors';
 
 describe('FindSubdomainOfVendor', () => {
   let registry: InMemorySubdomainRegistry;

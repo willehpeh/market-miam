@@ -5,14 +5,16 @@ import {
   AddItemToCatalogue,
   DeclareAbsence,
   EditStorefrontInformation,
-  InMemorySubdomainRegistry,
   OpenStorefront,
-  ProvideVendorLegalIdentity,
   PublishStorefront,
   RegisterMarketSchedule,
-  RegisterVendor,
-  SetStorefrontCoverPhoto
+  SetStorefrontCoverPhoto,
 } from '@market-miam/market-days';
+import {
+  InMemorySubdomainRegistry,
+  ProvideVendorLegalIdentity,
+  RegisterVendor,
+} from '@market-miam/vendors';
 import { DEV_FALLBACK_VENDOR_ID } from '@market-miam/auth';
 
 const DEMO_VENDOR = 'demo-vendor';

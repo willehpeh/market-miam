@@ -23,15 +23,17 @@ import {
   PostgresMarketDayViews,
   PostgresMarketPricesViews,
   PostgresMarketScheduleViews,
-  PostgresSubdomainRegistry,
-  PostgresVendorLegalIdentityViews,
   PostgresVendorStorefrontViews,
-  SubdomainRegistry,
-  VendorLegalIdentityViews,
-  VendorLegalIdentityViewStore,
   VendorStorefrontViews,
   VendorStorefrontViewStore,
 } from '@market-miam/market-days';
+import {
+  PostgresSubdomainRegistry,
+  PostgresVendorLegalIdentityViews,
+  SubdomainRegistry,
+  VendorLegalIdentityViews,
+  VendorLegalIdentityViewStore,
+} from '@market-miam/vendors';
 import {
   MarketDayKeyStore,
   MerchantViews,

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { VendorAccounts } from '@market-miam/market-days';
+import { VendorAccounts } from '@market-miam/vendors';
 import { FakeAuth0 } from '../../testing/fake-auth0';
 import { Accounts } from './accounts';
 import { Auth0AccountsModule } from './auth0-accounts.module';

@@ -7,13 +7,13 @@ import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import {
   EditStorefrontInformation,
   HideCartePrices,
-  FindSubdomainOfVendor,
   FindVendorStorefront,
   PublishStorefront,
   SetStorefrontCoverPhoto,
   ShowCartePrices,
   VendorStorefrontView,
 } from '@market-miam/market-days';
+import { FindSubdomainOfVendor } from '@market-miam/vendors';
 import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
 

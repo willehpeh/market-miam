@@ -1,5 +1,5 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindVatRegimeOfVendor, FindVatRegimeOfVendorHandler, Vendors } from '@market-miam/market-days';
+import { FindVatRegimeOfVendor, FindVatRegimeOfVendorHandler, Vendors } from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
 

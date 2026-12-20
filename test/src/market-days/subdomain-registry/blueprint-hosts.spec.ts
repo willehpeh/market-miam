@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ReservedSubdomainError, Subdomain } from '@market-miam/market-days';
+import { ReservedSubdomainError, Subdomain } from '@market-miam/vendors';
 
 const BLUEPRINT = fileURLToPath(new URL('../../../../render.yaml', import.meta.url));
 

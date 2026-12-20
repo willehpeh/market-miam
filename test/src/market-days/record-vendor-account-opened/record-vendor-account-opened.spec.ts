@@ -4,7 +4,7 @@ import {
   RecordVendorAccountOpenedHandler,
   VendorNotInvitedError,
   Vendors,
-} from '@market-miam/market-days';
+} from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { vendorAccountOpened, vendorErased, vendorInvited, vendorRegistered, vendorStream } from '../vendor-events';
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemorySubdomainRegistry } from '@market-miam/market-days';
+import { InMemorySubdomainRegistry } from '@market-miam/vendors';
 import { bootApiTestApp, FIXED_NOW, fixedClock } from '../testing/api-test-app';
 import { NOT_AN_OPERATOR_TOKEN, testOperator } from '../testing/fake-operator-token-verifier';
 import { OperatorApi } from '../testing/operator-api';

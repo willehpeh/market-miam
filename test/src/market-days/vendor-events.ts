@@ -1,4 +1,4 @@
-import { VendorAccountClosed, VendorAccountOpened, VendorErased, VendorSubdomainAssigned, VendorInvited, VendorLegalIdentityProvided, VendorRegistered } from '@market-miam/market-days';
+import { VendorAccountClosed, VendorAccountOpened, VendorErased, VendorSubdomainAssigned, VendorInvited, VendorLegalIdentityProvided, VendorRegistered } from '@market-miam/vendors';
 
 // The events a vendor spec seeds as its Given, typed against the domain's event types
 // (see market-day-events.ts for the stance). Defaults match TestInviteVendor.valid(),

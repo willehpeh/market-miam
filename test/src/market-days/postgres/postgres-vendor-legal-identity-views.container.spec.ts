@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach } from 'vitest';
-import { PostgresVendorLegalIdentityViews } from '@market-miam/market-days';
+import { PostgresVendorLegalIdentityViews } from '@market-miam/vendors';
 import { vendorLegalIdentityViewsContract } from '../vendor-legal-identity-views.contract';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
 

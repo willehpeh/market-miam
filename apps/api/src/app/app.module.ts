@@ -1,7 +1,8 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
-import { marketDaysPersonalDataFields, vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
+import { marketDaysPersonalDataFields } from '@market-miam/market-days';
+import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/vendors';
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
 import { OrderingModule } from './ordering/ordering.module';
