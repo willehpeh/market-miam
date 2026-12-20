@@ -1,19 +1,7 @@
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Vendors } from '@market-miam/market-days';
+import { HasCompleteLegalIdentity, HasCompleteLegalIdentityHandler, Vendors } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { legalIdentityProvided, vendorRegistered, vendorStream } from '../vendor-events';
-
-class HasCompleteLegalIdentity {
-  constructor(public readonly vendorId: string) {}
-}
-
-class HasCompleteLegalIdentityHandler {
-  constructor(private readonly vendors: Vendors) {}
-
-  async execute(query: HasCompleteLegalIdentity): Promise<boolean> {
-    return false;
-  }
-}
 
 describe('HasCompleteLegalIdentity', () => {
   let store: InMemoryEventStore;
