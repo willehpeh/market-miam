@@ -429,7 +429,7 @@ export class OrderBook extends Aggregate {
   private orderWithdrawn(order: PlacedOrder, withdrawnAt: Instant): OrderWithdrawn {
     return {
       type: 'OrderWithdrawn',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, withdrawnAt: withdrawnAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, withdrawnAt: withdrawnAt.value() },
       version: 1,
     };
   }

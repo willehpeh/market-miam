@@ -127,7 +127,6 @@ export const paymentCapturedByHand = (overrides: Partial<PaymentCapturedByHand['
 export const orderWithdrawn = (overrides: Partial<OrderWithdrawn['payload']> = {}): OrderWithdrawn => ({
   type: 'OrderWithdrawn',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,

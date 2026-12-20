@@ -74,7 +74,6 @@ describe('What becomes of an order’s hold', () => {
     expect(await new EventLog(app).ofType('OrderWithdrawn')).toEqual([
       expect.objectContaining({
         payload: {
-          vendorId: 'acme-bakery',
           orderId: 'order-1',
           marketId: 'market-1',
           date: TUESDAY,
