@@ -20,7 +20,7 @@ export class NoTradingDay implements TradingDay, EndingDay, PausableDay {
     return heldAt;
   }
 
-  pausedBy(): TradingDay {
+  withOrdersPaused(): TradingDay {
     return this;
   }
 

@@ -33,7 +33,7 @@ export class PlaceOrderHandler implements ICommandHandler<PlaceOrder> {
       return;
     }
     const placedAt = new Instant(command.placedAt);
-    book.place(held, merchant.tradingOn(day.pausedBy(pause, placedAt)), placedAt);
+    book.place(held, merchant.tradingOn(day.withOrdersPaused(pause.holdsAt(placedAt))), placedAt);
     await this.orderBooks.save(book, vendorId);
   }
 }

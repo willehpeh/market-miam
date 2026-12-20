@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { Aggregate } from '@market-miam/event-sourcing';
-import { Pause, VendorMarketDay } from '../order';
+import { VendorMarketDay } from '../order';
 import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { NoPause } from './no-pause';
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
@@ -9,7 +9,7 @@ import { PauseInForce } from './pause-in-force';
 import { PauseLength } from './pause-length';
 import { TimedPause } from './timed-pause';
 
-export class OnlineOrdersPause extends Aggregate implements Pause {
+export class OnlineOrdersPause extends Aggregate {
   private _inForce: PauseInForce = new NoPause();
 
   constructor(private readonly _day: VendorMarketDay) {
