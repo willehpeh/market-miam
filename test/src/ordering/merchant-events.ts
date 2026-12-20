@@ -46,7 +46,6 @@ export const registrationConfirmed = (
 ): PaymentAccountRegistrationConfirmed => ({
   type: 'PaymentAccountRegistrationConfirmed',
   payload: {
-    vendorId,
     registrationId: registration.registrationId,
     accountId: noticed.accountId,
     confirmedAt: '2026-11-16T09:01:00.000Z',
