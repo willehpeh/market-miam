@@ -225,7 +225,6 @@ export const orderNotCollected = (overrides: Partial<OrderNotCollected['payload'
 export const orderForfeitedByVendor = (overrides: Partial<OrderForfeitedByVendor['payload']> = {}): OrderForfeitedByVendor => ({
   type: 'OrderForfeitedByVendor',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,

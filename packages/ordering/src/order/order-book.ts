@@ -493,7 +493,7 @@ export class OrderBook extends Aggregate {
   private orderForfeitedByVendor(order: PlacedOrder, forfeitedAt: Instant): OrderForfeitedByVendor {
     return {
       type: 'OrderForfeitedByVendor',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, forfeitedAt: forfeitedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, forfeitedAt: forfeitedAt.value() },
       version: 1,
     };
   }
