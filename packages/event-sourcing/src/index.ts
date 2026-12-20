@@ -37,7 +37,7 @@ export { MasterKeyVersionMissingError } from './adapters/postgres/master-key-ver
 export { WrappedKey } from './adapters/postgres/wrapped-key';
 export { ShreddingEventStore } from './adapters/shredding.event-store';
 export { PersonalDataEncryption } from './adapters/personal-data/personal-data-encryption';
-export { PersonalDataFields } from './adapters/personal-data/personal-data-registry';
+export { PersonalDataFields, PersonalDataFieldsOf } from './adapters/personal-data/personal-data-registry';
 export { PersonalDataNotTextError } from './adapters/personal-data/personal-data-not-text.error';
 export { PersonalDataAuthenticationError } from './adapters/personal-data/personal-data-authentication.error';
 export { DataEncryptionKeys } from './adapters/personal-data/data-encryption-keys';

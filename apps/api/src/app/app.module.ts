@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
-import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
+import { marketDaysPersonalDataFields, vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-days';
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
 import { OrderingModule } from './ordering/ordering.module';
@@ -44,7 +44,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
     process.env.NODE_ENV === 'development' ? DevelopmentAccountsModule : Auth0AccountsModule,
     process.env.NODE_ENV === 'development' ? DevelopmentStripeModule : StripeModule,
     process.env.NODE_ENV === 'development' ? DevelopmentBrevoModule : BrevoModule,
-    EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
+    EventSourcingModule.forRoot({ ...vendorPersonalDataFields, ...marketDaysPersonalDataFields }, vendorKeyScopes, [orderPersonalData]),
     MarketDaysModule,
     OrderingModule,
     PublicStorefrontModule,
