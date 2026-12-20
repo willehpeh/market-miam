@@ -581,7 +581,7 @@ export class OrderBook extends Aggregate {
   private orderCapturedByHand(orderId: OrderId, { paymentId }: Hold, capturedAt: Instant): OrderCapturedByHand {
     return {
       type: 'OrderCapturedByHand',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, capturedAt: capturedAt.value() },
       version: 1,
     };
   }
