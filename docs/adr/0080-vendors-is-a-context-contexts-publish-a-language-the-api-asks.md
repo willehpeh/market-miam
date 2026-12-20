@@ -27,7 +27,8 @@ published language package, never on another context. A reaction lives in the co
 **Asking is the api's work.** A read answers its own context's facts, by vendor. Where an answer needs two
 contexts, the place that already combines them does it: `public-storefront/`, Ordering's adapters, a controller.
 Vendors' queries for that are `FindVendorAtSubdomain`, `FindSubdomainOfVendor`, `FindLegalNotice` and
-`FindVendorLegalIdentity`; the api's lint names those Ordering's adapters may import.
+`FindVendorLegalIdentity`. In each api folder that crosses, `ordering/`, `market-days/` and
+`public-storefront/`, lint names the queries it may import from another context; `vendors/` imports none.
 
 **A port only where a command decides.** Publishing a storefront and setting VAT rates ask
 `VendorLegalIdentities` and `VendorSubdomains`, Market Days' ports, which the api answers from Vendors' queries
@@ -50,7 +51,8 @@ both contexts' events, so one erasure shreds both.
 - The vendor's lifecycle in the shared kernel: it decides, and the kernel holds only what contexts agree on.
 - `VatRegime` or `Siret` in the kernel: a rule or a value one context uses.
 - A bridge package from Vendors to Market Days: the published language lets the reacting context hold its
-  reaction. `market-days-to-ordering` goes the same way when it is next touched.
+  reaction. `market-days-to-ordering` went the same way: `ForwardsMarketDayClosures` is Ordering's, importing
+  `MarketDayClosed` and `MarketDayReopened` from `market-days-published-language`.
 - Published events consumed by name, or at a second entry point of the context's package: nothing the compiler
   or Nx's tags check, and the entry point makes every change in Vendors affect its readers.
 - Integration events apart from the internal ones: freedom to reshape two payloads that are a vendor and an

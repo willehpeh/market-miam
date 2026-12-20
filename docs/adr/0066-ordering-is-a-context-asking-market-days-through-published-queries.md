@@ -107,5 +107,5 @@ import (`apps/api/eslint.config.mjs`).
 Ordering also asks Vendors, through `FindVatRegimeOfVendor`, `FindSubdomainOfVendor`, `FindVendorAtSubdomain` and
 `FindVendorLegalIdentity`; `FindSubdomainOf` and `FindVendorPublishingAt` are gone, the api's adapters asking
 Market Days separately whether the storefront is published. A reaction to another context's event now imports it
-from that context's published language package (ADR 0080); `ForwardsMarketDayClosures` moves into Ordering that
-way when it is next touched.
+from that context's published language package (ADR 0080): `ForwardsMarketDayClosures` is now Ordering's, under
+the same checkpoint, and the bridge package of the 2026-12-14 amendment is gone.
