@@ -3,7 +3,6 @@ import { OrderLineSnapshot } from '../order-line';
 import { RefusalReason } from '../refusal-reason';
 
 export type OrderNotPlaced = DomainEvent<'OrderNotPlaced', {
-  vendorId: string;
   orderId: string;
   marketId: string;
   date: string;
