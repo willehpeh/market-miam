@@ -5,7 +5,7 @@ import { accountDisabled, merchantStream } from '../merchant-events';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
 
 describe('Withdraws Held Orders', () => {
-  const vendorId = orderPlaced().payload.vendorId;
+  const vendorId = 'vendor-id';
   let store: InMemoryEventStore;
   let unanswered: InMemoryUnansweredOrders;
   let subscription: PollingSubscription;
@@ -20,11 +20,13 @@ describe('Withdraws Held Orders', () => {
     );
   });
 
-  const given = async (placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => {
-    const { vendorId, marketId, date, orderId, answerBy } = placed.payload;
+  const placedWith = async (vendorId: string, placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => {
+    const { marketId, date, orderId, answerBy } = placed.payload;
     store.seedWith(['ordering-order-book', vendorId, marketId, date].join('/'), [placed, ...history], { vendorId });
     await unanswered.add({ vendorId, marketId, date, orderId, answerBy });
   };
+
+  const given = (placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => placedWith(vendorId, placed, ...history);
 
   const disabledAt = async (at: string): Promise<void> => {
     store.seedWith(merchantStream(vendorId), [accountDisabled({ disabledAt: at })], { vendorId });
@@ -33,7 +35,7 @@ describe('Withdraws Held Orders', () => {
 
   it('withdraws the vendor’s orders awaiting an answer, leaving another vendor’s', async () => {
     await given(orderPlaced());
-    await given(orderPlaced({ vendorId: 'another-vendor-id', orderId: 'another-order-id' }));
+    await placedWith('another-vendor-id', orderPlaced({ orderId: 'another-order-id' }));
 
     await disabledAt('2026-11-21T11:47:00.000Z');
 

@@ -5,6 +5,7 @@ import { clockAt } from '../../clock-at';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
 
 describe('Expire Unanswered Orders', () => {
+  const vendorId = 'vendor-id';
   let store: InMemoryEventStore;
   let unanswered: InMemoryUnansweredOrders;
 
@@ -14,8 +15,8 @@ describe('Expire Unanswered Orders', () => {
   });
 
   const given = async (placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => {
-    store.seedWith(orderBookStream(), [placed, ...history], { vendorId: 'vendor-id' });
-    const { vendorId, marketId, date, orderId, answerBy } = placed.payload;
+    store.seedWith(orderBookStream(), [placed, ...history], { vendorId });
+    const { marketId, date, orderId, answerBy } = placed.payload;
     await unanswered.add({ vendorId, marketId, date, orderId, answerBy });
   };
 
@@ -34,8 +35,8 @@ describe('Expire Unanswered Orders', () => {
   });
 
   it('leaves an order whose answerBy hasn’t passed, whatever the view says', async () => {
-    store.seedWith(orderBookStream(), [orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' })], { vendorId: 'vendor-id' });
-    const { vendorId, marketId, date, orderId } = orderPlaced().payload;
+    store.seedWith(orderBookStream(), [orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' })], { vendorId });
+    const { marketId, date, orderId } = orderPlaced().payload;
     await unanswered.add({ vendorId, marketId, date, orderId, answerBy: '2026-11-21T11:40:00.000Z' });
 
     await expireAt('2026-11-21T11:45:00.000Z');
