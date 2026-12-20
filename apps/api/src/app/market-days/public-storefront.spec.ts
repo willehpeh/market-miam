@@ -339,16 +339,18 @@ describe('Public storefront', () => {
     });
   });
 
-  it("answers today's market's online orders paused, with the time they resume", async () => {
+  it("answers today's market's online orders paused, as Ordering holds the pause", async () => {
     await seedStorefront([opened, infoEdited, coverSet, published]);
     await seedSchedule([scheduleRegistered]);
-    await seedMarketDay('market-1', '2026-06-23', [
-      { type: 'MarketDayMenuSet', payload: { itemIds: [], marketId: 'market-1', date: '2026-06-23' }, version: 1 },
-      { type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date: '2026-06-23', time: '10:55', until: '11:20' }, version: 1 },
-    ]);
+    await app.get(EventStore).append(
+      'ordering-online-orders-pause/acme-bakery/market-1/2026-06-23',
+      [{ type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date: '2026-06-23', pausedAt: '2026-06-23T08:55:00.000Z', until: '2026-06-23T09:20:00.000Z' }, version: 1 }],
+      0,
+      { vendorId: 'acme-bakery' },
+    );
 
     const res = await request(app.getHttpServer()).get('/public/storefront/acme').expect(200);
-    expect(res.body.upcomingMarkets[0]).toMatchObject({ date: '2026-06-23', pause: { until: '11:20' } });
+    expect(res.body.upcomingMarkets[0]).toMatchObject({ date: '2026-06-23', pause: { kind: 'timed', until: '2026-06-23T09:20:00.000Z' } });
   });
 
   it('answers each variant’s id, on the carte and a market day’s menu', async () => {
