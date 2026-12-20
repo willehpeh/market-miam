@@ -150,7 +150,6 @@ export const orderCollected = (overrides: Partial<OrderCollected['payload']> = {
 export const unmatchedCodeEntered = (overrides: Partial<UnmatchedCodeEntered['payload']> = {}): UnmatchedCodeEntered => ({
   type: 'UnmatchedCodeEntered',
   payload: {
-    vendorId: order.vendorId,
     marketId: order.marketId,
     date: order.date,
     enteredAt: new Instant(placedAt).plusMinutes(8).value(),
