@@ -46,7 +46,7 @@ describe('The day’s end', () => {
 
     expect(await new EventLog(app).ofType('OrderNotCollected')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, orderId: 'order-1', notCollectedAt: AFTER_THE_DAYS_END },
+        payload: { marketId: 'market-1', date: TUESDAY, orderId: 'order-1', notCollectedAt: AFTER_THE_DAYS_END },
       }),
     ]);
   });
