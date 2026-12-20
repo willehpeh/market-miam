@@ -71,7 +71,7 @@ describe('Recording a payment over HTTP', () => {
 
     expect(await new EventLog(app).ofType('HoldReleased')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', releasedAt: FIXED_NOW },
+        payload: { orderId: 'order-1', marketId: 'market-1', date: TUESDAY, paymentId: 'pi_test_1', releasedAt: FIXED_NOW },
       }),
     ]);
   });
