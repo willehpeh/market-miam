@@ -21,7 +21,7 @@ Temporary: deleted when the item lands. Decided with the owner on 2026-12-20.
    rates stay consistent.
 6. **The api has a `vendors/` folder with its `VendorsModule`.** Routes do not change. An adapter is named for its
    source (`VendorsLegalIdentities`).
-7. **Vendors' queries:** `FindSubdomainOf` and `FindVendorLegalIdentity` move; `FindVendorAt(subdomain)`,
+7. **Vendors' queries:** `FindSubdomainOfVendor` and `FindVendorLegalIdentity` move; `FindVendorAtSubdomain(subdomain)`,
    `FindLegalNotice(vendorId)` answering a `LegalNotice` (the storefront's field stays `editeur`),
    `IsLegalIdentityComplete(vendorId)` and `FindVatRegimeOf(vendorId)` are new, the last two read from the stream.
    `FindVatRegimeOf` answers none before a regime is declared, and Market Days' adapter raises
@@ -46,7 +46,7 @@ Temporary: deleted when the item lands. Decided with the owner on 2026-12-20.
 
 1. `PostalCode`, `Town` and `InvalidPostalCodeError` to `common`.
 2. Vendors' new queries, one red each, as use-case specs:
-   - `FindVendorAt` answers the vendor at a subdomain, and none for an unknown one;
+   - `FindVendorAtSubdomain` answers the vendor at a subdomain, and none for an unknown one;
    - `FindLegalNotice` answers the notice; none before the identity is provided; no VAT number under the franchise;
      the company block only for a société;
    - `IsLegalIdentityComplete` answers from the stream;

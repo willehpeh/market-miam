@@ -10,5 +10,5 @@ export { IsStorefrontPublished } from './is-storefront-published';
 export { IsStorefrontPublishedHandler } from './is-storefront-published.handler';
 export { FindVendorPublishingAt } from './find-vendor-publishing-at';
 export { FindVendorPublishingAtHandler } from './find-vendor-publishing-at.handler';
-export { FindSubdomainOf } from './find-subdomain-of';
-export { FindSubdomainOfHandler } from './find-subdomain-of.handler';
+export { FindSubdomainOfVendor } from './find-subdomain-of-vendor';
+export { FindSubdomainOfVendorHandler } from './find-subdomain-of-vendor.handler';
