@@ -86,5 +86,6 @@ HTTP would test it; a bridge tagged `type:app`, which would let it import other 
 ## Amendment (2026-12-20): published language packages
 
 `vendors` is a `type:context`. `vendors-published-language` is a `type:published-language`: it depends on
-`type:util`, `type:platform` and `type:kernel`, and a context, a bridge and an app may depend on it. A context
-still never depends on another context (ADR 0080).
+`type:util`, `type:platform` and `type:kernel`, and a context and an app may depend on it. A context still never
+depends on another context (ADR 0080). `market-days-published-language` is the second; with it
+`market-days-to-ordering` and the `type:bridge` tag are gone.

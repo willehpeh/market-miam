@@ -12,9 +12,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
 
 ## Recommended, not decided
 
-1. **The close by hand** reaches Ordering through Market Days' published language, `ForwardsMarketDayClosures`
-   moving into Ordering and the bridge package going (ADR 0080).
-2. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
+1. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
    (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
    marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
    both contexts in four places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
@@ -27,7 +25,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
    - The other reading, kept for now: the contexts are right and each app has a named place that combines them,
      owning no facts, which `public-storefront/` and `live-stand/` now are.
    - A trigger to look again: a third rule over the running day that both contexts must read, or the close by hand
-     gaining a second consumer (item 1).
+     gaining a second consumer.
 
 ## Needing a wipe, or an upcaster
 
