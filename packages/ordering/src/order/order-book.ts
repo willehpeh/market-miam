@@ -453,7 +453,7 @@ export class OrderBook extends Aggregate {
   private orderCollectedWithoutCode(orderId: OrderId, collectedAt: Instant): OrderCollectedWithoutCode {
     return {
       type: 'OrderCollectedWithoutCode',
-      payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };
   }

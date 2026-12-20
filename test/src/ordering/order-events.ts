@@ -163,7 +163,6 @@ export const unmatchedCodeEntered = (overrides: Partial<UnmatchedCodeEntered['pa
 export const orderCollectedWithoutCode = (overrides: Partial<OrderCollectedWithoutCode['payload']> = {}): OrderCollectedWithoutCode => ({
   type: 'OrderCollectedWithoutCode',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
