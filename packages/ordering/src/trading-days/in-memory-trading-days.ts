@@ -1,4 +1,4 @@
-import { Choice, EndingDay, PausableDay, Menu, NoTradingDay, Offering, ScheduledTradingDay, Stand, TradingDay, VendorMarketDay } from '../order';
+import { Choice, EndingDay, PausableDay, Menu, NoTradingDay, Offering, ScheduledTradingDay, Stand, TradingDay, VatRegimes, VendorMarketDay } from '../order';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { VatRate } from '@market-miam/shared-kernel';
 import { TradingDays } from './trading-days';
@@ -25,7 +25,7 @@ class OfferedDish {
 }
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true };
+  private readonly stand: Omit<Stand, 'endsAt' | 'menu' | 'vatRegime'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true };
   private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
   private vatRegime: string | undefined = 'assujetti';
@@ -97,6 +97,7 @@ export class InMemoryTradingDays implements TradingDays {
     }
     return new ScheduledTradingDay({
       ...this.stand,
+      vatRegime: VatRegimes.from(this.vatRegime),
       menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => dish.offeringsAs(dishId))),
       endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
