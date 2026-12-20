@@ -134,9 +134,6 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
 
-In progress: the Vendors context, with a published language package in place of bridges (decisions and steps in
-`docs/VENDORS-CONTEXT-SPECS.md`).
-
 From ADR 0080, when the code is next touched:
 
 * `ForwardsMarketDayClosures` into Ordering, importing `MarketDayClosed` and `MarketDayReopened` from a
