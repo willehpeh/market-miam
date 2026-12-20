@@ -136,8 +136,11 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
 
-From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): a Vendors
-context; what only a wipe allows.
+In progress: the Vendors context, with a published language package in place of bridges (decisions and steps in
+`docs/VENDORS-CONTEXT-SPECS.md`).
+
+From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
+allows.
 
 ## Product
 
