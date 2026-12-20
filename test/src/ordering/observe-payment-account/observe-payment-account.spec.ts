@@ -97,7 +97,7 @@ describe('Observe Payment Account', () => {
       expect.objectContaining({
         streamId: merchantStream(),
         type: 'PaymentAccountDisabled',
-        payload: { vendorId: 'vendor-id', disabledAt: '2026-11-16T09:01:00.000Z' },
+        payload: { disabledAt: '2026-11-16T09:01:00.000Z' },
       }),
     ]);
   });

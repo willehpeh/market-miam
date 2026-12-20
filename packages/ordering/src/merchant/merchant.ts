@@ -179,7 +179,7 @@ export class Merchant extends Aggregate {
   private accountDisabled(disabledAt: Instant): PaymentAccountDisabled {
     return {
       type: 'PaymentAccountDisabled',
-      payload: { vendorId: this._id.value(), disabledAt: disabledAt.value() },
+      payload: { disabledAt: disabledAt.value() },
       version: 1,
     };
   }
