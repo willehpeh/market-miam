@@ -195,7 +195,7 @@ export class Merchant extends Aggregate {
   private issueResolved(resolvedAt: Instant): PaymentAccountIssueResolved {
     return {
       type: 'PaymentAccountIssueResolved',
-      payload: { vendorId: this._id.value(), resolvedAt: resolvedAt.value() },
+      payload: { resolvedAt: resolvedAt.value() },
       version: 1,
     };
   }
