@@ -1076,7 +1076,7 @@ describe('LiveScreen', () => {
     expect(page.queryPauseButton()).toBeNull();
   });
 
-  it('says an open-ended pause’s orders are paused, with no end', async () => {
+  it('says the orders of a pause until resumed are paused, with no end', async () => {
     const page = await openOnATradingDay(pausedUntilResumed());
 
     expect(page.queryPauseBanner()).not.toHaveTextContent('jusqu’à');

@@ -42,7 +42,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   word; `OrderWindow`, read as a time window.
 - `PauseOnlineOrders` takes its length as a value, a `PauseLength` (`endFrom(start)`), chosen where the command is
   built: `PauseForMinutes` or `PauseUntilResumed`. Rejected: an optional number of minutes; `TimedPause` and
-  `OpenEndedPause`, kept for a pause in force, which the read may need.
+  `PauseHeldUntilResumed`, kept for a pause in force, which the read may need.
 - An invalid length is refused by `PauseForMinutes`'s constructor with `InvalidPauseLengthError` (ADR 0007), so its
   specs build the value rather than run the command. One row, one red: no minutes, below zero, a fraction of one.
 - The handler takes the repository and a `Clock`, as `AcceptOrderHandler` does.
@@ -60,7 +60,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - The refused lengths are one table in the spec, a row per red.
 - A resume with no pause in force records nothing, and the day refuses no resume (2026-12-19): lifting a pause is
   harmless on any day. A timed pause holds while the instant is before its end, so a resume at the end itself records
-  nothing. The aggregate holds a `PauseInForce` (`holdsAt(instant)`): `NoPause`, `OpenEndedPause` or `TimedPause`,
+  nothing. The aggregate holds a `PauseInForce` (`holdsAt(instant)`): `NoPause`, `PauseHeldUntilResumed` or `TimedPause`,
   chosen where the event is applied.
 - The read, `FindOnlineOrdersPause`, answers a data union (2026-12-19): `{ kind: 'timed', until }`, an instant,
   `{ kind: 'until-resumed' }` or `{ kind: 'none' }`; each `PauseInForce` answers its own view. Rejected:

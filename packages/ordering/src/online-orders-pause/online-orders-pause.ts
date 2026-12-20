@@ -4,7 +4,7 @@ import { PausableOrders, PauseLength, VendorMarketDay } from '../order';
 import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { NoPause } from './no-pause';
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
-import { OpenEndedPause } from './open-ended-pause';
+import { PauseHeldUntilResumed } from './pause-held-until-resumed';
 import { PauseInForce } from './pause-in-force';
 import { TimedPause } from './timed-pause';
 
@@ -40,7 +40,7 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
   apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
     switch (event.type) {
       case 'OnlineOrdersPaused':
-        this._inForce = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new OpenEndedPause();
+        this._inForce = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new PauseHeldUntilResumed();
         break;
       case 'OnlineOrdersResumed':
         this._inForce = new NoPause();
