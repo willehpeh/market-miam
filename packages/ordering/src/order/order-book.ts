@@ -445,7 +445,7 @@ export class OrderBook extends Aggregate {
   private orderCollected(orderId: OrderId, collectedAt: Instant): OrderCollected {
     return {
       type: 'OrderCollected',
-      payload: { ...this._day.value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), collectedAt: collectedAt.value() },
       version: 1,
     };
   }
