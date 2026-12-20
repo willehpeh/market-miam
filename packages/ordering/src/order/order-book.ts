@@ -421,7 +421,7 @@ export class OrderBook extends Aggregate {
   private orderExpired(order: PlacedOrder, expiredAt: Instant): OrderExpired {
     return {
       type: 'OrderExpired',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, expiredAt: expiredAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, expiredAt: expiredAt.value() },
       version: 1,
     };
   }
