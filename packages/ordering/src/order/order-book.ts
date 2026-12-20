@@ -9,25 +9,22 @@ import { OrderId } from './order-id';
 import { CollectionCode } from './collection-code';
 import { CollectionCodes } from './collection-codes';
 import { UnknownOrderError } from './unknown-order.error';
-import { OrderNotPaidError } from './order-not-paid.error';
 import { VendorMarketDay } from './vendor-market-day';
 import { Receipt } from './receipt';
 import { CodeEntry } from './code-entry';
 import { OrderAtTheStall } from './order-at-the-stall';
 import { RefundId } from './refund-id';
 import { DisputeId } from './dispute-id';
-import { CapturedPayment } from './captured-payment';
+import { PaymentLedger } from './payment-ledger';
 import { Amount } from './amount';
 import { OrderForCustomer } from './order-for-customer';
 import { Hold, PlacedOrder } from './placed-order';
 
 export class OrderBook extends Aggregate {
-  private readonly _holds = new Map<string, Hold>();
+  private readonly _payments = new PaymentLedger();
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersNotPlaced = new Map<string, RefusalReason>();
   private readonly _paidOrdersByCode = new Map<string, PlacedOrder>();
-  private readonly _capturedPayments = new Map<string, CapturedPayment>();
-  private readonly _releasedHolds = new Set<string>();
   private _closedByHand = false;
 
   constructor(private readonly _day: VendorMarketDay) {
@@ -35,7 +32,7 @@ export class OrderBook extends Aggregate {
   }
 
   place(held: HeldOrder, day: TradingDay, placedAt: Instant) {
-    if (this._holds.has(held.orderId.value())) {
+    if (this._payments.hasHoldFor(held.orderId)) {
       return;
     }
     const availability = day.availabilityOf(held.lines.map((line) => line.basketLine()));
@@ -117,7 +114,7 @@ export class OrderBook extends Aggregate {
   }
 
   recordPayment(orderId: OrderId, codes: CollectionCodes, amount: Amount, takenAt: Instant) {
-    if (this._capturedPayments.has(orderId.value())) {
+    if (this._payments.hasCaptured(orderId)) {
       return;
     }
     if (!this._placedOrders.get(orderId.value())?.isAccepted()) {
@@ -128,8 +125,8 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefund(orderId: OrderId, refundId: RefundId, amount: Amount, refundedAt: Instant) {
-    const hold = this.holdOf(orderId);
-    const payment = this.capturedPaymentOf(orderId);
+    const hold = this._payments.holdOf(orderId);
+    const payment = this._payments.capturedPaymentOf(orderId);
     if (payment.hasRefund(refundId)) {
       return;
     }
@@ -140,16 +137,16 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: Amount, failedAt: Instant) {
-    const hold = this.holdOf(orderId);
-    if (this.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
+    const hold = this._payments.holdOf(orderId);
+    if (this._payments.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
       return;
     }
     this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));
   }
 
   recordDispute(orderId: OrderId, disputeId: DisputeId, amount: Amount, disputedAt: Instant) {
-    const hold = this.holdOf(orderId);
-    if (this.capturedPaymentOf(orderId).hasDispute(disputeId)) {
+    const hold = this._payments.holdOf(orderId);
+    if (this._payments.capturedPaymentOf(orderId).hasDispute(disputeId)) {
       return;
     }
     this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
@@ -159,16 +156,16 @@ export class OrderBook extends Aggregate {
   }
 
   recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
-    const hold = this.holdOf(orderId);
-    if (this.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
+    const hold = this._payments.holdOf(orderId);
+    if (this._payments.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
       return;
     }
     this.raise(this.disputeWon(orderId, hold, disputeId, wonAt));
   }
 
   recordDisputeLost(orderId: OrderId, disputeId: DisputeId, lostAt: Instant) {
-    const hold = this.holdOf(orderId);
-    if (this.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
+    const hold = this._payments.holdOf(orderId);
+    if (this._payments.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
       return;
     }
     this.raise(this.disputeLost(orderId, hold, disputeId, lostAt));
@@ -198,10 +195,10 @@ export class OrderBook extends Aggregate {
   }
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
-    const hold = this._holds.get(orderId.value());
-    if (!hold || this._releasedHolds.has(orderId.value())) {
+    if (!this._payments.hasHoldFor(orderId) || this._payments.hasReleased(orderId)) {
       return;
     }
+    const hold = this._payments.holdOf(orderId);
     this.raise(this.holdReleased(orderId, hold, releasedAt));
     if (this._placedOrders.get(orderId.value())?.isOpen()) {
       this.raise(this.orderReleased(orderId, hold, releasedAt));
@@ -237,12 +234,12 @@ export class OrderBook extends Aggregate {
       case 'OrderPlaced': {
         const { orderId, paymentId, accountId, answerBy } = event.payload;
         const hold = { paymentId, accountId };
-        this._holds.set(orderId, hold);
+        this._payments.hold(new OrderId(orderId), hold);
         this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload), event.payload.customerEmail));
         break;
       }
       case 'OrderNotPlaced':
-        this._holds.set(event.payload.orderId, { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
+        this._payments.hold(new OrderId(event.payload.orderId), { paymentId: event.payload.paymentId, accountId: event.payload.accountId });
         this._ordersNotPlaced.set(event.payload.orderId, event.payload.reason);
         break;
       case 'OrderAccepted':
@@ -273,14 +270,14 @@ export class OrderBook extends Aggregate {
         const order = this.placedOrderOf(event.payload);
         order.pay(event.payload.code);
         this._paidOrdersByCode.set(event.payload.code, order);
-        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
+        this._payments.capture(new OrderId(event.payload.orderId), new Amount(event.payload.amount));
         break;
       }
       case 'PaymentCapturedByHand':
-        this._capturedPayments.set(event.payload.orderId, new CapturedPayment(new Amount(event.payload.amount)));
+        this._payments.capture(new OrderId(event.payload.orderId), new Amount(event.payload.amount));
         break;
       case 'HoldReleased':
-        this._releasedHolds.add(event.payload.orderId);
+        this._payments.release(new OrderId(event.payload.orderId));
         break;
       case 'OrderCollected':
         this.placedOrderOf(event.payload).collect('collected');
@@ -308,20 +305,20 @@ export class OrderBook extends Aggregate {
         break;
       case 'PaymentRefunded': {
         const refundId = new RefundId(event.payload.refundId);
-        const payment = this.capturedPaymentOf(new OrderId(event.payload.orderId));
+        const payment = this._payments.capturedPaymentOf(new OrderId(event.payload.orderId));
         payment.refund(refundId, new Amount(event.payload.amount));
         this._placedOrders.get(event.payload.orderId)?.refund(refundId, payment);
         break;
       }
       case 'RefundFailed':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
+        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
         break;
       case 'PaymentDisputed':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
+        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
         break;
       case 'DisputeWon':
       case 'DisputeLost':
-        this.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
+        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
         break;
       case 'UnmatchedCodeEntered':
         break;
@@ -329,7 +326,7 @@ export class OrderBook extends Aggregate {
   }
 
   private recordCaptureByHand(orderId: OrderId, amount: Amount, capturedAt: Instant) {
-    const hold = this.holdOf(orderId);
+    const hold = this._payments.holdOf(orderId);
     this.raise(this.paymentCapturedByHand(orderId, hold, amount, capturedAt));
     if (this._placedOrders.get(orderId.value())?.isOpen()) {
       this.raise(this.orderCapturedByHand(orderId, hold, capturedAt));
@@ -350,22 +347,6 @@ export class OrderBook extends Aggregate {
       throw new UnknownOrderError();
     }
     return placed;
-  }
-
-  private capturedPaymentOf(orderId: OrderId): CapturedPayment {
-    const payment = this._capturedPayments.get(orderId.value());
-    if (!payment) {
-      throw new OrderNotPaidError();
-    }
-    return payment;
-  }
-
-  private holdOf(orderId: OrderId): Hold {
-    const hold = this._holds.get(orderId.value());
-    if (!hold) {
-      throw new UnknownOrderError();
-    }
-    return hold;
   }
 
   private orderPlaced(held: HeldOrder, placedAt: Instant, answerBy: Instant): OrderPlaced {
