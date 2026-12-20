@@ -8,3 +8,5 @@ export { InMemorySubdomainRegistry } from './in-memory-subdomain-registry';
 export { PostgresSubdomainRegistry } from './postgres-subdomain-registry';
 export * from './find-vendor-at-subdomain';
 export * from './find-vendor-at-subdomain.handler';
+export * from './find-subdomain-of-vendor';
+export * from './find-subdomain-of-vendor.handler';
