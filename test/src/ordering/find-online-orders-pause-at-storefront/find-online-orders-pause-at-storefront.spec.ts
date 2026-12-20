@@ -1,29 +1,8 @@
-import { Clock } from '@market-miam/common';
 import { InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryPublishedStorefronts, OnlineOrdersPauses, OnlineOrdersPauseView, PublishedStorefronts } from '@market-miam/ordering';
+import { FindOnlineOrdersPauseAtStorefront, FindOnlineOrdersPauseAtStorefrontHandler, InMemoryPublishedStorefronts, OnlineOrdersPauses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { pausedUntil, pauseStream } from '../pause-events';
-
-class FindOnlineOrdersPauseAtStorefront {
-  constructor(
-    readonly subdomain: string,
-    readonly marketId: string,
-  ) {}
-}
-
-class FindOnlineOrdersPauseAtStorefrontHandler {
-  constructor(
-    private readonly storefronts: PublishedStorefronts,
-    private readonly pauses: OnlineOrdersPauses,
-    private readonly clock: Clock,
-  ) {}
-
-  async execute(query: FindOnlineOrdersPauseAtStorefront): Promise<OnlineOrdersPauseView> {
-    void query;
-    return { kind: 'none' };
-  }
-}
 
 describe('Find Online Orders Pause At Storefront', () => {
   let store: InMemoryEventStore;
