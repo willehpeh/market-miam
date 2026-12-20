@@ -14,8 +14,16 @@ type OrderingsPause = { kind: 'timed'; until: string } | { kind: 'until-resumed'
 const TODAYS_PHASES = ['due', 'trading', 'over'];
 const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-const pauseOf = (pause: OrderingsPause): MarketDayView['pause'] =>
-  pause.kind === 'timed' ? { until: PARIS_TIME.format(new Date(pause.until)) } : undefined;
+const pauseOf = (pause: OrderingsPause): MarketDayView['pause'] => {
+  switch (pause.kind) {
+    case 'timed':
+      return { until: PARIS_TIME.format(new Date(pause.until)) };
+    case 'until-resumed':
+      return {};
+    case 'none':
+      return undefined;
+  }
+};
 
 const withItemIds = ({ items, ...day }: SentDay): MarketDayView => ({ ...day, itemIds: items.map(item => item.itemId) });
 
