@@ -40,7 +40,6 @@ export const orderAccepted = (overrides: Partial<OrderAccepted['payload']> = {})
 export const paymentTaken = (overrides: Partial<PaymentTaken['payload']> = {}): PaymentTaken => ({
   type: 'PaymentTaken',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,

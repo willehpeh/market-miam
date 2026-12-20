@@ -437,7 +437,7 @@ export class OrderBook extends Aggregate {
   private paymentTaken(orderId: OrderId, code: CollectionCode, amount: Amount, takenAt: Instant): PaymentTaken {
     return {
       type: 'PaymentTaken',
-      payload: { ...this._day.value(), orderId: orderId.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
       version: 1,
     };
   }
