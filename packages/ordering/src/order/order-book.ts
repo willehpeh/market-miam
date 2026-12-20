@@ -557,7 +557,7 @@ export class OrderBook extends Aggregate {
   private orderRefundedInFull(orderId: OrderId, { paymentId }: Hold, refundedAt: Instant): OrderRefundedInFull {
     return {
       type: 'OrderRefundedInFull',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundedAt: refundedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, refundedAt: refundedAt.value() },
       version: 1,
     };
   }
