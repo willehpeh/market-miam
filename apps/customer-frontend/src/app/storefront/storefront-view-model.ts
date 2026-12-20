@@ -160,7 +160,7 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
     items: market.items.map(item => ({ ...toItemViewModel(item, featured, new SoldOutVariants(market.soldOutVariantIds[item.itemId] ?? [])), soldOut: market.soldOutItemIds.includes(item.itemId) })),
-    pause: market.pause && { resumesAt: formatHour(market.pause.until) || null },
+    pause: market.pause && !('kind' in market.pause) ? { resumesAt: formatHour(market.pause.until) || null } : undefined,
   };
 }
 

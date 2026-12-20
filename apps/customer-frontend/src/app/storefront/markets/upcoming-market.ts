@@ -1,6 +1,10 @@
 import { CatalogueItem } from '../items/catalogue-item';
 
-export type OnlineOrdersPause = { until?: string };
+export type OnlineOrdersPause =
+  | { until?: string }
+  | { kind: 'timed'; until: string }
+  | { kind: 'until-resumed' }
+  | { kind: 'none' };
 
 export type UpcomingMarket = {
   marketId: string;
