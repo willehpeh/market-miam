@@ -392,7 +392,7 @@ export class OrderBook extends Aggregate {
   private orderAccepted(order: PlacedOrder, acceptedAt: Instant): OrderAccepted {
     return {
       type: 'OrderAccepted',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, acceptedAt: acceptedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, acceptedAt: acceptedAt.value() },
       version: 1,
     };
   }
