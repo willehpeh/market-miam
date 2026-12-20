@@ -97,7 +97,7 @@ export class InMemoryTradingDays implements TradingDays {
     }
     return new ScheduledTradingDay({
       ...this.stand,
-      vatRegime: VatRegimes.from(this.vatRegime),
+      vatRegime: VatRegimes.from(this.vatRegime, this.usualVatRateSet),
       menu: new Menu([...this.dishes].flatMap(([dishId, dish]) => dish.offeringsAs(dishId))),
       endsAt: this.endsAt ?? Instant.fromParis(new LocalDateTime(new LocalDate(day.value().date), LocalTime.endOfDay())),
     });
