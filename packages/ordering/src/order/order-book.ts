@@ -533,7 +533,7 @@ export class OrderBook extends Aggregate {
   private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: Amount, disputedAt: Instant): PaymentDisputed {
     return {
       type: 'PaymentDisputed',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
       version: 1,
     };
   }
