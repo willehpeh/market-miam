@@ -315,7 +315,6 @@ export const disputeLost = (overrides: Partial<DisputeLost['payload']> = {}): Di
 export const orderRefundedInFull = (overrides: Partial<OrderRefundedInFull['payload']> = {}): OrderRefundedInFull => ({
   type: 'OrderRefundedInFull',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
