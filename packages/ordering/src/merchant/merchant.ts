@@ -187,7 +187,7 @@ export class Merchant extends Aggregate {
   private issueDetected(informationDueBy: string, detectedAt: Instant): PaymentAccountIssueDetected {
     return {
       type: 'PaymentAccountIssueDetected',
-      payload: { vendorId: this._id.value(), informationDueBy, detectedAt: detectedAt.value() },
+      payload: { informationDueBy, detectedAt: detectedAt.value() },
       version: 1,
     };
   }
