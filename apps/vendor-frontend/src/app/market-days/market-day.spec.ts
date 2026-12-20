@@ -285,6 +285,14 @@ describe('MarketDays', () => {
       });
     });
 
+    it('reads a pause until resumed as a pause with no end', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'until-resumed' });
+
+      expect(facade.day()).toEqual({ status: 'found', day: new MarketDay({ ...day, phase: 'trading', itemIds: [], pause: {} }) });
+    });
+
     it('moves the row in the slot too, not only in the list', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [{ itemId: 'item-1' }] });
