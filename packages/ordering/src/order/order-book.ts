@@ -477,7 +477,7 @@ export class OrderBook extends Aggregate {
   private orderRefusedByClosing(order: PlacedOrder, refusedAt: Instant): OrderRefusedByClosing {
     return {
       type: 'OrderRefusedByClosing',
-      payload: { ...this._day.value(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: order.id.value(), ...order.hold, refusedAt: refusedAt.value() },
       version: 1,
     };
   }
