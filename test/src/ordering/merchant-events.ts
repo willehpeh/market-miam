@@ -95,7 +95,7 @@ export const detailsAwaited = (
   overrides: Partial<PaymentAccountDetailsAwaited['payload']> = {},
 ): PaymentAccountDetailsAwaited => ({
   type: 'PaymentAccountDetailsAwaited',
-  payload: { vendorId, awaitedAt: '2026-11-16T09:01:00.000Z', ...overrides },
+  payload: { awaitedAt: '2026-11-16T09:01:00.000Z', ...overrides },
   version: 1,
 });
 
