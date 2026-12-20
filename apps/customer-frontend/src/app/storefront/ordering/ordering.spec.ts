@@ -129,11 +129,11 @@ describe('Ordering', () => {
 
   it('holds no pause once the storefront, asked again, answers none', () => {
     visit();
-    storefrontAnswers(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+    storefrontAnswers(chezMarieAt(belleville({ pause: { kind: 'timed', until: '2026-06-23T09:20:00.000Z' } })));
     httpCtrl.expectOne(({ url }) => isOrderingRead(url)).flush({ canTakePayments: true });
 
     document.dispatchEvent(new Event('visibilitychange'));
-    storefrontAnswers(chezMarieAt(belleville()));
+    storefrontAnswers(chezMarieAt(belleville({ pause: { kind: 'none' } })));
 
     expect(ordering.paused()).toBeNull();
   });
@@ -299,7 +299,7 @@ describe('Ordering', () => {
     ordering.checkOut();
 
     (await checkoutRequest()).flush({ refused: 'paused' }, { status: 409, statusText: 'Conflict' });
-    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ pause: { until: '11:20' } })));
+    httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(chezMarieAt(belleville({ pause: { kind: 'timed', until: '2026-06-23T09:20:00.000Z' } })));
 
     expect(ordering.paused()).toEqual({ resumesAt: '11h20' });
   });
