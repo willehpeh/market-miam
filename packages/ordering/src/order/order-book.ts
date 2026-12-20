@@ -525,7 +525,7 @@ export class OrderBook extends Aggregate {
   private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, failedAt: Instant): RefundFailed {
     return {
       type: 'RefundFailed',
-      payload: { ...this._day.value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
       version: 1,
     };
   }

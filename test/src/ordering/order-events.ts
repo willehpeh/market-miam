@@ -253,7 +253,6 @@ export const paymentRefunded = (overrides: Partial<PaymentRefunded['payload']> =
 export const refundFailed = (overrides: Partial<RefundFailed['payload']> = {}): RefundFailed => ({
   type: 'RefundFailed',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
