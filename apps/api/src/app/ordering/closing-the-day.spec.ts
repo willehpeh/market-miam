@@ -57,7 +57,7 @@ describe('Closing the day over HTTP, for Ordering', () => {
 
     expect(await new EventLog(app).ofType('DayReopened')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', marketId: 'market-1', date: TUESDAY, reopenedAt: FIXED_NOW },
+        payload: { marketId: 'market-1', date: TUESDAY, reopenedAt: FIXED_NOW },
       }),
     ]);
   });

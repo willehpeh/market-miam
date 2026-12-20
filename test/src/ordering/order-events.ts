@@ -199,7 +199,6 @@ export const orderRefusedByClosing = (overrides: Partial<OrderRefusedByClosing['
 export const dayReopened = (overrides: Partial<DayReopened['payload']> = {}): DayReopened => ({
   type: 'DayReopened',
   payload: {
-    vendorId: order.vendorId,
     marketId: order.marketId,
     date: order.date,
     reopenedAt: new Instant(placedAt).plusMinutes(5).value(),
