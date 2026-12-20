@@ -25,7 +25,7 @@ class OfferedDish {
 }
 
 export class InMemoryTradingDays implements TradingDays {
-  private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true, paused: false };
+  private readonly stand: Omit<Stand, 'endsAt' | 'menu'> = { today: true, closed: false, opened: true, ended: false, takingOrders: true };
   private readonly dishes = new Map<string, OfferedDish>();
   private scheduled = true;
   private endsAt?: Instant;
@@ -75,10 +75,6 @@ export class InMemoryTradingDays implements TradingDays {
 
   stopTakingOrders(): void {
     this.stand.takingOrders = false;
-  }
-
-  pause(): void {
-    this.stand.paused = true;
   }
 
   unschedule(): void {

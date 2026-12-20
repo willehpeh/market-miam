@@ -6,8 +6,6 @@ import {
   MarketDayClosed,
   MarketDayMenuSet,
   MarketDayReopened,
-  OnlineOrdersPaused,
-  OnlineOrdersResumed,
   VariantMarkedAsAvailable,
   VariantMarkedAsSoldOut,
 } from '@market-miam/market-days';
@@ -37,12 +35,6 @@ export const closed = (date: string, time = '11:00'): MarketDayClosed =>
 
 export const reopened = (date: string, time = '11:00'): MarketDayReopened =>
   ({ type: 'MarketDayReopened', payload: { marketId: 'market-1', date, time }, version: 1 });
-
-export const paused = (date: string, until?: string, time = '11:00'): OnlineOrdersPaused =>
-  ({ type: 'OnlineOrdersPaused', payload: { marketId: 'market-1', date, time, until }, version: 1 });
-
-export const resumed = (date: string, time = '11:00'): OnlineOrdersResumed =>
-  ({ type: 'OnlineOrdersResumed', payload: { marketId: 'market-1', date, time }, version: 1 });
 
 export const bilanRecorded = (date: string, outcomes: Record<string, ItemOutcome>): MarketDayBilanRecorded =>
   ({ type: 'MarketDayBilanRecorded', payload: { outcomes, marketId: 'market-1', date }, version: 1 });

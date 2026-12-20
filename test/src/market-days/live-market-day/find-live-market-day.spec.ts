@@ -12,7 +12,7 @@ import {
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { available, closed, menuSet, paused, reopened, resumed, soldOut, variantSoldOut } from '../market-day-events';
+import { available, closed, menuSet, reopened, soldOut, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const fridaysAtBelleville: MarketScheduleView = {
@@ -257,30 +257,6 @@ describe('Find Live Market Day', () => {
     given(menuSet(TODAY, 'item-1'), closed(TODAY), reopened(TODAY, '11:30'));
 
     expect(await findLiveDay()).toMatchObject({ closed: false });
-  });
-
-  it('reports online orders paused until the time the pause ends', async () => {
-    given(menuSet(TODAY, 'item-1'), paused(TODAY, '11:20', '10:50'));
-
-    expect(await findLiveDay()).toMatchObject({ pause: { until: '11:20' } });
-  });
-
-  it('reports online orders paused with no end until the vendor resumes them', async () => {
-    given(menuSet(TODAY, 'item-1'), paused(TODAY, undefined, '10:50'));
-
-    expect((await findLiveDay())?.pause).toEqual({});
-  });
-
-  it('reports no pause once the time it ends has passed', async () => {
-    given(menuSet(TODAY, 'item-1'), paused(TODAY, '10:55', '10:40'));
-
-    expect((await findLiveDay())?.pause).toBeUndefined();
-  });
-
-  it('reports no pause once the vendor resumes online orders', async () => {
-    given(menuSet(TODAY, 'item-1'), paused(TODAY, undefined, '10:40'), resumed(TODAY, '10:50'));
-
-    expect((await findLiveDay())?.pause).toBeUndefined();
   });
 
   it('gives the instant its market ends', async () => {

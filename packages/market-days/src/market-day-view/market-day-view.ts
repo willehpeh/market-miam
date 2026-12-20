@@ -1,5 +1,4 @@
 import { ItemOutcome } from '../market-day/events';
-import { PauseView } from '../market-day/pause';
 
 export type MarketDayView = {
   marketId: string;
@@ -16,12 +15,11 @@ export type MarketDayView = {
   // are different facts: shut before opening is a day called off, shut after is a day
   // packed up early, and only the second is one to look back on (decision 75).
   closedAt?: string;
-  pause?: PauseView;
 };
 
 // What MarketDayMenuSet carries — sold-out is never set with the menu, it survives it
 // through the intersection (mirroring market-day.ts:24), so setMenu never receives it.
-export type MarketDayMenu = Omit<MarketDayView, 'soldOutItemIds' | 'soldOutVariantIds' | 'outcomes' | 'closed' | 'closedAt' | 'pause'>;
+export type MarketDayMenu = Omit<MarketDayView, 'soldOutItemIds' | 'soldOutVariantIds' | 'outcomes' | 'closed' | 'closedAt'>;
 
 // Which day an event lands on. MarketDayReopened carries a time too, which the view does
 // not keep — a day that is open again is open, never since when.
@@ -51,5 +49,3 @@ export type AvailabilityMark = MarketDayRef & {
 export type VariantAvailabilityMark = AvailabilityMark & {
   variantId: string;
 };
-
-export type OnlineOrdersPause = MarketDayRef & PauseView;

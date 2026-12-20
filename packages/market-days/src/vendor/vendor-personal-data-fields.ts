@@ -50,8 +50,6 @@ export const vendorPersonalDataFields: PersonalDataFieldsOf<MarketDaysEvent> = {
   MarketDayBilanRecorded: [],
   MarketDayClosed: [],
   MarketDayReopened: [],
-  OnlineOrdersPaused: [],
-  OnlineOrdersResumed: [],
 };
 
 /** Event types encrypted under their own per-vendor key. The legal identity outlives the

@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, NotFoundException, Param, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, NotFoundException, Param, Put, UseGuards } from '@nestjs/common';
 import { z } from 'zod';
 import { CurrentVendor, JwtAuthGuard } from '@market-miam/auth-nestjs';
 import type { VerifiedVendor } from '@market-miam/auth';
@@ -13,10 +13,8 @@ import {
   MarkItemAsSoldOut,
   MarkVariantAsAvailable,
   MarkVariantAsSoldOut,
-  PauseOnlineOrders,
   RecordBilan,
   ReopenMarketDay,
-  ResumeOnlineOrders,
   SetMarketDayMenu,
   UnratedMarketDaysView,
   UpcomingMarketDaysView
@@ -26,7 +24,6 @@ import { shapeOf } from '../shape-of.pipe';
 const MenuBody = z.object({ itemIds: z.array(z.string()) });
 const AvailabilityBody = z.object({ soldOut: z.boolean() });
 const ClosedBody = z.object({ closed: z.boolean() });
-const PauseBody = z.object({ minutes: z.number().optional() });
 // The three levels the event carries, gated at the edge (ADR 0046) so an unknown word is a
 // 400 rather than a value the read model would have to learn to ignore.
 const BilanBody = z.object({
@@ -106,29 +103,6 @@ export class MarketDayController {
     await this.commands.execute(body.closed
       ? new CloseMarketDay(vendorId, marketId, date)
       : new ReopenMarketDay(vendorId, marketId, date));
-  }
-
-  @Post(':marketId/:date/pause')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async pause(
-    @CurrentVendor() vendor: VerifiedVendor,
-    @Param('marketId') marketId: string,
-    @Param('date') date: string,
-    @Body(shapeOf(PauseBody)) body: z.infer<typeof PauseBody>,
-  ): Promise<void> {
-    await this.commands.execute(new PauseOnlineOrders(vendor.vendorId.value(), marketId, date, body.minutes));
-  }
-
-  @Post(':marketId/:date/resume')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  async resume(
-    @CurrentVendor() vendor: VerifiedVendor,
-    @Param('marketId') marketId: string,
-    @Param('date') date: string,
-  ): Promise<void> {
-    await this.commands.execute(new ResumeOnlineOrders(vendor.vendorId.value(), marketId, date));
   }
 
   // One idempotent route behind both commands — a phone retrying on market wifi must be

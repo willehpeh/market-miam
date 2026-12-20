@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryCheckpoint, PollingSubscription } from '@market-mi
 import { InMemoryMarketDayViews, MarketDayView, MarketDayViewProjection } from '@market-miam/market-days';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 import { marketDayHarness } from '../market-day-harness';
-import { available, bilanRecorded, closed, menuSet, paused, reopened, resumed, soldOut, variantAvailable, variantSoldOut } from '../market-day-events';
+import { available, bilanRecorded, closed, menuSet, reopened, soldOut, variantAvailable, variantSoldOut } from '../market-day-events';
 
 describe('MarketDayView', () => {
   let views: InMemoryMarketDayViews;
@@ -141,22 +141,6 @@ describe('MarketDayView', () => {
     expect(await menuToday()).toEqual([
       projected({ closed: true, closedAt: '11:00' }),
     ]);
-  });
-
-  it('projects a day paused, until when', async () => {
-    given(TODAY, menuSet(TODAY, 'item-1'), paused(TODAY, '11:20'));
-
-    await subscription.poll();
-
-    expect(await menuToday()).toEqual([projected({ itemIds: ['item-1'], pause: { until: '11:20' } })]);
-  });
-
-  it('projects a day no longer paused once online orders resume', async () => {
-    given(TODAY, menuSet(TODAY, 'item-1'), paused(TODAY), resumed(TODAY, '11:10'));
-
-    await subscription.poll();
-
-    expect(await menuToday()).toEqual([projected({ itemIds: ['item-1'] })]);
   });
 
   it('resets by clearing the read model so a replay rebuilds it from zero', async () => {

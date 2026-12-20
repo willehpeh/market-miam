@@ -20,14 +20,16 @@ export type Stand = {
   opened: boolean;
   ended: boolean;
   takingOrders: boolean;
-  paused: boolean;
   endsAt: Instant;
 };
 
 export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
   private static readonly MINUTES_TO_ANSWER = 10;
 
-  constructor(private readonly stand: Stand) {}
+  constructor(
+    private readonly stand: Stand,
+    private readonly paused = false,
+  ) {}
 
   availabilityOf(lines: BasketLine[]): Availability {
     if (this.stand.closed) {
@@ -42,7 +44,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (!this.stand.takingOrders) {
       return 'not-taking-orders';
     }
-    if (this.stand.paused) {
+    if (this.paused) {
       return 'paused';
     }
     return this.stand.menu.offersAll(lines) ? 'available' : 'sold-out';
@@ -63,7 +65,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
   }
 
   pausedBy(pause: Pause, instant: Instant): TradingDay {
-    return new ScheduledTradingDay({ ...this.stand, paused: this.stand.paused || pause.holdsAt(instant) });
+    return new ScheduledTradingDay(this.stand, pause.holdsAt(instant));
   }
 
   refusePause(): void {

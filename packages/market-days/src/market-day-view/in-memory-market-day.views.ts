@@ -1,4 +1,4 @@
-import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, OnlineOrdersPause, VariantAvailabilityMark } from './market-day-view';
+import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketDayRef, MarketDayView, VariantAvailabilityMark } from './market-day-view';
 import { MarketDayViews } from './market-day-views';
 import { MarketDayViewStore } from './market-day-view.store';
 
@@ -17,7 +17,7 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     forVendor.set(this.keyOf(menu), this.copyOf(
       { ...menu, soldOutItemIds: soldOut, soldOutVariantIds: Object.fromEntries(
         Object.entries(existing?.soldOutVariantIds ?? {}).filter(([itemId]) => menu.itemIds.includes(itemId)),
-      ), outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt, pause: existing?.pause },
+      ), outcomes, closed: existing?.closed ?? false, closedAt: existing?.closedAt },
     ));
     this.menus.set(vendorId, forVendor);
   }
@@ -79,20 +79,6 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
     }
   }
 
-  async pause(pause: OnlineOrdersPause, vendorId: string): Promise<void> {
-    const row = this.menus.get(vendorId)?.get(this.keyOf(pause));
-    if (row) {
-      row.pause = { until: pause.until };
-    }
-  }
-
-  async resume(day: MarketDayRef, vendorId: string): Promise<void> {
-    const row = this.menus.get(vendorId)?.get(this.keyOf(day));
-    if (row) {
-      row.pause = undefined;
-    }
-  }
-
   async clear(): Promise<void> {
     this.menus.clear();
   }
@@ -109,6 +95,6 @@ export class InMemoryMarketDayViews implements MarketDayViews, MarketDayViewStor
   }
 
   private copyOf(menu: MarketDayView): MarketDayView {
-    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], soldOutVariantIds: { ...menu.soldOutVariantIds }, outcomes: { ...menu.outcomes }, pause: menu.pause && { ...menu.pause } };
+    return { ...menu, itemIds: [...menu.itemIds], soldOutItemIds: [...menu.soldOutItemIds], soldOutVariantIds: { ...menu.soldOutVariantIds }, outcomes: { ...menu.outcomes } };
   }
 }

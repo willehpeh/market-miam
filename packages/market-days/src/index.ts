@@ -20,8 +20,6 @@ export * from './set-market-prices';
 export * from './set-vat-rates';
 export * from './close-market-day';
 export * from './reopen-market-day';
-export * from './pause-online-orders';
-export * from './resume-online-orders';
 export * from './mark-item-as-available';
 export * from './mark-item-as-sold-out';
 export * from './mark-variant-as-sold-out';

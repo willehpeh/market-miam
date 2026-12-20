@@ -2,7 +2,6 @@ import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { ItemOutcome } from '../market-day/events';
 import { MarketDayView } from '../market-day-view/market-day-view';
-import { PauseView } from '../market-day/pause';
 import { MarketDayViews } from '../market-day-view/market-day-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
 import { priced } from '../market-prices-view/priced-items';
@@ -18,7 +17,6 @@ export type DayMenu = {
   outcomes: Record<string, ItemOutcome>;
   closed: boolean;
   closedAt?: string;
-  pause?: PauseView;
 };
 
 export type DayMenus = ReadonlyMap<string, DayMenu>;
@@ -61,7 +59,6 @@ export async function dayMenus(
       outcomes: menu.outcomes,
       closed: menu.closed,
       closedAt: menu.closedAt,
-      pause: menu.pause,
     },
   ]));
 }

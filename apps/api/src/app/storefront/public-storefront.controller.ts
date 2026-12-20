@@ -5,7 +5,7 @@ import { CustomerStorefront, FindCustomerStorefront } from '@market-miam/market-
 import { FindOnlineOrdersPauseAtStorefront, OnlineOrdersPauseView } from '@market-miam/ordering';
 
 type PublishedStorefront = Extract<CustomerStorefront, { status: 'published' }>;
-type MarketWithItsPause = Omit<PublishedStorefront['upcomingMarkets'][number], 'pause'> & { pause?: OnlineOrdersPauseView };
+type MarketWithItsPause = PublishedStorefront['upcomingMarkets'][number] & { pause?: OnlineOrdersPauseView };
 type StorefrontWithPauses =
   | Exclude<CustomerStorefront, PublishedStorefront>
   | (Omit<PublishedStorefront, 'upcomingMarkets'> & { upcomingMarkets: MarketWithItsPause[] });

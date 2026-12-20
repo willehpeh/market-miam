@@ -99,15 +99,15 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 
 ## Where building stands
 
-Specs 1 to 9: built. Next, the deletion, then the refactor sweep.
+Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
+refactor sweep.
 
-Temporary until the deletion: `pausedBy` keeps the stand's own `paused` beside the pause's answer, which the api's
-bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's, and the
-checkout api spec still pauses through the old ones; the vendor app's day view still types Market Days' `pause`, now
-filled only by its http adapter; the vendor app's `pause` and `resume` still take a date they no longer send.
+Left for the sweep: the vendor app's day view still types Market Days' `pause`, filled only by its http adapter; the
+vendor app's `pause` and `resume` still take a date they no longer send; `tools/test-map/timings.json` names two
+deleted pause specs.
 
-Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the container specs,
-`nx scenario api`, the storefront's server-render check.
+Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the storefront's
+server-render check, the builds.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.

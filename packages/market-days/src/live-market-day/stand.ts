@@ -1,8 +1,6 @@
-import { LocalTime } from '@market-miam/common';
 import { ItemId, VariantId } from '../catalogue';
 import { MarketDayEvent, Menu } from '../market-day';
 import { MenuAvailability } from '../market-day/menu-availability';
-import { Pause, pauseOf } from '../market-day/pause';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 import { LiveDish, LiveMarketDay } from './live-market-day';
@@ -11,7 +9,6 @@ export class Stand {
   private _menu = new Menu([]);
   private _availability = new MenuAvailability();
   private _closed = false;
-  private _pause: Pause = pauseOf();
 
   apply(event: MarketDayEvent): void {
     switch (event.type) {
@@ -31,12 +28,6 @@ export class Stand {
       case 'MarketDayReopened':
         this._closed = false;
         break;
-      case 'OnlineOrdersPaused':
-        this._pause = pauseOf(event.payload);
-        break;
-      case 'OnlineOrdersResumed':
-        this._pause = pauseOf();
-        break;
       case 'VariantMarkedAsSoldOut':
         this._availability = this._availability.markedVariantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
@@ -48,7 +39,7 @@ export class Stand {
     }
   }
 
-  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean, endsAt: string, time: LocalTime): LiveMarketDay {
+  answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, takesOrders: boolean, endsAt: string): LiveMarketDay {
     return {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
@@ -57,7 +48,6 @@ export class Stand {
       phase,
       takesOrders,
       endsAt,
-      pause: this._pause.viewAt(time),
     };
   }
 

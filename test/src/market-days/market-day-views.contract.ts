@@ -9,7 +9,6 @@ import {
   MarketDayView,
   MarketDayViews,
   MarketDayViewStore,
-  OnlineOrdersPause,
   VariantAvailabilityMark
 } from '@market-miam/market-days';
 
@@ -31,7 +30,6 @@ const day: MarketDayRef = { marketId: 'market-1', date: DAY };
 // The stand shut at 11h: the row keeps the time, so a day called off before its market
 // opened can be told from one packed up early (decision 75).
 const closure: MarketDayClosure = { ...day, time: '11:00' };
-const pause = (until?: string): OnlineOrdersPause => ({ ...day, until });
 
 export function marketDayViewsContract(name: string, create: () => Store): void {
   describe(`MarketDayViews contract: ${name}`, () => {
@@ -305,34 +303,6 @@ export function marketDayViewsContract(name: string, create: () => Store): void 
       await store.setMenu(menu({ itemIds: ['item-2'] }), 'v1');
 
       expect(await menusOn('v1', DAY)).toEqual([row({ itemIds: ['item-2'], closed: true, closedAt: '11:00' })]);
-    });
-
-    it.each([
-      ['until a time', '11:20'],
-      ['until resumed', undefined],
-    ])('marks a planned day paused %s, and no longer paused on resume', async (_, until) => {
-      await store.setMenu(menu(), 'v1');
-
-      await store.pause(pause(until), 'v1');
-      expect(await menusOn('v1', DAY)).toEqual([row({ pause: { until } })]);
-
-      await store.resume(day, 'v1');
-      expect(await menusOn('v1', DAY)).toEqual([row()]);
-    });
-
-    it('ignores a pause for a day nobody planned', async () => {
-      await store.pause(pause('11:20'), 'v1');
-
-      expect(await menusOn('v1', DAY)).toEqual([]);
-    });
-
-    it('keeps the day paused when its menu is set again', async () => {
-      await store.setMenu(menu(), 'v1');
-      await store.pause(pause('11:20'), 'v1');
-
-      await store.setMenu(menu({ itemIds: ['item-2'] }), 'v1');
-
-      expect(await menusOn('v1', DAY)).toEqual([row({ itemIds: ['item-2'], pause: { until: '11:20' } })]);
     });
 
     it('clears every menu', async () => {

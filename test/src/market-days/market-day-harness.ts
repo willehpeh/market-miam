@@ -9,8 +9,6 @@ import {
   MarkItemAsAvailableHandler,
   MarkItemAsSoldOut,
   MarkItemAsSoldOutHandler,
-  PauseOnlineOrders,
-  PauseOnlineOrdersHandler,
   AmendMarketSchedule,
   AmendMarketScheduleHandler,
   RegisterMarketSchedule,
@@ -19,8 +17,6 @@ import {
   RecordBilanHandler,
   ReopenMarketDay,
   ReopenMarketDayHandler,
-  ResumeOnlineOrders,
-  ResumeOnlineOrdersHandler,
   SetMarketDayMenuHandler,
 } from '@market-miam/market-days';
 import type { ItemOutcome, MarketScheduleAmended, MarketScheduleRegistered } from '@market-miam/market-days';
@@ -71,8 +67,6 @@ export function marketDayHarness(now?: string) {
   const amendments = new AmendMarketScheduleHandler(calendars);
   const closes = new CloseMarketDayHandler(marketDays, clock);
   const reopens = new ReopenMarketDayHandler(marketDays, clock);
-  const pauses = new PauseOnlineOrdersHandler(marketDays, clock);
-  const resumes = new ResumeOnlineOrdersHandler(marketDays, clock);
   const bilans = new RecordBilanHandler(marketDays, clock);
   return {
     store,
@@ -96,10 +90,6 @@ export function marketDayHarness(now?: string) {
       closes.execute(new CloseMarketDay('vendor-1', 'market-1', date)),
     reopen: (date: string): Promise<void> =>
       reopens.execute(new ReopenMarketDay('vendor-1', 'market-1', date)),
-    pause: (date: string, minutes?: number): Promise<void> =>
-      pauses.execute(new PauseOnlineOrders('vendor-1', 'market-1', date, minutes)),
-    resume: (date: string): Promise<void> =>
-      resumes.execute(new ResumeOnlineOrders('vendor-1', 'market-1', date)),
     recordBilan: (date: string, outcomes: Record<string, ItemOutcome>): Promise<void> =>
       bilans.execute(new RecordBilan('vendor-1', 'market-1', date, outcomes)),
     // The hours the aggregate decides with: registered for market-1, from a start date

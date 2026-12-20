@@ -9,8 +9,6 @@ import {
   MarketDayEvent,
   MarketDayMenuSet,
   MarketDayReopened,
-  OnlineOrdersPaused,
-  OnlineOrdersResumed,
   VariantMarkedAsAvailable,
   VariantMarkedAsSoldOut
 } from './events';
@@ -26,7 +24,6 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { Pause, pauseOf } from './pause';
 import { MenuAvailability } from './menu-availability';
 import { Item, ItemId, VariantId } from '../catalogue';
 
@@ -39,7 +36,6 @@ export class MarketDay extends Aggregate {
   // When the stand shut, not just that it did: shutting before the market opened is a
   // different fact from packing up early (decision 75), and a boolean cannot tell them apart.
   private _closedAt?: LocalTime;
-  private _pause: Pause = pauseOf();
 
   // The hours come from the vendor's calendar, read by the repository — the day is
   // constituted with everything it decides on, without ever importing a schedule (ADR 0051).
@@ -75,12 +71,6 @@ export class MarketDay extends Aggregate {
         // Decision 30: the day kept going, so every judgment made about it is stale. Same
         // shape as MarketDayMenuSet pruning the outcomes above.
         this._outcomes = new ItemOutcomes();
-        break;
-      case 'OnlineOrdersPaused':
-        this._pause = pauseOf(event.payload);
-        break;
-      case 'OnlineOrdersResumed':
-        this._pause = pauseOf();
         break;
       case 'VariantMarkedAsSoldOut':
         this._availability = this._availability.markedVariantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
@@ -239,39 +229,6 @@ export class MarketDay extends Aggregate {
     }
     const event: MarketDayReopened = {
       type: 'MarketDayReopened',
-      payload: this.stampedAt(time),
-      version: 1
-    };
-    this.raise(event);
-  }
-
-  pauseOnlineOrders(time: LocalTime, until?: LocalTime) {
-    if (this.notToday()) {
-      throw new MarketDayNotTodayError();
-    }
-    if (this.hasEnded(time)) {
-      throw new MarketDayEndedError();
-    }
-    if (this._closed) {
-      throw new MarketDayClosedError();
-    }
-    const event: OnlineOrdersPaused = {
-      type: 'OnlineOrdersPaused',
-      payload: { ...this.stampedAt(time), until: until?.value() },
-      version: 1
-    };
-    this.raise(event);
-  }
-
-  resumeOnlineOrders(time: LocalTime) {
-    if (this.notToday()) {
-      throw new MarketDayNotTodayError();
-    }
-    if (!this._pause.holdsAt(time)) {
-      return;
-    }
-    const event: OnlineOrdersResumed = {
-      type: 'OnlineOrdersResumed',
       payload: this.stampedAt(time),
       version: 1
     };

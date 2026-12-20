@@ -49,7 +49,7 @@ export class FindLiveMarketDayHandler implements IQueryHandler<FindLiveMarketDay
     const vatRated = underFranchise
       ? { dishes: pricedItems.map(dish => ({ ...dish, vatBasisPoints: undefined })), usualRate: undefined }
       : { dishes: pricedItems, usualRate: usualVatBasisPoints };
-    return stand.answer(phase, vatRated.dishes, vatRated.usualRate, takesOrders, Instant.fromParis(endsAt(scheduled)).value(), now.time());
+    return stand.answer(phase, vatRated.dishes, vatRated.usualRate, takesOrders, Instant.fromParis(endsAt(scheduled)).value());
   }
 
   private async scheduledDay(vendorId: string, marketId: string, date: LocalDate): Promise<ScheduledDay | undefined> {

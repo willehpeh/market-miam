@@ -7,8 +7,6 @@ import {
   MarketDayClosed,
   MarketDayMenuSet,
   MarketDayReopened,
-  OnlineOrdersPaused,
-  OnlineOrdersResumed,
   VariantMarkedAsAvailable,
   VariantMarkedAsSoldOut
 } from '../market-day/events';
@@ -21,8 +19,6 @@ type MarketDayViewEvent =
   | MarketDayBilanRecorded
   | MarketDayClosed
   | MarketDayReopened
-  | OnlineOrdersPaused
-  | OnlineOrdersResumed
   | VariantMarkedAsSoldOut
   | VariantMarkedAsAvailable;
 
@@ -36,8 +32,6 @@ export class MarketDayViewProjection implements Projection {
     MarketDayBilanRecorded: e => this.store.recordBilan(e.payload, vendorIdFrom(e)),
     MarketDayClosed: e => this.store.close(e.payload, vendorIdFrom(e)),
     MarketDayReopened: e => this.store.reopen(e.payload, vendorIdFrom(e)),
-    OnlineOrdersPaused: e => this.store.pause(e.payload, vendorIdFrom(e)),
-    OnlineOrdersResumed: e => this.store.resume(e.payload, vendorIdFrom(e)),
     VariantMarkedAsSoldOut: e => this.store.markVariantSoldOut(e.payload, vendorIdFrom(e)),
     VariantMarkedAsAvailable: e => this.store.markVariantAvailable(e.payload, vendorIdFrom(e)),
   });

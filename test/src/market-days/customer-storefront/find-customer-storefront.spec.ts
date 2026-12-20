@@ -82,21 +82,6 @@ describe('FindCustomerStorefront', () => {
       await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'] }, 'vendor-id');
     });
 
-    it('answers the live market’s online orders paused until a time', async () => {
-      await menus.pause({ marketId: 'market-1', date: '2024-02-05', until: '11:30' }, 'vendor-id');
-
-      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
-        upcomingMarkets: [{ marketId: 'market-1', inProgress: true, pause: { until: '11:30' } }],
-      });
-    });
-
-    it('answers the live market’s online orders paused until resumed, with no time', async () => {
-      await menus.pause({ marketId: 'market-1', date: '2024-02-05' }, 'vendor-id');
-
-      const [market] = (await findStorefront('2024-02-05T10:00:00.000Z') as { upcomingMarkets: { pause?: object }[] }).upcomingMarkets;
-      expect(market.pause).toEqual({});
-    });
-
     it('lists a dish with every variant sold out among the sold-out dishes', async () => {
       await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'margherita-id' }, 'vendor-id');
       await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'pepperoni-id' }, 'vendor-id');
@@ -114,11 +99,5 @@ describe('FindCustomerStorefront', () => {
       });
     });
 
-    it('answers no pause once a timed pause’s time has passed, the vendor not having resumed', async () => {
-      await menus.pause({ marketId: 'market-1', date: '2024-02-05', until: '11:30' }, 'vendor-id');
-
-      const [market] = (await findStorefront('2024-02-05T10:31:00.000Z') as { upcomingMarkets: { pause?: object }[] }).upcomingMarkets;
-      expect(market.pause).toBeUndefined();
-    });
   });
 });

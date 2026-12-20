@@ -87,7 +87,6 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       items: day.items.map(item => this.asCustomerItem(item)),
       soldOutItemIds: day.items.filter(item => availabilityOf(item, day).isSoldOutAcross(variantIdsOf(item))).map(item => item.itemId),
       soldOutVariantIds: day.soldOutVariantIds,
-      pause: day.pause,
     };
   }
 }

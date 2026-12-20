@@ -1,4 +1,3 @@
-import { PauseView } from '../market-day/pause';
 
 export type CustomerStorefrontItem = {
   itemId: string;
@@ -30,7 +29,6 @@ export type UpcomingMarket = {
   // Which of those items sold out during service — the customer card greys them in place.
   soldOutItemIds: string[];
   soldOutVariantIds: Record<string, string[]>;
-  pause?: PauseView;
 };
 
 // The vendor as éditeur of their storefront (LCEN art. 6-III-1 and 19, ADR 0054), with
