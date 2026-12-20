@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { VendorId } from '@market-miam/shared-kernel';
+import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
 import { PaymentAccountDisabled } from '../merchant/events';
 import { OrderBooks, OrderId, VendorMarketDay } from '../order';
 import { UnansweredOrder, UnansweredOrders } from '../unanswered-orders';
@@ -12,9 +12,9 @@ export class WithdrawsHeldOrders implements Processor {
     private readonly orderBooks: OrderBooks,
   ) {}
 
-  async handle({ payload: { vendorId, disabledAt } }: StoredEvent<PaymentAccountDisabled>): Promise<void> {
-    for (const order of await this.unanswered.awaitingAnswerFrom(new VendorId(vendorId))) {
-      await this.withdraw(order, new Instant(disabledAt));
+  async handle(event: StoredEvent<PaymentAccountDisabled>): Promise<void> {
+    for (const order of await this.unanswered.awaitingAnswerFrom(new VendorId(vendorIdFrom(event)))) {
+      await this.withdraw(order, new Instant(event.payload.disabledAt));
     }
   }
 
