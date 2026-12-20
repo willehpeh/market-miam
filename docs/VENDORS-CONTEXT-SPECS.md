@@ -23,7 +23,7 @@ Temporary: deleted when the item lands. Decided with the owner on 2026-12-20.
    source (`VendorsLegalIdentities`).
 7. **Vendors' queries:** `FindSubdomainOfVendor` and `FindVendorLegalIdentity` move; `FindVendorAtSubdomain(subdomain)`,
    `FindLegalNotice(vendorId)` answering a `LegalNotice` (the storefront's field stays `editeur`),
-   `IsLegalIdentityComplete(vendorId)` and `FindVatRegimeOf(vendorId)` are new, the last two read from the stream.
+   `HasCompleteLegalIdentity(vendorId)` and `FindVatRegimeOf(vendorId)` are new, the last two read from the stream.
    `FindVatRegimeOf` answers none before a regime is declared, and Market Days' adapter raises
    `VatRegimeNotDeclaredError`.
 8. **It lands in steps, each a commit under a green bar**, and on `main` as one item.
@@ -49,7 +49,7 @@ Temporary: deleted when the item lands. Decided with the owner on 2026-12-20.
    - `FindVendorAtSubdomain` answers the vendor at a subdomain, and none for an unknown one;
    - `FindLegalNotice` answers the notice; none before the identity is provided; no VAT number under the franchise;
      the company block only for a société;
-   - `IsLegalIdentityComplete` answers from the stream;
+   - `HasCompleteLegalIdentity` answers from the stream;
    - `FindVatRegimeOf` answers the regime, and none before it is declared.
 3. Market Days' reads by vendor, combined in the api, one at a time: the customer storefront, the stall, the vendor's
    storefront screen, then `FindVendorPublishingAt` deleted. The api specs pin each combined answer.

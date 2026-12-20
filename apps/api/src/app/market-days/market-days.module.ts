@@ -64,7 +64,7 @@ import {
   OpensVendorAccounts,
   ClosesVendorAccounts,
   InviteVendorHandler,
-  IsStorefrontPublishedHandler,
+  HasPublishedStorefrontHandler,
   RecordVendorAccountOpenedHandler,
   RecordVendorAccountClosedHandler,
   Storefronts,
@@ -209,7 +209,7 @@ const commandHandlers = [
 
 const domainServices = [StorefrontPublication];
 
-const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorLegalIdentityHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindVendorPublishingAtHandler, FindSubdomainOfVendorHandler, FindMarketPricesHandler, FindSellingRecordHandler, IsStorefrontPublishedHandler];
+const queryHandlers = [FindCustomerStorefrontHandler, FindVendorStorefrontHandler, FindVendorCatalogueHandler, FindVendorLegalIdentityHandler, FindVendorSchedulesHandler, FindUpcomingMarketDaysHandler, FindUnratedMarketDaysHandler, FindMarketDayHandler, FindLiveMarketDayHandler, FindStallHandler, FindVendorPublishingAtHandler, FindSubdomainOfVendorHandler, FindMarketPricesHandler, FindSellingRecordHandler, HasPublishedStorefrontHandler];
 
 // VendorScopedEvents / CommandGateway / QueryGateway come from the global
 // EventSourcingModule; the view stores from the global persistence module the
