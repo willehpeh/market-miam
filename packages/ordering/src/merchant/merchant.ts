@@ -203,7 +203,7 @@ export class Merchant extends Aggregate {
   private detailsAwaited(awaitedAt: Instant): PaymentAccountDetailsAwaited {
     return {
       type: 'PaymentAccountDetailsAwaited',
-      payload: { vendorId: this._id.value(), awaitedAt: awaitedAt.value() },
+      payload: { awaitedAt: awaitedAt.value() },
       version: 1,
     };
   }
