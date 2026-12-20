@@ -1,7 +1,7 @@
 # Structure review, 2026-12-19
 
 A review of the commands, queries and events of both contexts, asked as: what would a wiped production database
-allow? Decided parts are in `NEXT_BEHAVIOURS.md`, *Ordering*, items 1 and 2; the rest is recommended, not decided.
+allow? The decided part is in `NEXT_BEHAVIOURS.md`, *Ordering*, item 1; the rest is recommended, not decided.
 
 ## What production holds (the owner, 2026-12-19)
 
@@ -37,6 +37,20 @@ allow? Decided parts are in `NEXT_BEHAVIOURS.md`, *Ordering*, items 1 and 2; the
    move: event types and `vendor-{id}` streams keep their names, imports change, no red.
 3. **The close by hand** stays Market Days' fact, forwarded by the bridge; an integration event published by Market
    Days once a second consumer appears (ADR 0066, amended 2026-12-14).
+4. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
+   (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
+   marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
+   both contexts in five places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
+   app's view model, and the vendor app's `live-stand/`, its poll of markets open for orders included. A context
+   owning the running part with Ordering's pause would answer it from one side.
+   - Against: the live events share `market-day/{vendor}/{market}/{date}` with `MarketDayMenuSet` and
+     `MarketDayBilanRecorded`, and production holds them, so the split needs a second stream and an upcaster or a
+     copy; the sold-out marks are checked against the menu, which is planning; `takesOrders` would still come from
+     the legal identity.
+   - The other reading, kept for now: the contexts are right and each app has a named place that combines them,
+     owning no facts, which `public-storefront/` and `live-stand/` now are.
+   - A trigger to look again: a third rule over the running day that both contexts must read, or the close by hand
+     gaining a second consumer (item 3).
 
 ## Needing a wipe, or an upcaster
 
