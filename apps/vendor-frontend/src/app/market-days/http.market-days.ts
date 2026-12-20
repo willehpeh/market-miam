@@ -62,7 +62,7 @@ export class HttpMarketDays implements MarketDays {
   }
 
   resume(marketId: string, date: string): Observable<void> {
-    return this.http.post<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/resume`, {});
+    return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/resume`, {});
   }
 
   // The whole set in one body, setMenu's shape rather than the availability pair's
