@@ -90,15 +90,24 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   where other days carry no pause at all.
 - The storefront reads the pause's end in Paris time (`Intl.DateTimeFormat`, `Europe/Paris`) into the `resumesAt` its
   pages already showed; its facade and pages did not change.
+- The vendor app combines at its http edge (2026-12-20): `HttpMarketDays` posts to `orders/today/:marketId/pause` and
+  `…/resume`, and after fetching a day in one of today's phases asks `GET orders/today/:marketId/pause`, putting the
+  answer on the day's view in the shape the app already read. A failing read leaves the day with no pause. The store,
+  facade, `MarketDay`, the live screen and its page spec did not change. Only the one-day read joins the pause, the
+  live screen's; the upcoming list does not. Rejected for now: the pause held in the orders feature and refreshed with
+  its polling, a possible item of its own.
 
 ## Where building stands
 
-Specs 1 to 8: built. Next, spec 9, then the deletion.
+Specs 1 to 9: built. Next, the deletion, then the refactor sweep.
 
 Temporary until the deletion: `pausedBy` keeps the stand's own `paused` beside the pause's answer, which the api's
-bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's
-(`pauseTodaysOnlineOrders`, `resumeTodaysOnlineOrders`, `todaysOnlineOrdersPause`), and the checkout api spec still
-pauses through the old ones.
+bridge still fills from Market Days' view; `VendorApi` holds both the old routes' methods and Ordering's, and the
+checkout api spec still pauses through the old ones; the vendor app's day view still types Market Days' `pause`, now
+filled only by its http adapter; the vendor app's `pause` and `resume` still take a date they no longer send.
+
+Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the container specs,
+`nx scenario api`, the storefront's server-render check.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
@@ -130,7 +139,8 @@ The frontends:
 
 8. The storefront reads Ordering's shape of the pause on its market: until an instant, read in Paris; until resumed;
    none.
-9. The vendor's live screen reads and sends the pause through Ordering.
+9. The vendor app sends the pause and the resume to Ordering's routes, and reads today's day with Ordering's pause:
+   until an instant, read in Paris; until resumed; none; no pause when Ordering's read fails.
 
 Then deleted from Market Days: the two events, their commands and specs, `Pause` and `PauseDuration`, the pause in
 `MarketDay`, `Stand`, `LiveMarketDay` and both views, `paused` in `ScheduledTradingDay`, and the
