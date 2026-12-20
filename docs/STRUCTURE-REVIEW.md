@@ -40,11 +40,11 @@ allow? The decided part is in `NEXT_BEHAVIOURS.md`, *Ordering*, item 1; the rest
 4. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
    (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
    marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
-   both contexts in five places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
+   both contexts in four places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
    app's view model, and the vendor app's `live-stand/`, its poll of markets open for orders included. A context
    owning the running part with Ordering's pause would answer it from one side.
    - Against: the live events share `market-day/{vendor}/{market}/{date}` with `MarketDayMenuSet` and
-     `MarketDayBilanRecorded`, and production holds them, so the split needs a second stream and an upcaster or a
+     `MarketDayBilanRecorded`, and production is taken to hold them (not checked), so the split needs a second stream and an upcaster or a
      copy; the sold-out marks are checked against the menu, which is planning; `takesOrders` would still come from
      the legal identity.
    - The other reading, kept for now: the contexts are right and each app has a named place that combines them,
