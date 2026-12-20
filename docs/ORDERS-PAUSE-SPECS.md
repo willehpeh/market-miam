@@ -108,13 +108,12 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 
 ## Where building stands
 
-Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
-refactor sweep.
+Specs 1 to 9, the deletion from Market Days and the refactor sweep: built. Migration 0039 drops the view's two pause
+columns. CI's steps on the affected projects, the container specs, `nx scenario api` and the storefront's
+server-render check passed on 2026-12-20, with `main` not ahead of the branch. Next, landing on the owner's word.
 
-Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs and the moved live screen's and poll's
-old paths.
-
-Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the builds.
+Left: `tools/test-map/timings.json` names deleted and moved specs. At landing, ADR 0067's amendment of 2026-12-14 and
+the plan's pause row say the pause lives in Market Days.
 
 Reds that edit existing tests: spec 4 re-seeds Start Checkout's rows; specs 7 to 9 change existing api and page
 specs; the deletion has no red, its specs deleted and `pause` leaving the remaining ones' answers with the code.
