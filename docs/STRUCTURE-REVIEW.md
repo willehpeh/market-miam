@@ -16,24 +16,12 @@ allow? Apart from *Decided*, it is recommended, not decided.
 
 ## Recommended, not decided
 
-1. **A payment stream, split out of `OrderBook`.** Four commands raise an event pair, one in each language, against
-   ADR 0009: `PaymentRefunded` + `OrderRefundedInFull`, `HoldReleased` + `OrderReleased`, `PaymentCapturedByHand` +
-   `OrderCapturedByHand`, `PaymentDisputed` + `OrderDisputed`. A stream keyed by `paymentId` would record what Stripe
-   said and a processor tell the order; its first event would carry the order and day, so webhook handlers stop asking
-   Stripe `orderOf`, and a late dispute no longer rehydrates a day's book. `Merchant` and the account notices belong
-   beside it, the notices as a queue table (ADR 0067 calls them transport). Inside `ordering` first; a package of its
-   own only if the language diverges (ADR 0048). Free only before live keys.
-   - Since the refunds slice (2026-12-19): `PlacedOrder.refund` takes a `CapturedPayment` and remembers which refunds
-     ended the order, `OrderBook.isEndingRefund` answers `EmailsCustomers`, and a refund is recorded on a payment
-     captured by hand for an order never placed. The split is harder, and a payment with no order behind it is its
-     clearest case.
-   - Its reds rewrite existing order book specs: the payment events' stream, and the pairs.
-2. **A Vendors context.** Invitation, registration, the Auth0 account, erasure, the subdomain and the legal identity
+1. **A Vendors context.** Invitation, registration, the Auth0 account, erasure, the subdomain and the legal identity
    have the operator as actor and a lifecycle of their own, and both contexts need them (`FindSubdomainOf`). A package
    move: event types and `vendor-{id}` streams keep their names, imports change, no red.
-3. **The close by hand** stays Market Days' fact, forwarded by the bridge; an integration event published by Market
+2. **The close by hand** stays Market Days' fact, forwarded by the bridge; an integration event published by Market
    Days once a second consumer appears (ADR 0066, amended 2026-12-14).
-4. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
+3. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
    (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
    marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
    both contexts in four places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
@@ -46,7 +34,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
    - The other reading, kept for now: the contexts are right and each app has a named place that combines them,
      owning no facts, which `public-storefront/` and `live-stand/` now are.
    - A trigger to look again: a third rule over the running day that both contexts must read, or the close by hand
-     gaining a second consumer (item 3).
+     gaining a second consumer (item 2).
 
 ## Needing a wipe, or an upcaster
 

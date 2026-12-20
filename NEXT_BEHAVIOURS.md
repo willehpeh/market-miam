@@ -136,8 +136,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
 
-From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): a payment stream
-split out of `OrderBook`, free only before item 1 of *Ordering*; a Vendors context; what only a wipe allows.
+From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): a Vendors
+context; what only a wipe allows.
 
 ## Product
 
