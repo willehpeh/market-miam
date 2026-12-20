@@ -183,11 +183,11 @@ describe('Start Checkout', () => {
     ['closed', 'when no schedule puts the vendor at the market today', days => days.unschedule()],
     ['sold-out', 'once one of its dishes has sold out', days => days.markSoldOut('another-dish-id')],
     ['sold-out', 'once one of its dishes has left the menu', days => days.takeOffMenu('another-dish-id')],
-    ['not-taking-orders', 'from a vendor who has declared no VAT regime', days => days.declareVatRegime(undefined)],
+    ['not-taking-orders', 'from a vendor who has declared no VAT regime', days => days.withoutVatRegime()],
     ['not-taking-orders', 'from a vendor who charges VAT and has set no usual rate', days => days.withoutUsualVatRate()],
     ['paused', 'while the vendor has paused online orders', () => givenOnlineOrdersPaused()],
     ['paused', 'while paused, before a dish sold out', days => { givenOnlineOrdersPaused(); days.markSoldOut('another-dish-id'); }],
-    ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.declareVatRegime(undefined); }],
+    ['not-taking-orders', 'while taking no orders, before a pause', days => { givenOnlineOrdersPaused(); days.withoutVatRegime(); }],
   ])('refuses the basket as %s %s', async (reason, _, arrange) => {
     arrange(tradingDays);
 
@@ -330,7 +330,7 @@ describe('Start Checkout', () => {
   });
 
   it('takes the order of a vendor under the franchise en base, who sets no VAT rate', async () => {
-    tradingDays.declareVatRegime('franchise');
+    tradingDays.underTheFranchiseEnBase();
     tradingDays.withoutUsualVatRate();
 
     const address = await handler.execute(
@@ -342,7 +342,7 @@ describe('Start Checkout', () => {
 
   it('gives no VAT rate to the lines of a vendor under the franchise en base who set rates before declaring it', async () => {
     tradingDays.offer('dish-id', 'Dish', 1250, VatRate.fromBasisPoints(550));
-    tradingDays.declareVatRegime('franchise');
+    tradingDays.underTheFranchiseEnBase();
 
     const address = await handler.execute(
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),

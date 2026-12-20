@@ -125,7 +125,7 @@ Settled with the owner; a lawyer may push back on any of them.
     - **Privacy.** `PRIVACY-PLAN.md` had dropped the address field, and a register lookup
       returns one. Settled 2026-10-24 by ADR 0054, which brought the address back inside
       the legal identity under its own key (ADR 0056); whatever is kept goes in
-      `packages/market-days/src/vendor/vendor-personal-data-fields.ts` and under ADR 0025 shredding.
+      `packages/vendors/src/vendor/vendor-personal-data-fields.ts` and under ADR 0025 shredding.
 
 ## 3. Facts to confirm outside the repo
 
