@@ -38,11 +38,11 @@ ordersContract('the fake', () => {
     pauseRead: (marketId, pause) => {
       orders.goReachable();
       orders.pausing(marketId, pause);
-      orders.load(marketId);
+      orders.loadOnlineOrdersPause(marketId);
     },
     pauseReadFailed: (marketId) => {
       orders.goUnreachable();
-      orders.load(marketId);
+      orders.loadOnlineOrdersPause(marketId);
     },
   };
 });

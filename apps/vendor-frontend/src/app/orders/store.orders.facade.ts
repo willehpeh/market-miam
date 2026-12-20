@@ -32,6 +32,9 @@ export class StoreOrdersFacade implements OrdersFacade {
 
   load(marketId: string): void {
     this.store.dispatch(LoadTodaysOrders({ marketId }));
+  }
+
+  loadOnlineOrdersPause(marketId: string): void {
     this.store.dispatch(LoadOnlineOrdersPause({ marketId }));
   }
 

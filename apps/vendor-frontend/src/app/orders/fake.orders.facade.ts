@@ -107,6 +107,9 @@ export class FakeOrdersFacade implements OrdersFacade {
     if (!this.unreachable) {
       this.listedAt.update((listedAt) => ({ ...listedAt, [marketId]: this.servedAt.get(marketId) ?? [] }));
     }
+  }
+
+  loadOnlineOrdersPause(marketId: string): void {
     const pause = this.unreachable ? NO_PAUSE : (this.servedPauses.get(marketId) ?? NO_PAUSE);
     this.pausedAt.update((pausedAt) => ({ ...pausedAt, [marketId]: pause }));
   }

@@ -11,6 +11,7 @@ export abstract class OrdersFacade {
   abstract onlineOrdersPause(marketId: string): Signal<OnlineOrdersPauseView>;
 
   abstract load(marketId: string): void;
+  abstract loadOnlineOrdersPause(marketId: string): void;
   abstract accept(marketId: string, orderId: string): void;
   abstract refuse(marketId: string, orderId: string): void;
   abstract takeBack(orderId: string): void;

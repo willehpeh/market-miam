@@ -52,11 +52,13 @@ function at(time: string): FakeNow {
 
 function pausedUntilNoon(orders = new FakeOrdersFacade()): FakeOrdersFacade {
   orders.pausing('market-1', { kind: 'timed', until: '2026-08-15T10:00:00.000Z' });
+  orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
 
 function pausedUntilResumed(orders = new FakeOrdersFacade()): FakeOrdersFacade {
   orders.pausing('market-1', { kind: 'until-resumed' });
+  orders.loadOnlineOrdersPause('market-1');
   return orders;
 }
 

@@ -1,0 +1,83 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideStore } from '@ngrx/store';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { provideMarketDays } from '../market-days/market-day.providers';
+import { MarketDayFacade } from '../market-days/market-day.facade';
+import { testMarketDayView } from '../market-days/test-market-day-view.builder';
+import { provideOrders } from '../orders/orders.providers';
+import { OrdersFacade } from '../orders/orders.facade';
+import { OrderChanges } from '../orders/order-changes';
+import { FakeOrderChanges } from '../orders/fake.order-changes';
+import { paymentAccountFeature } from '../payment-account/payment-account.state';
+import { provideNotifications } from '../core/notifications/notifications.providers';
+import { provideState } from '@ngrx/store';
+import { provideLiveStand } from './live-stand.providers';
+
+const DAY = '/api/market-days/market-1/2026-08-15';
+const PAUSE = '/api/orders/today/market-1/pause';
+
+describe('The live stand, over HTTP', () => {
+  let marketDays: MarketDayFacade;
+  let orders: OrdersFacade;
+  let api: HttpTestingController;
+
+  const dayAnswered = (overrides: Parameters<typeof testMarketDayView>[0]) => {
+    const { itemIds: _itemIds, ...day } = testMarketDayView(overrides);
+    api.expectOne(DAY).flush({ ...day, items: [] });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    TestBed.configureTestingModule({
+      providers: [
+        provideStore(),
+        provideRouter([]),
+        provideState(paymentAccountFeature),
+        provideMarketDays(),
+        provideOrders(),
+        { provide: OrderChanges, useValue: new FakeOrderChanges() },
+        provideNotifications(),
+        provideLiveStand(),
+        provideHttpClientTesting(),
+      ],
+    });
+    marketDays = TestBed.inject(MarketDayFacade);
+    orders = TestBed.inject(OrdersFacade);
+    api = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('reads the pause of online orders once today’s day has loaded', () => {
+    marketDays.loadDay('market-1', '2026-08-15');
+
+    dayAnswered({ phase: 'trading' });
+
+    api.expectOne(PAUSE).flush({ kind: 'until-resumed' });
+    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed' });
+  });
+
+  it('reads no pause for a day that is not today', () => {
+    marketDays.loadDay('market-1', '2026-08-15');
+
+    dayAnswered({ phase: 'future' });
+
+    api.expectNone(PAUSE);
+  });
+
+  it('reads the pause again once the day’s phase turns over', () => {
+    marketDays.loadDay('market-1', '2026-08-15');
+    dayAnswered({ phase: 'due', nextPhaseInMs: 60_000 });
+    api.expectOne(PAUSE).flush({ kind: 'none' });
+
+    vi.advanceTimersByTime(60_000);
+    dayAnswered({ phase: 'trading' });
+
+    api.expectOne(PAUSE).flush({ kind: 'until-resumed' });
+    expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed' });
+  });
+});

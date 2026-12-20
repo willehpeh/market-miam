@@ -117,11 +117,11 @@ ordersContract('the store', () => {
       }
     },
     pauseRead: (marketId, pause) => {
-      http.orders.load(marketId);
+      http.orders.loadOnlineOrdersPause(marketId);
       http.pauseRequestFor(marketId).flush(pause);
     },
     pauseReadFailed: (marketId) => {
-      http.orders.load(marketId);
+      http.orders.loadOnlineOrdersPause(marketId);
       http.pauseRequestFor(marketId).flush(null, { status: 500, statusText: 'Server Error' });
     },
   };
@@ -151,14 +151,6 @@ describe('Today’s orders, read over HTTP', () => {
 });
 
 describe('The pause of online orders, over HTTP', () => {
-  it('reads the pause beside today’s orders on load', () => {
-    const http = new TodaysOrdersOverHttp();
-
-    http.orders.load('market-1');
-
-    expect(http.pauseReadsOf('market-1')).toBe(1);
-  });
-
   it('posts a pause’s minutes, then reads the pause again', () => {
     const http = new TodaysOrdersOverHttp();
 
