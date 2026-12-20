@@ -1,4 +1,5 @@
 import { Instant } from '@market-miam/common';
+import { OrderAccepted } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -14,6 +15,8 @@ import { VendorMarketDay } from './vendor-market-day';
 
 export type Hold = { paymentId: string; accountId: string };
 
+export type PlacedOrderEvent = OrderAccepted;
+
 export class PlacedOrder {
   private _accepted = false;
   private _closure?: OrderClosure;
@@ -22,8 +25,10 @@ export class PlacedOrder {
   private _notCollected = false;
   private _ending?: OrderEnding;
   private readonly _endingRefunds = new Set<string>();
+  private _raisedEvents: PlacedOrderEvent[] = [];
 
   constructor(
+    private readonly _day: VendorMarketDay,
     readonly id: OrderId,
     readonly hold: Hold,
     private readonly _answerBy: Instant,
@@ -32,8 +37,32 @@ export class PlacedOrder {
     readonly customerEmail: string,
   ) {}
 
-  accept() {
-    this._accepted = true;
+  accept(acceptedAt: Instant) {
+    if (this._accepted) {
+      return;
+    }
+    this.refuseAnswerIfClosedAt(acceptedAt);
+    this._raisedEvents.push({
+      type: 'OrderAccepted',
+      payload: { ...this._day.marketDay(), orderId: this.id.value(), ...this.hold, acceptedAt: acceptedAt.value() },
+      version: 1,
+    });
+  }
+
+  raisedEvents(): PlacedOrderEvent[] {
+    return this._raisedEvents.slice();
+  }
+
+  purgeRaisedEvents() {
+    this._raisedEvents = [];
+  }
+
+  apply(event: PlacedOrderEvent): void {
+    switch (event.type) {
+      case 'OrderAccepted':
+        this._accepted = true;
+        break;
+    }
   }
 
   close(closure: OrderClosure) {

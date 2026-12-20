@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentTaken, UnmatchedCodeEntered, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from './events';
+import { DayClosedByHand, DayReopened, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentTaken, UnmatchedCodeEntered, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -43,12 +43,8 @@ export class OrderBook extends Aggregate {
   }
 
   accept(orderId: OrderId, acceptedAt: Instant) {
-    const order = this.placedOrder(orderId);
-    if (order.isAccepted()) {
-      return;
-    }
-    order.refuseAnswerIfClosedAt(acceptedAt);
-    this.raise(this.orderAccepted(order, acceptedAt));
+    this.placedOrder(orderId).accept(acceptedAt);
+    this.raiseFromPlacedOrders();
   }
 
   refuse(orderId: OrderId, refusedAt: Instant) {
@@ -220,7 +216,7 @@ export class OrderBook extends Aggregate {
         const { orderId, paymentId, accountId, answerBy } = event.payload;
         const hold = { paymentId, accountId };
         this._payments.hold(new OrderId(orderId), hold);
-        this._placedOrders.set(orderId, new PlacedOrder(new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload), event.payload.customerEmail));
+        this._placedOrders.set(orderId, new PlacedOrder(this._day, new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload), event.payload.customerEmail));
         break;
       }
       case 'OrderNotPlaced':
@@ -228,7 +224,7 @@ export class OrderBook extends Aggregate {
         this._ordersNotPlaced.set(event.payload.orderId, event.payload.reason);
         break;
       case 'OrderAccepted':
-        this.placedOrderOf(event.payload).accept();
+        this.placedOrderOf(event.payload).apply(event);
         break;
       case 'OrderRefused':
         this.placedOrderOf(event.payload).close('refused');
@@ -308,6 +304,13 @@ export class OrderBook extends Aggregate {
     }
   }
 
+  private raiseFromPlacedOrders() {
+    this.placedOrders().forEach((order) => {
+      order.raisedEvents().forEach((event) => this.raise(event));
+      order.purgeRaisedEvents();
+    });
+  }
+
   private raiseFromLedger() {
     this._payments.raisedEvents().forEach((event) => this.raise(event));
     this._payments.purgeRaisedEvents();
@@ -345,14 +348,6 @@ export class OrderBook extends Aggregate {
         placedAt: placedAt.value(),
         answerBy: answerBy.value(),
       },
-      version: 1,
-    };
-  }
-
-  private orderAccepted(order: PlacedOrder, acceptedAt: Instant): OrderAccepted {
-    return {
-      type: 'OrderAccepted',
-      payload: { ...this._day.marketDay(), orderId: order.id.value(), ...order.hold, acceptedAt: acceptedAt.value() },
       version: 1,
     };
   }
