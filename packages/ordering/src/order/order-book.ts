@@ -469,7 +469,7 @@ export class OrderBook extends Aggregate {
   private dayReopened(reopenedAt: Instant): DayReopened {
     return {
       type: 'DayReopened',
-      payload: { ...this._day.value(), reopenedAt: reopenedAt.value() },
+      payload: { marketId: this._day.marketId().value(), date: this._day.date().value(), reopenedAt: reopenedAt.value() },
       version: 1,
     };
   }
