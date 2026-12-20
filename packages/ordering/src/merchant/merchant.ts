@@ -163,7 +163,7 @@ export class Merchant extends Aggregate {
   ): PaymentAccountRegistrationConfirmed {
     return {
       type: 'PaymentAccountRegistrationConfirmed',
-      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), accountId: accountId.value(), confirmedAt: confirmedAt.value() },
+      payload: { registrationId: registrationId.value(), accountId: accountId.value(), confirmedAt: confirmedAt.value() },
       version: 1,
     };
   }
