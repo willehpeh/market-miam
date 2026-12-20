@@ -166,6 +166,16 @@ describe('Find Live Market Day', () => {
     ]);
   });
 
+  it.each<[boolean, string, () => Promise<void>]>([
+    [true, 'once the vendor has saved their rates', () => catalogues.setVatRates(550, {}, 'vendor-1')],
+    [false, 'before the vendor saves any rate', async () => undefined],
+  ])('says a usual VAT rate is set, %s, %s', async (usualVatRateSet, _when, arrange) => {
+    await arrange();
+    given(menuSet(TODAY, 'item-1'));
+
+    expect(await findLiveDay()).toMatchObject({ usualVatRateSet });
+  });
+
   it('gives no VAT rate, usual or a dish’s own, to a vendor under the franchise en base who saved rates before declaring it', async () => {
     await catalogues.addItemToCatalogue(chai, 'vendor-1');
     await catalogues.setVatRates(550, {}, 'vendor-1');

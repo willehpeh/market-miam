@@ -47,6 +47,7 @@ export class Stand {
       closed: this._closed,
       phase,
       takesOrders,
+      usualVatRateSet: usualVatBasisPoints !== undefined,
       endsAt,
     };
   }
