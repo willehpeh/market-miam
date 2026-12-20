@@ -1,5 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { Amount } from './amount';
+import { CheckedOutOrder } from './checked-out-order';
 import { CollectionCode } from './collection-code';
 import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefused, OrderRefusedByClosing, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
@@ -34,7 +35,7 @@ export type PlacedOrderEvent =
   | OrderRefundedInFull
   | OrderDisputed;
 
-export class PlacedOrder {
+export class PlacedOrder implements CheckedOutOrder {
   private _accepted = false;
   private _closure?: OrderClosure;
   private _code?: string;
