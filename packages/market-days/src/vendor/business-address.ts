@@ -1,4 +1,4 @@
-import { PostalCode, Town } from '../market';
+import { PostalCode, Town } from '@market-miam/common';
 import { Street } from './street';
 
 export class BusinessAddress {

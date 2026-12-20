@@ -1,8 +1,7 @@
 import { MarketId } from '@market-miam/shared-kernel';
 import { MarketName } from './market-name';
 import { StreetAddress } from './street-address';
-import { PostalCode } from './postal-code';
-import { Town } from './town';
+import { PostalCode, Town } from '@market-miam/common';
 import { Pitch } from './pitch';
 
 export type MarketDetails = {

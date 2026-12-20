@@ -11,7 +11,6 @@ export * from './register-market-schedule';
 export * from './cancel-market-schedule';
 export * from './declare-absence';
 export * from './amend-market-schedule';
-export * from './market/invalid-postal-code.error';
 export * from './calendar/events';
 export * from './calendar';
 export * from './market-day';
