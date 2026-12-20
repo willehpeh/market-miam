@@ -6,4 +6,4 @@ import { PublicStorefrontController } from './public-storefront.controller';
   imports: [ClockModule],
   controllers: [PublicStorefrontController],
 })
-export class StorefrontModule {}
+export class PublicStorefrontModule {}

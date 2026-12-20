@@ -5,7 +5,7 @@ import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/market-d
 import { MarketDaysModule } from './market-days/market-days.module';
 import { OpsModule } from './ops/ops.module';
 import { OrderingModule } from './ordering/ordering.module';
-import { StorefrontModule } from './storefront/storefront.module';
+import { PublicStorefrontModule } from './public-storefront/public-storefront.module';
 import { orderPersonalData } from './ordering/order-personal-data';
 import { StripeModule } from './ordering/stripe/stripe.module';
 import { DevelopmentStripeModule } from './ordering/stripe/development-stripe.module';
@@ -47,7 +47,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
     EventSourcingModule.forRoot(vendorPersonalDataFields, vendorKeyScopes, [orderPersonalData]),
     MarketDaysModule,
     OrderingModule,
-    StorefrontModule,
+    PublicStorefrontModule,
     OpsModule,
   ],
   providers: [...globalFilters],

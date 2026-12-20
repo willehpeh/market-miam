@@ -84,7 +84,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   and Ordering, through `FindOnlineOrdersPauseAtStorefront`, for the pause of each market dated today, which then
   carries `pause` in Ordering's shape, `{ kind: 'none' }` included. ADR 0066 allows it: "the frontend combines them, or
   an api controller at most". One request, the pause in the server-rendered page, the storefront still asking Ordering
-  once per page view. The controller, its spec and `StorefrontModule` live in `apps/api/src/app/storefront/`, which
+  once per page view. The controller, its spec and `PublicStorefrontModule` live in `apps/api/src/app/public-storefront/`, which
   belongs to neither context: the api's lint keeps `market-days/` off Ordering and `ordering/` to a named list of
   Market Days' queries, and neither rule was loosened. Rejected: the frontend asking Ordering on every refresh; a
   projection, which changes the read's cost and not the second request.
@@ -95,8 +95,9 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - The vendor app holds the pause in its `orders/` feature (2026-12-20, replacing a first cut that joined it onto the
   day's view at the http edge): `OrdersFacade` answers `onlineOrdersPause(marketId)` in Ordering's shape and takes
   `pauseOnlineOrders` and `resumeOnlineOrders`; `orders.contract.ts` holds the fake to the store for the read. The
-  pause is read when the screen loads the orders, the tab's return included, and again after each command, with no
-  optimistic patch and no guard on the day; a failed read holds no pause; a failed command raises the error notice.
+  pause is read once today's day has loaded, which covers screen open, the tab's return and a phase change, by an
+  effect in a third folder, `live-stand/`, that knows both features; and again after each command, with no optimistic
+  patch; a failed read holds no pause; a failed command raises the error notice.
   The fake records the commands. The live screen combines the day and the pause. Rejected: a feature of its own; a
   slice left in `market-days/`; reading with the 5-second poll; the pause inside today's orders' answer.
 
@@ -105,8 +106,7 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 Specs 1 to 9 and the deletion from Market Days: built. Migration 0039 drops the view's two pause columns. Next, the
 refactor sweep.
 
-Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs. Open: whether a phase change re-reads
-the pause, the phase timer being an effect of `market-days/` the screen does not see.
+Left for the sweep: `tools/test-map/timings.json` names two deleted pause specs.
 
 Not run since the api's storefront controller moved and the frontends gained `Intl` formatting: the builds.
 
@@ -141,8 +141,8 @@ The frontends:
 8. The storefront reads Ordering's shape of the pause on its market: until an instant, read in Paris; until resumed;
    none.
 9. The vendor app's orders hold the pause of each market: none before it loads; what its read answered, timed or
-   until resumed; each market's apart; none when the read fails. Over http: read beside today's orders on load; a
-   pause's minutes posted, then read again; no minutes for a pause until resumed; a resumption posted, then read
+   until resumed; each market's apart; none when the read fails. Over http: read once today's day has loaded, again when its
+   phase turns over, not for another day; a pause's minutes posted, then read again; no minutes for a pause until resumed; a resumption posted, then read
    again; a failed command says so in the error notice. The live screen's pause rows seed the orders' fake.
 
 Then deleted from Market Days: the two events, their commands and specs, `Pause` and `PauseDuration`, the pause in
