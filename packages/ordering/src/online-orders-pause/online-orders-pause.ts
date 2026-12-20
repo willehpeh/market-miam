@@ -5,11 +5,11 @@ import { OnlineOrdersPaused, OnlineOrdersResumed } from './events';
 import { NoPause } from './no-pause';
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
 import { PauseHeldUntilResumed } from './pause-held-until-resumed';
-import { PauseInForce } from './pause-in-force';
+import { PauseState } from './pause-state';
 import { TimedPause } from './timed-pause';
 
 export class OnlineOrdersPause extends Aggregate implements PausableOrders {
-  private _inForce: PauseInForce = new NoPause();
+  private _state: PauseState = new NoPause();
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -26,11 +26,11 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
   }
 
   holdsAt(instant: Instant): boolean {
-    return this._inForce.holdsAt(instant);
+    return this._state.holdsAt(instant);
   }
 
   viewAt(instant: Instant): OnlineOrdersPauseView {
-    return this._inForce.viewAt(instant);
+    return this._state.viewAt(instant);
   }
 
   streamId(): string {
@@ -40,10 +40,10 @@ export class OnlineOrdersPause extends Aggregate implements PausableOrders {
   apply(event: OnlineOrdersPaused | OnlineOrdersResumed): void {
     switch (event.type) {
       case 'OnlineOrdersPaused':
-        this._inForce = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new PauseHeldUntilResumed();
+        this._state = event.payload.until ? new TimedPause(new Instant(event.payload.until)) : new PauseHeldUntilResumed();
         break;
       case 'OnlineOrdersResumed':
-        this._inForce = new NoPause();
+        this._state = new NoPause();
         break;
     }
   }

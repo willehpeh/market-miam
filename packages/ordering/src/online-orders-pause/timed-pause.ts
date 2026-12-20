@@ -1,8 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
-import { PauseInForce } from './pause-in-force';
+import { PauseState } from './pause-state';
 
-export class TimedPause implements PauseInForce {
+export class TimedPause implements PauseState {
   constructor(private readonly _until: Instant) {}
 
   holdsAt(instant: Instant): boolean {

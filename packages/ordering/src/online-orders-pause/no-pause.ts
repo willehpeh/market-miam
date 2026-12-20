@@ -1,7 +1,7 @@
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
-import { PauseInForce } from './pause-in-force';
+import { PauseState } from './pause-state';
 
-export class NoPause implements PauseInForce {
+export class NoPause implements PauseState {
   holdsAt(): boolean {
     return false;
   }

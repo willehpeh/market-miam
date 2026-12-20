@@ -60,16 +60,16 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
 - The refused lengths are one table in the spec, a row per red.
 - A resume with no pause in force records nothing, and the day refuses no resume (2026-12-19): lifting a pause is
   harmless on any day. A timed pause holds while the instant is before its end, so a resume at the end itself records
-  nothing. The aggregate holds a `PauseInForce` (`holdsAt(instant)`): `NoPause`, `PauseHeldUntilResumed` or `TimedPause`,
+  nothing. The aggregate holds a `PauseState` (`holdsAt(instant)`): `NoPause`, `PauseHeldUntilResumed` or `TimedPause`,
   chosen where the event is applied.
 - The read, `FindOnlineOrdersPause`, answers a data union (2026-12-19): `{ kind: 'timed', until }`, an instant,
-  `{ kind: 'until-resumed' }` or `{ kind: 'none' }`; each `PauseInForce` answers its own view. Rejected:
+  `{ kind: 'until-resumed' }` or `{ kind: 'none' }`; each `PauseState` answers its own view. Rejected:
   `{ until? } | undefined`, Market Days' shape, where `{}` meaning "paused with no end" is a trap. The screens change
   either way: Market Days' `until` is a local time, Ordering's an instant.
 - The handler loads the pause and hands its answer to the day (2026-12-19, renamed 2026-12-20):
   `day.withOrdersPaused(pause.holdsAt(instant))` answers a trading day paused when the pause holds, so
   `availabilityOf` keeps the whole order of refusals, and `quote` and `OrderBook.place` do not change. Rejected: an
-  interface `Pause` in `order/` that the aggregate implemented, a twin of `PauseInForce`; two messages to the day
+  interface `Pause` in `order/` that the aggregate implemented, a twin of `PauseState`; two messages to the day
   with the pause between them, which writes the order out again in `OrderBook` for Place Order.
 - Left as they are (2026-12-20): the order of the day's three refusals of a pause is not pinned by a row, no vendor
   or spec of behaviour seeing it; the public storefront resolves its subdomain once per context, each query taking
