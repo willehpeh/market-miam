@@ -297,7 +297,6 @@ export const disputeWon = (overrides: Partial<DisputeWon['payload']> = {}): Disp
 export const disputeLost = (overrides: Partial<DisputeLost['payload']> = {}): DisputeLost => ({
   type: 'DisputeLost',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
