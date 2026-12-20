@@ -7,14 +7,17 @@ import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
 import {
   EditStorefrontInformation,
   HideCartePrices,
+  FindSubdomainOfVendor,
   FindVendorStorefront,
   PublishStorefront,
   SetStorefrontCoverPhoto,
   ShowCartePrices,
-  VendorStorefront,
+  VendorStorefrontView,
 } from '@market-miam/market-days';
 import { CloudinarySignedUpload, SignedUploads, VendorPhotos } from '../signed-uploads';
 import { shapeOf } from '../shape-of.pipe';
+
+type VendorStorefront = VendorStorefrontView & { subdomain: string | null };
 
 const InformationBody = z.object({ name: z.string(), description: z.string(), phone: z.string().optional() });
 const CoverPhotoBody = z.object({ version: z.number() });
@@ -33,7 +36,8 @@ export class StorefrontController {
   async view(@CurrentVendor() vendor: VerifiedVendor): Promise<VendorStorefront> {
     const view = await this.queries.execute(new FindVendorStorefront(vendor.vendorId.value()));
     if (!view) throw new NotFoundException();
-    return view;
+    const subdomain = await this.queries.execute(new FindSubdomainOfVendor(vendor.vendorId.value()));
+    return { ...view, subdomain: subdomain ?? null };
   }
 
   @Post('publish')
