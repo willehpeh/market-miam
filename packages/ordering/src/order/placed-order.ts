@@ -1,5 +1,7 @@
 import { Instant } from '@market-miam/common';
-import { OrderAccepted } from './events';
+import { Amount } from './amount';
+import { CollectionCode } from './collection-code';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefused, OrderRefusedByClosing, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -15,7 +17,22 @@ import { VendorMarketDay } from './vendor-market-day';
 
 export type Hold = { paymentId: string; accountId: string };
 
-export type PlacedOrderEvent = OrderAccepted;
+export type PlacedOrderEvent =
+  | OrderAccepted
+  | OrderRefused
+  | OrderCancelled
+  | OrderExpired
+  | OrderWithdrawn
+  | OrderRefusedByClosing
+  | OrderCapturedByHand
+  | OrderReleased
+  | PaymentTaken
+  | OrderCollected
+  | OrderCollectedWithoutCode
+  | OrderNotCollected
+  | OrderForfeitedByVendor
+  | OrderRefundedInFull
+  | OrderDisputed;
 
 export class PlacedOrder {
   private _accepted = false;
@@ -29,8 +46,8 @@ export class PlacedOrder {
 
   constructor(
     private readonly _day: VendorMarketDay,
-    readonly id: OrderId,
-    readonly hold: Hold,
+    private readonly _id: OrderId,
+    private readonly _hold: Hold,
     private readonly _answerBy: Instant,
     private readonly _receipt: Receipt,
     readonly atTheStall: OrderAtTheStall,
@@ -44,7 +61,160 @@ export class PlacedOrder {
     this.refuseAnswerIfClosedAt(acceptedAt);
     this._raisedEvents.push({
       type: 'OrderAccepted',
-      payload: { ...this._day.marketDay(), orderId: this.id.value(), ...this.hold, acceptedAt: acceptedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, acceptedAt: acceptedAt.value() },
+      version: 1,
+    });
+  }
+
+  refuse(refusedAt: Instant) {
+    if (this.isClosed('refused')) {
+      return;
+    }
+    this.refuseIfAccepted();
+    this.refuseAnswerIfClosedAt(refusedAt);
+    this._raisedEvents.push({
+      type: 'OrderRefused',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
+      version: 1,
+    });
+  }
+
+  cancel(cancelledAt: Instant) {
+    if (this.isClosed('cancelled')) {
+      return;
+    }
+    this.refuseIfAccepted();
+    this.refuseAnswerIfClosedAt(cancelledAt);
+    this._raisedEvents.push({
+      type: 'OrderCancelled',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, cancelledAt: cancelledAt.value() },
+      version: 1,
+    });
+  }
+
+  expire(expiredAt: Instant) {
+    if (!this.isOverdueAt(expiredAt)) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderExpired',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, expiredAt: expiredAt.value() },
+      version: 1,
+    });
+  }
+
+  withdraw(withdrawnAt: Instant) {
+    if (!this.awaitsAnswer()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderWithdrawn',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, withdrawnAt: withdrawnAt.value() },
+      version: 1,
+    });
+  }
+
+  refuseByClosing(refusedAt: Instant) {
+    if (!this.awaitsAnswerAt(refusedAt)) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderRefusedByClosing',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
+      version: 1,
+    });
+  }
+
+  pay(code: CollectionCode, amount: Amount, takenAt: Instant) {
+    this._raisedEvents.push({
+      type: 'PaymentTaken',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), code: code.value(), amount: amount.value(), takenAt: takenAt.value() },
+      version: 1,
+    });
+  }
+
+  captureByHand(capturedAt: Instant) {
+    if (!this.isOpen()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderCapturedByHand',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), paymentId: this._hold.paymentId, capturedAt: capturedAt.value() },
+      version: 1,
+    });
+  }
+
+  release(releasedAt: Instant) {
+    if (!this.isOpen()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderReleased',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), paymentId: this._hold.paymentId, releasedAt: releasedAt.value() },
+      version: 1,
+    });
+  }
+
+  collect(collectedAt: Instant) {
+    this._raisedEvents.push({
+      type: 'OrderCollected',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), collectedAt: collectedAt.value() },
+      version: 1,
+    });
+  }
+
+  handOverWithoutCode(collectedAt: Instant) {
+    if (this.isCollected()) {
+      return;
+    }
+    this.refuseHandOverIfNotCollectable();
+    this._raisedEvents.push({
+      type: 'OrderCollectedWithoutCode',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), collectedAt: collectedAt.value() },
+      version: 1,
+    });
+  }
+
+  leaveUncollected(notCollectedAt: Instant) {
+    if (!this.awaitsCollection()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderNotCollected',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), notCollectedAt: notCollectedAt.value() },
+      version: 1,
+    });
+  }
+
+  forfeit(forfeitedAt: Instant) {
+    if (!this.awaitsCollection()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderForfeitedByVendor',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, forfeitedAt: forfeitedAt.value() },
+      version: 1,
+    });
+  }
+
+  refundInFull(refundedAt: Instant) {
+    if (!this.isCollectable()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderRefundedInFull',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), paymentId: this._hold.paymentId, refundedAt: refundedAt.value() },
+      version: 1,
+    });
+  }
+
+  dispute(disputedAt: Instant) {
+    if (!this.isCollectable()) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderDisputed',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), paymentId: this._hold.paymentId, disputedAt: disputedAt.value() },
       version: 1,
     });
   }
@@ -62,55 +232,53 @@ export class PlacedOrder {
       case 'OrderAccepted':
         this._accepted = true;
         break;
+      case 'OrderRefused':
+        this._closure = 'refused';
+        break;
+      case 'OrderCancelled':
+        this._closure = 'cancelled';
+        break;
+      case 'OrderExpired':
+        this._closure = 'expired';
+        break;
+      case 'OrderWithdrawn':
+        this._closure = 'withdrawn';
+        break;
+      case 'OrderRefusedByClosing':
+        this._closure = 'refused-by-closing';
+        break;
+      case 'OrderCapturedByHand':
+        this._closure = 'captured-by-hand';
+        break;
+      case 'OrderReleased':
+        this._closure = 'released';
+        break;
+      case 'PaymentTaken':
+        this._code = event.payload.code;
+        break;
+      case 'OrderCollected':
+        this._collected = 'collected';
+        break;
+      case 'OrderCollectedWithoutCode':
+        this._collected = 'collected-without-code';
+        break;
+      case 'OrderNotCollected':
+        this._notCollected = true;
+        break;
+      case 'OrderForfeitedByVendor':
+        this._ending = 'forfeited';
+        break;
+      case 'OrderRefundedInFull':
+        this._ending = 'refunded';
+        break;
+      case 'OrderDisputed':
+        this._ending = 'disputed';
+        break;
     }
-  }
-
-  close(closure: OrderClosure) {
-    this._closure = closure;
-  }
-
-  pay(code: string) {
-    this._code = code;
-  }
-
-  collect(collected: Collected) {
-    this._collected = collected;
-  }
-
-  leaveUncollected() {
-    this._notCollected = true;
-  }
-
-  end(ending: OrderEnding) {
-    this._ending = ending;
   }
 
   isAccepted(): boolean {
     return this._accepted;
-  }
-
-  isClosed(closure: OrderClosure): boolean {
-    return this._closure === closure;
-  }
-
-  isOpen(): boolean {
-    return !this._closure;
-  }
-
-  isCollected(): boolean {
-    return this._collected !== undefined;
-  }
-
-  awaitsAnswer(): boolean {
-    return !this._accepted && this.isOpen();
-  }
-
-  awaitsAnswerAt(at: Instant): boolean {
-    return this.awaitsAnswer() && !this.isPastAnswerByAt(at);
-  }
-
-  isOverdueAt(at: Instant): boolean {
-    return this.awaitsAnswer() && this.isPastAnswerByAt(at);
   }
 
   refund(refundId: RefundId, payment: CapturedPayment) {
@@ -123,14 +291,6 @@ export class PlacedOrder {
     return this._endingRefunds.has(refundId.value());
   }
 
-  isCollectable(): boolean {
-    return this._code !== undefined && !this.isCollected() && !this._ending;
-  }
-
-  awaitsCollection(): boolean {
-    return this.isCollectable() && !this._notCollected;
-  }
-
   reasonNotCollectable(): 'already-collected' | OrderEnding | undefined {
     return this.isCollected() ? 'already-collected' : this._ending;
   }
@@ -140,33 +300,11 @@ export class PlacedOrder {
     return this._receipt;
   }
 
-  refuseIfAccepted() {
-    if (this._accepted) {
-      throw new OrderAlreadyAcceptedError();
-    }
+  forCustomerAt(at: Instant): OrderForCustomer {
+    return { ...this.progressAt(at), ...this.contents() };
   }
 
-  refuseAnswerIfClosedAt(at: Instant) {
-    if (this._closure) {
-      throw new OrderClosedError(this._closure);
-    }
-    if (this.isPastAnswerByAt(at)) {
-      throw new OrderClosedError('expired');
-    }
-  }
-
-  refuseHandOverIfNotCollectable() {
-    this.refuseIfNotPaid();
-    if (this._ending) {
-      throw new OrderClosedError(this._ending);
-    }
-  }
-
-  forCustomerAt(at: Instant, day: VendorMarketDay): OrderForCustomer {
-    return { ...this.progressAt(at, day), ...this.contents() };
-  }
-
-  private progressAt(at: Instant, day: VendorMarketDay): OrderProgress {
+  private progressAt(at: Instant): OrderProgress {
     const closure = this._closure ?? this._ending;
     if (closure) {
       return { state: closure };
@@ -176,7 +314,7 @@ export class PlacedOrder {
     }
     if (this._code) {
       const state = this._notCollected ? 'not-collected' : 'paid';
-      return day.isOverAt(at) ? { state } : { state, code: this._code };
+      return this._day.isOverAt(at) ? { state } : { state, code: this._code };
     }
     if (this._accepted) {
       return { state: 'accepted' };
@@ -189,6 +327,60 @@ export class PlacedOrder {
       lines: this._receipt.lines.map(({ name, variant, quantity, total }) => ({ name, variant, quantity, total })),
       total: this._receipt.total,
     };
+  }
+
+  private isClosed(closure: OrderClosure): boolean {
+    return this._closure === closure;
+  }
+
+  private isOpen(): boolean {
+    return !this._closure;
+  }
+
+  private isCollected(): boolean {
+    return this._collected !== undefined;
+  }
+
+  private awaitsAnswer(): boolean {
+    return !this._accepted && this.isOpen();
+  }
+
+  private awaitsAnswerAt(at: Instant): boolean {
+    return this.awaitsAnswer() && !this.isPastAnswerByAt(at);
+  }
+
+  private isOverdueAt(at: Instant): boolean {
+    return this.awaitsAnswer() && this.isPastAnswerByAt(at);
+  }
+
+  private isCollectable(): boolean {
+    return this._code !== undefined && !this.isCollected() && !this._ending;
+  }
+
+  private awaitsCollection(): boolean {
+    return this.isCollectable() && !this._notCollected;
+  }
+
+  private refuseIfAccepted() {
+    if (this._accepted) {
+      throw new OrderAlreadyAcceptedError();
+    }
+  }
+
+  private refuseAnswerIfClosedAt(at: Instant) {
+    if (this._closure) {
+      throw new OrderClosedError(this._closure);
+    }
+    if (this.isPastAnswerByAt(at)) {
+      throw new OrderClosedError('expired');
+    }
+  }
+
+  private refuseHandOverIfNotCollectable() {
+    this.refuseIfNotPaid();
+    if (this._ending) {
+      throw new OrderClosedError(this._ending);
+    }
   }
 
   private refuseIfNotPaid() {
