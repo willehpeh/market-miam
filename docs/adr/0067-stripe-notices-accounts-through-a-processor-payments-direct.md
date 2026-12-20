@@ -244,6 +244,35 @@ Honeycomb, split it by account.
   of its own in Ordering; `not-taking-orders` as the reason, which means a vendor not set up and has no end; an end
   worked out on the phone's clock; `TradingPaused`, the stand still selling over the counter.
 
+## Amendment (2026-12-20): the pause lives in Ordering, on a stream of its own
+
+Replaces the 2026-12-14 amendment's home for the pause; its rules of which days, and where `paused` falls among
+Checkout's refusals, stand. Production held no pause event and no Ordering event (the owner, 2026-12-19), so nothing
+recorded had to stay readable; migration 0039 drops `market_day_views`' two pause columns.
+
+- **The pause is Ordering's fact**: its only meaning is whether an order may be placed. `OnlineOrdersPaused` and
+  `OnlineOrdersResumed` are recorded by the `OnlineOrdersPause` aggregate on
+  `ordering-online-orders-pause/{vendor}/{market}/{date}`, the vendor in metadata only (ADR 0014), the payload holding
+  the market, the date, the instant and, when timed, the instant it ends. Market Days no longer knows it.
+- **A stream of its own, not the book's.** A pause shares no invariant with orders: it touches none already placed.
+  Start Checkout and Place Order read it beside the book, Place Order at the payment notice's own instant; a pause
+  landing between that read and the append is missed and the order placed, as a dish sold out a moment before is
+  (ADR 0066), the vendor answering every order.
+- **The day pauses the orders.** The handler sends `pause(orders, pausedAt, length)` to the trading day, which refuses
+  a day not today, closed by hand or ended, or tells the orders to pause; a day the calendar does not hold is not
+  today. Resuming is refused on no day.
+- **Read by folding the stream**, as `FindOrderForCustomer` reads the book: `{ kind: 'timed', until }`, an instant,
+  `{ kind: 'until-resumed' }` or `{ kind: 'none' }`. Each frontend shows the instant in Paris time.
+- **Combined outside both contexts.** In the api, `public-storefront/` asks Market Days for the storefront and
+  Ordering for the pause of each market dated today; the lint keeping the two contexts' folders apart was not
+  loosened. In the vendor app, `orders/` holds the pause and `live-stand/` holds the live screen, the read of the
+  pause once today's day has loaded and the poll of markets open for orders, so `market-days/` and `orders/` do not
+  import each other.
+- **Rejected:** the pause on the order book's stream, ordering it strictly against placements at the cost of
+  loading the book on every Checkout and the vendor's tap contending with customers and webhooks; a projection and a
+  table for one stream read by its key; Market Days' `{ until? }` shape, where `{}` meant paused with no end; the
+  frontend asking Ordering for the pause on every storefront refresh.
+
 ## Amendment (2026-12-16): the customer's order in the api
 
 - **The link names the book**: the storefront's subdomain, the market, the date and the order, the vendor from the

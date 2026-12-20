@@ -6,14 +6,13 @@ allow? Decided parts are in `NEXT_BEHAVIOURS.md`, *Ordering*, items 1 and 2; the
 ## What production holds (the owner, 2026-12-19)
 
 - No Ordering event, and no `OnlineOrdersPaused` or `OnlineOrdersResumed`. Not checked by a query from a session.
-- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (item 3).
+- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (item 2).
 - A wipe would also need Auth0's users, Stripe's sandbox accounts, Cloudinary's folders and the live client's
   `vendorId` handled by hand: the client re-invited, or its ID re-seeded.
 
 ## Decided
 
-- The pause of online orders moves to Ordering (item 1, `docs/ORDERS-PAUSE-SPECS.md`).
-- Ordering's events carry the vendor in metadata only, ADR 0014 (item 2). Its red is an edit to the shared builders
+- Ordering's events carry the vendor in metadata only, ADR 0014 (item 1). Its red is an edit to the shared builders
   in `test/src/ordering/order-events.ts` and `merchant-events.ts`, which fails every spec asserting that event at
   once. Open: the rule for those reds; proposed, one event type per red, many tests failing for one reason. Only the
   five readers of a payload's `vendorId` (`VendorMarketDay.from(payload)`) get new tests.
