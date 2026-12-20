@@ -1,7 +1,7 @@
 import { OrderLine } from './order-line';
-import { VatRegime } from './vat-regime';
+import { VatStanding } from './vat-standing';
 
-export class LiableForVat implements VatRegime {
+export class LiableForVat implements VatStanding {
   constructor(private readonly usualRateSet: boolean) {}
 
   takesOrders(): boolean {

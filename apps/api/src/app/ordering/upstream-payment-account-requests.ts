@@ -13,7 +13,7 @@ import {
   UndeliverableRequest,
 } from '@market-miam/ordering';
 
-export class MarketDaysPaymentAccountRequests implements PaymentAccountRequests {
+export class UpstreamPaymentAccountRequests implements PaymentAccountRequests {
   constructor(
     private readonly queries: QueryGateway,
     private readonly addresses: StorefrontAddresses,

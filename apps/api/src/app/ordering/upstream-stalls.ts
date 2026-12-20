@@ -5,7 +5,7 @@ import { FindSubdomainOfVendor, FindVendorLegalIdentity } from '@market-miam/ven
 import { Stall, Stalls, VendorMarketDay } from '@market-miam/ordering';
 
 @Injectable()
-export class MarketDaysStalls implements Stalls {
+export class UpstreamStalls implements Stalls {
   constructor(private readonly queries: QueryGateway) {}
 
   async on(day: VendorMarketDay): Promise<Stall> {

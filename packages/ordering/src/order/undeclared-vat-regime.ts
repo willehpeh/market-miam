@@ -1,7 +1,7 @@
 import { OrderLine } from './order-line';
-import { VatRegime } from './vat-regime';
+import { VatStanding } from './vat-standing';
 
-export class UndeclaredVatRegime implements VatRegime {
+export class UndeclaredVatRegime implements VatStanding {
   takesOrders(): boolean {
     return false;
   }

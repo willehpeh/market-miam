@@ -5,7 +5,7 @@ import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindStall } from '@market-miam/market-days';
 import { FindSubdomainOfVendor, FindVendorLegalIdentity } from '@market-miam/vendors';
 import { VendorMarketDay } from '@market-miam/ordering';
-import { MarketDaysStalls } from './market-days-stalls';
+import { UpstreamStalls } from './upstream-stalls';
 
 const DAY = VendorMarketDay.from({ vendorId: 'vendor-1', marketId: 'belleville', date: '2026-11-21' });
 
@@ -25,7 +25,7 @@ class StubQueryGateway implements QueryGateway {
   }
 }
 
-const stallWith = (legalContact?: string) => new MarketDaysStalls(new StubQueryGateway(legalContact)).on(DAY);
+const stallWith = (legalContact?: string) => new UpstreamStalls(new StubQueryGateway(legalContact)).on(DAY);
 
 describe('Stalls, from Market Days and its vendor', () => {
   it('names the stall as Market Days does, at its vendor’s subdomain, replies going to its legal contact', async () => {

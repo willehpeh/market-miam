@@ -1,6 +1,6 @@
 import { OrderLine } from './order-line';
 
-export interface VatRegime {
+export interface VatStanding {
   takesOrders(): boolean;
   rated(line: OrderLine): OrderLine;
 }

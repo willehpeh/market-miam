@@ -6,7 +6,7 @@ import { PublishedStorefronts, StorefrontNotPublishedError, Subdomain } from '@m
 import { VendorId } from '@market-miam/shared-kernel';
 
 @Injectable()
-export class MarketDaysPublishedStorefronts implements PublishedStorefronts {
+export class UpstreamPublishedStorefronts implements PublishedStorefronts {
   constructor(private readonly queries: QueryGateway) {}
 
   async requirePublished(vendorId: VendorId): Promise<void> {

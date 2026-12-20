@@ -13,7 +13,7 @@ import { MarketDayNotTodayError } from './market-day-not-today.error';
 import { PausableDay } from './pausable-day';
 import { PausableOrders } from './pausable-orders';
 import { PauseLength } from './pause-length';
-import { VatRegime } from './vat-regime';
+import { VatStanding } from './vat-standing';
 
 export type Stand = {
   menu: Menu;
@@ -21,7 +21,7 @@ export type Stand = {
   closed: boolean;
   opened: boolean;
   ended: boolean;
-  vatRegime: VatRegime;
+  vatStanding: VatStanding;
   endsAt: Instant;
 };
 
@@ -43,7 +43,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (this.stand.ended) {
       return 'ended';
     }
-    if (!this.stand.vatRegime.takesOrders()) {
+    if (!this.stand.vatStanding.takesOrders()) {
       return 'not-taking-orders';
     }
     if (this.paused) {
@@ -58,7 +58,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (availability !== 'available') {
       throw new BasketRefusedError(availability);
     }
-    return new Quote(lines.map(line => this.stand.vatRegime.rated(this.stand.menu.lineFor(line))));
+    return new Quote(lines.map(line => this.stand.vatStanding.rated(this.stand.menu.lineFor(line))));
   }
 
   answerBy(heldAt: Instant): Instant {

@@ -13,7 +13,7 @@ import {
   ScheduledTradingDay,
   TradingDay,
   TradingDays,
-  VatRegimes,
+  VatStandings,
   VendorMarketDay,
 } from '@market-miam/ordering';
 import { VatRate } from '@market-miam/shared-kernel';
@@ -23,7 +23,7 @@ const ENDED_PHASES = ['over', 'past'];
 const OTHER_DAY_PHASES = ['future', 'past'];
 
 @Injectable()
-export class MarketDaysTradingDays implements TradingDays {
+export class UpstreamTradingDays implements TradingDays {
   constructor(private readonly queries: QueryGateway) {}
 
   async on(day: VendorMarketDay): Promise<TradingDay & EndingDay & PausableDay> {
@@ -40,7 +40,7 @@ export class MarketDaysTradingDays implements TradingDays {
       closed: liveDay.closed,
       opened: !NOT_YET_OPEN_PHASES.includes(liveDay.phase),
       ended: ENDED_PHASES.includes(liveDay.phase),
-      vatRegime: VatRegimes.from(vatRegime, liveDay.usualVatRateSet),
+      vatStanding: VatStandings.from(vatRegime, liveDay.usualVatRateSet),
       endsAt: new Instant(liveDay.endsAt),
       menu: new Menu(liveDay.dishes.flatMap(dish => this.offeringsOf(dish))),
     });

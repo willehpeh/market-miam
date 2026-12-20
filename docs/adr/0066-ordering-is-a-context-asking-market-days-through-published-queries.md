@@ -108,4 +108,6 @@ Ordering also asks Vendors, through `FindVatRegimeOfVendor`, `FindSubdomainOfVen
 `FindVendorLegalIdentity`; `FindSubdomainOf` and `FindVendorPublishingAt` are gone, the api's adapters asking
 Market Days separately whether the storefront is published. A reaction to another context's event now imports it
 from that context's published language package (ADR 0080): `ForwardsMarketDayClosures` is now Ordering's, under
-the same checkpoint, and the bridge package of the 2026-12-14 amendment is gone.
+the same checkpoint, and the bridge package of the 2026-12-14 amendment is gone. The api's adapters for Ordering's ports ask both contexts, so they are
+named `Upstream…` (`UpstreamTradingDays`, `UpstreamStalls`, `UpstreamPublishedStorefronts`,
+`UpstreamPaymentAccountRequests`), where earlier text says `MarketDays…`.

@@ -15,7 +15,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
 1. **A live day context, noted and not recommended now** (2026-12-20). Market Days holds two things: planning
    (the schedule, the menu, the bilan) and running the day (`MarketDayClosed`, `MarketDayReopened`, the four sold-out
    marks, the phase). The question "is this stand taking online orders now, and what is in hand" is answered from
-   both contexts in four places: Ordering's `MarketDaysTradingDays`, the api's `public-storefront/`, the customer
+   both contexts in four places: Ordering's `UpstreamTradingDays`, the api's `public-storefront/`, the customer
    app's view model, and the vendor app's `live-stand/`, its poll of markets open for orders included. A context
    owning the running part with Ordering's pause would answer it from one side.
    - Against: the live events share `market-day/{vendor}/{market}/{date}` with `MarketDayMenuSet` and
