@@ -194,7 +194,6 @@ export const dayClosedByHand = (overrides: Partial<DayClosedByHand['payload']> =
 export const orderRefusedByClosing = (overrides: Partial<OrderRefusedByClosing['payload']> = {}): OrderRefusedByClosing => ({
   type: 'OrderRefusedByClosing',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
