@@ -171,7 +171,7 @@ export class Merchant extends Aggregate {
   private accountEnabled(enabledAt: Instant): PaymentAccountEnabled {
     return {
       type: 'PaymentAccountEnabled',
-      payload: { vendorId: this._id.value(), enabledAt: enabledAt.value() },
+      payload: { enabledAt: enabledAt.value() },
       version: 1,
     };
   }
