@@ -1,3 +1,4 @@
+import { OrderLine } from './order-line';
 import { VatRegime } from './vat-regime';
 
 export class LiableForVat implements VatRegime {
@@ -5,5 +6,9 @@ export class LiableForVat implements VatRegime {
 
   takesOrders(): boolean {
     return this.usualRateSet;
+  }
+
+  rated(line: OrderLine): OrderLine {
+    return line;
   }
 }

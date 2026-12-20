@@ -27,6 +27,10 @@ export class OrderLine {
     );
   }
 
+  withoutVat(): OrderLine {
+    return new OrderLine(this.line, this.name, this.variant, this.unitPrice, undefined);
+  }
+
   total(): number {
     return this.line.costAt(this.unitPrice);
   }

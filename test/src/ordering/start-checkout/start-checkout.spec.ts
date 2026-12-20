@@ -349,7 +349,9 @@ describe('Start Checkout', () => {
       new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
     );
 
-    expect(payments.checkoutAt(address).lines).toEqual([expect.not.objectContaining({ vatBasisPoints: expect.anything() })]);
+    expect(payments.checkoutAt(address)).toMatchObject({
+      lines: [expect.not.objectContaining({ vatBasisPoints: expect.anything() })],
+    });
   });
 
   it('prices each line of a dish with variants with the dish’s VAT rate', async () => {

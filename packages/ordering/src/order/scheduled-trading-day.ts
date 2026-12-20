@@ -59,7 +59,7 @@ export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
     if (availability !== 'available') {
       throw new BasketRefusedError(availability);
     }
-    return new Quote(lines.map(line => this.stand.menu.lineFor(line)));
+    return new Quote(lines.map(line => this.stand.vatRegime.rated(this.stand.menu.lineFor(line))));
   }
 
   answerBy(heldAt: Instant): Instant {
