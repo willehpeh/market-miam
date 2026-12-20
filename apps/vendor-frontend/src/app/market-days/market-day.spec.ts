@@ -628,9 +628,10 @@ describe('MarketDays', () => {
   // day at endTime, which is the whole reason the prompt exists (decision 65).
   describe('the pause', () => {
     const today = '/api/market-days/market-1/2026-08-15';
-    const pause = `${today}/pause`;
+    const pause = '/api/orders/today/market-1/pause';
+    const resume = `${today}/resume`;
 
-    it('posts a pause’s minutes, then reads the day again', () => {
+    it('posts a pause’s minutes to Ordering, then reads the day again', () => {
       facade.pause('market-1', '2026-08-15', 20);
 
       const req = httpCtrl.expectOne(pause);
@@ -652,19 +653,19 @@ describe('MarketDays', () => {
     it('posts a resumption, then reads the day again', () => {
       facade.resume('market-1', '2026-08-15');
 
-      const req = httpCtrl.expectOne(`${today}/resume`);
+      const req = httpCtrl.expectOne(resume);
       expect(req.request.method).toBe('POST');
       req.flush(null);
       httpCtrl.expectOne(today).flush({ ...day, phase: 'trading', items: [] });
     });
 
     it.each([
-      ['pause', () => facade.pause('market-1', '2026-08-15', 15)],
-      ['resume', () => facade.resume('market-1', '2026-08-15')],
-    ])('says so in the error notice when a %s fails', (route, send) => {
+      ['pause', pause, () => facade.pause('market-1', '2026-08-15', 15)],
+      ['resume', resume, () => facade.resume('market-1', '2026-08-15')],
+    ])('says so in the error notice when a %s fails', (_, route, send) => {
       send();
 
-      httpCtrl.expectOne(`${today}/${route}`).flush(null, { status: 500, statusText: 'Server Error' });
+      httpCtrl.expectOne(route).flush(null, { status: 500, statusText: 'Server Error' });
 
       expect(TestBed.inject(NotificationsFacade).message()).toBeTruthy();
     });
