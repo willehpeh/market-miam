@@ -352,7 +352,6 @@ export const orderCapturedByHand = (overrides: Partial<OrderCapturedByHand['payl
 export const orderDisputed = (overrides: Partial<OrderDisputed['payload']> = {}): OrderDisputed => ({
   type: 'OrderDisputed',
   payload: {
-    vendorId: order.vendorId,
     orderId: order.orderId,
     marketId: order.marketId,
     date: order.date,
