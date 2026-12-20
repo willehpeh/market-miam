@@ -330,6 +330,17 @@ describe('Start Checkout', () => {
     });
   });
 
+  it('takes the order of a vendor under the franchise en base, who sets no VAT rate', async () => {
+    tradingDays.declareVatRegime('franchise');
+    tradingDays.withoutUsualVatRate();
+
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'dish-id', quantity: 1 }] });
+  });
+
   it('prices each line of a dish with variants with the dish’s VAT rate', async () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI], VatRate.fromBasisPoints(1000));
 
