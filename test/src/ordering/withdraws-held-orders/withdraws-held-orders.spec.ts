@@ -27,7 +27,7 @@ describe('Withdraws Held Orders', () => {
   };
 
   const disabledAt = async (at: string): Promise<void> => {
-    store.seedWith(merchantStream(vendorId), [accountDisabled(vendorId, { disabledAt: at })], { vendorId });
+    store.seedWith(merchantStream(vendorId), [accountDisabled({ disabledAt: at })], { vendorId });
     await subscription.poll();
   };
 

@@ -38,7 +38,7 @@ describe('Registering a payment account over HTTP', () => {
 
     expect(await new EventLog(app).ofType('PaymentAccountRegistrationStarted')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', registrationId: 'registration-1', accountToken: 'accttok_test_1', startedAt: FIXED_NOW },
+        payload: { registrationId: 'registration-1', accountToken: 'accttok_test_1', startedAt: FIXED_NOW },
       }),
     ]);
   });
@@ -56,7 +56,7 @@ describe('Registering a payment account over HTTP', () => {
 
     expect(await new EventLog(app).ofType('PaymentAccountRegistrationFailed')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', registrationId: 'registration-1', failedAt: FIXED_NOW },
+        payload: { registrationId: 'registration-1', failedAt: FIXED_NOW },
       }),
     ]);
   });
@@ -77,7 +77,7 @@ describe('Registering a payment account over HTTP', () => {
 
     expect(await new EventLog(app).ofType('PaymentAccountRegistrationFailed')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', registrationId: 'registration-1', failedAt: FIXED_NOW },
+        payload: { registrationId: 'registration-1', failedAt: FIXED_NOW },
       }),
     ]);
   });
@@ -96,7 +96,7 @@ describe('Registering a payment account over HTTP', () => {
 
     expect(await new EventLog(app).ofType('PaymentAccountRegistrationConfirmed')).toEqual([
       expect.objectContaining({
-        payload: { vendorId: 'acme-bakery', registrationId: 'registration-1', accountId, confirmedAt: FIXED_NOW },
+        payload: { registrationId: 'registration-1', accountId, confirmedAt: FIXED_NOW },
       }),
     ]);
   });
