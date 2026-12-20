@@ -71,6 +71,9 @@ Ordering event (the owner, 2026-12-19), so nothing recorded has to stay readable
   `availabilityOf` keeps the whole order of refusals, and `quote` and `OrderBook.place` do not change. Rejected: an
   interface `Pause` in `order/` that the aggregate implemented, a twin of `PauseInForce`; two messages to the day
   with the pause between them, which writes the order out again in `OrderBook` for Place Order.
+- Left as they are (2026-12-20): the order of the day's three refusals of a pause is not pinned by a row, no vendor
+  or spec of behaviour seeing it; the public storefront resolves its subdomain once per context, each query taking
+  what the outside knows.
 - Cross-aggregate, known and accepted: Start Checkout and Place Order decide from a read of the pause's stream that
   the order book's version check does not cover. A pause landing between the read and the append is missed, and the
   order is placed; the vendor can refuse it.
