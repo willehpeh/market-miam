@@ -3,7 +3,7 @@ import { Amount } from './amount';
 import { CapturedPayment } from './captured-payment';
 import { DisputeId } from './dispute-id';
 import { DisputeLost, DisputeWon, HoldReleased, PaymentCapturedByHand, PaymentDisputed, PaymentRefunded, RefundFailed } from './events';
-import { OrderBookPart } from './order-book-part';
+import { OrderBookChildEntity } from './order-book-child-entity';
 import { OrderId } from './order-id';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { Hold } from './placed-order';
@@ -20,7 +20,7 @@ export type PaymentLedgerEvent =
   | DisputeWon
   | DisputeLost;
 
-export class PaymentLedger implements OrderBookPart {
+export class PaymentLedger implements OrderBookChildEntity {
   private readonly _holds = new Map<string, Hold>();
   private readonly _capturedPayments = new Map<string, CapturedPayment>();
   private readonly _releasedHolds = new Set<string>();

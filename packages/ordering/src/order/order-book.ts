@@ -19,7 +19,7 @@ import { PaymentLedger } from './payment-ledger';
 import { Amount } from './amount';
 import { OrderForCustomer } from './order-for-customer';
 import { PlacedOrder } from './placed-order';
-import { OrderBookPart } from './order-book-part';
+import { OrderBookChildEntity } from './order-book-child-entity';
 import { CheckedOutOrder } from './checked-out-order';
 import { UnplacedOrder } from './unplaced-order';
 
@@ -263,9 +263,9 @@ export class OrderBook extends Aggregate {
     this.placedOrders().forEach((order) => this.raiseFrom(order));
   }
 
-  private raiseFrom(part: OrderBookPart) {
-    part.raisedEvents().forEach((event) => this.raise(event));
-    part.purgeRaisedEvents();
+  private raiseFrom(entity: OrderBookChildEntity) {
+    entity.raisedEvents().forEach((event) => this.raise(event));
+    entity.purgeRaisedEvents();
   }
 
   private placedOrders(): PlacedOrder[] {

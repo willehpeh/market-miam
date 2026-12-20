@@ -8,7 +8,7 @@ import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { OrderEnding } from './order-ending';
 import { OrderContents, OrderForCustomer, OrderProgress } from './order-for-customer';
-import { OrderBookPart } from './order-book-part';
+import { OrderBookChildEntity } from './order-book-child-entity';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
 import { CapturedPayment } from './captured-payment';
@@ -36,7 +36,7 @@ export type PlacedOrderEvent =
   | OrderRefundedInFull
   | OrderDisputed;
 
-export class PlacedOrder implements CheckedOutOrder, OrderBookPart {
+export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
   private _accepted = false;
   private _closure?: OrderClosure;
   private _code?: string;
