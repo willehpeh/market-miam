@@ -41,6 +41,7 @@ const day: Omit<MarketDayView, 'itemIds'> = {
 
 const availability = (itemId: string) => `/api/market-days/market-1/2026-08-15/items/${itemId}/availability`;
 const closure = '/api/market-days/market-1/2026-08-15/closed';
+const todaysPause = '/api/orders/today/market-1/pause';
 const bilan = '/api/market-days/market-1/2026-08-15/bilan';
 
 const asSent = (items: Record<string, unknown>[]) => ({ marketDays: [{ ...day, items }] });
@@ -264,6 +265,17 @@ describe('MarketDays', () => {
 
     // The slot is a second copy of one day, and it is the copy the live screen renders —
     // so the optimistic patches the vendor's taps make have to reach it (decision 58).
+    it('reads today’s day with the pause Ordering holds, its end read in Paris', () => {
+      facade.loadDay('market-1', '2026-08-15');
+      httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [] });
+      httpCtrl.expectOne(todaysPause).flush({ kind: 'timed', until: '2026-08-15T10:10:00.000Z' });
+
+      expect(facade.day()).toEqual({
+        status: 'found',
+        day: new MarketDay({ ...day, phase: 'trading', itemIds: [], pause: { until: '12:10' } }),
+      });
+    });
+
     it('moves the row in the slot too, not only in the list', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, phase: 'trading', items: [{ itemId: 'item-1' }] });
