@@ -341,6 +341,19 @@ describe('Start Checkout', () => {
     expect(payments.checkoutAt(address)).toMatchObject({ lines: [{ dishId: 'dish-id', quantity: 1 }] });
   });
 
+  it('gives no VAT rate to the lines of a vendor under the franchise en base who set rates before declaring it', async () => {
+    tradingDays.offer('dish-id', 'Dish', 1250, VatRate.fromBasisPoints(550));
+    tradingDays.declareVatRegime('franchise');
+
+    const address = await handler.execute(
+      new StartCheckout('acme-bakery', 'market-id', [{ dishId: 'dish-id', quantity: 1 }], TERMS_OF_SALE),
+    );
+
+    expect(payments.checkoutAt(address)).toMatchObject({
+      lines: [expect.not.objectContaining({ vatBasisPoints: expect.anything() })],
+    });
+  });
+
   it('prices each line of a dish with variants with the dish’s VAT rate', async () => {
     tradingDays.offerVariants('pizza-id', 'Pizza', [MARGHERITA, PEPPERONI], VatRate.fromBasisPoints(1000));
 
