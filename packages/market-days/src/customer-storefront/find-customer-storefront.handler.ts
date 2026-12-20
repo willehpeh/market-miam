@@ -1,10 +1,8 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
 import { FindCustomerStorefront } from './find-customer-storefront';
-import { CustomerStorefront, CustomerStorefrontItem, Editeur, UpcomingMarket } from './customer-storefront';
-import { SubdomainRegistry } from '../subdomain-registry';
+import { CustomerStorefront, CustomerStorefrontItem, UpcomingMarket } from './customer-storefront';
 import { VendorStorefrontViews } from '../vendor-storefront-view';
 import { CatalogueViewItem, CatalogueViews } from '../catalogue-view';
-import { VendorLegalIdentityView, VendorLegalIdentityViews } from '../vendor-legal-identity-view';
 import { FindUpcomingMarketDays, FindUpcomingMarketDaysHandler, MarketDayOccurrence } from '../market-schedule-view';
 import { ItemId, VariantId } from '../catalogue';
 import { DishAvailability } from '../market-day/dish-availability';
@@ -14,18 +12,12 @@ const MAX_UPCOMING = 5;
 @QueryHandler(FindCustomerStorefront)
 export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomerStorefront> {
   constructor(
-    private readonly registry: SubdomainRegistry,
     private readonly storefronts: VendorStorefrontViews,
     private readonly catalogues: CatalogueViews,
     private readonly upcoming: FindUpcomingMarketDaysHandler,
-    private readonly legalIdentities: VendorLegalIdentityViews,
   ) {}
 
-  async execute(query: FindCustomerStorefront): Promise<CustomerStorefront | undefined> {
-    const vendorId = await this.registry.vendorFor(query.subdomain);
-    if (!vendorId) {
-      return undefined;
-    }
+  async execute({ vendorId }: FindCustomerStorefront): Promise<CustomerStorefront> {
     const view = await this.storefronts.findByVendor(vendorId);
     if (!view || !view.published) {
       return { status: 'coming-soon', name: view?.name || null };
@@ -40,7 +32,6 @@ export class FindCustomerStorefrontHandler implements IQueryHandler<FindCustomer
       items: catalogue.items.map(item => this.asCustomerItem(item)),
       cartePricesVisible: view.cartePricesVisible,
       upcomingMarkets: await this.upcomingMarketsFor(vendorId),
-      editeur: editeurFrom(await this.legalIdentities.findByVendor(vendorId)),
     };
   }
 
@@ -98,26 +89,4 @@ function availabilityOf({ itemId }: CatalogueViewItem, day: MarketDayOccurrence)
 
 function variantIdsOf({ variants = [] }: CatalogueViewItem): VariantId[] {
   return variants.map(({ id }) => new VariantId(id));
-}
-
-// CompanyDetails and Mediator are all-or-nothing in the domain, so one field stands for each.
-function editeurFrom(identity: VendorLegalIdentityView | undefined): Editeur | null {
-  if (!identity) {
-    return null;
-  }
-  const { legalForm, shareCapital, registryCity, legalRepresentative, mediatorName, mediatorUrl } = identity;
-  return {
-    legalName: identity.legalName,
-    address: `${identity.street}, ${identity.codePostal} ${identity.town}`,
-    siret: identity.siret,
-    contactEmail: identity.contactEmail,
-    phone: identity.phone,
-    publicationDirector: legalRepresentative ?? identity.legalName,
-    vatRegime: identity.vatRegime,
-    vatNumber: identity.vatNumber,
-    company: legalForm && shareCapital && registryCity
-      ? { legalForm, shareCapital, registryCity, siren: identity.siren }
-      : null,
-    mediator: mediatorName && mediatorUrl ? { name: mediatorName, url: mediatorUrl } : null,
-  };
 }
