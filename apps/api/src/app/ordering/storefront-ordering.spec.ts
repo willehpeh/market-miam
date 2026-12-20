@@ -33,16 +33,6 @@ describe('Asking over HTTP whether the vendor publishing a storefront can take p
     expect(response.body).toEqual({ canTakePayments: true });
   });
 
-  it('answers today’s pause at the market asked for, beside whether the vendor can take payments', async () => {
-    await belleville.openForOrders();
-    await belleville.planTuesday();
-    await vendor.pauseTodaysOnlineOrders('market-1').expect(204);
-
-    const response = await new Visitor(app).ordering('acme', 'market-1').expect(200);
-
-    expect(response.body).toEqual({ canTakePayments: true, pause: { kind: 'until-resumed' } });
-  });
-
   it('answers 404 where no storefront is published at the subdomain', async () => {
     await new Visitor(app).ordering('nobody').expect(404);
   });

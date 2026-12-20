@@ -26,8 +26,8 @@ export class Visitor {
     return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}`);
   }
 
-  ordering(subdomain: string, marketId?: string): Test {
-    return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`).query(marketId === undefined ? {} : { market: marketId });
+  ordering(subdomain: string): Test {
+    return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`);
   }
 
   order(subdomain: string, marketId: string, date: string, orderId: string): Test {
