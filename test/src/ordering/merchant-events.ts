@@ -36,7 +36,7 @@ export const registrationFailed = (
   overrides: Partial<PaymentAccountRegistrationFailed['payload']> = {},
 ): PaymentAccountRegistrationFailed => ({
   type: 'PaymentAccountRegistrationFailed',
-  payload: { vendorId, registrationId: registration.registrationId, failedAt: '2026-11-16T09:00:05.000Z', ...overrides },
+  payload: { registrationId: registration.registrationId, failedAt: '2026-11-16T09:00:05.000Z', ...overrides },
   version: 1,
 });
 

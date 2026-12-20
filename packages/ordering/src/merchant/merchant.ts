@@ -151,7 +151,7 @@ export class Merchant extends Aggregate {
   private registrationFailed(registrationId: RegistrationId, failedAt: Instant): PaymentAccountRegistrationFailed {
     return {
       type: 'PaymentAccountRegistrationFailed',
-      payload: { vendorId: this._id.value(), registrationId: registrationId.value(), failedAt: failedAt.value() },
+      payload: { registrationId: registrationId.value(), failedAt: failedAt.value() },
       version: 1,
     };
   }
