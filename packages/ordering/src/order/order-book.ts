@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from './events';
+import { DayClosedByHand, DayReopened, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderEvent, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentTaken, UnmatchedCodeEntered, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -21,7 +21,7 @@ import { OrderForCustomer } from './order-for-customer';
 import { Hold, PlacedOrder } from './placed-order';
 
 export class OrderBook extends Aggregate {
-  private readonly _payments = new PaymentLedger();
+  private readonly _payments: PaymentLedger;
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _ordersNotPlaced = new Map<string, RefusalReason>();
   private readonly _paidOrdersByCode = new Map<string, PlacedOrder>();
@@ -29,6 +29,7 @@ export class OrderBook extends Aggregate {
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
+    this._payments = new PaymentLedger(_day);
   }
 
   place(held: HeldOrder, day: TradingDay, placedAt: Instant) {
@@ -125,50 +126,36 @@ export class OrderBook extends Aggregate {
   }
 
   recordRefund(orderId: OrderId, refundId: RefundId, amount: Amount, refundedAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    const payment = this._payments.capturedPaymentOf(orderId);
-    if (payment.hasRefund(refundId)) {
-      return;
-    }
-    this.raise(this.paymentRefunded(orderId, hold, refundId, amount, refundedAt));
-    if (this._placedOrders.get(orderId.value())?.isCollectable() && payment.isRefundedInFull()) {
-      this.raise(this.orderRefundedInFull(orderId, hold, refundedAt));
+    this._payments.recordRefund(orderId, refundId, amount, refundedAt);
+    this.raiseFromLedger();
+    const order = this._placedOrders.get(orderId.value());
+    if (order?.isCollectable() && this._payments.isRefundedInFull(orderId)) {
+      this.raise(this.orderRefundedInFull(orderId, order.hold, refundedAt));
     }
   }
 
   recordRefundFailure(orderId: OrderId, refundId: RefundId, amount: Amount, failedAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    if (this._payments.capturedPaymentOf(orderId).hasFailedRefund(refundId)) {
-      return;
-    }
-    this.raise(this.refundFailed(orderId, hold, refundId, amount, failedAt));
+    this._payments.recordRefundFailure(orderId, refundId, amount, failedAt);
+    this.raiseFromLedger();
   }
 
   recordDispute(orderId: OrderId, disputeId: DisputeId, amount: Amount, disputedAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    if (this._payments.capturedPaymentOf(orderId).hasDispute(disputeId)) {
-      return;
-    }
-    this.raise(this.paymentDisputed(orderId, hold, disputeId, amount, disputedAt));
-    if (this._placedOrders.get(orderId.value())?.isCollectable()) {
-      this.raise(this.orderDisputed(orderId, hold, disputedAt));
+    this._payments.recordDispute(orderId, disputeId, amount, disputedAt);
+    this.raiseFromLedger();
+    const order = this._placedOrders.get(orderId.value());
+    if (order?.isCollectable()) {
+      this.raise(this.orderDisputed(orderId, order.hold, disputedAt));
     }
   }
 
   recordDisputeWon(orderId: OrderId, disputeId: DisputeId, wonAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    if (this._payments.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
-      return;
-    }
-    this.raise(this.disputeWon(orderId, hold, disputeId, wonAt));
+    this._payments.recordDisputeWon(orderId, disputeId, wonAt);
+    this.raiseFromLedger();
   }
 
   recordDisputeLost(orderId: OrderId, disputeId: DisputeId, lostAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    if (this._payments.capturedPaymentOf(orderId).hasClosedDispute(disputeId)) {
-      return;
-    }
-    this.raise(this.disputeLost(orderId, hold, disputeId, lostAt));
+    this._payments.recordDisputeLost(orderId, disputeId, lostAt);
+    this.raiseFromLedger();
   }
 
   enterCode(code: CollectionCode, enteredAt: Instant): CodeEntry {
@@ -195,13 +182,11 @@ export class OrderBook extends Aggregate {
   }
 
   recordHoldRelease(orderId: OrderId, releasedAt: Instant) {
-    if (!this._payments.hasHoldFor(orderId) || this._payments.hasReleased(orderId)) {
-      return;
-    }
-    const hold = this._payments.holdOf(orderId);
-    this.raise(this.holdReleased(orderId, hold, releasedAt));
-    if (this._placedOrders.get(orderId.value())?.isOpen()) {
-      this.raise(this.orderReleased(orderId, hold, releasedAt));
+    this._payments.recordHoldRelease(orderId, releasedAt);
+    this.raiseFromLedger();
+    const order = this._placedOrders.get(orderId.value());
+    if (order?.isOpen()) {
+      this.raise(this.orderReleased(orderId, order.hold, releasedAt));
     }
   }
 
@@ -274,10 +259,16 @@ export class OrderBook extends Aggregate {
         break;
       }
       case 'PaymentCapturedByHand':
-        this._payments.capture(new OrderId(event.payload.orderId), new Amount(event.payload.amount));
-        break;
       case 'HoldReleased':
-        this._payments.release(new OrderId(event.payload.orderId));
+      case 'RefundFailed':
+      case 'PaymentDisputed':
+      case 'DisputeWon':
+      case 'DisputeLost':
+        this._payments.apply(event);
+        break;
+      case 'PaymentRefunded':
+        this._payments.apply(event);
+        this._placedOrders.get(event.payload.orderId)?.refund(new RefundId(event.payload.refundId), this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)));
         break;
       case 'OrderCollected':
         this.placedOrderOf(event.payload).collect('collected');
@@ -303,34 +294,23 @@ export class OrderBook extends Aggregate {
       case 'DayReopened':
         this._closedByHand = false;
         break;
-      case 'PaymentRefunded': {
-        const refundId = new RefundId(event.payload.refundId);
-        const payment = this._payments.capturedPaymentOf(new OrderId(event.payload.orderId));
-        payment.refund(refundId, new Amount(event.payload.amount));
-        this._placedOrders.get(event.payload.orderId)?.refund(refundId, payment);
-        break;
-      }
-      case 'RefundFailed':
-        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).failRefund(new RefundId(event.payload.refundId));
-        break;
-      case 'PaymentDisputed':
-        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).dispute(new DisputeId(event.payload.disputeId));
-        break;
-      case 'DisputeWon':
-      case 'DisputeLost':
-        this._payments.capturedPaymentOf(new OrderId(event.payload.orderId)).closeDispute(new DisputeId(event.payload.disputeId));
-        break;
       case 'UnmatchedCodeEntered':
         break;
     }
   }
 
   private recordCaptureByHand(orderId: OrderId, amount: Amount, capturedAt: Instant) {
-    const hold = this._payments.holdOf(orderId);
-    this.raise(this.paymentCapturedByHand(orderId, hold, amount, capturedAt));
-    if (this._placedOrders.get(orderId.value())?.isOpen()) {
-      this.raise(this.orderCapturedByHand(orderId, hold, capturedAt));
+    this._payments.recordCaptureByHand(orderId, amount, capturedAt);
+    this.raiseFromLedger();
+    const order = this._placedOrders.get(orderId.value());
+    if (order?.isOpen()) {
+      this.raise(this.orderCapturedByHand(orderId, order.hold, capturedAt));
     }
+  }
+
+  private raiseFromLedger() {
+    this._payments.raisedEvents().forEach((event) => this.raise(event));
+    this._payments.purgeRaisedEvents();
   }
 
   private placedOrders(): PlacedOrder[] {
@@ -486,66 +466,10 @@ export class OrderBook extends Aggregate {
     };
   }
 
-  private paymentCapturedByHand(orderId: OrderId, { paymentId, accountId }: Hold, amount: Amount, capturedAt: Instant): PaymentCapturedByHand {
-    return {
-      type: 'PaymentCapturedByHand',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, accountId, amount: amount.value(), capturedAt: capturedAt.value() },
-      version: 1,
-    };
-  }
-
-  private paymentRefunded(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, refundedAt: Instant): PaymentRefunded {
-    return {
-      type: 'PaymentRefunded',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), refundedAt: refundedAt.value() },
-      version: 1,
-    };
-  }
-
-  private refundFailed(orderId: OrderId, { paymentId }: Hold, refundId: RefundId, amount: Amount, failedAt: Instant): RefundFailed {
-    return {
-      type: 'RefundFailed',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundId: refundId.value(), amount: amount.value(), failedAt: failedAt.value() },
-      version: 1,
-    };
-  }
-
-  private paymentDisputed(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, amount: Amount, disputedAt: Instant): PaymentDisputed {
-    return {
-      type: 'PaymentDisputed',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), amount: amount.value(), disputedAt: disputedAt.value() },
-      version: 1,
-    };
-  }
-
-  private disputeWon(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, wonAt: Instant): DisputeWon {
-    return {
-      type: 'DisputeWon',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), wonAt: wonAt.value() },
-      version: 1,
-    };
-  }
-
-  private disputeLost(orderId: OrderId, { paymentId }: Hold, disputeId: DisputeId, lostAt: Instant): DisputeLost {
-    return {
-      type: 'DisputeLost',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, disputeId: disputeId.value(), lostAt: lostAt.value() },
-      version: 1,
-    };
-  }
-
   private orderRefundedInFull(orderId: OrderId, { paymentId }: Hold, refundedAt: Instant): OrderRefundedInFull {
     return {
       type: 'OrderRefundedInFull',
       payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, refundedAt: refundedAt.value() },
-      version: 1,
-    };
-  }
-
-  private holdReleased(orderId: OrderId, { paymentId }: Hold, releasedAt: Instant): HoldReleased {
-    return {
-      type: 'HoldReleased',
-      payload: { ...this._day.marketDay(), orderId: orderId.value(), paymentId, releasedAt: releasedAt.value() },
       version: 1,
     };
   }
