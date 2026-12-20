@@ -1,6 +1,4 @@
 import { VendorLegalIdentityProvided } from './events';
-import { VatRegime } from './vat-regime';
-import { VatRegimeNotDeclaredError } from './vat-regime-not-declared.error';
 
 type Recorded = VendorLegalIdentityProvided['payload'];
 
@@ -9,7 +7,7 @@ export interface VendorLegalIdentity {
 
   sameAs(payload: Recorded): boolean;
 
-  vatRegime(): VatRegime;
+  vatRegime(): string | undefined;
 }
 
 // Held as the event recorded it: shreddable fields are not re-validated (ADR 0057).
@@ -26,8 +24,8 @@ export class ProvidedLegalIdentity implements VendorLegalIdentity {
     return (Object.keys(this._recorded) as (keyof Recorded)[]).every((field) => this._recorded[field] === payload[field]);
   }
 
-  vatRegime(): VatRegime {
-    return new VatRegime(this._recorded.vatRegime);
+  vatRegime(): string {
+    return this._recorded.vatRegime;
   }
 }
 
@@ -40,7 +38,7 @@ export class NoLegalIdentity implements VendorLegalIdentity {
     return false;
   }
 
-  vatRegime(): VatRegime {
-    throw new VatRegimeNotDeclaredError();
+  vatRegime(): undefined {
+    return undefined;
   }
 }

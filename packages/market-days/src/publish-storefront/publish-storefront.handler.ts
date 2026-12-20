@@ -6,7 +6,7 @@ import { Storefronts } from '../storefront';
 import { Catalogues } from '../catalogue';
 import { Calendars } from '../calendar';
 import { VendorLegalIdentities } from '../vendor-legal-identities';
-import { SubdomainRegistry } from '../subdomain-registry';
+import { VendorSubdomains } from '../vendor-subdomains';
 
 @CommandHandler(PublishStorefront)
 export class PublishStorefrontHandler implements ICommandHandler<PublishStorefront> {
@@ -15,7 +15,7 @@ export class PublishStorefrontHandler implements ICommandHandler<PublishStorefro
     private readonly catalogues: Catalogues,
     private readonly calendars: Calendars,
     private readonly legalIdentities: VendorLegalIdentities,
-    private readonly subdomains: SubdomainRegistry,
+    private readonly subdomains: VendorSubdomains,
     private readonly publication: StorefrontPublication,
   ) {}
 
@@ -25,8 +25,8 @@ export class PublishStorefrontHandler implements ICommandHandler<PublishStorefro
     const catalogue = await this.catalogues.forVendor(vendorId);
     const calendar = await this.calendars.forVendor(vendorId);
     const hasCompleteLegalIdentity = await this.legalIdentities.isCompleteFor(vendorId);
-    const subdomain = await this.subdomains.subdomainFor(command.vendorId);
-    this.publication.publish(storefront, catalogue, calendar, hasCompleteLegalIdentity, subdomain !== undefined);
+    const hasSubdomain = await this.subdomains.isAssignedTo(vendorId);
+    this.publication.publish(storefront, catalogue, calendar, hasCompleteLegalIdentity, hasSubdomain);
     await this.storefronts.save(storefront, vendorId);
   }
 }

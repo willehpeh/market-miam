@@ -6,7 +6,7 @@ import { NoSuchItemError } from './errors/no-such-item.error';
 import { ItemAlreadyInCatalogueError } from './errors/item-already-in-catalogue.error';
 import { IncompleteReorderError } from './errors/incomplete-reorder.error';
 import { VatRates } from './vat-rates';
-import { VatRegime } from '../vendor/vat-regime';
+import { VatRegime } from './vat-regime';
 
 export class Catalogue extends Aggregate {
 

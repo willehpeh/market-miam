@@ -2,7 +2,8 @@ import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { VendorId } from '@market-miam/shared-kernel';
 import { Email } from '@market-miam/common';
 import { ProvideVendorLegalIdentity } from './provide-vendor-legal-identity';
-import { BusinessAddress, CompanyDetails, ContactPhone, LegalIdentity, LegalName, Mediator, Siret, VatRegime, Vendors } from '../vendor';
+import { BusinessAddress, CompanyDetails, ContactPhone, LegalIdentity, LegalName, Mediator, Siret, Vendors } from '../vendor';
+import { VatRegime } from '../vendor/vat-regime';
 
 @CommandHandler(ProvideVendorLegalIdentity)
 export class ProvideVendorLegalIdentityHandler implements ICommandHandler<ProvideVendorLegalIdentity> {

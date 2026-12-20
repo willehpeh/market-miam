@@ -16,3 +16,6 @@ export * from './item';
 
 
 export * from './vat-rates';
+export * from './vat-regime';
+export * from './vendor-under-franchise.error';
+export * from './vat-regime-not-declared.error';
