@@ -77,6 +77,12 @@ function muted(sound = new FakeOrderSound()): FakeOrderSound {
   return sound;
 }
 
+function unableToKeepAwake(): FakeScreenWakeLock {
+  const wakeLock = new FakeScreenWakeLock();
+  wakeLock.cannotKeepAwake();
+  return wakeLock;
+}
+
 function awaitingTheFirstTouch(): FakeOrderSound {
   const sound = new FakeOrderSound();
   sound.awaitTheFirstTouch();
@@ -1373,5 +1379,11 @@ describe('LiveScreen', () => {
     page.comeBackToTab();
 
     expect(wakeLock.keepsAwake()).toBe(false);
+  });
+
+  it('warns to keep the screen on where the phone cannot keep it awake', async () => {
+    const page = await openHearing(new FakeOrderSound(), unableToKeepAwake());
+
+    expect(page.querySoundSwitch()).toHaveAccessibleDescription();
   });
 });
