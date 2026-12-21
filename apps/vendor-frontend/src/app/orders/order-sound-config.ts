@@ -45,7 +45,7 @@ export class OrderSoundConfig {
     if (!this.sound.isArmed()()) {
       return 'Touchez l’écran pour activer le son';
     }
-    return this.wakeLock.isSupported() ? undefined : 'Gardez l’écran allumé pour entendre les commandes';
+    return this.wakeLock.isSupported() ? undefined : 'Gardez l’écran allumé pour le son';
   });
 
   constructor() {
