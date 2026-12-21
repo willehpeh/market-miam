@@ -49,6 +49,7 @@ export class OrderSoundConfig {
       this.sound.unmute();
     } else {
       this.sound.mute();
+      this.wakeLock.release();
     }
   }
 }

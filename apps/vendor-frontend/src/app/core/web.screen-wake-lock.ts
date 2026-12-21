@@ -3,7 +3,14 @@ import { ScreenWakeLock } from './screen-wake-lock';
 
 @Injectable()
 export class WebScreenWakeLock implements ScreenWakeLock {
+  private held?: Promise<WakeLockSentinel>;
+
   keepAwake(): void {
-    void navigator.wakeLock.request('screen');
+    this.held = navigator.wakeLock.request('screen');
+  }
+
+  release(): void {
+    void this.held?.then((lock) => lock.release());
+    this.held = undefined;
   }
 }
