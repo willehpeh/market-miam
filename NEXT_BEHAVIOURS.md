@@ -15,7 +15,7 @@ As of 2026-12-21.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 3, the vendor's notices (`docs/VENDOR-NOTICES-SPECS.md`), from its slice S, the order sound, spec S1; item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -71,8 +71,6 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    (decided 2026-12-15):
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
-3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*; ADR 0078); left, the vendor's notices, next, grilled 2026-12-21, their decisions and specs in `docs/VENDOR-NOTICES-SPECS.md`: a sound in the vendor app for each order to answer, the live screen kept awake, which gates live payments, the pushes not
 
 Held for a trigger:
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and
