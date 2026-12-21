@@ -7,6 +7,10 @@ export class FakeScreenWakeLock implements ScreenWakeLock {
     this.awake = true;
   }
 
+  release(): void {
+    this.awake = false;
+  }
+
   keepsAwake(): boolean {
     return this.awake;
   }

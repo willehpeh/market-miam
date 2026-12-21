@@ -39,7 +39,9 @@ export class OrderSoundConfig {
   protected readonly warning = computed(() => (this.muted() || this.sound.isArmed()() ? undefined : 'Touchez l’écran pour activer le son'));
 
   constructor() {
-    this.wakeLock.keepAwake();
+    if (!this.muted()) {
+      this.wakeLock.keepAwake();
+    }
   }
 
   protected switchSound(): void {
