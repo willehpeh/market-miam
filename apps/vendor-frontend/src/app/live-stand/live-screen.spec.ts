@@ -1328,4 +1328,13 @@ describe('LiveScreen', () => {
 
     expect(wakeLock.keepsAwake()).toBe(false);
   });
+
+  it('lets the phone’s screen sleep once the order sound is muted', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+    const page = await openHearing(new FakeOrderSound(), wakeLock);
+
+    page.switchSound();
+
+    expect(wakeLock.keepsAwake()).toBe(false);
+  });
 });
