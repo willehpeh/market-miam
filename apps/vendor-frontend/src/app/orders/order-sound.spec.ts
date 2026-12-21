@@ -77,4 +77,32 @@ describe('The order sound', () => {
 
     expect(heard.sound.timesPlayed()).toBe(1);
   });
+
+  it('plays at once for another new order, and counts its 30 seconds from there', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
+    vi.advanceTimersByTime(20_000);
+
+    heard.pollBrings('market-1', { orderId: 'order-1' }, { orderId: 'order-2' });
+    const onTheNewOrder = heard.sound.timesPlayed();
+    vi.advanceTimersByTime(29_999);
+
+    expect([onTheNewOrder, heard.sound.timesPlayed()]).toEqual([2, 2]);
+  });
+
+  it('keeps its count when one order is answered while another awaits', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }, { orderId: 'order-2' });
+    vi.advanceTimersByTime(20_000);
+
+    heard.pollBrings('market-1', { orderId: 'order-1', state: 'accepted' }, { orderId: 'order-2' });
+    const onTheAnswer = heard.sound.timesPlayed();
+    vi.advanceTimersByTime(10_000);
+
+    expect([onTheAnswer, heard.sound.timesPlayed()]).toEqual([1, 2]);
+  });
+
+  it('plays for an order to answer at another of today’s markets', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).pollBrings('market-2', { orderId: 'order-2' });
+
+    expect(heard.sound.timesPlayed()).toBe(2);
+  });
 });
