@@ -1,9 +1,7 @@
-import { Clock, Instant, StubClock } from '@market-miam/common';
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Processor } from '@market-miam/event-sourcing';
-import { EmailsVendors, InMemoryVendorEmails, VendorEmails } from '@market-miam/ordering';
+import { Instant, StubClock } from '@market-miam/common';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { EmailsVendors, InMemoryVendorEmails } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-const EmailsVendorsByTheClock = EmailsVendors as unknown as new (emails: VendorEmails, clock: Clock) => Processor;
 
 describe('Emails Vendors', () => {
   let now: string;
@@ -16,7 +14,7 @@ describe('Emails Vendors', () => {
     emails = new InMemoryVendorEmails();
     now = '2026-11-21T11:42:00.000Z';
     const clock = new StubClock(() => new Instant(now));
-    subscription = new PollingSubscription(store, new EmailsVendorsByTheClock(emails, clock), new InMemoryCheckpoint('emails-vendors'));
+    subscription = new PollingSubscription(store, new EmailsVendors(emails, clock), new InMemoryCheckpoint('emails-vendors'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
