@@ -428,6 +428,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return banner && within(banner).queryByRole('button', { name: 'Reprendre' });
   }
 
+  leave(): void {
+    this.view.fixture.destroy();
+  }
+
   leaveTab(): this {
     Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
     document.dispatchEvent(new Event('visibilitychange'));
