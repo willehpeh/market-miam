@@ -9,6 +9,7 @@ import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
 import { OrderPaidEmail } from './order-paid-email';
 import { OrderReceivedEmail } from './order-received-email';
 import { OrderRefundedEmail } from './order-refunded-email';
+import { ReceiptIssuedEmail } from './receipt-issued-email';
 import { RefundMadeEmail } from './refund-made-email';
 
 export class BrevoCustomerEmails implements CustomerEmails {
@@ -52,8 +53,9 @@ export class BrevoCustomerEmails implements CustomerEmails {
     await this.send(new BrevoEmail('refund-made', snapshot, new RefundMadeEmail(snapshot), snapshot.refundId));
   }
 
-  async receiptIssued(_issued: ReceiptIssued): Promise<void> {
-    return;
+  async receiptIssued(issued: ReceiptIssued): Promise<void> {
+    const snapshot = issued.value();
+    await this.send(new BrevoEmail('receipt-issued', snapshot, new ReceiptIssuedEmail(snapshot)));
   }
 
   private async send(email: BrevoEmail): Promise<void> {
