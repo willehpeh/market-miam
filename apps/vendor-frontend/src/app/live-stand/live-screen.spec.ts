@@ -1365,4 +1365,13 @@ describe('LiveScreen', () => {
 
     expect(wakeLock.keepsAwake()).toBe(true);
   });
+
+  it('leaves the phone’s screen to sleep on coming back while the order sound is muted', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+    const page = await openHearing(muted(), wakeLock);
+
+    page.comeBackToTab();
+
+    expect(wakeLock.keepsAwake()).toBe(false);
+  });
 });
