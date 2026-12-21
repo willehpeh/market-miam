@@ -1,9 +1,9 @@
 import { OrderPaidSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { CodeBlock, EmailPage, Paragraph } from './email-page';
 
-export class OrderPaidEmail implements CustomerEmailWords {
+export class OrderPaidEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly paid: OrderPaidSnapshot) {

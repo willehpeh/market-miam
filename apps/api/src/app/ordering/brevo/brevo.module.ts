@@ -6,27 +6,26 @@ import { CustomerEmails, VendorEmails } from '@market-miam/ordering';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
+import { BrevoOutbox } from './brevo-outbox';
 import { BrevoVendorEmails } from './brevo-vendor-emails';
 
 @Global()
 @Module({
   providers: [
     {
-      provide: BrevoApi,
+      provide: BrevoOutbox,
       useFactory: (config: ConfigService) =>
-        new BrevoApi(new Url(config.getOrThrow<string>('BREVO_API_URL')), new BrevoKey(config.getOrThrow<string>('BREVO_API_KEY'))),
+        new BrevoOutbox(
+          new BrevoApi(new Url(config.getOrThrow<string>('BREVO_API_URL')), new BrevoKey(config.getOrThrow<string>('BREVO_API_KEY'))),
+          new Email(config.getOrThrow<string>('CUSTOMER_EMAILS_SENDER')),
+        ),
       inject: [ConfigService],
     },
-    {
-      provide: CustomerEmails,
-      useFactory: (api: BrevoApi, config: ConfigService) => new BrevoCustomerEmails(api, new Email(config.getOrThrow<string>('CUSTOMER_EMAILS_SENDER'))),
-      inject: [BrevoApi, ConfigService],
-    },
+    { provide: CustomerEmails, useFactory: (outbox: BrevoOutbox) => new BrevoCustomerEmails(outbox), inject: [BrevoOutbox] },
     {
       provide: VendorEmails,
-      useFactory: (api: BrevoApi, config: ConfigService, queries: QueryGateway) =>
-        new BrevoVendorEmails(api, new Email(config.getOrThrow<string>('CUSTOMER_EMAILS_SENDER')), queries),
-      inject: [BrevoApi, ConfigService, QueryGateway],
+      useFactory: (outbox: BrevoOutbox, queries: QueryGateway) => new BrevoVendorEmails(outbox, queries),
+      inject: [BrevoOutbox, QueryGateway],
     },
   ],
   exports: [CustomerEmails, VendorEmails],

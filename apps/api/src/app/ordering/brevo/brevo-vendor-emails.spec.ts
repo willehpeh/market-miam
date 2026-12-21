@@ -9,6 +9,7 @@ import { FindVendorLegalIdentity } from '@market-miam/vendors';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { BrevoApi } from './brevo-api';
 import { BrevoKey } from './brevo-key';
+import { BrevoOutbox } from './brevo-outbox';
 import { BrevoVendorEmails } from './brevo-vendor-emails';
 import { OrderToAnswerEmail } from './order-to-answer-email';
 
@@ -41,7 +42,7 @@ describe('BrevoVendorEmails on FakeBrevo', () => {
     await brevo.stop();
   });
 
-  const emailsFor = (legalContact?: string): VendorEmails => new BrevoVendorEmails(api, new Email('commandes@marketmiam.fr'), new StubQueryGateway(legalContact));
+  const emailsFor = (legalContact?: string): VendorEmails => new BrevoVendorEmails(new BrevoOutbox(api, new Email('commandes@marketmiam.fr')), new StubQueryGateway(legalContact));
 
   it('sends the order to answer to the vendor’s legal contact, as Vendors answers it', async () => {
     await emailsFor('contact@chezmarie.test').orderToAnswer(orderToAnswer());

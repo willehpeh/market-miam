@@ -6,7 +6,7 @@ export type EmailSender = { name: string; replyTo?: string };
 
 type Addressed = { orderId: string; to: string; from: EmailSender };
 
-export interface CustomerEmailWords {
+export interface EmailWords {
   subject(): string;
   text(): string;
   html(): string;
@@ -18,7 +18,7 @@ export class BrevoEmail {
   constructor(
     private readonly kind: string,
     private readonly addressed: Addressed,
-    private readonly words: CustomerEmailWords,
+    private readonly words: EmailWords,
     ...alsoKeyedBy: string[]
   ) {
     this.key = IdempotencyKey.of(addressed.orderId, kind, ...alsoKeyedBy);

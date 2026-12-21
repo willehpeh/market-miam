@@ -1,11 +1,11 @@
 import { ReceiptIssuedSnapshot, ReceiptLine, ReceiptVat, SellerSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { EmailPage, Listing, Paragraph } from './email-page';
 import { Euros } from './euros';
 
 const DATE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-export class ReceiptIssuedEmail implements CustomerEmailWords {
+export class ReceiptIssuedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly issued: ReceiptIssuedSnapshot) {

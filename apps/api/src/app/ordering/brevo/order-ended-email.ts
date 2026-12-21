@@ -1,11 +1,11 @@
 import { OrderEndedSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { EmailPage, Paragraph } from './email-page';
 
 const HOLD_FREED = "Votre carte n'est pas débitée : la somme réservée est libérée.";
 
-export class OrderEndedEmail implements CustomerEmailWords {
+export class OrderEndedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly ended: OrderEndedSnapshot) {
