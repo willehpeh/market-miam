@@ -71,6 +71,11 @@ function openHearing(sound: FakeOrderSound): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound });
 }
 
+function muted(sound = new FakeOrderSound()): FakeOrderSound {
+  sound.mute();
+  return sound;
+}
+
 function awaitingTheFirstTouch(): FakeOrderSound {
   const sound = new FakeOrderSound();
   sound.awaitTheFirstTouch();
@@ -1290,5 +1295,14 @@ describe('LiveScreen', () => {
     page.switchSound();
 
     expect(sound.isMuted()()).toBe(true);
+  });
+
+  it('unmutes a muted order sound at its switch', async () => {
+    const sound = muted();
+    const page = await openHearing(sound);
+
+    page.switchSound();
+
+    expect(sound.isMuted()()).toBe(false);
   });
 });
