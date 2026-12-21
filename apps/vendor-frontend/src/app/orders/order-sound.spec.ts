@@ -44,4 +44,10 @@ describe('The order sound', () => {
 
     expect(heard.sound.timesPlayed()).toBe(1);
   });
+
+  it('plays nothing for a poll that brings no order to answer', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1', state: 'paid' });
+
+    expect(heard.sound.timesPlayed()).toBe(0);
+  });
 });
