@@ -10,6 +10,8 @@ import { provideOrders } from '../orders/orders.providers';
 import { OrdersFacade } from '../orders/orders.facade';
 import { OrderChanges } from '../orders/order-changes';
 import { FakeOrderChanges } from '../orders/fake.order-changes';
+import { OrderSound } from '../orders/order-sound';
+import { FakeOrderSound } from '../orders/fake.order-sound';
 import { paymentAccountFeature } from '../payment-account/payment-account.state';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { provideState } from '@ngrx/store';
@@ -38,6 +40,7 @@ describe('The live stand, over HTTP', () => {
         provideMarketDays(),
         provideOrders(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
+        { provide: OrderSound, useValue: new FakeOrderSound() },
         provideNotifications(),
         provideLiveStand(),
         provideHttpClientTesting(),

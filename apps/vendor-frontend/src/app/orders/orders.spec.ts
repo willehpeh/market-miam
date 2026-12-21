@@ -7,6 +7,8 @@ import { provideOrders } from './orders.providers';
 import { listedOrder } from './listed-order.builder';
 import { OrderChanges } from './order-changes';
 import { FakeOrderChanges } from './fake.order-changes';
+import { OrderSound } from './order-sound';
+import { FakeOrderSound } from './fake.order-sound';
 import { CodeAnswer } from './code-entry';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { NotificationsFacade } from '../core/notifications/notifications.facade';
@@ -22,6 +24,7 @@ class TodaysOrdersOverHttp {
         provideOrders(),
         provideNotifications(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
+        { provide: OrderSound, useValue: new FakeOrderSound() },
         provideHttpClientTesting(),
       ],
     });

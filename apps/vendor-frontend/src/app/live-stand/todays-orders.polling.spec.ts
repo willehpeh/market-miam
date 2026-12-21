@@ -4,6 +4,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideOrders } from '../orders/orders.providers';
 import { OrderChanges } from '../orders/order-changes';
 import { FakeOrderChanges } from '../orders/fake.order-changes';
+import { OrderSound } from '../orders/order-sound';
+import { FakeOrderSound } from '../orders/fake.order-sound';
 import { marketDayFeature } from '../market-days/store/market-day.state';
 import { LoadMarketDaySuccess, LoadMarketDaysSuccess } from '../market-days/store/market-day.actions';
 import { paymentAccountFeature, LoadPaymentAccountSuccess } from '../payment-account/payment-account.state';
@@ -27,6 +29,7 @@ class TodaysOrdersPolling {
         provideOrders(),
         provideLiveStand(),
         { provide: OrderChanges, useValue: this.changes },
+        { provide: OrderSound, useValue: new FakeOrderSound() },
         provideHttpClientTesting(),
       ],
     });
