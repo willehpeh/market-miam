@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter, fromEvent } from 'rxjs';
 import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { OrderSound } from './order-sound';
 
@@ -39,10 +41,20 @@ export class OrderSoundConfig {
   protected readonly warning = computed(() => (this.muted() || this.sound.isArmed()() ? undefined : 'Touchez l’écran pour activer le son'));
 
   constructor() {
+    this.keepAwakeUnlessMuted();
+    fromEvent(document, 'visibilitychange')
+      .pipe(
+        filter(() => document.visibilityState === 'visible'),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.keepAwakeUnlessMuted());
+    inject(DestroyRef).onDestroy(() => this.wakeLock.release());
+  }
+
+  private keepAwakeUnlessMuted(): void {
     if (!this.muted()) {
       this.wakeLock.keepAwake();
     }
-    inject(DestroyRef).onDestroy(() => this.wakeLock.release());
   }
 
   protected switchSound(): void {
