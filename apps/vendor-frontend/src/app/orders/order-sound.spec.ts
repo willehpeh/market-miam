@@ -41,6 +41,17 @@ class OrdersHeard {
     this.orders.accept(marketId, orderId);
     return this;
   }
+
+  vendorTakesBack(orderId: string): this {
+    this.orders.takeBack(orderId);
+    return this;
+  }
+
+  answerCannotBeSent(marketId: string, orderId: string): this {
+    vi.advanceTimersByTime(5_000);
+    this.api.expectOne(`/api/orders/today/${marketId}/${orderId}/accept`).error(new ProgressEvent('error'));
+    return this;
+  }
 }
 
 describe('The order sound', () => {
@@ -117,6 +128,31 @@ describe('The order sound', () => {
 
     heard.vendorAccepts('market-1', 'order-1');
     vi.advanceTimersByTime(3_000);
+
+    expect(heard.sound.timesPlayed()).toBe(1);
+  });
+
+  it('plays for an order awaiting again once its held answer is taken back', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).vendorAccepts('market-1', 'order-1');
+
+    heard.vendorTakesBack('order-1');
+
+    expect(heard.sound.timesPlayed()).toBe(2);
+  });
+
+  it('plays for an order awaiting again once its answer could not be sent', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).vendorAccepts('market-1', 'order-1');
+
+    heard.answerCannotBeSent('market-1', 'order-1');
+
+    expect(heard.sound.timesPlayed()).toBe(2);
+  });
+
+  it('plays nothing when the customer cancels', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
+
+    heard.pollBrings('market-1', { orderId: 'order-1', state: 'cancelled' });
+    vi.advanceTimersByTime(30_000);
 
     expect(heard.sound.timesPlayed()).toBe(1);
   });
