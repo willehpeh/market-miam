@@ -1,9 +1,10 @@
 import { Email } from '@market-miam/common';
-import { StallSnapshot } from '@market-miam/ordering';
 import { Attributes } from '@opentelemetry/api';
 import { IdempotencyKey } from './idempotency-key';
 
-type Addressed = { orderId: string; to: string; stall: StallSnapshot };
+export type EmailSender = { name: string; replyTo?: string };
+
+type Addressed = { orderId: string; to: string; from: EmailSender };
 
 export interface CustomerEmailWords {
   subject(): string;
@@ -24,10 +25,10 @@ export class BrevoEmail {
   }
 
   sentBy(sender: Email): object {
-    const { to, stall } = this.addressed;
+    const { to, from } = this.addressed;
     return {
-      sender: { name: stall.name, email: sender.value() },
-      ...(stall.replyTo && { replyTo: { email: stall.replyTo } }),
+      sender: { name: from.name, email: sender.value() },
+      ...(from.replyTo && { replyTo: { email: from.replyTo } }),
       to: [{ email: to }],
       subject: this.words.subject(),
       textContent: this.words.text(),
