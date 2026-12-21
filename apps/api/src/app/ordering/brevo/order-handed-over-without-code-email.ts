@@ -1,9 +1,9 @@
 import { OrderEmailSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { EmailPage, Paragraph } from './email-page';
 
-export class OrderHandedOverWithoutCodeEmail implements CustomerEmailWords {
+export class OrderHandedOverWithoutCodeEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly handedOver: OrderEmailSnapshot) {

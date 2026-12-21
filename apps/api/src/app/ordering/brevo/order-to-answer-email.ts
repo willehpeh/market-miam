@@ -1,10 +1,10 @@
 import { Instant } from '@market-miam/common';
 import { OrderToAnswerSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { EmailPage, Paragraph } from './email-page';
 import { Euros } from './euros';
 
-export class OrderToAnswerEmail implements CustomerEmailWords {
+export class OrderToAnswerEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly toAnswer: OrderToAnswerSnapshot) {

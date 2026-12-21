@@ -1,10 +1,10 @@
 import { RefundEmailSnapshot } from '@market-miam/ordering';
-import { CustomerEmailWords } from './brevo-email';
+import { EmailWords } from './brevo-email';
 import { EmailPage } from './email-page';
 import { Euros } from './euros';
 import { RefundParagraphs } from './refund-paragraphs';
 
-export class RefundMadeEmail implements CustomerEmailWords {
+export class RefundMadeEmail implements EmailWords {
   private readonly page: EmailPage;
   private readonly title: string;
 

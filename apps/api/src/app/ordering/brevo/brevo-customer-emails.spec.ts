@@ -6,6 +6,7 @@ import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
+import { BrevoOutbox } from './brevo-outbox';
 import { OrderEndedEmail } from './order-ended-email';
 import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
 import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
@@ -58,7 +59,7 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     exporter.reset();
     brevo = new FakeBrevo();
     const api = new BrevoApi(new Url(await brevo.start()), new BrevoKey(FAKE_BREVO_KEY));
-    emails = new BrevoCustomerEmails(api, new Email('commandes@marketmiam.fr'));
+    emails = new BrevoCustomerEmails(new BrevoOutbox(api, new Email('commandes@marketmiam.fr')));
   });
 
   afterEach(async () => {
