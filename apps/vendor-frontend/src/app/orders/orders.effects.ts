@@ -40,6 +40,7 @@ export class OrdersEffects {
         pairwise(),
         filter(([before, now]) => now.hasNewSince(before) || now.isEmpty()),
         switchMap(([, now]) => (now.isEmpty() ? EMPTY : interval(SECONDS_BETWEEN_SOUNDS * 1000).pipe(startWith(undefined)))),
+        filter(() => !this.sound.isMuted()()),
         tap(() => this.sound.play()),
       ),
     { dispatch: false },
