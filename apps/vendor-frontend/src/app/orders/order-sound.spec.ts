@@ -39,6 +39,9 @@ class OrdersHeard {
 }
 
 describe('The order sound', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
   it('plays when a poll brings a new order to answer', () => {
     const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
 
@@ -55,5 +58,15 @@ describe('The order sound', () => {
     const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).pollBrings('market-1', { orderId: 'order-1' });
 
     expect(heard.sound.timesPlayed()).toBe(1);
+  });
+
+  it('plays again 30 seconds after the last sound while an order awaits an answer', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
+
+    vi.advanceTimersByTime(29_999);
+    const beforeTheRepeat = heard.sound.timesPlayed();
+    vi.advanceTimersByTime(1);
+
+    expect([beforeTheRepeat, heard.sound.timesPlayed()]).toEqual([1, 2]);
   });
 });
