@@ -1,24 +1,6 @@
-import { CheckpointedProcessor, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Processor } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { EmailsVendors, InMemoryVendorEmails } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from '../order-events';
-
-type OrderToAnswerSnapshot = { vendorId: string; orderId: string; number: number; total: number; answerBy: string };
-
-class InMemoryVendorEmails {
-  sent(): OrderToAnswerSnapshot[] {
-    return [];
-  }
-}
-
-@CheckpointedProcessor('emails-vendors')
-class EmailsVendors implements Processor {
-  async handle(): Promise<void> {
-    return;
-  }
-
-  eventTypes(): string[] {
-    return ['OrderPlaced'];
-  }
-}
 
 describe('Emails Vendors', () => {
   let store: InMemoryEventStore;
@@ -28,7 +10,7 @@ describe('Emails Vendors', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     emails = new InMemoryVendorEmails();
-    subscription = new PollingSubscription(store, new EmailsVendors(), new InMemoryCheckpoint('emails-vendors'));
+    subscription = new PollingSubscription(store, new EmailsVendors(emails), new InMemoryCheckpoint('emails-vendors'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
