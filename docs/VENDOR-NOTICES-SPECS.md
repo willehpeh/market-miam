@@ -1,8 +1,8 @@
 # The vendor's notices: specs
 
-Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, *Ordering*, item 3). Grilled 2026-12-21. Three slices,
-each landed on its own and deleted from this file when it lands: A, the vendor's email; S, the order sound; B, the
-pushes, held until the pilot shows orders expiring unanswered.
+Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, *Ordering*, item 3). Grilled 2026-12-21. Slices, each landed on its own and
+deleted from this file when it lands: S, the order sound, next; B, the pushes, held until the pilot shows orders
+expiring unanswered. Slice A, the vendor's email, landed 2026-12-21 (ADR 0078).
 
 ## Decisions
 
@@ -68,24 +68,6 @@ pushes, held until the pilot shows orders expiring unanswered.
     `FakeScreenWakeLock`. The sound is a file played by an audio element, not a generated tone, less likely muted by
     an iPhone's silent switch: unverified, tried on a phone.
 
-## Slice A, the vendor's email
-
-Ordering, in `test/src/ordering/emails-vendors/`:
-
-1. An order placed emails its vendor an order to answer: its number, total and answer-by time.
-2. Nothing is emailed once the answer-by time has passed.
-
-The api:
-
-3. Preparation, under a green bar: each Brevo email says who it is from and where replies go, the customers' emails
-   still the stall's.
-4. The adapter sends to the vendor's legal contact address as Vendors answers it; nothing for an erased vendor.
-5. Brevo's rows: the recipient, Market Miam as the sender, no reply address, the key once per order.
-6. The email's content: the number, the total, the time, a link to the live screen.
-7. One wiring spec: an order placed emails its vendor.
-
-Not specs: an email handled twice going once, the fake's own behaviour, Brevo's key pinned by spec 5; the wording.
-
 ## Slice S, the order sound
 
 The vendor app's live screen, no change to the api:
@@ -145,8 +127,7 @@ the device's endpoint in the art. 30 register and the vendors' privacy text.
 
 ## At landing
 
-Slice A: an ADR for the vendor's notices, or ADR 0078 amended; the plan's *Vendor pushes* row and its email backup.
 Slice S: the plan's *Live updates* and the vendor app's market-day screen. With S landed and B held, this file's
 decisions and slice B move to the backlog's *Held for a trigger* line or stay here, the owner to say.
-Slice B: the same ADR, with `PushToVendor` as the first command crossing contexts (ADR 0080), and the table outside
+Slice B: ADR 0078 amended or an ADR of its own, with `PushToVendor` as the first command crossing contexts (ADR 0080), and the table outside
 the log; the plan's *Vendor pushes* and *Live updates*; delete this file and the item's line.

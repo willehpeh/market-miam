@@ -41,6 +41,13 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   by hand, which the day's book records as it applies each refund, so a refund handled late reads as it was;
   `refundMade(RefundMade)` for any other. An order not placed, its payment captured by hand, has no address in the book
   and sends nothing.
+- **The vendor is emailed every order to answer** (2026-12-21), the backup of a live screen not looked at:
+  `EmailsVendors`, a processor of its own so that neither side's trouble holds the other's emails, sends
+  `orderToAnswer(OrderToAnswer)` on `OrderPlaced` through the `VendorEmails` port, with the order's number, total,
+  answer-by time and the market day's live screen, nothing of the customer. Nothing goes once the answer-by time has
+  passed, so a catch-up emails no expired order. The value names the vendor; the api's adapter asks Vendors'
+  `FindVendorLegalIdentity` for the legal contact address, none for an erased vendor, and sends under Market Miam's
+  name with no reply address.
 - **Once per email by Brevo's idempotency key**: a UUID made from the order's ID and the email's kind, and a refund's ID
   for a refund's email, so an order's received and ended emails, and each refund's, go once, sent as `idempotencyKey` in the body's `headers`. A repeat within Brevo's 30 minutes answers 400 `duplicate_parameter`,
   taken as sent; checked by hand on a single send and nightly in Brevo's sandbox mode.
@@ -60,6 +67,8 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 
 ## Rejected
 
+The vendor's sign-in address, a new query and view in Vendors, until an email is reported in the wrong inbox; the
+vendor's address fetched or copied into Ordering; the vendor emailed by `EmailsCustomers`, one queue for both.
 Recording each email as an event, still twice on a crash between the send and the record; an email per ending event,
 six alike; a view keyed by order holding the address, personal data outside its stream; the address copied into every
 ending event; the paid email on `OrderAccepted`, with no code yet and a second email to carry it; the amount debited in
