@@ -3,6 +3,16 @@ import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, St
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
+type SellerSnapshot = { legalName: string; address: string; siret: string; vatNumber?: string };
+
+class InMemorySellers {
+  private readonly identified = new Map<string, SellerSnapshot>();
+
+  identify({ vendorId, ...seller }: SellerSnapshot & { vendorId: string }): void {
+    this.identified.set(vendorId, seller);
+  }
+}
+
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
   let emails: InMemoryCustomerEmails;
@@ -174,6 +184,45 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+    }]);
+  });
+
+  it('issues a receipt to the customer of an order collected with its code: its seller, number, lines, total and VAT', async () => {
+    new InMemorySellers().identify({
+      vendorId: 'vendor-id',
+      legalName: 'Marie Dupont EI',
+      address: '12 rue des Halles, 75001 Paris',
+      siret: '12345678900012',
+      vatNumber: 'FR12123456789',
+    });
+    given(
+      orderPlaced({
+        customerEmail: 'marie@example.test',
+        number: 3,
+        placedAt: '2026-11-21T11:42:00.000Z',
+        lines: [{ dishId: 'dish-a', name: 'Dish', quantity: 2, unitPrice: 1100, vatBasisPoints: 1000 }],
+      }),
+      orderAccepted(),
+      paymentTaken(),
+      orderCollected(),
+    );
+
+    await subscription.poll();
+
+    expect(emails.sent('receipt-issued')).toEqual([{
+      orderId: 'order-id',
+      to: 'marie@example.test',
+      stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
+      date: '2026-11-21',
+      statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      seller: { legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012', vatNumber: 'FR12123456789' },
+      receipt: {
+        number: 3,
+        placedAt: '2026-11-21T11:42:00.000Z',
+        lines: [{ name: 'Dish', quantity: 2, unitPrice: 1100, total: 2200 }],
+        total: 2200,
+        vat: { kind: 'by-rate', rates: [{ vatBasisPoints: 1000, ttc: 2200, vat: 200, ht: 2000 }] },
+      },
     }]);
   });
 
