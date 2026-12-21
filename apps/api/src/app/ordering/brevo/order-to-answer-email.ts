@@ -14,7 +14,7 @@ export class OrderToAnswerEmail implements EmailWords {
       'Nouvelle commande',
       [
         new Paragraph(`Commande n°\u00a0${number} · ${new Euros(total).value()}`),
-        new Paragraph(`À accepter ou refuser avant ${time}. Passé ce délai, elle expire et la carte du client est libérée.`),
+        new Paragraph(`À accepter ou refuser avant ${time}. Passé ce délai, elle expire et la carte du client n'est pas débitée.`),
       ],
       'Répondre à la commande',
       liveScreen,
