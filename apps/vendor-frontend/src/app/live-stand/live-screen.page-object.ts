@@ -10,6 +10,8 @@ import { PaymentAccountFacade } from '../payment-account/payment-account.facade'
 import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
 import { OrdersFacade } from '../orders/orders.facade';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
+import { OrderSound } from '../orders/order-sound';
+import { FakeOrderSound } from '../orders/fake.order-sound';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -24,12 +26,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     paymentAccount = new FakePaymentAccountFacade(),
     orders = new FakeOrdersFacade(),
     now = new FakeNow(),
+    sound = new FakeOrderSound(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
     paymentAccount?: PaymentAccountFacade;
     orders?: OrdersFacade;
     now?: Now;
+    sound?: OrderSound;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -40,9 +44,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ marketId: 'market-1', date: '2026-08-15' }) } } },
         { provide: OrdersFacade, useValue: orders },
         { provide: Now, useValue: now },
+        { provide: OrderSound, useValue: sound },
       ],
     });
     return new LiveScreenPageObject(view);
+  }
+
+  querySoundSwitch(): HTMLElement | null {
+    return screen.queryByRole('switch');
   }
 
   header(): HTMLElement {

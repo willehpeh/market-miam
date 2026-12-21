@@ -1233,4 +1233,10 @@ describe('LiveScreen', () => {
     expect(page.closeStandButton()).toBeEnabled();
     expect(page.closeStandButton()).not.toHaveAccessibleDescription();
   });
+
+  it('offers the order sound’s switch while the day takes orders', async () => {
+    const page = await openOnATradingDay(new FakeOrdersFacade());
+
+    expect(page.querySoundSwitch()).toBeInTheDocument();
+  });
 });
