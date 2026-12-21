@@ -1337,4 +1337,13 @@ describe('LiveScreen', () => {
 
     expect(wakeLock.keepsAwake()).toBe(false);
   });
+
+  it('keeps the phone’s screen awake again once the order sound is unmuted', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+    const page = await openHearing(muted(), wakeLock);
+
+    page.switchSound();
+
+    expect(wakeLock.keepsAwake()).toBe(true);
+  });
 });
