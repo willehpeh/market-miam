@@ -50,4 +50,10 @@ describe('The order sound', () => {
 
     expect(heard.sound.timesPlayed()).toBe(0);
   });
+
+  it('plays nothing more when the next poll brings the same order', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).pollBrings('market-1', { orderId: 'order-1' });
+
+    expect(heard.sound.timesPlayed()).toBe(1);
+  });
 });
