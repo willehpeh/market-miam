@@ -231,6 +231,27 @@ describe('Emails Customers', () => {
     expect(emails.sent(beside)).toHaveLength(1);
   });
 
+  it('issues no receipt for a seller whose identity is gone, the order’s other emails still sent', async () => {
+    given(orderPlaced(), orderAccepted(), paymentTaken(), orderCollectedWithoutCode());
+
+    await subscription.poll();
+
+    expect(emails.sent('receipt-issued')).toEqual([]);
+    expect(emails.sent('order-handed-over-without-code')).toHaveLength(1);
+  });
+
+  it.each([
+    { ended: 'collected with its code', ending: orderCollected() },
+    { ended: 'handed over without its code', ending: orderCollectedWithoutCode() },
+    { ended: 'not collected at the day’s end', ending: orderNotCollected() },
+  ])('issues no receipt for an order $ended once the customer’s address can no longer be read', async ({ ending }) => {
+    sellers.identify({ vendorId: 'vendor-id', legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012' });
+    given(orderPlaced({ customerEmail: SHREDDED }), orderAccepted(), paymentTaken(), ending);
+
+    await expect(subscription.poll()).resolves.toBeUndefined();
+    expect(emails.sent('receipt-issued')).toEqual([]);
+  });
+
   it('tells the customer of an order left uncollected that its stall recorded no hand-over, at the address it was placed with', async () => {
     given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken(), orderNotCollected());
 
