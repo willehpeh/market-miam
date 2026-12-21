@@ -24,6 +24,7 @@ import {
   CreatesPaymentAccounts,
   CustomerEmails,
   EmailsCustomers,
+  EmailsVendors,
   ObservePaymentAccountHandler,
   DetectPaymentAccountUpdateHandler,
   EraseCustomerDetailsHandler,
@@ -71,6 +72,7 @@ import {
   UncollectedOrdersProjection,
   UncollectedOrdersStore,
   VendorAppAddresses,
+  VendorEmails,
   WithdrawsHeldOrders,
   ForwardsMarketDayClosures,
 } from '@market-miam/ordering';
@@ -151,6 +153,11 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses, orderBooks: OrderBooks, sellers: Sellers) =>
         new EmailsCustomers(emails, stalls, addresses, orderBooks, sellers),
       inject: [CustomerEmails, Stalls, StorefrontAddresses, OrderBooks, Sellers],
+    },
+    {
+      provide: EmailsVendors,
+      useFactory: (emails: VendorEmails, clock: Clock, addresses: VendorAppAddresses) => new EmailsVendors(emails, clock, addresses),
+      inject: [VendorEmails, Clock, VendorAppAddresses],
     },
     {
       provide: PaymentAccountRequests,
