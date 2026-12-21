@@ -1,4 +1,5 @@
 import { Url } from '@market-miam/common';
+import { VendorMarketDay } from '../order';
 import { Onboarding } from '../payment-accounts';
 
 export class VendorAppAddresses {
@@ -6,6 +7,11 @@ export class VendorAppAddresses {
 
   onboarding(): Onboarding {
     return { returnAddress: this.pageAt('/dashboard'), refreshAddress: this.pageAt('/dashboard/stripe/suite') };
+  }
+
+  liveScreenOn(day: VendorMarketDay): Url {
+    const { marketId, date } = day.value();
+    return this.pageAt(`/dashboard/market/${marketId}/${date}`);
   }
 
   private pageAt(path: string): Url {
