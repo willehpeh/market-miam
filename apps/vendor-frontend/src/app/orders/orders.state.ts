@@ -81,11 +81,12 @@ export const ordersFeature = createFeature({
       ),
     selectOrdersToAnswer: createSelector(
       selectListedAt,
-      (listedAt) =>
+      selectActs,
+      (listedAt, acts) =>
         new OrdersToAnswer(
-          Object.values(listedAt)
-            .flat()
-            .filter((order) => new ListedOrder(order).awaitsAnswer())
+          new VendorActs(acts)
+            .over(Object.values(listedAt).flat())
+            .filter((order) => new ListedOrder(order).isToAnswer())
             .map((order) => order.orderId),
         ),
     ),

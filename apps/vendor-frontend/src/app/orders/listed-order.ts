@@ -79,6 +79,10 @@ export class ListedOrder {
     return this.view.state === 'awaiting-answer';
   }
 
+  isToAnswer(): boolean {
+    return this.awaitsAnswer() && !this.isHeld();
+  }
+
   isHeld(): boolean {
     return this.view.held !== undefined;
   }
@@ -116,7 +120,7 @@ export class ListedOrder {
   }
 
   isUrgentAt(now: string): boolean {
-    return this.awaitsAnswer() && !this.isHeld() && this.minutesOf(this.view.answerBy) - this.minutesOf(now) <= MINUTES_OF_URGENCY;
+    return this.isToAnswer() && this.minutesOf(this.view.answerBy) - this.minutesOf(now) <= MINUTES_OF_URGENCY;
   }
 
   awaitsHandOver(): boolean {
