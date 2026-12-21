@@ -47,6 +47,7 @@ export class OrderSoundConfig {
   protected switchSound(): void {
     if (this.muted()) {
       this.sound.unmute();
+      this.wakeLock.keepAwake();
     } else {
       this.sound.mute();
       this.wakeLock.release();
