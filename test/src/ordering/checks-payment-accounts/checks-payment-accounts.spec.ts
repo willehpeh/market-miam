@@ -60,7 +60,7 @@ describe('Checks Payment Accounts', () => {
     store.seedWith(noticeStream('evt_test_0'), [updateDetected({ noticeId: 'evt_test_0', accountId: 'person_test_1' })]);
     store.seedWith(noticeStream(), [updateDetected()]);
 
-    await subscribe(new InMemoryPaymentAccounts([account])).poll().catch(() => undefined);
+    await subscribe(new InMemoryPaymentAccounts([account])).poll();
 
     expect(await store.load(merchantStream())).toEqual([
       expect.objectContaining(registrationStarted()),
