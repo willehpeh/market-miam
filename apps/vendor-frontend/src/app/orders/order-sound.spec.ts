@@ -36,6 +36,11 @@ class OrdersHeard {
     this.api.expectOne(`/api/orders/today?market=${marketId}`).flush(orders.map(listedOrder));
     return this;
   }
+
+  vendorAccepts(marketId: string, orderId: string): this {
+    this.orders.accept(marketId, orderId);
+    return this;
+  }
 }
 
 describe('The order sound', () => {
@@ -104,5 +109,15 @@ describe('The order sound', () => {
     const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).pollBrings('market-2', { orderId: 'order-2' });
 
     expect(heard.sound.timesPlayed()).toBe(2);
+  });
+
+  it('counts an order whose answer is held as answered', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
+    vi.advanceTimersByTime(27_000);
+
+    heard.vendorAccepts('market-1', 'order-1');
+    vi.advanceTimersByTime(3_000);
+
+    expect(heard.sound.timesPlayed()).toBe(1);
   });
 });
