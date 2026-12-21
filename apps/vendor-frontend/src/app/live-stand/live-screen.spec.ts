@@ -1282,4 +1282,13 @@ describe('LiveScreen', () => {
 
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
   });
+
+  it('mutes the order sound at its switch', async () => {
+    const sound = new FakeOrderSound();
+    const page = await openHearing(sound);
+
+    page.switchSound();
+
+    expect(sound.isMuted()()).toBe(true);
+  });
 });
