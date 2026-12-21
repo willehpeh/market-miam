@@ -86,6 +86,22 @@ describe('Emailing customers', () => {
     expect(emails.sent(kind)).toEqual([expect.objectContaining({ orderId: 'order-1', to: customerEmail })]);
   });
 
+  it('emails the customer of an order collected with its code a receipt naming its seller as Vendors holds it', async () => {
+    const { code } = await belleville.payAnOrder();
+    await app.get(Subscriptions).drain();
+
+    await vendor.enterCode('market-1', code).expect(200);
+    await app.get(Subscriptions).drain();
+
+    expect(emails.sent('receipt-issued')).toEqual([
+      expect.objectContaining({
+        orderId: 'order-1',
+        to: customerEmail,
+        seller: { legalName: 'Chez Marie SARL', address: '12 rue des Halles, 92330 Sceaux', siret: '73282932000074' },
+      }),
+    ]);
+  });
+
   it('emails the customer of an order paid then refunded in full from Stripe’s Dashboard that it was refunded', async () => {
     const { accountId } = await belleville.payAnOrder();
     await app.get(Subscriptions).drain();
