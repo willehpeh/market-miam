@@ -1386,4 +1386,10 @@ describe('LiveScreen', () => {
 
     expect(page.querySoundSwitch()).toHaveAccessibleDescription();
   });
+
+  it('warns of nothing on such a phone while the order sound is muted', async () => {
+    const page = await openHearing(muted(), unableToKeepAwake());
+
+    expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
 });

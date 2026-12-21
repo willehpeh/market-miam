@@ -6,11 +6,17 @@ export class WebScreenWakeLock implements ScreenWakeLock {
   private held?: Promise<WakeLockSentinel>;
 
   keepAwake(): void {
-    this.held = navigator.wakeLock.request('screen');
+    if (this.isSupported()) {
+      this.held = navigator.wakeLock.request('screen');
+    }
   }
 
   release(): void {
     void this.held?.then((lock) => lock.release());
     this.held = undefined;
+  }
+
+  isSupported(): boolean {
+    return 'wakeLock' in navigator;
   }
 }
