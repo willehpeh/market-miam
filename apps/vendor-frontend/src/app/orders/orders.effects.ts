@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { Orders } from './orders';
+import { ListedOrder } from './listed-order';
 import { OrderSound } from './order-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
 import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders } from './orders.state';
@@ -34,6 +35,7 @@ export class OrdersEffects {
     () =>
       this.actions$.pipe(
         ofType(LoadTodaysOrdersSuccess),
+        filter(({ orders }) => orders.some((order) => new ListedOrder(order).awaitsAnswer())),
         tap(() => this.sound.play()),
       ),
     { dispatch: false },
