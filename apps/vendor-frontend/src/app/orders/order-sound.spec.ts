@@ -7,23 +7,9 @@ import { ListedOrderView } from './listed-order';
 import { listedOrder } from './listed-order.builder';
 import { OrderChanges } from './order-changes';
 import { FakeOrderChanges } from './fake.order-changes';
+import { OrderSound } from './order-sound';
+import { FakeOrderSound } from './fake.order-sound';
 import { provideNotifications } from '../core/notifications/notifications.providers';
-
-abstract class OrderSound {
-  abstract play(): void;
-}
-
-class FakeOrderSound implements OrderSound {
-  private played = 0;
-
-  play(): void {
-    this.played += 1;
-  }
-
-  timesPlayed(): number {
-    return this.played;
-  }
-}
 
 class OrdersHeard {
   readonly sound = new FakeOrderSound();

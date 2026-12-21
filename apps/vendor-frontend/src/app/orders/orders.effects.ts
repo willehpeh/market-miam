@@ -1,8 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, switchMap, takeUntil, timer } from 'rxjs';
+import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { Orders } from './orders';
+import { OrderSound } from './order-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
 import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders } from './orders.state';
 
@@ -10,6 +11,7 @@ import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, Hand
 export class OrdersEffects {
   private readonly actions$ = inject(Actions);
   private readonly orders = inject(Orders);
+  private readonly sound = inject(OrderSound);
 
   loadTodaysOrders$ = createEffect(() =>
     this.actions$.pipe(
@@ -26,6 +28,15 @@ export class OrdersEffects {
         ),
       ),
     ),
+  );
+
+  playOrderSound$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(LoadTodaysOrdersSuccess),
+        tap(() => this.sound.play()),
+      ),
+    { dispatch: false },
   );
 
   sendHeldAnswer$ = createEffect(() =>
