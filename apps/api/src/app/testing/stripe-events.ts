@@ -22,6 +22,14 @@ export class StripeEvents {
     );
   }
 
+  accountPersonUpdated(noticeId: string, personId: string, accountId: string): Test {
+    return this.deliver(
+      '/webhooks/stripe/accounts',
+      STRIPE_ACCOUNTS_SIGNING_SECRET,
+      ThinEvent.accountPersonChanged(noticeId, personId, accountId, this.now()),
+    );
+  }
+
   checkoutCompleted(eventId: string, checkoutId: string, accountId: string, changes: object = {}): Test {
     return this.deliver(
       '/webhooks/stripe/payments',
