@@ -14,7 +14,7 @@ const orderingAsksMarketDaysOnlyWhatItsContractNames = {
 
 const orderingAsksVendorsOnlyWhatItsContractNames = {
   name: '@market-miam/vendors',
-  allowImportNames: ['FindSubdomainOfVendor', 'FindVendorAtSubdomain', 'FindVendorLegalIdentity', 'FindVatRegimeOfVendor'],
+  allowImportNames: ['FindSubdomainOfVendor', 'FindVendorAtSubdomain', 'FindVendorLegalIdentity', 'FindVatRegimeOfVendor', 'FindLegalNotice'],
   message: 'Ordering reaches Vendors only through the queries Vendors offers it; add the query to this list when the contract grows.',
 };
 
