@@ -1272,4 +1272,14 @@ describe('LiveScreen', () => {
 
     expect(page.querySoundSwitch()).toHaveAccessibleDescription();
   });
+
+  it('warns of nothing once the sound is armed', async () => {
+    const sound = awaitingTheFirstTouch();
+    const page = await openHearing(sound);
+
+    sound.arm();
+    page.detectChanges();
+
+    expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
 });
