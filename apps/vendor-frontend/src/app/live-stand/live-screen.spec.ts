@@ -10,6 +10,7 @@ import { FakePaymentAccountFacade } from '../payment-account/fake.payment-accoun
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
 import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
+import { FakeOrderSound } from '../orders/fake.order-sound';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -64,6 +65,16 @@ function pausedUntilResumed(orders = new FakeOrdersFacade()): FakeOrdersFacade {
 
 function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Promise<LiveScreenPageObject> {
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
+}
+
+function openHearing(sound: FakeOrderSound): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound });
+}
+
+function awaitingTheFirstTouch(): FakeOrderSound {
+  const sound = new FakeOrderSound();
+  sound.awaitTheFirstTouch();
+  return sound;
 }
 
 describe('LiveScreen', () => {
@@ -1254,5 +1265,11 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(pausedUntilResumed());
 
     expect(page.querySoundSwitch()).toBeInTheDocument();
+  });
+
+  it('warns that the sound is not armed until the screen is first touched', async () => {
+    const page = await openHearing(awaitingTheFirstTouch());
+
+    expect(page.querySoundSwitch()).toHaveAccessibleDescription();
   });
 });
