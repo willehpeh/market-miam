@@ -2,11 +2,11 @@ import { writeFileSync } from 'node:fs';
 
 const RATE = 22050;
 const ROOT = 880;
-const MAJOR_THIRD = ROOT * 2 ** (4 / 12);
-const HALF_STEP_ABOVE = ROOT * 2 ** (5 / 12);
+const FOURTH = ROOT * 2 ** (5 / 12);
+const HALF_STEP_ABOVE = ROOT * 2 ** (6 / 12);
 const NOTES = [
   { hertz: ROOT, from: 0, seconds: 0.4 },
-  { hertz: MAJOR_THIRD, from: 0.18, seconds: 0.4 },
+  { hertz: FOURTH, from: 0.18, seconds: 0.4 },
   { hertz: HALF_STEP_ABOVE, from: 0.36, seconds: 0.75 },
 ];
 const SECONDS = 1.15;
