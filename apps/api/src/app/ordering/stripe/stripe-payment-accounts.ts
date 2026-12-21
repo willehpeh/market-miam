@@ -17,6 +17,7 @@ import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
+import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
 
@@ -85,6 +86,9 @@ export class StripePaymentAccounts implements PaymentAccounts {
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
     const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
+    if (!response.ok) {
+      throw new AccountReadRefusedByStripeError(response.status, await response.text());
+    }
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
     const dueBy = requirements.summary?.minimum_deadline?.time;
     return new PaymentAccount(
