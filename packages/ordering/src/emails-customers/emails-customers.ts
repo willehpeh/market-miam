@@ -73,9 +73,11 @@ export class EmailsCustomers implements Processor {
       case 'OrderCollected':
         return this.issueReceipt(day, orderId);
       case 'OrderCollectedWithoutCode':
-        return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(order)));
+        await this.sendToCustomerOf(day, orderId, (order) => this.emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(order)));
+        return this.issueReceipt(day, orderId);
       case 'OrderNotCollected':
-        return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderLeftUncollected(new OrderLeftUncollected(order)));
+        await this.sendToCustomerOf(day, orderId, (order) => this.emails.orderLeftUncollected(new OrderLeftUncollected(order)));
+        return this.issueReceipt(day, orderId);
       case 'PaymentRefunded':
         return this.paymentRefunded(day, orderId, event.payload);
     }
