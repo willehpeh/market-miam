@@ -10,12 +10,12 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-20.
+As of 2026-12-21.
 
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 3, the customer emails' receipt; then item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  item 3, the customer emails' receipt (`docs/RECEIPT-SPECS.md`), from its spec 1; then item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -28,8 +28,9 @@ As of 2026-12-20.
   Stripe from the vendor app (plan, R4)
 * the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
   (`docs/ordering-board/avocat.html`)
-* the accountant — brief ready to send, 9 questions, K7 confirming the VAT rates the vendor app offers, K8 the
-  receipt's VAT rounding, K9 whether a payment refunded in full, with no sale, needs a receipt, K3 how long a departed
+* the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
+  receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10 whether
+  a payment kept for an order not collected is a sale with VAT, K3 how long a departed
   vendor's receipts stay reproducible, ADR 0056's five years then amended to match
   (`docs/ordering-board/expert-comptable.html`)
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
@@ -71,10 +72,9 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slice left: the receipt, next
-   (decided 2026-12-19); a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
-   installed (decided 2026-12-05; frames 17, 18); the receipt by email only, its seller's identity as it stood on the day of the sale, from
-   Market Days' history (decided 2026-12-16)
+   *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slice left: the receipt, next,
+   grilled 2026-12-21, its decisions and specs in `docs/RECEIPT-SPECS.md`; a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
+   installed (decided 2026-12-05; frames 17, 18)
 
 Held for a trigger:
 * a card jumping into the paid group as its payment lands, moved by view transitions or held still after a touch —
