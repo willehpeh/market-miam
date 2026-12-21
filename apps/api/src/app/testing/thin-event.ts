@@ -5,6 +5,10 @@ export class ThinEvent {
     return ThinEvent.onPlatform(id, type, created, { id: accountId, type: 'v2.core.account', url: `/v2/core/accounts/${accountId}` });
   }
 
+  static accountPersonChanged(id: string, personId: string, accountId: string, created: string): ThinEvent {
+    return ThinEvent.onPlatform(id, 'v2.core.account_person.updated', created, { id: personId, type: 'v2.core.account_person', url: `/v2/core/accounts/${accountId}/persons/${personId}` });
+  }
+
   static checkoutCompleted(id: string, checkoutId: string, accountId: string, created: string): ThinEvent {
     return ThinEvent.onAccount(id, 'v1.checkout.session.completed', accountId, created, { id: checkoutId, type: 'checkout.session', url: `/v1/checkout/sessions/${checkoutId}` });
   }

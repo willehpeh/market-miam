@@ -40,4 +40,10 @@ describe("Stripe's account notices over HTTP", () => {
 
     expect(await new EventLog(app).ofType('PaymentAccountUpdateDetected')).toEqual([]);
   });
+
+  it('takes a notice about something other than an account as delivered, recording nothing', async () => {
+    await stripe.accountPersonUpdated('evt_test_1', 'person_test_1', 'acct_test_1').expect(200);
+
+    expect(await new EventLog(app).ofType('PaymentAccountUpdateDetected')).toEqual([]);
+  });
 });
