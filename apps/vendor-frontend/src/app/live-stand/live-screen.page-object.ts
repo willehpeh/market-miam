@@ -12,6 +12,7 @@ import { OrdersFacade } from '../orders/orders.facade';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
 import { OrderSound } from '../orders/order-sound';
 import { FakeOrderSound } from '../orders/fake.order-sound';
+import { FakeScreenWakeLock, ScreenWakeLock } from '../core/fake.screen-wake-lock';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -27,6 +28,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     orders = new FakeOrdersFacade(),
     now = new FakeNow(),
     sound = new FakeOrderSound(),
+    wakeLock = new FakeScreenWakeLock(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
@@ -34,6 +36,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     orders?: OrdersFacade;
     now?: Now;
     sound?: OrderSound;
+    wakeLock?: ScreenWakeLock;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -45,6 +48,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: OrdersFacade, useValue: orders },
         { provide: Now, useValue: now },
         { provide: OrderSound, useValue: sound },
+        { provide: ScreenWakeLock, useValue: wakeLock },
       ],
     });
     return new LiveScreenPageObject(view);
