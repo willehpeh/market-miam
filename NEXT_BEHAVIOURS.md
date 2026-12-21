@@ -54,6 +54,8 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
+* a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
+  them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
 * *Code quality, by priority*, below: the first three are behaviours, the rest refactors
