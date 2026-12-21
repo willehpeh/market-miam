@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } fr
 import { applyWhen, form, FormField, validate } from '@angular/forms/signals';
 import { LegalIdentityFacade } from './legal-identity.facade';
 import { isSiret } from './siret';
+import { MediatorSite } from './mediator-site';
 import { LegalIdentityView } from './legal-identity';
 import { StorefrontFacade } from '../storefront/storefront.facade';
 import { Card } from '../core/card';
@@ -335,7 +336,7 @@ export class LegalIdentityForm {
       phone: value.phone,
       vatRegime: value.vatRegime,
       mediatorName: value.mediatorName.trim(),
-      mediatorUrl: value.mediatorUrl.trim(),
+      mediatorUrl: new MediatorSite(value.mediatorUrl).address(),
       legalForm: company ? value.legalForm : null,
       shareCapital: company ? value.shareCapital : null,
       registryCity: company ? value.registryCity : null,
