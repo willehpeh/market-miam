@@ -20,6 +20,7 @@ export * from './withdraws-held-orders';
 export * from './captures-payments';
 export * from './releases-holds';
 export * from './stalls';
+export * from './sellers';
 export * from './customer-emails';
 export * from './emails-customers';
 export * from './refunds-payments-captured-by-hand';

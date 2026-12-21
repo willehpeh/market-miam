@@ -1,22 +1,13 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
-import { EmailsCustomers, InMemoryCustomerEmails, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
+import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
-
-type SellerSnapshot = { legalName: string; address: string; siret: string; vatNumber?: string };
-
-class InMemorySellers {
-  private readonly identified = new Map<string, SellerSnapshot>();
-
-  identify({ vendorId, ...seller }: SellerSnapshot & { vendorId: string }): void {
-    this.identified.set(vendorId, seller);
-  }
-}
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
   let emails: InMemoryCustomerEmails;
   let stalls: InMemoryStalls;
+  let sellers: InMemorySellers;
   let subscription: PollingSubscription;
   let emailsCustomers: EmailsCustomers;
 
@@ -24,6 +15,7 @@ describe('Emails Customers', () => {
     store = new InMemoryEventStore();
     emails = new InMemoryCustomerEmails();
     stalls = new InMemoryStalls();
+    sellers = new InMemorySellers();
     stalls.open({
       vendorId: 'vendor-id',
       marketId: 'market-id',
@@ -32,7 +24,7 @@ describe('Emails Customers', () => {
       subdomain: 'chez-marie',
       replyTo: 'contact@chezmarie.test',
     });
-    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'), new OrderBooks(new VendorScopedEvents(store)));
+    emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'), new OrderBooks(new VendorScopedEvents(store)), sellers);
     subscription = new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
   });
 
@@ -188,7 +180,7 @@ describe('Emails Customers', () => {
   });
 
   it('issues a receipt to the customer of an order collected with its code: its seller, number, lines, total and VAT', async () => {
-    new InMemorySellers().identify({
+    sellers.identify({
       vendorId: 'vendor-id',
       legalName: 'Marie Dupont EI',
       address: '12 rue des Halles, 75001 Paris',

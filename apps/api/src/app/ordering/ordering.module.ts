@@ -61,6 +61,7 @@ import {
   RecordRefundFailedHandler,
   StartCheckoutHandler,
   StartPaymentAccountRegistrationHandler,
+  Sellers,
   Stalls,
   StorefrontAddresses,
   TradingDays,
@@ -79,6 +80,7 @@ import { ConflictRetries } from '../event-sourcing/conflict-retries';
 import { RetryBackoff } from '../event-sourcing/retry-backoff';
 import { UpstreamPaymentAccountRequests } from './upstream-payment-account-requests';
 import { UpstreamPublishedStorefronts } from './upstream-published-storefronts';
+import { UpstreamSellers } from './upstream-sellers';
 import { UpstreamStalls } from './upstream-stalls';
 import { UpstreamTradingDays } from './upstream-trading-days';
 import { PaymentAccountController } from './payment-account.controller';
@@ -143,11 +145,12 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     { provide: TradingDays, useClass: UpstreamTradingDays },
     { provide: Stalls, useClass: UpstreamStalls },
+    { provide: Sellers, useClass: UpstreamSellers },
     {
       provide: EmailsCustomers,
-      useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses, orderBooks: OrderBooks) =>
-        new EmailsCustomers(emails, stalls, addresses, orderBooks),
-      inject: [CustomerEmails, Stalls, StorefrontAddresses, OrderBooks],
+      useFactory: (emails: CustomerEmails, stalls: Stalls, addresses: StorefrontAddresses, orderBooks: OrderBooks, sellers: Sellers) =>
+        new EmailsCustomers(emails, stalls, addresses, orderBooks, sellers),
+      inject: [CustomerEmails, Stalls, StorefrontAddresses, OrderBooks, Sellers],
     },
     {
       provide: PaymentAccountRequests,
