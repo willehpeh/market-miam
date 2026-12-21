@@ -1,13 +1,16 @@
 # The vendor's notices: specs
 
-Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, *Ordering*, item 3). Grilled 2026-12-21. Two slices,
-each landed on its own: A, the vendor's email, deleted from this file when it lands; B, the pushes.
+Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, *Ordering*, item 3). Grilled 2026-12-21. Three slices,
+each landed on its own and deleted from this file when it lands: A, the vendor's email; S, the order sound; B, the
+pushes, held until the pilot shows orders expiring unanswered.
 
 ## Decisions
 
-1. **Two pushes gate live payments**: an order placed and a customer's cancel. Later slices: a disabled payment
-   account, a payment captured by hand. A refused capture waits on Stripe's Q5. Rejected: the new order alone, a
-   cancelled order prepared for nothing; all five, one untestable and one the vendor can't act on.
+1. **The email and the order sound gate live payments; the pushes wait for the pilot** (changed the same day): the
+   pilot is one vendor, told to keep the live screen open, and an unanswered order expires safely. When built, the
+   pushes are two, an order placed and a customer's cancel; later, a disabled payment account and a payment captured
+   by hand; a refused capture waits on Stripe's Q5. Rejected: pushes as the gate, the largest work left before live
+   keys, ahead of knowing they are needed; the sound beside pushes that still gate.
 2. **Ordering opens without a push subscription.** The setup's two steps are advised, and the live screen warns when
    this device has notifications off. Rejected: a gate on a subscription, which a browser can kill silently and an
    old iPhone can never have.
@@ -50,6 +53,19 @@ each landed on its own: A, the vendor's email, deleted from this file when it la
     with `InMemoryPushServices`, the store `PushSubscriptions` with `InMemoryPushSubscriptions`, `AddPushSubscription`,
     `RemovePushSubscription`.
 
+14. **A sound plays on each new order to answer, and again every 30 seconds while one awaits an answer**, on the
+    live screen only: it stops once the vendor answers or the order expires. A customer's cancel plays nothing.
+    Rejected: once, missed while serving; a continuous alarm, switched off for good.
+15. **The sound is on by default, armed by the first touch on the live screen**, as browsers require; until then the
+    screen says it is not armed. A switch turns it off, remembered on the device, and is the only mute. Rejected: off
+    by default, a setting to find on what gates live payments; a prompt at each opening.
+16. **The screen is kept awake while the live screen shows and the sound is on**: released on leaving or switching
+    off, taken again when the app returns to the foreground. Where the browser can't, the screen says to keep it on.
+    Rejected: only during the market's hours; an instruction to change the phone's auto-lock.
+17. **Names**: the facades `OrderSound` (armed, on, `play()`) and `ScreenWakeLock`, with `FakeOrderSound` and
+    `FakeScreenWakeLock`. The sound is a file played by an audio element, not a generated tone, less likely muted by
+    an iPhone's silent switch: unverified, tried on a phone.
+
 ## Slice A, the vendor's email
 
 Ordering, in `test/src/ordering/emails-vendors/`:
@@ -68,7 +84,24 @@ The api:
 Not specs: the query added to the lint list of what Ordering asks Vendors, an existing one if it answers the
 sign-in address; the wording.
 
+## Slice S, the order sound
+
+The vendor app's live screen, no change to the api:
+
+S1. A poll that brings a new order to answer plays the sound.
+S2. It plays again every 30 seconds while an order awaits an answer, and stops once none does.
+S3. A customer's cancel plays nothing.
+S4. Until the first touch, the screen says the sound is not armed; a touch arms it.
+S5. Switched off, nothing plays and nothing warns; the choice is remembered on the device.
+S6. The screen is kept awake while the live screen shows and the sound is on; released on leaving or switching off;
+    taken again when the app returns to the foreground.
+S7. Where the screen can't be kept awake, the live screen says to keep it on.
+
+By hand: the sound at a stall's volume, the silent switch, an installed iPhone app, an Android phone.
+
 ## Slice B, the pushes
+
+Held: built when the pilot shows orders expiring unanswered.
 
 Vendors, in `test/src/vendors/`:
 
@@ -111,5 +144,7 @@ the device's endpoint in the art. 30 register and the vendors' privacy text.
 ## At landing
 
 Slice A: an ADR for the vendor's notices, or ADR 0078 amended; the plan's *Vendor pushes* row and its email backup.
+Slice S: the plan's *Live updates* and the vendor app's market-day screen. With S landed and B held, this file's
+decisions and slice B move to the backlog's *Held for a trigger* line or stay here, the owner to say.
 Slice B: the same ADR, with `PushToVendor` as the first command crossing contexts (ADR 0080), and the table outside
 the log; the plan's *Vendor pushes* and *Live updates*; delete this file and the item's line.
