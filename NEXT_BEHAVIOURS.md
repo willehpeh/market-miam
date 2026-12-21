@@ -15,7 +15,7 @@ As of 2026-12-21.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 3, the vendor's notices (`docs/VENDOR-NOTICES-SPECS.md`), from its slice A, the email, spec 1; item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  item 3, the vendor's notices (`docs/VENDOR-NOTICES-SPECS.md`), from its slice A, the email, spec 1, then its slice S, the order sound; item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -39,8 +39,7 @@ As of 2026-12-21.
 * the owner, outside the repo — the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
-  --merged origin/main`); a VAPID key pair for the vendor's pushes, set on Render, and the push services in the art. 30 register
-  (`docs/VENDOR-NOTICES-SPECS.md`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on
+  --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on
   Render, the api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the
   platform's thin `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin
   events to `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
@@ -74,10 +73,13 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
    *Customer emails*, *Vendor pushes*; ADR 0078); left, the vendor's notices, next, grilled 2026-12-21, their decisions and specs in `docs/VENDOR-NOTICES-SPECS.md`: an order placed emailed to the vendor, then
-   pushed with a customer's cancel, the setup's *Installer l'application* and *Autoriser les notifications* with them (frames 17, 18); after those, a disabled payment
-   account and a payment captured by hand told to the vendor
+   a sound on the live screen for each order to answer, its screen kept awake; those two gate live payments, the pushes not
 
 Held for a trigger:
+* the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and
+  *Autoriser les notifications* (frames 17, 18), then a disabled payment account and a payment captured by hand —
+  when the pilot shows orders expiring unanswered; grilled, slice B of `docs/VENDOR-NOTICES-SPECS.md` (decided
+  2026-12-21)
 * a card jumping into the paid group as its payment lands, moved by view transitions or held still after a touch —
   when a pilot vendor reports a mistap, *Remis sans code*'s confirmation naming the order meanwhile (decided
   2026-12-17)
