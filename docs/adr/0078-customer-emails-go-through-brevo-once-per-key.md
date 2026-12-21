@@ -29,7 +29,12 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 - **A hand-over without the code, and the no-show, email the customer** (2026-12-19), each its own kind, since an order
   left uncollected may still be handed over: `orderHandedOverWithoutCode` on `OrderCollectedWithoutCode`, so a false
   hand-over shows to the real customer, and `orderLeftUncollected` on `OrderNotCollected`, stating only the fact. Both
-  ask the customer to reply, which reaches the stall. A hand-over with the code sends nothing.
+  ask the customer to reply, which reaches the stall. A hand-over with the code sends no email of its own.
+- **The receipt goes when the sale ends** (2026-12-21), `receiptIssued(ReceiptIssued)`, its own email on
+  `OrderCollected`, `OrderCollectedWithoutCode` and `OrderNotCollected`, beside the two above: the sale as placed,
+  refunds left to their own emails, the same for a no-show (the accountant's K10). Its seller comes through the
+  `Sellers` port (ADR 0074): the processor sends `seller.issue(receipt, order, emails)`, an erased seller issuing
+  nothing. It asks the customer to keep it, since it can't be sent again once the day's key is gone.
 - **Every refund that goes through emails the customer its amount** (2026-12-19), on `PaymentRefunded`, one email per
   refund, a forfeited order's and a payment captured by hand's included: `orderRefunded(OrderRefunded)` for a refund
   that ended the order, the one completing a refund in full before collection or any of an order forfeited or captured
@@ -58,7 +63,9 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 Recording each email as an event, still twice on a crash between the send and the record; an email per ending event,
 six alike; a view keyed by order holding the address, personal data outside its stream; the address copied into every
 ending event; the paid email on `OrderAccepted`, with no code yet and a second email to carry it; the amount debited in
-it, the receipt's to carry; an email for a hand-over with the code, which the customer witnessed; replies to a
+it, the receipt's to carry; the receipt at the payment, a sale later refunded needing a correcting
+document; the receipt inside the hand-over's and the no-show's emails, three shapes; refunds listed on it, right only
+for those made first; an email of its own for a hand-over with the code, which the customer witnessed; replies to a
 hand-over without the code going to Market Miam, with no one to answer them; the no-show saying the payment stands,
 ahead of the lawyer; the refund emailed on the events ending the order, before the money moves, a failed refund
 announced; one refund kind with a flag; the total refunded in the email ending the order, matching no line of the
