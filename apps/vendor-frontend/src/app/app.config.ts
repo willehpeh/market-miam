@@ -20,6 +20,8 @@ import { Share } from './core/share';
 import { WebShare } from './core/web.share';
 import { Now } from './core/now';
 import { WebNow } from './core/web.now';
+import { ScreenWakeLock } from './core/screen-wake-lock';
+import { WebScreenWakeLock } from './core/web.screen-wake-lock';
 import { provideEnvHttp } from './core/http/provide-env-http';
 import { QrCodeExport } from './qr-code/qr-code-export';
 import { CanvasQrCodeExport } from './qr-code/canvas.qr-code-export';
@@ -31,6 +33,7 @@ export const appConfig: ApplicationConfig = {
     provideEnvHttp(),
     { provide: Share, useClass: WebShare },
     { provide: Now, useClass: WebNow },
+    { provide: ScreenWakeLock, useClass: WebScreenWakeLock },
     { provide: QrCodeExport, useClass: CanvasQrCodeExport },
     provideNotifications(),
     provideAuth(),

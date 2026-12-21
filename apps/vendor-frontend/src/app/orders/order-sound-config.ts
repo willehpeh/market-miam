@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { OrderSound } from './order-sound';
 
 @Component({
@@ -32,9 +33,14 @@ import { OrderSound } from './order-sound';
 })
 export class OrderSoundConfig {
   private readonly sound = inject(OrderSound);
+  private readonly wakeLock = inject(ScreenWakeLock);
 
   protected readonly muted = this.sound.isMuted();
   protected readonly warning = computed(() => (this.muted() || this.sound.isArmed()() ? undefined : 'Touchez l’écran pour activer le son'));
+
+  constructor() {
+    this.wakeLock.keepAwake();
+  }
 
   protected switchSound(): void {
     if (this.muted()) {

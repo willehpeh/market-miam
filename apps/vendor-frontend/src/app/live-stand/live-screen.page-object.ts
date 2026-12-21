@@ -12,7 +12,8 @@ import { OrdersFacade } from '../orders/orders.facade';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
 import { OrderSound } from '../orders/order-sound';
 import { FakeOrderSound } from '../orders/fake.order-sound';
-import { FakeScreenWakeLock, ScreenWakeLock } from '../core/fake.screen-wake-lock';
+import { ScreenWakeLock } from '../core/screen-wake-lock';
+import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 

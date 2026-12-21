@@ -1,6 +1,4 @@
-export abstract class ScreenWakeLock {
-  abstract keepAwake(): void;
-}
+import { ScreenWakeLock } from './screen-wake-lock';
 
 export class FakeScreenWakeLock implements ScreenWakeLock {
   private awake = false;
