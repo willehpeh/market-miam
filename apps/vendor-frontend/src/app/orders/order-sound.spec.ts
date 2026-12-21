@@ -69,4 +69,12 @@ describe('The order sound', () => {
 
     expect([beforeTheRepeat, heard.sound.timesPlayed()]).toEqual([1, 2]);
   });
+
+  it('stops once no order awaits an answer', () => {
+    const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).pollBrings('market-1', { orderId: 'order-1', state: 'accepted' });
+
+    vi.advanceTimersByTime(30_000);
+
+    expect(heard.sound.timesPlayed()).toBe(1);
+  });
 });
