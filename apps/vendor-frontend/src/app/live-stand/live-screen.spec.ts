@@ -11,6 +11,7 @@ import { FakeOrdersFacade } from '../orders/fake.orders.facade';
 import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { FakeOrderSound } from '../orders/fake.order-sound';
+import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -67,8 +68,8 @@ function openOnATradingDay(orders: FakeOrdersFacade, now: Now = at('00:00')): Pr
   return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now });
 }
 
-function openHearing(sound: FakeOrderSound): Promise<LiveScreenPageObject> {
-  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound });
+function openHearing(sound: FakeOrderSound, wakeLock = new FakeScreenWakeLock()): Promise<LiveScreenPageObject> {
+  return LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), sound, wakeLock });
 }
 
 function muted(sound = new FakeOrderSound()): FakeOrderSound {
@@ -1310,5 +1311,13 @@ describe('LiveScreen', () => {
     const page = await openHearing(muted(awaitingTheFirstTouch()));
 
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
+
+  it('keeps the phone’s screen awake while it shows and the order sound is on', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+
+    await openHearing(new FakeOrderSound(), wakeLock);
+
+    expect(wakeLock.keepsAwake()).toBe(true);
   });
 });
