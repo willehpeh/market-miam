@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject } from '@angular/core';
 import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { OrderSound } from './order-sound';
 
@@ -42,6 +42,7 @@ export class OrderSoundConfig {
     if (!this.muted()) {
       this.wakeLock.keepAwake();
     }
+    inject(DestroyRef).onDestroy(() => this.wakeLock.release());
   }
 
   protected switchSound(): void {
