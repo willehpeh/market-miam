@@ -1320,4 +1320,12 @@ describe('LiveScreen', () => {
 
     expect(wakeLock.keepsAwake()).toBe(true);
   });
+
+  it('leaves the phone’s screen to sleep while the order sound is muted', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+
+    await openHearing(muted(), wakeLock);
+
+    expect(wakeLock.keepsAwake()).toBe(false);
+  });
 });
