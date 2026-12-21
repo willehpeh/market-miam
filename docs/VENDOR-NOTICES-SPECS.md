@@ -14,8 +14,10 @@ pushes, held until the pilot shows orders expiring unanswered.
 2. **Ordering opens without a push subscription.** The setup's two steps are advised, and the live screen warns when
    this device has notifications off. Rejected: a gate on a subscription, which a browser can kill silently and an
    old iPhone can never have.
-3. **Every order placed emails the vendor, beside the push**, at their sign-in address. The cancel sends no email.
-   Rejected: only without a subscription, or only on a failed push, neither knowable honestly; none.
+3. **Every order placed emails the vendor, beside the push**, at their legal contact address, which
+   `FindVendorLegalIdentity` already answers. The cancel sends no email. Rejected: only without a subscription, or
+   only on a failed push, neither knowable honestly; none; the sign-in address, a new query and view in Vendors, until
+   a vendor reports the emails reaching the wrong inbox.
 4. **A notice of an order to answer carries its number, its total and its answer-by time**, nothing of the customer;
    a tap, or the email's link, opens the live screen. Rejected: the fact alone; the lines, prepared before accepted.
 5. **A device's subscription is a row in a plain table**, nothing in the log: dropped when the push service reports
@@ -40,7 +42,7 @@ pushes, held until the pilot shows orders expiring unanswered.
     processor; processors outside Ordering on a published event, the staleness rule and the wording then another
     context's.
 11. **The values carry the `VendorId`; the adapters find the destination.** The email adapter asks Vendors for the
-    sign-in address, none for an erased vendor. Rejected: the address fetched or copied into Ordering.
+    legal contact address, none for an erased vendor. Rejected: the address fetched or copied into Ordering.
 12. **Vendors does the pushing, behind `PushToVendor`**: the vendor's ID and a notice already worded (title, body,
     tag, time to live, link). Its handler reads the devices, sends through its own port and drops the dead ones.
     Ordering's adapter in the api words the notice and sends that command, the one message crossing. Rejected: the
@@ -72,17 +74,17 @@ Ordering, in `test/src/ordering/emails-vendors/`:
 
 1. An order placed emails its vendor an order to answer: its number, total and answer-by time.
 2. Nothing is emailed once the answer-by time has passed.
-3. An order placed handled twice emails once.
 
 The api:
 
-4. Brevo's rows: to the vendor's sign-in address as Vendors answers it, the key once per order; nothing for an
-   erased vendor.
-5. The email's content: the number, the total, the time, a link to the live screen.
-6. One wiring spec: an order placed emails its vendor.
+3. Preparation, under a green bar: each Brevo email says who it is from and where replies go, the customers' emails
+   still the stall's.
+4. The adapter sends to the vendor's legal contact address as Vendors answers it; nothing for an erased vendor.
+5. Brevo's rows: the recipient, Market Miam as the sender, no reply address, the key once per order.
+6. The email's content: the number, the total, the time, a link to the live screen.
+7. One wiring spec: an order placed emails its vendor.
 
-Not specs: the query added to the lint list of what Ordering asks Vendors, an existing one if it answers the
-sign-in address; the wording.
+Not specs: an email handled twice going once, the fake's own behaviour, Brevo's key pinned by spec 5; the wording.
 
 ## Slice S, the order sound
 
