@@ -18,6 +18,8 @@ import { StripePaymentAccounts } from './stripe-payment-accounts';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
 
+class AccountReadRefusedByStripeError extends Error {}
+
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 
 describe('StripePaymentAccounts on FakeStripe', () => {
@@ -47,6 +49,12 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     const [accountId] = stripe.accountsMadeFor('registration-1');
 
     await expect(accounts.dashboardLinkFor(new PaymentAccountId(accountId))).rejects.toThrow(DashboardLinkRefusedByStripeError);
+  });
+
+  it('throws what Stripe answered when it refuses to show an account', async () => {
+    stripe.answerEveryCallWith(404);
+
+    await expect(accounts.read(new PaymentAccountId('acct_unknown'))).rejects.toThrow(AccountReadRefusedByStripeError);
   });
 
   it('throws when Stripe refuses an onboarding link, which only a bug could cause', async () => {
