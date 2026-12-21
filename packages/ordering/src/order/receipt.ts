@@ -37,7 +37,7 @@ export class Receipt {
   readonly total: number;
   readonly vat: ReceiptVat;
 
-  constructor({ number, placedAt, lines }: OrderPlaced['payload']) {
+  constructor({ number, placedAt, lines }: Pick<OrderPlaced['payload'], 'number' | 'placedAt' | 'lines'>) {
     this.number = number;
     this.placedAt = placedAt;
     this.lines = lines.map((line) => new ReceiptLine(line));
