@@ -1249,4 +1249,10 @@ describe('LiveScreen', () => {
 
     expect(page.querySoundSwitch()).toBeNull();
   });
+
+  it('keeps the sound switch while orders are paused', async () => {
+    const page = await openOnATradingDay(pausedUntilResumed());
+
+    expect(page.querySoundSwitch()).toBeInTheDocument();
+  });
 });
