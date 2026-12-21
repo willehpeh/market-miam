@@ -52,6 +52,10 @@ export class BrevoCustomerEmails implements CustomerEmails {
     await this.send(new BrevoEmail('refund-made', snapshot, new RefundMadeEmail(snapshot), snapshot.refundId));
   }
 
+  async receiptIssued(): Promise<void> {
+    return;
+  }
+
   private async send(email: BrevoEmail): Promise<void> {
     const answer = await BrevoAnswers.readFrom(await this.api.send(email.sentBy(this.sender)));
     answer.recordIfRefused(email.about());
