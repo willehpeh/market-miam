@@ -197,7 +197,13 @@ import { Spinner } from '../core/spinner';
                 [attr.aria-describedby]="flagged('mediatorUrl') ? 'mediatorUrl-error' : null"
               />
               @if (flagged('mediatorUrl')) {
-                <p id="mediatorUrl-error" role="alert" class="mt-1 text-xs text-danger">Le site du médiateur est requis.</p>
+                <p id="mediatorUrl-error" role="alert" class="mt-1 text-xs text-danger">
+                  @if (mediatorSiteTyped()) {
+                    Saisissez une adresse web, par exemple www.cm2c.net.
+                  } @else {
+                    Le site du médiateur est requis.
+                  }
+                </p>
               }
             </div>
             @if (!mediatorNamed()) {
@@ -286,6 +292,7 @@ export class LegalIdentityForm {
         }
       },
     );
+    validate(path.mediatorUrl, ({ value }) => (value().trim() === '' || new MediatorSite(value()).isAnAddress() ? undefined : { kind: 'address' }));
     validate(path.siret, ({ value }) => (isSiret(value()) ? undefined : { kind: 'siret' }));
     validate(path.codePostal, ({ value }) => (/^\d{5}$/.test(value().trim()) ? undefined : { kind: 'codePostal' }));
   });
@@ -297,6 +304,8 @@ export class LegalIdentityForm {
   }
 
   protected readonly notFound = computed(() => this.legalIdentity.company() === null);
+
+  protected readonly mediatorSiteTyped = computed(() => !!this.fields.mediatorUrl().value().trim());
 
   protected readonly mediatorNamed = computed(() => !!this.fields.mediatorName().value().trim());
 
