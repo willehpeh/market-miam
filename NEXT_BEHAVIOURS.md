@@ -72,7 +72,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*; ADR 0078); left, the vendor's notices, next, grilled 2026-12-21, their decisions and specs in `docs/VENDOR-NOTICES-SPECS.md`: a sound on the live screen for each order to answer, its screen kept awake, which gates live payments, the pushes not
+   *Customer emails*, *Vendor pushes*; ADR 0078); left, the vendor's notices, next, grilled 2026-12-21, their decisions and specs in `docs/VENDOR-NOTICES-SPECS.md`: a sound in the vendor app for each order to answer, the live screen kept awake, which gates live payments, the pushes not
 
 Held for a trigger:
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and

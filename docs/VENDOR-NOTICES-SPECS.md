@@ -55,33 +55,51 @@ expiring unanswered. Slice A, the vendor's email, landed 2026-12-21 (ADR 0078).
     with `InMemoryPushServices`, the store `PushSubscriptions` with `InMemoryPushSubscriptions`, `AddPushSubscription`,
     `RemovePushSubscription`.
 
-14. **A sound plays on each new order to answer, and again every 30 seconds while one awaits an answer**, on the
-    live screen only: it stops once the vendor answers or the order expires. A customer's cancel plays nothing.
-    Rejected: once, missed while serving; a continuous alarm, switched off for good.
-15. **The sound is on by default, armed by the first touch on the live screen**, as browsers require; until then the
-    screen says it is not armed. A switch turns it off, remembered on the device, and is the only mute. Rejected: off
-    by default, a setting to find on what gates live payments; a prompt at each opening.
-16. **The screen is kept awake while the live screen shows and the sound is on**: released on leaving or switching
-    off, taken again when the app returns to the foreground. Where the browser can't, the screen says to keep it on.
-    Rejected: only during the market's hours; an instruction to change the phone's auto-lock.
-17. **Names**: the facades `OrderSound` (armed, on, `play()`) and `ScreenWakeLock`, with `FakeOrderSound` and
-    `FakeScreenWakeLock`. The sound is a file played by an audio element, not a generated tone, less likely muted by
-    an iPhone's silent switch: unverified, tried on a phone.
+14. **A sound plays on each new order to answer, and again 30 seconds after the last sound while one awaits an
+    answer**, whichever screen of the vendor app shows: an effect in the orders feature, `playOrderSound$`, calls
+    `OrderSound.play()`, the poll already running app-wide. An order whose answer is held counts as answered; taken
+    back or unsent, it awaits again. It stops once the vendor answers or the order expires. A customer's cancel plays
+    nothing. Rejected: once, missed while serving; a continuous alarm, switched off for good; the live screen only,
+    which put the screen's presence in the store or a stream on the facade; a fixed 30-second clock, two sounds within
+    seconds.
+15. **The sound is on by default, armed by the first touch**, as browsers require, and plays at once on arming when an
+    order awaits. A switch mutes it, remembered on the device, and is the only mute. Rejected: off by default, a
+    setting to find on what gates live payments; a prompt at each opening; waiting for the next repeat after arming.
+16. **The screen is kept awake while the live screen shows and the sound is not muted**: released on leaving or
+    muting, taken again when the app returns to the foreground. Rejected: only during the market's hours; an
+    instruction to change the phone's auto-lock.
+17. **Names**: `OrderSound` (`play()`, `isArmed()`, `isMuted()`, `mute()`, `unmute()`) and `ScreenWakeLock`
+    (`keepAwake()`, `release()`, `isSupported()`), with `FakeOrderSound` and `FakeScreenWakeLock`; the selector
+    `selectOrdersToAnswer`. The sound is a chime generated here, a file played by an audio element, not a generated
+    tone, less likely muted by an iPhone's silent switch: unverified, judged by the owner on a phone.
+18. **A sound line under the live screen's header, `OrderSoundConfig`**, while the stall takes orders today, paused
+    or not: a bell, one wording and the switch. The wording is the most urgent of: muted; not armed, touch the screen;
+    the screen can't be kept awake, keep it on; a sound at each order. Rejected: a bell in the header, cramped at
+    390 px and unlabelled; a bell closing the tab row; a button on the new orders' heading, gone on the dishes tab; one
+    menu for pause and sound, the state out of sight; separate bands for the notices, 90 px each.
 
 ## Slice S, the order sound
 
-The vendor app's live screen, no change to the api:
+The vendor app, no change to the api. From the store down to HTTP, with `FakeOrderSound`:
 
-S1. A poll that brings a new order to answer plays the sound.
-S2. It plays again every 30 seconds while an order awaits an answer, and stops once none does.
-S3. A customer's cancel plays nothing.
-S4. Until the first touch, the screen says the sound is not armed; a touch arms it.
-S5. Switched off, nothing plays and nothing warns; the choice is remembered on the device.
-S6. The screen is kept awake while the live screen shows and the sound is on; released on leaving or switching off;
-    taken again when the app returns to the foreground.
-S7. Where the screen can't be kept awake, the live screen says to keep it on.
+S1. A poll that brings a new order to answer plays the sound, whichever screen shows.
+S2. It plays again 30 seconds after the last sound while an order awaits an answer, and stops once none does.
+S3. An order whose answer is held does not count as awaiting; taken back or unsent, it does again.
+S4. A customer's cancel plays nothing.
+S5. Muted, nothing plays.
 
-By hand: the sound at a stall's volume, the silent switch, an installed iPhone app, an Android phone.
+The live screen, on its fakes:
+
+S6. While the stall takes orders, the sound line shows with its switch; not otherwise.
+S7. Until the first touch the line says the sound is not armed; armed, it no longer does.
+S8. The switch mutes and unmutes; muted, the line says so and warns of nothing else.
+S9. The screen is kept awake while the live screen shows and the sound is not muted; released on leaving or muting;
+    taken again on return to the foreground.
+S10. Where the screen can't be kept awake, the line says to keep it on.
+
+By hand, the real adapters: arming on the first touch and playing at once when an order awaits, the mute remembered
+across a reload, the chime at a stall's volume, the silent switch, an installed iPhone app, an Android phone. A
+hidden tab's throttled timers and a locked phone play nothing: unverified.
 
 ## Slice B, the pushes
 
