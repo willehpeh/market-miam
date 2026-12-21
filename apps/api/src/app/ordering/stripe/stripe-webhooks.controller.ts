@@ -10,7 +10,9 @@ import { PaymentNotTakenFilter } from './payment-not-taken.filter';
 import { PaymentWithoutOrderIdFilter } from './payment-without-order-id.filter';
 import { DeliveredTo, StripeSignatureGuard } from './stripe-signature.guard';
 
-const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string() }) });
+const AN_ACCOUNT = 'v2.core.account';
+
+const AccountEvent = z.object({ id: z.string(), related_object: z.object({ id: z.string(), type: z.string() }) });
 const PaymentEvent = z.object({
   type: z.enum(PAYMENT_EVENT_TYPES),
   context: z.string(),
@@ -43,7 +45,9 @@ export class StripeWebhooksController {
   @DeliveredTo('accounts')
   @HttpCode(HttpStatus.OK)
   async accountEvent(@Body(shapeOf(AccountEvent)) event: z.infer<typeof AccountEvent>): Promise<void> {
-    await this.commands.execute(new DetectPaymentAccountUpdate(event.id, event.related_object.id));
+    if (event.related_object.type === AN_ACCOUNT) {
+      await this.commands.execute(new DetectPaymentAccountUpdate(event.id, event.related_object.id));
+    }
   }
 
   @Post('payments')
