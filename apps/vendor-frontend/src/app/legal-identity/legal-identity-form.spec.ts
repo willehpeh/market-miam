@@ -540,4 +540,12 @@ describe('LegalIdentityForm', () => {
     expect(page.mediatorUrlField()).toHaveAttribute('aria-invalid', 'true');
     expect(legalIdentity.savedIdentity).toBeUndefined();
   });
+
+  it('shows a SIRET in its groups as the vendor types it', async () => {
+    const page = await LegalIdentityFormPageObject.render();
+
+    page.enterSiret('99999999900017');
+
+    expect(page.siretField().value).toBe('999 999 999 00017');
+  });
 });
