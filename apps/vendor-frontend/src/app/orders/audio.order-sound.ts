@@ -31,4 +31,9 @@ export class AudioOrderSound implements OrderSound {
     localStorage.setItem(MUTED, 'yes');
     this.muted.set(true);
   }
+
+  unmute(): void {
+    localStorage.removeItem(MUTED);
+    this.muted.set(false);
+  }
 }

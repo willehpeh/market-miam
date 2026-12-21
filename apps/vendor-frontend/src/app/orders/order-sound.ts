@@ -5,4 +5,5 @@ export abstract class OrderSound {
   abstract isArmed(): Signal<boolean>;
   abstract isMuted(): Signal<boolean>;
   abstract mute(): void;
+  abstract unmute(): void;
 }
