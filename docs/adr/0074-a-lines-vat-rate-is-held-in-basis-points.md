@@ -37,3 +37,14 @@ change, and a float rounds.
 - **Rejected:** a receipt recorded at payment, duplicating what the lines already hold; VAT rounded per line, which
   drifts from the closings' totals by rate; a 0 % rate for the *franchise en base*; the seller's identity copied
   onto every order.
+
+## Amendment (2026-12-21): the receipt's seller
+
+- **The seller's identity is read as it stands when the receipt is sent**, replacing the read from history above:
+  Ordering's `Sellers` port, answered by the api from Vendors' `FindLegalNotice` (ADR 0080). The receipt goes by email
+  as the sale ends (ADR 0078), on the market's date, so it is the identity of the day of the sale.
+- **An erased vendor's orders get no receipt**: `Sellers.of` answers an `ErasedSeller`, which issues nothing.
+- **It is identified by the order's number with the market's date**, and never titled *facture*; whether it needs a
+  number of its own waits on the accountant's K8.
+- **Rejected:** a read as of an instant, built for reproducing a past receipt, which no screen does; a receipt
+  without its seller; a failing send, holding up every later email.

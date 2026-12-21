@@ -15,7 +15,7 @@ As of 2026-12-21.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 3, the customer emails' receipt (`docs/RECEIPT-SPECS.md`), from its spec 1; then item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  item 2a, the admin app's alarm, on the owner's design; then item 3, a payment captured by hand told to the vendor; item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -72,8 +72,7 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
       to design, Honeycomb having no trigger to spare
 3. the customer emails and the vendor's pushes, each with the step that sends it once the email provider is in (plan,
-   *Customer emails*, *Vendor pushes*; ADR 0078); the customer emails' slice left: the receipt, next,
-   grilled 2026-12-21, its decisions and specs in `docs/RECEIPT-SPECS.md`; a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
+   *Customer emails*, *Vendor pushes*; ADR 0078); left: a payment captured by hand told to the vendor by push and by email; the setup's *Installer l'application* and *Autoriser les notifications*, locked on an iPhone until the app is
    installed (decided 2026-12-05; frames 17, 18)
 
 Held for a trigger:
