@@ -1,10 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { Amount, CollectionCode, CustomerEmailsUnreachableError, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { Amount, CollectionCode, CustomerEmailsUnreachableError, IdentifiedSeller, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, Receipt, ReceiptIssued, ReceiptIssuedSnapshot, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
+import { CustomerEmailWords } from './brevo-email';
+import { EmailPage } from './email-page';
 import { BrevoKey } from './brevo-key';
 import { OrderEndedEmail } from './order-ended-email';
 import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
@@ -41,6 +43,33 @@ const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCod
 const orderRefunded = (refundId = 're_full'): OrderRefunded => new OrderRefunded(new RefundEmail(orderEmail(), new RefundId(refundId), new Amount(1850)));
 
 const refundMade = (refundId = 're_part'): RefundMade => new RefundMade(new RefundEmail(orderEmail(), new RefundId(refundId), new Amount(450)));
+
+const receiptIssued = (): ReceiptIssued =>
+  new ReceiptIssued(
+    orderEmail(),
+    new IdentifiedSeller({ legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012' }),
+    new Receipt({ number: 3, placedAt: '2026-11-21T11:42:00.000Z', lines: [{ dishId: 'dish-a', name: 'Dish', quantity: 2, unitPrice: 1100, vatBasisPoints: 1000 }] }),
+  );
+
+class ReceiptIssuedEmail implements CustomerEmailWords {
+  private readonly page: EmailPage;
+
+  constructor(private readonly issued: ReceiptIssuedSnapshot) {
+    this.page = new EmailPage('Reçu', [], 'Voir ma commande', issued.statusPage);
+  }
+
+  subject(): string {
+    return `Reçu · ${this.issued.stall.name}`;
+  }
+
+  text(): string {
+    return this.page.text();
+  }
+
+  html(): string {
+    return this.page.html();
+  }
+}
 
 describe('BrevoCustomerEmails on FakeBrevo', () => {
   let brevo: FakeBrevo;
@@ -130,6 +159,11 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
       kind: 'refund-made',
       send: (emails: BrevoCustomerEmails) => emails.refundMade(refundMade()),
       email: new RefundMadeEmail(refundMade().value()),
+    },
+    {
+      kind: 'receipt-issued',
+      send: (emails: BrevoCustomerEmails) => emails.receiptIssued(receiptIssued()),
+      email: new ReceiptIssuedEmail(receiptIssued().value()),
     },
   ])('sends the $kind email from the stall’s name under a key of its own, apart from the same order’s received email', async ({ kind, send, email }) => {
     await emails.orderReceived(orderReceived());
