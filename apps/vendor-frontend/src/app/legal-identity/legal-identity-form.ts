@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 import { applyWhen, form, FormField, validate } from '@angular/forms/signals';
 import { LegalIdentityFacade } from './legal-identity.facade';
-import { isSiret } from './siret';
+import { groupedSiret, isSiret } from './siret';
 import { MediatorSite } from './mediator-site';
 import { LegalIdentityView } from './legal-identity';
 import { StorefrontFacade } from '../storefront/storefront.facade';
@@ -321,7 +321,8 @@ export class LegalIdentityForm {
   }
 
   protected lookUp(event: Event): void {
-    const siret = (event.target as HTMLInputElement).value;
+    const siret = groupedSiret((event.target as HTMLInputElement).value);
+    this.model.update((typed) => ({ ...typed, siret }));
     if (isSiret(siret)) {
       this.legalIdentity.lookUpCompany(siret.replace(/\s/g, ''));
     }
@@ -336,7 +337,7 @@ export class LegalIdentityForm {
     const value = this.fields().value();
     const company = value.structure === 'company';
     this.legalIdentity.save({
-      siret: value.siret,
+      siret: value.siret.replace(/\s/g, ''),
       legalName: value.legalName,
       street: value.street,
       codePostal: value.codePostal,
@@ -358,7 +359,7 @@ type IdentityModel = ReturnType<typeof modelOf>;
 
 function modelOf(identity: LegalIdentityView | null | undefined, storefrontPhone: string) {
   return {
-    siret: identity?.siret ?? '',
+    siret: groupedSiret(identity?.siret ?? ''),
     legalName: identity?.legalName ?? '',
     street: identity?.street ?? '',
     codePostal: identity?.codePostal ?? '',

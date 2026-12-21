@@ -4,6 +4,7 @@ import { FakeLegalIdentityFacade } from './fake.legal-identity.facade';
 import { FakeStorefrontFacade } from '../storefront/fake.storefront.facade';
 
 const SIRET = '73282932000074';
+const SIRET_IN_GROUPS = '732 829 320 00074';
 
 // An entrepreneur individuel's details: all the form asks of one but the TVA regime and the médiateur.
 const individual: VendorDetails = {
@@ -150,7 +151,7 @@ describe('LegalIdentityForm', () => {
     });
     page.detectChanges();
 
-    expect(page.siretField()).toHaveValue(SIRET);
+    expect(page.siretField()).toHaveValue(SIRET_IN_GROUPS);
     expect(page.legalNameField()).toHaveValue('Margaux SARL');
     expect(page.streetField()).toHaveValue('12 rue des Halles');
     expect(page.codePostalField()).toHaveValue('69004');
@@ -225,7 +226,7 @@ describe('LegalIdentityForm', () => {
     legalIdentity.company.set({ legalName: 'MARGAUX SARL', street: '12 RUE DES HALLES', codePostal: '69004', town: 'LYON', individual: false });
     page.detectChanges();
 
-    expect(page.siretField()).toHaveValue(SIRET);
+    expect(page.siretField()).toHaveValue(SIRET_IN_GROUPS);
     expect(page.legalNameField()).toHaveValue('MARGAUX SARL');
     expect(page.streetField()).toHaveValue('12 RUE DES HALLES');
     expect(page.codePostalField()).toHaveValue('69004');
@@ -501,14 +502,14 @@ describe('LegalIdentityForm', () => {
     expect(legalIdentity.savedIdentity).toBeUndefined();
   });
 
-  it('accepts a SIRET typed with spaces', async () => {
+  it('saves the digits of a SIRET typed with spaces', async () => {
     const legalIdentity = new FakeLegalIdentityFacade();
     const page = await LegalIdentityFormPageObject.render({ legalIdentity });
-    page.fillIn(individual).chooseFranchise().enterSiret('732 829 320 00074').nameMediator();
+    page.fillIn(individual).chooseFranchise().enterSiret(SIRET_IN_GROUPS).nameMediator();
 
     page.save();
 
-    expect(legalIdentity.savedIdentity?.siret).toBe('732 829 320 00074');
+    expect(legalIdentity.savedIdentity?.siret).toBe(SIRET);
   });
 
   it('will not save a médiateur named without its site', async () => {
