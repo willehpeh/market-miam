@@ -11,11 +11,17 @@ import { OrderSound } from './order-sound';
         <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
         <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
       </svg>
-      <span class="grow">Son à chaque commande</span>
+      @if (sound.isArmed()()) {
+        <span class="grow">Son à chaque commande</span>
+      } @else {
+        <span id="order-sound-warning" class="grow font-bold">Touchez l’écran pour activer le son</span>
+      }
       <input
         type="checkbox"
         role="switch"
         class="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-line-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-6 before:rounded-full before:bg-white before:transition-transform checked:bg-brand checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        aria-label="Son à chaque commande"
+        [attr.aria-describedby]="sound.isArmed()() ? null : 'order-sound-warning'"
         [checked]="!sound.isMuted()()"
       />
     </label>
