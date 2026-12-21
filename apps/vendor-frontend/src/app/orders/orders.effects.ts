@@ -2,11 +2,13 @@ import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, pairwise, switchMap, takeUntil, tap, timer } from 'rxjs';
+import { catchError, exhaustMap, filter, groupBy, ignoreElements, interval, map, mergeMap, of, pairwise, startWith, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderSound } from './order-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
 import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, ordersFeature } from './orders.state';
+
+const SECONDS_BETWEEN_SOUNDS = 30;
 
 @Injectable()
 export class OrdersEffects {
@@ -37,6 +39,7 @@ export class OrdersEffects {
       this.store.select(ordersFeature.selectOrdersToAnswer).pipe(
         pairwise(),
         filter(([before, now]) => now.hasNewSince(before)),
+        switchMap(() => interval(SECONDS_BETWEEN_SOUNDS * 1000).pipe(startWith(undefined))),
         tap(() => this.sound.play()),
       ),
     { dispatch: false },
