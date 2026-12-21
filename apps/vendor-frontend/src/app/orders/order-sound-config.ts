@@ -23,11 +23,19 @@ import { OrderSound } from './order-sound';
         aria-label="Son à chaque commande"
         [attr.aria-describedby]="sound.isArmed()() ? null : 'order-sound-warning'"
         [checked]="!sound.isMuted()()"
-        (change)="sound.mute()"
+        (change)="switchSound()"
       />
     </label>
   `,
 })
 export class OrderSoundConfig {
   protected readonly sound = inject(OrderSound);
+
+  protected switchSound(): void {
+    if (this.sound.isMuted()()) {
+      this.sound.unmute();
+    } else {
+      this.sound.mute();
+    }
+  }
 }
