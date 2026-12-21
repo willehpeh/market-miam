@@ -521,4 +521,13 @@ describe('LegalIdentityForm', () => {
 
     expect(legalIdentity.savedIdentity).toBeUndefined();
   });
+
+  it('saves a médiateur\'s site typed without its https:// with it', async () => {
+    const legalIdentity = new FakeLegalIdentityFacade();
+    const page = await LegalIdentityFormPageObject.render({ legalIdentity });
+
+    page.fillIn(individual).chooseFranchise().enterMediatorName('CM2C').enterMediatorUrl('www.cm2c.net').save();
+
+    expect(legalIdentity.savedIdentity?.mediatorUrl).toBe('https://www.cm2c.net');
+  });
 });
