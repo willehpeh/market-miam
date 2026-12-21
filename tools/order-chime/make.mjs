@@ -1,11 +1,15 @@
 import { writeFileSync } from 'node:fs';
 
 const RATE = 22050;
+const ROOT = 880;
+const FIFTH = ROOT * 2 ** (7 / 12);
+const HALF_STEP_ABOVE = ROOT * 2 ** (8 / 12);
 const NOTES = [
-  { hertz: 880, from: 0, seconds: 0.45 },
-  { hertz: 1174.66, from: 0.22, seconds: 0.7 },
+  { hertz: ROOT, from: 0, seconds: 0.4 },
+  { hertz: FIFTH, from: 0.18, seconds: 0.4 },
+  { hertz: HALF_STEP_ABOVE, from: 0.36, seconds: 0.75 },
 ];
-const SECONDS = 0.95;
+const SECONDS = 1.15;
 
 const samples = new Int16Array(Math.round(RATE * SECONDS));
 for (let index = 0; index < samples.length; index += 1) {
