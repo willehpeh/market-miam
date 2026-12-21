@@ -1,4 +1,6 @@
 import { VendorId } from '@market-miam/shared-kernel';
+import { PaymentAccountReading } from './payment-account-reading';
+import { NoSuchPaymentAccount } from './no-such-payment-account';
 import { CardPayments, CardPaymentsDisabled, CardPaymentsEnabled } from './card-payments';
 import { NothingDue } from './requirements';
 import { Details, DetailsAwaited, DetailsProvided } from './details';
@@ -58,11 +60,11 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
     }
   }
 
-  read(accountId: PaymentAccountId): Promise<PaymentAccount> {
+  read(accountId: PaymentAccountId): Promise<PaymentAccountReading> {
     return this.whenReachable(() => {
       const held = this.held.get(accountId.value());
       if (!held) {
-        throw new Error(`No payment account ${accountId.value()}`);
+        return Promise.resolve<PaymentAccountReading>(new NoSuchPaymentAccount());
       }
       return Promise.resolve(
         new PaymentAccount(

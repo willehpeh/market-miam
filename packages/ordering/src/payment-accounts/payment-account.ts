@@ -6,8 +6,9 @@ import { Requirements } from './requirements';
 import { Details } from './details';
 import { PaymentAccountId } from './payment-account-id';
 import { RegistrationId } from './registration-id';
+import { PaymentAccountReading } from './payment-account-reading';
 
-export class PaymentAccount {
+export class PaymentAccount implements PaymentAccountReading {
   constructor(
     private readonly vendor: VendorId,
     private readonly registration: RegistrationId,
@@ -27,6 +28,10 @@ export class PaymentAccount {
 
   accountId(): PaymentAccountId {
     return this.account;
+  }
+
+  observedBy(observe: (account: PaymentAccount) => Promise<void>): Promise<void> {
+    return observe(this);
   }
 
   describeTo(observer: PaymentAccountObserver, observedAt: Instant): void {

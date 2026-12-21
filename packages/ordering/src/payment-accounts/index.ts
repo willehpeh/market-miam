@@ -11,3 +11,5 @@ export * from './requirements';
 export * from './details';
 export * from './payment-account-observer';
 export * from './merchant-cannot-take-payments.error';
+export * from './payment-account-reading';
+export * from './no-such-payment-account';
