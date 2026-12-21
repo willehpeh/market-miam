@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Query } from '@nestjs/cqrs';
 import { Email, Instant, Url } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
-import { Amount, OrderId, OrderToAnswer, OrderToAnswerSnapshot, VendorEmails } from '@market-miam/ordering';
+import { Amount, OrderId, OrderToAnswer, VendorEmails } from '@market-miam/ordering';
 import { VendorId } from '@market-miam/shared-kernel';
 import { FindVendorLegalIdentity } from '@market-miam/vendors';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
 import { BrevoApi } from './brevo-api';
-import { CustomerEmailWords } from './brevo-email';
 import { BrevoKey } from './brevo-key';
-import { EmailPage } from './email-page';
+import { BrevoVendorEmails } from './brevo-vendor-emails';
+import { OrderToAnswerEmail } from './order-to-answer-email';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -25,38 +25,6 @@ class StubQueryGateway implements QueryGateway {
   async execute<R>(query: Query<R>): Promise<R> {
     const known = isDeepStrictEqual(query, new FindVendorLegalIdentity('vendor-1')) && this.legalContact !== undefined;
     return (known ? { contactEmail: this.legalContact } : undefined) as R;
-  }
-}
-
-class OrderToAnswerEmail implements CustomerEmailWords {
-  private readonly page: EmailPage;
-
-  constructor(toAnswer: OrderToAnswerSnapshot) {
-    this.page = new EmailPage('Nouvelle commande', [], 'Répondre à la commande', toAnswer.liveScreen);
-  }
-
-  subject(): string {
-    return 'Nouvelle commande';
-  }
-
-  text(): string {
-    return this.page.text();
-  }
-
-  html(): string {
-    return this.page.html();
-  }
-}
-
-class BrevoVendorEmails implements VendorEmails {
-  constructor(
-    readonly api: BrevoApi,
-    readonly sender: Email,
-    readonly queries: QueryGateway,
-  ) {}
-
-  async orderToAnswer(): Promise<void> {
-    return;
   }
 }
 
