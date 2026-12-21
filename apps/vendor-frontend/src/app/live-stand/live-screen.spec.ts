@@ -1355,4 +1355,14 @@ describe('LiveScreen', () => {
 
     expect(wakeLock.keepsAwake()).toBe(false);
   });
+
+  it('keeps the phone’s screen awake again when the app comes back to the foreground', async () => {
+    const wakeLock = new FakeScreenWakeLock();
+    const page = await openHearing(new FakeOrderSound(), wakeLock);
+    wakeLock.release();
+
+    page.comeBackToTab();
+
+    expect(wakeLock.keepsAwake()).toBe(true);
+  });
 });
