@@ -2,10 +2,12 @@ import { Injectable, signal, Signal } from '@angular/core';
 import { fromEvent, take } from 'rxjs';
 import { OrderSound } from './order-sound';
 
+const MUTED = 'order-sound-muted';
+
 @Injectable()
 export class AudioOrderSound implements OrderSound {
   private readonly armed = signal(false);
-  private readonly muted = signal(false);
+  private readonly muted = signal(localStorage.getItem(MUTED) !== null);
 
   constructor() {
     fromEvent(document, 'pointerdown')
@@ -23,5 +25,10 @@ export class AudioOrderSound implements OrderSound {
 
   isMuted(): Signal<boolean> {
     return this.muted;
+  }
+
+  mute(): void {
+    localStorage.setItem(MUTED, 'yes');
+    this.muted.set(true);
   }
 }

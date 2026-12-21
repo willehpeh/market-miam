@@ -23,6 +23,7 @@ import { OrderSound } from './order-sound';
         aria-label="Son à chaque commande"
         [attr.aria-describedby]="sound.isArmed()() ? null : 'order-sound-warning'"
         [checked]="!sound.isMuted()()"
+        (change)="sound.mute()"
       />
     </label>
   `,
