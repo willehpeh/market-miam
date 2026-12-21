@@ -218,6 +218,19 @@ describe('Emails Customers', () => {
     }]);
   });
 
+  it.each([
+    { ended: 'handed over without its code', ending: orderCollectedWithoutCode(), beside: 'order-handed-over-without-code' },
+    { ended: 'not collected at the day’s end', ending: orderNotCollected(), beside: 'order-left-uncollected' },
+  ])('issues a receipt for an order $ended too, beside that ending’s own email', async ({ ending, beside }) => {
+    sellers.identify({ vendorId: 'vendor-id', legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012' });
+    given(orderPlaced({ number: 3 }), orderAccepted(), paymentTaken(), ending);
+
+    await subscription.poll();
+
+    expect(emails.sent('receipt-issued')).toEqual([expect.objectContaining({ orderId: 'order-id', receipt: expect.objectContaining({ number: 3 }) })]);
+    expect(emails.sent(beside)).toHaveLength(1);
+  });
+
   it('tells the customer of an order left uncollected that its stall recorded no hand-over, at the address it was placed with', async () => {
     given(orderPlaced({ customerEmail: 'marie@example.test' }), orderAccepted(), paymentTaken(), orderNotCollected());
 
