@@ -17,6 +17,19 @@ export class Paragraph implements EmailBlock {
   }
 }
 
+export class Listing implements EmailBlock {
+  constructor(private readonly rows: string[]) {}
+
+  text(): string {
+    return this.rows.join('\n');
+  }
+
+  html(): string {
+    const rows = this.rows.map((row) => SafeHtml.of`<tr><td style="font-size:15px;line-height:1.5;">${row}</td></tr>`);
+    return [...rows, '<tr><td style="padding-bottom:12px;"></td></tr>'].join('\n');
+  }
+}
+
 export class CodeBlock implements EmailBlock {
   constructor(
     private readonly label: string,
