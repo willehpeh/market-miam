@@ -18,6 +18,10 @@ export class FakeOrderSound implements OrderSound {
     this.muted.set(true);
   }
 
+  unmute(): void {
+    this.muted.set(false);
+  }
+
   isArmed(): Signal<boolean> {
     return this.armed;
   }

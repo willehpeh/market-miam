@@ -54,6 +54,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('switch');
   }
 
+  switchSound(): this {
+    return this.press(screen.getByRole('switch'));
+  }
+
   header(): HTMLElement {
     return screen.getByRole('heading', { level: 1 });
   }
