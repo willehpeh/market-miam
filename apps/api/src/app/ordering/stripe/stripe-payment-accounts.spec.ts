@@ -15,10 +15,9 @@ import { FakeStripe } from '../../testing/fake-stripe';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
+import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
-
-class AccountReadRefusedByStripeError extends Error {}
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 
