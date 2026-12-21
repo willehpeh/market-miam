@@ -6,8 +6,10 @@ import {
   DetailsProvided,
   InformationDue,
   Onboarding,
+  NoSuchPaymentAccount,
   NothingDue,
   PaymentAccount,
+  PaymentAccountReading,
   PaymentAccountId,
   PaymentAccounts,
   Registration,
@@ -28,6 +30,8 @@ const CATERER = '5811';
 const TOKEN_ERRORS = ['token_expired', 'token_already_used'];
 
 type StripeError = { error: { code: string } };
+
+type StripeInvalidFields = { error: { invalid_fields?: { field: string }[] } };
 
 type StripeAccountPage = { data: { metadata: { registrationId?: string } }[]; next_page_url: string | null };
 
@@ -84,10 +88,14 @@ export class StripePaymentAccounts implements PaymentAccounts {
     return new Url(url);
   }
 
-  async read(accountId: PaymentAccountId): Promise<PaymentAccount> {
+  async read(accountId: PaymentAccountId): Promise<PaymentAccountReading> {
     const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
     if (!response.ok) {
-      throw new AccountReadRefusedByStripeError(response.status, await response.text());
+      const answer = await response.text();
+      if (this.refusesTheIdAsNoAccounts(response.status, answer)) {
+        return new NoSuchPaymentAccount();
+      }
+      throw new AccountReadRefusedByStripeError(response.status, answer);
     }
     const { metadata, configuration, requirements } = (await response.json()) as StripeAccount;
     const dueBy = requirements.summary?.minimum_deadline?.time;
@@ -99,6 +107,14 @@ export class StripePaymentAccounts implements PaymentAccounts {
       dueBy ? new InformationDue(dueBy) : new NothingDue(),
       requirements.entries.some((entry) => entry.awaiting_action_from === 'user') ? new DetailsAwaited() : new DetailsProvided(),
     );
+  }
+
+  private refusesTheIdAsNoAccounts(status: number, answer: string): boolean {
+    if (status !== 400) {
+      return false;
+    }
+    const { error } = JSON.parse(answer) as StripeInvalidFields;
+    return (error.invalid_fields ?? []).some(({ field }) => field === 'id');
   }
 
   private accountFor({ vendorId, registrationId, accountToken, businessUrl }: Registration): object {
