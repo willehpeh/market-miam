@@ -124,11 +124,17 @@ describe('A market day at Sceaux, three vendors at once', () => {
   });
 
   it('emails each customer that their stall received the order, under the stall’s name, replies going to its vendor', async () => {
-    const sent = await eventually(async () => production.brevo.sent(), (emails) => emails.length === names.length);
+    const sent = await eventually(async () => production.brevo.sent().filter(({ tags }) => tags?.includes('order-received')), (emails) => emails.length === names.length);
 
     expect(sent.map(({ to: [{ email }], sender, replyTo }) => [email, sender.name, replyTo?.email]).sort()).toEqual(
       names.map((name) => [customers[name].email, stalls[customers[name].stall].name, stalls[customers[name].stall].email]).sort(),
     );
+  });
+
+  it('emails each stall’s vendor, under Market Miam’s name, every order to answer', async () => {
+    const sent = await eventually(emailsSent('order-to-answer'), (emails) => emails.length === names.length);
+
+    expect(sent.sort()).toEqual(names.map((name) => [stalls[customers[name].stall].email, 'Market Miam']).sort());
   });
 
   it('cancels the order its customer gives up before the stall answers, releasing its hold', async () => {
