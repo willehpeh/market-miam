@@ -6,6 +6,7 @@ import {
   CardPaymentsEnabled,
   DetailsAwaited,
   DetailsProvided,
+  NoSuchPaymentAccount,
   NothingDue,
   PaymentAccount,
   PaymentAccountId,
@@ -104,6 +105,11 @@ export function paymentAccountsContract(name: string, create: () => PaymentAccou
       expect(account).toStrictEqual(
         new PaymentAccount(new VendorId('vendor-1'), new RegistrationId(registrationId), new PaymentAccountId(accountId), new CardPaymentsDisabled(), new NothingDue(), new DetailsAwaited()),
       );
+    });
+    it('reads an ID that is no account\'s as no such payment account', async () => {
+      const { accounts } = await create();
+
+      expect(await accounts.read(new PaymentAccountId('person_test_1'))).toStrictEqual(new NoSuchPaymentAccount());
     });
     it('reads an onboarded account, awaiting nothing from the vendor, its card payments active', async () => {
       const { accounts, anOnboardedAccount } = await create();

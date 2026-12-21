@@ -114,6 +114,17 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+function refuseAsNoAccountId(res: ServerResponse, id: string): void {
+  const message = `Provided account id ${id} must be valid.`;
+  send(res, 400, {
+    error: {
+      code: 'invalid_fields',
+      message: `Some fields in the request were invalid: 'id: ${message}'`,
+      invalid_fields: [{ field: 'id', message }],
+    },
+  });
+}
+
 function refuseAccess(res: ServerResponse, accountId: string): void {
   send(res, 403, { error: { code: 'forbidden', message: `The provided key does not have permission to access account ${accountId}.` } });
 }
@@ -387,6 +398,9 @@ export class FakeStripe {
     }
     const accountId = /^\/v2\/core\/accounts\/([^/]+)$/.exec(url.pathname)?.[1];
     if (req.method === 'GET' && accountId) {
+      if (!accountId.startsWith('acct_')) {
+        return refuseAsNoAccountId(res, accountId);
+      }
       const account = this.accounts.find((held) => held.id === accountId);
       if (!account) {
         return refuseAccess(res, accountId);
