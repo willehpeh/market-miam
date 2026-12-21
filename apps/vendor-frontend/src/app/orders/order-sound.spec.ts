@@ -156,4 +156,14 @@ describe('The order sound', () => {
 
     expect(heard.sound.timesPlayed()).toBe(1);
   });
+
+  it('plays nothing while muted', () => {
+    const heard = new OrdersHeard();
+    heard.sound.mute();
+
+    heard.pollBrings('market-1', { orderId: 'order-1' });
+    vi.advanceTimersByTime(30_000);
+
+    expect(heard.sound.timesPlayed()).toBe(0);
+  });
 });
