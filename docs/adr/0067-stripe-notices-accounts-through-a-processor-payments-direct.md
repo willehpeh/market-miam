@@ -377,3 +377,12 @@ recorded had to stay readable; migration 0039 drops `market_day_views`' two paus
   `ConflictRetries`, one provider for both controllers; both commands only append, so a retry acts once, and the vendor
   app reads every 409 as a refusal. Rejected: the app retrying a 409 without `refused`, telling two 409s apart in every
   client; both, a retry inside a retry.
+- **Only an account's events are account updates, and an ID Stripe refuses as no account's is observed as nothing**
+  (2026-12-21). The accounts destination also delivered person and onboarding-link events, whose related object's ID
+  was read as an account's; Stripe refused the read and the processor retried it for good, holding back every update
+  after it. The webhook now records an update only when the related object's type is `v2.core.account`. A read that
+  Stripe answers with 400 `invalid_fields` on `id` answers `NoSuchPaymentAccount`, which the processor moves past;
+  every other refusal throws with Stripe's status and answer, a 403 above all, which a wrong key also gets. Checked
+  on the sandbox: Stripe answers 400 to an ID that is no account's and 403 to an account it does not hold, never 404.
+  Rejected: trimming the destination's event types alone, nothing in the code guarding the next sandbox; skipping
+  any 4xx, a wrong key then skipping every update in silence; moving the checkpoint by hand.
