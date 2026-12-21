@@ -1305,4 +1305,10 @@ describe('LiveScreen', () => {
 
     expect(sound.isMuted()()).toBe(false);
   });
+
+  it('warns of nothing while the order sound is muted, armed or not', async () => {
+    const page = await openHearing(muted(awaitingTheFirstTouch()));
+
+    expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
 });
