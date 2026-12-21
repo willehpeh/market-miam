@@ -54,4 +54,17 @@ describe('Checks Payment Accounts', () => {
       expect.objectContaining(registrationConfirmed()),
     ]);
   });
+
+  it('moves past a notice naming what is no payment account, to the next one', async () => {
+    store.seedWith(merchantStream(), [registrationStarted()], { vendorId: registration.vendorId });
+    store.seedWith(noticeStream('evt_test_0'), [updateDetected({ noticeId: 'evt_test_0', accountId: 'person_test_1' })]);
+    store.seedWith(noticeStream(), [updateDetected()]);
+
+    await subscribe(new InMemoryPaymentAccounts([account])).poll().catch(() => undefined);
+
+    expect(await store.load(merchantStream())).toEqual([
+      expect.objectContaining(registrationStarted()),
+      expect.objectContaining(registrationConfirmed()),
+    ]);
+  });
 });
