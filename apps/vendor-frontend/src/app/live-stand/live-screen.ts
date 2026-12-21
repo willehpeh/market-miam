@@ -22,11 +22,12 @@ import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
 import { OrdersPaused } from '../orders/orders-paused';
 import { OnlineOrdersPause } from '../orders/online-orders-pause';
+import { OrderSoundConfig } from '../orders/order-sound-config';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -55,6 +56,7 @@ import { OnlineOrdersPause } from '../orders/online-orders-pause';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
         </header>
+        <mm-order-sound-config />
         @if (ordersPaused()) {
           <mm-orders-paused [marketId]="marketDay.marketId()" />
         }
