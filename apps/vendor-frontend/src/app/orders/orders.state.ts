@@ -1,5 +1,6 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
 import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { OrdersToAnswer } from './orders-to-answer';
 import { OrderAct, VendorActs } from './vendor-acts';
 import { CodeAnswer, CodeEntry } from './code-entry';
 import { NO_PAUSE, OnlineOrdersPauseView } from './online-orders-pause';
@@ -78,6 +79,16 @@ export const ordersFeature = createFeature({
         selectListedAt,
         (listedAt) => (listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length,
       ),
+    selectOrdersToAnswer: createSelector(
+      selectListedAt,
+      (listedAt) =>
+        new OrdersToAnswer(
+          Object.values(listedAt)
+            .flat()
+            .filter((order) => new ListedOrder(order).awaitsAnswer())
+            .map((order) => order.orderId),
+        ),
+    ),
     selectCodeEntryOf: (marketId: string) => createSelector(selectCodeEntries, (codeEntries): CodeEntry | undefined => codeEntries[marketId]),
     selectFailureOf: (marketId: string) => createSelector(selectFailedAt, (failedAt) => failedAt[marketId] ?? false),
   }),

@@ -1,16 +1,17 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, switchMap, takeUntil, tap, timer } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { catchError, exhaustMap, filter, groupBy, ignoreElements, map, mergeMap, of, pairwise, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { Orders } from './orders';
-import { ListedOrder } from './listed-order';
 import { OrderSound } from './order-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders } from './orders.state';
+import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, ordersFeature } from './orders.state';
 
 @Injectable()
 export class OrdersEffects {
   private readonly actions$ = inject(Actions);
+  private readonly store = inject(Store);
   private readonly orders = inject(Orders);
   private readonly sound = inject(OrderSound);
 
@@ -33,9 +34,9 @@ export class OrdersEffects {
 
   playOrderSound$ = createEffect(
     () =>
-      this.actions$.pipe(
-        ofType(LoadTodaysOrdersSuccess),
-        filter(({ orders }) => orders.some((order) => new ListedOrder(order).awaitsAnswer())),
+      this.store.select(ordersFeature.selectOrdersToAnswer).pipe(
+        pairwise(),
+        filter(([before, now]) => now.hasNewSince(before)),
         tap(() => this.sound.play()),
       ),
     { dispatch: false },
