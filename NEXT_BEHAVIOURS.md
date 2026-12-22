@@ -58,8 +58,18 @@ As of 2026-12-21.
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* left from the vendor app's tablet layout (landed 2026-12-22), for the owner: the switch to columns at 1024 px and on
-  rotation to try on a real tablet, never run in a browser; the other screens' 640 px cap to look at
+* the vendor's live screen on a tablet, on hold (owner, 2026-12-22). The three columns landed that day read as far
+  too busy; so did orders beside dishes, two order columns with the dishes in a tab, and tabs at every width, all
+  being the phone's cards rearranged. Direction the owner liked, drawn from scratch: a queue and a detail. Left, a
+  narrow queue of rows (number, first name, dish count and total, minutes left or payment state), À répondre above
+  À remettre, Remises folded. Right, one pane: while an order awaits an answer, the oldest one by itself, large,
+  with Refuser and Accepter (one tap), the next one named under them; when none awaits, the code keypad, open (no
+  tap), "Saisir un code" staying in the bar meanwhile; a tap on a row shows that order. The dishes behind a button
+  in the bar. Rejected: tickets on a rail; a keypad always docked as a third zone; Accepter on the queue's rows.
+  Still open: whether the owner agrees the pane's two states; what a new order does while a code is being typed
+  (proposed: it waits, never taking the pane); what a tap on a row does and how to get back; where the dishes go;
+  whether the three columns leave `main` meanwhile. Never run in a browser: `WebViewport`'s switch at 1024 px and
+  on rotation; the other screens' 640 px cap to look at
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
@@ -86,8 +96,6 @@ Held for a trigger:
   comes first)
 * ordering again from an order's ending, the basket refilled without the dish that sold out — when customers ask, or
   abandoned endings show in the numbers (decided 2026-12-22)
-* the code keypad always in view on the tablet's live screen, docked beside the columns — once a vendor has used the
-  columns and codes are entered constantly (decided 2026-12-22)
 * a directive fitting the storefront's status line to one line by measuring it — when a real line still wraps with
   the short wording and the scaling type (decided 2026-12-22)
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and
