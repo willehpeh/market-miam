@@ -54,6 +54,8 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
+* left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+  iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
 * left from the storefront's redesign (landed 2026-12-22), for the owner: the parallax to judge by eye on a phone; the
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
@@ -83,7 +85,6 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-0. the keypad's answer to a code, being built (`docs/CODE-VERDICT-SPECS.md`): a correct code shows almost nothing today
 1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
