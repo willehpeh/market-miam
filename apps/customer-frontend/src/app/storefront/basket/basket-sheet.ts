@@ -20,7 +20,7 @@ import { PricedLine } from './priced-line';
   template: `
     <app-bottom-sheet labelledBy="basket-title" (closed)="leave()">
       <ng-template>
-    <div class="px-5 py-6 lg:px-8 lg:py-10">
+    <div class="px-5 pt-5 pb-6">
       <h2 id="basket-title" class="text-2xl font-bold tracking-tight text-ink">Votre panier</h2>
       @if (basket.lines().length) {
         @if (ordering.unsent()) {
@@ -36,9 +36,9 @@ import { PricedLine } from './priced-line';
         } @else if (ordering.refused() && !ordering.paused()) {
           <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
-        <ul class="mt-6">
+        <ul class="mt-3">
           @for (line of basket.lines(); track line.key()) {
-            <li class="border-b-2 border-dashed border-line py-4">
+            <li class="border-b border-line py-3">
               <app-basket-line-row
                 [line]="line"
                 [atTheCap]="raisingOverCap(line)"
@@ -48,7 +48,7 @@ import { PricedLine } from './priced-line';
             </li>
           }
         </ul>
-        <p class="mt-6 flex items-baseline justify-between gap-4 text-2xl font-bold text-ink">
+        <p class="mt-3 flex items-baseline justify-between gap-4 text-lg font-bold text-ink">
           <span>Total TTC</span>
           <span>{{ basket.total().label() }}</span>
         </p>
@@ -58,8 +58,8 @@ import { PricedLine } from './priced-line';
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
-        <form id="basket-order" class="mt-6" novalidate (submit)="order($event, terms)">
-          <div class="mb-6">
+        <form id="basket-order" class="mt-5" novalidate (submit)="order($event, terms)">
+          <div class="mb-5">
             <label for="customer-name" class="block text-base font-semibold text-ink">
               Votre prénom <span class="font-normal text-ink-soft">(facultatif)</span>
             </label>
@@ -81,7 +81,7 @@ import { PricedLine } from './priced-line';
             <input
               #terms
               type="checkbox"
-              class="mt-1 size-5 shrink-0 accent-brand"
+              class="mt-1 size-5 shrink-0 scroll-mb-28 accent-brand"
               [formField]="checkout.accepted"
               [attr.aria-invalid]="termsRefused()"
               [attr.aria-describedby]="termsRefused() ? 'withdrawal terms-refused' : 'withdrawal'"
