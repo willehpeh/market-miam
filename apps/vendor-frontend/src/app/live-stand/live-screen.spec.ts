@@ -555,29 +555,20 @@ describe('LiveScreen', () => {
     expect(page.saysTheCodeIsBeingChecked()).toBe(true);
   });
 
-  it('shows the order a code hands over, its number and dishes, the keypad emptied', async () => {
+  const LEAS_CURRY = { number: 12, customerName: 'Léa', lines: [{ name: 'Curry de légumes', quantity: 1 }] };
+
+  it('turns into a confirmation of the order a right code hands over, its first name and dishes, the keys gone', async () => {
     const orders = todaysOrders({ number: 12, state: 'paid' });
-    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    orders.answeringCode('123456', { outcome: 'collected', order: LEAS_CURRY });
     const page = await openOnATradingDay(orders);
 
     page.openKeypad().typeCode('123456');
 
-    expect(page.queryFoundOrder()).toHaveTextContent('n° 12 · remise');
-    expect(page.queryFoundOrder()).toHaveTextContent('1 × Curry de légumes');
-    expect(page.codeTyped()).toHaveTextContent(/^$/);
-  });
-
-  it('starts a new code with the next digit, the last order no longer shown, the keypad still open', async () => {
-    const orders = todaysOrders({ number: 12, state: 'paid' });
-    orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
-    const page = await openOnATradingDay(orders);
-    page.openKeypad().typeCode('123456');
-
-    page.typeCode('6');
-
-    expect(page.queryFoundOrder()).toBeNull();
-    expect(page.codeTyped()).toHaveTextContent(/^6$/);
-    expect(page.queryKeypad()).toBeInTheDocument();
+    const verdict = page.queryVerdictOn(12);
+    expect(verdict).toHaveTextContent('Léa');
+    expect(verdict).toHaveTextContent('1 × Curry de légumes');
+    expect(page.queryKey('1')).toBeNull();
+    expect(within(verdict as HTMLElement).getAllByRole('button')).toHaveLength(1);
   });
 
   it('says an order was already handed over, its digits cleared', async () => {
