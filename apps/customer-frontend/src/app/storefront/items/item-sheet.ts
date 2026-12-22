@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
+import { SheetActions } from '../../core/sheet-actions';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { FormatChoice } from './format-choice';
@@ -16,11 +17,12 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
+  imports: [BottomSheet, SheetActions, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
+          <div class="p-5 pt-12">
           @if (item.photo; as photo) {
             <!-- Same srcset as the card, so this is usually a cache hit on the photo the
                  card already loaded. sizes: the sheet's max-w-xl minus its p-5. -->
@@ -62,6 +64,11 @@ const nothing = (): void => undefined;
           <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
           <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
           <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
+          </div>
+        }
+      </ng-template>
+      <ng-template appSheetActions>
+        @if (item(); as item) {
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (draft()?.soldOut) {

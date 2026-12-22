@@ -13,6 +13,7 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { DragToDismiss } from './drag-to-dismiss';
+import { SheetActions } from './sheet-actions';
 
 @Component({
   selector: 'app-bottom-sheet',
@@ -91,7 +92,7 @@ import { DragToDismiss } from './drag-to-dismiss';
     <dialog
       #dialog
       [attr.aria-labelledby]="labelledBy()"
-      class="bottom-sheet mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-3xl bg-canvas p-0 sm:mb-auto sm:mt-auto sm:rounded-3xl"
+      class="bottom-sheet mx-auto mb-0 mt-auto w-full max-w-xl rounded-t-3xl bg-canvas p-0 overflow-hidden sm:mb-auto sm:mt-auto sm:rounded-3xl"
       [class.closing]="closing()"
       [style]="dragStyle()"
       (click)="dismissOnBackdrop($event)"
@@ -99,19 +100,26 @@ import { DragToDismiss } from './drag-to-dismiss';
       (transitionend)="onSlideEnd($event)"
     >
       @if (shown()) {
-        <div
-          class="h-[80dvh] overflow-y-auto overscroll-y-none p-5 pt-2 sm:h-auto sm:max-h-[85dvh] sm:pt-5"
-          [appDragToDismiss]="dialog"
-          (dragTo)="dragOffset.set($event)"
-          (dismissed)="close()"
-        >
+        <div class="flex max-h-[90dvh] flex-col sm:max-h-[85dvh]">
           <button type="button" aria-label="Fermer" (click)="close()" class="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
-          <div class="-mt-1 mb-2 flex cursor-grab justify-center py-2 sm:hidden">
-            <span class="h-1.5 w-10 rounded-pill bg-line-strong"></span>
+          <div
+            class="min-h-0 flex-1 overflow-y-auto overscroll-y-none"
+            [appDragToDismiss]="dialog"
+            (dragTo)="dragOffset.set($event)"
+            (dismissed)="close()"
+          >
+            <div class="absolute inset-x-0 top-0 z-10 flex cursor-grab justify-center py-2 sm:hidden">
+              <span class="h-1.5 w-10 rounded-pill bg-white/80 shadow-soft"></span>
+            </div>
+            <ng-container [ngTemplateOutlet]="content()" />
           </div>
-          <ng-container [ngTemplateOutlet]="content()" />
+          @if (actions(); as actions) {
+            <div role="group" aria-label="Actions" class="border-t border-line px-5 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+              <ng-container [ngTemplateOutlet]="actions.template" />
+            </div>
+          }
         </div>
       }
     </dialog>
@@ -121,6 +129,7 @@ export class BottomSheet {
   readonly labelledBy = input.required<string>();
   readonly closed = output();
   protected readonly content = contentChild.required(TemplateRef);
+  protected readonly actions = contentChild(SheetActions);
   // The dialog element survives between openings, and an <img> keeps its old pixels on a src
   // change until the new photo decodes. Tearing the content down on close means the next
   // open builds a fresh <img> and a fresh scroller — no previous content's photo while the new
