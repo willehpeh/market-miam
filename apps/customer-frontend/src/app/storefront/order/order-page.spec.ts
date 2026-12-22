@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/angular';
+import { MarketViewModel } from '../storefront-view-model';
 import { FakeOrderFacade } from './fake.order.facade';
 import { OrderPageObject, storefrontNamed } from './order-page.page-object';
 
@@ -11,9 +12,17 @@ const LINES = [
 
 const AWAITING_ANSWER = { state: 'awaiting-answer', answerBy: '2026-06-23T10:52:00.000Z', minutesToAnswer: 7, lines: LINES, total: 3800 } as const;
 
+const PAID = { state: 'paid', code: '123456', lines: LINES, total: 3800 } as const;
+
+const BELLEVILLE_TODAY: MarketViewModel = {
+  marketId: 'belleville', date: '2026-06-23', weekday: 'MAR', day: '23', month: 'JUIN', marketName: 'Marché de Belleville', hours: '8h – 13h',
+  address: 'Paris', cancelled: false, inProgress: true, place: 'Marché de Belleville, Paris', town: 'Paris', fullDate: 'mardi 23 juin',
+  opensToday: false, closesAt: '13h', items: [],
+};
+
 describe('OrderPage', () => {
-  const open = (order = new FakeOrderFacade()): Promise<OrderPageObject> =>
-    OrderPageObject.render({ address: ORDER_PAGE, order, storefront: storefrontNamed('Chez Marie') });
+  const open = (order = new FakeOrderFacade(), markets: MarketViewModel[] = []): Promise<OrderPageObject> =>
+    OrderPageObject.render({ address: ORDER_PAGE, order, storefront: storefrontNamed('Chez Marie', markets) });
 
   it('follows the order its address names', async () => {
     const order = new FakeOrderFacade();
@@ -67,6 +76,12 @@ describe('OrderPage', () => {
     await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
 
     expect(screen.getByText('12 34 56')).toBeInTheDocument();
+  });
+
+  it('describes the code by where to show it and until when, from the storefront’s day', async () => {
+    await open(new FakeOrderFacade().holding(PAID), [BELLEVILLE_TODAY]);
+
+    expect(screen.getByText('12 34 56')).toHaveAccessibleDescription(/Belleville.*13h/);
   });
 
   it.each([

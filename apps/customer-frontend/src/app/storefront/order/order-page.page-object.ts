@@ -5,6 +5,7 @@ import { BasketFacade } from '../basket/basket.facade';
 import { FakeBasketFacade } from '../basket/fake.basket.facade';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
+import { MarketViewModel } from '../storefront-view-model';
 import { FakeOrderFacade } from './fake.order.facade';
 import { OrderAddress } from './order';
 import { OrderFacade } from './order.facade';
@@ -92,7 +93,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 }
 
-export function storefrontNamed(name: string): FakeStorefrontFacade {
+export function storefrontNamed(name: string, upcomingMarkets: MarketViewModel[] = []): FakeStorefrontFacade {
   const storefront = new FakeStorefrontFacade();
   storefront.holding({
     status: 'published',
@@ -104,7 +105,7 @@ export function storefrontNamed(name: string): FakeStorefrontFacade {
     coverReference: null,
     socialImageUrl: null,
     items: [],
-    upcomingMarkets: [],
+    upcomingMarkets,
   });
   return storefront;
 }
