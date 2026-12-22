@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { AnsweredCode } from './code-entry';
+import { CodeVerdict } from './code-verdict';
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
@@ -9,6 +10,7 @@ const CODE_LENGTH = 6;
 @Component({
   selector: 'mm-code-keypad',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [CodeVerdict],
   host: { class: 'sticky bottom-4 mt-6 block' },
   template: `
     <button type="button" class="w-full" (click)="keypad.showModal()">Saisir un code</button>
@@ -16,8 +18,13 @@ const CODE_LENGTH = 6;
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
         <div class="flex items-center justify-between">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>
-          <button type="button" class="quiet" (click)="keypad.close()">Fermer</button>
+          @if (!orderToHandOver()) {
+            <button type="button" class="quiet" (click)="keypad.close()">Fermer</button>
+          }
         </div>
+        @if (orderToHandOver(); as order) {
+          <mm-code-verdict [order]="order" (closed)="keypad.close()" />
+        } @else {
         <div aria-live="polite" class="flex min-h-32 flex-col justify-end">
           @if (checking()) {
             <p role="status" class="text-center text-ink-soft">Vérification…</p>
@@ -85,6 +92,7 @@ const CODE_LENGTH = 6;
           <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type('0')">0</button>
           <button type="button" class="quiet h-16" [disabled]="checking()" (click)="erase()">Effacer</button>
         </div>
+        }
       </div>
     </dialog>
   `,
@@ -103,6 +111,7 @@ export class CodeKeypad {
     return this.typed() === null && entry?.code === this.sent() ? new AnsweredCode(entry) : undefined;
   });
   protected readonly checking = computed(() => this.typed() === null && this.sent() !== '' && this.entry()() === undefined);
+  protected readonly orderToHandOver = computed(() => this.answer()?.orderToHandOver());
   private readonly shown = computed(() => this.typed() ?? (this.checking() || this.answer()?.keepsDigits() ? this.sent() : ''));
   protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 
