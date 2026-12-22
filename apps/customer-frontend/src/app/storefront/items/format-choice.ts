@@ -13,7 +13,7 @@ import { FormatSummary } from './format-summary';
       <div class="clear-left pt-1">
         @for (format of formats(); track format.id) {
           @let id = 'item-sheet-format-' + $index;
-          <label class="flex items-start gap-3 border-t border-line py-3" [class.cursor-pointer]="!format.soldOut">
+          <label class="mt-2 flex items-start gap-3 rounded-card border border-line bg-surface p-3 has-checked:border-brand has-checked:bg-brand-soft" [class.cursor-pointer]="!format.soldOut">
             <input
               type="radio"
               name="item-sheet-format"
