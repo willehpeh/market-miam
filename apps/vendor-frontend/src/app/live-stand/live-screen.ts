@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -28,7 +29,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders, NgTemplateOutlet],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -163,15 +164,23 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
                 </ul>
               </section>
             }
+            @if (inColumns()) {
+              <ng-container [ngTemplateOutlet]="editMenu" />
+            }
           </div>
         }
         </div>
 
-        @if (!marketDay.hasEnded()) {
-          <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
-            Modifier le menu
-          </a>
+        @if (!inColumns()) {
+          <ng-container [ngTemplateOutlet]="editMenu" />
         }
+        <ng-template #editMenu>
+          @if (!marketDay.hasEnded()) {
+            <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
+              Modifier le menu
+            </a>
+          }
+        </ng-template>
 
         @if (!marketDay.isAfterHours()) {
           @if (marketDay.isClosed()) {
