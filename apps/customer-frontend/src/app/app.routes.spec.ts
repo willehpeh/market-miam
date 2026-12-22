@@ -1,7 +1,7 @@
 import { FakeKeptBasket } from './storefront/basket/fake.kept-basket';
 import { KeptBasket } from './storefront/basket/kept-basket';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideRouter, Router, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { HttpBackend, HttpEvent, HttpRequest, HttpResponse, provideHttpClient } from '@angular/common/http';
 import { Meta, Title } from '@angular/platform-browser';
@@ -201,6 +201,21 @@ describe('storefront routes', () => {
     await navigateTo('/carte');
 
     expect(api.fetched).toEqual(['/api/public/storefront/acme']);
+  });
+
+  it('keeps the basket on the way to its sheet, and leads home once the sheet is closed', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+    harness.detectChanges();
+
+    await follow(screen.getByRole('link', { name: /^Panier/ }));
+    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toHaveTextContent('26,00 €');
+
+    screen.getByRole('button', { name: 'Fermer' }).click();
+    await new Promise((closed) => setTimeout(closed));
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/');
   });
 
   it('opens the CGV from the basket', async () => {
