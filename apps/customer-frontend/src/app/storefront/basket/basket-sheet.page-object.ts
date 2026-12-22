@@ -101,6 +101,11 @@ export class BasketSheetObject extends PageObject<BasketSheet> {
     return actions ? within(actions).queryAllByRole('button') : [];
   }
 
+  pinsWhatDescribesTheOrderButton(): boolean {
+    const description = document.getElementById(this.orderButton().getAttribute('aria-describedby') ?? '');
+    return screen.getByRole('group', { name: 'Actions' }).contains(description);
+  }
+
   total(): HTMLElement {
     return screen.getByText('Total TTC').parentElement as HTMLElement;
   }

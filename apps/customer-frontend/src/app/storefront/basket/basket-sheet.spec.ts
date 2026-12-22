@@ -250,6 +250,14 @@ describe('BasketSheet', () => {
     expect(page.orderButton()).toHaveAccessibleDescription(/11h20/);
   });
 
+  it('pins the pause’s note with the button it describes', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket, new FakeOrderingFacade(true).pauseOnlineOrders({ resumesAt: '11h20' }));
+
+    expect(page.pinsWhatDescribesTheOrderButton()).toBe(true);
+  });
+
   it('disables Commander while online orders are paused until resumed, described with no time', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
