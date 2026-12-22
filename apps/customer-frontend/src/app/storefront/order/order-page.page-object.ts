@@ -41,7 +41,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   lines(): HTMLElement[] {
-    return within(screen.getByRole('list')).getAllByRole('listitem');
+    return within(screen.getByRole('list', { name: 'Votre commande' })).getAllByRole('listitem');
   }
 
   currentStep(): number {
@@ -82,7 +82,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   hasLines(): boolean {
-    return screen.queryByRole('list') !== null;
+    return screen.queryByRole('list', { name: 'Votre commande' }) !== null;
   }
 }
 

@@ -54,3 +54,13 @@ export function frameOf(order: FollowedOrder): OrderFrame {
   }
   return FRAME_BY_STATE[order.state];
 }
+
+export type StepStatus = 'done' | 'current' | 'to-come';
+
+const STEPS_BY_FRAME: Partial<Record<OrderFrame, StepStatus[]>> = {
+  sending: ['current', 'to-come', 'to-come'],
+};
+
+export function stepsOf(frame: OrderFrame): StepStatus[] | null {
+  return STEPS_BY_FRAME[frame] ?? null;
+}
