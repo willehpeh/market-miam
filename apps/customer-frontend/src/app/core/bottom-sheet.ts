@@ -101,15 +101,15 @@ import { SheetActions } from './sheet-actions';
     >
       @if (shown()) {
         <div class="flex max-h-[90dvh] flex-col sm:max-h-[85dvh]">
-          <button type="button" aria-label="Fermer" (click)="close()" class="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
           <div
-            class="min-h-0 flex-1 overflow-y-auto overscroll-y-none"
+            class="relative min-h-0 flex-1 overflow-y-auto overscroll-y-none"
             [appDragToDismiss]="dialog"
             (dragTo)="dragOffset.set($event)"
             (dismissed)="close()"
           >
+            <button type="button" aria-label="Fermer" (click)="close()" class="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft">
+              <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
             <div class="absolute inset-x-0 top-0 z-10 flex cursor-grab justify-center py-2 sm:hidden">
               <span class="h-1.5 w-10 rounded-pill bg-white/80 shadow-soft"></span>
             </div>
