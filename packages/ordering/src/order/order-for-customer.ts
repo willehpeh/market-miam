@@ -3,7 +3,10 @@ import { RefusalReason } from './refusal-reason';
 
 type StateWithCode = 'paid' | 'not-collected';
 
-export type OrderProgress = { state: Exclude<OrderState, StateWithCode> } | { state: StateWithCode; code?: string };
+export type OrderProgress =
+  | { state: Exclude<OrderState, StateWithCode | 'awaiting-answer'> }
+  | { state: 'awaiting-answer'; answerBy: string; minutesToAnswer: number }
+  | { state: StateWithCode; code?: string };
 
 export type CustomerLine = { name: string; variant?: string; quantity: number; total: number };
 

@@ -32,9 +32,11 @@ describe('The customer’s order over HTTP', () => {
     await app.close();
   });
 
-  it('answers an order’s state, lines and total, 200', async () => {
+  it('answers an order’s state, deadline, lines and total, 200', async () => {
     await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, {
       state: 'awaiting-answer',
+      answerBy: '2026-06-23T09:10:00.000Z',
+      minutesToAnswer: 10,
       lines: [
         { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
         { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
