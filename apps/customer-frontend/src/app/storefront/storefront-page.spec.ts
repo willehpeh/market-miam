@@ -293,6 +293,15 @@ describe('StorefrontPage', () => {
     expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription();
   });
 
+  it('leads to the basket from beside the menu once it holds a dish', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 2 });
+
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    expect(page.linksToTheBasket()).toHaveLength(1);
+  });
+
   it('shows nothing in a photo\'s place on the row of a dish without one', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE);
 

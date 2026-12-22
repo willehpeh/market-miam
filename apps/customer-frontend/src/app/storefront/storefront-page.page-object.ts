@@ -68,6 +68,10 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return this.dish(dish).querySelector('img, .fa-utensils');
   }
 
+  linksToTheBasket(): HTMLElement[] {
+    return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/panier');
+  }
+
   laterMarkets(): HTMLElement[] {
     return screen.queryAllByRole('group');
   }
