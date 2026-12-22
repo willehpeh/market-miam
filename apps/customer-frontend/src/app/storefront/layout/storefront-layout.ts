@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
 import { isActive, Router, RouterOutlet } from '@angular/router';
 import { BasketFacade } from '../basket/basket.facade';
 import { BasketLink } from '../basket/basket-link';
@@ -15,7 +15,7 @@ import { StorefrontFacade } from '../storefront.facade';
         @case ('published') {
           <main class="mx-auto min-h-dvh max-w-xl bg-surface-sunk lg:max-w-6xl">
             <router-outlet />
-            @if (!onBasketSheet()) {
+            @if (!onTheHome()) {
               <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" [holdsLines]="basket.lines().length > 0" />
             }
           </main>
@@ -34,10 +34,10 @@ import { StorefrontFacade } from '../storefront.facade';
 export class StorefrontLayout {
   protected readonly storefront = inject(StorefrontFacade).view;
   protected readonly basket = inject(BasketFacade);
-  protected readonly onBasketSheet = isActive('/panier', inject(Router), {
-    paths: 'exact',
-    queryParams: 'ignored',
-    matrixParams: 'ignored',
-    fragment: 'ignored',
-  });
+  private readonly router = inject(Router);
+  protected readonly onTheHome = computed(() => this.isAt('/')() || this.isAt('/panier')());
+
+  private isAt(address: string): Signal<boolean> {
+    return isActive(address, this.router, { paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' });
+  }
 }
