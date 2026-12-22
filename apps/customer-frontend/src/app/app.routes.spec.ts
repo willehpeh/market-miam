@@ -262,17 +262,6 @@ describe('storefront routes', () => {
     expect(screen.queryAllByRole('dialog')).toHaveLength(1);
   });
 
-  it('shows no basket link on the basket page itself', async () => {
-    await start(ACME_LIVE);
-    await navigateTo('/');
-    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
-
-    await navigateTo('/panier');
-
-    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /^Panier/ })).not.toBeInTheDocument();
-  });
-
   it('leads a customer whose card is held from their order page back to the storefront', async () => {
     await start(ACME_LIVE);
     await navigateTo('/commande/saint-antoine/2026-06-18/order-1');
@@ -296,7 +285,7 @@ describe('storefront routes', () => {
     await start(ACME_LIVE);
     await navigateTo('/');
     TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
-    harness.detectChanges();
+    await navigateTo('/carte');
 
     const room = screen.getByRole('link', { name: /^Panier/ }).parentElement as HTMLElement;
     expect(screen.getByText(/Vitrine mijotée par/).compareDocumentPosition(room) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

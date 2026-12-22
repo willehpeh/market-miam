@@ -1,4 +1,5 @@
 import { BasketEmptied } from './basket/basket-emptied';
+import { BasketLink } from './basket/basket-link';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { StorefrontFacade } from './storefront.facade';
@@ -16,7 +17,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 @Component({
   selector: 'app-storefront-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterOutlet, StorefrontHero, StorefrontStatus, ItemSheet, ItemRow, MarketRow, StorefrontFooter, BasketEmptied],
+  imports: [BasketLink, RouterLink, RouterOutlet, StorefrontHero, StorefrontStatus, ItemSheet, ItemRow, MarketRow, StorefrontFooter, BasketEmptied],
   template: `
     @if (storefront(); as storefront) {
       <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
@@ -26,10 +27,13 @@ import { StorefrontFooter } from './layout/storefront-footer';
       <app-storefront-hero [coverReference]="storefront.coverReference" [name]="storefront.name" />
 
       <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8 lg:py-10">
-        <app-storefront-status
-          class="border-b border-line bg-surface px-5 py-4 lg:col-start-2 lg:row-start-1 lg:rounded-card lg:border-0 lg:shadow-soft"
-          [status]="status()"
-        />
+        <div class="lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
+          <app-storefront-status
+            class="border-b border-line bg-surface px-5 py-4 lg:rounded-card lg:border-0 lg:shadow-soft"
+            [status]="status()"
+          />
+          <app-basket-link docksOnDesktop [dishCount]="basket.dishCount()" [total]="basket.total()" [holdsLines]="basket.lines().length > 0" />
+        </div>
 
         <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
           <app-basket-emptied class="block px-5 lg:px-0" />
@@ -98,6 +102,9 @@ import { StorefrontFooter } from './layout/storefront-footer';
       <router-outlet />
 
       <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
+      @if (basket.lines().length) {
+        <div class="h-24 lg:hidden"></div>
+      }
 
     }
   `,

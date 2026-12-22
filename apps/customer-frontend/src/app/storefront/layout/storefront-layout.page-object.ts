@@ -1,4 +1,5 @@
-import { provideRouter } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { render, RenderResult, screen } from '@testing-library/angular';
 import { PageObject } from '../../core/page-object';
 import { BasketFacade } from '../basket/basket.facade';
@@ -17,8 +18,10 @@ export class StorefrontLayoutPageObject extends PageObject<StorefrontLayout> {
     basket = new FakeBasketFacade(),
   }: { storefront?: StorefrontFacade; basket?: BasketFacade } = {}): Promise<StorefrontLayoutPageObject> {
     const view = await render(StorefrontLayout, {
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }, { provide: BasketFacade, useValue: basket }],
+      providers: [provideRouter([{ path: 'carte', children: [] }]), { provide: StorefrontFacade, useValue: storefront }, { provide: BasketFacade, useValue: basket }],
     });
+    await TestBed.inject(Router).navigateByUrl('/carte');
+    view.detectChanges();
     return new StorefrontLayoutPageObject(view);
   }
 
