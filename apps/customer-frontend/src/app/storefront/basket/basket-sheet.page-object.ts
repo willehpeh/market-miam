@@ -96,6 +96,11 @@ export class BasketSheetObject extends PageObject<BasketSheet> {
     return new QuantityStepperPageObject(() => this.line(dishName));
   }
 
+  pinnedButtons(): HTMLElement[] {
+    const actions = screen.queryByRole('group', { name: 'Actions' });
+    return actions ? within(actions).queryAllByRole('button') : [];
+  }
+
   total(): HTMLElement {
     return screen.getByText('Total TTC').parentElement as HTMLElement;
   }
