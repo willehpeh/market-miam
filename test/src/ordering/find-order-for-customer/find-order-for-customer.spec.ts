@@ -41,6 +41,12 @@ describe('Find Order For Customer', () => {
     expect(await find()).toMatchObject({ state: 'awaiting-answer' });
   });
 
+  it('answers an order awaiting an answer with its deadline and the minutes left, rounded up', async () => {
+    given(orderPlaced({ answerBy: `${TODAY}T11:52:00.000Z` }));
+
+    expect(await findAt(`${TODAY}T11:45:30.000Z`)).toMatchObject({ answerBy: `${TODAY}T11:52:00.000Z`, minutesToAnswer: 7 });
+  });
+
   it('answers an order awaiting an answer with its lines, each priced in total, and its total', async () => {
     given(orderPlaced({ lines: LINES }));
 
