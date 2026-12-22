@@ -67,8 +67,10 @@ const nothing = (): void => undefined;
           </div>
         }
       </ng-template>
-      <ng-template appSheetActions>
-        @if (item(); as item) {
+      @if (item(); as item) {
+        @if (item.soldOut || orderable()) {
+          <ng-template appSheetActions>
+
           @if (item.soldOut) {
             <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
           } @else if (draft()?.soldOut) {
@@ -107,8 +109,9 @@ const nothing = (): void => undefined;
               Ajouter au panier · {{ draft.price().label() }}
             </button>
           }
+          </ng-template>
         }
-      </ng-template>
+      }
     </app-bottom-sheet>
   `,
 })
