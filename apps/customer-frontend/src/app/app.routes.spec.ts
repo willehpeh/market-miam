@@ -227,6 +227,17 @@ describe('storefront routes', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Conditions générales de vente');
   });
 
+  it('opens the basket as a dialog over the home at /panier', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
+
+    await navigateTo('/panier');
+
+    expect(screen.queryAllByRole('list', { name: 'Au menu' })).toHaveLength(1);
+    expect(screen.queryAllByRole('dialog')).toHaveLength(1);
+  });
+
   it('shows no basket link on the basket page itself', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
