@@ -65,6 +65,7 @@ export const ordersFeature = createFeature({
     on(AnswerUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
     on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
     on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
+    on(EnterCode, (state, { marketId }) => ({ ...state, codeEntries: Object.fromEntries(Object.entries(state.codeEntries).filter(([market]) => market !== marketId)) })),
     on(CodeAnswered, (state, { marketId, code, answer }) => ({ ...state, codeEntries: { ...state.codeEntries, [marketId]: { code, ...answer } } })),
     on(LoadOnlineOrdersPauseSuccess, (state, { marketId, pause }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: pause } })),
     on(LoadOnlineOrdersPauseFailure, (state, { marketId }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: NO_PAUSE } })),

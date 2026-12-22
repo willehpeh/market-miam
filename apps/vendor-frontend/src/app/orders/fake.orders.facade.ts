@@ -62,6 +62,7 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   enterCode(marketId: string, code: string): void {
+    this.entries.update((entries) => Object.fromEntries(Object.entries(entries).filter(([market]) => market !== marketId)));
     if (this.answersCodesLater) {
       this.heldCodes.push({ marketId, code });
     } else {
