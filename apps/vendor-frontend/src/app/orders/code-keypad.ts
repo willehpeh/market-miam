@@ -18,55 +18,18 @@ const CODE_LENGTH = 6;
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
         <div class="flex items-center justify-between">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>
-          @if (!orderToHandOver()) {
+          @if (!found()) {
             <button type="button" class="quiet" (click)="leave(keypad)">Fermer</button>
           }
         </div>
-        @if (orderToHandOver(); as order) {
-          <mm-code-verdict [order]="order" (closed)="leave(keypad)" />
+        @if (found(); as found) {
+          <mm-code-verdict [outcome]="found.outcome" [order]="found.order" (closed)="leave(keypad)" />
         } @else {
-        <div aria-live="polite" class="flex min-h-32 flex-col justify-end">
-          @if (checking()) {
-            <p role="status" class="text-center text-ink-soft">Vérification…</p>
-          }
-          @if (answer(); as answer) {
-            @if (answer.order(); as order) {
-              <article class="flex flex-col gap-1 rounded-card border border-line bg-surface px-4 py-3">
-                <h3 class="text-xl leading-7 font-bold text-ink">
-                  @switch (answer.outcome()) {
-                    @case ('already-collected') {
-                      n° {{ order.number }} · déjà remise.
-                    }
-                    @case ('refunded') {
-                      n° {{ order.number }} · remboursée.
-                    }
-                    @case ('disputed') {
-                      n° {{ order.number }} · paiement contesté par le client.
-                    }
-                    @case ('forfeited') {
-                      n° {{ order.number }} · remboursée à la fermeture du stand.
-                    }
-                    @default {
-                      n° {{ order.number }} · remise
-                    }
-                  }
-                </h3>
-                @switch (answer.outcome()) {
-                  @case ('collected') {}
-                  @case ('already-collected') {
-                    <p class="font-bold text-ink">Vérifier avec le client.</p>
-                  }
-                  @default {
-                    <p class="font-bold text-danger">Ne pas remettre.</p>
-                  }
-                }
-                <ul class="text-ink">
-                  @for (line of order.lines; track $index) {
-                    <li>{{ line.quantity }} × {{ line.name }}</li>
-                  }
-                </ul>
-              </article>
-            } @else {
+          <div aria-live="polite" class="flex min-h-32 flex-col justify-end">
+            @if (checking()) {
+              <p role="status" class="text-center text-ink-soft">Vérification…</p>
+            }
+            @if (answer(); as answer) {
               <p role="alert" class="text-danger">
                 @switch (answer.outcome()) {
                   @case ('too-many') {
@@ -81,17 +44,16 @@ const CODE_LENGTH = 6;
                 }
               </p>
             }
-          }
-        </div>
-        <output aria-label="Code saisi" class="block min-h-14 text-center text-5xl font-bold tracking-wider text-ink tabular-nums">{{ pairs() }}</output>
-        <div class="mt-auto grid grid-cols-3 gap-3">
-          @for (digit of digits; track digit) {
-            <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type(digit)">{{ digit }}</button>
-          }
-          <span></span>
-          <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type('0')">0</button>
-          <button type="button" class="quiet h-16" [disabled]="checking()" (click)="erase()">Effacer</button>
-        </div>
+          </div>
+          <output aria-label="Code saisi" class="block min-h-14 text-center text-5xl font-bold tracking-wider text-ink tabular-nums">{{ pairs() }}</output>
+          <div class="mt-auto grid grid-cols-3 gap-3">
+            @for (digit of digits; track digit) {
+              <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type(digit)">{{ digit }}</button>
+            }
+            <span></span>
+            <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type('0')">0</button>
+            <button type="button" class="quiet h-16" [disabled]="checking()" (click)="erase()">Effacer</button>
+          </div>
         }
       </div>
     </dialog>
@@ -111,7 +73,7 @@ export class CodeKeypad {
     return this.typed() === null && entry?.code === this.sent() ? new AnsweredCode(entry) : undefined;
   });
   protected readonly checking = computed(() => this.typed() === null && this.sent() !== '' && this.entry()() === undefined);
-  protected readonly orderToHandOver = computed(() => this.answer()?.orderToHandOver());
+  protected readonly found = computed(() => this.answer()?.found());
   private readonly shown = computed(() => this.typed() ?? (this.checking() || this.answer()?.keepsDigits() ? this.sent() : ''));
   protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 

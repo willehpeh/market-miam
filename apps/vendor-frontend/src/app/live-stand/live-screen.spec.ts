@@ -621,13 +621,26 @@ describe('LiveScreen', () => {
     expect(within(verdict).getAllByRole('button')).toHaveLength(1);
   });
 
-  it('says a code matches no paid order, its digits kept to be corrected', async () => {
+  it('says the same code is being checked when typed again, never its earlier answer', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: LEAS_CURRY });
+    const page = await openOnATradingDay(orders);
+    page.openKeypad().typeCode('123456').leaveTheVerdictOn(12);
+    orders.answerCodesLater();
+
+    page.openKeypad().typeCode('123456');
+
+    expect([page.saysTheCodeIsBeingChecked(), page.queryVerdictOn(12)]).toEqual([true, null]);
+  });
+
+  it('says a code matches no paid order, its digits kept to be corrected, its keys live again', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
 
     page.openKeypad().typeCode('123456');
 
     expect(page.queryCodeAlert()).toBeInTheDocument();
     expect(page.codeTyped()).toHaveTextContent('12 34 56');
+    expect(page.disabledKeys()).toBe(0);
   });
 
   it('says too many codes were tried, the digits kept', async () => {

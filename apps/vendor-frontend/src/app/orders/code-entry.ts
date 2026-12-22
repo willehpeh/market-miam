@@ -2,11 +2,15 @@ import { ListedOrderLineView } from './listed-order';
 
 export type FoundOrder = { number: number; customerName?: string; lines: ListedOrderLineView[] };
 
+export type OutcomeWithAnOrder = 'collected' | 'already-collected' | 'refunded' | 'disputed' | 'forfeited';
+
 export type CodeAnswer =
-  | { outcome: 'collected' | 'already-collected' | 'refunded' | 'disputed' | 'forfeited'; order: FoundOrder }
+  | { outcome: OutcomeWithAnOrder; order: FoundOrder }
   | { outcome: 'unmatched' | 'too-many' | 'unsent' };
 
 export type CodeEntry = { code: string } & CodeAnswer;
+
+export type FoundByCode = { outcome: OutcomeWithAnOrder; order: FoundOrder };
 
 export class AnsweredCode {
   constructor(private readonly entry: CodeEntry) {}
@@ -15,15 +19,11 @@ export class AnsweredCode {
     return this.entry.outcome;
   }
 
-  order(): FoundOrder | undefined {
-    return 'order' in this.entry ? this.entry.order : undefined;
-  }
-
-  orderToHandOver(): FoundOrder | undefined {
-    return this.entry.outcome === 'collected' ? this.entry.order : undefined;
+  found(): FoundByCode | undefined {
+    return 'order' in this.entry ? { outcome: this.entry.outcome, order: this.entry.order } : undefined;
   }
 
   keepsDigits(): boolean {
-    return this.order() === undefined;
+    return this.found() === undefined;
   }
 }
