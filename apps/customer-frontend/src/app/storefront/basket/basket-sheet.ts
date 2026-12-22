@@ -3,6 +3,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, 
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { BottomSheet } from '../../core/bottom-sheet';
+import { SheetActions } from '../../core/sheet-actions';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
@@ -15,7 +16,7 @@ import { PricedLine } from './priced-line';
 @Component({
   selector: 'app-basket-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BottomSheet, BasketLineRow, CapWarning, FormField, RouterLink],
+  imports: [Alert, BottomSheet, SheetActions, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
     <app-bottom-sheet labelledBy="basket-title" (closed)="leave()">
       <ng-template>
@@ -57,7 +58,7 @@ import { PricedLine } from './priced-line';
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
-        <form class="mt-6" novalidate (submit)="order($event)">
+        <form id="basket-order" class="mt-6" novalidate (submit)="order($event)">
           <div class="mb-6">
             <label for="customer-name" class="block text-base font-semibold text-ink">
               Votre prénom <span class="font-normal text-ink-soft">(facultatif)</span>
@@ -102,17 +103,21 @@ import { PricedLine } from './priced-line';
               Gardez votre panier : vous pourrez commander à la reprise.
             </p>
           }
-          <button
-            type="submit"
-            class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
-            [disabled]="ordering.paused() !== null"
-            [attr.aria-describedby]="ordering.paused() ? 'paused' : null"
-          >
-            Commander et payer
-          </button>
         </form>
       }
     </div>
+      </ng-template>
+      <ng-template appSheetActions>
+        <button
+          type="submit"
+          form="basket-order"
+          class="flex w-full items-center justify-between gap-3 rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
+          [disabled]="ordering.paused() !== null"
+          [attr.aria-describedby]="ordering.paused() ? 'paused' : null"
+        >
+          <span>Commander et payer</span>
+          <span>{{ basket.total().label() }}</span>
+        </button>
       </ng-template>
     </app-bottom-sheet>
   `,
