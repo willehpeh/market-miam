@@ -1,14 +1,5 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { fireEvent, render, screen } from '@testing-library/angular';
-
-@Component({
-  selector: 'app-read-more',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<p>{{ text() }}</p>`,
-})
-class ReadMore {
-  readonly text = input.required<string>();
-}
+import { ReadMore } from './read-more';
 
 const SHORT = 'Mijoté au vin rouge pendant six heures.';
 const LONG = 'Pliés à la main chaque matin, farce de bœuf aux épices douces, coriandre fraîche et oignons nouveaux. Servis tièdes avec notre sauce pimentée maison.';
@@ -29,5 +20,22 @@ describe('ReadMore', () => {
     await render(ReadMore, { inputs: { text: LONG } });
 
     expect(readMoreButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('shows the whole text once asked, with nothing left to press', async () => {
+    await render(ReadMore, { inputs: { text: LONG } });
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(readMoreButton()).toBeNull();
+  });
+
+  it('folds a new text again', async () => {
+    const view = await render(ReadMore, { inputs: { text: LONG } });
+    fireEvent.click(screen.getByRole('button'));
+
+    await view.rerender({ inputs: { text: `${LONG} Et un mot de plus.` } });
+
+    expect(readMoreButton()).toBeInTheDocument();
   });
 });
