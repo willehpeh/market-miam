@@ -1,7 +1,7 @@
 import { Alert } from '../../core/alert';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
@@ -17,7 +17,7 @@ import { PricedLine } from './priced-line';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Alert, BottomSheet, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
-    <app-bottom-sheet labelledBy="basket-title">
+    <app-bottom-sheet labelledBy="basket-title" (closed)="leave()">
       <ng-template>
     <div class="px-5 py-6 lg:px-8 lg:py-10">
       <h2 id="basket-title" class="text-2xl font-bold tracking-tight text-ink">Votre panier</h2>
@@ -138,9 +138,14 @@ export class BasketSheet {
   protected readonly termsRefused = computed(() => this.checkout.accepted().touched() && this.checkout.accepted().invalid());
 
   private readonly sheet = viewChild.required(BottomSheet);
+  private readonly router = inject(Router);
 
   constructor() {
     afterNextRender(() => this.sheet().open());
+  }
+
+  protected leave(): void {
+    void this.router.navigate(['/'], { queryParamsHandling: 'preserve' });
   }
 
   protected raisingOverCap(line: PricedLine): boolean {
