@@ -571,6 +571,20 @@ describe('LiveScreen', () => {
     expect(within(verdict as HTMLElement).getAllByRole('button')).toHaveLength(1);
   });
 
+  it('closes on the confirmation’s button, and opens empty again', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: LEAS_CURRY });
+    const page = await openOnATradingDay(orders);
+    page.openKeypad().typeCode('123456');
+
+    page.leaveTheVerdictOn(12);
+    await waitFor(() => expect(page.queryKeypad()).toBeNull());
+    page.openKeypad();
+
+    expect(page.queryVerdictOn(12)).toBeNull();
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
+  });
+
   it('says an order was already handed over, its digits cleared', async () => {
     const orders = todaysOrders({ number: 12, state: 'collected' });
     orders.answeringCode('123456', { outcome: 'already-collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
