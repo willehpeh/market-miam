@@ -364,9 +364,9 @@ Polling on both sides, web push for the vendor. No WebSockets: every client acti
 
 Vendor latency is dominated by the vendor glancing at the screen, not by the poll interval.
 
-On a screen 1024 px wide or more, a tablet in landscape on the counter, the vendor's live screen shows new orders,
-orders to hand over and the dishes in three columns in place of its tabs, the keypad and the confirmations as centred
-dialogs; narrower, a tablet in portrait included, the tabs stay (2026-12-22).
+On a screen 1024 px wide or more the vendor's keypad and confirmations are centred dialogs, and every screen but the
+live one is capped at 640 px; the live screen keeps its tabs at every width, three columns having been tried and taken
+off as too busy (2026-12-22).
 
 The vendor's keypad says what a code did (2026-12-22). While the code is checked its digits stay, the keys are disabled
 and a status says so. A right code replaces the keys with a green confirmation: the order's number, the first name
