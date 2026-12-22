@@ -305,6 +305,15 @@ describe('BasketSheet', () => {
     expect(ordering.checkOuts()).toBe(0);
   });
 
+  it('pins the order button under the sheet, naming the total', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 2 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.pinnedButtons().map((button) => button.textContent)).toEqual([expect.stringContaining('26,00 €')]);
+  });
+
   it('shows the total TTC of every line', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
