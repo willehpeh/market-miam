@@ -576,12 +576,12 @@ describe('StorefrontPage', () => {
     expect(sheet.button(`Ajouter au panier · ${total}`)).toBeInTheDocument();
   });
 
-  it('asks in the item sheet\'s actions to choose a format, before one is chosen', async () => {
+  it('asks to choose a format, before one is chosen, in place of the quantity and the add button', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
 
     const sheet = page.openDish('Pizza');
 
-    expect(sheet.queryActions()).toContainElement(sheet.queryStatus());
+    expect(sheet.formats()).toHaveAccessibleDescription();
     expect(sheet.queryButton(/^Ajouter au panier/)).toBeNull();
     expect(sheet.queryQuantity()).toBeNull();
   });
@@ -592,7 +592,7 @@ describe('StorefrontPage', () => {
 
     sheet.chooseFormat('Pepperoni');
 
-    expect(sheet.queryStatus()).toBeNull();
+    expect(sheet.formats()).not.toHaveAccessibleDescription();
     expect(sheet.queryActions()).toContainElement(sheet.addButton());
   });
 
