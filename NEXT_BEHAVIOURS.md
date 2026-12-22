@@ -56,7 +56,7 @@ As of 2026-12-21.
   *Check out*'s rate limit
 * the storefront's redesign, three items left in this order (decided 2026-12-22), each grilled, built test-first
   and landed on its own, with screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): B, the home as a
-  menu list, dishes in rows with a quick add, being grilled; D, the order's follow-up in three steps with a
+  menu list, dishes in rows, grilled, being built from spec B1; D, the order's follow-up in three steps with a
   countdown; C, the basket as a sheet
 * the vendor app usable on a tablet (asked by the owner 2026-12-22): to look at first, which screens break or
   waste the width, the live screen above all; then grill
