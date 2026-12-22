@@ -103,6 +103,15 @@ describe('OrderPage', () => {
     expect(screen.getByText('38,00 €')).toBeInTheDocument();
   });
 
+  it.each([
+    ['the vendor could not take', { state: 'refused', lines: LINES, total: 3800 }],
+    ['not collected', { state: 'not-collected', lines: LINES, total: 3800 }],
+  ] as const)('describes the heading of an order %s by what happened to the money', async (_, held) => {
+    await open(new FakeOrderFacade().holding(held));
+
+    expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleDescription();
+  });
+
   it('lists nothing for an order not placed', async () => {
     const page = await open(new FakeOrderFacade().holding({ state: 'not-placed', reason: 'sold-out' }));
 
