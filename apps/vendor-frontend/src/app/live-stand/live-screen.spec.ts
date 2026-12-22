@@ -1394,20 +1394,56 @@ describe('LiveScreen', () => {
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
   });
   describe('on a wide screen', () => {
-    const openWide = (orders = new FakeOrdersFacade(), paymentAccount = takingOrders()): Promise<LiveScreenPageObject> =>
-      LiveScreenPageObject.render({
-        marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
-        catalogue: catalogueOf(item('item-1', 'Bourguignon')),
-        paymentAccount,
-        orders,
-        viewport: new FakeViewport().widen(),
-      });
+    const openWide = (
+      orders = new FakeOrdersFacade(),
+      { paymentAccount = takingOrders(), viewport = new FakeViewport().widen(), marketDays = arrived(day({ phase: 'trading', itemIds: ['item-1'] })) } = {},
+    ): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(item('item-1', 'Bourguignon')), paymentAccount, orders, viewport });
 
     it('shows new orders, orders to hand over and dishes side by side, with no tabs', async () => {
       const page = await openWide(todaysOrders({ number: 14 }));
 
       expect(page.columns()).toHaveLength(3);
       expect(screen.queryByRole('tablist')).toBeNull();
+    });
+
+    it('keeps both order columns, each saying it is empty, and the dishes while no order has come', async () => {
+      const page = await openWide();
+
+      expect(page.columns()).toHaveLength(3);
+      expect(within(page.newOrders()).getByRole('status')).toBeInTheDocument();
+      expect(within(page.ordersToHandOver()).getByRole('status')).toBeInTheDocument();
+      expect(within(page.dishesColumn()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
+    });
+
+    it('marks a dish sold out from its column', async () => {
+      const marketDays = arrived(day({ phase: 'trading', itemIds: ['item-1'] }));
+      const page = await openWide(new FakeOrdersFacade(), { marketDays });
+
+      page.markSoldOut('Bourguignon');
+
+      expect(page.soldOutDish('Bourguignon')).toBeTruthy();
+    });
+
+    it('shows the dishes alone, in no column, to a vendor who takes no orders', async () => {
+      const page = await openWide(new FakeOrdersFacade(), { paymentAccount: new FakePaymentAccountFacade() });
+
+      expect(page.columns()).toHaveLength(0);
+      expect(page.dish('Bourguignon')).toBeInTheDocument();
+    });
+
+    it('brings the tabs back on the one that was open once the screen narrows, and the columns once it widens', async () => {
+      const viewport = new FakeViewport();
+      const page = await openWide(new FakeOrdersFacade(), { viewport });
+      page.openDishesTab();
+
+      viewport.widen();
+      page.detectChanges();
+      expect(page.columns()).toHaveLength(3);
+
+      viewport.narrow();
+      page.detectChanges();
+      expect(screen.getByRole('tab', { name: /plats/i })).toHaveAttribute('aria-selected', 'true');
     });
   });
 });

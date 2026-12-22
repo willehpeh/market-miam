@@ -240,6 +240,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('dialog', { name: 'Code du client' });
   }
 
+  dishesColumn(): HTMLElement {
+    return screen.getByRole('region', { name: /^plats/i });
+  }
+
   columns(): HTMLElement[] {
     return screen.queryAllByRole('region', { name: /^(nouvelles|à remettre|plats)/i });
   }
