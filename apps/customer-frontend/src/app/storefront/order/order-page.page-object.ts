@@ -81,6 +81,12 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return screen.queryByRole('button', { name: 'Annuler la commande' }) !== null;
   }
 
+  offersTheCancelAfterTheLines(): boolean {
+    const lines = screen.getByRole('list', { name: 'Votre commande' });
+    const cancel = screen.getByRole('button', { name: 'Annuler la commande' });
+    return (lines.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
   hasLines(): boolean {
     return screen.queryByRole('list', { name: 'Votre commande' }) !== null;
   }
