@@ -310,6 +310,15 @@ describe('StorefrontPage', () => {
     expect(sheet.queryCloseButton()).toBeInTheDocument();
   });
 
+  it('closes the item sheet from its close button', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE);
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    await sheet.pressClose().afterClosing();
+
+    expect(sheet.dialog().open).toBe(false);
+  });
+
   it('offers to add a dish from the menu to the basket while the storefront takes orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
 
