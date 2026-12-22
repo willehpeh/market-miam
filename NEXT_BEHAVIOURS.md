@@ -58,6 +58,8 @@ As of 2026-12-21.
   and landed on its own, with screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): B, the home as a
   menu list, dishes in rows with a quick add, being grilled; D, the order's follow-up in three steps with a
   countdown; C, the basket as a sheet
+* the vendor app usable on a tablet (asked by the owner 2026-12-22): to look at first, which screens break or
+  waste the width, the live screen above all; then grill
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
