@@ -12,6 +12,7 @@ import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
+import { FakeViewport } from '../core/fake.viewport';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -1391,5 +1392,22 @@ describe('LiveScreen', () => {
     const page = await openHearing(muted(), unableToKeepAwake());
 
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
+  describe('on a wide screen', () => {
+    const openWide = (orders = new FakeOrdersFacade(), paymentAccount = takingOrders()): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({
+        marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
+        catalogue: catalogueOf(item('item-1', 'Bourguignon')),
+        paymentAccount,
+        orders,
+        viewport: new FakeViewport().widen(),
+      });
+
+    it('shows new orders, orders to hand over and dishes side by side, with no tabs', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+
+      expect(page.columns()).toHaveLength(3);
+      expect(screen.queryByRole('tablist')).toBeNull();
+    });
   });
 });
