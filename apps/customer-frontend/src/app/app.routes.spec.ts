@@ -227,6 +227,19 @@ describe('storefront routes', () => {
     expect([TestBed.inject(Router).url, screen.queryAllByRole('dialog').length]).toEqual(['/', 0]);
   });
 
+  it('leads home once the last dish is taken out of the basket', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    await navigateTo('/panier');
+
+    screen.getByRole('button', { name: 'Retirer du panier' }).click();
+    await new Promise((closed) => setTimeout(closed));
+    await harness.fixture.whenStable();
+
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
