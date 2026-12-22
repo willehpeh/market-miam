@@ -417,6 +417,13 @@ Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's sc
   line, or a prompt to choose a format, none being preselected) is pinned to its foot, in view without scrolling; the
   photo is a cropped banner, nothing standing in for a missing one; a description over 140 characters folds behind
   *Lire la suite*; the sheet is as tall as its content, up to 90% of the screen, with a close button.
+  The home, redesigned 2026-12-22: a short cover, then one status block saying what a customer can do now (orders
+  open until the day's end, paused, at the market without online orders, opening today, the next market's date, a
+  cancelled market, none planned), its first line short by its wording and its type scaling with its block; the
+  server says when the next market opens today, the phone's clock never consulted. The next market's dishes are
+  rows that open the sheet, with a count for a dish in the basket and nothing where a photo is missing; later markets
+  are rows opening on their planned dishes; the carte takes the same rows. No quick add from a row: the sheet is
+  where a customer sees a dish's allergens before choosing it.
   Wireframes of the basket, lo-fi, their third draft agreed for slice 1 on 2026-11-29: [`design/storefront-basket-wireframes.html`](design/storefront-basket-wireframes.html) (font inlined), rendered as `design/storefront-basket-wireframes-01-vitrine.png` to `-13-vide.png`, with `-02b-fiche-panier.png` and `-03b-fiche-variantes-panier.png` added on 2026-12-04. Decided: a dish is added only from its sheet; on 2026-11-29, slice 1's choices: no message on adding, a floating basket button with the number of dishes and the total, nothing new before the market opens, and the basket as a page of its own, led back from by the storefront's own header, empty when opened directly; and copy that agrees with no dish's name. The page lists the choices still open, each decided with its behaviour; the copy before *Commander* waits on the lawyer's A1.
 - Allergens per dish (INCO 1169/2011 art. 14).
 - Per-vendor CGV page; prices TTC.

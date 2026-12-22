@@ -54,10 +54,10 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
-* the storefront's redesign, three items left in this order (decided 2026-12-22), each grilled, built test-first
-  and landed on its own, with screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): B, the home as a
-  menu list, dishes in rows, built on the branch and to land on the owner's word; D, the order's follow-up in three steps with a
-  countdown; C, the basket as a sheet
+* the storefront's redesign, two items left in this order (decided 2026-12-22), each grilled, built test-first and
+  landed on its own, with screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): D, the order's
+  follow-up in three steps with a countdown, next to grill; C, the basket as a sheet. Left from the home: a basket
+  button in the desktop's side column, and the parallax to judge by eye on a phone
 * the vendor app usable on a tablet (asked by the owner 2026-12-22): to look at first, which screens break or
   waste the width, the live screen above all; then grill
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
@@ -82,8 +82,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 Held for a trigger:
 * a quick add on the storefront's menu, "+" on a dish's row adding one at once, each row then showing its
-  allergens — when customers find two taps per dish slow (decided 2026-12-22, `docs/STOREFRONT-REDESIGN-SPECS.md`,
-  item B's decision 1)
+  allergens — when customers find two taps per dish slow (decided 2026-12-22; the plan's storefront notes say why the sheet
+  comes first)
 * a directive fitting the storefront's status line to one line by measuring it — when a real line still wraps with
   the short wording and the scaling type (decided 2026-12-22)
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and
