@@ -23,6 +23,8 @@ export type UpcomingMarket = {
   // The market is happening right now — the "En cours" badge. Never true for a
   // cancelled day.
   inProgress: boolean;
+  // The market is today and has not opened yet: the storefront says "aujourd'hui" from this, never from its own clock.
+  opensToday: boolean;
   // The day's menu, joined from the catalogue upstream; empty when nothing is planned
   // or the day is cancelled.
   items: CustomerStorefrontItem[];
