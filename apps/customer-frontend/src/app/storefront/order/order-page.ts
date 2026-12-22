@@ -40,14 +40,6 @@ import { OrderFacade } from './order.facade';
               <p role="timer" aria-describedby="card-held" class="text-lg text-ink">Réponse avant {{ due.by }} · encore {{ due.minutes }} min</p>
             }
             <p id="card-held" class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
-            @if (confirmingTheCancel()) {
-              <div class="flex flex-col gap-2">
-                <button type="button" class="bg-danger py-3 text-base hover:bg-danger" [disabled]="cancelSending()" (click)="cancel()">Oui, annuler</button>
-                <button type="button" class="quiet" (click)="confirmingTheCancel.set(false)">Garder ma commande</button>
-              </div>
-            } @else {
-              <button type="button" class="quiet" (click)="confirmingTheCancel.set(true)">Annuler la commande</button>
-            }
           }
           @case ('accepted') {
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande acceptée</h1>
@@ -123,6 +115,16 @@ import { OrderFacade } from './order.facade';
               <span>{{ euros(contents.total) }}</span>
             </p>
           </section>
+        }
+        @if (frame() === 'waiting') {
+          @if (confirmingTheCancel()) {
+            <div class="flex flex-col gap-2">
+              <button type="button" class="bg-danger py-3 text-base hover:bg-danger" [disabled]="cancelSending()" (click)="cancel()">Oui, annuler</button>
+              <button type="button" class="quiet" (click)="confirmingTheCancel.set(false)">Garder ma commande</button>
+            </div>
+          } @else {
+            <button type="button" class="self-center rounded-none bg-transparent p-2 text-base font-normal text-ink-soft underline shadow-none hover:bg-transparent active:bg-transparent" (click)="confirmingTheCancel.set(true)">Annuler la commande</button>
+          }
         }
         @if (leadsBack()) {
           <a routerLink="/" queryParamsHandling="preserve" class="btn-link-alt self-start">Retour à la vitrine</a>
