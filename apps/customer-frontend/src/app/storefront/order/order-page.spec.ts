@@ -11,6 +11,8 @@ const LINES = [
 
 const AWAITING_ANSWER = { state: 'awaiting-answer', lines: LINES, total: 3800 } as const;
 
+const DUE_AT_12H52_IN_7_MINUTES = { ...AWAITING_ANSWER, answerBy: '2026-06-23T10:52:00.000Z', minutesToAnswer: 7 };
+
 describe('OrderPage', () => {
   const open = (order = new FakeOrderFacade()): Promise<OrderPageObject> =>
     OrderPageObject.render({ address: ORDER_PAGE, order, storefront: storefrontNamed('Chez Marie') });
@@ -53,6 +55,14 @@ describe('OrderPage', () => {
     const page = await open(new FakeOrderFacade().holding({ state: 'refused', lines: LINES, total: 3800 }));
 
     expect(page.steps()).toEqual([]);
+  });
+
+  it('counts down to the vendor’s deadline, described by what happens to the card meanwhile', async () => {
+    await open(new FakeOrderFacade().holding(DUE_AT_12H52_IN_7_MINUTES));
+
+    const timers = screen.queryAllByRole('timer');
+    expect(timers.map((timer) => timer.textContent)).toEqual([expect.stringMatching(/12h52.*7/)]);
+    expect(timers[0]).toHaveAccessibleDescription();
   });
 
   it('shows the code in three pairs once paid', async () => {
