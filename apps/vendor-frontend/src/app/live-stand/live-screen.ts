@@ -18,6 +18,7 @@ import { OrdersInHand } from '../orders/orders-in-hand';
 import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../core/now';
+import { Viewport } from '../core/viewport';
 import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
 import { OrdersPaused } from '../orders/orders-paused';
@@ -41,7 +42,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
       </mm-card>
     } @else if (today(); as marketDay) {
-      <div class="-mx-6 -mt-3 bg-surface" [class]="hasTabs() ? '' : 'border-b border-line'">
+      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'">
         <header class="mx-auto flex max-w-4xl items-center gap-2 py-3 pr-4 pl-2">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
@@ -65,7 +66,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
         }
-        @if (hasTabs()) {
+        @if (showsTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button
               type="button"
@@ -94,24 +95,35 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         }
       </div>
 
-      <div class="mx-auto max-w-4xl py-3">
-        @if (hasTabs() && !dishesOpen()) {
-          <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
-            @if (ordersUnread()) {
-              <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
-            }
-            <mm-todays-orders [marketId]="marketId" />
-            <mm-code-keypad [marketId]="marketId" />
-          </div>
+      <div class="mx-auto py-3" [class]="inColumns() ? 'max-w-7xl' : 'max-w-4xl'">
+        @if (showsOrders() && ordersUnread()) {
+          <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
         }
 
         @if (marketDay.isClosed()) {
           <mm-closed-notice />
         }
 
+        <div [class]="inColumns() ? 'grid grid-cols-3 items-start gap-6' : 'contents'">
+        @if (showsOrders()) {
+          <div
+            id="orders-panel"
+            [class.contents]="inColumns()"
+            [attr.role]="inColumns() ? null : 'tabpanel'"
+            [attr.aria-labelledby]="inColumns() ? null : 'orders-tab'"
+          >
+            <mm-todays-orders [marketId]="marketId" [inColumns]="inColumns()">
+              <mm-code-keypad [marketId]="marketId" />
+            </mm-todays-orders>
+          </div>
+        }
+
         @if (showsDishes()) {
-          <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
-            <ul class="mt-6 space-y-2">
+          <div id="dishes-panel" [attr.role]="dishesRole()" [attr.aria-labelledby]="dishesLabel()">
+            @if (inColumns()) {
+              <h2 id="dishes-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Plats</h2>
+            }
+            <ul class="space-y-2" [class]="inColumns() ? 'mt-2' : 'mt-6'">
               @for (item of active(); track item.key()) {
                 <li>
                   <button
@@ -153,6 +165,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
             }
           </div>
         }
+        </div>
 
         @if (!marketDay.hasEnded()) {
           <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
@@ -204,6 +217,7 @@ export class LiveScreen {
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
+  private readonly wide = inject(Viewport).isWide();
   private readonly route = inject(ActivatedRoute);
   private readonly now = inject(Now);
 
@@ -237,7 +251,12 @@ export class LiveScreen {
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).holdsAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
-  readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
+  protected readonly inColumns = computed(() => this.hasTabs() && this.wide());
+  protected readonly showsTabs = computed(() => this.hasTabs() && !this.wide());
+  protected readonly showsOrders = computed(() => this.hasTabs() && (this.wide() || !this.dishesOpen()));
+  readonly showsDishes = computed(() => !this.showsTabs() || this.dishesOpen());
+  protected readonly dishesRole = computed(() => (this.inColumns() ? 'region' : this.showsTabs() ? 'tabpanel' : null));
+  protected readonly dishesLabel = computed(() => (this.inColumns() ? 'dishes-heading' : this.showsTabs() ? 'dishes-tab' : null));
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 

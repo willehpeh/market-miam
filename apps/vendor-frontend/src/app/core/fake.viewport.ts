@@ -1,8 +1,5 @@
 import { Signal, signal } from '@angular/core';
-
-export abstract class Viewport {
-  abstract isWide(): Signal<boolean>;
-}
+import { Viewport } from './viewport';
 
 export class FakeViewport implements Viewport {
   private readonly wide = signal(false);
