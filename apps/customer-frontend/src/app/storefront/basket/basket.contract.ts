@@ -54,6 +54,11 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   ],
 };
 
+interface HoldsACustomerName {
+  customerName(): string;
+  nameCustomer(name: string): void;
+}
+
 export interface BasketUnderTest {
   basket: BasketFacade;
   ordersStop(): void;
@@ -75,6 +80,14 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
 
       expect(basket.dishCount()).toBe(0);
       expect(basket.total().label()).toBe('0,00 €');
+    });
+
+    it('holds the first name the customer gives', () => {
+      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE).basket as BasketFacade & HoldsACustomerName;
+
+      basket.nameCustomer('Léa');
+
+      expect(basket.customerName()).toBe('Léa');
     });
 
     it('counts the dishes added', () => {
