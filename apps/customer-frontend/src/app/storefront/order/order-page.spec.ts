@@ -68,7 +68,9 @@ describe('OrderPage', () => {
     await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
 
     const timers = screen.queryAllByRole('timer');
-    expect(timers.map((timer) => timer.textContent)).toEqual([expect.stringMatching(/12h52.*7/)]);
+    expect(timers).toHaveLength(1);
+    expect(timers[0]).toHaveTextContent(/12h52/);
+    expect(timers[0]).toHaveTextContent(/7/);
     expect(timers[0]).toHaveAccessibleDescription();
   });
 

@@ -7,18 +7,19 @@ import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
 import { answerDue, Cancellation, codeInPairs, contentsOf } from './order';
 import { frameOf, isPaidFor, leadsBackToTheStorefront, stepsOf } from './order-frame';
+import { OrderOutcome } from './order-outcome';
 import { OrderSteps } from './order-steps';
 import { OrderFacade } from './order.facade';
 
 @Component({
   selector: 'app-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BackToStorefrontHeader, OrderSteps, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, OrderOutcome, OrderSteps, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       @let vendor = storefront.name;
       <app-back-to-storefront-header [name]="vendor" />
-      <div class="flex flex-col gap-4 px-5 py-6 lg:px-8 lg:py-10">
+      <div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-5 lg:py-10">
         @if (cancelTooLate()) {
           <app-alert>Trop tard pour annuler : votre commande a changé entre-temps.</app-alert>
         }
@@ -30,90 +31,105 @@ import { OrderFacade } from './order.facade';
         }
         @switch (frame()) {
           @case ('sending') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande en route</h1>
-            <p class="text-lg text-ink">Votre commande part chez {{ vendor }}.</p>
-            <p class="text-base text-ink-soft">Cette page se met à jour toute seule.</p>
+            <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
+              <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">Commande en route</h1>
+              <p class="text-base text-ink">Votre commande part chez {{ vendor }}.</p>
+              <p class="text-sm text-ink-soft">Cette page se met à jour toute seule.</p>
+            </section>
           }
           @case ('waiting') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">En attente de {{ vendor }}</h1>
-            @if (answerDue(); as due) {
-              <p role="timer" aria-describedby="card-held" class="text-lg text-ink">Réponse avant {{ due.by }} · encore {{ due.minutes }} min</p>
-            }
-            <p id="card-held" class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+            <section class="flex flex-col items-center gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
+              <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">En attente de {{ vendor }}</h1>
+              @if (answerDue(); as due) {
+                <p role="timer" aria-describedby="card-held" class="flex flex-col items-center gap-1 text-base text-ink">
+                  <span class="grid size-24 place-items-center rounded-full border-4 border-brand">
+                    <span class="leading-none"><b class="block text-3xl">{{ due.minutes }}</b><span class="text-xs text-ink-soft">min</span></span>
+                  </span>
+                  <span>Réponse avant {{ due.by }}</span>
+                </p>
+              }
+              <p id="card-held" class="text-sm text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+            </section>
           }
           @case ('accepted') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande acceptée</h1>
-            <p class="text-lg text-ink">Le paiement passe, votre code arrive.</p>
+            <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
+              <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">Commande acceptée</h1>
+              <p class="text-base text-ink">Le paiement passe, votre code arrive.</p>
+            </section>
           }
           @case ('code') {
-            <h1 class="text-sm font-semibold uppercase tracking-widest text-ink-soft">Votre code</h1>
-            <p class="rounded-2xl border-2 border-ink bg-surface py-5 text-center text-6xl font-bold tracking-widest text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
-            @if (marketDay(); as day) {
-              <p id="collect-at" class="text-base text-ink-soft">{{ day.place }} · jusqu'à {{ day.closesAt }}</p>
-            }
-            <p class="text-lg text-ink">Montrez ce code au stand de {{ vendor }} pour retirer votre commande.</p>
+            <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
+              <h1 class="text-xs font-bold uppercase tracking-widest text-brand">Votre code de retrait</h1>
+              <p class="font-mono text-5xl font-bold tracking-wider text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
+              <p class="text-base text-ink">Montrez ce code au stand de {{ vendor }}.</p>
+              @if (marketDay(); as day) {
+                <p id="collect-at" class="text-sm text-ink-soft">{{ day.place }} · jusqu'à {{ day.closesAt }}</p>
+              }
+            </section>
           }
           @case ('handed-over') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande remise</h1>
-            <p class="text-lg text-ink">Bon appétit !</p>
+            <app-order-outcome tone="good" heading="Commande remise">
+              <p class="text-base text-ink">Bon appétit !</p>
+            </app-order-outcome>
           }
           @case ('not-collected') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande non retirée</h1>
-            @if (code(); as code) {
-              <p class="text-lg text-ink">Le marché est terminé. Si {{ vendor }} est encore là, montrez ce code.</p>
-              <p class="rounded-2xl border-2 border-ink bg-surface py-4 text-center text-4xl font-bold tracking-widest text-ink">{{ code }}</p>
-            } @else {
-              <p class="text-lg text-ink">Le marché est terminé.</p>
-            }
-            <p class="text-base text-ink-soft">Le paiement reste acquis à {{ vendor }}.</p>
+            <app-order-outcome tone="sorry" heading="Commande non retirée" [money]="'Le paiement reste acquis à ' + vendor + '.'">
+              @if (code(); as code) {
+                <p class="text-base text-ink">Le marché est terminé. Si {{ vendor }} est encore là, montrez ce code.</p>
+                <p class="font-mono text-4xl font-bold tracking-wider text-ink">{{ code }}</p>
+              } @else {
+                <p class="text-base text-ink">Le marché est terminé.</p>
+              }
+            </app-order-outcome>
           }
           @case ('cancelled-by-you') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande annulée</h1>
-            <p class="text-lg text-ink">Vous avez annulé votre commande.</p>
-            <p class="text-base text-ink-soft">Rien n'a été débité.</p>
+            <app-order-outcome tone="neutral" heading="Commande annulée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">Vous avez annulé votre commande.</p>
+            </app-order-outcome>
           }
           @case ('not-taken') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande annulée</h1>
-            <p class="text-lg text-ink">{{ vendor }} n'a pas pu prendre votre commande.</p>
-            <p class="text-base text-ink-soft">Rien n'a été débité.</p>
+            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">{{ vendor }} n'a pas pu prendre votre commande.</p>
+            </app-order-outcome>
           }
           @case ('sold-out') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande annulée</h1>
-            <p class="text-lg text-ink">Un plat de votre commande vient d'être épuisé.</p>
-            <p class="text-base text-ink-soft">Rien n'a été débité. Vous pouvez commander sans lui.</p>
+            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">Un plat de votre commande vient d'être épuisé. Vous pouvez commander sans lui.</p>
+            </app-order-outcome>
           }
           @case ('ordering-closed') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande annulée</h1>
-            <p class="text-lg text-ink">{{ vendor }} ne prend plus de commandes pour l'instant.</p>
-            <p class="text-base text-ink-soft">Rien n'a été débité.</p>
+            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">{{ vendor }} ne prend plus de commandes pour l'instant.</p>
+            </app-order-outcome>
           }
           @case ('refunded') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande remboursée</h1>
-            <p class="text-lg text-ink">{{ vendor }} vous a remboursé sur votre carte.</p>
-            <p class="text-base text-ink-soft">Le remboursement peut mettre quelques jours à apparaître sur votre compte.</p>
+            <app-order-outcome tone="neutral" heading="Commande remboursée" money="Le remboursement peut mettre quelques jours à apparaître.">
+              <p class="text-base text-ink">{{ vendor }} vous a remboursé sur votre carte.</p>
+            </app-order-outcome>
           }
           @case ('disputed') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Paiement contesté</h1>
-            <p class="text-lg text-ink">Vous avez contesté ce paiement auprès de votre banque.</p>
-            <p class="text-base text-ink-soft">Votre banque vous tient informé de la suite.</p>
+            <app-order-outcome tone="neutral" heading="Paiement contesté" money="Votre banque vous tient informé de la suite.">
+              <p class="text-base text-ink">Vous avez contesté ce paiement auprès de votre banque.</p>
+            </app-order-outcome>
           }
           @case ('not-found') {
-            <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Commande introuvable</h1>
-            <p class="text-lg text-ink">Ce lien ne mène à aucune commande.</p>
+            <app-order-outcome tone="neutral" heading="Commande introuvable">
+              <p class="text-base text-ink">Ce lien ne mène à aucune commande.</p>
+            </app-order-outcome>
           }
         }
         @if (contents(); as contents) {
-          <section class="rounded-xl border-2 border-ink bg-surface px-4 pb-3">
+          <section class="rounded-card bg-surface px-5 py-2 shadow-soft">
             <ul aria-label="Votre commande">
               @for (line of contents.lines; track $index) {
-                <li class="flex items-baseline gap-3 border-b-2 border-dashed border-line py-3">
+                <li class="flex items-baseline gap-3 border-b border-line py-3 text-base">
                   <span class="w-8 shrink-0 text-ink-soft">{{ line.quantity }} ×</span>
                   <span class="min-w-0 flex-1 text-ink">{{ line.name }}@if (line.variant) { · {{ line.variant }}}</span>
                   <span class="shrink-0 text-ink">{{ euros(line.total) }}</span>
                 </li>
               }
             </ul>
-            <p class="flex justify-between pt-3 text-xl font-bold text-ink">
+            <p class="flex justify-between py-3 text-lg font-bold text-ink">
               <span>{{ paidFor() ? 'Payé' : 'Total TTC' }}</span>
               <span>{{ euros(contents.total) }}</span>
             </p>
