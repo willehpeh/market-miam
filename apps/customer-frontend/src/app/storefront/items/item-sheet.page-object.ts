@@ -72,6 +72,10 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return within(this.dialog()).queryAllByRole('radio');
   }
 
+  formats(): HTMLElement {
+    return within(this.dialog()).getByRole('group', { name: /formats/i });
+  }
+
   queryStatus(): HTMLElement | null {
     return within(this.dialog()).queryByRole('status');
   }
