@@ -93,21 +93,21 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
-          @if (ordering.paused(); as pause) {
-            <p id="paused" class="mt-4 rounded-field border border-line bg-surface px-4 py-3 text-base text-ink">
-              @if (pause.resumesAt; as time) {
-                {{ storefront()?.name }} a mis les commandes en ligne en pause jusqu'à {{ time }}.
-              } @else {
-                {{ storefront()?.name }} a mis les commandes en ligne en pause pour le moment.
-              }
-              Gardez votre panier : vous pourrez commander à la reprise.
-            </p>
-          }
         </form>
       }
     </div>
       </ng-template>
       <ng-template appSheetActions>
+        @if (ordering.paused(); as pause) {
+          <p id="paused" class="mb-3 rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink">
+            @if (pause.resumesAt; as time) {
+              {{ storefront()?.name }} a mis les commandes en ligne en pause jusqu'à {{ time }}.
+            } @else {
+              {{ storefront()?.name }} a mis les commandes en ligne en pause pour le moment.
+            }
+            Gardez votre panier : vous pourrez commander à la reprise.
+          </p>
+        }
         <button
           type="submit"
           form="basket-order"
