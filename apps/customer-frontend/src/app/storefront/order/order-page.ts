@@ -6,13 +6,14 @@ import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
 import { Cancellation, codeInPairs, contentsOf } from './order';
-import { frameOf, isPaidFor, leadsBackToTheStorefront } from './order-frame';
+import { frameOf, isPaidFor, leadsBackToTheStorefront, stepsOf } from './order-frame';
+import { OrderSteps } from './order-steps';
 import { OrderFacade } from './order.facade';
 
 @Component({
   selector: 'app-order-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BackToStorefrontHeader, RouterLink],
+  imports: [Alert, BackToStorefrontHeader, OrderSteps, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       @let vendor = storefront.name;
@@ -23,6 +24,9 @@ import { OrderFacade } from './order.facade';
         }
         @if (cancelNotSent()) {
           <app-alert>L'annulation n'est pas partie. Vérifiez votre connexion, puis réessayez.</app-alert>
+        }
+        @if (steps(); as steps) {
+          <app-order-steps [statuses]="steps" />
         }
         @switch (frame()) {
           @case ('sending') {
@@ -103,7 +107,7 @@ import { OrderFacade } from './order.facade';
         }
         @if (contents(); as contents) {
           <section class="rounded-xl border-2 border-ink bg-surface px-4 pb-3">
-            <ul>
+            <ul aria-label="Votre commande">
               @for (line of contents.lines; track $index) {
                 <li class="flex items-baseline gap-3 border-b-2 border-dashed border-line py-3">
                   <span class="w-8 shrink-0 text-ink-soft">{{ line.quantity }} ×</span>
@@ -132,6 +136,7 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly storefront = inject(StorefrontFacade).published;
   private readonly order = inject(OrderFacade);
   protected readonly frame = computed(() => frameOf(this.order.followed()));
+  protected readonly steps = computed(() => stepsOf(this.frame()));
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
