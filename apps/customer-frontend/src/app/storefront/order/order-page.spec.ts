@@ -84,6 +84,12 @@ describe('OrderPage', () => {
     expect(screen.getByText('12 34 56')).toHaveAccessibleDescription(/Belleville.*13h/);
   });
 
+  it('shows the code alone when the storefront holds no such day', async () => {
+    await open(new FakeOrderFacade().holding(PAID), [{ ...BELLEVILLE_TODAY, date: '2026-06-30' }]);
+
+    expect(screen.getByText('12 34 56')).not.toHaveAccessibleDescription();
+  });
+
   it.each([
     ['awaiting an answer', AWAITING_ANSWER],
     ['paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }],
