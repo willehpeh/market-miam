@@ -59,6 +59,10 @@ export type StepStatus = 'done' | 'current' | 'to-come';
 
 const STEPS_BY_FRAME: Partial<Record<OrderFrame, StepStatus[]>> = {
   sending: ['current', 'to-come', 'to-come'],
+  waiting: ['done', 'current', 'to-come'],
+  accepted: ['done', 'done', 'to-come'],
+  code: ['done', 'done', 'current'],
+  'handed-over': ['done', 'done', 'done'],
 };
 
 export function stepsOf(frame: OrderFrame): StepStatus[] | null {
