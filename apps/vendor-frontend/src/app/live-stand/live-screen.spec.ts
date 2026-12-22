@@ -1416,6 +1416,12 @@ describe('LiveScreen', () => {
       expect(within(page.dishesColumn()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
     });
 
+    it('leads to the menu’s editor from the dishes’ column', async () => {
+      const page = await openWide();
+
+      expect(page.dishesColumn().contains(page.editMenuLink())).toBe(true);
+    });
+
     it('marks a dish sold out from its column', async () => {
       const marketDays = arrived(day({ phase: 'trading', itemIds: ['item-1'] }));
       const page = await openWide(new FakeOrdersFacade(), { marketDays });
