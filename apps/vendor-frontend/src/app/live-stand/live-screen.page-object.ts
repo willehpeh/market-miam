@@ -227,6 +227,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.keypad()).queryByRole('alert');
   }
 
+  saysTheCodeIsBeingChecked(): boolean {
+    return within(this.keypad()).queryAllByRole('status').some((status) => status !== this.codeTyped());
+  }
+
+  disabledKeys(): number {
+    return ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'Effacer'].filter((key) => (this.queryKey(key) as HTMLButtonElement | null)?.disabled).length;
+  }
+
   queryCloseKeypadButton(): HTMLElement | null {
     const keypad = this.queryKeypad();
     return keypad && within(keypad).queryByRole('button', { name: 'Fermer' });

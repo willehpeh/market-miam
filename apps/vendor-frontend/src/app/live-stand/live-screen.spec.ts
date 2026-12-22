@@ -543,6 +543,18 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^12$/);
   });
 
+  it('keeps the six digits, its keys disabled, and says the code is being checked until the answer comes', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answerCodesLater();
+    const page = await openOnATradingDay(orders);
+
+    page.openKeypad().typeCode('123456');
+
+    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+    expect(page.disabledKeys()).toBe(11);
+    expect(page.saysTheCodeIsBeingChecked()).toBe(true);
+  });
+
   it('shows the order a code hands over, its number and dishes, the keypad emptied', async () => {
     const orders = todaysOrders({ number: 12, state: 'paid' });
     orders.answeringCode('123456', { outcome: 'collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
