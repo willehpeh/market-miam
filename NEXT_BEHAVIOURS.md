@@ -54,6 +54,10 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
+* the storefront's redesign, four items in this order (decided 2026-12-22), each grilled, built test-first and
+  landed on its own, with screenshots before and after: A, the dish sheet with its quantity and *Ajouter* pinned to
+  its foot, being grilled; B, the home as a menu list, dishes in rows with a quick add; D, the order's follow-up in
+  three steps with a countdown; C, the basket as a sheet
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
