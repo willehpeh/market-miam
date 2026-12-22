@@ -13,12 +13,14 @@ import { Euros } from '../../core/euros';
         routerLink="/panier"
         queryParamsHandling="preserve"
         [attr.aria-label]="dishCount() ? label() : null"
-        class="fixed inset-x-3 bottom-4 z-10 mx-auto flex min-h-14 max-w-xl items-center justify-center gap-3 rounded-card bg-brand text-xl font-bold text-white no-underline shadow-soft"
+        class="fixed inset-x-3 bottom-4 z-10 mx-auto flex min-h-14 max-w-xl items-center gap-3 rounded-pill bg-brand px-5 text-lg font-bold text-white no-underline shadow-soft"
       >
-        <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
         @if (dishCount()) {
-          <span>{{ dishCount() }} · {{ total().label() }}</span>
+          <span class="grid h-7 min-w-7 place-items-center rounded-pill bg-white/20 px-2 text-sm">{{ dishCount() }}</span>
+          <span class="grow">Voir le panier</span>
+          <span>{{ total().label() }}</span>
         } @else {
+          <i class="fa-solid fa-basket-shopping" aria-hidden="true"></i>
           <span>Panier</span>
         }
       </a>

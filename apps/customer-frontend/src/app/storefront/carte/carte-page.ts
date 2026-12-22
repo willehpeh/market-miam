@@ -1,14 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
-import { ItemCard } from '../items/item-card';
+import { ItemRow } from '../items/item-row';
 import { ItemSheet } from '../items/item-sheet';
 import { StorefrontFooter } from '../layout/storefront-footer';
 
 @Component({
   selector: 'app-carte-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, ItemCard, ItemSheet, StorefrontFooter],
+  imports: [BackToStorefrontHeader, ItemRow, ItemSheet, StorefrontFooter],
   template: `
     @if (storefront(); as storefront) {
       <app-back-to-storefront-header [name]="storefront.name" />
@@ -25,9 +25,9 @@ import { StorefrontFooter } from '../layout/storefront-footer';
             }
           </p>
         }
-        <ul aria-labelledby="carte-title" class="mt-6 grid gap-4 lg:grid-cols-3">
+        <ul aria-labelledby="carte-title" class="mt-6 rounded-card bg-surface px-5 shadow-soft lg:grid lg:grid-cols-2 lg:gap-x-10">
           @for (item of storefront.items; track item.itemId) {
-            <li><app-item-card [item]="item" (chosen)="sheet.open($event)" /></li>
+            <li class="border-b border-line"><app-item-row [item]="item" (chosen)="sheet.open($event)" /></li>
           }
         </ul>
       </div>

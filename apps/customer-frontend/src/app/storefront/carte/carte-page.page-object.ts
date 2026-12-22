@@ -54,10 +54,6 @@ export class CartePageObject extends PageObject<CartePage> {
     return this.dish(name).querySelector('img');
   }
 
-  dishIcon(name: string): HTMLElement {
-    return this.dish(name).querySelector('.fa-utensils') as HTMLElement;
-  }
-
   openDish(name: string): ItemSheetPageObject {
     this.press(this.dish(name));
     return this.itemSheet;
