@@ -84,6 +84,8 @@ Held for a trigger:
 * a quick add on the storefront's menu, "+" on a dish's row adding one at once, each row then showing its
   allergens — when customers find two taps per dish slow (decided 2026-12-22; the plan's storefront notes say why the sheet
   comes first)
+* ordering again from an order's ending, the basket refilled without the dish that sold out — when customers ask, or
+  abandoned endings show in the numbers (decided 2026-12-22)
 * a directive fitting the storefront's status line to one line by measuring it — when a real line still wraps with
   the short wording and the scaling type (decided 2026-12-22)
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and
