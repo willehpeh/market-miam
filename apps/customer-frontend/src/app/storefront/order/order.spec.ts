@@ -12,6 +12,8 @@ const ORDER_PAGE = { marketId: 'belleville', date: '2026-06-23', orderId: 'order
 
 const AWAITING_ANSWER = {
   state: 'awaiting-answer',
+  answerBy: '2026-06-23T10:52:00.000Z',
+  minutesToAnswer: 7,
   lines: [{ name: 'Bœuf bourguignon', quantity: 2, total: 2600 }],
   total: 2600,
 };

@@ -5,7 +5,7 @@ import { Euros } from '../../core/euros';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
-import { Cancellation, codeInPairs, contentsOf } from './order';
+import { answerDue, Cancellation, codeInPairs, contentsOf } from './order';
 import { frameOf, isPaidFor, leadsBackToTheStorefront, stepsOf } from './order-frame';
 import { OrderSteps } from './order-steps';
 import { OrderFacade } from './order.facade';
@@ -36,8 +36,10 @@ import { OrderFacade } from './order.facade';
           }
           @case ('waiting') {
             <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">En attente de {{ vendor }}</h1>
-            <p class="text-lg text-ink">{{ vendor }} a 10 minutes pour accepter.</p>
-            <p class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+            @if (answerDue(); as due) {
+              <p role="timer" aria-describedby="card-held" class="text-lg text-ink">Réponse avant {{ due.by }} · encore {{ due.minutes }} min</p>
+            }
+            <p id="card-held" class="text-base text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
             @if (confirmingTheCancel()) {
               <div class="flex flex-col gap-2">
                 <button type="button" class="bg-danger py-3 text-base hover:bg-danger" [disabled]="cancelSending()" (click)="cancel()">Oui, annuler</button>
@@ -137,6 +139,7 @@ export class OrderPage implements OnInit, OnDestroy {
   private readonly order = inject(OrderFacade);
   protected readonly frame = computed(() => frameOf(this.order.followed()));
   protected readonly steps = computed(() => stepsOf(this.frame()));
+  protected readonly answerDue = computed(() => answerDue(this.order.followed()));
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));

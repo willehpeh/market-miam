@@ -24,7 +24,13 @@ export type PlacedState =
   | 'captured-by-hand'
   | 'disputed';
 
-export type PlacedOrder = { state: PlacedState; code?: string } & OrderContents;
+export type PlacedOrder = (
+  | { state: Exclude<PlacedState, 'awaiting-answer'>; code?: string }
+  | { state: 'awaiting-answer'; answerBy: string; minutesToAnswer: number }
+) &
+  OrderContents;
+
+export type AnswerDue = { by: string; minutes: number };
 
 export type NotPlacedOrder = { state: 'not-placed'; reason: string };
 
@@ -59,6 +65,15 @@ export function contentsOf(order: FollowedOrder): OrderContents | null {
 export function codeInPairs(order: FollowedOrder): string | null {
   const code = 'code' in order ? order.code : undefined;
   return code ? (code.match(/.{1,2}/g) ?? []).join(' ') : null;
+}
+
+const PARIS_HOUR = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: '2-digit', hourCycle: 'h23' });
+
+export function answerDue(order: FollowedOrder): AnswerDue | null {
+  if (order.state !== 'awaiting-answer') {
+    return null;
+  }
+  return { by: PARIS_HOUR.format(new Date(order.answerBy)).replace(':', 'h'), minutes: order.minutesToAnswer };
 }
 
 export abstract class Orders {
