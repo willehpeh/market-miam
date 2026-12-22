@@ -319,6 +319,15 @@ describe('StorefrontPage', () => {
     expect(sheet.dialog().open).toBe(false);
   });
 
+  it('keeps the add button in the item sheet\'s actions, apart from what scrolls', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.queryActions()).toContainElement(sheet.addButton());
+    expect(sheet.scroller()).not.toContainElement(sheet.addButton());
+  });
+
   it('offers to add a dish from the menu to the basket while the storefront takes orders', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
 
