@@ -80,7 +80,7 @@ const nothing = (): void => undefined;
                   (quantityChange)="change(inBasket, $event)"
                   (increaseRefused)="pressedOverCap.set(true)"
                 />
-                <p class="grow text-right text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
+                <p class="grow text-right text-base font-bold text-ink">Dans votre panier · <span class="whitespace-nowrap">{{ inBasket.price().label() }}</span></p>
               </div>
               @if (lineRaisingOverCap()) {
                 <app-cap-warning class="mt-3 text-center" [alerted]="pressedOverCap()" />
