@@ -187,4 +187,4 @@ try {
     console.log(left ? `LEFTOVER PROCESSES:\n${left}` : 'no leftover processes');
   } catch {}
 }
-process.exit(results.length === (process.argv.includes('--browser') ? 8 : 5) && results.every(Boolean) ? 0 : 1);
+process.exit(results.length === (process.argv.includes('--browser') ? 9 : 5) && results.every(Boolean) ? 0 : 1);
