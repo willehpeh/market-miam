@@ -6,7 +6,7 @@ import { BasketFacade } from './basket.facade';
 import { basketFor, FakeBasketFacade } from './fake.basket.facade';
 import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
-import { BasketPageObject } from './basket-page.page-object';
+import { BasketSheetObject } from './basket-sheet.page-object';
 
 const PIZZA_FORMATS = [
   { id: 'margherita-id', name: 'Margherita', description: '', price: Euros.ofCents(900) },
@@ -60,13 +60,13 @@ const BOURGUIGNON_SOLD_OUT: StorefrontViewModel = {
   })),
 };
 
-describe('BasketPage', () => {
+describe('BasketSheet', () => {
   function open(
     view: StorefrontViewModel | null,
     basket: BasketFacade = new FakeBasketFacade(),
     ordering = new FakeOrderingFacade(true),
-  ): Promise<BasketPageObject> {
-    return BasketPageObject.render({ storefront: storefrontOf(view), basket, ordering });
+  ): Promise<BasketSheetObject> {
+    return BasketSheetObject.render({ storefront: storefrontOf(view), basket, ordering });
   }
 
   it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {
@@ -85,12 +85,6 @@ describe('BasketPage', () => {
     await open(CHEZ_MARIE, basket);
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
-  });
-
-  it('leads back to the storefront under the vendor name', async () => {
-    const page = await open(CHEZ_MARIE);
-
-    expect(page.storefrontLink('Chez Marie')).toHaveAttribute('href', '/');
   });
 
   it("lists each dish added, priced l'unité and in total", async () => {

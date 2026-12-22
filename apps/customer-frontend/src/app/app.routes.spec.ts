@@ -203,19 +203,6 @@ describe('storefront routes', () => {
     expect(api.fetched).toEqual(['/api/public/storefront/acme']);
   });
 
-  it('keeps the basket on the way to its page and back', async () => {
-    await start(ACME_LIVE);
-    await navigateTo('/');
-    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 2 });
-    harness.detectChanges();
-
-    await follow(screen.getByRole('link', { name: /^Panier/ }));
-    expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toHaveTextContent('26,00 €');
-
-    await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
-    expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('26,00 €');
-  });
-
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');

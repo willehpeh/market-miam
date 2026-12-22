@@ -15,7 +15,7 @@ import { StorefrontFacade } from '../storefront.facade';
         @case ('published') {
           <main class="mx-auto min-h-dvh max-w-xl bg-surface-sunk lg:max-w-6xl">
             <router-outlet />
-            @if (!onBasketPage()) {
+            @if (!onBasketSheet()) {
               <app-basket-link [dishCount]="basket.dishCount()" [total]="basket.total()" [holdsLines]="basket.lines().length > 0" />
             }
           </main>
@@ -34,7 +34,7 @@ import { StorefrontFacade } from '../storefront.facade';
 export class StorefrontLayout {
   protected readonly storefront = inject(StorefrontFacade).view;
   protected readonly basket = inject(BasketFacade);
-  protected readonly onBasketPage = isActive('/panier', inject(Router), {
+  protected readonly onBasketSheet = isActive('/panier', inject(Router), {
     paths: 'exact',
     queryParams: 'ignored',
     matrixParams: 'ignored',

@@ -7,11 +7,11 @@ import { FakeOrderingFacade } from '../ordering/fake.ordering.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from './basket.facade';
-import { BasketPage } from './basket-page';
+import { BasketSheet } from './basket-sheet';
 import { FakeBasketFacade } from './fake.basket.facade';
 
-export class BasketPageObject extends PageObject<BasketPage> {
-  private constructor(view: RenderResult<BasketPage>) {
+export class BasketSheetObject extends PageObject<BasketSheet> {
+  private constructor(view: RenderResult<BasketSheet>) {
     super(view);
   }
 
@@ -19,8 +19,8 @@ export class BasketPageObject extends PageObject<BasketPage> {
     storefront = new FakeStorefrontFacade(),
     basket = new FakeBasketFacade(),
     ordering = new FakeOrderingFacade(true),
-  }: { storefront?: StorefrontFacade; basket?: BasketFacade; ordering?: OrderingFacade } = {}): Promise<BasketPageObject> {
-    const view = await render(BasketPage, {
+  }: { storefront?: StorefrontFacade; basket?: BasketFacade; ordering?: OrderingFacade } = {}): Promise<BasketSheetObject> {
+    const view = await render(BasketSheet, {
       providers: [
         provideRouter([]),
         { provide: StorefrontFacade, useValue: storefront },
@@ -28,7 +28,7 @@ export class BasketPageObject extends PageObject<BasketPage> {
         { provide: OrderingFacade, useValue: ordering },
       ],
     });
-    return new BasketPageObject(view);
+    return new BasketSheetObject(view);
   }
 
   acceptTerms(): this {
@@ -57,11 +57,7 @@ export class BasketPageObject extends PageObject<BasketPage> {
   }
 
   heading(): HTMLElement {
-    return screen.getByRole('heading', { level: 1 });
-  }
-
-  storefrontLink(vendorName: string): HTMLElement {
-    return screen.getByRole('link', { name: vendorName });
+    return screen.getByRole('heading', { level: 2 });
   }
 
   line(dishName: string): HTMLElement {

@@ -1,6 +1,6 @@
 import { BasketEmptied } from './basket/basket-emptied';
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { StorefrontFacade } from './storefront.facade';
 import { featuredMarket } from './storefront-view-model';
 import { OrderingFacade } from './ordering/ordering.facade';
@@ -16,7 +16,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 @Component({
   selector: 'app-storefront-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, StorefrontHero, StorefrontStatus, ItemSheet, ItemRow, MarketRow, StorefrontFooter, BasketEmptied],
+  imports: [RouterLink, RouterOutlet, StorefrontHero, StorefrontStatus, ItemSheet, ItemRow, MarketRow, StorefrontFooter, BasketEmptied],
   template: `
     @if (storefront(); as storefront) {
       <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
@@ -94,6 +94,8 @@ import { StorefrontFooter } from './layout/storefront-footer';
         (added)="basket.add($event)"
         (changed)="basket.change($event)"
       />
+
+      <router-outlet />
 
       <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
 
