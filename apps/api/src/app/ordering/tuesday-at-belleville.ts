@@ -65,8 +65,8 @@ export class TuesdayAtBelleville {
     });
   }
 
-  async payAnOrder(): Promise<{ accountId: string; code: string }> {
-    const accountId = await this.holdAnOrder();
+  async payAnOrder(order: { customerName?: string } = {}): Promise<{ accountId: string; code: string }> {
+    const accountId = await this.holdAnOrder(order);
     await new StripeEvents(this.app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
     await this.drain();
     await this.vendor.acceptOrder('market-1', 'order-1').expect(204);

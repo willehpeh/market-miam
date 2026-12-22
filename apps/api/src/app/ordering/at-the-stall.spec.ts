@@ -30,8 +30,8 @@ describe('At the stall over HTTP', () => {
     await app.close();
   });
 
-  it('collects the order whose code the vendor enters, answering 200 with its number and lines', async () => {
-    const { code } = await belleville.payAnOrder();
+  it('collects the order whose code the vendor enters, answering 200 with its number, lines and first name', async () => {
+    const { code } = await belleville.payAnOrder({ customerName: 'Léa' });
 
     await vendor.enterCode('market-1', code).expect(200, {
       outcome: 'collected',
@@ -41,6 +41,7 @@ describe('At the stall over HTTP', () => {
           { name: 'Bœuf bourguignon', quantity: 2 },
           { name: 'Pizza · Pepperoni', quantity: 1 },
         ],
+        customerName: 'Léa',
       },
     });
 
