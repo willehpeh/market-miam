@@ -14,7 +14,8 @@ import { OrderSound } from '../orders/order-sound';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
-import { FakeViewport, Viewport } from '../core/fake.viewport';
+import { Viewport } from '../core/viewport';
+import { FakeViewport } from '../core/fake.viewport';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
