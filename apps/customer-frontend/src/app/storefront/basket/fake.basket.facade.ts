@@ -15,6 +15,8 @@ export class FakeBasketFacade implements BasketFacade {
   readonly withdrawn = this.droppedALine.asReadonly();
   private readonly tookAwayTheBasket = signal(false);
   readonly emptied = this.tookAwayTheBasket.asReadonly();
+  private readonly named = signal('');
+  readonly customerName = this.named.asReadonly();
 
   constructor(menu: ItemViewModel[] = []) {
     this.menu = signal(menu);
@@ -35,6 +37,10 @@ export class FakeBasketFacade implements BasketFacade {
     this.added.update((lines) =>
       lines.map((each) => (sameLine(each, line) ? line : each)).filter((each) => each.quantity > 0),
     );
+  }
+
+  nameCustomer(name: string): void {
+    this.named.set(name);
   }
 
   ordered(): void {

@@ -54,11 +54,6 @@ export const CHEZ_MARIE_LIVE_AT_BELLEVILLE: PublishedCustomerStorefront = {
   ],
 };
 
-interface HoldsACustomerName {
-  customerName(): string;
-  nameCustomer(name: string): void;
-}
-
 export interface BasketUnderTest {
   basket: BasketFacade;
   ordersStop(): void;
@@ -83,7 +78,7 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
     });
 
     it('holds the first name the customer gives', () => {
-      const basket = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE).basket as BasketFacade & HoldsACustomerName;
+      const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       basket.nameCustomer('Léa');
 

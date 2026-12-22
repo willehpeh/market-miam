@@ -8,15 +8,17 @@ import { BasketLine, sameLine } from './basket-line';
 export const AddToBasket = createAction('[Basket] Add To Basket', props<BasketLine>());
 export const ChangeInBasket = createAction('[Basket] Change In Basket', props<BasketLine>());
 export const EmptyBasket = createAction('[Basket] Empty Basket');
+export const NameCustomer = createAction('[Basket] Name Customer', props<{ name: string }>());
 export const BasketOrdered = createAction('[Basket] Basket Ordered');
 
 export interface BasketState {
   lines: BasketLine[];
   withdrawn: boolean;
   emptied: boolean;
+  customerName: string;
 }
 
-export const initialState: BasketState = { lines: [], withdrawn: false, emptied: false };
+export const initialState: BasketState = { lines: [], withdrawn: false, emptied: false, customerName: '' };
 
 const selectFeaturedMenu = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.items ?? []);
 
@@ -43,6 +45,7 @@ export const basketFeature = createFeature({
         .filter((line) => line.quantity > 0),
     })),
     on(EmptyBasket, (state): BasketState => ({ ...initialState, emptied: state.lines.length > 0 })),
+    on(NameCustomer, (state, { name }): BasketState => ({ ...state, customerName: name })),
     on(BasketOrdered, (): BasketState => initialState),
     on(CheckOut, (state): BasketState => ({ ...state, withdrawn: false })),
     on(LoadStorefrontSuccess, (state, { view }): BasketState => {
