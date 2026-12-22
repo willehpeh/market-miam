@@ -10,15 +10,20 @@ export const appRoutes: Route[] = [
     path: '',
     component: StorefrontLayout,
     children: [
-      { path: '', pathMatch: 'full', component: StorefrontPage },
+      {
+        path: '',
+        component: StorefrontPage,
+        children: [
+          {
+            path: 'panier',
+            loadComponent: () => import('./storefront/basket/basket-sheet').then((sheet) => sheet.BasketSheet),
+            data: { indexed: false },
+          },
+        ],
+      },
       { path: 'carte', component: CartePage },
       { path: 'mentions-legales', component: MentionsLegalesPage },
       { path: 'conditions-generales-de-vente', component: CgvPage },
-      {
-        path: 'panier',
-        loadComponent: () => import('./storefront/basket/basket-page').then((page) => page.BasketPage),
-        data: { indexed: false },
-      },
       {
         path: 'commande/:marketId/:date/:orderId',
         loadComponent: () => import('./storefront/order/order-page').then((page) => page.OrderPage),

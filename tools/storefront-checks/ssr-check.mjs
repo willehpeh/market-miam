@@ -170,7 +170,7 @@ try {
   report('d', okD, `stub saw ${during.length} request(s) during the render: ${seq.join(' -> ') || '(none)'}`);
 
   const basket = await get('/panier?subdomain=acme', 'localhost:' + APP_PORT);
-  report('f', basket.status === 200 && !basket.body.includes('<app-basket-page'), `GET /panier?subdomain=acme -> HTTP ${basket.status}, rendered by the server: ${basket.body.includes('<app-basket-page')}; the basket lives in the tab, so the browser alone renders its page`);
+  report('f', basket.status === 200 && !basket.body.includes('<app-basket-sheet'), `GET /panier?subdomain=acme -> HTTP ${basket.status}, rendered by the server: ${basket.body.includes('<app-basket-sheet')}; the basket lives in the tab, so the browser alone renders its page`);
 
   if (process.argv.includes('--browser')) await browserCheck();
 

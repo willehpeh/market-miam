@@ -1,8 +1,8 @@
 import { Alert } from '../../core/alert';
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal, viewChild } from '@angular/core';
 import { form, FormField, maxLength, required, submit } from '@angular/forms/signals';
 import { RouterLink } from '@angular/router';
-import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
+import { BottomSheet } from '../../core/bottom-sheet';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
@@ -13,16 +13,14 @@ import { ORDER_CAP } from './order-cap';
 import { PricedLine } from './priced-line';
 
 @Component({
-  selector: 'app-basket-page',
+  selector: 'app-basket-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BackToStorefrontHeader, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
+  imports: [Alert, BottomSheet, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
-    @if (storefront(); as storefront) {
-      <app-back-to-storefront-header [name]="storefront.name" />
-    }
-
+    <app-bottom-sheet labelledBy="basket-title">
+      <ng-template>
     <div class="px-5 py-6 lg:px-8 lg:py-10">
-      <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Votre panier</h1>
+      <h2 id="basket-title" class="text-2xl font-bold tracking-tight text-ink">Votre panier</h2>
       @if (basket.lines().length) {
         @if (ordering.unsent()) {
           <app-alert class="mt-4">
@@ -122,9 +120,11 @@ import { PricedLine } from './priced-line';
         </div>
       }
     </div>
+      </ng-template>
+    </app-bottom-sheet>
   `,
 })
-export class BasketPage {
+export class BasketSheet {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
   protected readonly ordering = inject(OrderingFacade);
@@ -136,6 +136,12 @@ export class BasketPage {
   protected readonly aLineAtTheCap = computed(() => this.basket.lines().some((line) => this.raisingOverCap(line)));
   protected readonly pressedOverCap = linkedSignal({ source: this.aLineAtTheCap, computation: () => false });
   protected readonly termsRefused = computed(() => this.checkout.accepted().touched() && this.checkout.accepted().invalid());
+
+  private readonly sheet = viewChild.required(BottomSheet);
+
+  constructor() {
+    afterNextRender(() => this.sheet().open());
+  }
 
   protected raisingOverCap(line: PricedLine): boolean {
     return ORDER_CAP.refusesAdding(line.unitPrice, this.basket.total());
