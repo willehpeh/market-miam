@@ -6,6 +6,7 @@ import { BottomSheet } from '../../core/bottom-sheet';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
+import { BasketLine } from './basket-line';
 import { BasketLineRow } from './basket-line-row';
 import { CapWarning } from './cap-warning';
 import { ORDER_CAP } from './order-cap';
@@ -40,7 +41,7 @@ import { PricedLine } from './priced-line';
               <app-basket-line-row
                 [line]="line"
                 [atTheCap]="raisingOverCap(line)"
-                (changed)="basket.change($event)"
+                (changed)="change($event)"
                 (increaseRefused)="pressedOverCap.set(true)"
               />
             </li>
@@ -134,6 +135,13 @@ export class BasketSheet {
 
   constructor() {
     afterNextRender(() => (this.basket.lines().length ? this.sheet().open() : this.leave()));
+  }
+
+  protected change(line: BasketLine): void {
+    this.basket.change(line);
+    if (!this.basket.lines().length) {
+      this.sheet().close();
+    }
   }
 
   protected leave(): void {
