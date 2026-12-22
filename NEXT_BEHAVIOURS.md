@@ -58,8 +58,8 @@ As of 2026-12-21.
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* the vendor app usable on a tablet (asked by the owner 2026-12-22): to look at first, which screens break or
-  waste the width, the live screen above all; then grill
+* the vendor app usable on a tablet, the live screen in three columns from 1024 px: decided 2026-12-22, being built
+  (`docs/VENDOR-TABLET-SPECS.md`)
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
