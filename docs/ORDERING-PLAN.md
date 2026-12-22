@@ -430,6 +430,12 @@ Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's sc
   the cancel a link under the order's lines; the code with the market's place and closing time, read from the
   storefront's day; every ending in one block with a good, neutral or sorry mark, what happened to the money set
   apart.
+  The basket, a sheet since 2026-12-22: `/panier` shows the home with the basket over it, a centred dialog on
+  desktop, closing onto the home; an empty basket has no sheet, the address then leading home, as taking the last
+  dish out does. The order button is pinned with the total, the pause's note with it; an unticked CGV box takes
+  the focus. The first name is held with the basket and shown again on reopening, the CGV box never kept ticked:
+  accepting is done just before paying. The home holds the one link to the basket, a bar on phones, docked beside
+  the menu on desktop.
   Wireframes of the basket, lo-fi, their third draft agreed for slice 1 on 2026-11-29: [`design/storefront-basket-wireframes.html`](design/storefront-basket-wireframes.html) (font inlined), rendered as `design/storefront-basket-wireframes-01-vitrine.png` to `-13-vide.png`, with `-02b-fiche-panier.png` and `-03b-fiche-variantes-panier.png` added on 2026-12-04. Decided: a dish is added only from its sheet; on 2026-11-29, slice 1's choices: no message on adding, a floating basket button with the number of dishes and the total, nothing new before the market opens, and the basket as a page of its own, led back from by the storefront's own header, empty when opened directly; and copy that agrees with no dish's name. The page lists the choices still open, each decided with its behaviour; the copy before *Commander* waits on the lawyer's A1.
 - Allergens per dish (INCO 1169/2011 art. 14).
 - Per-vendor CGV page; prices TTC.
