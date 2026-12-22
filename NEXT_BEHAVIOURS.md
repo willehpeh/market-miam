@@ -54,10 +54,11 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
-* the storefront's redesign, two items left in this order (decided 2026-12-22), each grilled, built test-first and
-  landed on its own, with screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): D, the order's
-  follow-up in three steps with a countdown, next to grill; C, the basket as a sheet. Left from the home: a basket
-  button in the desktop's side column, and the parallax to judge by eye on a phone
+* the storefront's redesign, one item left (decided 2026-12-22), grilled, built test-first and landed with
+  screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): C, the basket as a sheet, next to grill. Left
+  from the home: a basket button in the desktop's side column, and the parallax to judge by eye on a phone. Left
+  from the order's follow-up: its changed wordings for the owner to read, and the market's pitch under the code,
+  which the storefront's answer holds and its view model drops
 * the vendor app usable on a tablet (asked by the owner 2026-12-22): to look at first, which screens break or
   waste the width, the live screen above all; then grill
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
