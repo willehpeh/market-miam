@@ -56,6 +56,22 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return this.view.container.querySelector('app-storefront-hero img');
   }
 
+  queryStatus(): HTMLElement | null {
+    return screen.queryByRole('status', { name: 'État du stand' });
+  }
+
+  queryDescription(text: string | RegExp): HTMLElement | null {
+    return screen.queryByText(text);
+  }
+
+  queryPictureOf(dish: string): Element | null {
+    return this.dish(dish).querySelector('img, .fa-utensils');
+  }
+
+  laterMarkets(): HTMLElement[] {
+    return screen.queryAllByRole('group');
+  }
+
   nextMarketHeading(): HTMLElement {
     return screen.getByRole('heading', { name: 'Prochain marché' });
   }

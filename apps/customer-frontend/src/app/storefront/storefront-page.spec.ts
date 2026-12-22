@@ -290,6 +290,45 @@ describe('StorefrontPage', () => {
   // The day's menu is browsable like the carte, not a price list: same cards, same sheet.
   // Only the featured card goes this far — repeating full cards for every upcoming market
   // would bury the page.
+  it('says on a dish\'s row how many the basket holds, and nothing on a dish it does not hold', async () => {
+    const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
+    basket.add({ itemId: 'item-1', quantity: 2 });
+
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
+
+    expect(page.dish('Bœuf bourguignon')).toHaveAccessibleDescription(/2/);
+    expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription();
+  });
+
+  it('shows nothing in a photo\'s place on the row of a dish without one', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE);
+
+    expect(page.queryPictureOf('Tarte tatin')).toBeNull();
+  });
+
+  it('puts the stall\'s status above the menu, and its description under it', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE);
+    const status = page.queryStatus();
+    const description = page.queryDescription('Fresh bread daily');
+
+    expect(status && status.compareDocumentPosition(page.menu()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(description && page.menu().compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('lists each later market as a row that opens on its planned dishes, saying when one is cancelled', async () => {
+    const page = await open({
+      ...ACME,
+      upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[1]] }],
+    });
+
+    const [later] = page.laterMarkets();
+
+    expect(page.laterMarkets()).toHaveLength(1);
+    expect(later).toHaveTextContent('Marché de la Croix-Rousse');
+    expect(later).toHaveTextContent('Annulé');
+    expect(later).toHaveTextContent('Tarte tatin');
+  });
+
   it('opens the item sheet from an item on the next market\'s menu', async () => {
     const page = await open({
       ...ACME,

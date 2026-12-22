@@ -329,4 +329,11 @@ describe('CartePage', () => {
 
     expect(screen.queryByText(/293 B/)).not.toBeInTheDocument();
   });
+
+  it('lists its dishes as rows, with nothing in a photo\'s place and no count', async () => {
+    const page = await open(ACME);
+
+    expect(page.dish('Tarte tatin').querySelector('img, .fa-utensils')).toBeNull();
+    expect(page.dish('Bœuf bourguignon')).not.toHaveAccessibleDescription();
+  });
 });
