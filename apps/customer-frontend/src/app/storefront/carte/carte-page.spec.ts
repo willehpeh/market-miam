@@ -51,7 +51,7 @@ describe('CartePage', () => {
 
   // A page of its own is a browse, not a list you scan past on the way to something else —
   // so the items get the big card, the same one the day's menu uses.
-  it('shows each item as a card, with its photo or an icon in its place', async () => {
+  it('shows each item as a row, with its photo when it has one', async () => {
     const page = await open(ACME);
 
     expect(page.dishes()).toEqual([page.dish('Bœuf bourguignon'), page.dish('Tarte tatin')]);
@@ -61,7 +61,6 @@ describe('CartePage', () => {
     // Without sizes the browser assumes 100vw and over-fetches from the ladder.
     expect(photo.getAttribute('sizes')).toBeTruthy();
     expect(page.queryDishPhoto('Tarte tatin')).not.toBeInTheDocument();
-    expect(page.dishIcon('Tarte tatin')).toBeInTheDocument();
   });
 
   it('opens the item sheet from a card, with nothing in a photo\'s place for an item with none', async () => {

@@ -131,7 +131,7 @@ describe('storefront routes', () => {
     await start();
     await navigateTo('/');
 
-    expect(screen.getByText('Marché Saint-Antoine')).toBeInTheDocument();
+    expect(screen.getByRole('status', { name: 'État du stand' })).toHaveTextContent('Marché Saint-Antoine');
   });
 
   it.each(['/', '/carte'])('links %s to the mentions légales once the vendor has provided them', async (url) => {
@@ -213,7 +213,7 @@ describe('storefront routes', () => {
     expect(screen.getByRole('group', { name: 'Bœuf bourguignon' })).toHaveTextContent('26,00 €');
 
     await follow(screen.getByRole('link', { name: 'Acme Bakery' }));
-    expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('2 · 26,00 €');
+    expect(screen.getByRole('link', { name: /^Panier/ })).toHaveTextContent('26,00 €');
   });
 
   it('opens the CGV from the basket', async () => {

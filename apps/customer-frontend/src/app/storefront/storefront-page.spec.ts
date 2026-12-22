@@ -182,24 +182,23 @@ describe('StorefrontPage', () => {
     expect(screen.queryByText('Bœuf bourguignon')).not.toBeInTheDocument();
   });
 
-  it('renders the upcoming markets with a date badge and details, flagging cancelled ones', async () => {
-    const page = await open(ACME);
+  it('says the next market in its status, and lists the one after it, flagging a cancelled one', async () => {
+    const page = await open({
+      ...ACME,
+      upcomingMarkets: [{ ...ACME.upcomingMarkets[0], fullDate: 'jeudi 18 juin', town: 'Lyon' }, ACME.upcomingMarkets[1]],
+    });
 
+    expect(page.queryStatus()).toHaveTextContent('jeudi 18 juin');
+    expect(page.queryStatus()).toHaveTextContent('8h – 13h30');
+    expect(page.queryStatus()).toHaveTextContent('Marché Saint-Antoine');
     expect(page.laterMarketsHeading()).toBeInTheDocument();
-    const [next, later] = page.marketCards();
-    expect(next).toHaveTextContent('JEU');
-    expect(next).toHaveTextContent('18');
-    expect(next).toHaveTextContent('JUIN');
-    expect(next).toHaveTextContent('Marché Saint-Antoine');
-    expect(next).toHaveTextContent('8h – 13h30');
-    expect(next).toHaveTextContent('Quai Saint-Antoine, Lyon');
-    expect(later).toHaveTextContent('Marché de la Croix-Rousse');
-    expect(later).toHaveTextContent('Annulé');
+    expect(page.laterMarkets()[0]).toHaveTextContent('Marché de la Croix-Rousse');
+    expect(page.laterMarkets()[0]).toHaveTextContent('Annulé');
   });
 
   // The day's offering belongs above the way into the carte: it is what a customer can
   // actually buy on the next market day, and the carte is everything the vendor ever makes.
-  it('leads with the next market and its menu, above the carte', async () => {
+  it('leads with the next market\'s menu, above the carte', async () => {
     const page = await open({
       ...ACME,
       upcomingMarkets: [
@@ -208,22 +207,18 @@ describe('StorefrontPage', () => {
       ],
     });
 
-    expect(page.nextMarketHeading()).toBeInTheDocument();
-    expect(
-      page.nextMarketHeading().compareDocumentPosition(page.carteLink()) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(page.menu().compareDocumentPosition(page.carteLink()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('lists each market day\'s menu inside its own card', async () => {
+  it('lists a later market\'s planned dishes inside its own row, unpriced', async () => {
     const page = await open({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[1]] }],
     });
 
-    const cards = page.marketCards();
-    expect(cards.length).toBe(2);
-    expect(cards[1]).toHaveTextContent('Tarte tatin');
-    expect(cards[1]).not.toHaveTextContent('€');
+    const [later] = page.laterMarkets();
+    expect(later).toHaveTextContent('Tarte tatin');
+    expect(later).not.toHaveTextContent('€');
   });
 
   // The card draws no room for a price it was not given. Which menus carry one is the view
@@ -235,8 +230,8 @@ describe('StorefrontPage', () => {
       upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [ACME.items[1]] }],
     });
 
-    expect(page.nextMarketCard()).toHaveTextContent('Tarte tatin');
-    expect(page.nextMarketCard()).not.toHaveTextContent('€');
+    expect(page.menu()).toHaveTextContent('Tarte tatin');
+    expect(page.menu()).not.toHaveTextContent('€');
   });
 
   it('quotes the price it is given on the featured market', async () => {
@@ -247,7 +242,7 @@ describe('StorefrontPage', () => {
       ],
     });
 
-    expect(page.nextMarketCard()).toHaveTextContent('7,50 €');
+    expect(page.menu()).toHaveTextContent('7,50 €');
   });
 
   it("says TVA does not apply beside the featured market's prices under the franchise en base", async () => {
@@ -273,17 +268,15 @@ describe('StorefrontPage', () => {
   it('lists only the markets after the one it leads with', async () => {
     const page = await open(ACME);
 
-    expect(screen.getAllByText('Marché Saint-Antoine')).toHaveLength(1);
-    expect(
-      page.laterMarketsHeading().compareDocumentPosition(screen.getByText('Marché de la Croix-Rousse')) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    expect(page.laterMarkets()).toHaveLength(1);
+    expect(page.laterMarkets()[0]).toHaveTextContent('Marché de la Croix-Rousse');
+    expect(page.laterMarkets()[0]).not.toHaveTextContent('Marché Saint-Antoine');
   });
 
   it('says nothing about later markets when the vendor has only the next one', async () => {
     const page = await open({ ...ACME, upcomingMarkets: [ACME.upcomingMarkets[0]] });
 
-    expect(page.nextMarketHeading()).toBeInTheDocument();
+    expect(page.queryStatus()).toBeInTheDocument();
     expect(page.queryLaterMarketsHeading()).not.toBeInTheDocument();
   });
 
@@ -848,15 +841,15 @@ describe('StorefrontPage', () => {
     expect(sheet.queryStatus()).toBeInTheDocument();
   });
 
-  it('keeps the upcoming list to names and prices, without item cards', async () => {
+  it('keeps a later market to its dishes\' names, with nothing to open a sheet', async () => {
     const page = await open({
       ...ACME,
       upcomingMarkets: [ACME.upcomingMarkets[0], { ...ACME.upcomingMarkets[1], items: [ACME.items[0]] }],
     });
 
-    const listCard = page.marketCards()[1];
-    expect(within(listCard).queryByRole('button')).not.toBeInTheDocument();
-    expect(listCard).toHaveTextContent('Bœuf bourguignon');
+    const [later] = page.laterMarkets();
+    expect(within(later).queryByRole('button')).not.toBeInTheDocument();
+    expect(later).toHaveTextContent('Bœuf bourguignon');
   });
 
   it('says nothing about a menu on a day with none planned', async () => {
@@ -865,13 +858,13 @@ describe('StorefrontPage', () => {
     expect(page.queryMenu()).not.toBeInTheDocument();
   });
 
-  it('badges a market that is under way', async () => {
+  it('says in its status that a market is under way, until when', async () => {
     const page = await open({
       ...ACME,
-      upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true }],
+      upcomingMarkets: [{ ...ACME.upcomingMarkets[0], inProgress: true, closesAt: '13h30' }],
     });
 
-    expect(page.nextMarketCard()).toHaveTextContent('En cours');
+    expect(page.queryStatus()).toHaveTextContent('13h30');
   });
 
   // The cover is the LCP element on every storefront: it must be the one image the browser

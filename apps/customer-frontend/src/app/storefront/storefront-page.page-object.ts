@@ -72,14 +72,6 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.queryAllByRole('group');
   }
 
-  nextMarketHeading(): HTMLElement {
-    return screen.getByRole('heading', { name: 'Prochain marché' });
-  }
-
-  queryNextMarketHeading(): HTMLElement | null {
-    return screen.queryByRole('heading', { name: 'Prochain marché' });
-  }
-
   laterMarketsHeading(): HTMLElement {
     return screen.getByRole('heading', { name: 'Marchés suivants' });
   }
@@ -88,20 +80,12 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.queryByRole('heading', { name: 'Marchés suivants' });
   }
 
-  marketCards(): HTMLElement[] {
-    return screen.queryAllByRole('article');
-  }
-
-  nextMarketCard(): HTMLElement {
-    return this.marketCards()[0];
-  }
-
   menu(): HTMLElement {
     return this.queryMenu() as HTMLElement;
   }
 
   queryMenu(): HTMLElement | null {
-    return within(this.nextMarketCard()).queryByRole('list');
+    return screen.queryByRole('list', { name: 'Au menu' });
   }
 
   dishes(): HTMLElement[] {
