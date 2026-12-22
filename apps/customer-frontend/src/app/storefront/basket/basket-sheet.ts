@@ -58,7 +58,7 @@ import { PricedLine } from './priced-line';
         @if (storefront()?.vatExempt) {
           <p class="mt-2 text-sm text-ink-soft">TVA non applicable, art. 293 B du CGI.</p>
         }
-        <form id="basket-order" class="mt-6" novalidate (submit)="order($event)">
+        <form id="basket-order" class="mt-6" novalidate (submit)="order($event, terms)">
           <div class="mb-6">
             <label for="customer-name" class="block text-base font-semibold text-ink">
               Votre prénom <span class="font-normal text-ink-soft">(facultatif)</span>
@@ -78,6 +78,7 @@ import { PricedLine } from './priced-line';
           </p>
           <label class="flex items-start gap-3 text-base text-ink">
             <input
+              #terms
               type="checkbox"
               class="mt-1 size-5 shrink-0 accent-brand"
               [formField]="checkout.accepted"
@@ -157,8 +158,11 @@ export class BasketSheet {
     return ORDER_CAP.refusesAdding(line.unitPrice, this.basket.total());
   }
 
-  protected order(event: Event): void {
+  protected order(event: Event, terms: HTMLInputElement): void {
     event.preventDefault();
+    if (this.checkout.accepted().invalid()) {
+      terms.focus();
+    }
     void submit(this.checkout, async () => {
       if (!this.aDishSoldOut()) {
         this.ordering.checkOut(this.checkout.customerName().value());
