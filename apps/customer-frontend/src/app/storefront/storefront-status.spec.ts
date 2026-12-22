@@ -1,13 +1,8 @@
 import { CustomerStorefront } from './customer-storefront';
 import { publishedStorefront, toViewModel } from './storefront-view-model';
+import { storefrontStatus, StorefrontStatusViewModel } from './storefront-status';
 
 type Market = Extract<CustomerStorefront, { status: 'published' }>['upcomingMarkets'][number];
-
-type StorefrontStatusViewModel = { tone: 'open' | 'paused' | 'quiet'; headline: string; detail?: string };
-
-function storefrontStatus(markets: unknown[], takingOrders: boolean): StorefrontStatusViewModel {
-  return { tone: 'quiet', headline: `${markets.length} ${takingOrders}` };
-}
 
 const lices = (changes: Partial<Market> = {}): Market => ({
   marketId: 'market-1',

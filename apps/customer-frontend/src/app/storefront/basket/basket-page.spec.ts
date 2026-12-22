@@ -34,7 +34,7 @@ const CHEZ_MARIE: Extract<StorefrontViewModel, { status: 'published' }> = {
       hours: '7h – 14h30',
       address: 'Boulevard de Belleville, 75011 Paris',
       cancelled: false,
-      inProgress: true,
+      inProgress: true, place: '', closesAt: '',
       items: [
         { itemId: 'bourguignon', name: 'Bœuf bourguignon', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(1300)) },
         { itemId: 'tatin', name: 'Tarte tatin', description: '', allergens: '', photo: null, price: new FlatPrice(Euros.ofCents(650)) },
