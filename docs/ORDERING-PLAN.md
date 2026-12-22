@@ -368,6 +368,14 @@ On a screen 1024 px wide or more, a tablet in landscape on the counter, the vend
 orders to hand over and the dishes in three columns in place of its tabs, the keypad and the confirmations as centred
 dialogs; narrower, a tablet in portrait included, the tabs stay (2026-12-22).
 
+The vendor's keypad says what a code did (2026-12-22). While the code is checked its digits stay, the keys are disabled
+and a status says so. A right code replaces the keys with a green confirmation: the order's number, the first name
+when given, its lines, and one button, the hand-over being already recorded; an order already handed over shows in
+amber, to check with the customer; one refunded, disputed or refunded at closing in red, not to hand over, with
+why. Every close empties the keypad, and an earlier answer never shows for a code typed again. A code matching no
+order, too many tries and a code not sent stay on the keypad to retry. Two tones, silent with the order sound: a
+fast rising triad for a right code, a fast falling tritone for any other answer.
+
 - "Something changed" is an observable port in the frontend; the adapter is a timer now. SSE later = adapter swap, refetch code unchanged, except that the re-read then keeps the latest request waiting while one runs: today's `exhaustMap` drops a request made mid-read, which a timer's next tick makes good and a poke would not (2026-12-06).
 - Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls. Deferred until poll volume or database load shows in Honeycomb: a poll costs one indexed read until then (2026-12-05).
 
