@@ -16,7 +16,7 @@ import { ItemViewModel } from '../storefront-view-model';
       <span class="min-w-0 flex-1">
         <span class="block text-lg font-bold" [class.text-ink]="!dish.soldOut" [class.text-neutral-500]="dish.soldOut">{{ dish.name }}</span>
         @if (dish.description) {
-          <span class="mt-1 line-clamp-2 block text-base text-ink-soft">{{ dish.description }}</span>
+          <span class="mt-1 line-clamp-2 text-base text-ink-soft">{{ dish.description }}</span>
         }
         @if (dish.price.label(); as label) {
           <span class="mt-2 block text-base font-bold" [class.text-ink]="!dish.soldOut" [class.text-neutral-500]="dish.soldOut">{{ label }}</span>

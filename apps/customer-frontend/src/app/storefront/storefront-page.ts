@@ -25,9 +25,9 @@ import { StorefrontFooter } from './layout/storefront-footer';
 
       <app-storefront-hero [coverReference]="storefront.coverReference" [name]="storefront.name" />
 
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-x-10 lg:px-8 lg:py-10">
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8 lg:py-10">
         <app-storefront-status
-          class="border-b border-line bg-surface px-5 py-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:rounded-card lg:border-0 lg:shadow-soft"
+          class="border-b border-line bg-surface px-5 py-4 lg:col-start-2 lg:row-start-1 lg:rounded-card lg:border-0 lg:shadow-soft"
           [status]="status()"
         />
 

@@ -36,7 +36,7 @@ try {
       await pg.screenshot({ path: `${out}/${name}-${vw}.png`, fullPage: true });
       console.log(`${out}/${name}-${vw}.png`);
       if (name === 'home' && process.argv.includes('--sheet')) {
-        await pg.getByRole('article').first().getByRole('button', { name: /Bœuf bourguignon/ }).click();
+        await pg.getByRole('list', { name: 'Au menu' }).getByRole('button', { name: /Bœuf bourguignon/ }).click();
         await pg.waitForTimeout(600);
         await pg.screenshot({ path: `${out}/sheet-${vw}.png` });
         console.log(`${out}/sheet-${vw}.png`);
