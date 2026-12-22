@@ -19,6 +19,8 @@ export type UpcomingMarket = {
   // Started and not yet ended. The day survives until its end time so customers can read
   // the menu while they are standing at the market.
   inProgress: boolean;
+  // Today, and not opened yet: said by the server, never worked out from the phone's clock.
+  opensToday?: boolean;
   // The day's menu, joined to the catalogue by the query — empty when nothing is planned,
   // and always empty when the vendor is away.
   items: CatalogueItem[];
