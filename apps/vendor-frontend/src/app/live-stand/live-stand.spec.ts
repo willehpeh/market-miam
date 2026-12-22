@@ -16,6 +16,8 @@ import { paymentAccountFeature } from '../payment-account/payment-account.state'
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { provideState } from '@ngrx/store';
 import { provideLiveStand } from './live-stand.providers';
+import { CodeSound } from '../orders/code-sound';
+import { FakeCodeSound } from '../orders/fake.code-sound';
 
 const DAY = '/api/market-days/market-1/2026-08-15';
 const PAUSE = '/api/orders/today/market-1/pause';
@@ -41,6 +43,7 @@ describe('The live stand, over HTTP', () => {
         provideOrders(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
         { provide: OrderSound, useValue: new FakeOrderSound() },
+        { provide: CodeSound, useValue: new FakeCodeSound() },
         provideNotifications(),
         provideLiveStand(),
         provideHttpClientTesting(),

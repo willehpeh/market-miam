@@ -10,6 +10,8 @@ import { FakeOrderChanges } from './fake.order-changes';
 import { OrderSound } from './order-sound';
 import { FakeOrderSound } from './fake.order-sound';
 import { provideNotifications } from '../core/notifications/notifications.providers';
+import { CodeSound } from './code-sound';
+import { FakeCodeSound } from './fake.code-sound';
 
 class OrdersHeard {
   readonly sound = new FakeOrderSound();
@@ -24,6 +26,7 @@ class OrdersHeard {
         provideNotifications(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
         { provide: OrderSound, useValue: this.sound },
+        { provide: CodeSound, useValue: new FakeCodeSound() },
         provideHttpClientTesting(),
       ],
     });

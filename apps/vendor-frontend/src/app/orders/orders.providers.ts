@@ -11,6 +11,8 @@ import { OrderChanges } from './order-changes';
 import { TimerOrderChanges } from './timer.order-changes';
 import { OrderSound } from './order-sound';
 import { AudioOrderSound } from './audio.order-sound';
+import { CodeSound } from './code-sound';
+import { AudioCodeSound } from './audio.code-sound';
 
 export function provideOrders(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -20,5 +22,6 @@ export function provideOrders(): EnvironmentProviders {
     { provide: OrdersFacade, useClass: StoreOrdersFacade },
     { provide: OrderChanges, useClass: TimerOrderChanges },
     { provide: OrderSound, useClass: AudioOrderSound },
+    { provide: CodeSound, useClass: AudioCodeSound },
   ]);
 }

@@ -14,6 +14,8 @@ import { MarketDayView } from '../market-days/market-days';
 import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { provideLiveStand } from './live-stand.providers';
+import { CodeSound } from '../orders/code-sound';
+import { FakeCodeSound } from '../orders/fake.code-sound';
 
 class TodaysOrdersPolling {
   readonly changes = new FakeOrderChanges();
@@ -30,6 +32,7 @@ class TodaysOrdersPolling {
         provideLiveStand(),
         { provide: OrderChanges, useValue: this.changes },
         { provide: OrderSound, useValue: new FakeOrderSound() },
+        { provide: CodeSound, useValue: new FakeCodeSound() },
         provideHttpClientTesting(),
       ],
     });

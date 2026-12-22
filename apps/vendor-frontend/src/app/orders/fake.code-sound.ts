@@ -1,7 +1,4 @@
-export abstract class CodeSound {
-  abstract confirm(): void;
-  abstract refuse(): void;
-}
+import { CodeSound } from './code-sound';
 
 export class FakeCodeSound implements CodeSound {
   private confirmed = 0;

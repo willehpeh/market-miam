@@ -12,6 +12,8 @@ import { FakeOrderSound } from './fake.order-sound';
 import { CodeAnswer } from './code-entry';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { NotificationsFacade } from '../core/notifications/notifications.facade';
+import { CodeSound } from './code-sound';
+import { FakeCodeSound } from './fake.code-sound';
 
 class TodaysOrdersOverHttp {
   readonly orders: OrdersFacade;
@@ -25,6 +27,7 @@ class TodaysOrdersOverHttp {
         provideNotifications(),
         { provide: OrderChanges, useValue: new FakeOrderChanges() },
         { provide: OrderSound, useValue: new FakeOrderSound() },
+        { provide: CodeSound, useValue: new FakeCodeSound() },
         provideHttpClientTesting(),
       ],
     });
