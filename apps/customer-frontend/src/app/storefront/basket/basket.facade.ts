@@ -9,7 +9,9 @@ export abstract class BasketFacade {
   abstract readonly lines: Signal<PricedLine[]>;
   abstract readonly withdrawn: Signal<boolean>;
   abstract readonly emptied: Signal<boolean>;
+  abstract readonly customerName: Signal<string>;
   abstract add(line: BasketLine): void;
   abstract change(line: BasketLine): void;
+  abstract nameCustomer(name: string): void;
   abstract ordered(): void;
 }
