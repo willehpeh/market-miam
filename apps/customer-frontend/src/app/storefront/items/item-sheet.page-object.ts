@@ -32,8 +32,8 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return this.dialog().querySelector('img');
   }
 
-  icon(): HTMLElement {
-    return this.dialog().querySelector('.fa-utensils') as HTMLElement;
+  queryPhotoPlaceholder(): HTMLElement | null {
+    return this.dialog().querySelector('.fa-utensils');
   }
 
   quantity(): HTMLElement {

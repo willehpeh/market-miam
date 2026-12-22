@@ -64,7 +64,7 @@ describe('CartePage', () => {
     expect(page.dishIcon('Tarte tatin')).toBeInTheDocument();
   });
 
-  it('opens the item sheet from a card, keeping the icon for an item with no photo', async () => {
+  it('opens the item sheet from a card, with nothing in a photo\'s place for an item with none', async () => {
     const page = await open(ACME);
 
     const sheet = page.openDish('Tarte tatin');
@@ -72,7 +72,7 @@ describe('CartePage', () => {
     expect(sheet.dialog().open).toBe(true);
     expect(sheet.dialog()).toHaveTextContent('Aux pommes');
     expect(sheet.queryPhoto()).not.toBeInTheDocument();
-    expect(sheet.icon()).toBeInTheDocument();
+    expect(sheet.queryPhotoPlaceholder()).toBeNull();
   });
 
   // INCO 1169/2011 art. 14: before anyone buys, the dish says what it contains.
