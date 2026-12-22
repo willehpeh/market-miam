@@ -8,7 +8,7 @@ import { FormatSummary } from './format-summary';
   host: { class: 'contents' },
   imports: [FormatSummary],
   template: `
-    <fieldset class="mt-5 border-t border-line pt-4">
+    <fieldset class="mt-5 border-t border-line pt-4" [attr.aria-describedby]="describedBy()">
       <legend class="field-label float-left">Formats</legend>
       <div class="clear-left pt-1">
         @for (format of formats(); track format.id) {
@@ -41,5 +41,6 @@ import { FormatSummary } from './format-summary';
 export class FormatChoice {
   readonly formats = input.required<FormatViewModel[]>();
   readonly held = input<ReadonlyMap<string | undefined, number>>(new Map());
+  readonly describedBy = input<string | null>(null);
   readonly chosen = model<FormatViewModel | null>(null);
 }

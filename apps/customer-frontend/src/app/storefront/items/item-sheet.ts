@@ -49,7 +49,7 @@ const nothing = (): void => undefined;
           <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
           @if (item.variants; as variants) {
             @if (orderable()) {
-              <app-format-choice [formats]="variants" [held]="heldPerFormat()" [(chosen)]="chosen" />
+              <app-format-choice [formats]="variants" [held]="heldPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
             } @else {
               <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
               <ul class="mt-1">
@@ -108,6 +108,8 @@ const nothing = (): void => undefined;
             >
               Ajouter au panier · {{ draft.price().label() }}
             </button>
+          } @else {
+            <p [id]="formatPrompt" class="py-3 text-center text-lg font-semibold text-ink-soft">Choisissez un format</p>
           }
           </ng-template>
         }
@@ -139,6 +141,7 @@ export class ItemSheet {
   });
   private readonly cap = ORDER_CAP;
   protected readonly capWarning = CAP_WARNING;
+  protected readonly formatPrompt = 'format-prompt';
   protected readonly draftRaisingOverCap = computed(() => {
     const draft = this.draft();
     return !!draft && this.cap.refusesAdding(draft.price().plus(draft.unitPrice), this.total());
