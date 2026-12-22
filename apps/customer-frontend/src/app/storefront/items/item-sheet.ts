@@ -23,95 +23,92 @@ const nothing = (): void => undefined;
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
         @if (item(); as item) {
-          <div class="p-5 pt-12">
           @if (item.photo; as photo) {
             <!-- Same srcset as the card, so this is usually a cache hit on the photo the
-                 card already loaded. sizes: the sheet's max-w-xl minus its p-5. -->
+                 card already loaded. sizes: the sheet's max-w-xl, edge to edge. -->
             <img
               [src]="photo.src"
               [srcset]="photo.srcset"
-              sizes="(min-width: 36rem) 33.5rem, calc(100vw - 2.5rem)"
+              sizes="(min-width: 36rem) 36rem, 100vw"
               alt=""
-              class="aspect-4/3 w-full rounded-card object-cover"
+              class="aspect-3/2 max-h-[30dvh] w-full object-cover"
             />
-          } @else {
-            <!-- Surface here, canvas on the card: the placeholder is the quiet panel against
-                 whatever it sits on, and the sheet itself is canvas. -->
-            <span class="grid aspect-4/3 w-full place-items-center rounded-card bg-surface text-4xl text-line-strong">
-              <i class="fa-solid fa-utensils" aria-hidden="true"></i>
-            </span>
           }
-          <div class="mt-5 flex items-baseline justify-between gap-3">
-            <h3 id="item-sheet-title" class="text-2xl font-bold text-ink">{{ item.name }}</h3>
-            @if (item.price.label(); as label) {
-              <p class="shrink-0 text-2xl font-bold text-ink">{{ label }}</p>
+          <div class="px-5 pb-5" [class.pt-4]="item.photo" [class.pt-12]="!item.photo">
+            <div class="flex items-baseline justify-between gap-3" [class.pr-12]="!item.photo">
+              <h3 id="item-sheet-title" class="text-2xl font-bold text-ink">{{ item.name }}</h3>
+              @if (item.price.label(); as label) {
+                <p class="shrink-0 text-2xl font-bold text-ink">{{ label }}</p>
+              }
+            </div>
+            <app-read-more class="mt-3 text-lg text-ink-soft" [text]="item.description" />
+            @if (item.variants; as variants) {
+              @if (orderable()) {
+                <app-format-choice [formats]="variants" [held]="heldPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
+              } @else {
+                <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
+                <ul class="mt-1">
+                  @for (variant of variants; track variant.id) {
+                    <li class="border-t border-line py-3">
+                      <app-format-summary [format]="variant" />
+                    </li>
+                  }
+                </ul>
+              }
             }
-          </div>
-          <app-read-more class="mt-3 text-lg text-ink-soft" [text]="item.description" />
-          @if (item.variants; as variants) {
-            @if (orderable()) {
-              <app-format-choice [formats]="variants" [held]="heldPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
-            } @else {
-              <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
-              <ul class="mt-1">
-                @for (variant of variants; track variant.id) {
-                  <li class="border-t border-line py-3">
-                    <app-format-summary [format]="variant" />
-                  </li>
-                }
-              </ul>
-            }
-          }
-          <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
-          <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
-          <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
+            <!-- One line for the whole dish, every format included (ALLERGENS-PLAN.md decision 1). -->
+            <p class="field-label mt-5 border-t border-line pt-4">Allergènes</p>
+            <p class="mt-1 text-base text-ink-soft">{{ item.allergens }}</p>
           </div>
         }
       </ng-template>
       @if (item(); as item) {
         @if (item.soldOut || orderable()) {
           <ng-template appSheetActions>
-
-          @if (item.soldOut) {
-            <p class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
-          } @else if (draft()?.soldOut) {
-            <p role="status" class="mt-6 text-center text-lg font-semibold text-ink-soft">Ce format est épuisé.</p>
-          } @else if (orderable() && inBasket(); as inBasket) {
-            <app-quantity-stepper
-              class="mt-6"
-              [quantity]="inBasket.quantity"
-              [fewest]="0"
-              [canIncrease]="!lineRaisingOverCap()"
-              [increaseDescribedBy]="lineRaisingOverCap() ? capWarning : null"
-              (quantityChange)="change(inBasket, $event)"
-              (increaseRefused)="pressedOverCap.set(true)"
-            />
-            @if (lineRaisingOverCap()) {
-              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
+            @if (item.soldOut) {
+              <p class="py-3 text-center text-lg font-semibold text-ink-soft">Ce plat est épuisé pour aujourd'hui.</p>
+            } @else if (draft()?.soldOut) {
+              <p role="status" class="py-3 text-center text-lg font-semibold text-ink-soft">Ce format est épuisé.</p>
+            } @else if (orderable() && inBasket(); as inBasket) {
+              <div class="flex items-center gap-3">
+                <app-quantity-stepper
+                  [labelShown]="false"
+                  [quantity]="inBasket.quantity"
+                  [fewest]="0"
+                  [canIncrease]="!lineRaisingOverCap()"
+                  [increaseDescribedBy]="lineRaisingOverCap() ? capWarning : null"
+                  (quantityChange)="change(inBasket, $event)"
+                  (increaseRefused)="pressedOverCap.set(true)"
+                />
+                <p class="grow text-right text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
+              </div>
+              @if (lineRaisingOverCap()) {
+                <app-cap-warning class="mt-3 text-center" [alerted]="pressedOverCap()" />
+              }
+            } @else if (orderable() && draft(); as draft) {
+              <div class="flex items-center gap-3">
+                <app-quantity-stepper
+                  [labelShown]="false"
+                  [(quantity)]="quantity"
+                  [canIncrease]="!draftRaisingOverCap()"
+                  [increaseDescribedBy]="draftRaisingOverCap() ? capWarning : null"
+                  (increaseRefused)="pressedOverCap.set(true)"
+                />
+                <button
+                  type="button"
+                  class="min-w-0 grow rounded-pill bg-brand px-4 py-3 text-base font-bold whitespace-nowrap text-white"
+                  [attr.aria-describedby]="draftOverCap() ? capWarning : null"
+                  (click)="add(draft)"
+                >
+                  Ajouter au panier · {{ draft.price().label() }}
+                </button>
+              </div>
+              @if (draftRaisingOverCap()) {
+                <app-cap-warning class="mt-3 text-center" [alerted]="pressedOverCap()" />
+              }
+            } @else {
+              <p [id]="formatPrompt" class="py-3 text-center text-lg font-semibold text-ink-soft">Choisissez un format</p>
             }
-            <p class="mt-4 py-3 text-center text-lg font-bold text-ink">Dans votre panier · {{ inBasket.price().label() }}</p>
-          } @else if (orderable() && draft(); as draft) {
-            <app-quantity-stepper
-              class="mt-6"
-              [(quantity)]="quantity"
-              [canIncrease]="!draftRaisingOverCap()"
-              [increaseDescribedBy]="draftRaisingOverCap() ? capWarning : null"
-              (increaseRefused)="pressedOverCap.set(true)"
-            />
-            @if (draftRaisingOverCap()) {
-              <app-cap-warning class="mt-4 text-center" [alerted]="pressedOverCap()" />
-            }
-            <button
-              type="button"
-              class="mt-4 w-full rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
-              [attr.aria-describedby]="draftOverCap() ? capWarning : null"
-              (click)="add(draft)"
-            >
-              Ajouter au panier · {{ draft.price().label() }}
-            </button>
-          } @else {
-            <p [id]="formatPrompt" class="py-3 text-center text-lg font-semibold text-ink-soft">Choisissez un format</p>
-          }
           </ng-template>
         }
       }
