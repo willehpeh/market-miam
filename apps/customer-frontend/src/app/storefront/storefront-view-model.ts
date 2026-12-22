@@ -42,6 +42,10 @@ export type MarketViewModel = {
   address: string;
   cancelled: boolean;
   inProgress: boolean;
+  // The market's name and where it stands, on one line for the status.
+  place: string;
+  // When the day ends, in the hours' format, for "jusqu'à 13h".
+  closesAt: string;
   // Full items, so the featured card can render the same cards as the carte and open the
   // same sheet. The upcoming list draws only their names — only the featured market's items
   // are priced, so there is no figure for those rows to have drawn.
@@ -158,6 +162,8 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     address: [market.street, market.town].filter(Boolean).join(', '),
     cancelled: market.cancelled,
     inProgress: market.inProgress,
+    place: [market.marketName, market.street, market.town].filter(Boolean).join(', '),
+    closesAt: formatHour(market.endTime),
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
     items: market.items.map(item => ({ ...toItemViewModel(item, featured, new SoldOutVariants(market.soldOutVariantIds[item.itemId] ?? [])), soldOut: market.soldOutItemIds.includes(item.itemId) })),
