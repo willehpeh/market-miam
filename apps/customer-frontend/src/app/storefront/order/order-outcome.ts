@@ -1,8 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 export type OutcomeTone = 'good' | 'neutral' | 'sorry';
 
-const MARKS: Record<OutcomeTone, string> = { good: '✓', neutral: 'i', sorry: '!' };
+const MARKS: Record<OutcomeTone, { sign: string; look: string }> = {
+  good: { sign: '✓', look: 'bg-success-soft text-success' },
+  neutral: { sign: 'i', look: 'bg-line text-ink-soft' },
+  sorry: { sign: '!', look: 'bg-warn-soft text-warn' },
+};
 
 @Component({
   selector: 'app-order-outcome',
@@ -12,8 +16,8 @@ const MARKS: Record<OutcomeTone, string> = { good: '✓', neutral: 'i', sorry: '
     <span
       aria-hidden="true"
       class="grid size-12 place-items-center rounded-full text-2xl font-bold"
-      [class]="tone() === 'good' ? 'bg-success-soft text-success' : tone() === 'sorry' ? 'bg-warn-soft text-warn' : 'bg-line text-ink-soft'"
-    >{{ mark() }}</span>
+      [class]="mark().look"
+    >{{ mark().sign }}</span>
     <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl" [attr.aria-describedby]="money() ? 'order-money' : null">{{ heading() }}</h1>
     <ng-content />
     @if (money(); as money) {
@@ -26,7 +30,5 @@ export class OrderOutcome {
   readonly heading = input.required<string>();
   readonly money = input<string>();
 
-  protected mark(): string {
-    return MARKS[this.tone()];
-  }
+  protected readonly mark = computed(() => MARKS[this.tone()]);
 }

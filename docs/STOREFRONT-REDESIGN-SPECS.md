@@ -34,6 +34,7 @@ Specs:
   second; accepted, none current; code, the third; handed over, none; an ending that broke off, no steps.
 - Waiting: the time left is a `timer` described by the card-held line; the cancel comes after the summary.
 - Code: described by where and until when, from the storefront's day; alone when the day is not there.
-- Endings (`OrderOutcome`): the heading is described by its money line; a table of frame to tone.
+- Endings (`OrderOutcome`): the heading is described by its money line. The tone is looks only, chosen in the page's
+  markup: no spec.
 
 Judged on screenshots: the looks of the steps and tones, the desktop layout.

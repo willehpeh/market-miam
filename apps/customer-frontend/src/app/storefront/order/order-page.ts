@@ -60,10 +60,13 @@ import { OrderFacade } from './order.facade';
           @case ('code') {
             <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
               <h1 class="text-xs font-bold uppercase tracking-widest text-brand">Votre code de retrait</h1>
-              <p class="font-mono text-5xl font-bold tracking-wider text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
+              <p class="py-1 font-mono text-6xl font-bold tracking-wider text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
               <p class="text-base text-ink">Montrez ce code au stand de {{ vendor }}.</p>
               @if (marketDay(); as day) {
-                <p id="collect-at" class="text-sm text-ink-soft">{{ day.place }} · jusqu'à {{ day.closesAt }}</p>
+                <p id="collect-at" class="text-sm text-ink-soft">
+                  <span class="block">{{ day.place }}</span>
+                  <span class="block font-semibold text-ink">Jusqu'à {{ day.closesAt }}</span>
+                </p>
               }
             </section>
           }
