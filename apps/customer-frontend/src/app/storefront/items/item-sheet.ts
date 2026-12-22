@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, viewChild } from '@angular/core';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { SheetActions } from '../../core/sheet-actions';
+import { ReadMore } from '../../core/read-more';
 import { Euros } from '../../core/euros';
 import { QuantityStepper } from '../../core/quantity-stepper';
 import { FormatChoice } from './format-choice';
@@ -17,7 +18,7 @@ const nothing = (): void => undefined;
   selector: 'app-item-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
-  imports: [BottomSheet, SheetActions, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
+  imports: [BottomSheet, SheetActions, ReadMore, CapWarning, FormatChoice, FormatSummary, QuantityStepper],
   template: `
     <app-bottom-sheet labelledBy="item-sheet-title" (closed)="closed()">
       <ng-template>
@@ -46,7 +47,7 @@ const nothing = (): void => undefined;
               <p class="shrink-0 text-2xl font-bold text-ink">{{ label }}</p>
             }
           </div>
-          <p class="mt-3 whitespace-pre-line text-lg text-ink-soft">{{ item.description }}</p>
+          <app-read-more class="mt-3 text-lg text-ink-soft" [text]="item.description" />
           @if (item.variants; as variants) {
             @if (orderable()) {
               <app-format-choice [formats]="variants" [held]="heldPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
