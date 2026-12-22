@@ -9,9 +9,7 @@ const LINES = [
   { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
 ];
 
-const AWAITING_ANSWER = { state: 'awaiting-answer', lines: LINES, total: 3800 } as const;
-
-const DUE_AT_12H52_IN_7_MINUTES = { ...AWAITING_ANSWER, answerBy: '2026-06-23T10:52:00.000Z', minutesToAnswer: 7 };
+const AWAITING_ANSWER = { state: 'awaiting-answer', answerBy: '2026-06-23T10:52:00.000Z', minutesToAnswer: 7, lines: LINES, total: 3800 } as const;
 
 describe('OrderPage', () => {
   const open = (order = new FakeOrderFacade()): Promise<OrderPageObject> =>
@@ -58,7 +56,7 @@ describe('OrderPage', () => {
   });
 
   it('counts down to the vendor’s deadline, described by what happens to the card meanwhile', async () => {
-    await open(new FakeOrderFacade().holding(DUE_AT_12H52_IN_7_MINUTES));
+    await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
 
     const timers = screen.queryAllByRole('timer');
     expect(timers.map((timer) => timer.textContent)).toEqual([expect.stringMatching(/12h52.*7/)]);

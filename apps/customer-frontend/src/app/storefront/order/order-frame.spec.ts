@@ -1,12 +1,12 @@
 import { FollowedOrder, PlacedState } from './order';
 import { frameOf } from './order-frame';
 
-const placed = (state: PlacedState): FollowedOrder => ({ state, lines: [], total: 0 });
+const placed = (state: Exclude<PlacedState, 'awaiting-answer'>): FollowedOrder => ({ state, lines: [], total: 0 });
 
 describe('Order frame', () => {
   it.each<[string, FollowedOrder, string]>([
     ['not-yet-known', { state: 'not-yet-known' }, 'sending'],
-    ['awaiting-answer', placed('awaiting-answer'), 'waiting'],
+    ['awaiting-answer', { state: 'awaiting-answer', answerBy: '2026-06-23T10:52:00.000Z', minutesToAnswer: 7, lines: [], total: 0 }, 'waiting'],
     ['accepted', placed('accepted'), 'accepted'],
     ['paid', placed('paid'), 'code'],
     ['collected', placed('collected'), 'handed-over'],

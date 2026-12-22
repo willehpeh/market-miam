@@ -71,7 +71,7 @@ class FakeApi implements HttpBackend {
       return { canTakePayments: true };
     }
     if (url.includes('/orders/')) {
-      return { state: 'awaiting-answer', lines: [], total: 0 };
+      return { state: 'awaiting-answer', answerBy: '2026-06-18T10:52:00.000Z', minutesToAnswer: 7, lines: [], total: 0 };
     }
     return this.body;
   }
