@@ -55,7 +55,7 @@ As of 2026-12-21.
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
 * the storefront's redesign, one item left (decided 2026-12-22), grilled, built test-first and landed with
-  screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): C, the basket as a sheet, next to grill. Left
+  screenshots before and after (`docs/STOREFRONT-REDESIGN-SPECS.md`): C, the basket as a sheet, next to build. Left
   from the home: a basket button in the desktop's side column, and the parallax to judge by eye on a phone. Left
   from the order's follow-up: its changed wordings for the owner to read, and the market's pitch under the code,
   which the storefront's answer holds and its view model drops
