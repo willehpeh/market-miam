@@ -189,6 +189,16 @@ describe('BasketSheet', () => {
     expect(ordering.checkOuts()).toBe(0);
   });
 
+  it('brings the customer to the CGV box when Commander is pressed with it unticked', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.order();
+
+    expect(page.termsBox()).toHaveFocus();
+  });
+
   it('checks out once the CGV are accepted and Commander is pressed', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
