@@ -63,6 +63,39 @@ describe('FindCustomerStorefront', () => {
     });
   });
 
+  describe('a market planned for Monday 5 February, 8h to 14h', () => {
+    beforeEach(async () => {
+      await schedules.recordSchedule({
+        scheduleId: 'schedule-1',
+        marketId: 'market-1',
+        market: { name: 'Marché de Belleville', codePostal: '75011', town: 'Paris' },
+        startDate: '2024-02-05',
+        days: [{ day: 'MON', startTime: '08:00', endTime: '14:00' }],
+        frequency: 'once',
+      }, 'vendor-id');
+    });
+
+    it.each([
+      ['opens today, at 7h that morning', '2024-02-05T06:00:00.000Z', true],
+      ['no longer opens today once it trades, at 11h', '2024-02-05T10:00:00.000Z', false],
+    ])('%s', async (_, now, opensToday) => {
+      expect(await findStorefront(now)).toMatchObject({ upcomingMarkets: [{ marketId: 'market-1', opensToday }] });
+    });
+  });
+
+  it('does not say a market on a later day opens today', async () => {
+    await schedules.recordSchedule({
+      scheduleId: 'schedule-1',
+      marketId: 'market-1',
+      market: { name: 'Marché de Belleville', codePostal: '75011', town: 'Paris' },
+      startDate: '2024-02-05',
+      days: [{ day: 'SAT', startTime: '08:00', endTime: '14:00' }],
+      frequency: 'once',
+    }, 'vendor-id');
+
+    expect(await findStorefront()).toMatchObject({ upcomingMarkets: [{ marketId: 'market-1', opensToday: false }] });
+  });
+
   describe('while the market trades', () => {
     beforeEach(async () => {
       await catalogues.addItemToCatalogue(pizza, 'vendor-id');
