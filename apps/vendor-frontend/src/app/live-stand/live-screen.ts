@@ -1,5 +1,4 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -19,7 +18,6 @@ import { OrdersInHand } from '../orders/orders-in-hand';
 import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 import { DayPhaseLabel } from './day-phase-label';
 import { Now } from '../core/now';
-import { Viewport } from '../core/viewport';
 import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
 import { OrdersPaused } from '../orders/orders-paused';
@@ -29,7 +27,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders, NgTemplateOutlet],
+  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -43,8 +41,8 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
       </mm-card>
     } @else if (today(); as marketDay) {
-      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'" [style.--live-width]="inColumns() ? '80rem' : null">
-        <header class="mx-auto flex max-w-(--live-width,56rem) items-center gap-2 py-3 pr-4 pl-2">
+      <div class="-mx-6 -mt-3 bg-surface" [class]="hasTabs() ? '' : 'border-b border-line'">
+        <header class="mx-auto flex max-w-4xl items-center gap-2 py-3 pr-4 pl-2">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
               <path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z" />
@@ -67,8 +65,8 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
         }
-        @if (showsTabs()) {
-          <div role="tablist" class="tabs mx-auto max-w-(--live-width,56rem) px-4">
+        @if (hasTabs()) {
+          <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button
               type="button"
               role="tab"
@@ -96,35 +94,24 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         }
       </div>
 
-      <div class="mx-auto py-3" [class]="inColumns() ? 'max-w-7xl' : 'max-w-4xl'">
-        @if (showsOrders() && ordersUnread()) {
-          <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
+      <div class="mx-auto max-w-4xl py-3">
+        @if (hasTabs() && !dishesOpen()) {
+          <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
+            @if (ordersUnread()) {
+              <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
+            }
+            <mm-todays-orders [marketId]="marketId" />
+            <mm-code-keypad [marketId]="marketId" />
+          </div>
         }
 
         @if (marketDay.isClosed()) {
           <mm-closed-notice />
         }
 
-        <div [class]="inColumns() ? 'grid grid-cols-3 items-start gap-6' : 'contents'">
-        @if (showsOrders()) {
-          <div
-            id="orders-panel"
-            [class.contents]="inColumns()"
-            [attr.role]="inColumns() ? null : 'tabpanel'"
-            [attr.aria-labelledby]="inColumns() ? null : 'orders-tab'"
-          >
-            <mm-todays-orders [marketId]="marketId" [inColumns]="inColumns()">
-              <mm-code-keypad [marketId]="marketId" />
-            </mm-todays-orders>
-          </div>
-        }
-
         @if (showsDishes()) {
-          <div id="dishes-panel" [attr.role]="dishesRole()" [attr.aria-labelledby]="dishesLabel()">
-            @if (inColumns()) {
-              <h2 id="dishes-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Plats</h2>
-            }
-            <ul class="space-y-2" [class]="inColumns() ? 'mt-2' : 'mt-6'">
+          <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
+            <ul class="mt-6 space-y-2">
               @for (item of active(); track item.key()) {
                 <li>
                   <button
@@ -164,23 +151,14 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
                 </ul>
               </section>
             }
-            @if (inColumns()) {
-              <ng-container [ngTemplateOutlet]="editMenu" />
-            }
           </div>
         }
-        </div>
 
-        @if (!inColumns()) {
-          <ng-container [ngTemplateOutlet]="editMenu" />
+        @if (!marketDay.hasEnded()) {
+          <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
+            Modifier le menu
+          </a>
         }
-        <ng-template #editMenu>
-          @if (!marketDay.hasEnded()) {
-            <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
-              Modifier le menu
-            </a>
-          }
-        </ng-template>
 
         @if (!marketDay.isAfterHours()) {
           @if (marketDay.isClosed()) {
@@ -226,7 +204,6 @@ export class LiveScreen {
   private readonly catalogue = inject(CatalogueFacade);
   private readonly paymentAccount = inject(PaymentAccountFacade);
   private readonly orders = inject(OrdersFacade);
-  private readonly wide = inject(Viewport).isWide();
   private readonly route = inject(ActivatedRoute);
   private readonly now = inject(Now);
 
@@ -260,12 +237,7 @@ export class LiveScreen {
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).holdsAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
-  protected readonly inColumns = computed(() => this.hasTabs() && this.wide());
-  protected readonly showsTabs = computed(() => this.hasTabs() && !this.wide());
-  protected readonly showsOrders = computed(() => this.hasTabs() && (this.wide() || !this.dishesOpen()));
-  readonly showsDishes = computed(() => !this.showsTabs() || this.dishesOpen());
-  protected readonly dishesRole = computed(() => (this.inColumns() ? 'region' : this.showsTabs() ? 'tabpanel' : null));
-  protected readonly dishesLabel = computed(() => (this.inColumns() ? 'dishes-heading' : this.showsTabs() ? 'dishes-tab' : null));
+  readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 

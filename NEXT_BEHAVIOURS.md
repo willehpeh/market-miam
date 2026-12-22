@@ -61,7 +61,7 @@ As of 2026-12-21.
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
 * the vendor's live screen on a tablet, on hold (owner, 2026-12-22). The three columns landed that day read as far
-  too busy; so did orders beside dishes, two order columns with the dishes in a tab, and tabs at every width, all
+  too busy and were taken off the same day, the tabs back at every width; so did orders beside dishes, two order columns with the dishes in a tab, and tabs at every width, all
   being the phone's cards rearranged. Direction the owner liked, drawn from scratch: a queue and a detail. Left, a
   narrow queue of rows (number, first name, dish count and total, minutes left or payment state), À répondre above
   À remettre, Remises folded. Right, one pane: while an order awaits an answer, the oldest one by itself, large,
@@ -70,8 +70,8 @@ As of 2026-12-21.
   in the bar. Rejected: tickets on a rail; a keypad always docked as a third zone; Accepter on the queue's rows.
   Still open: whether the owner agrees the pane's two states; what a new order does while a code is being typed
   (proposed: it waits, never taking the pane); what a tap on a row does and how to get back; where the dishes go;
-  whether the three columns leave `main` meanwhile. Never run in a browser: `WebViewport`'s switch at 1024 px and
-  on rotation; the other screens' 640 px cap to look at
+  how the screen learns it is wide (the viewport port went with the columns). To look at: the other screens' 640 px
+  cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
