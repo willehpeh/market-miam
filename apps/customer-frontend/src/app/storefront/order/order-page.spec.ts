@@ -38,6 +38,23 @@ describe('OrderPage', () => {
     expect(page.currentStep()).toBe(1);
   });
 
+  it.each([
+    ['awaiting its answer, the second current', AWAITING_ANSWER, 3, 2],
+    ['accepted, none current', { state: 'accepted', lines: LINES, total: 3800 }, 3, 0],
+    ['paid, the third current', { state: 'paid', code: '123456', lines: LINES, total: 3800 }, 3, 3],
+    ['collected, none current', { state: 'collected', lines: LINES, total: 3800 }, 3, 0],
+  ] as const)('shows the three steps of an order %s', async (_, held, steps, current) => {
+    const page = await open(new FakeOrderFacade().holding(held));
+
+    expect([page.steps().length, page.currentStep()]).toEqual([steps, current]);
+  });
+
+  it('shows no steps once the order broke off', async () => {
+    const page = await open(new FakeOrderFacade().holding({ state: 'refused', lines: LINES, total: 3800 }));
+
+    expect(page.steps()).toEqual([]);
+  });
+
   it('shows the code in three pairs once paid', async () => {
     await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
 
