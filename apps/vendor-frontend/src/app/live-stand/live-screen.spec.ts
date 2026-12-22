@@ -597,31 +597,28 @@ describe('LiveScreen', () => {
     expect(page.queryVerdictOn(12)).toBeNull();
   });
 
-  it('says an order was already handed over, its digits cleared', async () => {
+  it('turns into a notice to check with the customer when the order was already handed over, the keys gone', async () => {
     const orders = todaysOrders({ number: 12, state: 'collected' });
-    orders.answeringCode('123456', { outcome: 'already-collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    orders.answeringCode('123456', { outcome: 'already-collected', order: LEAS_CURRY });
     const page = await openOnATradingDay(orders);
 
     page.openKeypad().typeCode('123456');
 
-    expect(page.queryFoundOrder()).toHaveTextContent('n° 12 · déjà remise');
-    expect(page.codeTyped()).toHaveTextContent(/^$/);
+    const verdict = page.queryVerdictOn(12) as HTMLElement;
+    expect([verdict?.getAttribute('role'), page.queryKey('1')]).toEqual(['status', null]);
+    expect(within(verdict).getAllByRole('button')).toHaveLength(1);
   });
 
-  it.each([
-    ['refunded', 'n° 12 · remboursée.'],
-    ['disputed', 'n° 12 · paiement contesté par le client.'],
-    ['forfeited', 'n° 12 · remboursée à la fermeture du stand.'],
-  ] as const)('says an order %s is not to be handed over, its digits cleared', async (outcome, said) => {
+  it.each(['refunded', 'disputed', 'forfeited'] as const)('turns into an alert not to hand over an order %s, the keys gone', async (outcome) => {
     const orders = todaysOrders({ number: 12, state: outcome });
-    orders.answeringCode('123456', { outcome, order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
+    orders.answeringCode('123456', { outcome, order: LEAS_CURRY });
     const page = await openOnATradingDay(orders);
 
     page.openKeypad().typeCode('123456');
 
-    expect(page.queryFoundOrder()).toHaveTextContent(said);
-    expect(page.queryFoundOrder()).toHaveTextContent('Ne pas remettre.');
-    expect(page.codeTyped()).toHaveTextContent(/^$/);
+    const verdict = page.queryVerdictOn(12) as HTMLElement;
+    expect([verdict?.getAttribute('role'), page.queryKey('1')]).toEqual(['alert', null]);
+    expect(within(verdict).getAllByRole('button')).toHaveLength(1);
   });
 
   it('says a code matches no paid order, its digits kept to be corrected', async () => {
