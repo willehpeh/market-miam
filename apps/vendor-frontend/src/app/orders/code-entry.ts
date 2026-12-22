@@ -1,6 +1,6 @@
 import { ListedOrderLineView } from './listed-order';
 
-type FoundOrder = { number: number; lines: ListedOrderLineView[] };
+export type FoundOrder = { number: number; customerName?: string; lines: ListedOrderLineView[] };
 
 export type CodeAnswer =
   | { outcome: 'collected' | 'already-collected' | 'refunded' | 'disputed' | 'forfeited'; order: FoundOrder }
@@ -17,6 +17,10 @@ export class AnsweredCode {
 
   order(): FoundOrder | undefined {
     return 'order' in this.entry ? this.entry.order : undefined;
+  }
+
+  orderToHandOver(): FoundOrder | undefined {
+    return this.entry.outcome === 'collected' ? this.entry.order : undefined;
   }
 
   keepsDigits(): boolean {
