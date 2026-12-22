@@ -218,6 +218,15 @@ describe('storefront routes', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
+  it('leads home from /panier while the basket is empty, opening no dialog', async () => {
+    await start(ACME_LIVE);
+
+    await navigateTo('/panier');
+    await harness.fixture.whenStable();
+
+    expect([TestBed.inject(Router).url, screen.queryAllByRole('dialog').length]).toEqual(['/', 0]);
+  });
+
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
