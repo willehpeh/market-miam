@@ -44,6 +44,10 @@ export type MarketViewModel = {
   inProgress: boolean;
   // The market's name and where it stands, on one line for the status.
   place: string;
+  town: string;
+  // "mardi 6 janv.", for a market named by its date.
+  fullDate: string;
+  opensToday: boolean;
   // When the day ends, in the hours' format, for "jusqu'à 13h".
   closesAt: string;
   // Full items, so the featured card can render the same cards as the carte and open the
@@ -145,6 +149,8 @@ function toItemViewModel(item: CatalogueItem, priced: boolean, availability: Var
 const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const MONTHS = ['JANV', 'FÉVR', 'MARS', 'AVR', 'MAI', 'JUIN', 'JUIL', 'AOÛT', 'SEPT', 'OCT', 'NOV', 'DÉC'];
 
+const SHORT_MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
 function badgeFor(code: string): string {
   return Weekday.named(code).at(0)?.abbreviation().toUpperCase() ?? '';
 }
@@ -163,6 +169,9 @@ function toMarketViewModel(market: UpcomingMarket, featured: boolean): MarketVie
     cancelled: market.cancelled,
     inProgress: market.inProgress,
     place: [market.marketName, market.street, market.town].filter(Boolean).join(', '),
+    town: market.town,
+    fullDate: `${Weekday.named(market.weekday).at(0)?.label().toLowerCase() ?? ''} ${Number(day)} ${SHORT_MONTHS[Number(month) - 1] ?? ''}`.trim(),
+    opensToday: market.opensToday ?? false,
     closesAt: formatHour(market.endTime),
     // Flagged in place, never re-sorted: shuffling rows under a reader's thumb is worse
     // than a dead row (decision 7).
