@@ -99,8 +99,4 @@ export class BasketSheetObject extends PageObject<BasketSheet> {
   total(): HTMLElement {
     return screen.getByText('Total TTC').parentElement as HTMLElement;
   }
-
-  dishesLink(): HTMLElement {
-    return screen.getByRole('link', { name: 'Voir les plats' });
-  }
 }

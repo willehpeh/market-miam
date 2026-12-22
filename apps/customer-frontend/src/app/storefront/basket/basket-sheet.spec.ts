@@ -69,24 +69,6 @@ describe('BasketSheet', () => {
     return BasketSheetObject.render({ storefront: storefrontOf(view), basket, ordering });
   }
 
-  it('says the basket is empty under Votre panier, and leads back to the dishes', async () => {
-    const page = await open(CHEZ_MARIE);
-
-    expect(page.heading()).toHaveTextContent('Votre panier');
-    expect(screen.getByText('Votre panier est vide.')).toBeInTheDocument();
-    expect(page.dishesLink()).toHaveAttribute('href', '/');
-  });
-
-  it('says the market has ended and the basket was emptied, once orders stop', async () => {
-    const basket = basketFor(CHEZ_MARIE);
-    basket.add({ itemId: 'bourguignon', quantity: 1 });
-    basket.ordersStop();
-
-    await open(CHEZ_MARIE, basket);
-
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-  });
-
   it("lists each dish added, priced l'unité and in total", async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });

@@ -6,7 +6,6 @@ import { BottomSheet } from '../../core/bottom-sheet';
 import { StorefrontFacade } from '../storefront.facade';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
-import { BasketEmptied } from './basket-emptied';
 import { BasketLineRow } from './basket-line-row';
 import { CapWarning } from './cap-warning';
 import { ORDER_CAP } from './order-cap';
@@ -15,7 +14,7 @@ import { PricedLine } from './priced-line';
 @Component({
   selector: 'app-basket-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BottomSheet, BasketEmptied, BasketLineRow, CapWarning, FormField, RouterLink],
+  imports: [Alert, BottomSheet, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
     <app-bottom-sheet labelledBy="basket-title" (closed)="leave()">
       <ng-template>
@@ -111,13 +110,6 @@ import { PricedLine } from './priced-line';
             Commander et payer
           </button>
         </form>
-      } @else {
-        <app-basket-emptied class="mt-4 block" />
-        <div class="mt-24 flex flex-col items-center gap-4 text-center">
-          <i class="fa-solid fa-basket-shopping text-6xl text-muted" aria-hidden="true"></i>
-          <p class="text-lg text-ink">Votre panier est vide.</p>
-          <a routerLink="/" queryParamsHandling="preserve" class="btn-link-alt">Voir les plats</a>
-        </div>
       }
     </div>
       </ng-template>
@@ -141,7 +133,7 @@ export class BasketSheet {
   private readonly router = inject(Router);
 
   constructor() {
-    afterNextRender(() => this.sheet().open());
+    afterNextRender(() => (this.basket.lines().length ? this.sheet().open() : this.leave()));
   }
 
   protected leave(): void {
