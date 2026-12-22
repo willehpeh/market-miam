@@ -117,6 +117,12 @@ describe('OrderPage', () => {
     expect(page.offersTheCancel()).toBe(offered);
   });
 
+  it('offers the cancel after the order’s lines', async () => {
+    const page = await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
+
+    expect(page.offersTheCancelAfterTheLines()).toBe(true);
+  });
+
   it('asks to confirm the cancel at the first tap, cancelling nothing', async () => {
     const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
     const page = await open(order);
