@@ -321,7 +321,10 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     if (this._accepted) {
       return { state: 'accepted' };
     }
-    return { state: this.isPastAnswerByAt(at) ? 'expired' : 'awaiting-answer' };
+    if (this.isPastAnswerByAt(at)) {
+      return { state: 'expired' };
+    }
+    return { state: 'awaiting-answer', answerBy: this._answerBy.value(), minutesToAnswer: Math.ceil(at.secondsUntil(this._answerBy) / 60) };
   }
 
   private contents(): OrderContents {
