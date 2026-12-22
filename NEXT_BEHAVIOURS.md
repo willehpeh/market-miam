@@ -58,8 +58,8 @@ As of 2026-12-21.
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* the vendor app usable on a tablet, the live screen in three columns from 1024 px: decided 2026-12-22, being built
-  (`docs/VENDOR-TABLET-SPECS.md`)
+* left from the vendor app's tablet layout (landed 2026-12-22), for the owner: the switch to columns at 1024 px and on
+  rotation to try on a real tablet, never run in a browser; the other screens' 640 px cap to look at
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
@@ -86,6 +86,8 @@ Held for a trigger:
   comes first)
 * ordering again from an order's ending, the basket refilled without the dish that sold out — when customers ask, or
   abandoned endings show in the numbers (decided 2026-12-22)
+* the code keypad always in view on the tablet's live screen, docked beside the columns — once a vendor has used the
+  columns and codes are entered constantly (decided 2026-12-22)
 * a directive fitting the storefront's status line to one line by measuring it — when a real line still wraps with
   the short wording and the scaling type (decided 2026-12-22)
 * the vendor's pushes, an order placed and a customer's cancel, with the setup's *Installer l'application* and

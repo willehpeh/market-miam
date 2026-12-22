@@ -364,6 +364,10 @@ Polling on both sides, web push for the vendor. No WebSockets: every client acti
 
 Vendor latency is dominated by the vendor glancing at the screen, not by the poll interval.
 
+On a screen 1024 px wide or more, a tablet in landscape on the counter, the vendor's live screen shows new orders,
+orders to hand over and the dishes in three columns in place of its tabs, the keypad and the confirmations as centred
+dialogs; narrower, a tablet in portrait included, the tabs stay (2026-12-22).
+
 - "Something changed" is an observable port in the frontend; the adapter is a timer now. SSE later = adapter swap, refetch code unchanged, except that the re-read then keeps the latest request waiting while one runs: today's `exhaustMap` drops a request made mid-read, which a timer's next tick makes good and a poke would not (2026-12-06).
 - Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls. Deferred until poll volume or database load shows in Honeycomb: a poll costs one indexed read until then (2026-12-05).
 
