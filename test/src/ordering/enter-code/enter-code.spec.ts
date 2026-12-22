@@ -36,6 +36,14 @@ describe('Enter Code', () => {
     ]);
   });
 
+  it('answers the first name the customer gave with the order collected', async () => {
+    given(orderPlaced({ customerName: 'Léa' }), orderAccepted(), paymentTaken({ code: '123456' }));
+
+    const entry = await enterAt('2026-11-21T11:50:00.000Z', '123456');
+
+    expect(entry).toMatchObject({ outcome: 'collected', order: { customerName: 'Léa' } });
+  });
+
   it('records a code matching no paid order, answering that it matched none', async () => {
     given(...paidOrder('order-id', '123456'));
 
