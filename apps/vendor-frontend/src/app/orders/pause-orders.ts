@@ -13,7 +13,7 @@ import { PauseLength } from './pause-length';
       </svg>
       Pause
     </button>
-    <dialog #sheet aria-labelledby="pause-heading" class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40">
+    <dialog #sheet aria-labelledby="pause-heading" class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40 lg:my-auto lg:rounded-3xl">
       <div class="flex flex-col gap-4 p-5 pb-8">
         <h2 id="pause-heading" class="text-2xl leading-8 text-ink">Mettre les commandes en pause</h2>
         <p class="text-ink-soft">Votre vitrine reste en ligne, mais personne ne peut commander. Les commandes déjà reçues restent à traiter.</p>

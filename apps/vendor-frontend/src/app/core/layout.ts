@@ -26,7 +26,9 @@ import { LogoutButton } from './auth/logout-button';
             <button type="button" aria-label="Fermer" (click)="dismiss()">×</button>
           </div>
         }
-        <router-outlet />
+        <div class="mx-auto max-w-160 has-[mm-live-screen]:max-w-none">
+          <router-outlet />
+        </div>
       </main>
       <!-- AGPL §13 source offer and policy A for the vendor app: its users live here
            and never pass through the marketing site. -->

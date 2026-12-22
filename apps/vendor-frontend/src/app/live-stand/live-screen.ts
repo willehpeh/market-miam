@@ -43,8 +43,8 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
       </mm-card>
     } @else if (today(); as marketDay) {
-      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'">
-        <header class="mx-auto flex max-w-4xl items-center gap-2 py-3 pr-4 pl-2">
+      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'" [style.--live-width]="inColumns() ? '80rem' : null">
+        <header class="mx-auto flex max-w-(--live-width,56rem) items-center gap-2 py-3 pr-4 pl-2">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
               <path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z" />
@@ -68,7 +68,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
           <mm-payments-blocked />
         }
         @if (showsTabs()) {
-          <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
+          <div role="tablist" class="tabs mx-auto max-w-(--live-width,56rem) px-4">
             <button
               type="button"
               role="tab"
