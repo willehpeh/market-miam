@@ -236,6 +236,12 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(this.queryVerdictOn(orderNumber) as HTMLElement).getByRole('button'));
   }
 
+  async dismissKeypad(): Promise<void> {
+    (this.keypad() as HTMLDialogElement).close();
+    await new Promise((closed) => setTimeout(closed));
+    this.detectChanges();
+  }
+
   saysTheCodeIsBeingChecked(): boolean {
     return within(this.keypad()).queryAllByRole('status').some((status) => status !== this.codeTyped());
   }

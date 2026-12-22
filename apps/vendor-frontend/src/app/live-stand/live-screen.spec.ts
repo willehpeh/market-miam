@@ -585,6 +585,18 @@ describe('LiveScreen', () => {
     expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
+  it('opens empty again once the confirmation was dismissed without its button', async () => {
+    const orders = todaysOrders({ number: 12, state: 'paid' });
+    orders.answeringCode('123456', { outcome: 'collected', order: LEAS_CURRY });
+    const page = await openOnATradingDay(orders);
+    page.openKeypad().typeCode('123456');
+
+    await page.dismissKeypad();
+    page.openKeypad();
+
+    expect(page.queryVerdictOn(12)).toBeNull();
+  });
+
   it('says an order was already handed over, its digits cleared', async () => {
     const orders = todaysOrders({ number: 12, state: 'collected' });
     orders.answeringCode('123456', { outcome: 'already-collected', order: { number: 12, lines: [{ name: 'Curry de légumes', quantity: 1 }] } });
