@@ -231,6 +231,17 @@ describe('BasketSheet', () => {
     expect(basket.customerName()).toBe('Léa');
   });
 
+  it('opens on the first name the basket holds, the CGV box unticked', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    basket.nameCustomer('Léa');
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.nameField()).toHaveValue('Léa');
+    expect(page.termsBox()).not.toBeChecked();
+  });
+
   it('lets no more than 50 characters be typed for the name', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
