@@ -12,7 +12,7 @@ const CODE_LENGTH = 6;
   host: { class: 'sticky bottom-4 mt-6 block' },
   template: `
     <button type="button" class="w-full" (click)="keypad.showModal()">Saisir un code</button>
-    <dialog #keypad aria-labelledby="keypad-heading" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas">
+    <dialog #keypad aria-labelledby="keypad-heading" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas backdrop:bg-ink/40 lg:m-auto lg:h-[min(40rem,calc(100dvh-4rem))] lg:max-w-md lg:rounded-3xl">
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
         <div class="flex items-center justify-between">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>

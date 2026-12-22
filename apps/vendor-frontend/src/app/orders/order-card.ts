@@ -102,7 +102,7 @@ import { OrdersFacade } from './orders.facade';
       <dialog
         #confirmation
         [attr.aria-labelledby]="handOverHeadingId()"
-        class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40"
+        class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40 lg:my-auto lg:rounded-3xl"
       >
         <div class="flex flex-col gap-4 p-5 pb-8">
           <h2 [id]="handOverHeadingId()" class="text-2xl leading-8 text-ink">Remettre la n° {{ order().number() }} sans code ?</h2>
