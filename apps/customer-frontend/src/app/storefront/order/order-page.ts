@@ -47,7 +47,10 @@ import { OrderFacade } from './order.facade';
           }
           @case ('code') {
             <h1 class="text-sm font-semibold uppercase tracking-widest text-ink-soft">Votre code</h1>
-            <p class="rounded-2xl border-2 border-ink bg-surface py-5 text-center text-6xl font-bold tracking-widest text-ink">{{ code() }}</p>
+            <p class="rounded-2xl border-2 border-ink bg-surface py-5 text-center text-6xl font-bold tracking-widest text-ink" [attr.aria-describedby]="marketDay() ? 'collect-at' : null">{{ code() }}</p>
+            @if (marketDay(); as day) {
+              <p id="collect-at" class="text-base text-ink-soft">{{ day.place }} · jusqu'à {{ day.closesAt }}</p>
+            }
             <p class="text-lg text-ink">Montrez ce code au stand de {{ vendor }} pour retirer votre commande.</p>
           }
           @case ('handed-over') {
@@ -142,6 +145,9 @@ export class OrderPage implements OnInit, OnDestroy {
   protected readonly frame = computed(() => frameOf(this.order.followed()));
   protected readonly steps = computed(() => stepsOf(this.frame()));
   protected readonly answerDue = computed(() => answerDue(this.order.followed()));
+  protected readonly marketDay = computed(() =>
+    this.storefront()?.upcomingMarkets.find((market) => market.marketId === this.marketId() && market.date === this.date()),
+  );
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
