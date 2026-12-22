@@ -71,6 +71,7 @@ import { PricedLine } from './priced-line';
               aria-describedby="customer-name-hint"
               class="mt-2 w-full rounded-xl border-2 border-line bg-white px-4 py-3 text-base text-ink"
               [formField]="checkout.customerName"
+              (input)="basket.nameCustomer(checkout.customerName().value())"
             />
           </div>
           <p id="withdrawal" class="mb-3 text-sm text-ink-soft">
