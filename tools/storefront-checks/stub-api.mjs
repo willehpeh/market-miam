@@ -8,6 +8,7 @@ const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Paris', wee
 const items = [
   { itemId: 'item-1', name: 'Bœuf bourguignon', description: 'Mijoté au vin rouge pendant six heures.', price: 1300, imageReference: 'sample', allergens: ['gluten', 'celery'] },
   { itemId: 'item-2', name: 'Tarte tatin', description: 'Pommes caramélisées, pâte feuilletée.', price: 650, imageReference: 'sample', allergens: ['gluten', 'milk', 'eggs'] },
+  { itemId: 'item-3', name: 'Samoussas', description: 'Pliés à la main chaque matin, farce de bœuf aux épices douces, coriandre fraîche et oignons nouveaux. Servis tièdes avec notre sauce pimentée maison.', imageReference: 'sample', allergens: ['gluten', 'celery'], variants: [{ id: 'six', name: '6 pièces', description: 'Pour une petite faim', price: 600 }, { id: 'twelve', name: '12 pièces', description: 'À partager à deux', price: 1100 }, { id: 'tray', name: 'Plateau de 30', description: 'Pour un apéritif', price: 2500 }] },
 ];
 const storefront = {
   status: 'published',

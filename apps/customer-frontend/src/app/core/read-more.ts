@@ -9,7 +9,7 @@ const LONGEST_SHOWN_WHOLE = 140;
   template: `
     <p class="whitespace-pre-line" [class.line-clamp-3]="folded()">{{ text() }}</p>
     @if (folded()) {
-      <button type="button" class="mt-1 font-semibold text-ink underline" aria-expanded="false" (click)="opened.set(true)">Lire la suite</button>
+      <button type="button" class="mt-1 rounded-none bg-transparent p-0 text-base font-semibold text-ink underline shadow-none hover:bg-transparent active:bg-transparent" aria-expanded="false" (click)="opened.set(true)">Lire la suite</button>
     }
   `,
 })

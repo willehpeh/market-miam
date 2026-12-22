@@ -115,6 +115,22 @@ const browserCheck = async () => {
       opened = true;
     } catch (e) { err = ' ' + String(e.message).split('\n')[0]; }
     report('e4', visible && opened, `card found via ${used}; visible: ${visible}; <dialog open> after click: ${opened}${err}`);
+
+    const inView = (locator) => locator.evaluate((el) => { const box = el.getBoundingClientRect(); return box.top >= 0 && box.bottom <= innerHeight; }).catch(() => false);
+    let promptInView = false, addInView = false, err5 = '';
+    try {
+      await pg.keyboard.press('Escape');
+      await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
+      await pg.setViewportSize({ width: 390, height: 660 });
+      await pg.getByRole('article').first().getByRole('list').getByRole('button', { name: /Samoussas/ }).click({ timeout: 5000 });
+      await pg.waitForFunction(() => !!document.querySelector('dialog[open]'), null, { timeout: 5000 });
+      await pg.waitForTimeout(500);
+      const actions = pg.getByRole('group', { name: 'Actions' });
+      promptInView = await inView(actions);
+      await pg.getByRole('radio').first().check({ timeout: 5000 });
+      addInView = await inView(actions.getByRole('button', { name: /^Ajouter au panier/ }));
+    } catch (e) { err5 = ' ' + String(e.message).split('\n')[0]; }
+    report('e5', promptInView && addInView, `dish with formats at 390x660: actions in view on opening: ${promptInView}; add button in view once a format is chosen: ${addInView}${err5}`);
   } finally {
     await browser.close().catch(() => {});
   }
