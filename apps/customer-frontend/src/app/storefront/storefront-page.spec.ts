@@ -489,7 +489,7 @@ describe('StorefrontPage', () => {
     it("says it is in the basket, with its line's total", async () => {
       const sheet = await openBourguignonInBasket(2);
 
-      expect(sheet.dialog()).toHaveTextContent('Dans votre panier · 26,00 €');
+      expect(sheet.queryActions()).toHaveTextContent('Dans votre panier · 26,00 €');
     });
 
     it('offers nothing to add', async () => {
@@ -672,6 +672,30 @@ describe('StorefrontPage', () => {
 
     expect(sheet.queryQuantity()).not.toBeInTheDocument();
     expect(sheet.queryButton(/Ajouter au panier/)).not.toBeInTheDocument();
+  });
+
+  it('keeps the quantity in the item sheet\'s actions', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.queryActions()).toContainElement(sheet.quantity());
+  });
+
+  it('says in the item sheet\'s actions that a dish is sold out', async () => {
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.queryActions()).toHaveTextContent('épuisé');
+  });
+
+  it('gives the item sheet no actions while the storefront takes no orders', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(false));
+
+    const sheet = page.openDish('Bœuf bourguignon');
+
+    expect(sheet.queryActions()).toBeNull();
   });
 
   it('offers no quantity and nothing to add while the storefront takes no orders', async () => {
