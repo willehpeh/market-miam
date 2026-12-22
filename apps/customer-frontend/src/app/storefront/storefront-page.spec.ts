@@ -302,6 +302,21 @@ describe('StorefrontPage', () => {
     expect(sheet.dialog()).toHaveTextContent('Mijoté 7 heures');
   });
 
+  it('folds a long description on the item sheet, until the customer asks to read more', async () => {
+    const long = 'Pliés à la main chaque matin, farce de bœuf aux épices douces, coriandre fraîche et oignons nouveaux. Servis tièdes avec notre sauce pimentée maison.';
+    const page = await open({
+      ...ACME,
+      upcomingMarkets: [{ ...ACME.upcomingMarkets[0], items: [{ ...ACME.items[0], description: long }] }],
+    });
+    const sheet = page.openDish('Bœuf bourguignon');
+    const folded = sheet.queryButton('Lire la suite');
+
+    folded?.click();
+    page.detectChanges();
+
+    expect([folded !== null, sheet.queryButton('Lire la suite')]).toEqual([true, null]);
+  });
+
   it('offers a button to close the item sheet', async () => {
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE);
 
