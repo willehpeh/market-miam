@@ -18,6 +18,8 @@ export class FakeOrdersFacade implements OrdersFacade {
   private readonly handOversToSend = new Set<string>();
   private readonly answeredCodes = new Map<string, CodeAnswer>();
   private readonly entries = signal<Record<string, CodeEntry>>({});
+  private answersCodesLater = false;
+  private readonly heldCodes: { marketId: string; code: string }[] = [];
   private readonly servedPauses = new Map<string, OnlineOrdersPauseView>();
   private readonly pausedAt = signal<Record<string, OnlineOrdersPauseView>>({});
   private readonly sentPauses: { marketId: string; minutes?: number }[] = [];
@@ -51,7 +53,23 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.limiting = true;
   }
 
+  answerCodesLater(): void {
+    this.answersCodesLater = true;
+  }
+
+  answerHeldCodes(): void {
+    this.heldCodes.splice(0).forEach(({ marketId, code }) => this.answerCode(marketId, code));
+  }
+
   enterCode(marketId: string, code: string): void {
+    if (this.answersCodesLater) {
+      this.heldCodes.push({ marketId, code });
+    } else {
+      this.answerCode(marketId, code);
+    }
+  }
+
+  private answerCode(marketId: string, code: string): void {
     const answer = this.answerTo(code);
     this.entries.update((entries) => ({ ...entries, [marketId]: { code, ...answer } }));
   }
