@@ -32,6 +32,12 @@ describe('OrderPage', () => {
     expect(order.timesLeft()).toBe(1);
   });
 
+  it('marks the first of its steps as the current one while the order is on its way', async () => {
+    const page = await open(new FakeOrderFacade().holding({ state: 'not-yet-known' }));
+
+    expect(page.currentStep()).toBe(1);
+  });
+
   it('shows the code in three pairs once paid', async () => {
     await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
 

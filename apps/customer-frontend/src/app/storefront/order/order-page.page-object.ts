@@ -44,6 +44,15 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return within(screen.getByRole('list')).getAllByRole('listitem');
   }
 
+  currentStep(): number {
+    return this.steps().findIndex((step) => step.getAttribute('aria-current') === 'step') + 1;
+  }
+
+  steps(): HTMLElement[] {
+    const steps = screen.queryByRole('list', { name: 'Suivi de la commande' });
+    return steps ? within(steps).getAllByRole('listitem') : [];
+  }
+
   waysBackToTheStorefront(): number {
     return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
   }
