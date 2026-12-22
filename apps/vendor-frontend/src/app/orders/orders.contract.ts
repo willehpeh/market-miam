@@ -275,6 +275,16 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.codeEntry('market-1')()).toEqual({ code: '123456', ...collected });
     });
 
+    it('forgets the last answer while another code is being checked', () => {
+      const { orders, codeAnswered } = create();
+      orders.enterCode('market-1', '123456');
+      codeAnswered('market-1');
+
+      orders.enterCode('market-1', '123456');
+
+      expect(orders.codeEntry('market-1')()).toBeUndefined();
+    });
+
     it('answers a code matching nothing as unmatched', () => {
       const { orders, codeAnswered } = create();
 
