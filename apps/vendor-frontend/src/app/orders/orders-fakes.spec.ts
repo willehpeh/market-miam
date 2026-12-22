@@ -3,6 +3,7 @@ import { FakeOrdersFacade } from './fake.orders.facade';
 
 ordersContract('the fake', () => {
   const orders = new FakeOrdersFacade();
+  orders.answerCodesLater();
   return {
     orders,
     loadAnswered: (marketId, answer) => {
@@ -34,7 +35,7 @@ ordersContract('the fake', () => {
     answeringCode: (code, answer) => orders.answeringCode(code, answer),
     limitingCodes: () => orders.limitingCodes(),
     codesUnreachable: () => orders.goUnreachable(),
-    codeAnswered: () => undefined,
+    codeAnswered: () => orders.answerHeldCodes(),
     pauseRead: (marketId, pause) => {
       orders.goReachable();
       orders.pausing(marketId, pause);
