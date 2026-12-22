@@ -105,6 +105,18 @@ export class ItemSheetPageObject extends PageObject<unknown> {
     return within(this.dialog()).getByRole('button', { name: /^Ajouter au panier/ });
   }
 
+  pressClose(): this {
+    return this.press(within(this.dialog()).getByRole('button', { name: 'Fermer' }));
+  }
+
+  queryCloseButton(): HTMLElement | null {
+    return within(this.dialog()).queryByRole('button', { name: 'Fermer' });
+  }
+
+  queryActions(): HTMLElement | null {
+    return within(this.dialog()).queryByRole('group', { name: 'Actions' });
+  }
+
   pressContent(): this {
     return this.press(within(this.dialog()).getByRole('heading'));
   }
