@@ -232,6 +232,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.keypad()).queryByRole('status', named) ?? within(this.keypad()).queryByRole('alert', named);
   }
 
+  leaveTheVerdictOn(orderNumber: number): this {
+    return this.press(within(this.queryVerdictOn(orderNumber) as HTMLElement).getByRole('button'));
+  }
+
   saysTheCodeIsBeingChecked(): boolean {
     return within(this.keypad()).queryAllByRole('status').some((status) => status !== this.codeTyped());
   }
