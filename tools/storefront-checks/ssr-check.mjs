@@ -105,8 +105,8 @@ const browserCheck = async () => {
     for (const r of after) afterCounts[`${r.method} ${r.path}`] = (afterCounts[`${r.method} ${r.path}`] || 0) + 1;
     console.log(`info  (e3) stub-side requests after document response: ${Object.entries(afterCounts).map(([k, v]) => `${k} x${v}`).join(', ') || '(none)'}`);
 
-    const used = 'role article > list > button named Bœuf bourguignon';
-    const card = pg.getByRole('article').first().getByRole('list').getByRole('button', { name: /Bœuf bourguignon/ });
+    const used = 'role list named Au menu > button named Bœuf bourguignon';
+    const card = pg.getByRole('list', { name: 'Au menu' }).getByRole('button', { name: /Bœuf bourguignon/ });
     const visible = await card.isVisible().catch(() => false);
     let opened = false, err = '';
     try {
@@ -122,7 +122,7 @@ const browserCheck = async () => {
       await pg.keyboard.press('Escape');
       await pg.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 5000 });
       await pg.setViewportSize({ width: 390, height: 660 });
-      await pg.getByRole('article').first().getByRole('list').getByRole('button', { name: /Samoussas/ }).click({ timeout: 5000 });
+      await pg.getByRole('list', { name: 'Au menu' }).getByRole('button', { name: /Samoussas/ }).click({ timeout: 5000 });
       await pg.waitForFunction(() => !!document.querySelector('dialog[open]'), null, { timeout: 5000 });
       await pg.waitForTimeout(500);
       const actions = pg.getByRole('group', { name: 'Actions' });
