@@ -221,6 +221,16 @@ describe('BasketSheet', () => {
     expect(ordering.checkedOutUnder()).toEqual(['Marie']);
   });
 
+  it('gives the basket the first name as it is typed', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    page.nameAs('Léa');
+
+    expect(basket.customerName()).toBe('Léa');
+  });
+
   it('lets no more than 50 characters be typed for the name', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
