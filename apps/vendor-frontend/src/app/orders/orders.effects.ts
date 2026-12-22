@@ -5,6 +5,7 @@ import { Store } from '@ngrx/store';
 import { catchError, EMPTY, exhaustMap, filter, groupBy, ignoreElements, interval, map, mergeMap, of, pairwise, startWith, switchMap, takeUntil, tap, timer } from 'rxjs';
 import { Orders } from './orders';
 import { OrderSound } from './order-sound';
+import { CodeSound } from './code-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
 import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, ordersFeature } from './orders.state';
 
@@ -16,6 +17,7 @@ export class OrdersEffects {
   private readonly store = inject(Store);
   private readonly orders = inject(Orders);
   private readonly sound = inject(OrderSound);
+  private readonly codeSound = inject(CodeSound);
 
   loadTodaysOrders$ = createEffect(() =>
     this.actions$.pipe(
@@ -84,6 +86,16 @@ export class OrdersEffects {
         ),
       ),
     ),
+  );
+
+  playCodeSound$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(CodeAnswered),
+        filter(() => !this.sound.isMuted()()),
+        tap(({ answer }) => (answer.outcome === 'collected' ? this.codeSound.confirm() : this.codeSound.refuse())),
+      ),
+    { dispatch: false },
   );
 
   readOnceCollected$ = createEffect(() =>

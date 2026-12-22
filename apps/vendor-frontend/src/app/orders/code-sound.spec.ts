@@ -7,7 +7,8 @@ import { OrderChanges } from './order-changes';
 import { FakeOrderChanges } from './fake.order-changes';
 import { OrderSound } from './order-sound';
 import { FakeOrderSound } from './fake.order-sound';
-import { CodeSound, FakeCodeSound } from './fake.code-sound';
+import { CodeSound } from './code-sound';
+import { FakeCodeSound } from './fake.code-sound';
 import { CodeAnswer } from './code-entry';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 
