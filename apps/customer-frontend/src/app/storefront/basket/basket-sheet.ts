@@ -128,7 +128,7 @@ export class BasketSheet {
   protected readonly storefront = inject(StorefrontFacade).published;
   protected readonly basket = inject(BasketFacade);
   protected readonly ordering = inject(OrderingFacade);
-  protected readonly checkout = form(signal({ customerName: '', accepted: false }), (path) => {
+  protected readonly checkout = form(signal({ customerName: this.basket.customerName(), accepted: false }), (path) => {
     maxLength(path.customerName, 50);
     required(path.accepted);
   });
