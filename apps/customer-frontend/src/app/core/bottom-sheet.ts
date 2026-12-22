@@ -105,7 +105,7 @@ import { DragToDismiss } from './drag-to-dismiss';
           (dragTo)="dragOffset.set($event)"
           (dismissed)="close()"
         >
-          <button type="button" aria-label="Fermer" class="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft">
+          <button type="button" aria-label="Fermer" (click)="close()" class="absolute right-3 top-3 z-10 grid size-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft">
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
           </button>
           <div class="-mt-1 mb-2 flex cursor-grab justify-center py-2 sm:hidden">
