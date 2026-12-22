@@ -60,7 +60,8 @@ describe('StorefrontLayout', () => {
     const page = await open(CHEZ_MARIE, basket);
 
     expect(page.basketLink()).toHaveAccessibleName('Panier : 2 plats, 26,00 €');
-    expect(page.basketLink()).toHaveTextContent('2 · 26,00 €');
+    expect(page.basketLink()).toHaveTextContent('Voir le panier');
+    expect(page.basketLink()).toHaveTextContent('26,00 €');
   });
 
   it('keeps a plain Panier link while every dish in the basket has sold out', async () => {
