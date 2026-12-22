@@ -19,11 +19,11 @@ const CODE_LENGTH = 6;
         <div class="flex items-center justify-between">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>
           @if (!orderToHandOver()) {
-            <button type="button" class="quiet" (click)="keypad.close()">Fermer</button>
+            <button type="button" class="quiet" (click)="leave(keypad)">Fermer</button>
           }
         </div>
         @if (orderToHandOver(); as order) {
-          <mm-code-verdict [order]="order" (closed)="keypad.close()" />
+          <mm-code-verdict [order]="order" (closed)="leave(keypad)" />
         } @else {
         <div aria-live="polite" class="flex min-h-32 flex-col justify-end">
           @if (checking()) {
@@ -124,6 +124,16 @@ export class CodeKeypad {
       this.typed.set(null);
       this.orders.enterCode(this.marketId(), code);
     }
+  }
+
+  protected leave(keypad: HTMLDialogElement): void {
+    this.forget();
+    keypad.close();
+  }
+
+  protected forget(): void {
+    this.typed.set(null);
+    this.sent.set('');
   }
 
   protected erase(): void {
