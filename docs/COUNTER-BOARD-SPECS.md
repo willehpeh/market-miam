@@ -103,9 +103,9 @@ capped at 640 px.
 
 ## Built on the branch, 2026-12-23: what waits for the owner
 
-- **Decision 13, placed provisionally**: the paused and payments-blocked banners stay under the bar; closing the
-  stall and the bilan link sit at the foot of the dishes' drawer, under "Modifier le menu". A closed stall keeps
-  the tabs at every width, as it lists nothing to prepare.
+- **Decision 13, settled 2026-12-23**: the paused and payments-blocked banners stay under the bar; closing the
+  stall sits behind a "⋯" menu at the end of the bar. The bilan link never shows on the board: a day that can be
+  judged is closed or over, and keeps the tabs at every width, as a closed stall does.
 - **An answer held a few seconds** (the phone's "Acceptée · Annuler") shows as a row of "Demandes" with "Annuler";
   the mock-ups did not draw it.
 - **"Prête" is a plain button**, not a pressed toggle: a marked ticket becomes a row whose "Annuler" takes it back.
