@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ListedOrder } from './listed-order';
 import { HandOverConfirmation } from './hand-over-confirmation';
 
@@ -30,18 +30,20 @@ import { HandOverConfirmation } from './hand-over-confirmation';
         <li class="flex gap-3"><b class="w-12 shrink-0 text-brand">{{ line.quantity }} ×</b> <span>{{ line.name }}</span></li>
       }
     </ul>
-    @if (order().isPaid()) {
-      <div class="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
-        @if (order().unsent()) {
-          <p role="alert" class="text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
-        }
+    @if (order().unsent()) {
+      <p role="alert" class="px-5 pb-3 text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
+    }
+    <div class="flex items-center gap-3 border-t border-line px-5 py-3">
+      @if (order().isPaid()) {
         <button type="button" class="min-h-11 bg-transparent p-0 font-bold text-ink-soft underline underline-offset-2" (click)="confirmation.ask()">Remis sans code</button>
         <mm-hand-over-confirmation #confirmation [marketId]="marketId()" [order]="order()" />
-      </div>
-    }
+      }
+      <button type="button" class="quiet ml-auto px-5" (click)="ready.emit()">Prête</button>
+    </div>
   `,
 })
 export class OrderTicket {
   readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
+  readonly ready = output();
 }
