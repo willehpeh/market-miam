@@ -4,6 +4,8 @@ export type MarketDayView = {
   marketId: string;
   date: string;
   itemIds: string[];
+  // The variants of a dish on the menu that this day does not offer; absent when it offers them all.
+  leftOffVariantIds?: Record<string, string[]>;
   soldOutItemIds: string[];
   soldOutVariantIds: Record<string, string[]>;
   // The bilan, by item — what the vendor said about how each dish sold (decision 64).

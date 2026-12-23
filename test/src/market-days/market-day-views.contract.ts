@@ -22,8 +22,8 @@ const menu = (overrides: Partial<MarketDayMenu> = {}): MarketDayMenu =>
   ({ marketId: 'market-1', date: DAY, itemIds: ['item-1'], ...overrides });
 const row = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
   ({ ...menu(), soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false, ...overrides });
-const leavingOff = (leftOffVariantIds: Record<string, string[]>): MarketDayMenu & { leftOffVariantIds: Record<string, string[]> } =>
-  ({ ...menu({ itemIds: Object.keys(leftOffVariantIds) }), leftOffVariantIds });
+const leavingOff = (leftOffVariantIds: Record<string, string[]>): MarketDayMenu =>
+  menu({ itemIds: Object.keys(leftOffVariantIds), leftOffVariantIds });
 const mark = (itemId: string): AvailabilityMark => ({ marketId: 'market-1', date: DAY, itemId });
 const variantMark = (itemId: string, variantId: string): VariantAvailabilityMark => ({ ...mark(itemId), variantId });
 const bilan = (outcomes: Record<string, ItemOutcome>): BilanRecord =>
