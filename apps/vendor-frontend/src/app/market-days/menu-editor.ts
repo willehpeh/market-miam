@@ -68,7 +68,7 @@ const TONES: Record<PileName, string> = {
                 @if (item.pile) {
                   <p class="-mt-1 pb-3 pl-11 pr-3 text-xs {{ item.pileTone }}">{{ item.pile }}</p>
                 }
-                @if (item.formats.length) {
+                @if (item.chosen && item.formats.length) {
                   <ul role="group" [attr.aria-label]="'Formats de ' + item.name" class="border-t border-line py-1 pl-11 pr-3">
                     @for (format of item.formats; track format.id) {
                       <li>
