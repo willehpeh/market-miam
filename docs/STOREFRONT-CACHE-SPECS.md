@@ -1,7 +1,8 @@
 # The storefront's cache: specs
 
 Temporary: deleted when the cache lands (`NEXT_BEHAVIOURS.md`, *Code quality*, item 12). Grilled 2026-12-23.
-Nothing is built.
+Built on its branch the same day, in `apps/api/src/app/public-storefront`, and not on `main`. Left: the names to
+question, and the look in Honeycomb once deployed.
 
 Taken ahead of its trigger, to cut the server's load. The customer's storefront read
 (`GET /api/public/storefront/:subdomain`) costs about a dozen queries, and each viewer of a live market asks once a
@@ -42,11 +43,13 @@ computation per stall per 30 seconds; with one or two viewers a stall there is a
    `held` and `computed`; a hyphenated name, every other attribute being dotted.
 7. **The api's test apps cache nothing by default**, their clock not moving: a spec that changes a storefront and
    reads it again would get the cached answer, and a scenario retrying a read until it agrees would wait out its
-   deadline. Spec 9 alone turns the cache on.
+   deadline. Spec 9 alone turns the cache on. The production-like harness of the scenarios caches nothing either:
+   with the cache on, the two scenarios that erase a vendor waited out their deadline for her storefront to go.
+   The api run in development mode does cache: a local edit shows on the storefront up to 30 seconds late.
 8. **Words**: cache, cached, a cache hit; never hold or held (the owner, 2026-12-23).
-9. **Names, to question**: `StorefrontCache`. Today's controller body moves into a provider that computes the
-   answer; the cache wraps it; the controller asks the cache. One entry per published stall, replaced when read
-   after it expires; no eviction, no cap.
+9. **Names, to question**: `Storefronts`, what answers a subdomain, which the controller asks; `QueriedStorefronts`,
+   today's controller body, computing the answer; `StorefrontCache`, wrapping it. One entry per published stall,
+   replaced when read after it expires; no eviction, no cap.
 
 ## Specs
 
@@ -64,12 +67,18 @@ The cache, with a stand-in for the computation and a clock the spec moves:
    of computations.
 7. A computation that fails is not cached: every read waiting on it fails, and the next read computes afresh.
 
+8. `cache.hit` on the request's span: false for the read that computes, true for one answered from the cache and
+   for one that waited. In the cache's own spec, the request's span staged as the HTTP instrumentation exposes it;
+   one more spec holds it to the real instrumentation, on the server span.
+
 In the api:
 
-8. `cache.hit` on the request's span: false for the read that computes, true for one answered from the cache and
-   for one that waited.
 9. One wiring check through HTTP: a published storefront changed and read within 30 seconds answers as before, and
    after 30 seconds as changed.
+
+All nine are built. 4, 5, 6, the waiting read of 8 and the real-instrumentation spec passed as written and were
+shown red by breaking the code. On the built api in development mode, 201 reads of a published storefront in a few
+seconds: every exported trace said `cache.hit` true and none ran the storefront's query.
 
 ## When it lands
 

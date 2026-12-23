@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
-import { FakeSpanExporter } from './fake-span-exporter';
+import { FakeSpanExporter } from '../app/testing/fake-span-exporter';
 import { Poll } from './poll';
 import { PollSampling } from './poll-sampling';
 
