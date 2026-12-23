@@ -27,10 +27,17 @@ const published = (name: string): PublishedStorefront => ({
 });
 
 describe('StorefrontCache', () => {
+  let clock: FakeClock;
+  let storefronts: FakeStorefronts;
+  let cache: StorefrontCache;
+
+  beforeEach(() => {
+    clock = new FakeClock('2026-12-23T10:00:00.000Z');
+    storefronts = new FakeStorefronts();
+    cache = new StorefrontCache(storefronts, clock);
+  });
+
   it('answers a published storefront read again within 30 seconds as it first did, whatever has changed since', async () => {
-    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
-    const storefronts = new FakeStorefronts();
-    const cache = new StorefrontCache(storefronts, clock);
     storefronts.shows('chez-rose', published('Chez Rose'));
     await cache.at('chez-rose');
 
@@ -41,9 +48,6 @@ describe('StorefrontCache', () => {
   });
 
   it('answers the stall as it is now once 30 seconds have passed', async () => {
-    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
-    const storefronts = new FakeStorefronts();
-    const cache = new StorefrontCache(storefronts, clock);
     storefronts.shows('chez-rose', published('Chez Rose'));
     await cache.at('chez-rose');
 
@@ -54,9 +58,6 @@ describe('StorefrontCache', () => {
   });
 
   it('does not cache a storefront not yet published: read again at once, it answers as it is now', async () => {
-    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
-    const storefronts = new FakeStorefronts();
-    const cache = new StorefrontCache(storefronts, clock);
     storefronts.shows('chez-rose', { status: 'coming-soon', name: 'Chez Rose' });
     await cache.at('chez-rose');
 
@@ -66,9 +67,6 @@ describe('StorefrontCache', () => {
   });
 
   it('does not cache an unknown subdomain', async () => {
-    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
-    const storefronts = new FakeStorefronts();
-    const cache = new StorefrontCache(storefronts, clock);
     await cache.at('chez-rose');
 
     storefronts.shows('chez-rose', published('Chez Rose'));
@@ -77,9 +75,6 @@ describe('StorefrontCache', () => {
   });
 
   it('caches each subdomain’s answer on its own', async () => {
-    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
-    const storefronts = new FakeStorefronts();
-    const cache = new StorefrontCache(storefronts, clock);
     storefronts.shows('chez-rose', published('Chez Rose'));
     storefronts.shows('chez-leon', published('Chez Léon'));
     await cache.at('chez-rose');
