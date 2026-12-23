@@ -1,4 +1,5 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -28,8 +29,9 @@ import { Viewport } from '../core/viewport';
 
 @Component({
   selector: 'mm-live-screen',
+  host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -43,8 +45,8 @@ import { Viewport } from '../core/viewport';
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
       </mm-card>
     } @else if (today(); as marketDay) {
-      <div class="-mx-6 -mt-3 bg-surface" [class]="hasTabs() ? '' : 'border-b border-line'">
-        <header class="mx-auto flex max-w-4xl items-center gap-2 py-3 pr-4 pl-2">
+      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'">
+        <header class="mx-auto flex items-center gap-2 py-3 pr-4 pl-2" [class]="onBoard() ? '' : 'max-w-4xl'">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
               <path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z" />
@@ -55,13 +57,22 @@ import { Viewport } from '../core/viewport';
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
           @if (onBoard()) {
+            <button type="button" class="quiet shrink-0" [attr.aria-expanded]="dishesOpen()" (click)="dishesOpen.set(!dishesOpen())">
+              Plats
+              @if (epuises().length) {
+                <span class="count-badge">{{ epuises().length }}</span>
+              }
+            </button>
             <mm-code-keypad class="shrink-0" [marketId]="marketId" [waiting]="newOrderCount()" (opened)="keypadOpen.set(true)" (closed)="keypadOpen.set(false)" />
+          }
+          @if (onBoard() && takesOrders()) {
+            <mm-order-sound-config compact />
           }
           @if (offersPause()) {
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
         </header>
-        @if (takesOrders()) {
+        @if (takesOrders() && !onBoard()) {
           <mm-order-sound-config />
         }
         @if (ordersPaused()) {
@@ -99,25 +110,47 @@ import { Viewport } from '../core/viewport';
         }
       </div>
 
-      <div class="mx-auto max-w-4xl py-3">
-        @if (onBoard()) {
-          <mm-counter-board [marketId]="marketId" [busy]="keypadOpen()" />
-        }
+      @if (onBoard()) {
+        <div class="relative -mx-6 -mb-3 flex min-h-0 grow">
+          <mm-counter-board [marketId]="marketId" [busy]="keypadOpen() || dishesOpen()" />
+          @if (ordersUnread()) {
+            <p role="alert" class="absolute inset-x-0 top-0 bg-danger-soft px-6 py-2 text-sm text-danger">Les commandes n'ont pas pu être chargées.</p>
+          }
+          @if (dishesOpen()) {
+            <div class="absolute inset-0 z-20 bg-ink/40"></div>
+            <aside role="dialog" aria-labelledby="dishes-heading" class="absolute inset-y-0 right-0 z-20 flex w-88 flex-col overflow-y-auto bg-surface p-5 shadow-frame">
+              <div class="flex items-center justify-between">
+                <h2 id="dishes-heading" class="text-xl font-bold text-ink">Plats</h2>
+                <button type="button" class="quiet" (click)="openOrders()">Fermer</button>
+              </div>
+              <ng-container [ngTemplateOutlet]="dishesAndClosing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+            </aside>
+          }
+          <p aria-live="polite" class="sr-only">{{ note() }}</p>
+        </div>
+      } @else {
+        <div class="mx-auto max-w-4xl py-3">
+          @if (showsTabs() && !dishesOpen()) {
+            <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
+              @if (ordersUnread()) {
+                <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
+              }
+              <mm-todays-orders [marketId]="marketId" />
+              <mm-code-keypad class="sticky bottom-4 mt-6 block" [marketId]="marketId" />
+            </div>
+          }
 
-        @if (showsTabs() && !dishesOpen()) {
-          <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
-            @if (ordersUnread()) {
-              <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
-            }
-            <mm-todays-orders [marketId]="marketId" />
-            <mm-code-keypad class="sticky bottom-4 mt-6 block" [marketId]="marketId" />
-          </div>
-        }
+          @if (marketDay.isClosed()) {
+            <mm-closed-notice />
+          }
 
-        @if (marketDay.isClosed()) {
-          <mm-closed-notice />
-        }
+          <ng-container [ngTemplateOutlet]="dishesAndClosing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
 
+          <p aria-live="polite" class="sr-only">{{ note() }}</p>
+        </div>
+      }
+
+      <ng-template #dishesAndClosing let-marketDay>
         @if (showsDishes()) {
           <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
             <ul class="mt-6 space-y-2">
@@ -195,9 +228,7 @@ import { Viewport } from '../core/viewport';
         @if (marketDay.canBeJudged()) {
           <a [routerLink]="bilanLink" class="btn-link mt-8 flex w-full max-w-xs mx-auto">Faire le bilan</a>
         }
-
-        <p aria-live="polite" class="sr-only">{{ note() }}</p>
-      </div>
+      </ng-template>
     } @else {
       <mm-card back="/dashboard">
         <p class="text-sm text-ink-soft">Ce marché n'a pas lieu aujourd'hui.</p>
