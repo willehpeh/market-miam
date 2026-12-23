@@ -31,7 +31,7 @@ export class InMemoryEventStore implements EventStore, Events {
     }
 
     this.appended.push(...events.map(event => this.store(event, streamId, metadata)));
-    this.pokes.next(Poke.forEveryone());
+    new Set(events.map(event => event.type)).forEach(type => this.pokes.next(Poke.forType(type)));
     return Promise.resolve();
   }
 
