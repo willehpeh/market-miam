@@ -154,6 +154,9 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
+12. the three polls sampled once answered, in the api process: every red and every poll over 500 ms kept in full,
+    the healthy rest 1 in 20 for the vendor's and 1 in 10 for the customer's two, which are all traced today;
+    grilled, `docs/POLL-SAMPLING-SPECS.md`, its spec 9 open (decided 2026-12-23)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
