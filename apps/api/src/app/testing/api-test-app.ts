@@ -72,6 +72,7 @@ export interface ApiTestOptions {
   payments?: Payments;
   customerEmails?: CustomerEmails;
   vendorEmails?: VendorEmails;
+  cachesStorefronts?: boolean;
 }
 
 export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilder {
