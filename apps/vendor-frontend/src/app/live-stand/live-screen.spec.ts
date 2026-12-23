@@ -1434,8 +1434,8 @@ describe('LiveScreen', () => {
   });
 
   describe('on a wide screen', () => {
-    const openWide = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
-      LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, viewport: new FakeViewport().widen() });
+    const openWide = (orders = new FakeOrdersFacade(), now: Now = at('00:00')): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now, viewport: new FakeViewport().widen() });
 
     it('shows a board of the orders to prepare in place of its tabs', async () => {
       const page = await openWide();
@@ -1537,6 +1537,124 @@ describe('LiveScreen', () => {
       page.markReady(page.tickets()[0]);
 
       expect(page.queryLeftToPrepare()).toBeNull();
+    });
+
+    const twoRequests = (): FakeOrdersFacade => todaysOrders({ orderId: 'order-14', number: 14 }, { orderId: 'order-15', number: 15 });
+
+    const onceItsButtonsAreLive = (page: LiveScreenPageObject): Promise<void> => waitFor(() => expect(page.queryAcceptButton(page.incomingRequest())).toBeEnabled());
+
+    it('lists each request awaiting an answer with the minutes left to answer it', async () => {
+      const page = await openWide(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:45'));
+
+      expect(page.requestRow(14)).toHaveTextContent(/\b7\b/);
+    });
+
+    it('shows the oldest request by itself, to refuse or accept, saying its place among those waiting', async () => {
+      const page = await openWide(twoRequests());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+      expect(page.incomingRequest()).toHaveAccessibleName(/1\D+2/);
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeInTheDocument();
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeInTheDocument();
+    });
+
+    it('keeps the buttons of a request just shown disabled for a moment', async () => {
+      const page = await openWide(twoRequests());
+
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeDisabled();
+      await onceItsButtonsAreLive(page);
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeEnabled();
+    });
+
+    it('shows the next oldest request once one is answered, its buttons disabled for a moment again', async () => {
+      const page = await openWide(twoRequests());
+      await onceItsButtonsAreLive(page);
+
+      page.accept(page.incomingRequest());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['15']);
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
+    });
+
+    it('keeps a request just answered listed, to take the answer back', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      await onceItsButtonsAreLive(page);
+      page.accept(page.incomingRequest());
+
+      page.takeBack(page.newOrders());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('shows a request again, saying so, when its answer could not be sent', async () => {
+      const orders = todaysOrders({ number: 14 });
+      const page = await openWide(orders);
+      await onceItsButtonsAreLive(page);
+      orders.goUnreachable();
+      page.accept(page.incomingRequest());
+
+      orders.sendHeldAnswers();
+      page.detectChanges();
+
+      expect(within(page.incomingRequest()).getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('closes a request left for later, which stays listed and no longer shows by itself', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+
+      page.answerLater();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.requestRow(14)).toBeInTheDocument();
+    });
+
+    it('shows the next request once one is left for later', async () => {
+      const page = await openWide(twoRequests());
+
+      page.answerLater();
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['15']);
+    });
+
+    it('shows a request left for later again from its row', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      page.answerLater();
+
+      page.showRequest(14);
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('opens the keypad over a request showing, saying there how many requests wait', async () => {
+      const page = await openWide(twoRequests());
+
+      page.openKeypad();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.queryKeypad()).toHaveAccessibleDescription(/\b2\b/);
+    });
+
+    it('shows the oldest request again once the keypad is closed', async () => {
+      const page = await openWide(twoRequests());
+      page.openKeypad();
+
+      page.closeKeypad();
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('holds a request arriving while the keypad is open until it is closed', async () => {
+      const orders = new FakeOrdersFacade();
+      const page = await openWide(orders);
+      page.openKeypad();
+
+      orders.holding('market-1', [listedOrder({ number: 14 })]);
+      orders.load('market-1');
+      page.detectChanges();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeKeypad().orderNumbers(page.incomingRequest())).toEqual(['14']);
     });
   });
 });

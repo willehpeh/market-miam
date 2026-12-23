@@ -293,6 +293,26 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
       .map((dish) => dish.textContent?.replace(/\s+/g, ' ').trim() ?? '');
   }
 
+  incomingRequest(): HTMLElement {
+    return screen.getByRole('dialog', { name: /demande/i });
+  }
+
+  queryIncomingRequest(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: /demande/i });
+  }
+
+  answerLater(): this {
+    return this.press(within(this.incomingRequest()).getByRole('button', { name: 'Plus tard' }));
+  }
+
+  requestRow(orderNumber: number): HTMLElement {
+    return within(this.newOrders()).getByRole('button', { name: new RegExp(`\\b${orderNumber}\\b`) });
+  }
+
+  showRequest(orderNumber: number): this {
+    return this.press(this.requestRow(orderNumber));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
