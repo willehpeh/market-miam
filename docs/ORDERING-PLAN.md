@@ -358,9 +358,9 @@ Polling on both sides, web push for the vendor. No WebSockets: every client acti
 
 | Page | Mechanism |
 |---|---|
-| Vendor, foreground | Poll ~5 s. A sound on each new order to answer, on any screen of the app, and again 30 seconds after the last while one awaits, a held answer counting as answered and one taken back or unsent as new; never for a customer's cancel. Armed by the first touch, which plays a sound owed since; muted by a switch on the live screen, remembered on the device. The screen kept awake while the live screen shows, the stall takes orders and the sound is on; where the phone can't, the screen says to keep it on (2026-12-21) |
+| Vendor, foreground | Poll every 15 s, lengthened from 5 to cut the api's requests by two thirds (2026-12-23). A sound on each new order to answer, on any screen of the app, and again 30 seconds after the last while one awaits, a held answer counting as answered and one taken back or unsent as new; never for a customer's cancel. Armed by the first touch, which plays a sound owed since; muted by a switch on the live screen, remembered on the device. The screen kept awake while the live screen shows, the stall takes orders and the sound is on; where the phone can't, the screen says to keep it on (2026-12-21) |
 | Vendor, background / screen off | Web push on new order. Timers throttle and connections drop there, SSE included. iOS: installed PWA only, 16.4+ |
-| Customer, order pending | Poll ~3–5 s, stop once settled. Email is the fallback |
+| Customer, order pending | Poll every 30 s, stop once paid or ended. Email is the fallback |
 
 Vendor latency is dominated by the vendor glancing at the screen, not by the poll interval.
 
@@ -382,7 +382,7 @@ fast rising triad for a right code, a fast falling tritone for any other answer.
 - "Something changed" is an observable port in the frontend; the adapter is a timer now. SSE later = adapter swap, refetch code unchanged, except that the re-read then keeps the latest request waiting while one runs: today's `exhaustMap` drops a request made mid-read, which a timer's next tick makes good and a poke would not (2026-12-06).
 - Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls. Deferred until poll volume or database load shows in Honeycomb: a poll costs one indexed read until then (2026-12-05).
 
-**At 500 vendors** (Saturday-noon estimate: ~400 live vendors at 5 s ≈ 80 req/s; ~2.2 orders/s × 3 min pending ≈ 400 customers at 3 s ≈ 130 req/s; ~200 req/s total, cheap reads; the storefront's refresh, each viewer every 60 s at a dozen queries, not counted):
+**At 500 vendors** (Saturday-noon estimate: ~400 live vendors at 15 s ≈ 27 req/s; ~2.2 orders/s × 3 min pending ≈ 400 customers at 30 s ≈ 13 req/s; ~40 req/s total, cheap reads; the storefront's refresh, each viewer every 60 s at a dozen queries, not counted):
 
 | Pressure | Mitigation |
 |---|---|
