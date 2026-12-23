@@ -1,8 +1,12 @@
-import { Clock } from '@market-miam/common';
+import { Clock, Instant } from '@market-miam/common';
 import { StorefrontAnswer, Storefronts } from './storefronts';
 
+const SECONDS_CACHED = 30;
+
+type CachedAnswer = { answer: Promise<StorefrontAnswer | undefined>; until: Instant };
+
 export class StorefrontCache implements Storefronts {
-  private readonly cached = new Map<string, Promise<StorefrontAnswer | undefined>>();
+  private readonly cached = new Map<string, CachedAnswer>();
 
   constructor(
     private readonly storefronts: Storefronts,
@@ -10,8 +14,13 @@ export class StorefrontCache implements Storefronts {
   ) {}
 
   at(subdomain: string): Promise<StorefrontAnswer | undefined> {
-    const answer = this.cached.get(subdomain) ?? this.storefronts.at(subdomain);
-    this.cached.set(subdomain, answer);
+    const now = this.clock.now();
+    const cached = this.cached.get(subdomain);
+    if (cached && now.isBefore(cached.until)) {
+      return cached.answer;
+    }
+    const answer = this.storefronts.at(subdomain);
+    this.cached.set(subdomain, { answer, until: now.plusMinutes(SECONDS_CACHED / 60) });
     return answer;
   }
 }
