@@ -80,8 +80,8 @@ export class MarketDayEffects {
   setMenu$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SetMarketDayMenu),
-      switchMap(({ marketId, date, itemIds }) =>
-        this.marketDays.setMenu(marketId, date, itemIds).pipe(
+      switchMap(({ marketId, date, itemIds, leftOffVariantIds }) =>
+        this.marketDays.setMenu(marketId, date, itemIds, leftOffVariantIds).pipe(
           map(() => SetMarketDayMenuSuccess({ marketId, date, itemIds })),
           catchError(() => of(SetMarketDayMenuFailure(), ErrorRaised({ message: "Le menu n'a pas été enregistré. Veuillez réessayer." }))),
         ),
