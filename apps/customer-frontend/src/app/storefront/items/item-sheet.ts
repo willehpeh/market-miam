@@ -162,7 +162,7 @@ export class ItemSheet {
   open(item: ItemViewModel): void {
     this.opened.set(item);
     this.quantity.set(1);
-    this.chosen.set(null);
+    this.chosen.set(item.variants?.length === 1 ? item.variants[0] : null);
     this.pressedOverCap.set(false);
     this.sheet().open();
   }
