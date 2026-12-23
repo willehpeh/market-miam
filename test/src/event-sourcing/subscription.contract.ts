@@ -7,6 +7,7 @@ import {
 } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FakeEventHandler } from './fake-event-handler';
+import { SpyCheckpoint } from './spy-checkpoint';
 
 export function subscriptionContract(
   implementationName: string,
@@ -95,6 +96,17 @@ export function subscriptionContract(
       await subscription.poll();
 
       expect(handler.handled().map((e) => e.type)).toEqual(['Wanted']);
+    });
+
+    it('passes a run of events the handler does not subscribe to in one checkpoint advance, up to the last', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await writer.append('stream-1', [dummyEvent('Ignored'), dummyEvent('Ignored'), dummyEvent('Ignored')], 0);
+      await subscription.poll();
+
+      const [, , last] = await writer.load('stream-1');
+      expect(spy.advances()).toEqual([last.globalPosition]);
     });
   });
 }
