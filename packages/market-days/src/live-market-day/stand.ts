@@ -1,5 +1,5 @@
 import { ItemId, VariantId } from '../catalogue';
-import { MarketDayEvent, Menu } from '../market-day';
+import { LeftOffVariants, MarketDayEvent, Menu } from '../market-day';
 import { MenuAvailability } from '../market-day/menu-availability';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
@@ -13,7 +13,7 @@ export class Stand {
   apply(event: MarketDayEvent): void {
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)));
+        this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)), LeftOffVariants.from(event.payload.leftOffVariantIds ?? {}));
         this._availability = this._availability.onMenu(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
@@ -52,14 +52,16 @@ export class Stand {
   }
 
   private dishFrom(item: CatalogueViewItem, usualVatBasisPoints: number | undefined): LiveDish {
-    const availability = this._availability.ofDish(new ItemId(item.itemId));
+    const itemId = new ItemId(item.itemId);
+    const availability = this._availability.ofDish(itemId);
+    const variants = item.variants?.filter(({ id }) => this._menu.offers(itemId, new VariantId(id)));
     return {
       itemId: item.itemId,
       name: item.name,
       price: item.price,
-      variants: item.variants?.map(({ id, name, price }) => ({ id, name, price, soldOut: availability.isVariantSoldOut(new VariantId(id)) })),
+      variants: variants?.map(({ id, name, price }) => ({ id, name, price, soldOut: availability.isVariantSoldOut(new VariantId(id)) })),
       vatBasisPoints: item.vatBasisPoints ?? usualVatBasisPoints,
-      soldOut: availability.isSoldOutAcross(item.variants?.map(({ id }) => new VariantId(id)) ?? []),
+      soldOut: availability.isSoldOutAcross(variants?.map(({ id }) => new VariantId(id)) ?? []),
     };
   }
 }
