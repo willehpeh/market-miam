@@ -1,4 +1,6 @@
 import { Clock, Instant } from '@market-miam/common';
+import { context } from '@opentelemetry/api';
+import { getRPCMetadata } from '@opentelemetry/core';
 import { StorefrontAnswer, Storefronts } from './storefronts';
 
 const SECONDS_CACHED = 30;
@@ -19,6 +21,7 @@ export class StorefrontCache implements Storefronts {
     if (cached && now.isBefore(cached.until)) {
       return cached.answer;
     }
+    getRPCMetadata(context.active())?.span.setAttribute('cache.hit', false);
     const answer = this.storefronts.at(subdomain);
     this.cached.set(subdomain, { answer, until: now.plusMinutes(SECONDS_CACHED / 60) });
     return answer.then(
