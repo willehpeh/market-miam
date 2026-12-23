@@ -2,7 +2,7 @@ import { MenuChoice } from './menu-choice';
 import { formatTime, longDate, timeRange } from '../core/french-date';
 import { ItemOutcome, MarketDayView } from './market-days';
 import { Dish } from '../catalogue/dish';
-import { offeringsOf } from './offering';
+import { Offering, offeringsOf } from './offering';
 
 /**
  * One market on one date, as the server says it stands. Every question a screen asks of a
@@ -155,10 +155,15 @@ export class MarketDay {
   outcomesSoFar(menu: readonly Dish[]): Record<string, ItemOutcome> {
     const soldOut = Object.fromEntries(
       menu
-        .filter((dish) => offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
+        .filter((dish) => this.offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
         .map((dish): [string, ItemOutcome] => [dish.itemId(), 'sold_out']),
     );
     return { ...soldOut, ...this.view.outcomes };
+  }
+
+  // What the day sells of a dish: the dish whole, or each of its formats the menu offers.
+  offeringsOf(dish: Dish): Offering[] {
+    return offeringsOf(dish).filter((offering) => offering.isOnTheMenuOf(this));
   }
 
   withMenu(itemIds: string[], leftOffVariantIds?: Record<string, string[]>): MarketDay {
