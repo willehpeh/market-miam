@@ -158,5 +158,13 @@ describe('StorefrontCache', () => {
 
       expect(cacheHits()).toEqual([false, true]);
     });
+
+    it('says a cache hit when the read waited on another read’s computation', async () => {
+      storefronts.shows('chez-rose', published('Chez Rose'));
+
+      await Promise.all([requested('chez-rose'), requested('chez-rose')]);
+
+      expect(cacheHits()).toEqual(expect.arrayContaining([false, true]));
+    });
   });
 });
