@@ -152,6 +152,13 @@ class RunningSubscriptions {
     return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), options);
   }
 
+  static async ticking(checkpoints: InMemoryCheckpoints, options: Options = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithTicks(store.notifications(), checkpoints), {
+      ...options,
+      checkpoints: (name) => checkpoints.named(name),
+    });
+  }
+
   static async onTheBackstopOnly(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
     return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(EMPTY, options.backstop), options);
   }
@@ -196,6 +203,14 @@ class RunningSubscriptions {
 
   consumer<T>(type: Type<T>): T {
     return this.app.get(type);
+  }
+
+  secondsSinceEachPolled(): Record<string, number> {
+    return Object.fromEntries(
+      this.subscriptions()
+        .status()
+        .map(({ name, secondsSinceLastPoll }) => [name, secondsSinceLastPoll]),
+    );
   }
 
   async append(event: DomainEvent): Promise<void> {
@@ -305,6 +320,19 @@ describe('Subscriptions', () => {
 
     const progress = await checkpoints.progress();
     expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual(['storefront']);
+  });
+
+  it('on a tick, wakes only the subscriptions behind the head of the log', async () => {
+    const store = new InMemoryEventStore();
+    const running = await RunningSubscriptions.ticking(new InMemoryCheckpoints(store), {
+      store,
+      consumers: [FakeProjection, StorefrontProjection],
+    });
+    await running.append(thing());
+
+    await running.waitFor(60_000);
+
+    expect(running.secondsSinceEachPolled()).toEqual({ 'fake-projection': 60, storefront: 0 });
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
