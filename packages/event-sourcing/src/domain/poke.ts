@@ -1,4 +1,5 @@
 import { EventHandler } from '../ports/event-handler';
+import { Progress } from './progress';
 
 type Concerns = (subscription: string, handler: EventHandler) => boolean;
 
@@ -9,6 +10,10 @@ export class Poke {
 
   static forEveryone(): Poke {
     return new Poke(() => true);
+  }
+
+  static forThoseBehind(progress: Progress): Poke {
+    return new Poke((subscription) => progress.isBehind(subscription));
   }
 
   private constructor(private readonly concerns: Concerns) {}

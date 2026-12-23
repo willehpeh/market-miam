@@ -1,5 +1,7 @@
-import { EMPTY, map, merge, Observable, timer } from 'rxjs';
-import { Poke } from '@market-miam/event-sourcing';
+import { concatMap, EMPTY, map, merge, Observable, timer } from 'rxjs';
+import { Checkpoints, Poke } from '@market-miam/event-sourcing';
+
+const TICKS_BETWEEN_WAKING_EVERYONE = 5;
 
 // The wake policy for subscriptions: each emission means "poll now". The private
 // constructor is the invariant — a schedule is only expressible as one of the
@@ -20,6 +22,15 @@ export class PollSchedule {
   // without paying for 11.5k idle polls a day.
   static pokedWithBackstop(pokes: Observable<Poke>, backstopMs = 300_000): PollSchedule {
     return new PollSchedule(merge(timer(0, backstopMs).pipe(map(() => Poke.forEveryone())), pokes));
+  }
+
+  static pokedWithTicks(pokes: Observable<Poke>, checkpoints: Checkpoints, tickMs = 60_000): PollSchedule {
+    const ticks = timer(0, tickMs).pipe(
+      concatMap(async (tick) =>
+        tick % TICKS_BETWEEN_WAKING_EVERYONE === 0 ? Poke.forEveryone() : Poke.forThoseBehind(await checkpoints.progress()),
+      ),
+    );
+    return new PollSchedule(merge(ticks, pokes));
   }
 
   // No polling at all — the test harness drives projections explicitly via drain().
