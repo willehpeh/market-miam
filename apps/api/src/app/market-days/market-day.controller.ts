@@ -21,7 +21,7 @@ import {
 } from '@market-miam/market-days';
 import { shapeOf } from '../shape-of.pipe';
 
-const MenuBody = z.object({ itemIds: z.array(z.string()) });
+const MenuBody = z.object({ itemIds: z.array(z.string()), leftOffVariantIds: z.record(z.string(), z.array(z.string())).optional() });
 const AvailabilityBody = z.object({ soldOut: z.boolean() });
 const ClosedBody = z.object({ closed: z.boolean() });
 // The three levels the event carries, gated at the edge (ADR 0046) so an unknown word is a
@@ -84,7 +84,7 @@ export class MarketDayController {
     @Body(shapeOf(MenuBody)) body: z.infer<typeof MenuBody>,
   ): Promise<void> {
     await this.commands.execute(
-      new SetMarketDayMenu({ vendorId: vendor.vendorId.value(), itemIds: body.itemIds, marketId, date }),
+      new SetMarketDayMenu({ vendorId: vendor.vendorId.value(), itemIds: body.itemIds, leftOffVariantIds: body.leftOffVariantIds, marketId, date }),
     );
   }
 
