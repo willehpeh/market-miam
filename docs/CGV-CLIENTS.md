@@ -55,6 +55,8 @@ Une commande ne peut pas dépasser 119,99 €.
    lien pour suivre votre commande.
 4. Le traiteur accepte ou refuse votre commande dans les 10 minutes, et au plus tard à l'heure de fin du marché.
    La vente est conclue lorsqu'il l'accepte.
+   Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une
+   « demande ».
 
 Avant de valider le paiement, vous pouvez à tout moment revenir en arrière et corriger votre commande.
 
