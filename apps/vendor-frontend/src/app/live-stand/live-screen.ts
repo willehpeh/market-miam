@@ -53,11 +53,11 @@ import { Viewport } from '../core/viewport';
             </svg>
           </a>
           <h1 class="min-w-0 grow">
-            <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
-            <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
+            <span class="block text-lg leading-6 font-bold text-ink" [class.truncate]="onBoard()">{{ marketDay.marketName() }}</span>
+            <span class="block text-sm leading-5 font-normal text-ink-soft" [class.truncate]="onBoard()">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
           @if (onBoard()) {
-            <button type="button" class="quiet shrink-0" [attr.aria-expanded]="dishesOpen()" (click)="dishesOpen.set(!dishesOpen())">
+            <button type="button" class="quiet shrink-0 px-3 py-2 text-sm" [attr.aria-expanded]="dishesOpen()" (click)="dishesOpen.set(!dishesOpen())">
               Plats
               @if (epuises().length) {
                 <span class="count-badge">{{ epuises().length }}</span>

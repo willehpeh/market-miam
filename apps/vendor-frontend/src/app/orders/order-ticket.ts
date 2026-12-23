@@ -2,53 +2,52 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, output } f
 import { ListedOrder } from './listed-order';
 import { HandOverConfirmation } from './hand-over-confirmation';
 import { OrderEnding } from './order-ending';
+import { PaymentPill } from './payment-pill';
 import { OrdersFacade } from './orders.facade';
 
 @Component({
   selector: 'mm-order-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HandOverConfirmation, OrderEnding],
+  imports: [HandOverConfirmation, OrderEnding, PaymentPill],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
     '[class]': 'look()',
   },
   template: `
-    <div class="flex items-start justify-between gap-3 px-5 pt-4">
-      <h3 class="text-3xl leading-9 font-bold text-ink">
+    <div class="flex items-start justify-between gap-3 px-4 pt-4">
+      <h3 class="text-2xl leading-8 font-bold text-ink">
         n° {{ order().number() }}
         @if (order().customerName(); as name) {
-          <span class="ml-1 text-xl font-normal">{{ name }}</span>
+          <span class="ml-1 text-lg font-normal">{{ name }}</span>
         }
       </h3>
       @if (order().fellThroughOnceAccepted()) {
-        <span class="rounded-pill bg-surface px-3 py-1 text-sm font-bold text-danger">Ne pas préparer</span>
-      } @else if (order().isPaid()) {
-        <span class="rounded-pill bg-success-soft px-3 py-1 text-sm font-bold text-success">Payée</span>
+        <span class="shrink-0 rounded-pill bg-surface px-3 py-1 text-sm font-bold text-danger">Ne pas préparer</span>
       } @else {
-        <span class="rounded-pill bg-surface-sunk px-3 py-1 text-sm font-bold text-muted">Paiement…</span>
+        <mm-payment-pill [order]="order()" />
       }
     </div>
-    <ul class="px-5 pt-2 pb-4 text-2xl leading-10 text-ink">
+    <ul class="px-4 pt-2 pb-4 text-xl leading-8 text-ink">
       @for (line of order().lines(); track $index) {
-        <li class="flex gap-3"><b class="w-12 shrink-0 text-brand">{{ line.quantity }} ×</b> <span>{{ line.name }}</span></li>
+        <li class="flex gap-2"><b class="w-10 shrink-0 text-brand">{{ line.quantity }} ×</b> <span>{{ line.name }}</span></li>
       }
     </ul>
     @if (order().fellThroughOnceAccepted()) {
-      <div class="flex items-center gap-3 border-t border-danger/30 px-5 py-3">
+      <div class="flex items-center gap-3 border-t border-danger/30 px-4 py-3">
         <p role="alert" class="grow font-bold text-danger"><mm-order-ending [order]="order()" /></p>
-        <button type="button" class="quiet px-5 text-danger" (click)="orders.dismiss(order().orderId())">Vu</button>
+        <button type="button" class="quiet border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order().orderId())">Vu</button>
       </div>
     } @else {
       @if (order().unsent()) {
-        <p role="alert" class="px-5 pb-3 text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
+        <p role="alert" class="px-4 pb-3 text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
       }
-      <div class="flex items-center gap-3 border-t border-line px-5 py-3">
+      <div class="flex items-center gap-3 border-t border-line px-4 py-3">
         @if (order().isPaid()) {
-          <button type="button" class="min-h-11 bg-transparent p-0 font-bold text-ink-soft underline underline-offset-2" (click)="confirmation.ask()">Remis sans code</button>
+          <button type="button" class="min-h-11 bg-transparent p-0 text-base font-bold whitespace-nowrap text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="confirmation.ask()">Remis sans code</button>
           <mm-hand-over-confirmation #confirmation [marketId]="marketId()" [order]="order()" />
         }
-        <button type="button" class="quiet ml-auto px-5" (click)="ready.emit()">Prête</button>
+        <button type="button" class="quiet ml-auto px-4 py-2" (click)="ready.emit()">Prête</button>
       </div>
     }
   `,
