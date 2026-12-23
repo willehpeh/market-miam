@@ -32,4 +32,10 @@ describe('PollSampling', () => {
 
     expect(exported()).toEqual(['request handler - /api/catalogue', 'GET']);
   });
+
+  it('passes on nothing of a healthy, fast poll among the nineteen', () => {
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN });
+
+    expect(exported()).toEqual([]);
+  });
 });
