@@ -132,17 +132,20 @@ export class MenuEditor {
     return this.catalogue.items().map((dish) => {
       const pileName = pile(bilans[dish.itemId()] ?? []);
       const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
-      const cheapest = dish.pricing().cheapestAt(market);
+      const chosen = this.choice().includes(dish.itemId());
+      const formats = dish.pricing().formats();
+      const ticked = formats.filter((_, index) => !chosen || !dish.variants().length || this.choice().offers(dish.itemId(), dish.variants()[index].id));
+      const cheapest = ticked.reduce((lowest, format) => (format.priceForMarket(market).isBelow(lowest.priceForMarket(market)) ? format : lowest));
       return {
         dish,
         itemId: dish.itemId(),
         name: dish.name(),
         priceLabel: cheapest.priceForMarket(market).label(),
-        severalFormats: dish.pricing().formats().length > 1,
+        severalFormats: ticked.length > 1,
         atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
-        chosen: this.choice().includes(dish.itemId()),
+        chosen,
         formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, offered: this.choice().offers(dish.itemId(), variant.id), priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
       };
     });
