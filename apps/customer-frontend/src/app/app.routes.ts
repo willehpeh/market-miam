@@ -3,6 +3,7 @@ import { CartePage } from './storefront/carte/carte-page';
 import { CgvPage } from './storefront/cgv/cgv-page';
 import { StorefrontLayout } from './storefront/layout/storefront-layout';
 import { MentionsLegalesPage } from './storefront/mentions-legales/mentions-legales-page';
+import { HowItWorksPage } from './storefront/ordering/how-it-works-page';
 import { StorefrontPage } from './storefront/storefront-page';
 
 export const appRoutes: Route[] = [
@@ -24,6 +25,7 @@ export const appRoutes: Route[] = [
       { path: 'carte', component: CartePage },
       { path: 'mentions-legales', component: MentionsLegalesPage },
       { path: 'conditions-generales-de-vente', component: CgvPage },
+      { path: 'comment-ca-marche', component: HowItWorksPage, data: { indexed: false } },
       {
         path: 'commande/:marketId/:date/:orderId',
         loadComponent: () => import('./storefront/order/order-page').then((page) => page.OrderPage),
