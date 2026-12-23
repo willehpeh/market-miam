@@ -300,7 +300,12 @@ export class LiveScreen {
 
   private readonly daysMenu = computed(() => this.occurrence()?.menuOf(this.catalogue.items()) ?? []);
 
-  private readonly offerings = computed(() => this.daysMenu().flatMap(offeringsOf));
+  private readonly offerings = computed(() => {
+    const day = this.occurrence();
+    return this.daysMenu()
+      .flatMap(offeringsOf)
+      .filter((offering) => !day || offering.isOnTheMenuOf(day));
+  });
 
   readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
   readonly epuises = computed(() => this.offerings().filter((item) => this.isSoldOut(item)));
