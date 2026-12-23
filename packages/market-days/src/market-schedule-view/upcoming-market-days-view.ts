@@ -39,6 +39,8 @@ export type MarketDayOccurrence = {
   // may name an id the catalogue join dropped (a retired item), which readers ignore.
   soldOutItemIds: string[];
   soldOutVariantIds: Record<string, string[]>;
+  // The variants of a dish on the menu that the day does not offer; absent when it offers them all.
+  leftOffVariantIds?: Record<string, string[]>;
   market: {
     name: string;
     town: string;

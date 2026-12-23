@@ -6,7 +6,7 @@ import { MarketScheduleViews } from './market-schedule-views';
 import { MarketDayViews } from '../market-day-view/market-day-views';
 import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
-import { dayMenus, menuFor } from './day-menus';
+import { DayMenu, dayMenus, menuFor } from './day-menus';
 import { scheduledDayAt } from './scheduled-days';
 import { calledOff, standingOf } from './market-day-clock';
 
@@ -50,8 +50,13 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       calledOff: calledOff(occurrence, day?.closedAt),
       soldOutItemIds: menu?.soldOutItemIds ?? [],
       soldOutVariantIds: menu?.soldOutVariantIds ?? {},
+      ...leftOffBy(menu),
       outcomes: menu?.outcomes ?? {},
       market: scheduled.market,
     };
   }
+}
+
+function leftOffBy(menu: DayMenu | undefined): Pick<DayMenu, 'leftOffVariantIds'> {
+  return menu?.leftOffVariantIds ? { leftOffVariantIds: menu.leftOffVariantIds } : {};
 }
