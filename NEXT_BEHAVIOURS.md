@@ -190,6 +190,8 @@ allows.
 * page objects for `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts` (ADR 0062)
 * Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering
   refuses while the first is open (found 2026-12-12)
+* the customer's order asked for only while its tab shows, as the storefront's refresh is: a hidden tab polls every
+  30 seconds for nothing (found 2026-12-23)
 
 ## Deferred — trigger-gated (rationale: `docs/archive/DEFERRED.md`)
 
@@ -208,3 +210,9 @@ allows.
 * one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
 * the vendor's poll answered `304` when nothing changed, or its 5 seconds lengthened — when poll volume shows in
   Honeycomb (decided 2026-12-05, the 5 seconds kept 2026-12-16)
+* the storefront's answer held per subdomain in the api for 15 to 30 seconds, its dozen queries paid once per stall
+  and no longer once per viewer each minute — when storefront reads or database load show in Honeycomb (found
+  2026-12-23)
+* the customer's order answered `304` by the day's position, its poll loading and decrypting the day's whole book
+  until then; not a view, which would hold the collection code in plain — when order polls or database load show in
+  Honeycomb (found 2026-12-23)
