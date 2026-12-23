@@ -91,3 +91,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0078](0078-customer-emails-go-through-brevo-once-per-key.md) | Customer emails go through Brevo, once per email by its idempotency key | 2026-12-19 |
 | [0079](0079-a-child-entity-of-an-aggregate-holds-its-events-the-root-raises-them.md) | A child entity of an aggregate decides and holds its events; the root raises them | 2026-12-20 |
 | [0080](0080-vendors-is-a-context-contexts-publish-a-language-the-api-asks.md) | Vendors is a context; a context publishes a language, and the api does the asking | 2026-12-20 |
+| [0081](0081-a-days-menu-records-the-variants-it-leaves-off.md) | A day's menu records the variants it leaves off | 2026-12-23 |
