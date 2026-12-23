@@ -1,7 +1,7 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { trace } from '@opentelemetry/api';
 import { Observable, Subscription } from 'rxjs';
-import { ListenStatus, PostgresNotifications } from '@market-miam/event-sourcing';
+import { ListenStatus, Poke, PostgresNotifications } from '@market-miam/event-sourcing';
 
 const tracer = trace.getTracer('pg-notifications');
 
@@ -17,7 +17,7 @@ export class TracingPostgresNotifications implements OnApplicationBootstrap, OnA
     private readonly logger: Logger = new Logger('PostgresNotifications'),
   ) {}
 
-  notifications(): Observable<void> {
+  notifications(): Observable<Poke> {
     return this.inner.notifications();
   }
 

@@ -21,6 +21,7 @@ export { Subscription } from './ports/subscription';
 export { Checkpoint } from './ports/checkpoint';
 export { Checkpoints } from './ports/checkpoints';
 export { Progress } from './domain/progress';
+export { Poke } from './domain/poke';
 export { Lineage } from './ports/lineage';
 export { LineageIds } from './domain/lineage-ids';
 export { LineageDispatcher } from './adapters/lineage.dispatcher';
