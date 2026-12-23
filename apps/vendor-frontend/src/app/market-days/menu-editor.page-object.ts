@@ -85,6 +85,10 @@ export class MenuEditorPageObject extends PageObject<MenuEditor> {
     return this.format(dish, name).closest('li') as HTMLElement;
   }
 
+  dishRow(name: RegExp): HTMLElement {
+    return this.dish(name).closest('label') as HTMLElement;
+  }
+
   retryButton(): HTMLElement {
     return screen.getByRole('button', { name: /réessayer/i });
   }
