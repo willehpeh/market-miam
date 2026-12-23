@@ -15,7 +15,7 @@ export class FakeMarketDayFacade implements MarketDayFacade {
   loaded = false;
   loadedUnrated = 0;
   loadedDays: { marketId: string; date: string }[] = [];
-  savedMenu: { marketId: string; date: string; itemIds: string[] } | undefined;
+  savedMenu: { marketId: string; date: string; itemIds: string[]; leftOffVariantIds?: Record<string, string[]> } | undefined;
   availabilityChanges: { marketId: string; date: string; itemId: string; soldOut: boolean }[] = [];
   variantAvailabilityChanges: { marketId: string; date: string; itemId: string; variantId: string; soldOut: boolean }[] = [];
   closures: { marketId: string; date: string; closed: boolean }[] = [];
@@ -43,8 +43,8 @@ export class FakeMarketDayFacade implements MarketDayFacade {
     this.days.set([day]);
   }
 
-  setMenu(marketId: string, date: string, itemIds: string[]): void {
-    this.savedMenu = { marketId, date, itemIds };
+  setMenu(marketId: string, date: string, itemIds: string[], leftOffVariantIds?: Record<string, string[]>): void {
+    this.savedMenu = leftOffVariantIds ? { marketId, date, itemIds, leftOffVariantIds } : { marketId, date, itemIds };
   }
 
   markSoldOut(marketId: string, date: string, itemId: string): void {
