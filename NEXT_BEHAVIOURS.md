@@ -155,9 +155,6 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
-12. the storefront's answer cached per subdomain in the api's memory for 30 seconds, published storefronts only,
-    its dozen queries paid once per stall and no longer once per viewer each minute; taken ahead of its trigger to
-    cut the server's load; grilled, `docs/STOREFRONT-CACHE-SPECS.md` (decided 2026-12-23)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
@@ -211,6 +208,8 @@ allows.
 * one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
 * the vendor's poll, every 15 seconds, answered `304` when nothing changed — when poll volume shows in Honeycomb
   (decided 2026-12-05)
+* the storefront's cache shared between the api's instances, in a Redis-compatible store — when the api runs a
+  second instance, with the rate limits' counts (decided 2026-12-23)
 * the customer's order answered `304` by the day's position, its poll loading and decrypting the day's whole book
   until then; not a view, which would hold the collection code in plain — when order polls or database load show in
   Honeycomb (found 2026-12-23)
