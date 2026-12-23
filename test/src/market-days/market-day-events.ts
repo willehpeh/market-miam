@@ -18,6 +18,9 @@ import {
 export const menuSet = (date: string, ...itemIds: string[]): MarketDayMenuSet =>
   ({ type: 'MarketDayMenuSet', payload: { itemIds, marketId: 'market-1', date }, version: 1 });
 
+export const menuSetLeavingOff = (date: string, itemId: string, ...variantIds: string[]): MarketDayMenuSet =>
+  ({ type: 'MarketDayMenuSet', payload: { itemIds: [itemId], leftOffVariantIds: { [itemId]: variantIds }, marketId: 'market-1', date }, version: 1 });
+
 export const soldOut = (date: string, itemId = 'item-1', time = '11:00'): ItemMarkedAsSoldOut =>
   ({ type: 'ItemMarkedAsSoldOut', payload: { itemId, marketId: 'market-1', date, time }, version: 1 });
 

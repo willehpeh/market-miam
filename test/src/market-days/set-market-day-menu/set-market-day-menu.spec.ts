@@ -9,7 +9,7 @@ import {
 } from '@market-miam/market-days';
 import { LAST_SATURDAY, SATURDAY, TestSetMarketDayMenu, TODAY } from './test-data';
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
-import { closed, menuSet } from '../market-day-events';
+import { closed, menuSet, menuSetLeavingOff } from '../market-day-events';
 import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 
 const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu =>
@@ -60,6 +60,15 @@ describe('Set Market Day Menu', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ payload: { itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY } }),
     ]);
+  });
+
+  it('raises nothing when the menu leaves the same formats off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    given(SATURDAY, menuSetLeavingOff(SATURDAY, 'pizza', 'grande-id'));
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('raises nothing when the menu is unchanged', async () => {
