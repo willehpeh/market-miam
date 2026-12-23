@@ -75,6 +75,7 @@ const TONES: Record<PileName, string> = {
                         <label class="flex min-h-11 items-center gap-3">
                           <input type="checkbox" class="size-5 shrink-0" checked />
                           <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
+                          <span class="shrink-0 text-sm text-muted">{{ format.priceLabel }}</span>
                         </label>
                       </li>
                     }
@@ -139,7 +140,7 @@ export class MenuEditor {
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen: this.selected().has(dish.itemId()),
-        formats: dish.variants().map((variant) => ({ id: variant.id, name: variant.name })),
+        formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
       };
     });
   });
