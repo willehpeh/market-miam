@@ -17,10 +17,11 @@ export class StorefrontCache implements Storefronts {
 
   at(subdomain: string): Promise<StorefrontAnswer | undefined> {
     const now = this.clock.now();
-    const cached = this.cached.get(subdomain);
+    const asRegistered = subdomain.toLowerCase();
+    const cached = this.cached.get(asRegistered);
     const hit = cached !== undefined && now.isBefore(cached.until);
     getRPCMetadata(context.active())?.span.setAttribute('cache.hit', hit);
-    return hit ? cached.answer : this.computedAt(subdomain, now);
+    return hit ? cached.answer : this.computedAt(asRegistered, now);
   }
 
   private computedAt(subdomain: string, now: Instant): Promise<StorefrontAnswer | undefined> {
