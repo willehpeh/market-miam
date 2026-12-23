@@ -9,7 +9,7 @@ import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-days/market-day.facade';
 import { ClosedNotice } from '../market-days/closed-notice';
 import { ReopenStand } from '../market-days/reopen-stand';
-import { Offering, offeringsOf } from '../market-days/offering';
+import { Offering } from '../market-days/offering';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { PaymentsBlocked } from '../payment-account/payments-blocked';
 import { OrdersFacade } from '../orders/orders.facade';
@@ -302,9 +302,7 @@ export class LiveScreen {
 
   private readonly offerings = computed(() => {
     const day = this.occurrence();
-    return this.daysMenu()
-      .flatMap(offeringsOf)
-      .filter((offering) => !day || offering.isOnTheMenuOf(day));
+    return day ? this.daysMenu().flatMap((dish) => day.offeringsOf(dish)) : [];
   });
 
   readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
