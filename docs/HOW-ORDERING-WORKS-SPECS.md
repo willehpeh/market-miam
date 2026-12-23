@@ -8,7 +8,9 @@ Decisions, 2026-12-23:
    the basket's alerts, the emails, and the vendor's side. The button (*Commander et payer*), the CGV line and the
    withdrawal notice keep their wording, which is the lawyer's (L221-14; `docs/CGV-CLIENTS.md`, *Left to the
    lawyer*). The model CGV already conclude the sale on the stall's acceptance (article 5) and say "commande"
-   throughout: aligning their word is left to the owner and the lawyer.
+   throughout; one sentence added to article 5 says the order is called a "demande" on the storefront and in the
+   emails until accepted (version of 23 December 2026), and the explanation's page says the same in plain words.
+   Rewording the CGV themselves is left to the lawyer's review.
 2. **The steps are said in the basket, above the button, and at length on a page** (`/comment-ca-marche`).
    Rejected: the page alone, which those who need it will not open; the basket alone, with nowhere for the less
    happy cases.
