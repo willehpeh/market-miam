@@ -150,14 +150,11 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
 10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
-    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its runs head-sampled as the polls
-    are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time indexed, a day's
-    end re-armed when Market Days moves it (decided 2026-12-16)
+    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
+    healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
+    indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
-12. the three polls sampled once answered, in the api process: every red and every poll over 500 ms kept in full,
-    the healthy rest 1 in 20 for the vendor's and 1 in 10 for the customer's two, which are all traced today;
-    grilled, `docs/POLL-SAMPLING-SPECS.md`, its spec 9 open (decided 2026-12-23)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
@@ -204,7 +201,7 @@ allows.
 * per-event dead-lettering — on the first poison event (`docs/O11Y-PLAN.md`)
 * lock-free appends — above ~50 appends/s or a climbing p99; a capped high-water mark
 * per-type span attributes — on evidence (`docs/O11Y-PLAN.md`)
-* an OTel collector and tail-based sampling — when volume warrants
+* an OTel collector, and tail-based sampling beyond the polls' — when volume warrants
 * *Check out*'s attempt counts in Postgres — when the api runs a second instance (decided 2026-12-09)
 * a checkpoint conflict answered, not thrown — when `subscription-poll-failed` gets an alert (CLAUDE.md)
 * ops transport for `rebuild` — `docs/ADMIN-PLAN.md` slice 6
