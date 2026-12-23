@@ -72,7 +72,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   newOrders(): HTMLElement {
-    return screen.getByRole('region', { name: /nouvelles/i });
+    return screen.getByRole('region', { name: /demandes/i });
   }
 
   ordersPanel(): HTMLElement {
@@ -98,7 +98,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryNewOrders(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /nouvelles/i });
+    return screen.queryByRole('region', { name: /demandes/i });
   }
 
   queryRefuseButton(order: HTMLElement): HTMLElement | null {
