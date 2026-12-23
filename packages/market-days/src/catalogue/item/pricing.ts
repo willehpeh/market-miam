@@ -14,6 +14,7 @@ type PricingSnapshot = { price: number } | { variants: { id?: string; name: stri
 export interface Pricing {
   confirmMatchedBy(override: DishPrice): void;
   confirmOffers(variantId: VariantId): void;
+  confirmOffersBeyond(variantIds: VariantId[]): void;
   confirmSoldWhole(): void;
   equals(other: Pricing): boolean;
   equalsFlat(other: FlatPricing): boolean;
@@ -30,6 +31,10 @@ export class FlatPricing implements Pricing {
 
   confirmOffers(variantId: VariantId): void {
     throw new DishWithoutVariantsError(`A dish without variants has no variant ${ variantId.value() }`);
+  }
+
+  confirmOffersBeyond(): void {
+    return;
   }
 
   confirmSoldWhole(): void {
@@ -62,6 +67,10 @@ export class VariantPricing implements Pricing {
 
   confirmOffers(variantId: VariantId): void {
     this._variants.confirmOffers(variantId);
+  }
+
+  confirmOffersBeyond(variantIds: VariantId[]): void {
+    this._variants.confirmOffersBeyond(variantIds);
   }
 
   confirmSoldWhole(): void {

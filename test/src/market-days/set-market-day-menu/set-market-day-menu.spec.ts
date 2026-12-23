@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EmptyValueError } from '@market-miam/common';
 import {
+  DishLeftWithoutVariantsError,
   ItemNotPlannedError,
   MarketDayClosedError,
   MarketDayInThePastError,
@@ -13,8 +14,6 @@ import { LAST_SATURDAY, SATURDAY, TestSetMarketDayMenu, TODAY } from './test-dat
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
 import { closed, menuSet, menuSetLeavingOff } from '../market-day-events';
 import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
-
-class DishLeftWithoutVariantsError extends Error {}
 
 const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu =>
   new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY });

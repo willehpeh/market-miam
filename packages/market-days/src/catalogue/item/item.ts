@@ -45,6 +45,10 @@ export class Item {
     this._pricing.confirmOffers(variantId);
   }
 
+  confirmOffersBeyond(variantIds: VariantId[]): void {
+    this._pricing.confirmOffersBeyond(variantIds);
+  }
+
   confirmSoldWhole(): void {
     this._pricing.confirmSoldWhole();
   }

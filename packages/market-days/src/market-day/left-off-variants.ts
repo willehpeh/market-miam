@@ -23,7 +23,11 @@ export class LeftOffVariants {
   }
 
   confirmOfferedIn(catalogue: Catalogue): void {
-    this._dishes.forEach(({ itemId, variantIds }) => variantIds.forEach(variantId => catalogue.itemWithId(itemId).confirmOffers(variantId)));
+    this._dishes.forEach(({ itemId, variantIds }) => {
+      const dish = catalogue.itemWithId(itemId);
+      variantIds.forEach(variantId => dish.confirmOffers(variantId));
+      dish.confirmOffersBeyond(variantIds);
+    });
   }
 
   confirmOnlyAmong(itemIds: ItemId[]): void {
