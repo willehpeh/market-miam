@@ -8,6 +8,7 @@ import {
   CheckpointConflictError,
   CheckpointedProcessor,
   CheckpointedProjection,
+  Checkpoints,
   DomainEvent,
   EventHandler,
   Events,
@@ -18,6 +19,7 @@ import {
   Lineage,
   Poke,
   Processor,
+  Progress,
   Projection,
   StoredEvent,
 } from '@market-miam/event-sourcing';
@@ -129,6 +131,21 @@ class StubCheckpoint implements Checkpoint {
   }
 }
 
+class SpyCheckpoints implements Checkpoints {
+  private count = 0;
+
+  constructor(private readonly checkpoints: Checkpoints) {}
+
+  progress(): Promise<Progress> {
+    this.count++;
+    return this.checkpoints.progress();
+  }
+
+  reads(): number {
+    return this.count;
+  }
+}
+
 type Consumer = Type<EventHandler>;
 
 class RunningSubscriptions {
@@ -152,8 +169,11 @@ class RunningSubscriptions {
     return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), options);
   }
 
-  static async ticking(checkpoints: InMemoryCheckpoints, options: Options = {}): Promise<RunningSubscriptions> {
-    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithTicks(store.notifications(), checkpoints), {
+  static async ticking(
+    checkpoints: InMemoryCheckpoints,
+    { readThrough = checkpoints, ...options }: Options & { readThrough?: Checkpoints } = {},
+  ): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithTicks(store.notifications(), readThrough), {
       ...options,
       checkpoints: (name) => checkpoints.named(name),
     });
@@ -333,6 +353,22 @@ describe('Subscriptions', () => {
     await running.waitFor(60_000);
 
     expect(running.secondsSinceEachPolled()).toEqual({ 'fake-projection': 60, storefront: 0 });
+  });
+
+  it('on a quiet tick, reads the stored checkpoints once and wakes nobody', async () => {
+    const store = new InMemoryEventStore();
+    const checkpoints = new InMemoryCheckpoints(store);
+    const spy = new SpyCheckpoints(checkpoints);
+    const running = await RunningSubscriptions.ticking(checkpoints, {
+      store,
+      consumers: [FakeProjection, StorefrontProjection],
+      readThrough: spy,
+    });
+
+    await running.waitFor(60_000);
+
+    expect(spy.reads()).toBe(1);
+    expect(running.secondsSinceEachPolled()).toEqual({ 'fake-projection': 60, storefront: 60 });
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
