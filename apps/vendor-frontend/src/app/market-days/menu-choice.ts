@@ -1,3 +1,5 @@
+import { Dish } from '../catalogue/dish';
+
 type LeftOff = Readonly<Record<string, readonly string[]>>;
 
 // What the vendor has ticked for one day: its dishes, and the formats of each left off.
@@ -23,10 +25,12 @@ export class MenuChoice {
     return new MenuChoice(this.includes(itemId) ? this.dishes.filter((dish) => dish !== itemId) : [...this.dishes, itemId], this.leftOff);
   }
 
-  withFormatToggled(itemId: string, variantId: string): MenuChoice {
+  withFormatToggled(dish: Dish, variantId: string): MenuChoice {
+    const itemId = dish.itemId();
     const leftOff = this.leftOff[itemId] ?? [];
     const toggled = this.offers(itemId, variantId) ? [...leftOff, variantId] : leftOff.filter((id) => id !== variantId);
-    return new MenuChoice(this.dishes, { ...this.leftOff, [itemId]: toggled });
+    const dishes = dish.variants().every((variant) => toggled.includes(variant.id)) ? this.dishes.filter((id) => id !== itemId) : this.dishes;
+    return new MenuChoice(dishes, { ...this.leftOff, [itemId]: toggled });
   }
 
   itemIds(): string[] {
@@ -35,7 +39,7 @@ export class MenuChoice {
 
   leftOffVariantIds(): Record<string, string[]> | undefined {
     const entries = Object.entries(this.leftOff)
-      .filter(([, variantIds]) => variantIds.length > 0)
+      .filter(([itemId, variantIds]) => this.includes(itemId) && variantIds.length > 0)
       .map(([itemId, variantIds]): [string, string[]] => [itemId, [...variantIds]]);
     return entries.length ? Object.fromEntries(entries) : undefined;
   }

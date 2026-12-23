@@ -10,6 +10,7 @@ import { SellingRecordFacade } from '../selling-record/selling-record.facade';
 import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
 import { MenuChoice } from './menu-choice';
+import { Dish } from '../catalogue/dish';
 import { ClosedNotice } from './closed-notice';
 import { ReopenStand } from './reopen-stand';
 
@@ -74,7 +75,7 @@ const TONES: Record<PileName, string> = {
                     @for (format of item.formats; track format.id) {
                       <li>
                         <label class="flex min-h-11 items-center gap-3">
-                          <input type="checkbox" class="size-5 shrink-0" [checked]="format.offered" (change)="toggleFormat(item.itemId, format.id)" />
+                          <input type="checkbox" class="size-5 shrink-0" [checked]="format.offered" (change)="toggleFormat(item.dish, format.id)" />
                           <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
                           <span class="shrink-0 text-sm text-muted">{{ format.priceLabel }}</span>
                         </label>
@@ -133,6 +134,7 @@ export class MenuEditor {
       const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
       const cheapest = dish.pricing().cheapestAt(market);
       return {
+        dish,
         itemId: dish.itemId(),
         name: dish.name(),
         priceLabel: cheapest.priceForMarket(market).label(),
@@ -159,8 +161,8 @@ export class MenuEditor {
     this.touched.set(this.choice().withDishToggled(itemId));
   }
 
-  protected toggleFormat(itemId: string, variantId: string): void {
-    this.touched.set(this.choice().withFormatToggled(itemId, variantId));
+  protected toggleFormat(dish: Dish, variantId: string): void {
+    this.touched.set(this.choice().withFormatToggled(dish, variantId));
   }
 
   reopenStand(): void {
