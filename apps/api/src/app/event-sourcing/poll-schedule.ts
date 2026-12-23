@@ -1,4 +1,4 @@
-import { concatMap, EMPTY, map, merge, Observable, timer } from 'rxjs';
+import { concatMap, EMPTY, map, merge, Observable, share, timer } from 'rxjs';
 import { Checkpoints, Poke } from '@market-miam/event-sourcing';
 
 const TICKS_BETWEEN_WAKING_EVERYONE = 5;
@@ -25,17 +25,18 @@ export class PollSchedule {
   }
 
   static pokedWithTicks(pokes: Observable<Poke>, checkpoints: Checkpoints, tickMs = 60_000): PollSchedule {
-    const ticks = timer(0, tickMs).pipe(
-      concatMap(async (tick) =>
-        tick % TICKS_BETWEEN_WAKING_EVERYONE === 0
+    const ticks = timer(tickMs, tickMs).pipe(
+      concatMap(async (ticksBefore) =>
+        (ticksBefore + 1) % TICKS_BETWEEN_WAKING_EVERYONE === 0
           ? Poke.forEveryone()
           : checkpoints.progress().then(
               (progress) => Poke.forThoseBehind(progress),
               () => Poke.forEveryone(),
             ),
       ),
+      share(),
     );
-    return new PollSchedule(merge(ticks, pokes));
+    return new PollSchedule(merge(timer(0).pipe(map(() => Poke.forEveryone())), ticks, pokes));
   }
 
   // No polling at all — the test harness drives projections explicitly via drain().
