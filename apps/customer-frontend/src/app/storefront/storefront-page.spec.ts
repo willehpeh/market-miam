@@ -642,7 +642,7 @@ describe('StorefrontPage', () => {
   it('names on its row the one format of a dish the day offers in one format alone', async () => {
     const page = await open(withPizzaInOneFormat(), new FakeOrderingFacade(true));
 
-    expect(page.dishRow('Pizza')).toHaveTextContent('Pepperoni');
+    expect(page.dish('Pizza')).toHaveTextContent('Pepperoni');
   });
 
   it('asks to choose a format, before one is chosen, in place of the quantity and the add button', async () => {

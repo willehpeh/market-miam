@@ -15,6 +15,9 @@ import { ItemViewModel } from '../storefront-view-model';
     >
       <span class="min-w-0 flex-1">
         <span class="block text-lg font-bold" [class.text-ink]="!dish.soldOut" [class.text-neutral-500]="dish.soldOut">{{ dish.name }}</span>
+        @if (onlyFormat(); as format) {
+          <span class="block text-base font-semibold text-ink-soft">{{ format.name }}</span>
+        }
         @if (dish.description) {
           <span class="mt-1 line-clamp-2 text-base text-ink-soft">{{ dish.description }}</span>
         }
@@ -50,5 +53,9 @@ export class ItemRow {
   readonly item = input.required<ItemViewModel>();
   readonly held = input<number>();
   readonly chosen = output<ItemViewModel>();
+  protected readonly onlyFormat = computed(() => {
+    const formats = this.item().variants ?? [];
+    return formats.length === 1 ? formats[0] : undefined;
+  });
   protected readonly countId = computed(() => `item-row-count-${this.item().itemId}`);
 }
