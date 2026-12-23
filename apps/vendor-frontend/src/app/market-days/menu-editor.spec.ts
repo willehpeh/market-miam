@@ -536,5 +536,14 @@ describe('MenuEditor', () => {
 
       expect(page.format(/Samoussas/, /12 pièces/)).toBeChecked();
     });
+
+    it('quotes the dish at the cheapest of the formats still ticked, alone once one is left', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })), catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /6 pièces/);
+
+      expect(page.dishRow(/Samoussas/)).toHaveTextContent('11,00');
+      expect(page.dishRow(/Samoussas/)).not.toHaveTextContent('dès');
+    });
   });
 });
