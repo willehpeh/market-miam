@@ -23,11 +23,13 @@ import { PauseOrders } from '../orders/pause-orders';
 import { OrdersPaused } from '../orders/orders-paused';
 import { OnlineOrdersPause } from '../orders/online-orders-pause';
 import { OrderSoundConfig } from '../orders/order-sound-config';
+import { CounterBoard } from '../orders/counter-board';
+import { Viewport } from '../core/viewport';
 
 @Component({
   selector: 'mm-live-screen',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -65,7 +67,7 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
         }
-        @if (hasTabs()) {
+        @if (showsTabs()) {
           <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
             <button
               type="button"
@@ -95,7 +97,11 @@ import { OrderSoundConfig } from '../orders/order-sound-config';
       </div>
 
       <div class="mx-auto max-w-4xl py-3">
-        @if (hasTabs() && !dishesOpen()) {
+        @if (onBoard()) {
+          <mm-counter-board />
+        }
+
+        @if (showsTabs() && !dishesOpen()) {
           <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
             @if (ordersUnread()) {
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
@@ -206,6 +212,7 @@ export class LiveScreen {
   private readonly orders = inject(OrdersFacade);
   private readonly route = inject(ActivatedRoute);
   private readonly now = inject(Now);
+  private readonly viewport = inject(Viewport);
 
   readonly dishesOpen = signal(false);
 
@@ -237,6 +244,8 @@ export class LiveScreen {
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).holdsAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
+  protected readonly onBoard = computed(() => this.viewport.isWide()() && this.hasTabs());
+  protected readonly showsTabs = computed(() => this.hasTabs() && !this.onBoard());
   readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
