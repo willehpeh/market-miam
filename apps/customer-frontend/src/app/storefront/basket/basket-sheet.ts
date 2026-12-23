@@ -5,6 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { BottomSheet } from '../../core/bottom-sheet';
 import { SheetActions } from '../../core/sheet-actions';
 import { StorefrontFacade } from '../storefront.facade';
+import { HowOrderingWorks } from '../ordering/how-ordering-works';
 import { OrderingFacade } from '../ordering/ordering.facade';
 import { BasketFacade } from './basket.facade';
 import { BasketLine } from './basket-line';
@@ -16,7 +17,7 @@ import { PricedLine } from './priced-line';
 @Component({
   selector: 'app-basket-sheet',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alert, BottomSheet, SheetActions, BasketLineRow, CapWarning, FormField, RouterLink],
+  imports: [Alert, BottomSheet, SheetActions, HowOrderingWorks, BasketLineRow, CapWarning, FormField, RouterLink],
   template: `
     <app-bottom-sheet labelledBy="basket-title" (closed)="leave()">
       <ng-template>
@@ -95,6 +96,7 @@ import { PricedLine } from './priced-line';
           @if (termsRefused()) {
             <p id="terms-refused" class="mt-2 text-sm font-semibold text-brand">Acceptez les CGV pour commander.</p>
           }
+          <app-how-ordering-works class="mt-5" [stall]="storefront()?.name ?? ''" />
         </form>
       }
     </div>
@@ -115,7 +117,7 @@ import { PricedLine } from './priced-line';
           form="basket-order"
           class="flex w-full items-center justify-between gap-3 rounded-pill bg-brand px-5 py-3 text-lg font-bold text-white"
           [disabled]="ordering.paused() !== null"
-          [attr.aria-describedby]="ordering.paused() ? 'paused' : null"
+          [attr.aria-describedby]="ordering.paused() ? 'paused' : 'how-ordering-works'"
         >
           <span>Commander et payer</span>
           <span>{{ basket.total().label() }}</span>
