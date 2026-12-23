@@ -116,4 +116,15 @@ describe('StorefrontCache', () => {
     expect(answers).toEqual([published('Chez Rose'), published('Chez Rose')]);
     expect(computing.timesAsked()).toBe(1);
   });
+
+  it('does not cache a computation that fails: the reads waiting on it fail, and the next read computes afresh', async () => {
+    storefronts.shows('chez-rose', published('Chez Rose'));
+    storefronts.goUnreachable();
+    const failed = await Promise.allSettled([cache.at('chez-rose'), cache.at('chez-rose')]);
+
+    storefronts.comeBack();
+
+    expect(failed.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
+    await expect(cache.at('chez-rose')).resolves.toEqual(published('Chez Rose'));
+  });
 });
