@@ -17,8 +17,9 @@ As of 2026-12-23.
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
   item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
-* the subscriptions' cost per event: typed pokes, grilled and agreed, to build test-first from spec 1
-  (`docs/TYPED-POKES-SPECS.md`, *Code quality* item 12), on the branch `claude/dreamy-euler-k7zsh7`
+* the subscriptions' cost per event: typed pokes, built on the branch `claude/dreamy-euler-k7zsh7` and measured;
+  left, the owner's answers on what building found and on its names, then the word to land
+  (`docs/TYPED-POKES-SPECS.md`, *Code quality* item 12)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -162,7 +163,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     chosen in the adapter (found 2026-12-16)
 12. typed pokes: a recorded event waking only the subscriptions that handle its type, where it wakes all 24 today,
     about 168 statements an event; a run of unhandled events passed in one checkpoint advance; a tick every minute
-    waking what is behind the head; grilled, `docs/TYPED-POKES-SPECS.md`, test-first from spec 1 (decided 2026-12-23)
+    waking what is behind the head; built on its branch, to land on the owner's word, `docs/TYPED-POKES-SPECS.md`
+    (decided 2026-12-23)
 13. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
 

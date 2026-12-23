@@ -15,9 +15,10 @@ export interface ListenStatus {
 }
 
 // One long-lived pg connection running `LISTEN events`, exposed as a poke stream.
-// A poke means "poll now"; the runner's timer is the backstop for any poke missed
-// while this is reconnecting — so the LISTEN-down window is what we watch (via the
-// status stream), not individual events.
+// A poke is for the subscriptions that handle the event type its notification names,
+// or for everyone when it names none; the runner's timer is the backstop for any poke
+// missed while this is reconnecting — so the LISTEN-down window is what we watch (via
+// the status stream), not individual events.
 //
 // Single-use: one start(), one stop(), one lifetime per instance — a restart is a
 // new instance. start() rejects if the first connection cannot be established and

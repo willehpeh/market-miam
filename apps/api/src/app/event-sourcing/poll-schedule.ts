@@ -1,14 +1,14 @@
-import { concatMap, EMPTY, map, merge, Observable, share, timer } from 'rxjs';
+import { concatMap, EMPTY, map, merge, Observable, of, share, timer } from 'rxjs';
 import { Checkpoints, Poke } from '@market-miam/event-sourcing';
 
-const TICKS_BETWEEN_WAKING_EVERYONE = 5;
+const EVERYONE_EVERY_TICKS = 5;
 
-// The wake policy for subscriptions: each emission means "poll now". The private
-// constructor is the invariant — a schedule is only expressible as one of the
-// named policies below, so a profile cannot accidentally provide bare pokes and
-// silently lose the backstop. Cold and per-subscriber by contract: never share()
-// the stream — Subscriptions owns teardown via takeUntil, and a retry relies on
-// resubscription yielding a fresh leading tick.
+// The wake policy for subscriptions: each emission is a Poke, which says whom it
+// wakes. The private constructor is the invariant — a schedule is only expressible
+// as one of the named policies below, so a profile cannot accidentally provide bare
+// pokes and silently lose the backstop. The leading poke is each subscriber's own:
+// Subscriptions owns teardown via takeUntil, and a retry relies on resubscription
+// yielding a fresh one.
 export class PollSchedule {
   private constructor(private readonly source: Observable<Poke>) {}
 
@@ -26,17 +26,19 @@ export class PollSchedule {
 
   static pokedWithTicks(pokes: Observable<Poke>, checkpoints: Checkpoints, tickMs = 60_000): PollSchedule {
     const ticks = timer(tickMs, tickMs).pipe(
-      concatMap(async (ticksBefore) =>
-        (ticksBefore + 1) % TICKS_BETWEEN_WAKING_EVERYONE === 0
-          ? Poke.forEveryone()
-          : checkpoints.progress().then(
-              (progress) => Poke.forThoseBehind(progress),
-              () => Poke.forEveryone(),
-            ),
+      concatMap((earlierTicks) =>
+        (earlierTicks + 1) % EVERYONE_EVERY_TICKS === 0 ? of(Poke.forEveryone()) : PollSchedule.forThoseBehind(checkpoints),
       ),
       share(),
     );
     return new PollSchedule(merge(timer(0).pipe(map(() => Poke.forEveryone())), ticks, pokes));
+  }
+
+  private static forThoseBehind(checkpoints: Checkpoints): Promise<Poke> {
+    return checkpoints.progress().then(
+      (progress) => Poke.forThoseBehind(progress),
+      () => Poke.forEveryone(),
+    );
   }
 
   // No polling at all — the test harness drives projections explicitly via drain().

@@ -155,6 +155,8 @@ class RunningSubscriptions {
   private constructor(
     private readonly app: INestApplication,
     readonly store: InMemoryEventStore,
+    private readonly checkpoints: InMemoryCheckpoints,
+    private readonly readCheckpoints: SpyCheckpoints,
   ) {}
 
   static async unpolled(options: Options = {}): Promise<RunningSubscriptions> {
@@ -162,21 +164,18 @@ class RunningSubscriptions {
   }
 
   static async pokedByTheStore(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
-    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithBackstop(store.notifications(), options.backstop), options);
+    return RunningSubscriptions.settled(({ store }) => PollSchedule.pokedWithBackstop(store.notifications(), options.backstop), options);
   }
 
   static async pokedBy(pokes: Observable<Poke>, options: Options = {}): Promise<RunningSubscriptions> {
     return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), options);
   }
 
-  static async ticking(
-    checkpoints: InMemoryCheckpoints,
-    { readThrough = checkpoints, ...options }: Options & { readThrough?: Checkpoints } = {},
-  ): Promise<RunningSubscriptions> {
-    return RunningSubscriptions.settled((store) => PollSchedule.pokedWithTicks(store.notifications(), readThrough), {
-      ...options,
-      checkpoints: (name) => checkpoints.named(name),
-    });
+  static async ticking(options: Options = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled(
+      ({ store, readCheckpoints }) => PollSchedule.pokedWithTicks(store.notifications(), readCheckpoints),
+      options,
+    );
   }
 
   static async onTheBackstopOnly(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
@@ -192,8 +191,15 @@ class RunningSubscriptions {
 
   private static async start(
     schedule: Schedule,
-    { store = new InMemoryEventStore(), consumers = [FakeProjection], logger = new FakeLogger(), checkpoints }: Options,
+    {
+      store = new InMemoryEventStore(),
+      consumers = [FakeProjection],
+      logger = new FakeLogger(),
+      checkpoints = new InMemoryCheckpoints(store),
+      checkpointFactory = (name) => checkpoints.named(name),
+    }: Options & { checkpoints?: InMemoryCheckpoints },
   ): Promise<RunningSubscriptions> {
+    const readCheckpoints = new SpyCheckpoints(checkpoints);
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       providers: [
@@ -201,14 +207,14 @@ class RunningSubscriptions {
         Lineage,
         ...consumers,
         { provide: Events, useValue: store },
-        { provide: PollSchedule, useValue: schedule(store) },
+        { provide: PollSchedule, useValue: schedule({ store, readCheckpoints }) },
         { provide: Logger, useValue: logger },
-        ...(checkpoints ? [{ provide: CHECKPOINT_FACTORY, useValue: checkpoints }] : []),
+        { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
       ],
     }).compile();
     const app = moduleRef.createNestApplication();
     await app.init();
-    const running = new RunningSubscriptions(app, store);
+    const running = new RunningSubscriptions(app, store, checkpoints, readCheckpoints);
     onTestFinished(() => running.shutDown());
     return running;
   }
@@ -223,6 +229,22 @@ class RunningSubscriptions {
 
   consumer<T>(type: Type<T>): T {
     return this.app.get(type);
+  }
+
+  async behind(): Promise<string[]> {
+    const progress = await this.checkpoints.progress();
+    return this.subscriptions()
+      .status()
+      .map(({ name }) => name)
+      .filter((name) => progress.isBehind(name));
+  }
+
+  async resetCheckpointOf(name: string): Promise<void> {
+    await this.checkpoints.named(name).reset();
+  }
+
+  checkpointReads(): number {
+    return this.readCheckpoints.reads();
   }
 
   secondsSinceEachPolled(): Record<string, number> {
@@ -254,13 +276,13 @@ class RunningSubscriptions {
   }
 }
 
-type Schedule = (store: InMemoryEventStore) => PollSchedule;
+type Schedule = (sources: { store: InMemoryEventStore; readCheckpoints: Checkpoints }) => PollSchedule;
 
 interface Options {
   store?: InMemoryEventStore;
   consumers?: Consumer[];
   logger?: FakeLogger;
-  checkpoints?: (name: string) => Checkpoint;
+  checkpointFactory?: (name: string) => Checkpoint;
 }
 
 describe('Subscriptions', () => {
@@ -293,61 +315,36 @@ describe('Subscriptions', () => {
 
   it('wakes only the subscriptions that handle the type a poke names', async () => {
     const pokes = new Subject<Poke>();
-    const store = new InMemoryEventStore();
-    const checkpoints = new InMemoryCheckpoints(store);
-    const running = await RunningSubscriptions.pokedBy(pokes, {
-      store,
-      consumers: [FakeProjection, StorefrontProjection],
-      checkpoints: (name) => checkpoints.named(name),
-    });
+    const running = await RunningSubscriptions.pokedBy(pokes, { consumers: [FakeProjection, StorefrontProjection] });
     await running.append(thing());
 
     pokes.next(Poke.forType('Thing'));
     await running.settle();
 
-    const progress = await checkpoints.progress();
-    expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual(['storefront']);
+    expect(await running.behind()).toEqual(['storefront']);
   });
 
   it('wakes every subscription on a poke that names no type', async () => {
     const pokes = new Subject<Poke>();
-    const store = new InMemoryEventStore();
-    const checkpoints = new InMemoryCheckpoints(store);
-    const running = await RunningSubscriptions.pokedBy(pokes, {
-      store,
-      consumers: [FakeProjection, StorefrontProjection],
-      checkpoints: (name) => checkpoints.named(name),
-    });
+    const running = await RunningSubscriptions.pokedBy(pokes, { consumers: [FakeProjection, StorefrontProjection] });
     await running.append(thing());
 
     pokes.next(Poke.forEveryone());
     await running.settle();
 
-    const progress = await checkpoints.progress();
-    expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual([]);
+    expect(await running.behind()).toEqual([]);
   });
 
   it('wakes only the subscriptions that handle an event appended to the in-memory store', async () => {
-    const store = new InMemoryEventStore();
-    const checkpoints = new InMemoryCheckpoints(store);
-    const running = await RunningSubscriptions.pokedByTheStore({
-      store,
-      consumers: [FakeProjection, StorefrontProjection],
-      checkpoints: (name) => checkpoints.named(name),
-    });
+    const running = await RunningSubscriptions.pokedByTheStore({ consumers: [FakeProjection, StorefrontProjection] });
 
     await running.append(thing());
 
-    const progress = await checkpoints.progress();
-    expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual(['storefront']);
+    expect(await running.behind()).toEqual(['storefront']);
   });
 
   it('on a tick, wakes only the subscriptions behind the head of the log', async () => {
-    const store = new InMemoryEventStore();
-    const running = await RunningSubscriptions.ticking(new InMemoryCheckpoints(store), {
-      store,
-      consumers: [FakeProjection, StorefrontProjection],
-    });
+    const running = await RunningSubscriptions.ticking({ consumers: [FakeProjection, StorefrontProjection] });
     await running.append(thing());
 
     await running.waitFor(60_000);
@@ -356,28 +353,19 @@ describe('Subscriptions', () => {
   });
 
   it('on a quiet tick, reads the stored checkpoints once and wakes nobody', async () => {
-    const store = new InMemoryEventStore();
-    const checkpoints = new InMemoryCheckpoints(store);
-    const spy = new SpyCheckpoints(checkpoints);
-    const running = await RunningSubscriptions.ticking(checkpoints, {
-      store,
-      consumers: [FakeProjection, StorefrontProjection],
-      readThrough: spy,
-    });
+    const running = await RunningSubscriptions.ticking({ consumers: [FakeProjection, StorefrontProjection] });
 
     await running.waitFor(60_000);
 
-    expect(spy.reads()).toBe(1);
+    expect(running.checkpointReads()).toBe(1);
     expect(running.secondsSinceEachPolled()).toEqual({ 'fake-projection': 60, storefront: 60 });
   });
 
   it('on a tick, resumes a projection whose checkpoint was reset with no event recorded since', async () => {
-    const store = new InMemoryEventStore();
-    const checkpoints = new InMemoryCheckpoints(store);
-    const running = await RunningSubscriptions.ticking(checkpoints, { store });
+    const running = await RunningSubscriptions.ticking();
     await running.append(thing());
     await running.projection().reset();
-    await checkpoints.named('fake-projection').reset();
+    await running.resetCheckpointOf('fake-projection');
 
     await running.waitFor(60_000);
 
@@ -485,13 +473,13 @@ describe('Subscriptions', () => {
   });
 
   it('yields to a concurrent writer rather than failing a drain', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpoints: (name) => new StubCheckpoint(name) });
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpointFactory: (name) => new StubCheckpoint(name) });
 
     await expect(running.subscriptions().drain()).resolves.toBeUndefined();
   });
 
   it('yields to a concurrent writer rather than failing a rebuild', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpoints: (name) => new StubCheckpoint(name) });
+    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpointFactory: (name) => new StubCheckpoint(name) });
 
     await expect(running.subscriptions().rebuild('fake-projection')).resolves.toBeUndefined();
   });
@@ -528,7 +516,7 @@ describe('Subscriptions', () => {
 
     await RunningSubscriptions.unpolled({
       consumers: [StorefrontProjection, FakeProjection],
-      checkpoints: (name) => {
+      checkpointFactory: (name) => {
         names.push(name);
         return new InMemoryCheckpoint(name);
       },

@@ -17,7 +17,7 @@ export class InMemoryEventStore implements EventStore, Events {
   // References into `log` for events stored via append() — an assertion
   // affordance for specs (newEvents/lastEvent), never a source of ordering.
   private readonly appended: StoredEvent[] = [];
-  // Mirrors PostgresNotifications' poke stream: fires "poll now" on every append so
+  // Mirrors PostgresNotifications' poke stream: a poke for each type in an append, so
   // subscriptions get read-after-write latency instead of waiting for the timer.
   private readonly pokes = new Subject<Poke>();
   private reachable = true;
