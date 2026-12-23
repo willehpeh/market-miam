@@ -12,6 +12,7 @@ import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
+import { FakeViewport } from '../core/fake.viewport';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -1430,5 +1431,17 @@ describe('LiveScreen', () => {
     const page = await openHearing(muted(), unableToKeepAwake());
 
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
+
+  describe('on a wide screen', () => {
+    const openWide = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, viewport: new FakeViewport().widen() });
+
+    it('shows a board of the orders to hand over in place of its tabs', async () => {
+      const page = await openWide();
+
+      expect(page.queryOrdersToHandOver()).toBeInTheDocument();
+      expect(screen.queryByRole('tablist')).toBeNull();
+    });
   });
 });
