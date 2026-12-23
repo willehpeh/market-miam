@@ -64,4 +64,26 @@ describe('StorefrontCache', () => {
 
     expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
   });
+
+  it('does not cache an unknown subdomain', async () => {
+    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
+    const storefronts = new FakeStorefronts();
+    const cache = new StorefrontCache(storefronts, clock);
+    await cache.at('chez-rose');
+
+    storefronts.shows('chez-rose', published('Chez Rose'));
+
+    expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+  });
+
+  it('caches each subdomain’s answer on its own', async () => {
+    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
+    const storefronts = new FakeStorefronts();
+    const cache = new StorefrontCache(storefronts, clock);
+    storefronts.shows('chez-rose', published('Chez Rose'));
+    storefronts.shows('chez-leon', published('Chez Léon'));
+    await cache.at('chez-rose');
+
+    expect(await cache.at('chez-leon')).toEqual(published('Chez Léon'));
+  });
 });
