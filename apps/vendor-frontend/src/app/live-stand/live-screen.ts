@@ -98,7 +98,7 @@ import { Viewport } from '../core/viewport';
 
       <div class="mx-auto max-w-4xl py-3">
         @if (onBoard()) {
-          <mm-counter-board />
+          <mm-counter-board [marketId]="marketId" />
         }
 
         @if (showsTabs() && !dishesOpen()) {

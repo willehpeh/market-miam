@@ -131,6 +131,10 @@ export class ListedOrder {
     return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
   }
 
+  oldestAcceptedFirst(other: ListedOrder): number {
+    return (this.view.acceptedAt ?? '').localeCompare(other.view.acceptedAt ?? '') || this.view.number - other.view.number;
+  }
+
   private minutesOf(time: string): number {
     const [hours, minutes] = time.split(':').map(Number);
     return hours * 60 + minutes;
