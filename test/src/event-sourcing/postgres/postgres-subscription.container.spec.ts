@@ -28,7 +28,7 @@ subscriptionContract('PollingSubscription over Postgres', () => {
   const store = new PostgresEventStore(pg.pool);
   return {
     writer: store,
-    subscribe: (handler) =>
-      new PollingSubscription(store, handler, new PostgresCheckpoint(pg.pool, 'sub-1')),
+    checkpoint: new PostgresCheckpoint(pg.pool, 'sub-1'),
+    subscribeWith: (handler, checkpoint) => new PollingSubscription(store, handler, checkpoint),
   };
 });

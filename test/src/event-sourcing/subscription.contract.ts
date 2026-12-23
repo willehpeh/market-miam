@@ -1,4 +1,5 @@
 import {
+  Checkpoint,
   DomainEvent,
   EventHandler,
   EventStore,
@@ -11,15 +12,19 @@ export function subscriptionContract(
   implementationName: string,
   createSubject: () => {
     writer: EventStore;
-    subscribe: (handler: EventHandler) => Subscription;
+    checkpoint: Checkpoint;
+    subscribeWith: (handler: EventHandler, checkpoint: Checkpoint) => Subscription;
   },
 ): void {
   describe(`Subscription contract: ${implementationName}`, () => {
     let writer: EventStore;
+    let checkpoint: Checkpoint;
+    let subscribeWith: (handler: EventHandler, checkpoint: Checkpoint) => Subscription;
     let subscribe: (handler: EventHandler) => Subscription;
 
     beforeEach(() => {
-      ({ writer, subscribe } = createSubject());
+      ({ writer, checkpoint, subscribeWith } = createSubject());
+      subscribe = (handler) => subscribeWith(handler, checkpoint);
     });
 
     it('dispatches matching events to the handler in global order', async () => {

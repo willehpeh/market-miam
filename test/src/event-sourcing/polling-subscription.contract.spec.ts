@@ -11,8 +11,8 @@ subscriptionContract('PollingSubscription', () => {
   const store = new InMemoryEventStore();
   return {
     writer: store,
-    subscribe: (handler) =>
-      new PollingSubscription(store, handler, new InMemoryCheckpoint('sub-1')),
+    checkpoint: new InMemoryCheckpoint('sub-1'),
+    subscribeWith: (handler, checkpoint) => new PollingSubscription(store, handler, checkpoint),
   };
 });
 

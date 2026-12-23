@@ -18,8 +18,7 @@ As of 2026-12-23.
   item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
 * the subscriptions' cost per event: typed pokes, grilled and agreed, to build test-first from spec 1
-  (`docs/TYPED-POKES-SPECS.md`, *Code quality* item 12). Handover, to delete once read: nothing is built but its pin;
-  the specs file and the pin are on the branch `claude/dreamy-euler-k7zsh7`, not on `main`
+  (`docs/TYPED-POKES-SPECS.md`, *Code quality* item 12), on the branch `claude/dreamy-euler-k7zsh7`
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
