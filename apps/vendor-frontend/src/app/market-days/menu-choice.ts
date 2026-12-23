@@ -7,8 +7,12 @@ export class MenuChoice {
     private readonly leftOff: LeftOff,
   ) {}
 
-  static of(itemIds: readonly string[]): MenuChoice {
-    return new MenuChoice(itemIds, {});
+  static of(itemIds: readonly string[], leftOff: LeftOff = {}): MenuChoice {
+    return new MenuChoice(itemIds, leftOff);
+  }
+
+  offers(itemId: string, variantId: string): boolean {
+    return !this.leftOff[itemId]?.includes(variantId);
   }
 
   includes(itemId: string): boolean {

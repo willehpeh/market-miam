@@ -1,3 +1,4 @@
+import { MenuChoice } from './menu-choice';
 import { formatTime, longDate, timeRange } from '../core/french-date';
 import { ItemOutcome, MarketDayView } from './market-days';
 import { Dish } from '../catalogue/dish';
@@ -127,6 +128,10 @@ export class MarketDay {
 
   menuItemIds(): readonly string[] {
     return this.view.itemIds;
+  }
+
+  menuChoice(): MenuChoice {
+    return MenuChoice.of(this.view.itemIds, this.view.leftOffVariantIds);
   }
 
   // In catalogue order. An id the catalogue has since retired drops out, as the API's own
