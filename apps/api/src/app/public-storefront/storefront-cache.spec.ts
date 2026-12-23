@@ -78,6 +78,15 @@ describe('StorefrontCache', () => {
     expect(await cache.at('chez-leon')).toEqual(published('Chez Léon'));
   });
 
+  it('answers from the same cache entry whatever the letter case a subdomain is read in', async () => {
+    storefronts.shows('chez-rose', published('Chez Rose'));
+    await cache.at('chez-rose');
+
+    storefronts.shows('chez-rose', published('Chez Rosa'));
+
+    expect(await cache.at('Chez-Rose')).toEqual(published('Chez Rose'));
+  });
+
   it('shares one computation between reads arriving while an answer is computed', async () => {
     const computing = new SpyStorefronts(storefronts);
     const sharing = new StorefrontCache(computing, clock);
