@@ -1,6 +1,7 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EmptyValueError } from '@market-miam/common';
 import {
+  ItemNotPlannedError,
   MarketDayClosedError,
   MarketDayInThePastError,
   NoSuchItemError,
@@ -76,6 +77,14 @@ describe('Set Market Day Menu', () => {
     givenCatalogue(dishWithVariantsAdded());
 
     await expect(() => handler.execute(pizzaWithout('moyenne-id'))).rejects.toThrow(UnknownVariantError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects formats left off for a dish that is not on the menu', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    const command = new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['item-1'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY });
+
+    await expect(() => handler.execute(command)).rejects.toThrow(ItemNotPlannedError);
     expect(store.newEvents()).toEqual([]);
   });
 
