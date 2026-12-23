@@ -12,6 +12,7 @@ import { priced } from '../market-prices-view/priced-items';
 // drifted once on the field beside these (decision 56).
 export type DayMenu = {
   items: CatalogueViewItem[];
+  leftOffVariantIds?: Record<string, string[]>;
   soldOutItemIds: string[];
   soldOutVariantIds: Record<string, string[]>;
   outcomes: Record<string, ItemOutcome>;
@@ -54,6 +55,7 @@ export async function dayMenus(
     dayKey(menu.marketId, menu.date),
     {
       items: priced(items.filter(item => menu.itemIds.includes(item.itemId)), pricesAt.get(menu.marketId) ?? {}),
+      leftOffVariantIds: menu.leftOffVariantIds,
       soldOutItemIds: menu.soldOutItemIds,
       soldOutVariantIds: menu.soldOutVariantIds,
       outcomes: menu.outcomes,
