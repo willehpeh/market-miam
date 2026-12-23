@@ -25,6 +25,7 @@ export class SetMarketDayMenuHandler implements ICommandHandler<SetMarketDayMenu
     const catalogue = await this.catalogues.forVendor(vendorId);
     const ids = itemIds.map(itemId => new ItemId(itemId));
     catalogue.confirmAll(ids);
+    leftOff.confirmOfferedIn(catalogue);
     return new Menu(ids, leftOff);
   }
 }

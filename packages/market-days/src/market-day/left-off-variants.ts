@@ -1,4 +1,4 @@
-import { ItemId, VariantId } from '../catalogue';
+import { Catalogue, ItemId, VariantId } from '../catalogue';
 
 type LeftOffDish = { itemId: ItemId; variantIds: VariantId[] };
 
@@ -19,6 +19,10 @@ export class LeftOffVariants {
 
   isEmpty(): boolean {
     return this._dishes.length === 0;
+  }
+
+  confirmOfferedIn(catalogue: Catalogue): void {
+    this._dishes.forEach(({ itemId, variantIds }) => variantIds.forEach(variantId => catalogue.itemWithId(itemId).confirmOffers(variantId)));
   }
 
   equals(other: LeftOffVariants): boolean {
