@@ -2,6 +2,7 @@ import { ROOT_CONTEXT, SpanKind, TraceFlags, Tracer, trace } from '@opentelemetr
 import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
 import { Poll, PollSampling } from './poll-sampling';
 
+const AMONG_THE_ONE = '00000000000000000000000000000001';
 const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';
 const CALLER = '00000000000000aa';
 
@@ -24,6 +25,7 @@ describe('PollSampling', () => {
   const provider = new TracerProvider({ spanProcessors: [sampling] });
   const requests = new TracedRequests(provider.getTracer('api'));
   const exported = () => exporter.getFinishedSpans().map((span) => span.name);
+  const sampleRates = () => exporter.getFinishedSpans().map((span) => span.attributes['SampleRate']);
 
   beforeEach(() => exporter.reset());
 
@@ -37,5 +39,12 @@ describe('PollSampling', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN });
 
     expect(exported()).toEqual([]);
+  });
+
+  it('passes on every span of a healthy, fast poll among the one, its server span marked with the rate so Honeycomb counts the rest', () => {
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_ONE });
+
+    expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
+    expect(sampleRates()).toEqual([undefined, 20]);
   });
 });
