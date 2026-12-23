@@ -80,6 +80,13 @@ describe('PostgresNotifications', () => {
     expect(woken).toEqual(['Thing']);
   });
 
+  it('pokes once for events of one type appended together', async () => {
+    await new PostgresEventStore(pg.pool).append('stream-1', [dummyEvent('Thing'), dummyEvent('Thing'), dummyEvent('Thing')], 0);
+    await settle();
+
+    expect(pokes).toBe(1);
+  });
+
   it('re-establishes LISTEN after the connection is terminated', async () => {
     await terminateListener();
     await waitUntil(() => pokes >= 1); // the catch-up poke signals the reconnect landed
