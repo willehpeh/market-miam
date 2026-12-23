@@ -79,8 +79,15 @@ As of 2026-12-21.
   buttons inert for a moment; it waits while the keypad, a code's panel or the dishes are open ("2 demandes en
   attente" in the keypad) and returns after; "Plus tard" keeps it quiet. A fallen order stays in place as a red
   notice until "Vu". The dishes behind a "Plats" button opening a drawer. Wide from 1024 px through a viewport
-  port. Twenty-one specs were listed in the session, not written down; the owner was exploring mock-ups step by
-  step and had not yet agreed the whole. To look at: the other screens' 640 px cap
+  port; tickets two across, three from 1180 px (owner, 2026-12-23), the ticket as first drawn (number, first name,
+  payment pill, lines, "Remis sans code" and "Prête" on a foot row). "Remises" opens the handed-over orders as a
+  dialog, newest first, a tag on those handed over without a code; a wrong code keeps its digits, in red, over live
+  keys. Seen in mock-ups and not objected to: the fallen order in place, the drawer, the card under a live bar, the
+  keypad detour. Still open: a day's total in "Remises"; the code as six boxes or in pairs as built; whether a
+  13-inch iPad in portrait (1024 px wide) gets the board or the line moves above 1024; the minutes' colours (5 and
+  2 proposed); the card's animation, to feel on a device. A small iPad in Safari loses about 95 px of height to the
+  browser's bars: installing to the home screen gives it back. Twenty-one specs were listed in the session, not
+  written down. To look at: the other screens' 640 px cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
