@@ -7,7 +7,7 @@ import { MarketScheduleViews } from './market-schedule-views';
 import { MarketDayViews } from '../market-day-view/market-day-views';
 import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
-import { DayMenus, dayMenus, menuFor } from './day-menus';
+import { DayMenus, dayMenus, leftOffBy, menuFor } from './day-menus';
 import { scheduledDays } from './scheduled-days';
 import { calledOff, notYetEnded, opensAt, standingOf } from './market-day-clock';
 
@@ -82,6 +82,7 @@ export class FindUpcomingMarketDaysHandler implements IQueryHandler<FindUpcoming
         items: menu?.items ?? [],
         soldOutItemIds: menu?.soldOutItemIds ?? [],
         soldOutVariantIds: menu?.soldOutVariantIds ?? {},
+        ...leftOffBy(menu),
         outcomes: menu?.outcomes ?? {},
         closed: day?.closed ?? false,
         calledOff: calledOff(occurrence, day?.closedAt),
