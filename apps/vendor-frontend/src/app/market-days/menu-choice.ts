@@ -24,7 +24,9 @@ export class MenuChoice {
   }
 
   withFormatToggled(itemId: string, variantId: string): MenuChoice {
-    return new MenuChoice(this.dishes, { ...this.leftOff, [itemId]: [...(this.leftOff[itemId] ?? []), variantId] });
+    const leftOff = this.leftOff[itemId] ?? [];
+    const toggled = this.offers(itemId, variantId) ? [...leftOff, variantId] : leftOff.filter((id) => id !== variantId);
+    return new MenuChoice(this.dishes, { ...this.leftOff, [itemId]: toggled });
   }
 
   itemIds(): string[] {
@@ -32,7 +34,9 @@ export class MenuChoice {
   }
 
   leftOffVariantIds(): Record<string, string[]> | undefined {
-    const entries = Object.entries(this.leftOff).map(([itemId, variantIds]): [string, string[]] => [itemId, [...variantIds]]);
+    const entries = Object.entries(this.leftOff)
+      .filter(([, variantIds]) => variantIds.length > 0)
+      .map(([itemId, variantIds]): [string, string[]] => [itemId, [...variantIds]]);
     return entries.length ? Object.fromEntries(entries) : undefined;
   }
 }
