@@ -317,6 +317,34 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(order).getByRole('button', { name: 'Vu' }));
   }
 
+  dishesButton(): HTMLElement {
+    return screen.getByRole('button', { name: /^plats/i });
+  }
+
+  openDishes(): this {
+    return this.press(this.dishesButton());
+  }
+
+  dishesDrawer(): HTMLElement {
+    return screen.getByRole('dialog', { name: /^plats/i });
+  }
+
+  closeDishes(): this {
+    return this.press(within(this.dishesDrawer()).getByRole('button', { name: 'Fermer' }));
+  }
+
+  openHandedOver(): this {
+    return this.press(screen.getByRole('button', { name: /^remises/i }));
+  }
+
+  handedOverDialog(): HTMLElement {
+    return screen.getByRole('dialog', { name: /^remises/i });
+  }
+
+  closeHandedOver(): this {
+    return this.press(within(this.handedOverDialog()).getByRole('button', { name: 'Fermer' }));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
