@@ -70,3 +70,8 @@ export async function dayMenus(
 export function menuFor(menus: DayMenus, marketId: string, date: string): DayMenu | undefined {
   return menus.get(dayKey(marketId, date));
 }
+
+// Spread into an occurrence, so a day that offers every variant carries no key at all.
+export function leftOffBy(menu: DayMenu | undefined): Pick<DayMenu, 'leftOffVariantIds'> {
+  return menu?.leftOffVariantIds ? { leftOffVariantIds: menu.leftOffVariantIds } : {};
+}

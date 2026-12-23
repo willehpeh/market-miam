@@ -6,7 +6,7 @@ import { MarketScheduleViews } from './market-schedule-views';
 import { MarketDayViews } from '../market-day-view/market-day-views';
 import { CatalogueViews } from '../catalogue-view/catalogue-views';
 import { MarketPricesViews } from '../market-prices-view/market-prices-views';
-import { DayMenu, dayMenus, menuFor } from './day-menus';
+import { dayMenus, leftOffBy, menuFor } from './day-menus';
 import { scheduledDayAt } from './scheduled-days';
 import { calledOff, standingOf } from './market-day-clock';
 
@@ -55,8 +55,4 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       market: scheduled.market,
     };
   }
-}
-
-function leftOffBy(menu: DayMenu | undefined): Pick<DayMenu, 'leftOffVariantIds'> {
-  return menu?.leftOffVariantIds ? { leftOffVariantIds: menu.leftOffVariantIds } : {};
 }
