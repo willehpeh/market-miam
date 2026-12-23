@@ -2,8 +2,10 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, MarketDayClosedError, MarketDayNotTodayError, ItemNotPlannedError, NoSuchItemError, UnknownVariantError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { dishWithVariantsAdded, itemRetired } from '../catalogue-events';
-import { closed, menuSet, variantSoldOut } from '../market-day-events';
+import { closed, menuSet, menuSetLeavingOff, variantSoldOut } from '../market-day-events';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
+
+class VariantNotPlannedError extends Error {}
 
 describe('Mark Variant As Sold Out', () => {
   let store: InMemoryEventStore;
@@ -38,6 +40,13 @@ describe('Mark Variant As Sold Out', () => {
 
     await markSoldOut(TODAY, 'grande-id');
 
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it("rejects a variant left off today's menu", async () => {
+    given(TODAY, menuSetLeavingOff(TODAY, 'pizza', 'grande-id'));
+
+    await expect(() => markSoldOut(TODAY, 'grande-id')).rejects.toThrow(VariantNotPlannedError);
     expect(store.newEvents()).toEqual([]);
   });
 
