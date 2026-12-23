@@ -14,6 +14,8 @@ import { marketDayHarness, scheduledOn } from '../market-day-harness';
 import { closed, menuSet, menuSetLeavingOff } from '../market-day-events';
 import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 
+class DishLeftWithoutVariantsError extends Error {}
+
 const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu =>
   new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY });
 
@@ -85,6 +87,13 @@ describe('Set Market Day Menu', () => {
     const command = new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['item-1'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY });
 
     await expect(() => handler.execute(command)).rejects.toThrow(ItemNotPlannedError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish kept on the menu with every format left off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await expect(() => handler.execute(pizzaWithout('petite-id', 'grande-id'))).rejects.toThrow(DishLeftWithoutVariantsError);
     expect(store.newEvents()).toEqual([]);
   });
 
