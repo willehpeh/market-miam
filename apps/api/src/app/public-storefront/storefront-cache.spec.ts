@@ -1,4 +1,7 @@
+import { ROOT_CONTEXT, SpanKind, context, trace } from '@opentelemetry/api';
+import { RPCType, setRPCMetadata } from '@opentelemetry/core';
 import { FakeClock } from '../testing/fake-clock';
+import { registerSpanCapture } from '../testing/span-capture';
 import { StorefrontCache } from './storefront-cache';
 import { PublishedStorefront, StorefrontAnswer, Storefronts } from './storefronts';
 
@@ -126,5 +129,25 @@ describe('StorefrontCache', () => {
 
     expect(failed.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
     await expect(cache.at('chez-rose')).resolves.toEqual(published('Chez Rose'));
+  });
+
+  describe('on a request’s span', () => {
+    const spans = registerSpanCapture();
+    const cacheHits = () => spans.getFinishedSpans().map((span) => span.attributes['cache.hit']);
+    const requested = async (subdomain: string) => {
+      const span = trace.getTracer('api').startSpan('GET', { kind: SpanKind.SERVER });
+      await context.with(setRPCMetadata(trace.setSpan(ROOT_CONTEXT, span), { type: RPCType.HTTP, span }), () => cache.at(subdomain));
+      span.end();
+    };
+
+    beforeEach(() => spans.reset());
+
+    it('says no cache hit when the read computes the answer', async () => {
+      storefronts.shows('chez-rose', published('Chez Rose'));
+
+      await requested('chez-rose');
+
+      expect(cacheHits()).toEqual([false]);
+    });
   });
 });
