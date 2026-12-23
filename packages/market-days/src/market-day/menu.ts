@@ -1,9 +1,10 @@
 import { ItemId } from '../catalogue';
+import { LeftOffVariants } from './left-off-variants';
 
 export class Menu {
   private readonly _itemIds: ItemId[];
 
-  constructor(itemIds: ItemId[]) {
+  constructor(itemIds: ItemId[], private readonly _leftOff = LeftOffVariants.none()) {
     this._itemIds = itemIds.filter((itemId, index) =>
       itemIds.findIndex(candidate => candidate.equals(itemId)) === index);
   }
@@ -21,7 +22,8 @@ export class Menu {
     return [...this._itemIds];
   }
 
-  value(): string[] {
-    return this._itemIds.map(itemId => itemId.value());
+  value(): { itemIds: string[]; leftOffVariantIds?: Record<string, string[]> } {
+    const itemIds = this._itemIds.map(itemId => itemId.value());
+    return this._leftOff.isEmpty() ? { itemIds } : { itemIds, leftOffVariantIds: this._leftOff.value() };
   }
 }

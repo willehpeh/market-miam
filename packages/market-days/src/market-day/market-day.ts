@@ -94,7 +94,7 @@ export class MarketDay extends Aggregate {
     const event: MarketDayMenuSet = {
       type: 'MarketDayMenuSet',
       payload: {
-        itemIds: menu.value(),
+        ...menu.value(),
         ...this._id.value()
       },
       version: 1
