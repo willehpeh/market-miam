@@ -29,7 +29,8 @@ describe('PollSampling', () => {
     new SimpleSpanProcessor({ exporter }),
   );
   const provider = new TracerProvider({ spanProcessors: [sampling] });
-  const requests = new TracedRequests(provider.getTracer('api'));
+  const tracer = provider.getTracer('api');
+  const requests = new TracedRequests(tracer);
   const exported = () => exporter.getFinishedSpans().map((span) => span.name);
   const sampleRates = () => exporter.getFinishedSpans().map((span) => span.attributes['SampleRate']);
 
@@ -74,5 +75,11 @@ describe('PollSampling', () => {
 
     expect(exported()).toEqual(['request handler - /api/public/storefront/:subdomain', 'GET']);
     expect(sampleRates()).toEqual([undefined, 10]);
+  });
+
+  it('passes on a span outside any request as it ends', () => {
+    tracer.startSpan('subscription poll').end();
+
+    expect(exported()).toEqual(['subscription poll']);
   });
 });
