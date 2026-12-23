@@ -382,11 +382,11 @@ fast rising triad for a right code, a fast falling tritone for any other answer.
 - "Something changed" is an observable port in the frontend; the adapter is a timer now. SSE later = adapter swap, refetch code unchanged, except that the re-read then keeps the latest request waiting while one runs: today's `exhaustMap` drops a request made mid-read, which a timer's next tick makes good and a poke would not (2026-12-06).
 - Polls answer `304` when nothing changed: per vendor-day latest position held in memory, fed by each instance's LISTEN/NOTIFY (ADR 0030). No DB hit on most polls. Deferred until poll volume or database load shows in Honeycomb: a poll costs one indexed read until then (2026-12-05).
 
-**At 500 vendors** (Saturday-noon estimate: ~400 live vendors at 5 s ≈ 80 req/s; ~2.2 orders/s × 3 min pending ≈ 400 customers at 3 s ≈ 130 req/s; ~200 req/s total, cheap reads):
+**At 500 vendors** (Saturday-noon estimate: ~400 live vendors at 5 s ≈ 80 req/s; ~2.2 orders/s × 3 min pending ≈ 400 customers at 3 s ≈ 130 req/s; ~200 req/s total, cheap reads; the storefront's refresh, each viewer every 60 s at a dozen queries, not counted):
 
 | Pressure | Mitigation |
 |---|---|
-| Honeycomb volume: ~17M spans/day from polls vs a free tier of ~20M events/month (check plan) | Sample polls / don't trace `304`s. First thing to hurt |
+| Honeycomb volume: ~17M spans/day from polls vs a free tier of ~20M events/month (check plan) | The three polls sampled once answered: every red and every poll over 500 ms whole, the healthy rest 1 in 20 for the vendor's, 1 in 10 for the customer's (ADR 0026). Don't trace `304`s. First thing to hurt |
 | Serialized appends (ADR 0028): ~10 appends/s of order events under one global lock | Measured ceiling ~165/s at a 1.7 ms round trip (M6 baseline). Keep slow work out of processor transactions that append |
 | Projection lag: one subscription catches up across all vendors | Measure in Honeycomb; stale list = lag |
 | Email: ~3 per order, ~8 000 orders/h peak | Provider tier |

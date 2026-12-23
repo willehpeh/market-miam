@@ -1,6 +1,6 @@
 # 0026. Event-based observability with OpenTelemetry
 
-Date: 2026-06-21 · Status: Accepted
+Date: 2026-06-21 · Status: Accepted · Amended 2026-12-23
 
 ## Context
 
@@ -39,3 +39,22 @@ now; a collector and tail-based sampling are deferred (DEFERRED.md).
   attribute; `vendor.id` is the primary high-cardinality dimension.
 - Running an OTel Collector and tail sampling is deferred until volume
   warrants it (DEFERRED.md).
+- Amended 2026-12-23: the three polls, the vendor's order list, the
+  customer's storefront and the customer's order, are sampled in the api
+  process once answered, by a span processor ahead of the batch exporter
+  (`apps/api/src/poll-sampling`). A request's spans are held until its
+  server span ends. A poll answered 400 or above, or slower than 500 ms, is
+  exported whole; of the healthy rest, 1 in 20 of the vendor's and 1 in 10
+  of the customer's two, the server span marked `SampleRate` so Honeycomb
+  counts the others. Under Express 5 the server span carries no route and
+  ends before the handler span that does, so a poll is recognised by the
+  route read as its handler span starts, and a span ending after the answer
+  follows the request's verdict; a renamed attribute fails toward keeping
+  every poll, and one spec holds the processor to the real instrumentation.
+  A request is known by its trace: two requests of one trace served at once
+  would be sampled as one, and no caller sends `traceparent`. The 500 ms is
+  an estimate, to retune from the three routes' P99. Rejected: head
+  sampling by path, which drops failed and slow polls with the rest; a
+  collector's `tail_sampling`, a second service that writes no sample rate
+  itself; a cap on held requests, since requests end. The collector stays
+  deferred.
