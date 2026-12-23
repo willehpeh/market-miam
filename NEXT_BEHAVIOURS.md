@@ -10,13 +10,16 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-21.
+As of 2026-12-23.
 
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
   item 2a, the admin app's alarm, on the owner's design; item 1, the swap
   to live keys, on the gates below it
+* the subscriptions' cost per event: typed pokes, grilled and agreed, to build test-first from spec 1
+  (`docs/TYPED-POKES-SPECS.md`, *Code quality* item 12). Handover, to delete once read: nothing is built but its pin;
+  the specs file and the pin are on the branch `claude/dreamy-euler-k7zsh7`, not on `main`
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
@@ -36,7 +39,10 @@ As of 2026-12-21.
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
   (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
-* the owner, outside the repo — the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
+* the owner, outside the repo — in Honeycomb, since 2026-12-23's deploys: `SampleRate` on the three poll routes and a refused or slow
+  poll arriving whole, their P99 to retune the 500 ms, the share of storefront reads with `cache.hit` true, and whether
+  the api's default metrics and logs arrive there (`OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` are unset); on the
+  live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
   --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on
@@ -155,6 +161,11 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
+12. typed pokes: a recorded event waking only the subscriptions that handle its type, where it wakes all 24 today,
+    about 168 statements an event; a run of unhandled events passed in one checkpoint advance; a tick every minute
+    waking what is behind the head; grilled, `docs/TYPED-POKES-SPECS.md`, test-first from spec 1 (decided 2026-12-23)
+13. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
+    request known by its server span, not its trace (found 2026-12-23; ADR 0026)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
@@ -186,6 +197,9 @@ allows.
 * the storefront's words for *Check out*'s 429; mock-up and screenshots first
 * the stall's pitch (*B12*) on the storefront's market card; mock-up first (decided 2026-12-09)
 * page objects for `markets/markets-list.spec.ts` and `market-days/bilan/bilan.spec.ts` (ADR 0062)
+* names to question, built 2026-12-23 and not yet questioned: poll sampling's `PollSampling`, `Poll`,
+  `TracedRequest` and `Answer`; the storefront cache's `Storefronts`, `QueriedStorefronts`, `StorefrontCache` and
+  `storefrontsFor`
 * Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering
   refuses while the first is open (found 2026-12-12)
 * the customer's order asked for only while its tab shows, as the storefront's refresh is: a hidden tab polls every
@@ -210,6 +224,12 @@ allows.
   (decided 2026-12-05)
 * the storefront's cache shared between the api's instances, in a Redis-compatible store — when the api runs a
   second instance, with the rate limits' counts (decided 2026-12-23)
+* the health route judging a subscription by what the tick sees, at the head healthy and behind for fifteen minutes
+  dead, and its lag measured from the tick's read — after typed pokes, each a change of its own (decided 2026-12-23)
+* a subscription loading only its own event types, an event decrypted once its type is checked — when the ticks'
+  reads show in the database's load (found 2026-12-23)
+* the views updated in the command's transaction, or an outbox written at append — if the views' lag or
+  dead-lettering becomes the need (rejected for now 2026-12-23, `docs/TYPED-POKES-SPECS.md` decision 1)
 * the customer's order answered `304` by the day's position, its poll loading and decrypting the day's whole book
   until then; not a view, which would hold the collection code in plain — when order polls or database load show in
   Honeycomb (found 2026-12-23)

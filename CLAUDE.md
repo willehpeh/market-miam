@@ -72,7 +72,9 @@ A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own
 
 `npx nx test <project>` prints only a summary unless given `--output-style=static`. One spec:
 `npx nx test <app> --include=<path>.spec.ts --skip-nx-cache --output-style=static` in a frontend; in `test` and
-`api`, which run vitest itself and refuse `--include`: `npx nx test api --output-style=static -- <path>`. Playwright, the storefront checks included, needs
+`api`, which run vitest itself and refuse `--include`: `npx nx test api --output-style=static -- <path>`, the path
+from the project's folder (`src/…`). One scenario, from `apps/api`: `TEST_POSTGRES_URL=… npx vitest run --config
+vitest.scenario.config.mts <path>`. Playwright, the storefront checks included, needs
 `CHROMIUM_PATH=/opt/pw-browsers/chromium` in a cloud session.
 
 ## A second vendor in an api spec
