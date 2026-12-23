@@ -68,6 +68,18 @@ const TONES: Record<PileName, string> = {
                 @if (item.pile) {
                   <p class="-mt-1 pb-3 pl-11 pr-3 text-xs {{ item.pileTone }}">{{ item.pile }}</p>
                 }
+                @if (item.formats.length) {
+                  <ul role="group" [attr.aria-label]="'Formats de ' + item.name" class="border-t border-line py-1 pl-11 pr-3">
+                    @for (format of item.formats; track format.id) {
+                      <li>
+                        <label class="flex min-h-11 items-center gap-3">
+                          <input type="checkbox" class="size-5 shrink-0" checked />
+                          <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
+                        </label>
+                      </li>
+                    }
+                  </ul>
+                }
               </li>
             } @empty {
               <li class="text-sm text-ink-soft">Votre carte est vide pour l'instant.</li>
@@ -127,6 +139,7 @@ export class MenuEditor {
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen: this.selected().has(dish.itemId()),
+        formats: dish.variants().map((variant) => ({ id: variant.id, name: variant.name })),
       };
     });
   });
