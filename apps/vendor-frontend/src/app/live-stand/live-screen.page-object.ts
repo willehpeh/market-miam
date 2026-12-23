@@ -345,6 +345,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(this.handedOverDialog()).getByRole('button', { name: 'Fermer' }));
   }
 
+  openOtherActions(): this {
+    return this.press(screen.getByRole('button', { name: 'Autres actions' }));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }

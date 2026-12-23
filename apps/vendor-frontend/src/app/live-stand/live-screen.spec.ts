@@ -1749,6 +1749,15 @@ describe('LiveScreen', () => {
       expect(page.closeHandedOver().orderNumbers(page.incomingRequest())).toEqual(['14']);
     });
 
+    it('keeps closing the stall behind a menu in its bar, away from its dishes', async () => {
+      const page = await openWideWithBourguignon();
+      expect(page.openDishes().queryCloseStandButton()).toBeNull();
+
+      page.closeDishes().openOtherActions();
+
+      expect(page.queryCloseStandButton()).toBeInTheDocument();
+    });
+
     it('keeps its tabs, and the way to reopen, once the stall is closed', async () => {
       const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', closed: true })), paymentAccount: takingOrders(), viewport: new FakeViewport().widen() });
 
