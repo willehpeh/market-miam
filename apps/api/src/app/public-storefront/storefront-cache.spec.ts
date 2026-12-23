@@ -52,4 +52,16 @@ describe('StorefrontCache', () => {
 
     expect(await cache.at('chez-rose')).toEqual(published('Chez Rosa'));
   });
+
+  it('does not cache a storefront not yet published: read again at once, it answers as it is now', async () => {
+    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
+    const storefronts = new FakeStorefronts();
+    const cache = new StorefrontCache(storefronts, clock);
+    storefronts.shows('chez-rose', { status: 'coming-soon', name: 'Chez Rose' });
+    await cache.at('chez-rose');
+
+    storefronts.shows('chez-rose', published('Chez Rose'));
+
+    expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+  });
 });
