@@ -15,7 +15,8 @@ export class Menu {
 
   equals(other: Menu): boolean {
     return this._itemIds.length === other._itemIds.length
-      && this._itemIds.every(itemId => other.includes(itemId));
+      && this._itemIds.every(itemId => other.includes(itemId))
+      && this._leftOff.equals(other._leftOff);
   }
 
   itemIds(): ItemId[] {
