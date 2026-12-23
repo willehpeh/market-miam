@@ -16,25 +16,19 @@ class TracedRequests {
 
   serve(request: Request): void {
     const { status = 200, tookMs = 20 } = request;
-    const server = this.receive(request);
+    const { server, handler } = this.receive(request);
     server.setAttribute('http.response.status_code', status);
     server.end(new Date(RECEIVED.getTime() + tookMs));
-  }
-
-  receive({ route, traceId = AMONG_THE_NINETEEN }: Request): Span {
-    const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
-    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER, startTime: RECEIVED }, caller);
-    this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server)).end();
-    return server;
-  }
-
-  serveWithItsHandlerEndingLast({ route, traceId = AMONG_THE_NINETEEN }: Request): void {
-    const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
-    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER, startTime: RECEIVED }, caller);
-    const handler = this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server));
-    server.setAttribute('http.response.status_code', 200);
-    server.end(new Date(RECEIVED.getTime() + 20));
     handler.end();
+  }
+
+  receive({ route, traceId = AMONG_THE_NINETEEN }: Request): { server: Span; handler: Span } {
+    const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
+    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER, startTime: RECEIVED }, caller);
+    const serving = trace.setSpan(caller, server);
+    this.tracer.startSpan('middleware - jsonParser', { attributes: { 'http.route': '/' } }, serving).end();
+    const handler = this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, serving);
+    return { server, handler };
   }
 }
 
@@ -57,7 +51,7 @@ describe('PollSampling', () => {
   it('passes on every span of a request that is not a poll', () => {
     requests.serve({ route: '/api/catalogue' });
 
-    expect(exporter.names()).toEqual(['request handler - /api/catalogue', 'GET']);
+    expect(exporter.names()).toEqual(['middleware - jsonParser', 'GET', 'request handler - /api/catalogue']);
   });
 
   it('passes on nothing of a healthy, fast poll among the nineteen', () => {
@@ -66,39 +60,33 @@ describe('PollSampling', () => {
     expect(exporter.names()).toEqual([]);
   });
 
-  it('passes on nothing of such a poll whose handler span ends after its server span', () => {
-    requests.serveWithItsHandlerEndingLast({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN });
-
-    expect(exporter.names()).toEqual([]);
-  });
-
   it('passes on every span of a healthy, fast poll among the one, its server span marked with the rate so Honeycomb counts the rest', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_ONE });
 
-    expect(exporter.names()).toEqual(['request handler - /api/orders/today', 'GET']);
-    expect(exporter.sampleRates()).toEqual([undefined, 20]);
+    expect(exporter.names()).toEqual(['middleware - jsonParser', 'GET', 'request handler - /api/orders/today']);
+    expect(exporter.sampleRates()).toEqual([undefined, 20, undefined]);
   });
 
   it('passes on every span of a poll answered 400 or above, unmarked', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, status: 400 });
 
-    expect(exporter.names()).toEqual(['request handler - /api/orders/today', 'GET']);
-    expect(exporter.sampleRates()).toEqual([undefined, undefined]);
+    expect(exporter.names()).toEqual(['middleware - jsonParser', 'GET', 'request handler - /api/orders/today']);
+    expect(exporter.sampleRates()).toEqual([undefined, undefined, undefined]);
   });
 
   it('passes on every span of a poll that took longer than 500 ms, unmarked', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, tookMs: 501 });
 
-    expect(exporter.names()).toEqual(['request handler - /api/orders/today', 'GET']);
-    expect(exporter.sampleRates()).toEqual([undefined, undefined]);
+    expect(exporter.names()).toEqual(['middleware - jsonParser', 'GET', 'request handler - /api/orders/today']);
+    expect(exporter.sampleRates()).toEqual([undefined, undefined, undefined]);
   });
 
   it('samples each poll at its own rate', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_ONE_IN_TEN_ONLY });
     requests.serve({ route: '/api/public/storefront/:subdomain', traceId: AMONG_ONE_IN_TEN_ONLY });
 
-    expect(exporter.names()).toEqual(['request handler - /api/public/storefront/:subdomain', 'GET']);
-    expect(exporter.sampleRates()).toEqual([undefined, 10]);
+    expect(exporter.names()).toEqual(['middleware - jsonParser', 'GET', 'request handler - /api/public/storefront/:subdomain']);
+    expect(exporter.sampleRates()).toEqual([undefined, 10, undefined]);
   });
 
   it('passes on a span outside any request as it ends', () => {
@@ -112,6 +100,6 @@ describe('PollSampling', () => {
 
     await sampling.shutdown();
 
-    expect(exporter.names()).toEqual(['request handler - /api/orders/today']);
+    expect(exporter.names()).toEqual(['middleware - jsonParser']);
   });
 });
