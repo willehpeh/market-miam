@@ -4,7 +4,7 @@ import { AvailabilityMark, BilanRecord, MarketDayClosure, MarketDayMenu, MarketD
 import { MarketDayViews } from './market-day-views';
 import { MarketDayViewStore } from './market-day-view.store';
 
-type Row = { market_id: string; day: string; item_ids: string[]; sold_out: string[]; sold_out_variants: Record<string, string[]>; outcomes: Record<string, ItemOutcome>; closed: boolean; closed_at: string | null };
+type Row = { market_id: string; day: string; item_ids: string[]; sold_out: string[]; sold_out_variants: Record<string, string[]>; left_off_variants: Record<string, string[]>; outcomes: Record<string, ItemOutcome>; closed: boolean; closed_at: string | null };
 
 export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStore {
   constructor(private readonly db: Queryable) {}
@@ -14,7 +14,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
   // correctly as text; the ORDER BY is the tail of the same key.
   async menusFor(vendorId: string, from: string, to: string): Promise<MarketDayView[]> {
     const { rows } = await this.db.query<Row>(
-      `SELECT market_id, day, item_ids, sold_out, sold_out_variants, outcomes, closed, closed_at FROM market_day_views
+      `SELECT market_id, day, item_ids, left_off_variants, sold_out, sold_out_variants, outcomes, closed, closed_at FROM market_day_views
        WHERE vendor_id = $1 AND day BETWEEN $2 AND $3
        ORDER BY day, market_id`,
       [vendorId, from, to],
@@ -23,6 +23,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
       marketId: row.market_id,
       date: row.day,
       itemIds: row.item_ids,
+      ...(Object.keys(row.left_off_variants).length ? { leftOffVariantIds: row.left_off_variants } : {}),
       soldOutItemIds: row.sold_out,
       soldOutVariantIds: row.sold_out_variants,
       outcomes: row.outcomes,
@@ -35,10 +36,11 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
   // would surrender it to the planner.
   async setMenu(menu: MarketDayMenu, vendorId: string): Promise<void> {
     await this.db.query(
-      `INSERT INTO market_day_views (vendor_id, market_id, day, item_ids, sold_out)
-       VALUES ($1, $2, $3, $4, '{}')
+      `INSERT INTO market_day_views (vendor_id, market_id, day, item_ids, left_off_variants, sold_out)
+       VALUES ($1, $2, $3, $4, $5, '{}')
        ON CONFLICT (vendor_id, market_id, day) DO UPDATE SET
          item_ids = EXCLUDED.item_ids,
+         left_off_variants = EXCLUDED.left_off_variants,
          sold_out = ARRAY(SELECT id FROM unnest(market_day_views.sold_out) AS id WHERE id = ANY(EXCLUDED.item_ids)),
          sold_out_variants = COALESCE((SELECT jsonb_object_agg(key, value)
                                        FROM jsonb_each(market_day_views.sold_out_variants)
@@ -46,7 +48,7 @@ export class PostgresMarketDayViews implements MarketDayViews, MarketDayViewStor
          outcomes = COALESCE((SELECT jsonb_object_agg(key, value)
                               FROM jsonb_each(market_day_views.outcomes)
                               WHERE key = ANY(EXCLUDED.item_ids)), '{}'::jsonb)`,
-      [vendorId, menu.marketId, menu.date, menu.itemIds],
+      [vendorId, menu.marketId, menu.date, menu.itemIds, JSON.stringify(menu.leftOffVariantIds ?? {})],
     );
   }
 
