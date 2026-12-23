@@ -13,6 +13,7 @@ import {
   Events,
   EventStoreUnreachableError,
   InMemoryCheckpoint,
+  InMemoryCheckpoints,
   InMemoryEventStore,
   Lineage,
   Poke,
@@ -147,8 +148,8 @@ class RunningSubscriptions {
     return RunningSubscriptions.settled((store) => PollSchedule.pokedWithBackstop(store.notifications(), options.backstop), options);
   }
 
-  static async pokedBy(pokes: Observable<Poke>): Promise<RunningSubscriptions> {
-    return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), {});
+  static async pokedBy(pokes: Observable<Poke>, options: Options = {}): Promise<RunningSubscriptions> {
+    return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), options);
   }
 
   static async onTheBackstopOnly(options: Options & { backstop?: number } = {}): Promise<RunningSubscriptions> {
@@ -253,6 +254,24 @@ describe('Subscriptions', () => {
     await running.append(thing());
 
     expect(running.projection().handledPositions()).toEqual([1]);
+  });
+
+  it('wakes only the subscriptions that handle the type a poke names', async () => {
+    const pokes = new Subject<Poke>();
+    const store = new InMemoryEventStore();
+    const checkpoints = new InMemoryCheckpoints(store);
+    const running = await RunningSubscriptions.pokedBy(pokes, {
+      store,
+      consumers: [FakeProjection, StorefrontProjection],
+      checkpoints: (name) => checkpoints.named(name),
+    });
+    await running.append(thing());
+
+    pokes.next(Poke.forType('Thing'));
+    await running.settle();
+
+    const progress = await checkpoints.progress();
+    expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual(['storefront']);
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
