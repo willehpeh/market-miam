@@ -161,8 +161,8 @@ export class MarketDay {
     return { ...soldOut, ...this.view.outcomes };
   }
 
-  withMenu(itemIds: string[]): MarketDay {
-    return new MarketDay({ ...this.view, itemIds });
+  withMenu(itemIds: string[], leftOffVariantIds?: Record<string, string[]>): MarketDay {
+    return new MarketDay({ ...this.view, itemIds, leftOffVariantIds });
   }
 
   withAvailability(itemId: string, { soldOut }: { soldOut: boolean }): MarketDay {

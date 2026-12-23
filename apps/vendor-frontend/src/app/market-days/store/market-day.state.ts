@@ -102,8 +102,8 @@ export const marketDayFeature = createFeature({
     }),
     // Optimistic: the response is void and the projection lags it by 4–275ms, so the day
     // takes the ids that were just sent rather than waiting for a re-read that never comes.
-    on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds }): MarketDayState =>
-      patchDay(state, marketId, date, day => day.withMenu(itemIds))),
+    on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds, leftOffVariantIds }): MarketDayState =>
+      patchDay(state, marketId, date, day => day.withMenu(itemIds, leftOffVariantIds))),
     on(LoadUnratedMarketDays, (state): MarketDayState => ({ ...state, unratedLoading: true })),
     // The dashboard asks on every arrival, deliberately — a market ending mid-session has
     // nothing else to raise the prompt — so the answer is filtered rather than the question

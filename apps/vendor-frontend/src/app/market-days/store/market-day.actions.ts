@@ -15,7 +15,7 @@ export const SetMarketDayMenu = createAction(
 );
 export const SetMarketDayMenuSuccess = createAction(
   '[Market Days] Set Menu Success',
-  props<{ marketId: string; date: string; itemIds: string[] }>()
+  props<{ marketId: string; date: string; itemIds: string[]; leftOffVariantIds?: Record<string, string[]> }>()
 );
 export const SetMarketDayMenuFailure = createAction('[Market Days] Set Menu Failure');
 export const ChangeItemAvailability = createAction(
