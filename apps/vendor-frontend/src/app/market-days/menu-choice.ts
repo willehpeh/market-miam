@@ -22,7 +22,8 @@ export class MenuChoice {
   }
 
   withDishToggled(itemId: string): MenuChoice {
-    return new MenuChoice(this.includes(itemId) ? this.dishes.filter((dish) => dish !== itemId) : [...this.dishes, itemId], this.leftOff);
+    const dishes = this.includes(itemId) ? this.dishes.filter((dish) => dish !== itemId) : [...this.dishes, itemId];
+    return new MenuChoice(dishes, { ...this.leftOff, [itemId]: [] });
   }
 
   withFormatToggled(dish: Dish, variantId: string): MenuChoice {
