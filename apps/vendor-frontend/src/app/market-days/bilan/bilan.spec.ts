@@ -153,6 +153,15 @@ describe('Bilan', () => {
     expect(chosen('Samoussas')).toEqual(['Épuisé']);
   });
 
+  it('prefills épuisé for a dish whose every format on the day’s menu sold out', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], leftOffVariantIds: { 'item-3': ['twelve'] }, soldOutVariantIds: { 'item-3': ['six'] } }));
+      catalogue.holding(samoussas);
+    });
+
+    expect(chosen('Samoussas')).toEqual(['Épuisé']);
+  });
+
   it('leaves unanswered a dish with only some of its variants sold out', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six'] } }));
