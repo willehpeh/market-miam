@@ -292,6 +292,21 @@ describe('Subscriptions', () => {
     expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual([]);
   });
 
+  it('wakes only the subscriptions that handle an event appended to the in-memory store', async () => {
+    const store = new InMemoryEventStore();
+    const checkpoints = new InMemoryCheckpoints(store);
+    const running = await RunningSubscriptions.pokedByTheStore({
+      store,
+      consumers: [FakeProjection, StorefrontProjection],
+      checkpoints: (name) => checkpoints.named(name),
+    });
+
+    await running.append(thing());
+
+    const progress = await checkpoints.progress();
+    expect(['fake-projection', 'storefront'].filter((name) => progress.isBehind(name))).toEqual(['storefront']);
+  });
+
   it('delivers each event once, however often it is poked mid-read', async () => {
     const pokes = new Subject<Poke>();
     const running = await RunningSubscriptions.pokedBy(pokes);
