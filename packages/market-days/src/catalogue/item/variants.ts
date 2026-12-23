@@ -1,3 +1,4 @@
+import { DishLeftWithoutVariantsError } from '../errors/dish-left-without-variants.error';
 import { Variant } from './variant';
 import { VariantId } from './variant-id';
 import { TooFewVariantsError } from '../errors/too-few-variants.error';
@@ -25,6 +26,12 @@ export class Variants {
 
   static fromInputs(inputs: { id?: string; name: string; description: string; price: number }[]): Variants {
     return new Variants(inputs.map(input => new Variant(input.name, input.description, input.price, new VariantId(input.id ?? input.name))));
+  }
+
+  confirmOffersBeyond(variantIds: VariantId[]): void {
+    if (this._variants.every(variant => variantIds.some(variantId => variant.hasId(variantId)))) {
+      throw new DishLeftWithoutVariantsError();
+    }
   }
 
   confirmOffers(variantId: VariantId): void {
