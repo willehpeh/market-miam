@@ -26,7 +26,12 @@ import { Now } from '../core/now';
           }
           @for (order of requests(); track order.orderId()) {
             <li>
-              <button type="button" class="flex min-h-16 w-full items-center gap-3 rounded-none bg-transparent px-5 py-2 text-left font-normal text-ink" (click)="show(order)">
+              <button
+                type="button"
+                class="flex min-h-16 w-full items-center gap-3 rounded-none bg-transparent px-5 py-2 text-left font-normal text-ink"
+                [attr.aria-label]="'Demande n° ' + order.number() + ', ' + order.minutesToAnswerAt(now()) + ' min pour répondre'"
+                (click)="show(order)"
+              >
                 <span class="w-10 shrink-0 text-2xl font-bold tabular-nums">{{ order.number() }}</span>
                 <span class="min-w-0 grow">
                   <span class="block truncate text-lg font-bold">{{ order.customerName() }}</span>
