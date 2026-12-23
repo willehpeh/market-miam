@@ -403,6 +403,15 @@ describe('FindUpcomingMarketDays', () => {
     ]);
   });
 
+  it("carries the formats a day's menu leaves off onto its occurrence", async () => {
+    await views.recordSchedule(scheduleWith({ startDate: '2024-02-05' }), 'vendor-id');
+    await menus.setMenu({ marketId: 'market-1', date: '2024-02-10', itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] } }, 'vendor-id');
+
+    const { marketDays } = await upcoming('vendor-id');
+
+    expect(marketDays[0]).toMatchObject({ date: '2024-02-10', leftOffVariantIds: { pizza: ['grande-id'] } });
+  });
+
   it("carries the day's sold-out marks onto its occurrence", async () => {
     await views.recordSchedule(scheduleWith({ startDate: '2024-02-05' }), 'vendor-id');
     await catalogues.addItemToCatalogue(item('item-1', 'Bourguignon'), 'vendor-id');
