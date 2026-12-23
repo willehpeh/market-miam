@@ -49,6 +49,7 @@ import { OrderFacade } from './order.facade';
                 </p>
               }
               <p id="card-held" class="text-sm text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+              <a routerLink="/comment-ca-marche" queryParamsHandling="preserve" class="text-sm font-semibold text-brand underline">Comment ça marche</a>
             </section>
           }
           @case ('accepted') {
