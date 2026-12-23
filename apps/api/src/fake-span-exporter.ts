@@ -13,6 +13,10 @@ export class FakeSpanExporter implements SpanExporter {
     return Promise.resolve();
   }
 
+  of(traceId: string): FakeSpanExporter {
+    return new FakeSpanExporter(this.exported.filter((span) => span.spanContext().traceId === traceId));
+  }
+
   names(): string[] {
     return this.exported.map((span) => span.name);
   }
