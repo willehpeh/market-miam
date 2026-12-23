@@ -206,8 +206,8 @@ allows.
 * a checkpoint conflict answered, not thrown — when `subscription-poll-failed` gets an alert (CLAUDE.md)
 * ops transport for `rebuild` — `docs/ADMIN-PLAN.md` slice 6
 * one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
-* the vendor's poll answered `304` when nothing changed, or its 5 seconds lengthened — when poll volume shows in
-  Honeycomb (decided 2026-12-05, the 5 seconds kept 2026-12-16)
+* the vendor's poll, every 15 seconds, answered `304` when nothing changed — when poll volume shows in Honeycomb
+  (decided 2026-12-05)
 * the storefront's answer held per subdomain in the api for 15 to 30 seconds, its dozen queries paid once per stall
   and no longer once per viewer each minute — when storefront reads or database load show in Honeycomb (found
   2026-12-23)
