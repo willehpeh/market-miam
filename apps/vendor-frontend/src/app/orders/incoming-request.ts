@@ -51,7 +51,7 @@ const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
         <button type="button" class="quiet h-16 text-lg" [disabled]="!answers()" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
         <button type="button" class="h-16 text-xl" [disabled]="!answers()" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
       </div>
-      <button type="button" class="mx-auto min-h-11 bg-transparent px-4 font-normal text-ink-soft" (click)="later.emit()">Plus tard</button>
+      <button type="button" class="mx-auto min-h-11 bg-transparent px-4 text-base font-normal text-ink-soft shadow-none hover:bg-surface-sunk" (click)="later.emit()">Plus tard</button>
     </div>
   `,
 })

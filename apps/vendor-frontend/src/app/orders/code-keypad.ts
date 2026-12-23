@@ -15,15 +15,15 @@ const CODE_LENGTH = 6;
     <button type="button" class="w-full" (click)="open(keypad)">Saisir un code</button>
     <dialog #keypad aria-labelledby="keypad-heading" [attr.aria-describedby]="waiting() ? 'keypad-waiting' : null" (close)="forget()" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas backdrop:bg-ink/40 lg:m-auto lg:h-[min(40rem,calc(100dvh-4rem))] lg:max-w-md lg:rounded-3xl">
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
-        <div class="flex items-center justify-between">
+        <div class="flex min-h-11 items-center justify-between gap-2">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>
+          @if (waiting()) {
+            <p id="keypad-waiting" class="rounded-pill bg-warn-soft px-3 py-1 text-sm font-bold text-warn">{{ waiting() }} {{ waiting() > 1 ? 'demandes' : 'demande' }} en attente</p>
+          }
           @if (!found()) {
             <button type="button" class="quiet" (click)="leave(keypad)">Fermer</button>
           }
         </div>
-        @if (waiting()) {
-          <p id="keypad-waiting" class="rounded-card bg-warn-soft px-4 py-2 text-center font-bold text-warn">{{ waiting() }} {{ waiting() > 1 ? 'demandes' : 'demande' }} en attente</p>
-        }
         @if (found(); as found) {
           <mm-code-verdict [outcome]="found.outcome" [order]="found.order" (closed)="leave(keypad)" />
         } @else {
