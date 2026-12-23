@@ -1,35 +1,6 @@
 import { ROOT_CONTEXT, SpanKind, Tracer, trace } from '@opentelemetry/api';
-import { InMemorySpanExporter, SimpleSpanProcessor, SpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
-
-class Poll {
-  constructor(
-    private readonly route: string,
-    private readonly oneIn: number,
-  ) {}
-}
-
-class PollSampling implements SpanProcessor {
-  constructor(
-    private readonly polls: Poll[],
-    private readonly next: SpanProcessor,
-  ) {}
-
-  onStart(): void {
-    return;
-  }
-
-  onEnd(): void {
-    return;
-  }
-
-  forceFlush(): Promise<void> {
-    return this.next.forceFlush();
-  }
-
-  shutdown(): Promise<void> {
-    return this.next.shutdown();
-  }
-}
+import { InMemorySpanExporter, SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
+import { Poll, PollSampling } from './poll-sampling';
 
 class TracedRequests {
   constructor(private readonly tracer: Tracer) {}
