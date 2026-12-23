@@ -202,7 +202,7 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).getByRole('heading', { level: 2, name: /2/ })).toBeTruthy();
   });
 
-  it('offers to refuse or accept an order awaiting an answer, under Nouvelles', async () => {
+  it('offers to refuse or accept an order awaiting an answer, under Demandes', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
     const order = within(page.newOrders()).getByRole('article');
 
@@ -243,7 +243,7 @@ describe('LiveScreen', () => {
     expect(page.queryTakeBackButton(order)).toBeNull();
   });
 
-  it.each(['cancelled', 'expired'])('keeps an order %s under Nouvelles, with no answer to give, until the vendor says they understood', async (state) => {
+  it.each(['cancelled', 'expired'])('keeps an order %s under Demandes, with no answer to give, until the vendor says they understood', async (state) => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state }));
 
     expect(page.queryNewOrders()).toBeInTheDocument();
@@ -465,7 +465,7 @@ describe('LiveScreen', () => {
     expect(within(page.newOrders()).queryByRole('strong')).toBeNull();
   });
 
-  it('keeps an order awaiting an answer whose payment Stripe released under Nouvelles, saying so, until the vendor says they understood', async () => {
+  it('keeps an order awaiting an answer whose payment Stripe released under Demandes, saying so, until the vendor says they understood', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'released' }));
 
     expect(page.queryNewOrders()).toBeInTheDocument();
@@ -489,7 +489,7 @@ describe('LiveScreen', () => {
     expect(within(page.ordersToHandOver()).getByRole('heading', { level: 2 })).toHaveTextContent('À remettre · 1');
   });
 
-  it('keeps an order whose payment was captured by hand under Nouvelles, saying why it was refunded', async () => {
+  it('keeps an order whose payment was captured by hand under Demandes, saying why it was refunded', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'captured-by-hand' }));
 
     expect(page.queryNewOrders()).toBeInTheDocument();
@@ -498,7 +498,7 @@ describe('LiveScreen', () => {
     expect(page.queryDismissButton(order)).toBeInTheDocument();
   });
 
-  it('keeps an order withdrawn as the account stopped taking payments under Nouvelles, saying so', async () => {
+  it('keeps an order withdrawn as the account stopped taking payments under Demandes, saying so', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'withdrawn' }));
 
     expect(page.queryNewOrders()).toBeInTheDocument();
@@ -674,7 +674,7 @@ describe('LiveScreen', () => {
     expect(page.queryKeypad()).toBeNull();
   });
 
-  it('counts only the orders awaiting an answer under Nouvelles', async () => {
+  it('counts only the orders awaiting an answer under Demandes', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 13, state: 'accepted' }));
 
     expect(within(page.newOrders()).getByRole('heading', { level: 2 })).toHaveTextContent(/1/);

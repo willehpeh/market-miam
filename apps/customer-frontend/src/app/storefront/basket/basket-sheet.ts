@@ -25,7 +25,7 @@ import { PricedLine } from './priced-line';
       @if (basket.lines().length) {
         @if (ordering.unsent()) {
           <app-alert class="mt-4">
-            La commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
+            Votre demande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
           </app-alert>
         }
         @if (basket.withdrawn()) {
@@ -34,7 +34,7 @@ import { PricedLine } from './priced-line';
         @if (aDishSoldOut()) {
           <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
         } @else if (ordering.refused() && !ordering.paused()) {
-          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
+          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre demande pour le moment.</app-alert>
         }
         <ul class="mt-3">
           @for (line of basket.lines(); track line.key()) {

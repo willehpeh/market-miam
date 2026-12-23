@@ -11,18 +11,18 @@ export class OrderToAnswerEmail implements EmailWords {
     const { number, total, answerBy, liveScreen } = toAnswer;
     const time = new Instant(answerBy).inParis().time().value().replace(':', ' h ');
     this.page = new EmailPage(
-      'Nouvelle commande',
+      'Nouvelle demande',
       [
-        new Paragraph(`Commande n°\u00a0${number} · ${new Euros(total).value()}`),
+        new Paragraph(`Demande n°\u00a0${number} · ${new Euros(total).value()}`),
         new Paragraph(`À accepter ou refuser avant ${time}. Passé ce délai, elle expire et la carte du client n'est pas débitée.`),
       ],
-      'Répondre à la commande',
+      'Répondre à la demande',
       liveScreen,
     );
   }
 
   subject(): string {
-    return `Nouvelle commande n°\u00a0${this.toAnswer.number}`;
+    return `Nouvelle demande n°\u00a0${this.toAnswer.number}`;
   }
 
   text(): string {

@@ -8,11 +8,11 @@ export class OrderReceivedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly received: OrderReceivedSnapshot) {
-    this.page = new EmailPage('Commande reçue', [new Paragraph(this.receivedLine()), new Paragraph(this.holdLine())], 'Suivre ma commande', received.statusPage);
+    this.page = new EmailPage('Demande reçue', [new Paragraph(this.receivedLine()), new Paragraph(this.holdLine())], 'Suivre ma demande', received.statusPage);
   }
 
   subject(): string {
-    return `Commande reçue · ${this.received.stall.name}`;
+    return `Demande reçue · ${this.received.stall.name}`;
   }
 
   text(): string {
@@ -25,7 +25,7 @@ export class OrderReceivedEmail implements EmailWords {
 
   private receivedLine(): string {
     const { stall, date } = this.received;
-    return `${stall.name} a bien reçu votre commande pour ${new DayAtMarket(date, stall.market).value()}.`;
+    return `${stall.name} a bien reçu votre demande pour ${new DayAtMarket(date, stall.market).value()}.`;
   }
 
   private holdLine(): string {
