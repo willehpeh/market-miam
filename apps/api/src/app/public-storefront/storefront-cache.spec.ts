@@ -14,6 +14,21 @@ class FakeStorefronts implements Storefronts {
   }
 }
 
+class SpyStorefronts implements Storefronts {
+  private asked = 0;
+
+  constructor(private readonly storefronts: Storefronts) {}
+
+  at(subdomain: string): Promise<StorefrontAnswer | undefined> {
+    this.asked += 1;
+    return this.storefronts.at(subdomain);
+  }
+
+  timesAsked(): number {
+    return this.asked;
+  }
+}
+
 const published = (name: string): PublishedStorefront => ({
   status: 'published',
   name,
@@ -80,5 +95,16 @@ describe('StorefrontCache', () => {
     await cache.at('chez-rose');
 
     expect(await cache.at('chez-leon')).toEqual(published('Chez Léon'));
+  });
+
+  it('shares one computation between reads arriving while an answer is computed', async () => {
+    const computing = new SpyStorefronts(storefronts);
+    const sharing = new StorefrontCache(computing, clock);
+    storefronts.shows('chez-rose', published('Chez Rose'));
+
+    const answers = await Promise.all([sharing.at('chez-rose'), sharing.at('chez-rose')]);
+
+    expect(answers).toEqual([published('Chez Rose'), published('Chez Rose')]);
+    expect(computing.timesAsked()).toBe(1);
   });
 });
