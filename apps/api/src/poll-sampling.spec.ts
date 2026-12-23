@@ -6,15 +6,16 @@ const AMONG_THE_ONE = '00000000000000000000000000000001';
 const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';
 const CALLER = '00000000000000aa';
 
-type Request = { route: string; traceId?: string };
+type Request = { route: string; traceId?: string; status?: number };
 
 class TracedRequests {
   constructor(private readonly tracer: Tracer) {}
 
-  serve({ route, traceId = AMONG_THE_NINETEEN }: Request): void {
+  serve({ route, traceId = AMONG_THE_NINETEEN, status = 200 }: Request): void {
     const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
     const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER }, caller);
     this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server)).end();
+    server.setAttribute('http.response.status_code', status);
     server.end();
   }
 }
