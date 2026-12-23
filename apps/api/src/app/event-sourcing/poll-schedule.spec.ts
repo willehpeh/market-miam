@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Subject } from 'rxjs';
-import { Poke } from '@market-miam/event-sourcing';
+import { EMPTY, Observable, Subject } from 'rxjs';
+import { Checkpoints, InMemoryCheckpoints, InMemoryEventStore, Poke } from '@market-miam/event-sourcing';
+import { FakeEventHandler } from '@market-miam/testing';
 import { PollSchedule } from './poll-schedule';
+
+const pokedWithTicks: (pokes: Observable<Poke>, checkpoints: Checkpoints) => { pokes(): Observable<Poke> } = () => ({
+  pokes: () => EMPTY,
+});
 
 // The contract every profile composes against. Emissions mean "poll now";
 // Subscriptions subscribes one pipeline per consumer to this stream.
@@ -46,6 +51,24 @@ describe('PollSchedule', () => {
 
     source.next(Poke.forEveryone());
     expect(pokes).toBe(2); // leading tick + the poke, no timer advance needed
+    subscription.unsubscribe();
+  });
+
+  it('ticks for everyone at first and every fifth minute, and in between for the subscriptions behind the head', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.seedWith('stream-1', [{ type: 'Thing', payload: {}, version: 1 }]);
+    const checkpoints = new InMemoryCheckpoints(store);
+    await checkpoints.named('at-the-head').advance(0, 1);
+    const woken: string[][] = [];
+    const subscription = pokedWithTicks(EMPTY, checkpoints)
+      .pokes()
+      .subscribe((poke) => woken.push(['at-the-head', 'behind'].filter((name) => poke.wakes(name, new FakeEventHandler([])))));
+
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+
+    const everyone = ['at-the-head', 'behind'];
+    expect(woken).toEqual([everyone, ['behind'], ['behind'], ['behind'], ['behind'], everyone]);
     subscription.unsubscribe();
   });
 
