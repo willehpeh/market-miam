@@ -100,3 +100,19 @@ Names agreed in principle, the owner questioning names as ever: `CounterBoard`, 
 
 The vendor app keeps, from the first tablet pass, the dialogs centred from 1024 px and every screen but the live one
 capped at 640 px.
+
+## Built on the branch, 2026-12-23: what waits for the owner
+
+- **Decision 13, placed provisionally**: the paused and payments-blocked banners stay under the bar; closing the
+  stall and the bilan link sit at the foot of the dishes' drawer, under "Modifier le menu". A closed stall keeps
+  the tabs at every width, as it lists nothing to prepare.
+- **An answer held a few seconds** (the phone's "Acceptée · Annuler") shows as a row of "Demandes" with "Annuler";
+  the mock-ups did not draw it.
+- **"Prête" is a plain button**, not a pressed toggle: a marked ticket becomes a row whose "Annuler" takes it back.
+  A ready row has no "Remis sans code".
+- **The board is headed "À préparer · n"**, as mock-ups 05, 07 and 08 draw it, not "À remettre".
+- **The drawer closes on "Fermer" or "Plats"**, not on a tap beside it.
+- **The app's header and footer are hidden on the board**, to give their height to the tickets; signing out is
+  reached from the dashboard.
+- **Not specified here**: a right code moving its ticket to "Remises" is the store's, covered by its feature spec;
+  `WebViewport` has no spec.
