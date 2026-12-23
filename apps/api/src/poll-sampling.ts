@@ -88,6 +88,8 @@ export class PollSampling implements SpanProcessor {
   }
 
   shutdown(): Promise<void> {
+    [...this.inFlight.values()].flat().forEach((held) => this.next.onEnd(held));
+    this.inFlight.clear();
     return this.next.shutdown();
   }
 
