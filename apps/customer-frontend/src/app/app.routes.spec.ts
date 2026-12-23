@@ -253,6 +253,15 @@ describe('storefront routes', () => {
     expect(metaContent('name="robots"')).toBe('noindex');
   });
 
+  it('leads from the explanation to the stall’s CGV, and back to the storefront', async () => {
+    await start(ACME_LIVE);
+
+    await navigateTo('/comment-ca-marche');
+
+    expect(screen.getByRole('link', { name: 'conditions générales de vente' })).toHaveAttribute('href', '/conditions-generales-de-vente');
+    expect(screen.getByRole('link', { name: 'Acme Bakery' })).toHaveAttribute('href', '/');
+  });
+
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
