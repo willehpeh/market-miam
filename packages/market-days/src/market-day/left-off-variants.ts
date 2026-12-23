@@ -42,10 +42,10 @@ export class LeftOffVariants {
 
   equals(other: LeftOffVariants): boolean {
     return this._dishes.length === other._dishes.length
-      && this._dishes.every(dish => other.leavesOffAll(dish));
+      && this._dishes.every(dish => other.leavesOffTheSameOf(dish));
   }
 
-  private leavesOffAll({ itemId, variantIds }: LeftOffDish): boolean {
+  private leavesOffTheSameOf({ itemId, variantIds }: LeftOffDish): boolean {
     const mine = this._dishes.find(dish => dish.itemId.equals(itemId))?.variantIds ?? [];
     return mine.length === variantIds.length && variantIds.every(variantId => mine.some(candidate => candidate.equals(variantId)));
   }

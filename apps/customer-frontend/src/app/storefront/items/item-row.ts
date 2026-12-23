@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
-import { ItemViewModel } from '../storefront-view-model';
+import { ItemViewModel, onlyFormatOf } from '../storefront-view-model';
 
 @Component({
   selector: 'app-item-row',
@@ -53,9 +53,6 @@ export class ItemRow {
   readonly item = input.required<ItemViewModel>();
   readonly held = input<number>();
   readonly chosen = output<ItemViewModel>();
-  protected readonly onlyFormat = computed(() => {
-    const formats = this.item().variants ?? [];
-    return formats.length === 1 ? formats[0] : undefined;
-  });
+  protected readonly onlyFormat = computed(() => onlyFormatOf(this.item()));
   protected readonly countId = computed(() => `item-row-count-${this.item().itemId}`);
 }

@@ -28,6 +28,11 @@ export type ItemViewModel = {
   soldOut?: boolean;
 };
 
+// The format of a dish the day offers in one format alone: named on its row, chosen as its sheet opens.
+export function onlyFormatOf({ variants = [] }: ItemViewModel): FormatViewModel | undefined {
+  return variants.length === 1 ? variants[0] : undefined;
+}
+
 export type MarketViewModel = {
   // The day itself, kept so a market can be tracked by which market it is rather than by
   // where it sits in the list: the live refresh rebuilds this array every minute, and a

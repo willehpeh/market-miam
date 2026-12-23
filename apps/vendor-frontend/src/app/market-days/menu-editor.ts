@@ -11,6 +11,7 @@ import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
 import { MenuChoice } from './menu-choice';
 import { Dish } from '../catalogue/dish';
+import { NamedFormat, Pricing } from '../catalogue/pricing';
 import { ClosedNotice } from './closed-notice';
 import { ReopenStand } from './reopen-stand';
 
@@ -133,20 +134,25 @@ export class MenuEditor {
       const pileName = pile(bilans[dish.itemId()] ?? []);
       const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
       const chosen = this.choice().includes(dish.itemId());
-      const formats = dish.pricing().formats();
-      const ticked = formats.filter((_, index) => !chosen || !dish.variants().length || this.choice().offers(dish.itemId(), dish.variants()[index].id));
-      const cheapest = ticked.reduce((lowest, format) => (format.priceForMarket(market).isBelow(lowest.priceForMarket(market)) ? format : lowest));
+      const ticked = chosen ? this.choice().formatsOfferedOf(dish) : dish.variants();
+      const quoted = ticked.length ? Pricing.byVariant(ticked.map((variant) => NamedFormat.of(variant))) : dish.pricing();
+      const cheapest = quoted.cheapestAt(market);
       return {
         dish,
         itemId: dish.itemId(),
         name: dish.name(),
         priceLabel: cheapest.priceForMarket(market).label(),
-        severalFormats: ticked.length > 1,
+        severalFormats: quoted.formats().length > 1,
         atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen,
-        formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, offered: this.choice().offers(dish.itemId(), variant.id), priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
+        formats: dish.variants().map((variant) => ({
+          id: variant.id,
+          name: variant.name,
+          offered: this.choice().offers(dish.itemId(), variant.id),
+          priceLabel: NamedFormat.of(variant).priceForMarket(market).label(),
+        })),
       };
     });
   });

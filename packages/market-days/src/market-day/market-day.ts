@@ -25,7 +25,6 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { LeftOffVariants } from './left-off-variants';
 import { MenuAvailability } from './menu-availability';
 import { Item, ItemId, VariantId } from '../catalogue';
 
@@ -50,7 +49,7 @@ export class MarketDay extends Aggregate {
   apply(event: MarketDayEvent): void {
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)), LeftOffVariants.from(event.payload.leftOffVariantIds ?? {}));
+        this._menu = Menu.recordedIn(event.payload);
         this._availability = this._availability.onMenu(this._menu);
         this._outcomes = this._outcomes.keptBy(this._menu);
         break;

@@ -1,5 +1,6 @@
 import { ItemId, VariantId } from '../catalogue';
 import { LeftOffVariants } from './left-off-variants';
+import { MarketDayMenuSet } from './events/market-day-menu-set';
 
 export class Menu {
   private readonly _itemIds: ItemId[];
@@ -8,6 +9,10 @@ export class Menu {
     this._itemIds = itemIds.filter((itemId, index) =>
       itemIds.findIndex(candidate => candidate.equals(itemId)) === index);
     _leftOff.confirmOnlyAmong(this._itemIds);
+  }
+
+  static recordedIn({ itemIds, leftOffVariantIds = {} }: MarketDayMenuSet['payload']): Menu {
+    return new Menu(itemIds.map(itemId => new ItemId(itemId)), LeftOffVariants.from(leftOffVariantIds));
   }
 
   includes(itemId: ItemId): boolean {

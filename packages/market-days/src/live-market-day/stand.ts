@@ -1,5 +1,5 @@
 import { ItemId, VariantId } from '../catalogue';
-import { LeftOffVariants, MarketDayEvent, Menu } from '../market-day';
+import { MarketDayEvent, Menu } from '../market-day';
 import { MenuAvailability } from '../market-day/menu-availability';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
@@ -13,7 +13,7 @@ export class Stand {
   apply(event: MarketDayEvent): void {
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)), LeftOffVariants.from(event.payload.leftOffVariantIds ?? {}));
+        this._menu = Menu.recordedIn(event.payload);
         this._availability = this._availability.onMenu(this._menu);
         break;
       case 'ItemMarkedAsSoldOut':
