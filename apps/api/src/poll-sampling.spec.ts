@@ -1,6 +1,6 @@
 import { ROOT_CONTEXT, Span, SpanKind, TraceFlags, Tracer, trace } from '@opentelemetry/api';
-import { ExportResult, ExportResultCode } from '@opentelemetry/core';
-import { ReadableSpan, SimpleSpanProcessor, SpanExporter, TracerProvider } from '@opentelemetry/sdk-trace';
+import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
+import { FakeSpanExporter } from './fake-span-exporter';
 import { Poll, PollSampling } from './poll-sampling';
 
 const AMONG_THE_ONE = '00000000000000000000000000000001';
@@ -10,27 +10,6 @@ const CALLER = '00000000000000aa';
 const RECEIVED = new Date('2026-12-23T10:00:00Z');
 
 type Request = { route: string; traceId?: string; status?: number; tookMs?: number };
-
-class FakeSpanExporter implements SpanExporter {
-  private readonly exported: ReadableSpan[] = [];
-
-  export(spans: ReadableSpan[], done: (result: ExportResult) => void): void {
-    this.exported.push(...spans);
-    done({ code: ExportResultCode.SUCCESS });
-  }
-
-  shutdown(): Promise<void> {
-    return Promise.resolve();
-  }
-
-  names(): string[] {
-    return this.exported.map((span) => span.name);
-  }
-
-  sampleRates(): unknown[] {
-    return this.exported.map((span) => span.attributes['SampleRate']);
-  }
-}
 
 class TracedRequests {
   constructor(private readonly tracer: Tracer) {}
