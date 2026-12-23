@@ -518,5 +518,15 @@ describe('MenuEditor', () => {
 
       expect(marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: ['samoussas'] });
     });
+
+    it('unticks the dish once its last format is unticked', async () => {
+      const marketDays = marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve }));
+      const page = await MenuEditorPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /6 pièces/);
+
+      expect(page.dish(/Samoussas/)).not.toBeChecked();
+      expect(page.save() && marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: [] });
+    });
   });
 });
