@@ -4,6 +4,7 @@ import { Poll, PollSampling } from './poll-sampling';
 
 const AMONG_THE_ONE = '00000000000000000000000000000001';
 const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';
+const AMONG_ONE_IN_TEN_ONLY = '00000000000000000000000010000000';
 const CALLER = '00000000000000aa';
 const RECEIVED = new Date('2026-12-23T10:00:00Z');
 
@@ -23,7 +24,10 @@ class TracedRequests {
 
 describe('PollSampling', () => {
   const exporter = new InMemorySpanExporter();
-  const sampling = new PollSampling([new Poll('/api/orders/today', 20)], new SimpleSpanProcessor({ exporter }));
+  const sampling = new PollSampling(
+    [new Poll('/api/orders/today', 20), new Poll('/api/public/storefront/:subdomain', 10)],
+    new SimpleSpanProcessor({ exporter }),
+  );
   const provider = new TracerProvider({ spanProcessors: [sampling] });
   const requests = new TracedRequests(provider.getTracer('api'));
   const exported = () => exporter.getFinishedSpans().map((span) => span.name);
@@ -62,5 +66,13 @@ describe('PollSampling', () => {
 
     expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
     expect(sampleRates()).toEqual([undefined, undefined]);
+  });
+
+  it('samples each poll at its own rate', () => {
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_ONE_IN_TEN_ONLY });
+    requests.serve({ route: '/api/public/storefront/:subdomain', traceId: AMONG_ONE_IN_TEN_ONLY });
+
+    expect(exported()).toEqual(['request handler - /api/public/storefront/:subdomain', 'GET']);
+    expect(sampleRates()).toEqual([undefined, 10]);
   });
 });
