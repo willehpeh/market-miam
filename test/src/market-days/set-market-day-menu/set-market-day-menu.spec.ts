@@ -5,7 +5,8 @@ import {
   MarketDayInThePastError,
   NoSuchItemError,
   SetMarketDayMenu,
-  SetMarketDayMenuHandler
+  SetMarketDayMenuHandler,
+  UnknownVariantError
 } from '@market-miam/market-days';
 import { LAST_SATURDAY, SATURDAY, TestSetMarketDayMenu, TODAY } from './test-data';
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
@@ -68,6 +69,13 @@ describe('Set Market Day Menu', () => {
 
     await handler.execute(pizzaWithout('grande-id'));
 
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects leaving off a format the dish does not have', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await expect(() => handler.execute(pizzaWithout('moyenne-id'))).rejects.toThrow(UnknownVariantError);
     expect(store.newEvents()).toEqual([]);
   });
 
