@@ -4,7 +4,8 @@ import { FakeClock } from '../testing/fake-clock';
 import { registerSpanCapture } from '../testing/span-capture';
 import { FakeStorefronts } from './fake-storefronts';
 import { StorefrontCache } from './storefront-cache';
-import { PublishedStorefront, StorefrontAnswer, Storefronts } from './storefronts';
+import { published } from './published-storefront.builder';
+import { StorefrontAnswer, Storefronts } from './storefronts';
 
 class SpyStorefronts implements Storefronts {
   private asked = 0;
@@ -20,18 +21,6 @@ class SpyStorefronts implements Storefronts {
     return this.asked;
   }
 }
-
-const published = (name: string): PublishedStorefront => ({
-  status: 'published',
-  name,
-  description: '',
-  phone: '',
-  coverPhoto: null,
-  items: [],
-  cartePricesVisible: true,
-  upcomingMarkets: [],
-  editeur: null,
-});
 
 describe('StorefrontCache', () => {
   let clock: FakeClock;

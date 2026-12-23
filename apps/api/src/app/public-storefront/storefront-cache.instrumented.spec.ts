@@ -7,6 +7,7 @@ import { FakeSpanExporter } from '../testing/fake-span-exporter';
 import { FakeClock } from '../testing/fake-clock';
 import { FakeStorefronts } from './fake-storefronts';
 import { PublicStorefrontController } from './public-storefront.controller';
+import { published } from './published-storefront.builder';
 import { StorefrontCache } from './storefront-cache';
 import { Storefronts } from './storefronts';
 
@@ -38,7 +39,7 @@ describe('StorefrontCache, on a Nest api traced by the real instrumentation', ()
   });
 
   it('says on the server span of each read whether it was a cache hit', async () => {
-    storefronts.shows('chez-rose', { status: 'published', name: 'Chez Rose', description: '', phone: '', coverPhoto: null, items: [], cartePricesVisible: true, upcomingMarkets: [], editeur: null });
+    storefronts.shows('chez-rose', published('Chez Rose'));
     const read = async () => (await fetch(`${await api.getUrl()}/public/storefront/chez-rose`)).text();
 
     await read();
