@@ -1,13 +1,5 @@
-import { Checkpoint, DomainEvent, EventStore } from '@market-miam/event-sourcing';
+import { Checkpoint, Checkpoints, DomainEvent, EventStore } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
-
-export interface Progress {
-  isBehind(subscription: string): boolean;
-}
-
-export abstract class Checkpoints {
-  abstract progress(): Promise<Progress>;
-}
 
 export function checkpointsContract(
   implementationName: string,

@@ -2,10 +2,11 @@ import { afterAll, beforeAll, beforeEach } from 'vitest';
 import {
   PollingSubscription,
   PostgresCheckpoint,
+  PostgresCheckpoints,
   PostgresEventStore,
 } from '@market-miam/event-sourcing';
 import { checkpointContract } from '../checkpoint.contract';
-import { Checkpoints, checkpointsContract, Progress } from '../checkpoints.contract';
+import { checkpointsContract } from '../checkpoints.contract';
 import { subscriptionContract } from '../subscription.contract';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
@@ -25,16 +26,10 @@ beforeEach(async () => {
 
 checkpointContract('PostgresCheckpoint', (name) => new PostgresCheckpoint(pg.pool, name));
 
-class PostgresCheckpoints implements Checkpoints {
-  progress(): Promise<Progress> {
-    return Promise.resolve({ isBehind: () => false });
-  }
-}
-
 checkpointsContract('PostgresCheckpoints', () => ({
   writer: new PostgresEventStore(pg.pool),
   checkpointNamed: (name) => new PostgresCheckpoint(pg.pool, name),
-  checkpoints: new PostgresCheckpoints(),
+  checkpoints: new PostgresCheckpoints(pg.pool),
 }));
 
 subscriptionContract('PollingSubscription over Postgres', () => {
