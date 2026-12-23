@@ -1,12 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EMPTY, Observable, Subject } from 'rxjs';
-import { Checkpoints, InMemoryCheckpoints, InMemoryEventStore, Poke } from '@market-miam/event-sourcing';
+import { EMPTY, Subject } from 'rxjs';
+import { InMemoryCheckpoints, InMemoryEventStore, Poke } from '@market-miam/event-sourcing';
 import { FakeEventHandler } from '@market-miam/testing';
 import { PollSchedule } from './poll-schedule';
-
-const pokedWithTicks: (pokes: Observable<Poke>, checkpoints: Checkpoints) => { pokes(): Observable<Poke> } = () => ({
-  pokes: () => EMPTY,
-});
 
 // The contract every profile composes against. Emissions mean "poll now";
 // Subscriptions subscribes one pipeline per consumer to this stream.
@@ -61,7 +57,7 @@ describe('PollSchedule', () => {
     const checkpoints = new InMemoryCheckpoints(store);
     await checkpoints.named('at-the-head').advance(0, 1);
     const woken: string[][] = [];
-    const subscription = pokedWithTicks(EMPTY, checkpoints)
+    const subscription = PollSchedule.pokedWithTicks(EMPTY, checkpoints)
       .pokes()
       .subscribe((poke) => woken.push(['at-the-head', 'behind'].filter((name) => poke.wakes(name, new FakeEventHandler([])))));
 
