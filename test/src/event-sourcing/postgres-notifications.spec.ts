@@ -74,8 +74,8 @@ describe('PostgresNotifications lifecycle', () => {
     notifications.notifications().subscribe(() => pokes++);
     await notifications.start();
 
-    client.emit('notification');
-    client.emit('notification');
+    client.emit('notification', { channel: 'events', payload: '' });
+    client.emit('notification', { channel: 'events', payload: '' });
 
     expect(pokes).toBe(2);
     await notifications.stop();
