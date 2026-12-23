@@ -17,7 +17,7 @@ export class PollSchedule {
   // startup, and a poke landing mid-poll queues one more poll after it, so what is
   // left for the timer is a poke that never arrives. Five minutes bounds that
   // without paying for 11.5k idle polls a day.
-  static pokedWithBackstop(pokes: Observable<void>, backstopMs = 300_000): PollSchedule {
+  static pokedWithBackstop(pokes: Observable<unknown>, backstopMs = 300_000): PollSchedule {
     return new PollSchedule(merge(timer(0, backstopMs), pokes).pipe(mapToUndefined()));
   }
 
