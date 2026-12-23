@@ -1,6 +1,6 @@
 import { ROOT_CONTEXT, Span, SpanKind, TraceFlags, Tracer, trace } from '@opentelemetry/api';
 import { SimpleSpanProcessor, TracerProvider } from '@opentelemetry/sdk-trace';
-import { FakeSpanExporter } from './fake-span-exporter';
+import { FakeSpanExporter } from '../app/testing/fake-span-exporter';
 import { Poll } from './poll';
 import { PollSampling } from './poll-sampling';
 

@@ -3,7 +3,7 @@ import { NestFactory } from '@nestjs/core';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
-import { FakeSpanExporter } from '../../poll-sampling/fake-span-exporter';
+import { FakeSpanExporter } from '../testing/fake-span-exporter';
 import { FakeClock } from '../testing/fake-clock';
 import { FakeStorefronts } from './fake-storefronts';
 import { PublicStorefrontController } from './public-storefront.controller';
