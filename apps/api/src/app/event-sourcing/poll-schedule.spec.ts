@@ -68,6 +68,25 @@ describe('PollSchedule', () => {
     subscription.unsubscribe();
   });
 
+  it('ticks for everyone when the stored checkpoints cannot be read', async () => {
+    vi.useFakeTimers();
+    const store = new InMemoryEventStore();
+    store.seedWith('stream-1', [{ type: 'Thing', payload: {}, version: 1 }]);
+    const checkpoints = new InMemoryCheckpoints(store);
+    await checkpoints.named('at-the-head').advance(0, 1);
+    const woken: boolean[] = [];
+    const subscription = PollSchedule.pokedWithTicks(EMPTY, checkpoints)
+      .pokes()
+      .subscribe({ next: (poke) => woken.push(poke.wakes('at-the-head', new FakeEventHandler([]))), error: () => undefined });
+    await vi.advanceTimersByTimeAsync(0);
+
+    store.goUnreachable();
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(woken).toEqual([true, true]);
+    subscription.unsubscribe();
+  });
+
   it('never() never pokes', async () => {
     vi.useFakeTimers();
     let pokes = 0;
