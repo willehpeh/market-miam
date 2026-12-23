@@ -5,7 +5,8 @@ import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentation
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { SimpleSpanProcessor } from '@opentelemetry/sdk-trace';
 import { FakeSpanExporter } from './fake-span-exporter';
-import { Poll, PollSampling } from './poll-sampling';
+import { Poll } from './poll';
+import { PollSampling } from './poll-sampling';
 
 const AMONG_THE_ONE = '00000000000000000000000000000001';
 const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';

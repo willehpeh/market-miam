@@ -20,7 +20,8 @@ import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
-import { Poll, PollSampling } from './poll-sampling';
+import { Poll } from './poll-sampling/poll';
+import { PollSampling } from './poll-sampling/poll-sampling';
 
 // RENDER_GIT_COMMIT is injected by Render at build and runtime; absent locally.
 // Stamped as a resource attribute for per-deploy comparison in Honeycomb.
