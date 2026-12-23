@@ -240,6 +240,19 @@ describe('storefront routes', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
+  it('leads from the basket to the page explaining how ordering works, kept out of search engines', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    await navigateTo('/panier');
+
+    await follow(screen.getByRole('link', { name: /^Comment ça marche/ }));
+
+    expect(TestBed.inject(Router).url).toBe('/comment-ca-marche');
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');
