@@ -74,7 +74,7 @@ const TONES: Record<PileName, string> = {
                     @for (format of item.formats; track format.id) {
                       <li>
                         <label class="flex min-h-11 items-center gap-3">
-                          <input type="checkbox" class="size-5 shrink-0" checked (change)="toggleFormat(item.itemId, format.id)" />
+                          <input type="checkbox" class="size-5 shrink-0" [checked]="format.offered" (change)="toggleFormat(item.itemId, format.id)" />
                           <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
                           <span class="shrink-0 text-sm text-muted">{{ format.priceLabel }}</span>
                         </label>
@@ -120,7 +120,7 @@ export class MenuEditor {
   );
 
   private readonly touched = signal<MenuChoice | null>(null);
-  private readonly choice = computed(() => this.touched() ?? MenuChoice.of(this.day()?.menuItemIds() ?? []));
+  private readonly choice = computed(() => this.touched() ?? this.day()?.menuChoice() ?? MenuChoice.of([]));
 
   private readonly marketPrices = this.prices.pricesFor(this.marketId);
 
@@ -141,7 +141,7 @@ export class MenuEditor {
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
         chosen: this.choice().includes(dish.itemId()),
-        formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
+        formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, offered: this.choice().offers(dish.itemId(), variant.id), priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
       };
     });
   });

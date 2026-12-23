@@ -34,6 +34,8 @@ export interface MarketDayView {
   // server like the phase above — the device clock decides nothing here either.
   calledOff: boolean;
   itemIds: string[];
+  // The formats of a dish on the menu that the day does not offer; absent when it offers them all.
+  leftOffVariantIds?: Record<string, string[]>;
   // Which of the day's items sold out during service — may name an id the catalogue has
   // since retired, which readers ignore, mirroring the API's own contract.
   soldOutItemIds: string[];
