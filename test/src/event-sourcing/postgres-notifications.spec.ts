@@ -81,6 +81,19 @@ describe('PostgresNotifications lifecycle', () => {
     await notifications.stop();
   });
 
+  it('pokes everyone on a notification that names no type', async () => {
+    const client = new StubClient();
+    const { notifications } = harness([client]);
+    const pokes: Poke[] = [];
+    notifications.notifications().subscribe((poke) => pokes.push(poke));
+    await notifications.start();
+
+    client.emit('notification', { channel: 'events', payload: '' });
+
+    expect(pokes[0].wakes('a-subscription', new FakeEventHandler(['Thing']))).toBe(true);
+    await notifications.stop();
+  });
+
   it('listens on the events channel', async () => {
     const client = new StubClient();
     const { notifications } = harness([client]);
