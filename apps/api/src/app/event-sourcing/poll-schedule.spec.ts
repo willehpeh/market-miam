@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Subject } from 'rxjs';
+import { Poke } from '@market-miam/event-sourcing';
 import { PollSchedule } from './poll-schedule';
 
 // The contract every profile composes against. Emissions mean "poll now";
@@ -12,7 +13,7 @@ describe('PollSchedule', () => {
   it('pokes immediately on subscribe — the leading backstop tick', async () => {
     vi.useFakeTimers();
     let pokes = 0;
-    const subscription = PollSchedule.pokedWithBackstop(new Subject<void>(), 30000)
+    const subscription = PollSchedule.pokedWithBackstop(new Subject<Poke>(), 30000)
       .pokes()
       .subscribe(() => pokes++);
 
@@ -24,7 +25,7 @@ describe('PollSchedule', () => {
   it('keeps ticking at the backstop interval', async () => {
     vi.useFakeTimers();
     let pokes = 0;
-    const subscription = PollSchedule.pokedWithBackstop(new Subject<void>(), 30000)
+    const subscription = PollSchedule.pokedWithBackstop(new Subject<Poke>(), 30000)
       .pokes()
       .subscribe(() => pokes++);
 
@@ -37,13 +38,13 @@ describe('PollSchedule', () => {
   it('passes a poke through without waiting for the backstop', async () => {
     vi.useFakeTimers();
     let pokes = 0;
-    const source = new Subject<void>();
+    const source = new Subject<Poke>();
     const subscription = PollSchedule.pokedWithBackstop(source, 30000)
       .pokes()
       .subscribe(() => pokes++);
     await vi.advanceTimersByTimeAsync(0);
 
-    source.next();
+    source.next(Poke.forEveryone());
     expect(pokes).toBe(2); // leading tick + the poke, no timer advance needed
     subscription.unsubscribe();
   });

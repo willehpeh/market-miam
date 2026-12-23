@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { Observable, Subject } from 'rxjs';
 import { ConcurrencyError } from '../../domain/concurrency.error';
 import { DomainEvent } from '../../domain/domain-event';
+import { Poke } from '../../domain/poke';
 import { Events } from '../../ports/events';
 import { EventStore } from '../../ports/event-store';
 import { StoredEvent } from '../../domain/stored-event';
@@ -18,7 +19,7 @@ export class InMemoryEventStore implements EventStore, Events {
   private readonly appended: StoredEvent[] = [];
   // Mirrors PostgresNotifications' poke stream: fires "poll now" on every append so
   // subscriptions get read-after-write latency instead of waiting for the timer.
-  private readonly pokes = new Subject<void>();
+  private readonly pokes = new Subject<Poke>();
   private reachable = true;
   private loadsAnsweredTogether: (() => void)[] = [];
   private loadsToAnswerTogether = 0;
@@ -30,11 +31,11 @@ export class InMemoryEventStore implements EventStore, Events {
     }
 
     this.appended.push(...events.map(event => this.store(event, streamId, metadata)));
-    this.pokes.next();
+    this.pokes.next(Poke.forEveryone());
     return Promise.resolve();
   }
 
-  notifications(): Observable<void> {
+  notifications(): Observable<Poke> {
     return this.pokes.asObservable();
   }
 
