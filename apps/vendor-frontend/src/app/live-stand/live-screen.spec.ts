@@ -1482,5 +1482,61 @@ describe('LiveScreen', () => {
 
       expect(within(page.board()).getByRole('status')).toBeInTheDocument();
     });
+
+    const threeAccepted = (): FakeOrdersFacade =>
+      todaysOrders(
+        { orderId: 'order-11', number: 11, state: 'paid', acceptedAt: '11:40', lines: [{ name: 'Bourguignon', quantity: 2 }, { name: 'Samoussas · 6 pièces', quantity: 1 }] },
+        { orderId: 'order-12', number: 12, state: 'accepted', acceptedAt: '11:45', lines: [{ name: 'Bourguignon', quantity: 1 }, { name: 'Samoussas · 12 pièces', quantity: 1 }] },
+        { orderId: 'order-13', number: 13, state: 'paid', acceptedAt: '11:50', lines: [{ name: 'Tarte tatin', quantity: 1 }] },
+      );
+
+    it('moves a ticket marked ready off its board, into a group of the orders ready', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '13']);
+      expect(page.orderNumbers(page.readyOrders())).toEqual(['11']);
+    });
+
+    it('puts an order ready back in its place among the tickets once that is taken back', async () => {
+      const page = await openWide(threeAccepted());
+      page.markReady(page.tickets()[1]);
+
+      page.takeBack(within(page.readyOrders()).getByRole('article'));
+
+      expect(page.orderNumbers(page.board())).toEqual(['11', '12', '13']);
+      expect(page.queryReadyOrders()).toBeNull();
+    });
+
+    it('lets a ticket whose payment is still passing be marked ready', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[1]);
+
+      expect(page.orderNumbers(page.readyOrders())).toEqual(['12']);
+    });
+
+    it('totals what is left to prepare, dish by dish, each format apart', async () => {
+      const page = await openWide(threeAccepted());
+
+      expect(page.leftToPrepare()).toEqual(['3 × Bourguignon', '1 × Samoussas · 12 pièces', '1 × Samoussas · 6 pièces', '1 × Tarte tatin']);
+    });
+
+    it('leaves the dishes of an order ready out of what is left to prepare', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.leftToPrepare()).toEqual(['1 × Bourguignon', '1 × Samoussas · 12 pièces', '1 × Tarte tatin']);
+    });
+
+    it('says nothing of what is left to prepare once every order is ready', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid' }));
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.queryLeftToPrepare()).toBeNull();
+    });
   });
 });
