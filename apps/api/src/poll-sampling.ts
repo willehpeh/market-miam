@@ -1,6 +1,6 @@
 import { ROOT_CONTEXT, SpanKind } from '@opentelemetry/api';
 import { hrTimeToMilliseconds } from '@opentelemetry/core';
-import { ReadableSpan, SamplingDecision, SpanProcessor, TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace';
+import { ReadableSpan, SamplingDecision, Span, SpanProcessor, TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace';
 
 const RED_FROM = 400;
 const SLOW_AFTER_MS = 500;
@@ -63,19 +63,24 @@ export class PollSampling implements SpanProcessor {
     private readonly next: SpanProcessor,
   ) {}
 
-  onStart(): void {
-    return;
+  onStart(span: Span): void {
+    if (span.kind === SpanKind.SERVER) {
+      this.inFlight.set(span.spanContext().traceId, []);
+    }
   }
 
   onEnd(span: ReadableSpan): void {
     const traceId = span.spanContext().traceId;
-    const ended = [...(this.inFlight.get(traceId) ?? []), span];
-    if (span.kind !== SpanKind.SERVER) {
-      this.inFlight.set(traceId, ended);
+    const ended = this.inFlight.get(traceId);
+    if (!ended) {
+      this.next.onEnd(span);
       return;
     }
-    this.inFlight.delete(traceId);
-    this.sampled(new AnsweredRequest(span, ended)).forEach((kept) => this.next.onEnd(kept));
+    ended.push(span);
+    if (span.kind === SpanKind.SERVER) {
+      this.inFlight.delete(traceId);
+      this.sampled(new AnsweredRequest(span, ended)).forEach((kept) => this.next.onEnd(kept));
+    }
   }
 
   forceFlush(): Promise<void> {
