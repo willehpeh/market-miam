@@ -108,6 +108,21 @@ export function subscriptionContract(
       const [, , last] = await writer.load('stream-1');
       expect(spy.advances()).toEqual([last.globalPosition]);
     });
+
+    it('gives a handled event between two such runs its own checkpoint advance', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await writer.append(
+        'stream-1',
+        [dummyEvent('Ignored'), dummyEvent('Ignored'), dummyEvent('Wanted'), dummyEvent('Ignored'), dummyEvent('Ignored')],
+        0,
+      );
+      await subscription.poll();
+
+      const [, runBefore, wanted, , runAfter] = await writer.load('stream-1');
+      expect(spy.advances()).toEqual([runBefore.globalPosition, wanted.globalPosition, runAfter.globalPosition]);
+    });
   });
 }
 
