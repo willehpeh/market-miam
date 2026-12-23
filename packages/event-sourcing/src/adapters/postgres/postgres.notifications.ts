@@ -1,4 +1,4 @@
-import type { Client } from 'pg';
+import type { Client, Notification } from 'pg';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
 import { Poke } from '../../domain/poke';
 
@@ -108,7 +108,7 @@ export class PostgresNotifications {
   }
 
   private open(): Promise<ListeningConnection> {
-    return ListeningConnection.open(this.newClient, () => this.pokes.next(Poke.forEveryone()));
+    return ListeningConnection.open(this.newClient, (poke) => this.pokes.next(poke));
   }
 
   private delay(ms: number): Promise<void> {
@@ -131,10 +131,10 @@ export class PostgresNotifications {
 // failure events (error, end) settle the same `lost` promise, so the double-fire
 // needs no debounce: a promise settles once.
 class ListeningConnection {
-  static async open(newClient: () => Client, onPoke: () => void): Promise<ListeningConnection> {
+  static async open(newClient: () => Client, onPoke: (poke: Poke) => void): Promise<ListeningConnection> {
     const client = newClient();
     const connection = new ListeningConnection(client);
-    client.on('notification', onPoke);
+    client.on('notification', ({ payload = '' }: Notification) => onPoke(Poke.forType(payload)));
     client.on('error', (error) => connection.die(error));
     client.on('end', () => connection.die(new Error('connection ended')));
     try {
