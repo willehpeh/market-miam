@@ -17,4 +17,8 @@ describe('storefrontsFor', () => {
   it('caches nothing in development: a storefront read again at once answers as it is now', async () => {
     expect(await readAgainAtOnceAfterAChange('development')).toEqual(published('Chez Rosa'));
   });
+
+  it.each(['production', 'test', undefined])('caches when NODE_ENV is %j: a storefront read again at once answers as it first did', async (nodeEnv) => {
+    expect(await readAgainAtOnceAfterAChange(nodeEnv)).toEqual(published('Chez Rose'));
+  });
 });
