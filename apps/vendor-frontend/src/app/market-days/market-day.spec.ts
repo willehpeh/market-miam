@@ -404,6 +404,16 @@ describe('MarketDays', () => {
     httpCtrl.expectNone('/api/market-days/upcoming');
   });
 
+  it('patches the formats the saved menu leaves off onto its day', async () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([{ itemId: 'samoussas' }]));
+
+    facade.setMenu('market-1', '2026-08-15', ['samoussas'], { samoussas: ['twelve'] });
+    httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu').flush(null);
+
+    await waitFor(() => expect(facade.days()[0].menuChoice().offers('samoussas', 'twelve')).toBe(false));
+  });
+
   it('leaves other days alone when one is saved', async () => {
     const other = { ...day, marketId: 'market-2', items: [] };
     facade.load();
