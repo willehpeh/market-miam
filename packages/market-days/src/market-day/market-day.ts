@@ -138,6 +138,7 @@ export class MarketDay extends Aggregate {
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
+    this._menu.confirmOffers(itemId, variantId);
     if (this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
