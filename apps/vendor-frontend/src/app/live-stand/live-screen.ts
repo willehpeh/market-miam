@@ -54,6 +54,9 @@ import { Viewport } from '../core/viewport';
             <span class="block text-lg leading-6 font-bold text-ink">{{ marketDay.marketName() }}</span>
             <span class="block text-sm leading-5 font-normal text-ink-soft">{{ marketDay.label() }} · {{ marketDay.hours() }}<mm-day-phase-label [phase]="marketDay.phase()" /></span>
           </h1>
+          @if (onBoard()) {
+            <mm-code-keypad class="shrink-0" [marketId]="marketId" [waiting]="newOrderCount()" (opened)="keypadOpen.set(true)" (closed)="keypadOpen.set(false)" />
+          }
           @if (offersPause()) {
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
@@ -98,7 +101,7 @@ import { Viewport } from '../core/viewport';
 
       <div class="mx-auto max-w-4xl py-3">
         @if (onBoard()) {
-          <mm-counter-board [marketId]="marketId" />
+          <mm-counter-board [marketId]="marketId" [busy]="keypadOpen()" />
         }
 
         @if (showsTabs() && !dishesOpen()) {
@@ -107,7 +110,7 @@ import { Viewport } from '../core/viewport';
               <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
             }
             <mm-todays-orders [marketId]="marketId" />
-            <mm-code-keypad [marketId]="marketId" />
+            <mm-code-keypad class="sticky bottom-4 mt-6 block" [marketId]="marketId" />
           </div>
         }
 
@@ -215,6 +218,7 @@ export class LiveScreen {
   private readonly viewport = inject(Viewport);
 
   readonly dishesOpen = signal(false);
+  protected readonly keypadOpen = signal(false);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   protected readonly ordersUnread = this.orders.failed(this.marketId);
