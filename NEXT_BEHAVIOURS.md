@@ -67,8 +67,8 @@ As of 2026-12-21.
   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a small
   iPad, none ever checked in a real browser; whether "Prête" should be recorded and told to the customer; whether a
   ready row should offer "Remis sans code"; the other screens' 640 px cap
-* a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
-  them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
+* a vendor preparing a day's menu choosing which formats of a dish are on it: grilled 2026-12-23, being built
+  (`docs/DAY-FORMATS-SPECS.md`)
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
 * *Code quality, by priority*, below: the first three are behaviours, the rest refactors
