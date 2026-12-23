@@ -1,14 +1,26 @@
-import { SpanKind } from '@opentelemetry/api';
-import { ReadableSpan, SpanProcessor } from '@opentelemetry/sdk-trace';
+import { ROOT_CONTEXT, SpanKind } from '@opentelemetry/api';
+import { ReadableSpan, SamplingDecision, SpanProcessor, TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace';
 
 export class Poll {
+  private readonly ratio: TraceIdRatioBasedSampler;
+
   constructor(
     private readonly route: string,
     private readonly oneIn: number,
-  ) {}
+  ) {
+    this.ratio = new TraceIdRatioBasedSampler(1 / oneIn);
+  }
 
   isServedIn(request: ReadableSpan[]): boolean {
     return request.some((span) => span.attributes['http.route'] === this.route);
+  }
+
+  keeps(traceId: string): boolean {
+    return this.ratio.shouldSample(ROOT_CONTEXT, traceId).decision !== SamplingDecision.NOT_RECORD;
+  }
+
+  mark(server: ReadableSpan): void {
+    server.attributes['SampleRate'] = this.oneIn;
   }
 }
 
@@ -32,8 +44,12 @@ export class PollSampling implements SpanProcessor {
       return;
     }
     this.held.delete(traceId);
-    if (this.polls.some((poll) => poll.isServedIn(request))) {
-      return;
+    const poll = this.polls.find((served) => served.isServedIn(request));
+    if (poll) {
+      if (!poll.keeps(traceId)) {
+        return;
+      }
+      poll.mark(span);
     }
     request.forEach((ended) => this.next.onEnd(ended));
   }
