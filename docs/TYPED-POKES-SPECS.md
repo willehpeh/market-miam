@@ -1,7 +1,8 @@
 # Typed pokes: specs
 
 Temporary: deleted when typed pokes land (`NEXT_BEHAVIOURS.md`, *Code quality*, item 12). Grilled 2026-12-23.
-Nothing is built but its pin, the live-rebuild scenario below.
+Built on the branch `claude/dreamy-euler-k7zsh7`, not landed: *Found while building* and *Measured* below are
+for the owner before the word to land.
 
 ## Why
 
@@ -108,10 +109,46 @@ Kept passing unchanged, as the net: the health specs; the lag measurement's spec
 existing rows; the container specs for a handler and its checkpoint committing together; every scenario, the live
 rebuild included.
 
+## Found while building
+
+For the owner, none of it in the decisions:
+
+- **A tick whose read of the stored checkpoints fails is for everyone.** Built as the cautious default, test-first:
+  every subscription then polls and fails as on today's backstop, so the health route still sees an unreachable
+  store. The other choice: skip that tick, the health route then blind to the outage for up to five minutes.
+- **A run's advance has no transaction of its own**: one statement where a transaction was three. A handled event
+  keeps its handler's transaction.
+- **The ticks are shared among the subscriptions, the leading poke is each one's own.** One read a tick needs one
+  timer; a failed poll's retry still polls at once on its fresh leading poke, as it did.
+- **A subscription that does not handle an event's type passes it at the next tick**, not when it is recorded: in a
+  minute with events, every such subscription polls once, about 5 statements each, whatever the number of events.
+- **Order built**: 1, 2, 3, 6, 4, a notification naming no type (decision 3), 5, 8 with 7 pinned inside it, the
+  failed read, 9, 10, 13, 11, 12, then the Postgres profile's wiring. Pins, passing as written and shown red by
+  breaking the code: 2, 5, 7, 10, 11's first half, 12.
+- **Spies, where the requirement is a number of calls**: `SpyCheckpoint` for specs 1 and 2, `SpyCheckpoints` for
+  spec 11's one read a tick.
+- **Names chosen, to question**: `Poke.forType`, `Poke.forEveryone`, `Poke.forThoseBehind`, `poke.wakes(name,
+  handler)`; `Checkpoints` for the port that reads every stored checkpoint, `progress()` its one read, `Progress`
+  what it answers, `progress.isBehind(name)`; `PollSchedule.pokedWithTicks`; migration `0041_events_notify_type`.
+
+## Measured
+
+On the throwaway Postgres, 2026-12-23, `log_statement = 'all'`: one api instance on the production graph without
+Ordering, 10 subscriptions, 20 dishes added one at a time, each one event handled by one subscription.
+
+| | `main` | the branch |
+|---|---|---|
+| statements while the dishes are added | 1550 | 281 |
+| of which the commands' own, 6 a dish | 120 | 120 |
+| the subscriptions', an event | 71.5 | 8 |
+| the two ticks after | 0 | 56: 2 reads, and 9 subscriptions passing the run of 20 in one advance each |
+
+So 7 statements a subscription an event before, as counted from the code; 8 an event after for the one that
+handles it, and about 6 a subscription once a minute for the others.
+
 ## Before it lands
 
-Not a spec: the statements per event counted on the throwaway Postgres, before and after, so that the saving is a
-measurement. Then the owner's word.
+The owner's word.
 
 ## When it lands
 

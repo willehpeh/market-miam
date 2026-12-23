@@ -6,14 +6,11 @@ export class PostgresCheckpoints implements Checkpoints {
   constructor(private readonly db: Queryable) {}
 
   async progress(): Promise<Progress> {
-    const { rows } = await this.db.query<{ head: string; subscription_name: string | null; position: string | null }>(
-      `SELECT log.head, checkpoints.subscription_name, checkpoints.position
-         FROM (SELECT COALESCE(MAX(global_position), 0) AS head FROM events) log
-         LEFT JOIN checkpoints ON true`,
+    const { rows } = await this.db.query<{ head: string; positions: Record<string, number> }>(
+      `SELECT (SELECT COALESCE(MAX(global_position), 0) FROM events) AS head,
+              COALESCE((SELECT json_object_agg(subscription_name, position) FROM checkpoints), '{}') AS positions`,
     );
-    return new Progress(
-      Number(rows[0].head),
-      new Map(rows.flatMap((row) => (row.subscription_name === null ? [] : [[row.subscription_name, Number(row.position)]]))),
-    );
+    const [{ head, positions }] = rows;
+    return new Progress(Number(head), new Map(Object.entries(positions)));
   }
 }
