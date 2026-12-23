@@ -21,6 +21,16 @@ export class LeftOffVariants {
     return this._dishes.length === 0;
   }
 
+  equals(other: LeftOffVariants): boolean {
+    return this._dishes.length === other._dishes.length
+      && this._dishes.every(dish => other.leavesOffAll(dish));
+  }
+
+  private leavesOffAll({ itemId, variantIds }: LeftOffDish): boolean {
+    const mine = this._dishes.find(dish => dish.itemId.equals(itemId))?.variantIds ?? [];
+    return mine.length === variantIds.length && variantIds.every(variantId => mine.some(candidate => candidate.equals(variantId)));
+  }
+
   value(): Record<string, string[]> {
     return Object.fromEntries(this._dishes.map(dish => [dish.itemId.value(), dish.variantIds.map(variantId => variantId.value())]));
   }
