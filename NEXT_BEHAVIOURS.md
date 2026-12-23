@@ -63,9 +63,10 @@ As of 2026-12-21.
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* the vendor's counter board, the live screen on a tablet in landscape: decided through mock-ups on 2026-12-22 and
-  23, specs written, next to build (`docs/COUNTER-BOARD-SPECS.md`, mock-ups in `docs/design/counter-board/`). About
-  twenty cycles, vendor app only. To look at meanwhile: the other screens' 640 px cap
+* left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+  landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a small
+  iPad, none ever checked in a real browser; whether "Prête" should be recorded and told to the customer; whether a
+  ready row should offer "Remis sans code"; the other screens' 640 px cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
