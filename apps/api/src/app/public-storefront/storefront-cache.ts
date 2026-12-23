@@ -21,6 +21,11 @@ export class StorefrontCache implements Storefronts {
     }
     const answer = this.storefronts.at(subdomain);
     this.cached.set(subdomain, { answer, until: now.plusMinutes(SECONDS_CACHED / 60) });
-    return answer;
+    return answer.then((storefront) => {
+      if (storefront?.status !== 'published') {
+        this.cached.delete(subdomain);
+      }
+      return storefront;
+    });
   }
 }
