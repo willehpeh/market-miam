@@ -5,18 +5,19 @@ import { Poll, PollSampling } from './poll-sampling';
 const AMONG_THE_ONE = '00000000000000000000000000000001';
 const AMONG_THE_NINETEEN = 'ffffffff000000000000000000000000';
 const CALLER = '00000000000000aa';
+const RECEIVED = new Date('2026-12-23T10:00:00Z');
 
-type Request = { route: string; traceId?: string; status?: number };
+type Request = { route: string; traceId?: string; status?: number; tookMs?: number };
 
 class TracedRequests {
   constructor(private readonly tracer: Tracer) {}
 
-  serve({ route, traceId = AMONG_THE_NINETEEN, status = 200 }: Request): void {
+  serve({ route, traceId = AMONG_THE_NINETEEN, status = 200, tookMs = 20 }: Request): void {
     const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
-    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER }, caller);
+    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER, startTime: RECEIVED }, caller);
     this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server)).end();
     server.setAttribute('http.response.status_code', status);
-    server.end();
+    server.end(new Date(RECEIVED.getTime() + tookMs));
   }
 }
 
@@ -37,7 +38,7 @@ describe('PollSampling', () => {
   });
 
   it('passes on nothing of a healthy, fast poll among the nineteen', () => {
-    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN });
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, tookMs: 500 });
 
     expect(exported()).toEqual([]);
   });
