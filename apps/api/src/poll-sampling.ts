@@ -45,7 +45,7 @@ export class PollSampling implements SpanProcessor {
     }
     this.held.delete(traceId);
     const poll = this.polls.find((served) => served.isServedIn(request));
-    if (poll) {
+    if (poll && Number(span.attributes['http.response.status_code']) < 400) {
       if (!poll.keeps(traceId)) {
         return;
       }
