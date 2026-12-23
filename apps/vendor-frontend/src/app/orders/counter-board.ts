@@ -65,6 +65,43 @@ import { Now } from '../core/now';
           </ul>
         </section>
       }
+      @if (handedOver().length) {
+        <button type="button" class="mt-auto min-h-11 self-start bg-transparent p-0 text-sm font-bold tracking-wide text-muted uppercase" (click)="openHandedOver(handedOverOrders)">
+          Remises · {{ handedOver().length }} ›
+        </button>
+      }
+      <dialog #handedOverOrders aria-labelledby="handed-over-heading" (close)="handedOverOpen.set(false)" class="m-auto max-h-[calc(100dvh-4rem)] w-full max-w-xl rounded-3xl bg-surface backdrop:bg-ink/40">
+        <div class="flex flex-col gap-4 p-5">
+          <div class="flex items-center justify-between">
+            <h2 id="handed-over-heading" class="text-xl font-bold text-ink">Remises · {{ handedOver().length }}</h2>
+            <button type="button" class="quiet" (click)="closeHandedOver(handedOverOrders)">Fermer</button>
+          </div>
+          @for (order of handedOver(); track order.orderId()) {
+            <article class="flex items-start gap-4 border-t border-line pt-3">
+              <div class="min-w-0 grow">
+                <h3 class="text-xl font-bold text-ink">
+                  n° {{ order.number() }}
+                  @if (order.customerName(); as name) {
+                    · {{ name }}
+                  }
+                </h3>
+                <ul class="text-ink-soft">
+                  @for (line of order.lines(); track $index) {
+                    <li>{{ line.quantity }} × {{ line.name }}</li>
+                  }
+                </ul>
+              </div>
+              <div class="shrink-0 text-right">
+                <p class="text-lg font-bold text-ink">{{ order.total().label() }}</p>
+                <p class="text-sm text-muted">{{ order.collectedAt() }}</p>
+                @if (order.wasCollectedWithoutCode()) {
+                  <p class="mt-1 rounded-pill bg-warn-soft px-3 py-1 text-sm font-bold text-warn">sans code</p>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </dialog>
     </aside>
     @for (order of incoming(); track order.orderId()) {
       <div class="absolute inset-0 z-10 grid place-items-center bg-ink/40">
@@ -155,8 +192,24 @@ export class CounterBoard {
   private readonly askedFor = signal<string | undefined>(undefined);
   protected readonly incoming = computed(() => {
     const shown = this.requests().find((order) => order.orderId() === this.askedFor()) ?? this.requests().find((order) => !this.leftForLater().includes(order.orderId()));
-    return shown && !this.busy() ? [shown] : [];
+    return shown && !this.busy() && !this.handedOverOpen() ? [shown] : [];
   });
+  protected readonly handedOver = computed(() =>
+    this.listedOrders()
+      .filter((order) => order.wasCollected())
+      .sort((order, other) => order.newestHandedOverFirst(other)),
+  );
+  protected readonly handedOverOpen = signal(false);
+
+  protected openHandedOver(handedOverOrders: HTMLDialogElement): void {
+    handedOverOrders.showModal();
+    this.handedOverOpen.set(true);
+  }
+
+  protected closeHandedOver(handedOverOrders: HTMLDialogElement): void {
+    handedOverOrders.close();
+    this.handedOverOpen.set(false);
+  }
 
   protected show(order: ListedOrder): void {
     this.askedFor.set(order.orderId());
