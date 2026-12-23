@@ -1,20 +1,11 @@
-import { Checkpoint, InMemoryCheckpoint, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { Checkpoints, checkpointsContract, Progress } from './checkpoints.contract';
-
-class InMemoryCheckpoints implements Checkpoints {
-  named(name: string): Checkpoint {
-    return new InMemoryCheckpoint(name);
-  }
-
-  progress(): Promise<Progress> {
-    return Promise.resolve({ isBehind: () => false });
-  }
-}
+import { InMemoryCheckpoints, InMemoryEventStore } from '@market-miam/event-sourcing';
+import { checkpointsContract } from './checkpoints.contract';
 
 checkpointsContract('InMemoryCheckpoints', () => {
-  const checkpoints = new InMemoryCheckpoints();
+  const store = new InMemoryEventStore();
+  const checkpoints = new InMemoryCheckpoints(store);
   return {
-    writer: new InMemoryEventStore(),
+    writer: store,
     checkpointNamed: (name) => checkpoints.named(name),
     checkpoints,
   };
