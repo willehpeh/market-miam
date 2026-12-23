@@ -1,14 +1,8 @@
 import { ConfigService } from '@nestjs/config';
-import { Clock } from '@market-miam/common';
 import { FakeClock } from '../testing/fake-clock';
 import { FakeStorefronts } from './fake-storefronts';
 import { published } from './published-storefront.builder';
-import { StorefrontCache } from './storefront-cache';
-import { Storefronts } from './storefronts';
-
-function storefrontsFor(_: ConfigService, queried: Storefronts, clock: Clock): Storefronts {
-  return new StorefrontCache(queried, clock);
-}
+import { storefrontsFor } from './storefronts.factory';
 
 describe('storefrontsFor', () => {
   const readAgainAtOnceAfterAChange = async (nodeEnv: string | undefined) => {
