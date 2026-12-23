@@ -52,7 +52,8 @@ now; a collector and tail-based sampling are deferred (DEFERRED.md).
   follows the request's verdict; a renamed attribute fails toward keeping
   every poll, and one spec holds the processor to the real instrumentation.
   A request is known by its trace: two requests of one trace served at once
-  would be sampled as one, and no caller sends `traceparent`. The 500 ms is
+  share an entry that is then never removed (found 2026-12-23, in the
+  backlog). No caller of ours sends `traceparent`, but any caller may. The 500 ms is
   an estimate, to retune from the three routes' P99. Rejected: head
   sampling by path, which drops failed and slow polls with the rest; a
   collector's `tail_sampling`, a second service that writes no sample rate
