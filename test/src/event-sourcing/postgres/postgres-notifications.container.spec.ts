@@ -3,9 +3,11 @@ import { Client, type PoolClient } from 'pg';
 import {
   DomainEvent,
   ListenStatus,
+  Poke,
   PostgresEventStore,
   PostgresNotifications,
 } from '@market-miam/event-sourcing';
+import { FakeEventHandler } from '../fake-event-handler';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
 let pg: PostgresHarness;
@@ -41,16 +43,19 @@ describe('events NOTIFY trigger', () => {
 describe('PostgresNotifications', () => {
   let notifications: PostgresNotifications;
   let pokes: number;
+  let received: Poke[];
   let subscription: { unsubscribe(): void };
 
   beforeEach(async () => {
     pokes = 0;
+    received = [];
     notifications = new PostgresNotifications(
       () => new Client({ connectionString: pg.connectionString }),
       50,
     );
-    subscription = notifications.notifications().subscribe(() => {
+    subscription = notifications.notifications().subscribe((poke) => {
       pokes++;
+      received.push(poke);
     });
     await notifications.start();
   });
@@ -65,6 +70,14 @@ describe('PostgresNotifications', () => {
 
     await waitUntil(() => pokes >= 1);
     expect(pokes).toBe(1);
+  });
+
+  it('pokes only the subscriptions that handle the type of the event appended', async () => {
+    await append('Thing');
+    await waitUntil(() => pokes >= 1);
+
+    const woken = ['Thing', 'Other'].filter((type) => received[0].wakes('a-subscription', new FakeEventHandler([type])));
+    expect(woken).toEqual(['Thing']);
   });
 
   it('re-establishes LISTEN after the connection is terminated', async () => {
