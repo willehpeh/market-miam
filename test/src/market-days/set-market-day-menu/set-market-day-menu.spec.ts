@@ -51,6 +51,17 @@ describe('Set Market Day Menu', () => {
     ]);
   });
 
+  it('records a change to the formats left off alone', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    given(SATURDAY, menuSet(SATURDAY, 'pizza'));
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: { itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY } }),
+    ]);
+  });
+
   it('raises nothing when the menu is unchanged', async () => {
     given(SATURDAY, menuSet(SATURDAY, 'item-1', 'item-2'));
 
