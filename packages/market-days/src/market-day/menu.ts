@@ -1,4 +1,4 @@
-import { ItemId } from '../catalogue';
+import { ItemId, VariantId } from '../catalogue';
 import { LeftOffVariants } from './left-off-variants';
 
 export class Menu {
@@ -12,6 +12,10 @@ export class Menu {
 
   includes(itemId: ItemId): boolean {
     return this._itemIds.some(candidate => candidate.equals(itemId));
+  }
+
+  confirmOffers(itemId: ItemId, variantId: VariantId): void {
+    this._leftOff.confirmKeeps(itemId, variantId);
   }
 
   equals(other: Menu): boolean {

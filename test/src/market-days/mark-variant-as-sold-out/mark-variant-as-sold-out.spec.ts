@@ -1,11 +1,9 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, MarketDayClosedError, MarketDayNotTodayError, ItemNotPlannedError, NoSuchItemError, UnknownVariantError } from '@market-miam/market-days';
+import { DishWithoutVariantsError, MarkVariantAsSoldOut, MarkVariantAsSoldOutHandler, MarketDayClosedError, MarketDayNotTodayError, ItemNotPlannedError, NoSuchItemError, UnknownVariantError, VariantNotPlannedError } from '@market-miam/market-days';
 import { marketDayHarness } from '../market-day-harness';
 import { dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 import { closed, menuSet, menuSetLeavingOff, variantSoldOut } from '../market-day-events';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
-
-class VariantNotPlannedError extends Error {}
 
 describe('Mark Variant As Sold Out', () => {
   let store: InMemoryEventStore;
