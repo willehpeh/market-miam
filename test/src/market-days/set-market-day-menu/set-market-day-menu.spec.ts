@@ -12,12 +12,8 @@ import { marketDayHarness, scheduledOn } from '../market-day-harness';
 import { closed, menuSet } from '../market-day-events';
 import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
 
-type LeavingFormatsOff = ConstructorParameters<typeof SetMarketDayMenu>[0] & { leftOffVariantIds: Record<string, string[]> };
-
-const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu => {
-  const params: LeavingFormatsOff = { vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY };
-  return new SetMarketDayMenu(params);
-};
+const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu =>
+  new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY });
 
 describe('Set Market Day Menu', () => {
   let store: InMemoryEventStore;
