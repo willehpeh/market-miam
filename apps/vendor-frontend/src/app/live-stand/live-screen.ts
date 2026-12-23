@@ -46,7 +46,7 @@ import { Viewport } from '../core/viewport';
       </mm-card>
     } @else if (today(); as marketDay) {
       <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'">
-        <header class="mx-auto flex items-center gap-2 py-3 pr-4 pl-2" [class]="onBoard() ? '' : 'max-w-4xl'">
+        <header class="relative mx-auto flex items-center gap-2 py-3 pr-4 pl-2" [class]="onBoard() ? '' : 'max-w-4xl'">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
               <path d="M9.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l192 192c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L77.3 256 246.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-192 192z" />
@@ -70,6 +70,14 @@ import { Viewport } from '../core/viewport';
           }
           @if (offersPause()) {
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
+          }
+          @if (onBoard()) {
+            <button type="button" class="quiet size-10 shrink-0 p-0 text-xl" aria-label="Autres actions" [attr.aria-expanded]="otherActionsOpen()" (click)="otherActionsOpen.set(!otherActionsOpen())">⋯</button>
+            @if (otherActionsOpen()) {
+              <div class="absolute top-full right-4 z-30 w-80 rounded-card border border-line bg-surface px-4 pb-4 shadow-frame">
+                <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+              </div>
+            }
           }
         </header>
         @if (takesOrders() && !onBoard()) {
@@ -123,7 +131,7 @@ import { Viewport } from '../core/viewport';
                 <h2 id="dishes-heading" class="text-xl font-bold text-ink">Plats</h2>
                 <button type="button" class="quiet" (click)="openOrders()">Fermer</button>
               </div>
-              <ng-container [ngTemplateOutlet]="dishesAndClosing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+              <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
             </aside>
           }
           <p aria-live="polite" class="sr-only">{{ note() }}</p>
@@ -144,13 +152,14 @@ import { Viewport } from '../core/viewport';
             <mm-closed-notice />
           }
 
-          <ng-container [ngTemplateOutlet]="dishesAndClosing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+          <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+          <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
 
           <p aria-live="polite" class="sr-only">{{ note() }}</p>
         </div>
       }
 
-      <ng-template #dishesAndClosing let-marketDay>
+      <ng-template #dishes let-marketDay>
         @if (showsDishes()) {
           <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
             <ul class="mt-6 space-y-2">
@@ -202,6 +211,9 @@ import { Viewport } from '../core/viewport';
           </a>
         }
 
+      </ng-template>
+
+      <ng-template #closing let-marketDay>
         @if (!marketDay.isAfterHours()) {
           @if (marketDay.isClosed()) {
             <mm-reopen-stand (reopen)="reopenStand()" />
@@ -250,6 +262,7 @@ export class LiveScreen {
 
   readonly dishesOpen = signal(false);
   protected readonly keypadOpen = signal(false);
+  protected readonly otherActionsOpen = signal(false);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   protected readonly ordersUnread = this.orders.failed(this.marketId);
