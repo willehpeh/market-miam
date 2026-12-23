@@ -24,4 +24,12 @@ describe('PollSampler', () => {
   it('drops the other nineteen polls', () => {
     expect(sample(AMONG_THE_NINETEEN, '/api/orders/today').decision).toBe(SamplingDecision.NOT_RECORD);
   });
+
+  it('drops the other nineteen polls of a path with a parameter, whatever it names', () => {
+    const storefrontReads = new PollSampler('/api/public/storefront/:subdomain', 20);
+
+    const { decision } = storefrontReads.shouldSample(ROOT_CONTEXT, AMONG_THE_NINETEEN, 'GET', SpanKind.SERVER, { 'url.path': '/api/public/storefront/acme' });
+
+    expect(decision).toBe(SamplingDecision.NOT_RECORD);
+  });
 });
