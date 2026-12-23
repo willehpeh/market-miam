@@ -1683,5 +1683,94 @@ describe('LiveScreen', () => {
       expect(page.queryAlert(page.newOrders())).toBeInTheDocument();
       expect(page.acknowledge(page.newOrders()).queryAlert(page.newOrders())).toBeNull();
     });
+
+    const openWideWithBourguignon = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({
+        marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
+        catalogue: catalogueOf(item('item-1', 'Bourguignon')),
+        paymentAccount: takingOrders(),
+        orders,
+        viewport: new FakeViewport().widen(),
+      });
+
+    it('keeps its dishes away until Plats opens them, with the way to the menu’s editor', async () => {
+      const page = await openWideWithBourguignon();
+      expect(page.queryDish('Bourguignon')).toBeNull();
+
+      page.openDishes();
+
+      expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
+      expect(within(page.dishesDrawer()).getByRole('link', { name: 'Modifier le menu' })).toBeInTheDocument();
+    });
+
+    it('counts on Plats the dishes sold out', async () => {
+      const page = await openWideWithBourguignon();
+
+      page.openDishes().markSoldOut('Bourguignon');
+
+      expect(page.dishesButton()).toHaveTextContent(/1/);
+    });
+
+    it('closes its dishes on their Fermer', async () => {
+      const page = await openWideWithBourguignon();
+
+      page.openDishes().closeDishes();
+
+      expect(page.queryDish('Bourguignon')).toBeNull();
+    });
+
+    it('holds a request back while its dishes are open, and shows it once they are closed', async () => {
+      const page = await openWideWithBourguignon(todaysOrders({ number: 14 }));
+
+      page.answerLater().openDishes().showRequest(14);
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeDishes().orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    const twoHandedOver = (...others: Partial<ListedOrderView>[]): FakeOrdersFacade =>
+      todaysOrders({ orderId: 'order-11', number: 11, state: 'collected', collectedAt: '12:10' }, { orderId: 'order-12', number: 12, state: 'collected-without-code', collectedAt: '12:20' }, ...others);
+
+    it('opens from Remises the orders handed over, the newest first, saying which went without a code', async () => {
+      const page = await openWide(twoHandedOver());
+
+      page.openHandedOver();
+
+      expect(page.orderNumbers(page.handedOverDialog())).toEqual(['12', '11']);
+      expect(within(page.handedOverDialog()).getAllByRole('article').map((order) => /sans code/.test(order.textContent ?? ''))).toEqual([true, false]);
+    });
+
+    it('holds a request back while the orders handed over are open, and shows it once they are closed', async () => {
+      const page = await openWide(twoHandedOver({ orderId: 'order-14', number: 14 }));
+
+      page.answerLater().openHandedOver().showRequest(14);
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeHandedOver().orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('keeps its tabs, and the way to reopen, once the stall is closed', async () => {
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', closed: true })), paymentAccount: takingOrders(), viewport: new FakeViewport().widen() });
+
+      expect(page.queryBoard()).toBeNull();
+      expect(page.queryReopenStandButton()).toBeInTheDocument();
+    });
+
+    it('turns from its tabs to its board, and back, as the screen widens and narrows', async () => {
+      const viewport = new FakeViewport();
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), viewport });
+
+      viewport.widen();
+      expect(page.detectChanges().queryBoard()).toBeInTheDocument();
+      viewport.narrow();
+      expect(page.detectChanges().queryBoard()).toBeNull();
+      expect(screen.queryByRole('tablist')).toBeInTheDocument();
+    });
+
+    it('keeps today’s dishes, with no board, for a vendor who takes no orders', async () => {
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), viewport: new FakeViewport().widen() });
+
+      expect(page.queryBoard()).toBeNull();
+    });
   });
 });
