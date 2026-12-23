@@ -54,6 +54,9 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
+* left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
+  the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
+  "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
 * left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
 * left from the storefront's redesign (landed 2026-12-22), for the owner: the parallax to judge by eye on a phone; the
@@ -68,10 +71,16 @@ As of 2026-12-21.
   with Refuser and Accepter (one tap), the next one named under them; when none awaits, the code keypad, open (no
   tap), "Saisir un code" staying in the bar meanwhile; a tap on a row shows that order. The dishes behind a button
   in the bar. Rejected: tickets on a rail; a keypad always docked as a third zone; Accepter on the queue's rows.
-  Still open: whether the owner agrees the pane's two states; what a new order does while a code is being typed
-  (proposed: it waits, never taking the pane); what a tap on a row does and how to get back; where the dishes go;
-  how the screen learns it is wide (the viewport port went with the columns). To look at: the other screens' 640 px
-  cap
+  Superseded 2026-12-23, the vendor preparing after accepting: a counter board. A narrow left column (requests to
+  answer with their minutes left, a tally of dishes left to prepare, Remises); the main area the accepted orders as
+  tickets with their lines, oldest first, two across, each with "Prête" (on the screen only) and "Remis sans code";
+  tickets marked ready shrink to rows under the others, a pinned bar saying how many when they are off screen. A new
+  request takes the screen under the bar, which stays live, "1 sur 2" on its band, the next sliding in with its
+  buttons inert for a moment; it waits while the keypad, a code's panel or the dishes are open ("2 demandes en
+  attente" in the keypad) and returns after; "Plus tard" keeps it quiet. A fallen order stays in place as a red
+  notice until "Vu". The dishes behind a "Plats" button opening a drawer. Wide from 1024 px through a viewport
+  port. Twenty-one specs were listed in the session, not written down; the owner was exploring mock-ups step by
+  step and had not yet agreed the whole. To look at: the other screens' 640 px cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
@@ -85,8 +94,6 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-0. the storefront's explanation of ordering, being built (`docs/HOW-ORDERING-WORKS-SPECS.md`), with an order called a
-   "demande" until the stall accepts it
 1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
