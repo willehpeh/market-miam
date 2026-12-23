@@ -480,5 +480,16 @@ describe('MenuEditor', () => {
 
       expect(page.queryFormats(/Samoussas/)).toBeNull();
     });
+
+    it('prices each format at what this market charges for it', async () => {
+      const page = await MenuEditorPageObject.render({
+        marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })),
+        catalogue: catalogueOf(samoussas()),
+        prices: pricesOf({ 'market-1': { samoussas: { '12 pièces': 1000 } } }),
+      });
+
+      expect(page.formatRow(/Samoussas/, /6 pièces/)).toHaveTextContent('6,00');
+      expect(page.formatRow(/Samoussas/, /12 pièces/)).toHaveTextContent('10,00');
+    });
   });
 });
