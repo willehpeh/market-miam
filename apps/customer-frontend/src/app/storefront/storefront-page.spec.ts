@@ -645,6 +645,15 @@ describe('StorefrontPage', () => {
     expect(page.dish('Pizza')).toHaveTextContent('Pepperoni');
   });
 
+  it('opens a dish offered in one format alone with that format chosen, ready to add', async () => {
+    const page = await open(withPizzaInOneFormat(), new FakeOrderingFacade(true));
+
+    const sheet = page.openDish('Pizza');
+
+    expect(sheet.formatChoice('Pepperoni')).toBeChecked();
+    expect(sheet.button('Ajouter au panier · 12,00 €')).toBeInTheDocument();
+  });
+
   it('asks to choose a format, before one is chosen, in place of the quantity and the add button', async () => {
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true));
 
