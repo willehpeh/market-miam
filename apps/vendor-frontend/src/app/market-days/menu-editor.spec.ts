@@ -509,5 +509,14 @@ describe('MenuEditor', () => {
       expect(page.format(/Samoussas/, /12 pièces/)).not.toBeChecked();
       expect(page.format(/Samoussas/, /6 pièces/)).toBeChecked();
     });
+
+    it('saves a format ticked again as back on the menu', async () => {
+      const marketDays = marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve }));
+      const page = await MenuEditorPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /12 pièces/).save();
+
+      expect(marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: ['samoussas'] });
+    });
   });
 });
