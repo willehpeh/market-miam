@@ -13,14 +13,15 @@
  */
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-proto';
-import { ParentBasedSampler } from '@opentelemetry/sdk-trace';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { defaultResource, resourceFromAttributes } from '@opentelemetry/resources';
 import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
-import { PollSampler } from './poll-sampler';
+import { Poll } from './poll-sampling/poll';
+import { PollSampling } from './poll-sampling/poll-sampling';
 
 // RENDER_GIT_COMMIT is injected by Render at build and runtime; absent locally.
 // Stamped as a resource attribute for per-deploy comparison in Honeycomb.
@@ -28,8 +29,16 @@ import { PollSampler } from './poll-sampler';
 
 const sdk = new NodeSDK({
   resource: resourceWithAttributes(),
-  traceExporter: new OTLPTraceExporter(),
-  sampler: new ParentBasedSampler({ root: new PollSampler('/api/orders/today', 20) }),
+  spanProcessors: [
+    new PollSampling(
+      [
+        new Poll('/api/orders/today', 20),
+        new Poll('/api/public/storefront/:subdomain', 10),
+        new Poll('/api/public/storefront/:subdomain/orders/:marketId/:date/:orderId', 10),
+      ],
+      new BatchSpanProcessor({ exporter: new OTLPTraceExporter() }),
+    ),
+  ],
   instrumentations: [getNodeAutoInstrumentations()],
 });
 

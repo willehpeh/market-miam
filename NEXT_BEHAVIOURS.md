@@ -150,14 +150,11 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
 10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
-    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its runs head-sampled as the polls
-    are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time indexed, a day's
-    end re-armed when Market Days moves it (decided 2026-12-16)
+    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
+    healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
+    indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
 11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
-12. the three polls sampled once answered, in the api process: every red and every poll over 500 ms kept in full,
-    the healthy rest 1 in 20 for the vendor's and 1 in 10 for the customer's two, which are all traced today;
-    grilled, `docs/POLL-SAMPLING-SPECS.md`, its spec 9 open (decided 2026-12-23)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
@@ -204,16 +201,15 @@ allows.
 * per-event dead-lettering — on the first poison event (`docs/O11Y-PLAN.md`)
 * lock-free appends — above ~50 appends/s or a climbing p99; a capped high-water mark
 * per-type span attributes — on evidence (`docs/O11Y-PLAN.md`)
-* an OTel collector and tail-based sampling — when volume warrants
+* an OTel collector, and tail-based sampling beyond the polls' — when volume warrants
 * *Check out*'s attempt counts in Postgres — when the api runs a second instance (decided 2026-12-09)
 * a checkpoint conflict answered, not thrown — when `subscription-poll-failed` gets an alert (CLAUDE.md)
 * ops transport for `rebuild` — `docs/ADMIN-PLAN.md` slice 6
 * one api read per vendor app screen — when mobile load time shows in Honeycomb (ADR 0066)
-* the vendor's poll answered `304` when nothing changed, or its 5 seconds lengthened — when poll volume shows in
-  Honeycomb (decided 2026-12-05, the 5 seconds kept 2026-12-16)
-* the storefront's answer held per subdomain in the api for 15 to 30 seconds, its dozen queries paid once per stall
-  and no longer once per viewer each minute — when storefront reads or database load show in Honeycomb (found
-  2026-12-23)
+* the vendor's poll, every 15 seconds, answered `304` when nothing changed — when poll volume shows in Honeycomb
+  (decided 2026-12-05)
+* the storefront's cache shared between the api's instances, in a Redis-compatible store — when the api runs a
+  second instance, with the rate limits' counts (decided 2026-12-23)
 * the customer's order answered `304` by the day's position, its poll loading and decrypting the day's whole book
   until then; not a view, which would hold the collection code in plain — when order polls or database load show in
   Honeycomb (found 2026-12-23)

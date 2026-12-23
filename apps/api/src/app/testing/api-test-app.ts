@@ -25,6 +25,8 @@ import { VendorsModule } from '../vendors/vendors.module';
 import { OpsModule } from '../ops/ops.module';
 import { OrderingModule } from '../ordering/ordering.module';
 import { PublicStorefrontModule } from '../public-storefront/public-storefront.module';
+import { QueriedStorefronts } from '../public-storefront/queried-storefronts';
+import { Storefronts } from '../public-storefront/storefronts';
 import { orderPersonalData } from '../ordering/order-personal-data';
 import { CUSTOMER_DETAILS_SWEEP_TICKS } from '../ordering/customer-details-sweep';
 import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
@@ -72,6 +74,7 @@ export interface ApiTestOptions {
   payments?: Payments;
   customerEmails?: CustomerEmails;
   vendorEmails?: VendorEmails;
+  cachesStorefronts?: boolean;
 }
 
 export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilder {
@@ -87,6 +90,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     eventDestinations = new FakeEventDestinations(),
     customerEmails = new InMemoryCustomerEmails(),
     vendorEmails = new InMemoryVendorEmails(),
+    cachesStorefronts = false,
   } = options;
   const builder = Test.createTestingModule({
     imports: [
@@ -136,6 +140,9 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
   builder.overrideProvider(VendorEmails).useValue(vendorEmails);
   if (clock) {
     builder.overrideProvider(Clock).useValue(clock);
+  }
+  if (!cachesStorefronts) {
+    builder.overrideProvider(Storefronts).useFactory({ factory: (queried: QueriedStorefronts) => queried, inject: [QueriedStorefronts] });
   }
   return builder;
 }
