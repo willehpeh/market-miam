@@ -45,7 +45,8 @@ computation per stall per 30 seconds; with one or two viewers a stall there is a
    reads it again would get the cached answer, and a scenario retrying a read until it agrees would wait out its
    deadline. Spec 9 alone turns the cache on. The production-like harness of the scenarios caches nothing either:
    with the cache on, the two scenarios that erase a vendor waited out their deadline for her storefront to go.
-   The api run in development mode does cache: a local edit shows on the storefront up to 30 seconds late.
+   The api in development mode caches nothing either, so a local edit shows on the storefront at once:
+   `storefrontsFor` chooses by `NODE_ENV`, as the sign-in's verifier is chosen, and every other value caches.
 8. **Words**: cache, cached, a cache hit; never hold or held (the owner, 2026-12-23).
 9. **Names, to question**: `Storefronts`, what answers a subdomain, which the controller asks; `QueriedStorefronts`,
    today's controller body, computing the answer; `StorefrontCache`, wrapping it. One entry per published stall,
@@ -76,8 +77,8 @@ In the api:
 9. One wiring check through HTTP: a published storefront changed and read within 30 seconds answers as before, and
    after 30 seconds as changed.
 
-All nine are built. 4, 5, 6, the waiting read of 8 and the real-instrumentation spec passed as written and were
-shown red by breaking the code. On the built api in development mode, 201 reads of a published storefront in a few
+All nine are built, with two more for development mode. 4, 5, 6, the waiting read of 8, the real-instrumentation
+spec and the pin on every other `NODE_ENV` passed as written and were shown red by breaking the code. On the built api in development mode, 201 reads of a published storefront in a few
 seconds: every exported trace said `cache.hit` true and none ran the storefront's query.
 
 ## When it lands
