@@ -240,6 +240,28 @@ describe('storefront routes', () => {
     expect(TestBed.inject(Router).url).toBe('/');
   });
 
+  it('leads from the basket to the page explaining how ordering works, kept out of search engines', async () => {
+    await start(ACME_LIVE);
+    await navigateTo('/');
+    TestBed.inject(BasketFacade).add({ itemId: 'item-1', quantity: 1 });
+    await navigateTo('/panier');
+
+    await follow(screen.getByRole('link', { name: /^Comment ça marche/ }));
+
+    expect(TestBed.inject(Router).url).toBe('/comment-ca-marche');
+    expect(screen.queryAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
+  it('leads from the explanation to the stall’s CGV, and back to the storefront', async () => {
+    await start(ACME_LIVE);
+
+    await navigateTo('/comment-ca-marche');
+
+    expect(screen.getByRole('link', { name: 'conditions générales de vente' })).toHaveAttribute('href', '/conditions-generales-de-vente');
+    expect(screen.getByRole('link', { name: 'Acme Bakery' })).toHaveAttribute('href', '/');
+  });
+
   it('opens the CGV from the basket', async () => {
     await start(ACME_LIVE);
     await navigateTo('/');

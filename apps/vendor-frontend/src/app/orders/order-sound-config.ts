@@ -19,13 +19,13 @@ import { OrderSound } from './order-sound';
       } @else if (warning(); as warning) {
         <span id="order-sound-warning" class="grow font-bold">{{ warning }}</span>
       } @else {
-        <span class="grow">Son à chaque commande</span>
+        <span class="grow">Son à chaque demande</span>
       }
       <input
         type="checkbox"
         role="switch"
         class="relative h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-line-strong transition-colors before:absolute before:top-0.5 before:left-0.5 before:size-6 before:rounded-full before:bg-white before:transition-transform checked:bg-brand checked:before:translate-x-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-        aria-label="Son à chaque commande"
+        aria-label="Son à chaque demande"
         [attr.aria-describedby]="warning() ? 'order-sound-warning' : null"
         [checked]="!muted()"
         (change)="switchSound()"

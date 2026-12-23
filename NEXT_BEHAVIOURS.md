@@ -54,24 +54,18 @@ As of 2026-12-21.
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
   *Check out*'s rate limit
+* left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
+  the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
+  "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
 * left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
 * left from the storefront's redesign (landed 2026-12-22), for the owner: the parallax to judge by eye on a phone; the
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* the vendor's live screen on a tablet, on hold (owner, 2026-12-22). The three columns landed that day read as far
-  too busy and were taken off the same day, the tabs back at every width; so did orders beside dishes, two order columns with the dishes in a tab, and tabs at every width, all
-  being the phone's cards rearranged. Direction the owner liked, drawn from scratch: a queue and a detail. Left, a
-  narrow queue of rows (number, first name, dish count and total, minutes left or payment state), À répondre above
-  À remettre, Remises folded. Right, one pane: while an order awaits an answer, the oldest one by itself, large,
-  with Refuser and Accepter (one tap), the next one named under them; when none awaits, the code keypad, open (no
-  tap), "Saisir un code" staying in the bar meanwhile; a tap on a row shows that order. The dishes behind a button
-  in the bar. Rejected: tickets on a rail; a keypad always docked as a third zone; Accepter on the queue's rows.
-  Still open: whether the owner agrees the pane's two states; what a new order does while a code is being typed
-  (proposed: it waits, never taking the pane); what a tap on a row does and how to get back; where the dishes go;
-  how the screen learns it is wide (the viewport port went with the columns). To look at: the other screens' 640 px
-  cap
+* the vendor's counter board, the live screen on a tablet in landscape: decided through mock-ups on 2026-12-22 and
+  23, specs written, next to build (`docs/COUNTER-BOARD-SPECS.md`, mock-ups in `docs/design/counter-board/`). About
+  twenty cycles, vendor app only. To look at meanwhile: the other screens' 640 px cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`

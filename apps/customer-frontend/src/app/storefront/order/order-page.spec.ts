@@ -149,6 +149,15 @@ describe('OrderPage', () => {
     expect(page.offersTheCancel()).toBe(offered);
   });
 
+  it.each([
+    ['while the answer is awaited', AWAITING_ANSWER, 1],
+    ['no more once the order is paid', PAID, 0],
+  ] as const)('leads to the explanation of ordering %s', async (_, held, ways) => {
+    const page = await open(new FakeOrderFacade().holding(held));
+
+    expect(page.waysToTheExplanation()).toBe(ways);
+  });
+
   it('offers the cancel after the order’s lines', async () => {
     const page = await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
 

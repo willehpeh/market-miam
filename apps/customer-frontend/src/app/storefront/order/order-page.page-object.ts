@@ -54,12 +54,16 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return steps ? within(steps).getAllByRole('listitem') : [];
   }
 
+  waysToTheExplanation(): number {
+    return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/comment-ca-marche').length;
+  }
+
   waysBackToTheStorefront(): number {
     return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
   }
 
   startCancelling(): this {
-    return this.press(screen.getByRole('button', { name: 'Annuler la commande' })).detectChanges();
+    return this.press(screen.getByRole('button', { name: 'Annuler la demande' })).detectChanges();
   }
 
   confirmTheCancel(): this {
@@ -67,7 +71,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   keepTheOrder(): this {
-    return this.press(screen.getByRole('button', { name: 'Garder ma commande' })).detectChanges();
+    return this.press(screen.getByRole('button', { name: 'Garder ma demande' })).detectChanges();
   }
 
   asksToConfirmTheCancel(): boolean {
@@ -79,12 +83,12 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   offersTheCancel(): boolean {
-    return screen.queryByRole('button', { name: 'Annuler la commande' }) !== null;
+    return screen.queryByRole('button', { name: 'Annuler la demande' }) !== null;
   }
 
   offersTheCancelAfterTheLines(): boolean {
     const lines = screen.getByRole('list', { name: 'Votre commande' });
-    const cancel = screen.getByRole('button', { name: 'Annuler la commande' });
+    const cancel = screen.getByRole('button', { name: 'Annuler la demande' });
     return (lines.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   }
 

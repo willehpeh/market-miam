@@ -11,7 +11,7 @@ export class OrderPaidEmail implements EmailWords {
     this.page = new EmailPage(
       'Commande acceptée',
       [
-        new Paragraph(`${stall.name} a accepté votre commande pour ${new DayAtMarket(date, stall.market).value()}. Votre carte est débitée.`),
+        new Paragraph(`${stall.name} a accepté votre demande pour ${new DayAtMarket(date, stall.market).value()}. Votre carte est débitée.`),
         new CodeBlock('Votre code de retrait', code),
         new Paragraph(`Montrez ce code au stand de ${stall.name} pour retirer votre commande.`),
       ],

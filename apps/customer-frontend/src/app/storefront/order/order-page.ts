@@ -21,7 +21,7 @@ import { OrderFacade } from './order.facade';
       <app-back-to-storefront-header [name]="vendor" />
       <div class="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-5 lg:py-10">
         @if (cancelTooLate()) {
-          <app-alert>Trop tard pour annuler : votre commande a changé entre-temps.</app-alert>
+          <app-alert>Trop tard pour annuler : votre demande a déjà reçu une réponse.</app-alert>
         }
         @if (cancelNotSent()) {
           <app-alert>L'annulation n'est pas partie. Vérifiez votre connexion, puis réessayez.</app-alert>
@@ -32,8 +32,8 @@ import { OrderFacade } from './order.facade';
         @switch (frame()) {
           @case ('sending') {
             <section class="flex flex-col gap-2 rounded-card bg-surface px-5 py-6 text-center shadow-soft">
-              <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">Commande en route</h1>
-              <p class="text-base text-ink">Votre commande part chez {{ vendor }}.</p>
+              <h1 class="text-2xl font-bold tracking-tight text-ink lg:text-3xl">Demande en route</h1>
+              <p class="text-base text-ink">Votre demande part chez {{ vendor }}.</p>
               <p class="text-sm text-ink-soft">Cette page se met à jour toute seule.</p>
             </section>
           }
@@ -49,6 +49,7 @@ import { OrderFacade } from './order.facade';
                 </p>
               }
               <p id="card-held" class="text-sm text-ink-soft">Votre carte est réservée, pas débitée : vous ne payez que si {{ vendor }} accepte.</p>
+              <a routerLink="/comment-ca-marche" queryParamsHandling="preserve" class="text-sm font-semibold text-brand underline">Comment ça marche</a>
             </section>
           }
           @case ('accepted') {
@@ -86,22 +87,22 @@ import { OrderFacade } from './order.facade';
             </app-order-outcome>
           }
           @case ('cancelled-by-you') {
-            <app-order-outcome tone="neutral" heading="Commande annulée" money="Rien n'a été débité.">
-              <p class="text-base text-ink">Vous avez annulé votre commande.</p>
+            <app-order-outcome tone="neutral" heading="Demande annulée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">Vous avez annulé votre demande.</p>
             </app-order-outcome>
           }
           @case ('not-taken') {
-            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
-              <p class="text-base text-ink">{{ vendor }} n'a pas pu prendre votre commande.</p>
+            <app-order-outcome tone="sorry" heading="Demande refusée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">{{ vendor }} n'a pas pu accepter votre demande.</p>
             </app-order-outcome>
           }
           @case ('sold-out') {
-            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
-              <p class="text-base text-ink">Un plat de votre commande vient d'être épuisé. Vous pouvez commander sans lui.</p>
+            <app-order-outcome tone="sorry" heading="Demande non envoyée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">Un plat de votre panier vient d'être épuisé. Vous pouvez commander sans lui.</p>
             </app-order-outcome>
           }
           @case ('ordering-closed') {
-            <app-order-outcome tone="sorry" heading="Commande annulée" money="Rien n'a été débité.">
+            <app-order-outcome tone="sorry" heading="Demande non envoyée" money="Rien n'a été débité.">
               <p class="text-base text-ink">{{ vendor }} ne prend plus de commandes pour l'instant.</p>
             </app-order-outcome>
           }
@@ -142,10 +143,10 @@ import { OrderFacade } from './order.facade';
           @if (confirmingTheCancel()) {
             <div class="flex flex-col gap-2">
               <button type="button" class="bg-danger py-3 text-base hover:bg-danger" [disabled]="cancelSending()" (click)="cancel()">Oui, annuler</button>
-              <button type="button" class="quiet" (click)="confirmingTheCancel.set(false)">Garder ma commande</button>
+              <button type="button" class="quiet" (click)="confirmingTheCancel.set(false)">Garder ma demande</button>
             </div>
           } @else {
-            <button type="button" class="self-center rounded-none bg-transparent p-2 text-base font-normal text-ink-soft underline shadow-none hover:bg-transparent active:bg-transparent" (click)="confirmingTheCancel.set(true)">Annuler la commande</button>
+            <button type="button" class="self-center rounded-none bg-transparent p-2 text-base font-normal text-ink-soft underline shadow-none hover:bg-transparent active:bg-transparent" (click)="confirmingTheCancel.set(true)">Annuler la demande</button>
           }
         }
         @if (leadsBack()) {

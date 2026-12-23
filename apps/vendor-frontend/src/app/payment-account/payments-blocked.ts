@@ -10,7 +10,7 @@ import { OpenStripe } from './open-stripe';
   template: `
     <div class="flex flex-col gap-1 rounded-card border border-danger bg-danger-soft px-4 py-3">
       <p class="font-bold text-ink">Les paiements sont bloqués sur votre compte Stripe.</p>
-      <p class="text-sm text-ink">Vous ne recevez plus de commandes. Celles déjà payées sont à remettre comme d’habitude.</p>
+      <p class="text-sm text-ink">Vous ne recevez plus de demandes. Celles déjà payées sont à remettre comme d’habitude.</p>
       <mm-open-stripe class="mt-2" [opening]="paymentAccount.openingStripe()" [failed]="paymentAccount.openingFailed()" (open)="paymentAccount.openStripe()" />
     </div>
   `,

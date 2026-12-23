@@ -11,7 +11,7 @@ import { OrderCard } from './order-card';
     @if (listedOrders().length) {
       @if (newOrders().length) {
         <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Nouvelles@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
+          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Demandes@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
           @for (order of newOrders(); track order.number()) {
             <mm-order-card [marketId]="marketId()" [order]="order" />
           }
@@ -46,7 +46,7 @@ import { OrderCard } from './order-card';
             <path d="M14 2.2C22.5-1.7 32.5-.3 39.6 5.8L80 40.4 120.4 5.8c9-7.7 22.3-7.7 31.2 0L192 40.4 232.4 5.8c9-7.7 22.2-7.7 31.2 0L304 40.4 344.4 5.8c7.1-6.1 17.1-7.5 25.6-3.6S384 14.6 384 24l0 464c0 9.4-5.5 17.9-14 21.8s-18.5 2.5-25.6-3.6l-40.4-34.6-40.4 34.6c-9 7.7-22.2 7.7-31.2 0l-40.4-34.6-40.4 34.6c-9 7.7-22.3 7.7-31.2 0L80 471.6 39.6 506.2c-7.1 6.1-17.1 7.5-25.6 3.6S0 497.4 0 488L0 24C0 14.6 5.5 6.1 14 2.2zM104 136c-13.3 0-24 10.7-24 24s10.7 24 24 24l176 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-176 0zM80 352c0 13.3 10.7 24 24 24l176 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-176 0c-13.3 0-24 10.7-24 24zm24-120c-13.3 0-24 10.7-24 24s10.7 24 24 24l176 0c13.3 0 24-10.7 24-24s-10.7-24-24-24l-176 0z" />
           </svg>
         </span>
-        <p class="text-lg leading-7 font-bold text-ink">Pas encore de commande</p>
+        <p class="text-lg leading-7 font-bold text-ink">Pas encore de demande</p>
       </div>
     }
   `,
