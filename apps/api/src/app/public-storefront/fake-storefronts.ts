@@ -13,10 +13,10 @@ export class FakeStorefronts implements Storefronts {
   }
 
   shows(subdomain: string, storefront: StorefrontAnswer): void {
-    this.shown.set(subdomain, storefront);
+    this.shown.set(subdomain.toLowerCase(), storefront);
   }
 
   at(subdomain: string): Promise<StorefrontAnswer | undefined> {
-    return this.reachable ? Promise.resolve(this.shown.get(subdomain)) : Promise.reject(new Error('unreachable'));
+    return this.reachable ? Promise.resolve(this.shown.get(subdomain.toLowerCase())) : Promise.reject(new Error('unreachable'));
   }
 }
