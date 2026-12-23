@@ -45,8 +45,8 @@ export class StoreMarketDayFacade implements MarketDayFacade {
     this.store.dispatch(LoadUnratedMarketDays());
   }
 
-  setMenu(marketId: string, date: string, itemIds: string[]): void {
-    this.store.dispatch(SetMarketDayMenu({ marketId, date, itemIds }));
+  setMenu(marketId: string, date: string, itemIds: string[], leftOffVariantIds?: Record<string, string[]>): void {
+    this.store.dispatch(SetMarketDayMenu({ marketId, date, itemIds, leftOffVariantIds }));
   }
 
   markSoldOut(marketId: string, date: string, itemId: string): void {

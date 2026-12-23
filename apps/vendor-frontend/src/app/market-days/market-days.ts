@@ -75,7 +75,7 @@ export abstract class MarketDays {
   abstract upcoming(): Observable<MarketDayView[]>;
   abstract unrated(): Observable<UnratedMarketDayView[]>;
   abstract day(marketId: string, date: string): Observable<MarketDayView>;
-  abstract setMenu(marketId: string, date: string, itemIds: string[]): Observable<void>;
+  abstract setMenu(marketId: string, date: string, itemIds: string[], leftOffVariantIds?: Record<string, string[]>): Observable<void>;
   abstract changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): Observable<void>;
   abstract changeVariantAvailability(marketId: string, date: string, itemId: string, variantId: string, soldOut: boolean): Observable<void>;
   abstract changeClosure(marketId: string, date: string, closed: boolean): Observable<void>;
