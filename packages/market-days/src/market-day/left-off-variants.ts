@@ -1,6 +1,5 @@
 import { Catalogue, ItemId, VariantId } from '../catalogue';
 import { ItemNotPlannedError } from './errors/item-not-planned.error';
-import { VariantNotPlannedError } from './errors/variant-not-planned.error';
 
 type LeftOffDish = { itemId: ItemId; variantIds: VariantId[] };
 
@@ -37,10 +36,8 @@ export class LeftOffVariants {
     }
   }
 
-  confirmKeeps(itemId: ItemId, variantId: VariantId): void {
-    if (this._dishes.some(dish => dish.itemId.equals(itemId) && dish.variantIds.some(leftOff => leftOff.equals(variantId)))) {
-      throw new VariantNotPlannedError();
-    }
+  leavesOff(itemId: ItemId, variantId: VariantId): boolean {
+    return this._dishes.some(dish => dish.itemId.equals(itemId) && dish.variantIds.some(leftOff => leftOff.equals(variantId)));
   }
 
   equals(other: LeftOffVariants): boolean {

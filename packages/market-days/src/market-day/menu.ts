@@ -14,8 +14,8 @@ export class Menu {
     return this._itemIds.some(candidate => candidate.equals(itemId));
   }
 
-  confirmOffers(itemId: ItemId, variantId: VariantId): void {
-    this._leftOff.confirmKeeps(itemId, variantId);
+  offers(itemId: ItemId, variantId: VariantId): boolean {
+    return this.includes(itemId) && !this._leftOff.leavesOff(itemId, variantId);
   }
 
   equals(other: Menu): boolean {

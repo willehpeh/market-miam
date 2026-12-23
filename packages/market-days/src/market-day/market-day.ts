@@ -18,7 +18,8 @@ import {
   MarketDayEndedError,
   MarketDayInThePastError,
   MarketDayNotFinishedError,
-  MarketDayNotTodayError
+  MarketDayNotTodayError,
+  VariantNotPlannedError
 } from './errors';
 import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
@@ -138,7 +139,9 @@ export class MarketDay extends Aggregate {
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
-    this._menu.confirmOffers(itemId, variantId);
+    if (!this._menu.offers(itemId, variantId)) {
+      throw new VariantNotPlannedError();
+    }
     if (this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
