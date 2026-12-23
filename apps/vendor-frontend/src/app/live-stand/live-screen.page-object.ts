@@ -263,6 +263,14 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('region', { name: /^à préparer/i });
   }
 
+  board(): HTMLElement {
+    return screen.getByRole('region', { name: /^à préparer/i });
+  }
+
+  tickets(): HTMLElement[] {
+    return within(this.board()).queryAllByRole('article');
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }

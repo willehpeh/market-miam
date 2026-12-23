@@ -1443,5 +1443,44 @@ describe('LiveScreen', () => {
       expect(page.queryBoard()).toBeInTheDocument();
       expect(screen.queryByRole('tablist')).toBeNull();
     });
+
+    it('lists the accepted orders on its board as tickets, the oldest accepted first', async () => {
+      const page = await openWide(
+        todaysOrders(
+          { orderId: 'order-13', number: 13, state: 'accepted', acceptedAt: '11:55' },
+          { orderId: 'order-14', number: 14 },
+          { orderId: 'order-12', number: 12, state: 'paid', acceptedAt: '11:50' },
+        ),
+      );
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '13']);
+    });
+
+    it('names on a ticket the customer who gave a name, and how many of each dish', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid', customerName: 'Léa', lines: [{ name: 'Rougail saucisses', quantity: 2 }] }));
+
+      expect(page.tickets()[0]).toHaveTextContent('Léa');
+      expect(page.tickets()[0]).toHaveTextContent('2 × Rougail saucisses');
+    });
+
+    it('offers to hand a paid ticket over without its code, never one whose payment is still passing', async () => {
+      const page = await openWide(todaysOrders({ orderId: 'order-12', number: 12, state: 'paid', acceptedAt: '11:50' }, { orderId: 'order-13', number: 13, state: 'accepted', acceptedAt: '11:55' }));
+
+      expect(page.tickets().map((ticket) => page.queryHandOverWithoutCodeButton(ticket) !== null)).toEqual([true, false]);
+    });
+
+    it('takes off its board a ticket handed over without its code', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid' }));
+
+      page.handOverWithoutCode(page.tickets()[0]).confirmHandOver();
+
+      expect(page.tickets()).toEqual([]);
+    });
+
+    it('says the stall is open while its board holds no order', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+
+      expect(within(page.board()).getByRole('status')).toBeInTheDocument();
+    });
   });
 });
