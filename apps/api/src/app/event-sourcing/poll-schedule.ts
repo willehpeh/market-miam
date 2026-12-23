@@ -27,7 +27,12 @@ export class PollSchedule {
   static pokedWithTicks(pokes: Observable<Poke>, checkpoints: Checkpoints, tickMs = 60_000): PollSchedule {
     const ticks = timer(0, tickMs).pipe(
       concatMap(async (tick) =>
-        tick % TICKS_BETWEEN_WAKING_EVERYONE === 0 ? Poke.forEveryone() : Poke.forThoseBehind(await checkpoints.progress()),
+        tick % TICKS_BETWEEN_WAKING_EVERYONE === 0
+          ? Poke.forEveryone()
+          : checkpoints.progress().then(
+              (progress) => Poke.forThoseBehind(progress),
+              () => Poke.forEveryone(),
+            ),
       ),
     );
     return new PollSchedule(merge(ticks, pokes));
