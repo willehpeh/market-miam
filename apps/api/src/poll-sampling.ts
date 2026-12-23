@@ -1,5 +1,8 @@
 import { ROOT_CONTEXT, SpanKind } from '@opentelemetry/api';
+import { hrTimeToMilliseconds } from '@opentelemetry/core';
 import { ReadableSpan, SamplingDecision, SpanProcessor, TraceIdRatioBasedSampler } from '@opentelemetry/sdk-trace';
+
+const SLOW_AFTER_MS = 500;
 
 export class Poll {
   private readonly ratio: TraceIdRatioBasedSampler;
@@ -45,7 +48,7 @@ export class PollSampling implements SpanProcessor {
     }
     this.held.delete(traceId);
     const poll = this.polls.find((served) => served.isServedIn(request));
-    if (poll && Number(span.attributes['http.response.status_code']) < 400) {
+    if (poll && Number(span.attributes['http.response.status_code']) < 400 && hrTimeToMilliseconds(span.duration) <= SLOW_AFTER_MS) {
       if (!poll.keeps(traceId)) {
         return;
       }
