@@ -19,6 +19,7 @@ export class StorefrontCache implements Storefronts {
     const now = this.clock.now();
     const cached = this.cached.get(subdomain);
     if (cached && now.isBefore(cached.until)) {
+      getRPCMetadata(context.active())?.span.setAttribute('cache.hit', true);
       return cached.answer;
     }
     getRPCMetadata(context.active())?.span.setAttribute('cache.hit', false);
