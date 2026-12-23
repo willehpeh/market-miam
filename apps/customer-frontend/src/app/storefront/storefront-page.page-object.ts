@@ -100,6 +100,10 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
     return screen.getByRole('button', { name: (accessibleName) => accessibleName.includes(name) });
   }
 
+  dishRow(name: string): HTMLElement {
+    return screen.getByRole('button', { name: new RegExp(`^${name}`) });
+  }
+
   openDish(name: string): ItemSheetPageObject {
     this.press(this.dish(name));
     return this.itemSheet;

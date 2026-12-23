@@ -91,6 +91,13 @@ const ACME_LIVE_WITH_PIZZA_BY_FORMAT: StorefrontViewModel = {
   ],
 };
 
+const withPizzaInOneFormat = (): StorefrontViewModel => {
+  const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
+  const [pizza] = market.items;
+  const variants = [PIZZA_FORMATS[1]];
+  return { ...ACME_LIVE_WITH_PIZZA_BY_FORMAT, upcomingMarkets: [{ ...market, items: [{ ...pizza, price: new PricePerVariant(variants), variants }] }] };
+};
+
 const withPizzaSoldOutIn = (format: string): StorefrontViewModel => {
   const market = ACME_LIVE_WITH_PIZZA_BY_FORMAT.upcomingMarkets[0];
   const [pizza] = market.items;
@@ -630,6 +637,12 @@ describe('StorefrontPage', () => {
     sheet.raiseQuantityTo(quantity);
 
     expect(sheet.button(`Ajouter au panier · ${total}`)).toBeInTheDocument();
+  });
+
+  it('names on its row the one format of a dish the day offers in one format alone', async () => {
+    const page = await open(withPizzaInOneFormat(), new FakeOrderingFacade(true));
+
+    expect(page.dishRow('Pizza')).toHaveTextContent('Pepperoni');
   });
 
   it('asks to choose a format, before one is chosen, in place of the quantity and the add button', async () => {
