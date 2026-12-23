@@ -5,6 +5,8 @@ import { OperatorTokenVerifier, TokenVerifier } from '@market-miam/auth';
 import { Migrations } from '../database/migrations';
 import { applicationOptions } from '../application-options';
 import { FakeSignedUploads, SignedUploads } from '../signed-uploads';
+import { QueriedStorefronts } from '../public-storefront/queried-storefronts';
+import { Storefronts } from '../public-storefront/storefronts';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
 import { SweepsByHand } from './sweeps-by-hand';
@@ -20,7 +22,8 @@ export type FakedTime = { clock: Clock; sweeps: SweepsByHand };
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as `auth0`; Cloudinary, which the
 // api only signs for; Stripe, as `stripe`; Brevo, as `brevo`; time, as the clock, and the sweeps' timers. Configuration
-// arrives as production's does, through the environment.
+// arrives as production's does, through the environment. Its storefronts are not cached: the clock stands still
+// between a scenario's steps, and a read retried until it agrees would never see past the cache.
 export class Production {
   private constructor(
     readonly app: INestApplication,
@@ -86,6 +89,8 @@ async function assemble(connectionString: string, auth0Issuer: string, stripeUrl
     .useValue(new FakeSignedUploads())
     .overrideProvider(Clock)
     .useValue(clock)
+    .overrideProvider(Storefronts)
+    .useFactory({ factory: (queried: QueriedStorefronts) => queried, inject: [QueriedStorefronts] })
     // startPostgres() has applied database/migrations already.
     .overrideProvider(Migrations)
     .useValue({})
