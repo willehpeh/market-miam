@@ -1656,5 +1656,32 @@ describe('LiveScreen', () => {
       expect(page.queryIncomingRequest()).toBeNull();
       expect(page.closeKeypad().orderNumbers(page.incomingRequest())).toEqual(['14']);
     });
+
+    it('keeps on its board, as an alert, an accepted order whose payment fell through, until the vendor has seen it', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(page.queryAlert(page.tickets()[0])).toBeInTheDocument();
+      expect(page.acknowledge(page.tickets()[0]).tickets()).toEqual([]);
+    });
+
+    it('leaves the dishes of an order whose payment fell through out of what is left to prepare', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(page.queryLeftToPrepare()).toBeNull();
+    });
+
+    it('offers no way to hand over or mark ready an order whose payment fell through', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(within(page.tickets()[0]).getAllByRole('button')).toHaveLength(1);
+    });
+
+    it.each(['cancelled', 'expired'])('keeps among its requests, as an alert, a request %s before its answer, until the vendor has seen it', async (state) => {
+      const page = await openWide(todaysOrders({ number: 14, state }));
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.queryAlert(page.newOrders())).toBeInTheDocument();
+      expect(page.acknowledge(page.newOrders()).queryAlert(page.newOrders())).toBeNull();
+    });
   });
 });

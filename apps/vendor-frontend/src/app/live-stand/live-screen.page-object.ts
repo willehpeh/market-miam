@@ -313,6 +313,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.requestRow(orderNumber));
   }
 
+  acknowledge(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Vu' }));
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
