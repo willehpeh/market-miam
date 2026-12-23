@@ -371,6 +371,19 @@ describe('Subscriptions', () => {
     expect(running.secondsSinceEachPolled()).toEqual({ 'fake-projection': 60, storefront: 60 });
   });
 
+  it('on a tick, resumes a projection whose checkpoint was reset with no event recorded since', async () => {
+    const store = new InMemoryEventStore();
+    const checkpoints = new InMemoryCheckpoints(store);
+    const running = await RunningSubscriptions.ticking(checkpoints, { store });
+    await running.append(thing());
+    await running.projection().reset();
+    await checkpoints.named('fake-projection').reset();
+
+    await running.waitFor(60_000);
+
+    expect(running.projection().handledPositions()).toEqual([1]);
+  });
+
   it('delivers each event once, however often it is poked mid-read', async () => {
     const pokes = new Subject<Poke>();
     const running = await RunningSubscriptions.pokedBy(pokes);
