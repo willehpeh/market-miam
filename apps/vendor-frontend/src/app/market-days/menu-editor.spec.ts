@@ -474,5 +474,11 @@ describe('MenuEditor', () => {
       expect(page.format(/Samoussas/, /6 pièces/)).toBeChecked();
       expect(page.format(/Samoussas/, /12 pièces/)).toBeChecked();
     });
+
+    it('shows no formats under a dish that is not ticked', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day()), catalogue: catalogueOf(samoussas()) });
+
+      expect(page.queryFormats(/Samoussas/)).toBeNull();
+    });
   });
 });
