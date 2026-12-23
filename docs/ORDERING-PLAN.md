@@ -448,6 +448,12 @@ Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's sc
   the focus. The first name is held with the basket and shown again on reopening, the CGV box never kept ticked:
   accepting is done just before paying. The home holds the one link to the basket, a bar on phones, docked beside
   the menu on desktop.
+  "Demande", since 2026-12-23: after the button, an order is called a "demande" until the stall accepts it, on the
+  customer's follow-up page, in the emails and on the vendor's side; the button, the CGV line and the withdrawal
+  notice keep the law's "commande". The basket says the four steps above its button (the button leads to the payment
+  page; validating the payment commits to pay if the stall accepts, the card held; the stall answers within 10
+  minutes; accepted, the card is charged and the code sent), and a page at `/comment-ca-marche` says them at length
+  with the refusal, the change of mind and the no-show. The CGV's article 5 names the word in one sentence.
   Wireframes of the basket, lo-fi, their third draft agreed for slice 1 on 2026-11-29: [`design/storefront-basket-wireframes.html`](design/storefront-basket-wireframes.html) (font inlined), rendered as `design/storefront-basket-wireframes-01-vitrine.png` to `-13-vide.png`, with `-02b-fiche-panier.png` and `-03b-fiche-variantes-panier.png` added on 2026-12-04. Decided: a dish is added only from its sheet; on 2026-11-29, slice 1's choices: no message on adding, a floating basket button with the number of dishes and the total, nothing new before the market opens, and the basket as a page of its own, led back from by the storefront's own header, empty when opened directly; and copy that agrees with no dish's name. The page lists the choices still open, each decided with its behaviour; the copy before *Commander* waits on the lawyer's A1.
 - Allergens per dish (INCO 1169/2011 art. 14).
 - Per-vendor CGV page; prices TTC.
