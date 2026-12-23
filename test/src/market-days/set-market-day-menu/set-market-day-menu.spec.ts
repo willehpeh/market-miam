@@ -4,22 +4,31 @@ import {
   MarketDayClosedError,
   MarketDayInThePastError,
   NoSuchItemError,
+  SetMarketDayMenu,
   SetMarketDayMenuHandler
 } from '@market-miam/market-days';
 import { LAST_SATURDAY, SATURDAY, TestSetMarketDayMenu, TODAY } from './test-data';
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
 import { closed, menuSet } from '../market-day-events';
-import { catalogueStream, itemRetired } from '../catalogue-events';
+import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
+
+type LeavingFormatsOff = ConstructorParameters<typeof SetMarketDayMenu>[0] & { leftOffVariantIds: Record<string, string[]> };
+
+const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu => {
+  const params: LeavingFormatsOff = { vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY };
+  return new SetMarketDayMenu(params);
+};
 
 describe('Set Market Day Menu', () => {
   let store: InMemoryEventStore;
   let handler: SetMarketDayMenuHandler;
   let given: (date: string, ...history: DomainEvent[]) => void;
+  let givenCatalogue: (...history: DomainEvent[]) => void;
   let givenCalendar: (...history: DomainEvent[]) => void;
   let setMenu: (date: string, ...itemIds: string[]) => Promise<void>;
 
   beforeEach(() => {
-    ({ store, menus: handler, given, givenCalendar, setMenu } = marketDayHarness());
+    ({ store, menus: handler, given, givenCatalogue, givenCalendar, setMenu } = marketDayHarness());
   });
 
   it('sets the menu for a market day', async () => {
@@ -29,6 +38,19 @@ describe('Set Market Day Menu', () => {
       expect.objectContaining({
         type: 'MarketDayMenuSet',
         payload: { itemIds: ['item-1', 'item-2'], marketId: 'market-1', date: SATURDAY },
+      }),
+    ]);
+  });
+
+  it('sets a menu leaving a format of a dish off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'MarketDayMenuSet',
+        payload: { itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY },
       }),
     ]);
   });
