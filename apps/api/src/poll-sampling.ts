@@ -1,3 +1,4 @@
+import { SpanKind } from '@opentelemetry/api';
 import { ReadableSpan, SpanProcessor } from '@opentelemetry/sdk-trace';
 
 export class Poll {
@@ -5,9 +6,15 @@ export class Poll {
     private readonly route: string,
     private readonly oneIn: number,
   ) {}
+
+  isServedIn(request: ReadableSpan[]): boolean {
+    return request.some((span) => span.attributes['http.route'] === this.route);
+  }
 }
 
 export class PollSampling implements SpanProcessor {
+  private readonly held = new Map<string, ReadableSpan[]>();
+
   constructor(
     private readonly polls: Poll[],
     private readonly next: SpanProcessor,
@@ -18,7 +25,17 @@ export class PollSampling implements SpanProcessor {
   }
 
   onEnd(span: ReadableSpan): void {
-    this.next.onEnd(span);
+    const traceId = span.spanContext().traceId;
+    const request = [...(this.held.get(traceId) ?? []), span];
+    if (span.kind !== SpanKind.SERVER) {
+      this.held.set(traceId, request);
+      return;
+    }
+    this.held.delete(traceId);
+    if (this.polls.some((poll) => poll.isServedIn(request))) {
+      return;
+    }
+    request.forEach((ended) => this.next.onEnd(ended));
   }
 
   forceFlush(): Promise<void> {
