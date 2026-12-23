@@ -54,7 +54,7 @@ export async function dayMenus(
   return new Map(menus.map((menu: MarketDayView) => [
     dayKey(menu.marketId, menu.date),
     {
-      items: priced(items.filter(item => menu.itemIds.includes(item.itemId)), pricesAt.get(menu.marketId) ?? {}),
+      items: priced(offeredOn(menu, items), pricesAt.get(menu.marketId) ?? {}),
       leftOffVariantIds: menu.leftOffVariantIds,
       soldOutItemIds: menu.soldOutItemIds,
       soldOutVariantIds: menu.soldOutVariantIds,
@@ -63,6 +63,17 @@ export async function dayMenus(
       closedAt: menu.closedAt,
     },
   ]));
+}
+
+// The dishes on the day's menu, each with the variants the day offers: one the menu leaves
+// off is not on sale that day, which is not the same as sold out.
+function offeredOn(menu: MarketDayView, items: CatalogueViewItem[]): CatalogueViewItem[] {
+  return items
+    .filter(item => menu.itemIds.includes(item.itemId))
+    .map(item => {
+      const leftOff = menu.leftOffVariantIds?.[item.itemId] ?? [];
+      return item.variants ? { ...item, variants: item.variants.filter(variant => !leftOff.includes(variant.id)) } : item;
+    });
 }
 
 // Absent when the vendor planned nothing for that day at that market — which every caller
