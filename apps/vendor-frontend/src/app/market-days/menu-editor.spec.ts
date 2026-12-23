@@ -455,4 +455,24 @@ describe('MenuEditor', () => {
     expect(page.loadingStatus()).toBeTruthy();
     expect(screen.queryByText('Bourguignon')).toBeNull();
   });
+
+  describe('a dish with several formats', () => {
+    const samoussas = (): CatalogueItemView =>
+      catalogueItem({
+        itemId: 'samoussas',
+        name: 'Samoussas',
+        price: undefined,
+        variants: [
+          { id: 'six', name: '6 pièces', description: '', price: 600 },
+          { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
+        ],
+      });
+
+    it('shows under a ticked dish each of its formats, ticked', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })), catalogue: catalogueOf(samoussas()) });
+
+      expect(page.format(/Samoussas/, /6 pièces/)).toBeChecked();
+      expect(page.format(/Samoussas/, /12 pièces/)).toBeChecked();
+    });
+  });
 });
