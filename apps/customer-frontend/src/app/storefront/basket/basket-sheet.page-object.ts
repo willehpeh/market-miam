@@ -106,6 +106,11 @@ export class BasketSheetObject extends PageObject<BasketSheet> {
     return screen.getByRole('group', { name: 'Actions' }).contains(description);
   }
 
+  stepsOfOrdering(): HTMLElement[] {
+    const steps = screen.queryByRole('list', { name: 'Comment ça marche' });
+    return steps ? within(steps).getAllByRole('listitem') : [];
+  }
+
   total(): HTMLElement {
     return screen.getByText('Total TTC').parentElement as HTMLElement;
   }

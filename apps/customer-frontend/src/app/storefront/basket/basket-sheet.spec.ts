@@ -344,6 +344,16 @@ describe('BasketSheet', () => {
     expect(ordering.checkOuts()).toBe(0);
   });
 
+  it('says how ordering goes, step by step, in what describes the order button', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+
+    const page = await open(CHEZ_MARIE, basket);
+
+    expect(page.stepsOfOrdering()).toHaveLength(4);
+    expect(page.orderButton()).toHaveAccessibleDescription();
+  });
+
   it('pins the order button under the sheet, naming the total', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
