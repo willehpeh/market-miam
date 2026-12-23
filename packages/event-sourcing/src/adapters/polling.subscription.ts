@@ -57,28 +57,38 @@ export class PollingSubscription implements Subscription {
   private async drain(): Promise<void> {
     let batch: StoredEvent[];
     do {
-      let position = await this.checkpoint.read();
-      batch = await this.events.loadFrom(position, BATCH_SIZE);
+      let checkpointed = await this.checkpoint.read();
+      let read = checkpointed;
+      batch = await this.events.loadFrom(checkpointed, BATCH_SIZE);
       for (const event of batch) {
-        // handle + checkpoint commit atomically: a throw rolls both back, so a poison
-        // event never advances the checkpoint and replays forever (Subscriptions'
-        // backoff only slows it). Per-event dead-lettering — retry K times, then record
-        // the event and write the checkpoint past it — needs a durable attempt count,
-        // so it lands with Postgres, not in-memory.
-        // The advance is compare-and-set from the position this loop last saw
-        // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
-        // reset — moved the checkpoint since, the conflict aborts the transaction,
-        // this batch's remaining (possibly stale) events never land, and the retry
-        // re-reads the checkpoint wherever it actually is.
-        await this.unitOfWork.transaction(async () => {
-          if (this.handler.eventTypes().includes(event.type)) {
+        if (this.handler.eventTypes().includes(event.type)) {
+          await this.pass(checkpointed, read);
+          // handle + checkpoint commit atomically: a throw rolls both back, so a poison
+          // event never advances the checkpoint and replays forever (Subscriptions'
+          // backoff only slows it). Per-event dead-lettering — retry K times, then record
+          // the event and write the checkpoint past it — needs a durable attempt count,
+          // so it lands with Postgres, not in-memory.
+          // The advance is compare-and-set from the position this loop last saw
+          // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
+          // reset — moved the checkpoint since, the conflict aborts the transaction,
+          // this batch's remaining (possibly stale) events never land, and the retry
+          // re-reads the checkpoint wherever it actually is.
+          await this.unitOfWork.transaction(async () => {
             await this.handleTraced(event);
-          }
-          await this.checkpoint.advance(position, event.globalPosition);
-        });
-        position = event.globalPosition;
+            await this.checkpoint.advance(read, event.globalPosition);
+          });
+          checkpointed = event.globalPosition;
+        }
+        read = event.globalPosition;
       }
+      await this.pass(checkpointed, read);
     } while (batch.length === BATCH_SIZE);
+  }
+
+  private async pass(checkpointed: number, read: number): Promise<void> {
+    if (read > checkpointed) {
+      await this.checkpoint.advance(checkpointed, read);
+    }
   }
 
   // Real work is the exception to the poll-cycle suppression: lift it here, or
