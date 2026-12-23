@@ -134,7 +134,7 @@ class ListeningConnection {
   static async open(newClient: () => Client, onPoke: (poke: Poke) => void): Promise<ListeningConnection> {
     const client = newClient();
     const connection = new ListeningConnection(client);
-    client.on('notification', ({ payload = '' }: Notification) => onPoke(Poke.forType(payload)));
+    client.on('notification', ({ payload }: Notification) => onPoke(payload ? Poke.forType(payload) : Poke.forEveryone()));
     client.on('error', (error) => connection.die(error));
     client.on('end', () => connection.die(new Error('connection ended')));
     try {
