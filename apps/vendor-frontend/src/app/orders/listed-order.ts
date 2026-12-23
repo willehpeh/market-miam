@@ -131,6 +131,18 @@ export class ListedOrder {
     return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
   }
 
+  minutesToAnswerAt(now: string): number {
+    return Math.max(0, this.minutesOf(this.view.answerBy) - this.minutesOf(now));
+  }
+
+  oldestFirst(other: ListedOrder): number {
+    return this.view.number - other.view.number;
+  }
+
+  dishCount(): number {
+    return this.view.lines.reduce((count, line) => count + line.quantity, 0);
+  }
+
   oldestAcceptedFirst(other: ListedOrder): number {
     return (this.view.acceptedAt ?? '').localeCompare(other.view.acceptedAt ?? '') || this.view.number - other.view.number;
   }
