@@ -3,11 +3,12 @@ import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
 import { HandOverConfirmation } from './hand-over-confirmation';
+import { OrderEnding } from './order-ending';
 
 @Component({
   selector: 'mm-order-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HandOverConfirmation],
+  imports: [HandOverConfirmation, OrderEnding],
   host: {
     role: 'article',
     class: 'flex flex-col gap-2 rounded-card border px-4 py-3',
@@ -69,23 +70,7 @@ import { HandOverConfirmation } from './hand-over-confirmation';
       </div>
     } @else if (order().awaitsDismissal()) {
       <p class="text-ink">
-        @switch (order().state()) {
-          @case ('cancelled') {
-            Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
-          }
-          @case ('withdrawn') {
-            Retirée : votre compte ne prend plus de paiements. Rien n’est débité.
-          }
-          @case ('captured-by-hand') {
-            Encaissée depuis Stripe sans avoir été acceptée : remboursée.
-          }
-          @case ('released') {
-            Paiement annulé. Rien n’est débité.
-          }
-          @case ('expired') {
-            Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
-          }
-        }
+        <mm-order-ending [order]="order()" />
       </p>
       <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {

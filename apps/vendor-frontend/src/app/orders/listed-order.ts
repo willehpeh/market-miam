@@ -99,6 +99,14 @@ export class ListedOrder {
     return ['cancelled', 'expired', 'released', 'captured-by-hand', 'withdrawn'].includes(this.view.state);
   }
 
+  fellThroughOnceAccepted(): boolean {
+    return this.awaitsDismissal() && this.wasAccepted();
+  }
+
+  fellThroughUnanswered(): boolean {
+    return this.awaitsDismissal() && !this.wasAccepted();
+  }
+
   wasAccepted(): boolean {
     return this.view.acceptedAt !== undefined;
   }

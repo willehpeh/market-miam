@@ -5,18 +5,26 @@ import { OrderTicket } from './order-ticket';
 import { DishTally } from './dish-tally';
 import { IncomingRequest } from './incoming-request';
 import { MinutesLeft } from './minutes-left';
+import { OrderEnding } from './order-ending';
 import { Now } from '../core/now';
 
 @Component({
   selector: 'mm-counter-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [IncomingRequest, MinutesLeft, OrderTicket],
+  imports: [IncomingRequest, MinutesLeft, OrderEnding, OrderTicket],
   host: { class: 'relative flex min-h-0 grow' },
   template: `
     <aside class="flex w-[26%] shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface p-5">
       <section aria-labelledby="requests-heading">
         <h2 id="requests-heading" class="text-sm font-bold tracking-wide text-muted uppercase">Demandes · {{ requests().length }}</h2>
         <ul class="-mx-5 mt-2">
+          @for (order of fallenRequests(); track order.orderId()) {
+            <li role="alert" class="flex items-center gap-3 border-l-4 border-danger bg-danger-soft px-5 py-2 text-danger">
+              <span class="w-10 shrink-0 text-2xl font-bold tabular-nums">{{ order.number() }}</span>
+              <span class="min-w-0 grow text-sm"><b class="block text-lg">{{ order.customerName() }}</b> <mm-order-ending [order]="order" /></span>
+              <button type="button" class="quiet px-4 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
+            </li>
+          }
           @for (order of answered(); track order.orderId()) {
             <li class="flex items-center gap-3 px-5 py-2">
               <span class="w-10 shrink-0 text-2xl font-bold text-ink tabular-nums">{{ order.number() }}</span>
@@ -72,13 +80,13 @@ import { Now } from '../core/now';
     }
     <div class="flex min-w-0 grow flex-col gap-6 overflow-y-auto p-6">
       <section aria-labelledby="to-prepare-heading">
-        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ tickets().length }}</h2>
+        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ toPrepare().length }}</h2>
         <div class="mt-3 grid grid-cols-2 items-start gap-4 min-[1180px]:grid-cols-3">
           @for (order of tickets(); track order.orderId()) {
             <mm-order-ticket [marketId]="marketId()" [order]="order" (ready)="markReady(order)" />
           }
         </div>
-        @if (!accepted().length) {
+        @if (!onTheBoard().length) {
           <p role="status" class="py-24 text-center text-lg text-ink-soft">Le stand est ouvert. Les commandes acceptées s’affichent ici.</p>
         }
       </section>
@@ -126,14 +134,16 @@ export class CounterBoard {
   private readonly markedReady = signal<string[]>([]);
   private readonly today = computed(() => this.orders.today(this.marketId()));
   private readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly accepted = computed(() =>
+  protected readonly onTheBoard = computed(() =>
     this.listedOrders()
-      .filter((order) => order.awaitsHandOver())
+      .filter((order) => order.awaitsHandOver() || order.fellThroughOnceAccepted())
       .sort((order, other) => order.oldestAcceptedFirst(other)),
   );
-  protected readonly tickets = computed(() => this.accepted().filter((order) => !this.isReady(order)));
-  protected readonly readyOrders = computed(() => this.accepted().filter((order) => this.isReady(order)));
-  protected readonly leftToPrepare = computed(() => DishTally.of(this.tickets()));
+  protected readonly readyOrders = computed(() => this.onTheBoard().filter((order) => order.awaitsHandOver() && this.isReady(order)));
+  protected readonly tickets = computed(() => this.onTheBoard().filter((order) => !this.readyOrders().includes(order)));
+  protected readonly toPrepare = computed(() => this.tickets().filter((order) => order.awaitsHandOver()));
+  protected readonly leftToPrepare = computed(() => DishTally.of(this.toPrepare()));
+  protected readonly fallenRequests = computed(() => this.listedOrders().filter((order) => order.fellThroughUnanswered()));
 
   protected readonly requests = computed(() =>
     this.listedOrders()
