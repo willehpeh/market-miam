@@ -7,6 +7,7 @@ export class Menu {
   constructor(itemIds: ItemId[], private readonly _leftOff = LeftOffVariants.none()) {
     this._itemIds = itemIds.filter((itemId, index) =>
       itemIds.findIndex(candidate => candidate.equals(itemId)) === index);
+    _leftOff.confirmOnlyAmong(this._itemIds);
   }
 
   includes(itemId: ItemId): boolean {

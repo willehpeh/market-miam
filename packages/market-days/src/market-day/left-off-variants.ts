@@ -1,4 +1,5 @@
 import { Catalogue, ItemId, VariantId } from '../catalogue';
+import { ItemNotPlannedError } from './errors/item-not-planned.error';
 
 type LeftOffDish = { itemId: ItemId; variantIds: VariantId[] };
 
@@ -23,6 +24,12 @@ export class LeftOffVariants {
 
   confirmOfferedIn(catalogue: Catalogue): void {
     this._dishes.forEach(({ itemId, variantIds }) => variantIds.forEach(variantId => catalogue.itemWithId(itemId).confirmOffers(variantId)));
+  }
+
+  confirmOnlyAmong(itemIds: ItemId[]): void {
+    if (this._dishes.some(dish => !itemIds.some(itemId => itemId.equals(dish.itemId)))) {
+      throw new ItemNotPlannedError();
+    }
   }
 
   equals(other: LeftOffVariants): boolean {
