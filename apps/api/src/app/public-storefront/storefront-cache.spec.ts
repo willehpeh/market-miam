@@ -39,4 +39,17 @@ describe('StorefrontCache', () => {
 
     expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
   });
+
+  it('answers the stall as it is now once 30 seconds have passed', async () => {
+    const clock = new FakeClock('2026-12-23T10:00:00.000Z');
+    const storefronts = new FakeStorefronts();
+    const cache = new StorefrontCache(storefronts, clock);
+    storefronts.shows('chez-rose', published('Chez Rose'));
+    await cache.at('chez-rose');
+
+    storefronts.shows('chez-rose', published('Chez Rosa'));
+    clock.moveTo('2026-12-23T10:00:30.000Z');
+
+    expect(await cache.at('chez-rose')).toEqual(published('Chez Rosa'));
+  });
 });
