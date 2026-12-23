@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { describe, expect, it } from 'vitest';
-import { EventStore, PostgresUnitOfWork, UnitOfWork } from '@market-miam/event-sourcing';
+import { Checkpoints, EventStore, PostgresCheckpoints, PostgresUnitOfWork, UnitOfWork } from '@market-miam/event-sourcing';
 import {
   CatalogueViews,
   MarketScheduleViews,
@@ -86,6 +86,7 @@ describe('PostgresPersistenceModule', () => {
       app.get(MerchantViews),
       app.get(OrderListViews),
       app.get(MarketDayKeyStore),
+      app.get(Checkpoints),
     ]).toEqual([
       expect.any(ApplicationEventStore),
       expect.any(PostgresUnitOfWork),
@@ -96,6 +97,7 @@ describe('PostgresPersistenceModule', () => {
       expect.any(PostgresMerchantViews),
       expect.any(PostgresOrderListViews),
       expect.any(PostgresMarketDayKeyStore),
+      expect.any(PostgresCheckpoints),
     ]);
   });
 });
