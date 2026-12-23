@@ -21,6 +21,10 @@ export class FakeSpanExporter implements SpanExporter {
     return this.exported.map((span) => span.name);
   }
 
+  marked(attribute: string): Record<string, unknown>[] {
+    return this.exported.filter((span) => attribute in span.attributes).map((span) => ({ span: span.name, [attribute]: span.attributes[attribute] }));
+  }
+
   sampleRates(): unknown[] {
     return this.exported.map((span) => span.attributes['SampleRate']);
   }
