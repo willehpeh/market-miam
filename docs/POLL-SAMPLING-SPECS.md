@@ -1,7 +1,8 @@
 # Poll sampling: specs
 
 Temporary: deleted when the sampler lands (`NEXT_BEHAVIOURS.md`, *Code quality*, item 12). Grilled 2026-12-23.
-Nothing is built: `PollSampler` still head-samples the vendor's poll alone, 1 in 20.
+Built on its branch the same day, in `apps/api/src/poll-sampling`, and not on `main`. Left: spec 9's decision, and
+the look in Honeycomb once deployed.
 
 The three polls, by route:
 
@@ -20,26 +21,31 @@ The three polls, by route:
    which writes no sample rate itself (its README, read 2026-12-23: a feature gate records the policy that kept a
    trace, from which a later processor could stamp one) and whose trigger stays volume (ADR 0026); Honeycomb's
    Refinery, the heaviest to run.
-2. **A poll is recognised by its handler span's route.** Under Express 5 the server span carries no `http.route`;
-   the router instrumentation's `request handler` span does, and ends before the server span (probed 2026-12-23 on
-   a minimal Nest app with the repo's packages). A change of those attribute names in an upgrade fails toward
-   keeping every poll, never toward losing one, and no hand-built span in a spec would notice: spec 10. Production
-   is unconfirmed: look in Honeycomb for a span named `request handler - /api/orders/today` before this lands.
-   Rejected: a Nest interceptor putting the route on the server span, more code in every request's path; path
-   patterns on `url.path`, each poll's path written twice.
+2. **A poll is recognised by its handler span's route, read as the span starts.** Under Express 5 the server span
+   carries no `http.route`; the router instrumentation's `request handler` span does, and ends after the server
+   span, so the route is taken when a span starts and a span ending after the answer follows the request's verdict
+   (changed in building: the first probe was misread, the handler taken to end first).
+   `poll-sampling.instrumented.spec.ts` holds this to the real instrumentation, and the built api in development
+   mode kept 11 of 201 vendor polls and 8 of 101 storefront polls, each marked, its three routes mapped as the table
+   has them. A change of the attribute's name in an upgrade fails toward keeping every poll, never toward losing
+   one. Production is unconfirmed: look in Honeycomb for `SampleRate` on the three routes once deployed. Rejected:
+   a Nest interceptor putting the route on the server span, more code in every request's path; path patterns on
+   `url.path`, each poll's path written twice.
 3. **Red is every status from 400 up**, kept in full. The routine ones are kept too: the customer's order answers
    404 until it is known, about four an order, and scanners' 404s on unknown subdomains, all kept today. Rejected:
    500 and up only, a burst of 429s or 401s thinned; 500 and up with named 4xx, a list to maintain.
 4. **Slow is over 500 ms, one threshold for the three**, kept in full. Estimated, not measured: about 5 ms for the
-   vendor's poll, 25 to 40 ms for the storefront's dozen queries. Retune from Honeycomb's P99 of the three routes.
+   vendor's poll, 25 to 40 ms for the storefront's dozen queries. Retune from Honeycomb's P99 of the three routes:
+   a constant in `answer.ts`.
    Rejected: 200 ms, which keeps ordinary noise; a threshold per poll, which needs real numbers.
 5. **A rate per poll**, as the table has them: the vendor's fires twelve times as often per device and stays at
    1 in 20. Rejected: one rate of 1 in 10, doubling the vendor's volume; one of 1 in 20, a handful of storefront
    traces an hour.
-6. **Only the server span carries `SampleRate`**, as today. Accepted: a span of a dropped poll ending after its
-   server span is exported alone; a read-only poll should not produce one.
+6. **Only the server span carries `SampleRate`**, as today. Accepted: a request is known by its trace, so two
+   requests of one trace served at once, which needs a caller sending `traceparent` and none does, would be sampled
+   as one.
 7. **Names, offered and not yet questioned**: `PollSampling` for the processor (or `SampledPolls`, `PollTraces`),
-   `Poll` for a route with its rate. It wraps the batch exporter, in `apps/api/src` beside today's sampler.
+   `Poll` for a route with its rate, `TracedRequest` for a request's spans in flight, `Answer` for how it went.
 
 ## Specs
 
@@ -53,15 +59,17 @@ Each asserts what reaches the exporter.
 6. Each poll keeps its own rate: the same trace id is kept for a customer's poll at 1 in 10 and dropped for the
    vendor's at 1 in 20.
 7. A span outside any request, a subscription's poll or a sweep, is passed on as it ends and never held.
-8. On shutdown, spans still held are passed on whole, so a deploy loses no request in flight.
-9. **Open: is it worth it?** Beyond a cap of held requests, the oldest is passed on whole. Requests do end, so it
-   only guards a 512 MB instance against a leak.
-10. One check against the real instrumentation: a Nest request's handler span carries the route and ends before
-    the server span. Whether it can run under vitest is untested; if not, the look in Honeycomb stands in for it.
+8. On shutdown, the ended spans of a request still in flight are passed on, as they were before sampling; its
+   server span, not ended, is lost to the deploy as it always was.
+9. **Open, not built: is it worth it?** Beyond a cap of held requests, the oldest is passed on whole. Requests do
+   end, so it only guards a 512 MB instance against a leak.
+10. One check against the real instrumentation, on a small Nest api: a healthy, fast poll among the nineteen is not
+    exported, one among the one is, marked.
+
+Specs 1 to 8 and 10 are built; 6 passed as written and was shown red by breaking the code.
 
 ## When it lands
 
-- `PollSampler` and its spec deleted, in the green that wires `tracing.ts`.
 - ADR 0026 amended: polls sampled in process once answered, the collector still deferred.
 - `NEXT_BEHAVIOURS.md`: *Code quality* item 10's "head-sampled as the polls are" reworded; this file and item 12
   deleted.
