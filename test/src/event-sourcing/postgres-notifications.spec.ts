@@ -1,7 +1,12 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it, vi } from 'vitest';
 import type { Client } from 'pg';
-import { ListenStatus, PostgresNotifications } from '@market-miam/event-sourcing';
+import { EventHandler, ListenStatus, PostgresNotifications } from '@market-miam/event-sourcing';
+import { FakeEventHandler } from './fake-event-handler';
+
+interface Poke {
+  wakes(subscription: string, handler: EventHandler): boolean;
+}
 
 // The connection lifecycle needs no database: the Client factory is injected, so
 // a stub EventEmitter pins boot rejection, reconnect policy, attempt numbering,
@@ -87,6 +92,20 @@ describe('PostgresNotifications lifecycle', () => {
 
     expect(client.query).toHaveBeenCalledWith('LISTEN events');
 
+    await notifications.stop();
+  });
+
+  it('pokes everyone once reconnected, whatever events they handle', async () => {
+    const [first, second] = [new StubClient(), new StubClient()];
+    const { notifications } = harness([first, second]);
+    const pokes: (Poke | undefined)[] = [];
+    notifications.notifications().subscribe((poke) => pokes.push(poke as Poke | undefined));
+    await notifications.start();
+
+    first.emit('error', new Error('socket hang up'));
+    await waitUntil(() => pokes.length === 1);
+
+    expect(pokes[0]?.wakes('a-subscription', new FakeEventHandler([]))).toBe(true);
     await notifications.stop();
   });
 
