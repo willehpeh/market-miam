@@ -15,6 +15,7 @@ import {
   InMemoryCheckpoint,
   InMemoryEventStore,
   Lineage,
+  Poke,
   Processor,
   Projection,
   StoredEvent,
@@ -146,7 +147,7 @@ class RunningSubscriptions {
     return RunningSubscriptions.settled((store) => PollSchedule.pokedWithBackstop(store.notifications(), options.backstop), options);
   }
 
-  static async pokedBy(pokes: Observable<void>): Promise<RunningSubscriptions> {
+  static async pokedBy(pokes: Observable<Poke>): Promise<RunningSubscriptions> {
     return RunningSubscriptions.settled(() => PollSchedule.pokedWithBackstop(pokes), {});
   }
 
@@ -255,12 +256,12 @@ describe('Subscriptions', () => {
   });
 
   it('delivers each event once, however often it is poked mid-read', async () => {
-    const pokes = new Subject<void>();
+    const pokes = new Subject<Poke>();
     const running = await RunningSubscriptions.pokedBy(pokes);
     await running.append(thing());
 
-    pokes.next();
-    pokes.next();
+    pokes.next(Poke.forEveryone());
+    pokes.next(Poke.forEveryone());
     await running.settle();
 
     expect(running.projection().handledPositions()).toEqual([1]);

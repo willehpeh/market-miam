@@ -1,4 +1,5 @@
 import { EMPTY, map, merge, Observable, timer } from 'rxjs';
+import { Poke } from '@market-miam/event-sourcing';
 
 // The wake policy for subscriptions: each emission means "poll now". The private
 // constructor is the invariant — a schedule is only expressible as one of the
@@ -7,7 +8,7 @@ import { EMPTY, map, merge, Observable, timer } from 'rxjs';
 // the stream — Subscriptions owns teardown via takeUntil, and a retry relies on
 // resubscription yielding a fresh leading tick.
 export class PollSchedule {
-  private constructor(private readonly source: Observable<void>) {}
+  private constructor(private readonly source: Observable<Poke>) {}
 
   // Pokes are the drive, the timer is the backstop — not the other way round.
   // LISTEN/NOTIFY (postgres) or on-append pokes (in-memory) carry every event: a
@@ -17,8 +18,8 @@ export class PollSchedule {
   // startup, and a poke landing mid-poll queues one more poll after it, so what is
   // left for the timer is a poke that never arrives. Five minutes bounds that
   // without paying for 11.5k idle polls a day.
-  static pokedWithBackstop(pokes: Observable<unknown>, backstopMs = 300_000): PollSchedule {
-    return new PollSchedule(merge(timer(0, backstopMs), pokes).pipe(mapToUndefined()));
+  static pokedWithBackstop(pokes: Observable<Poke>, backstopMs = 300_000): PollSchedule {
+    return new PollSchedule(merge(timer(0, backstopMs).pipe(map(() => Poke.forEveryone())), pokes));
   }
 
   // No polling at all — the test harness drives projections explicitly via drain().
@@ -26,11 +27,7 @@ export class PollSchedule {
     return new PollSchedule(EMPTY);
   }
 
-  pokes(): Observable<void> {
+  pokes(): Observable<Poke> {
     return this.source;
   }
-}
-
-function mapToUndefined() {
-  return map((): void => undefined);
 }
