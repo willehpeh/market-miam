@@ -29,6 +29,14 @@ export function checkpointsContract(
       const behind = ['at-the-head', 'part-way', 'never-advanced'].filter((name) => progress.isBehind(name));
       expect(behind).toEqual(['part-way', 'never-advanced']);
     });
+
+    it('counts a subscription as behind a log that holds events while no checkpoint is stored at all', async () => {
+      await writer.append('stream-1', [dummyEvent()], 0);
+
+      const progress = await checkpoints.progress();
+
+      expect(progress.isBehind('never-advanced')).toBe(true);
+    });
   });
 }
 
