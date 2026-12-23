@@ -18,6 +18,18 @@ const item = {
   allergens: [],
 };
 
+const samoussas = {
+  itemId: 'samoussas',
+  name: 'Samoussas',
+  description: '',
+  variants: [
+    { name: '6 pièces', description: '', price: 600 },
+    { name: '12 pièces', description: '', price: 1100 },
+  ],
+  imageReference: 'v1/vendors/acme-bakery/dishes/samoussas',
+  allergens: [],
+};
+
 const schedule = {
   scheduleId: 'schedule-1',
   startDate: TUESDAY,
@@ -79,6 +91,23 @@ describe('Setting a market day\'s menu over HTTP', () => {
       marketId: 'market-1',
       date: TUESDAY,
       items: [expect.objectContaining({ itemId: 'item-1', name: 'Bœuf bourguignon', price: 1300 })],
+    });
+  });
+
+  it('takes the formats a menu leaves off, and serves them back with the day, its dish keeping the others', async () => {
+    await seedCatalogueAndSchedule();
+    await authed('post', '/catalogue').send(samoussas).expect(201);
+    await app.get(Subscriptions).drain();
+    const catalogue = await authed('get', '/catalogue').expect(200);
+    const [six, twelve] = catalogue.body.items.find((dish: { itemId: string }) => dish.itemId === 'samoussas').variants;
+
+    await authed('put', `/market-days/market-1/${TUESDAY}/menu`).send({ itemIds: ['samoussas'], leftOffVariantIds: { samoussas: [twelve.id] } }).expect(200);
+    await app.get(Subscriptions).drain();
+
+    const response = await authed('get', '/market-days/upcoming').expect(200);
+    expect(response.body.marketDays[0]).toMatchObject({
+      leftOffVariantIds: { samoussas: [twelve.id] },
+      items: [{ itemId: 'samoussas', variants: [{ id: six.id }] }],
     });
   });
 
