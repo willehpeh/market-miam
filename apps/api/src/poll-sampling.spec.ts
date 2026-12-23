@@ -56,4 +56,11 @@ describe('PollSampling', () => {
     expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
     expect(sampleRates()).toEqual([undefined, undefined]);
   });
+
+  it('passes on every span of a poll that took longer than 500 ms, unmarked', () => {
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, tookMs: 501 });
+
+    expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
+    expect(sampleRates()).toEqual([undefined, undefined]);
+  });
 });
