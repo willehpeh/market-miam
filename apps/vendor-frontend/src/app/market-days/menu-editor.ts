@@ -9,6 +9,7 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
 import { SellingRecordFacade } from '../selling-record/selling-record.facade';
 import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
+import { MenuChoice } from './menu-choice';
 import { ClosedNotice } from './closed-notice';
 import { ReopenStand } from './reopen-stand';
 
@@ -73,7 +74,7 @@ const TONES: Record<PileName, string> = {
                     @for (format of item.formats; track format.id) {
                       <li>
                         <label class="flex min-h-11 items-center gap-3">
-                          <input type="checkbox" class="size-5 shrink-0" checked />
+                          <input type="checkbox" class="size-5 shrink-0" checked (change)="toggleFormat(item.itemId, format.id)" />
                           <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
                           <span class="shrink-0 text-sm text-muted">{{ format.priceLabel }}</span>
                         </label>
@@ -118,8 +119,8 @@ export class MenuEditor {
     this.day()?.hasLiveScreen() ? `/dashboard/market/${this.marketId}/${this.date}/live` : '/dashboard',
   );
 
-  private readonly touched = signal<ReadonlySet<string> | null>(null);
-  private readonly selected = computed(() => this.touched() ?? new Set(this.day()?.menuItemIds()));
+  private readonly touched = signal<MenuChoice | null>(null);
+  private readonly choice = computed(() => this.touched() ?? MenuChoice.of(this.day()?.menuItemIds() ?? []));
 
   private readonly marketPrices = this.prices.pricesFor(this.marketId);
 
@@ -139,7 +140,7 @@ export class MenuEditor {
         atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
-        chosen: this.selected().has(dish.itemId()),
+        chosen: this.choice().includes(dish.itemId()),
         formats: dish.variants().map((variant, index) => ({ id: variant.id, name: variant.name, priceLabel: dish.pricing().formats()[index].priceForMarket(market).label() })),
       };
     });
@@ -155,11 +156,11 @@ export class MenuEditor {
   }
 
   toggle(itemId: string): void {
-    const next = new Set(this.selected());
-    if (!next.delete(itemId)) {
-      next.add(itemId);
-    }
-    this.touched.set(next);
+    this.touched.set(this.choice().withDishToggled(itemId));
+  }
+
+  protected toggleFormat(itemId: string, variantId: string): void {
+    this.touched.set(this.choice().withFormatToggled(itemId, variantId));
   }
 
   reopenStand(): void {
@@ -167,6 +168,6 @@ export class MenuEditor {
   }
 
   save(): void {
-    this.marketDays.setMenu(this.marketId, this.date, [...this.selected()]);
+    this.marketDays.setMenu(this.marketId, this.date, this.choice().itemIds(), this.choice().leftOffVariantIds());
   }
 }
