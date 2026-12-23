@@ -48,4 +48,11 @@ describe('PollSampling', () => {
     expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
     expect(sampleRates()).toEqual([undefined, 20]);
   });
+
+  it('passes on every span of a poll answered 400 or above, unmarked', () => {
+    requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, status: 400 });
+
+    expect(exported()).toEqual(['request handler - /api/orders/today', 'GET']);
+    expect(sampleRates()).toEqual([undefined, undefined]);
+  });
 });
