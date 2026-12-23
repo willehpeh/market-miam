@@ -23,6 +23,8 @@ class Orders {
 class Api {}
 
 describe('PollSampling, on a Nest api traced by the real instrumentation', () => {
+  vi.stubEnv('OTEL_METRICS_EXPORTER', 'none');
+  vi.stubEnv('OTEL_LOGS_EXPORTER', 'none');
   const exporter = new FakeSpanExporter();
   const sdk = new NodeSDK({
     spanProcessors: [new PollSampling([new Poll('/api/orders/today', 20)], new SimpleSpanProcessor({ exporter }))],
@@ -49,6 +51,7 @@ describe('PollSampling, on a Nest api traced by the real instrumentation', () =>
   afterAll(async () => {
     await api.close();
     await sdk.shutdown();
+    vi.unstubAllEnvs();
   });
 
   it('keeps one healthy, fast poll in twenty, marked with its rate', async () => {
