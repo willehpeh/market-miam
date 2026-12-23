@@ -1437,10 +1437,10 @@ describe('LiveScreen', () => {
     const openWide = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
       LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, viewport: new FakeViewport().widen() });
 
-    it('shows a board of the orders to hand over in place of its tabs', async () => {
+    it('shows a board of the orders to prepare in place of its tabs', async () => {
       const page = await openWide();
 
-      expect(page.queryOrdersToHandOver()).toBeInTheDocument();
+      expect(page.queryBoard()).toBeInTheDocument();
       expect(screen.queryByRole('tablist')).toBeNull();
     });
   });
