@@ -378,6 +378,13 @@ describe('MarketDays', () => {
     expect(req.request.body).toEqual({ itemIds: ['item-2', 'item-1'] });
   });
 
+  it('puts the formats the menu leaves off along with it', () => {
+    facade.setMenu('market-1', '2026-08-15', ['samoussas'], { samoussas: ['twelve'] });
+
+    const req = httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu');
+    expect(req.request.body).toEqual({ itemIds: ['samoussas'], leftOffVariantIds: { samoussas: ['twelve'] } });
+  });
+
   it('says the menu was not saved when the save fails', () => {
     facade.setMenu('market-1', '2026-08-15', ['item-1']);
 
