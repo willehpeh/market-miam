@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { AnsweredCode } from './code-entry';
 import { CodeVerdict } from './code-verdict';
@@ -11,13 +11,15 @@ const CODE_LENGTH = 6;
   selector: 'mm-code-keypad',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CodeVerdict],
-  host: { class: 'sticky bottom-4 mt-6 block' },
   template: `
-    <button type="button" class="w-full" (click)="keypad.showModal()">Saisir un code</button>
-    <dialog #keypad aria-labelledby="keypad-heading" (close)="forget()" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas backdrop:bg-ink/40 lg:m-auto lg:h-[min(40rem,calc(100dvh-4rem))] lg:max-w-md lg:rounded-3xl">
+    <button type="button" class="w-full" (click)="open(keypad)">Saisir un code</button>
+    <dialog #keypad aria-labelledby="keypad-heading" [attr.aria-describedby]="waiting() ? 'keypad-waiting' : null" (close)="forget()" class="m-0 h-dvh max-h-none w-full max-w-none bg-canvas backdrop:bg-ink/40 lg:m-auto lg:h-[min(40rem,calc(100dvh-4rem))] lg:max-w-md lg:rounded-3xl">
       <div class="mx-auto flex h-full max-w-md flex-col gap-4 p-5">
-        <div class="flex items-center justify-between">
+        <div class="flex min-h-11 items-center justify-between gap-2">
           <h2 id="keypad-heading" class="text-lg font-bold text-ink">Code du client</h2>
+          @if (waiting()) {
+            <p id="keypad-waiting" class="rounded-pill bg-warn-soft px-3 py-1 text-sm font-bold text-warn">{{ waiting() }} {{ waiting() > 1 ? 'demandes' : 'demande' }} en attente</p>
+          }
           @if (!found()) {
             <button type="button" class="quiet" (click)="leave(keypad)">Fermer</button>
           }
@@ -63,6 +65,9 @@ export class CodeKeypad {
   private readonly orders = inject(OrdersFacade);
 
   readonly marketId = input.required<string>();
+  readonly waiting = input(0);
+  readonly opened = output();
+  readonly closed = output();
 
   protected readonly digits = DIGITS;
   private readonly typed = signal<string | null>(null);
@@ -88,6 +93,11 @@ export class CodeKeypad {
     }
   }
 
+  protected open(keypad: HTMLDialogElement): void {
+    keypad.showModal();
+    this.opened.emit();
+  }
+
   protected leave(keypad: HTMLDialogElement): void {
     this.forget();
     keypad.close();
@@ -96,6 +106,7 @@ export class CodeKeypad {
   protected forget(): void {
     this.typed.set(null);
     this.sent.set('');
+    this.closed.emit();
   }
 
   protected erase(): void {

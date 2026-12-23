@@ -12,6 +12,7 @@ import { ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
+import { FakeViewport } from '../core/fake.viewport';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -1430,5 +1431,355 @@ describe('LiveScreen', () => {
     const page = await openHearing(muted(), unableToKeepAwake());
 
     expect(page.querySoundSwitch()).not.toHaveAccessibleDescription();
+  });
+
+  describe('on a wide screen', () => {
+    const openWide = (orders = new FakeOrdersFacade(), now: Now = at('00:00')): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now, viewport: new FakeViewport().widen() });
+
+    it('shows a board of the orders to prepare in place of its tabs', async () => {
+      const page = await openWide();
+
+      expect(page.queryBoard()).toBeInTheDocument();
+      expect(screen.queryByRole('tablist')).toBeNull();
+    });
+
+    it('lists the accepted orders on its board as tickets, the oldest accepted first', async () => {
+      const page = await openWide(
+        todaysOrders(
+          { orderId: 'order-13', number: 13, state: 'accepted', acceptedAt: '11:55' },
+          { orderId: 'order-14', number: 14 },
+          { orderId: 'order-12', number: 12, state: 'paid', acceptedAt: '11:50' },
+        ),
+      );
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '13']);
+    });
+
+    it('names on a ticket the customer who gave a name, and how many of each dish', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid', customerName: 'Léa', lines: [{ name: 'Rougail saucisses', quantity: 2 }] }));
+
+      expect(page.tickets()[0]).toHaveTextContent('Léa');
+      expect(page.tickets()[0]).toHaveTextContent('2 × Rougail saucisses');
+    });
+
+    it('offers to hand a paid ticket over without its code, never one whose payment is still passing', async () => {
+      const page = await openWide(todaysOrders({ orderId: 'order-12', number: 12, state: 'paid', acceptedAt: '11:50' }, { orderId: 'order-13', number: 13, state: 'accepted', acceptedAt: '11:55' }));
+
+      expect(page.tickets().map((ticket) => page.queryHandOverWithoutCodeButton(ticket) !== null)).toEqual([true, false]);
+    });
+
+    it('takes off its board a ticket handed over without its code', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid' }));
+
+      page.handOverWithoutCode(page.tickets()[0]).confirmHandOver();
+
+      expect(page.tickets()).toEqual([]);
+    });
+
+    it('says the stall is open while its board holds no order', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+
+      expect(within(page.board()).getByRole('status')).toBeInTheDocument();
+    });
+
+    const threeAccepted = (): FakeOrdersFacade =>
+      todaysOrders(
+        { orderId: 'order-11', number: 11, state: 'paid', acceptedAt: '11:40', lines: [{ name: 'Bourguignon', quantity: 2 }, { name: 'Samoussas · 6 pièces', quantity: 1 }] },
+        { orderId: 'order-12', number: 12, state: 'accepted', acceptedAt: '11:45', lines: [{ name: 'Bourguignon', quantity: 1 }, { name: 'Samoussas · 12 pièces', quantity: 1 }] },
+        { orderId: 'order-13', number: 13, state: 'paid', acceptedAt: '11:50', lines: [{ name: 'Tarte tatin', quantity: 1 }] },
+      );
+
+    it('moves a ticket marked ready off its board, into a group of the orders ready', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '13']);
+      expect(page.orderNumbers(page.readyOrders())).toEqual(['11']);
+    });
+
+    it('puts an order ready back in its place among the tickets once that is taken back', async () => {
+      const page = await openWide(threeAccepted());
+      page.markReady(page.tickets()[1]);
+
+      page.takeBack(within(page.readyOrders()).getByRole('article'));
+
+      expect(page.orderNumbers(page.board())).toEqual(['11', '12', '13']);
+      expect(page.queryReadyOrders()).toBeNull();
+    });
+
+    it('lets a ticket whose payment is still passing be marked ready', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[1]);
+
+      expect(page.orderNumbers(page.readyOrders())).toEqual(['12']);
+    });
+
+    it('totals what is left to prepare, dish by dish, each format apart', async () => {
+      const page = await openWide(threeAccepted());
+
+      expect(page.leftToPrepare()).toEqual(['3 × Bourguignon', '1 × Samoussas · 12 pièces', '1 × Samoussas · 6 pièces', '1 × Tarte tatin']);
+    });
+
+    it('leaves the dishes of an order ready out of what is left to prepare', async () => {
+      const page = await openWide(threeAccepted());
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.leftToPrepare()).toEqual(['1 × Bourguignon', '1 × Samoussas · 12 pièces', '1 × Tarte tatin']);
+    });
+
+    it('says nothing of what is left to prepare once every order is ready', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'paid' }));
+
+      page.markReady(page.tickets()[0]);
+
+      expect(page.queryLeftToPrepare()).toBeNull();
+    });
+
+    const twoRequests = (): FakeOrdersFacade => todaysOrders({ orderId: 'order-14', number: 14 }, { orderId: 'order-15', number: 15 });
+
+    const onceItsButtonsAreLive = (page: LiveScreenPageObject): Promise<void> => waitFor(() => expect(page.queryAcceptButton(page.incomingRequest())).toBeEnabled());
+
+    it('lists each request awaiting an answer with the minutes left to answer it', async () => {
+      const page = await openWide(todaysOrders({ number: 14, answerBy: '11:52' }), at('11:45'));
+
+      expect(page.requestRow(14)).toHaveTextContent(/\b7\b/);
+    });
+
+    it('shows the oldest request by itself, to refuse or accept, saying its place among those waiting', async () => {
+      const page = await openWide(twoRequests());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+      expect(page.incomingRequest()).toHaveAccessibleName(/1\D+2/);
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeInTheDocument();
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeInTheDocument();
+    });
+
+    it('keeps the buttons of a request just shown disabled for a moment', async () => {
+      const page = await openWide(twoRequests());
+
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeDisabled();
+      await onceItsButtonsAreLive(page);
+      expect(page.queryRefuseButton(page.incomingRequest())).toBeEnabled();
+    });
+
+    it('shows the next oldest request once one is answered, its buttons disabled for a moment again', async () => {
+      const page = await openWide(twoRequests());
+      await onceItsButtonsAreLive(page);
+
+      page.accept(page.incomingRequest());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['15']);
+      expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
+    });
+
+    it('keeps a request just answered listed, to take the answer back', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      await onceItsButtonsAreLive(page);
+      page.accept(page.incomingRequest());
+
+      page.takeBack(page.newOrders());
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('shows a request again, saying so, when its answer could not be sent', async () => {
+      const orders = todaysOrders({ number: 14 });
+      const page = await openWide(orders);
+      await onceItsButtonsAreLive(page);
+      orders.goUnreachable();
+      page.accept(page.incomingRequest());
+
+      orders.sendHeldAnswers();
+      page.detectChanges();
+
+      expect(within(page.incomingRequest()).getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('closes a request left for later, which stays listed and no longer shows by itself', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+
+      page.answerLater();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.requestRow(14)).toBeInTheDocument();
+    });
+
+    it('shows the next request once one is left for later', async () => {
+      const page = await openWide(twoRequests());
+
+      page.answerLater();
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['15']);
+    });
+
+    it('shows a request left for later again from its row', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      page.answerLater();
+
+      page.showRequest(14);
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('opens the keypad over a request showing, saying there how many requests wait', async () => {
+      const page = await openWide(twoRequests());
+
+      page.openKeypad();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.queryKeypad()).toHaveAccessibleDescription(/\b2\b/);
+    });
+
+    it('shows the oldest request again once the keypad is closed', async () => {
+      const page = await openWide(twoRequests());
+      page.openKeypad();
+
+      page.closeKeypad();
+
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('holds a request arriving while the keypad is open until it is closed', async () => {
+      const orders = new FakeOrdersFacade();
+      const page = await openWide(orders);
+      page.openKeypad();
+
+      orders.holding('market-1', [listedOrder({ number: 14 })]);
+      orders.load('market-1');
+      page.detectChanges();
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeKeypad().orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('keeps on its board, as an alert, an accepted order whose payment fell through, until the vendor has seen it', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(page.queryAlert(page.tickets()[0])).toBeInTheDocument();
+      expect(page.acknowledge(page.tickets()[0]).tickets()).toEqual([]);
+    });
+
+    it('leaves the dishes of an order whose payment fell through out of what is left to prepare', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(page.queryLeftToPrepare()).toBeNull();
+    });
+
+    it('offers no way to hand over or mark ready an order whose payment fell through', async () => {
+      const page = await openWide(todaysOrders({ number: 12, state: 'released', acceptedAt: '11:50' }));
+
+      expect(within(page.tickets()[0]).getAllByRole('button')).toHaveLength(1);
+    });
+
+    it.each(['cancelled', 'expired'])('keeps among its requests, as an alert, a request %s before its answer, until the vendor has seen it', async (state) => {
+      const page = await openWide(todaysOrders({ number: 14, state }));
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.queryAlert(page.newOrders())).toBeInTheDocument();
+      expect(page.acknowledge(page.newOrders()).queryAlert(page.newOrders())).toBeNull();
+    });
+
+    const openWideWithBourguignon = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
+      LiveScreenPageObject.render({
+        marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
+        catalogue: catalogueOf(item('item-1', 'Bourguignon')),
+        paymentAccount: takingOrders(),
+        orders,
+        viewport: new FakeViewport().widen(),
+      });
+
+    it('keeps its dishes away until Plats opens them, with the way to the menu’s editor', async () => {
+      const page = await openWideWithBourguignon();
+      expect(page.queryDish('Bourguignon')).toBeNull();
+
+      page.openDishes();
+
+      expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
+      expect(within(page.dishesDrawer()).getByRole('link', { name: 'Modifier le menu' })).toBeInTheDocument();
+    });
+
+    it('counts on Plats the dishes sold out', async () => {
+      const page = await openWideWithBourguignon();
+
+      page.openDishes().markSoldOut('Bourguignon');
+
+      expect(page.dishesButton()).toHaveTextContent(/1/);
+    });
+
+    it('closes its dishes on their Fermer', async () => {
+      const page = await openWideWithBourguignon();
+
+      page.openDishes().closeDishes();
+
+      expect(page.queryDish('Bourguignon')).toBeNull();
+    });
+
+    it('holds a request back while its dishes are open, and shows it once they are closed', async () => {
+      const page = await openWideWithBourguignon(todaysOrders({ number: 14 }));
+
+      page.answerLater().openDishes().showRequest(14);
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeDishes().orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    const twoHandedOver = (...others: Partial<ListedOrderView>[]): FakeOrdersFacade =>
+      todaysOrders({ orderId: 'order-11', number: 11, state: 'collected', collectedAt: '12:10' }, { orderId: 'order-12', number: 12, state: 'collected-without-code', collectedAt: '12:20' }, ...others);
+
+    it('opens from Remises the orders handed over, the newest first, saying which went without a code', async () => {
+      const page = await openWide(twoHandedOver());
+
+      page.openHandedOver();
+
+      expect(page.orderNumbers(page.handedOverDialog())).toEqual(['12', '11']);
+      expect(within(page.handedOverDialog()).getAllByRole('article').map((order) => /sans code/.test(order.textContent ?? ''))).toEqual([true, false]);
+    });
+
+    it('holds a request back while the orders handed over are open, and shows it once they are closed', async () => {
+      const page = await openWide(twoHandedOver({ orderId: 'order-14', number: 14 }));
+
+      page.answerLater().openHandedOver().showRequest(14);
+
+      expect(page.queryIncomingRequest()).toBeNull();
+      expect(page.closeHandedOver().orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('keeps closing the stall behind a menu in its bar, away from its dishes', async () => {
+      const page = await openWideWithBourguignon();
+      expect(page.openDishes().queryCloseStandButton()).toBeNull();
+
+      page.closeDishes().openOtherActions();
+
+      expect(page.queryCloseStandButton()).toBeInTheDocument();
+    });
+
+    it('keeps its tabs, and the way to reopen, once the stall is closed', async () => {
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', closed: true })), paymentAccount: takingOrders(), viewport: new FakeViewport().widen() });
+
+      expect(page.queryBoard()).toBeNull();
+      expect(page.queryReopenStandButton()).toBeInTheDocument();
+    });
+
+    it('turns from its tabs to its board, and back, as the screen widens and narrows', async () => {
+      const viewport = new FakeViewport();
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), viewport });
+
+      viewport.widen();
+      expect(page.detectChanges().queryBoard()).toBeInTheDocument();
+      viewport.narrow();
+      expect(page.detectChanges().queryBoard()).toBeNull();
+      expect(screen.queryByRole('tablist')).toBeInTheDocument();
+    });
+
+    it('keeps today’s dishes, with no board, for a vendor who takes no orders', async () => {
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), viewport: new FakeViewport().widen() });
+
+      expect(page.queryBoard()).toBeNull();
+    });
   });
 });

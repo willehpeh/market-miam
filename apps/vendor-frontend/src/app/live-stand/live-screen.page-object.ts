@@ -14,6 +14,8 @@ import { OrderSound } from '../orders/order-sound';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
+import { Viewport } from '../core/viewport';
+import { FakeViewport } from '../core/fake.viewport';
 import { Now } from '../core/now';
 import { FakeNow } from '../core/fake.now';
 
@@ -30,6 +32,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     now = new FakeNow(),
     sound = new FakeOrderSound(),
     wakeLock = new FakeScreenWakeLock(),
+    viewport = new FakeViewport(),
   }: {
     marketDays?: MarketDayFacade;
     catalogue?: CatalogueFacade;
@@ -38,6 +41,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     now?: Now;
     sound?: OrderSound;
     wakeLock?: ScreenWakeLock;
+    viewport?: Viewport;
   } = {}) {
     const view = await render(LiveScreen, {
       providers: [
@@ -50,6 +54,7 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
         { provide: Now, useValue: now },
         { provide: OrderSound, useValue: sound },
         { provide: ScreenWakeLock, useValue: wakeLock },
+        { provide: Viewport, useValue: viewport },
       ],
     });
     return new LiveScreenPageObject(view);
@@ -252,6 +257,96 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   private keypad(): HTMLElement {
     return screen.getByRole('dialog', { name: 'Code du client' });
+  }
+
+  queryBoard(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^à préparer/i });
+  }
+
+  board(): HTMLElement {
+    return screen.getByRole('region', { name: /^à préparer/i });
+  }
+
+  tickets(): HTMLElement[] {
+    return within(this.board()).queryAllByRole('article');
+  }
+
+  markReady(ticket: HTMLElement): this {
+    return this.press(within(ticket).getByRole('button', { name: 'Prête' }));
+  }
+
+  readyOrders(): HTMLElement {
+    return screen.getByRole('region', { name: /^prêtes/i });
+  }
+
+  queryReadyOrders(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^prêtes/i });
+  }
+
+  queryLeftToPrepare(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^reste à préparer/i });
+  }
+
+  leftToPrepare(): string[] {
+    return within(screen.getByRole('region', { name: /^reste à préparer/i }))
+      .getAllByRole('listitem')
+      .map((dish) => dish.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+  }
+
+  incomingRequest(): HTMLElement {
+    return screen.getByRole('dialog', { name: /demande/i });
+  }
+
+  queryIncomingRequest(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: /demande/i });
+  }
+
+  answerLater(): this {
+    return this.press(within(this.incomingRequest()).getByRole('button', { name: 'Plus tard' }));
+  }
+
+  requestRow(orderNumber: number): HTMLElement {
+    return within(this.newOrders()).getByRole('button', { name: new RegExp(`\\b${orderNumber}\\b`) });
+  }
+
+  showRequest(orderNumber: number): this {
+    return this.press(this.requestRow(orderNumber));
+  }
+
+  acknowledge(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Vu' }));
+  }
+
+  dishesButton(): HTMLElement {
+    return screen.getByRole('button', { name: /^plats/i });
+  }
+
+  openDishes(): this {
+    return this.press(this.dishesButton());
+  }
+
+  dishesDrawer(): HTMLElement {
+    return screen.getByRole('dialog', { name: /^plats/i });
+  }
+
+  closeDishes(): this {
+    return this.press(within(this.dishesDrawer()).getByRole('button', { name: 'Fermer' }));
+  }
+
+  openHandedOver(): this {
+    return this.press(screen.getByRole('button', { name: /^remises/i }));
+  }
+
+  handedOverDialog(): HTMLElement {
+    return screen.getByRole('dialog', { name: /^remises/i });
+  }
+
+  closeHandedOver(): this {
+    return this.press(within(this.handedOverDialog()).getByRole('button', { name: 'Fermer' }));
+  }
+
+  openOtherActions(): this {
+    return this.press(screen.getByRole('button', { name: 'Autres actions' }));
   }
 
   ordersTab(): HTMLElement {

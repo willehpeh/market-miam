@@ -2,10 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
+import { HandOverConfirmation } from './hand-over-confirmation';
+import { OrderEnding } from './order-ending';
 
 @Component({
   selector: 'mm-order-card',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HandOverConfirmation, OrderEnding],
   host: {
     role: 'article',
     class: 'flex flex-col gap-2 rounded-card border px-4 py-3',
@@ -67,23 +70,7 @@ import { OrdersFacade } from './orders.facade';
       </div>
     } @else if (order().awaitsDismissal()) {
       <p class="text-ink">
-        @switch (order().state()) {
-          @case ('cancelled') {
-            Annulée par le client@if (order().cancelledAt(); as cancelledAt) { à {{ cancelledAt }}}. Rien n’est débité.
-          }
-          @case ('withdrawn') {
-            Retirée : votre compte ne prend plus de paiements. Rien n’est débité.
-          }
-          @case ('captured-by-hand') {
-            Encaissée depuis Stripe sans avoir été acceptée : remboursée.
-          }
-          @case ('released') {
-            Paiement annulé. Rien n’est débité.
-          }
-          @case ('expired') {
-            Sans réponse à {{ order().answerBy() }} : refusée. Rien n’est débité.
-          }
-        }
+        <mm-order-ending [order]="order()" />
       </p>
       <button type="button" class="quiet self-end" (click)="orders.dismiss(order().orderId())">J’ai compris</button>
     } @else if (order().awaitsAnswer()) {
@@ -98,26 +85,8 @@ import { OrdersFacade } from './orders.facade';
       @if (order().unsent()) {
         <p role="alert" class="text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
       }
-      <button type="button" class="quiet self-end" (click)="confirmation.showModal()">Remis sans code</button>
-      <dialog
-        #confirmation
-        [attr.aria-labelledby]="handOverHeadingId()"
-        class="mx-auto mt-auto mb-0 w-full max-w-xl rounded-t-3xl bg-surface backdrop:bg-ink/40 lg:my-auto lg:rounded-3xl"
-      >
-        <div class="flex flex-col gap-4 p-5 pb-8">
-          <h2 [id]="handOverHeadingId()" class="text-2xl leading-8 text-ink">Remettre la n° {{ order().number() }} sans code ?</h2>
-          <ul class="text-lg text-ink">
-            @for (line of order().lines(); track $index) {
-              <li>{{ line.quantity }} × {{ line.name }}</li>
-            }
-          </ul>
-          <p class="text-ink-soft">Le client en est prévenu par email.</p>
-          <div class="grid grid-cols-[1fr_2fr] gap-2">
-            <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
-            <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
-          </div>
-        </div>
-      </dialog>
+      <button type="button" class="quiet self-end" (click)="confirmation.ask()">Remis sans code</button>
+      <mm-hand-over-confirmation #confirmation [marketId]="marketId()" [order]="order()" />
     }
   `,
 })
@@ -129,5 +98,4 @@ export class OrderCard {
   readonly order = input.required<ListedOrder>();
 
   protected readonly urgent = computed(() => this.order().isUrgentAt(this.now.time()()));
-  protected readonly handOverHeadingId = computed(() => `hand-over-${this.order().orderId()}`);
 }
