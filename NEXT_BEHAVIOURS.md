@@ -63,31 +63,9 @@ As of 2026-12-21.
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
   kept in session storage with the basket's lines, a reload losing it today
-* the vendor's live screen on a tablet, on hold (owner, 2026-12-22). The three columns landed that day read as far
-  too busy and were taken off the same day, the tabs back at every width; so did orders beside dishes, two order columns with the dishes in a tab, and tabs at every width, all
-  being the phone's cards rearranged. Direction the owner liked, drawn from scratch: a queue and a detail. Left, a
-  narrow queue of rows (number, first name, dish count and total, minutes left or payment state), À répondre above
-  À remettre, Remises folded. Right, one pane: while an order awaits an answer, the oldest one by itself, large,
-  with Refuser and Accepter (one tap), the next one named under them; when none awaits, the code keypad, open (no
-  tap), "Saisir un code" staying in the bar meanwhile; a tap on a row shows that order. The dishes behind a button
-  in the bar. Rejected: tickets on a rail; a keypad always docked as a third zone; Accepter on the queue's rows.
-  Superseded 2026-12-23, the vendor preparing after accepting: a counter board. A narrow left column (requests to
-  answer with their minutes left, a tally of dishes left to prepare, Remises); the main area the accepted orders as
-  tickets with their lines, oldest first, two across, each with "Prête" (on the screen only) and "Remis sans code";
-  tickets marked ready shrink to rows under the others, a pinned bar saying how many when they are off screen. A new
-  request takes the screen under the bar, which stays live, "1 sur 2" on its band, the next sliding in with its
-  buttons inert for a moment; it waits while the keypad, a code's panel or the dishes are open ("2 demandes en
-  attente" in the keypad) and returns after; "Plus tard" keeps it quiet. A fallen order stays in place as a red
-  notice until "Vu". The dishes behind a "Plats" button opening a drawer. Wide from 1024 px through a viewport
-  port; tickets two across, three from 1180 px (owner, 2026-12-23), the ticket as first drawn (number, first name,
-  payment pill, lines, "Remis sans code" and "Prête" on a foot row). "Remises" opens the handed-over orders as a
-  dialog, newest first, a tag on those handed over without a code; a wrong code keeps its digits, in red, over live
-  keys. Seen in mock-ups and not objected to: the fallen order in place, the drawer, the card under a live bar, the
-  keypad detour. Still open: a day's total in "Remises"; the code as six boxes or in pairs as built; whether a
-  13-inch iPad in portrait (1024 px wide) gets the board or the line moves above 1024; the minutes' colours (5 and
-  2 proposed); the card's animation, to feel on a device. A small iPad in Safari loses about 95 px of height to the
-  browser's bars: installing to the home screen gives it back. Twenty-one specs were listed in the session, not
-  written down. To look at: the other screens' 640 px cap
+* the vendor's counter board, the live screen on a tablet in landscape: decided through mock-ups on 2026-12-22 and
+  23, specs written, next to build (`docs/COUNTER-BOARD-SPECS.md`, mock-ups in `docs/design/counter-board/`). About
+  twenty cycles, vendor app only. To look at meanwhile: the other screens' 640 px cap
 * a vendor preparing a day's menu choosing which formats of a dish are on it: today a dish with formats cannot have
   them selected there (reported by the owner 2026-12-21, not yet looked at in the code); to grill, soon
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
