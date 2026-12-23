@@ -271,6 +271,28 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return within(this.board()).queryAllByRole('article');
   }
 
+  markReady(ticket: HTMLElement): this {
+    return this.press(within(ticket).getByRole('button', { name: 'Prête' }));
+  }
+
+  readyOrders(): HTMLElement {
+    return screen.getByRole('region', { name: /^prêtes/i });
+  }
+
+  queryReadyOrders(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^prêtes/i });
+  }
+
+  queryLeftToPrepare(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^reste à préparer/i });
+  }
+
+  leftToPrepare(): string[] {
+    return within(screen.getByRole('region', { name: /^reste à préparer/i }))
+      .getAllByRole('listitem')
+      .map((dish) => dish.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+  }
+
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
   }
