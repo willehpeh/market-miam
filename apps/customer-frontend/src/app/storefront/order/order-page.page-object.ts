@@ -54,6 +54,10 @@ export class OrderPageObject extends PageObject<OrderPage> {
     return steps ? within(steps).getAllByRole('listitem') : [];
   }
 
+  waysToTheExplanation(): number {
+    return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/comment-ca-marche').length;
+  }
+
   waysBackToTheStorefront(): number {
     return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/').length;
   }
