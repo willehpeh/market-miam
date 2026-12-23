@@ -27,6 +27,15 @@ class TracedRequests {
     this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server)).end();
     return server;
   }
+
+  serveWithItsHandlerEndingLast({ route, traceId = AMONG_THE_NINETEEN }: Request): void {
+    const caller = trace.setSpanContext(ROOT_CONTEXT, { traceId, spanId: CALLER, traceFlags: TraceFlags.SAMPLED, isRemote: true });
+    const server = this.tracer.startSpan('GET', { kind: SpanKind.SERVER, startTime: RECEIVED }, caller);
+    const handler = this.tracer.startSpan(`request handler - ${route}`, { attributes: { 'http.route': route } }, trace.setSpan(caller, server));
+    server.setAttribute('http.response.status_code', 200);
+    server.end(new Date(RECEIVED.getTime() + 20));
+    handler.end();
+  }
 }
 
 describe('PollSampling', () => {
@@ -53,6 +62,12 @@ describe('PollSampling', () => {
 
   it('passes on nothing of a healthy, fast poll among the nineteen', () => {
     requests.serve({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN, tookMs: 500 });
+
+    expect(exporter.names()).toEqual([]);
+  });
+
+  it('passes on nothing of such a poll whose handler span ends after its server span', () => {
+    requests.serveWithItsHandlerEndingLast({ route: '/api/orders/today', traceId: AMONG_THE_NINETEEN });
 
     expect(exporter.names()).toEqual([]);
   });
