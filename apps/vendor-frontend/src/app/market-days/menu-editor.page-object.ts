@@ -77,6 +77,10 @@ export class MenuEditorPageObject extends PageObject<MenuEditor> {
     return within(screen.getByRole('group', { name: dish })).getByRole('checkbox', { name });
   }
 
+  toggleFormat(dish: RegExp, name: RegExp): this {
+    return this.press(this.format(dish, name));
+  }
+
   formatRow(dish: RegExp, name: RegExp): HTMLElement {
     return this.format(dish, name).closest('li') as HTMLElement;
   }
