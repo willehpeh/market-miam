@@ -11,11 +11,11 @@ export const LoadMarketDaySuccess = createAction('[Market Days] Load Day Success
 export const LoadMarketDayFailure = createAction('[Market Days] Load Day Failure', props<{ status: number }>());
 export const SetMarketDayMenu = createAction(
   '[Market Days] Set Menu',
-  props<{ marketId: string; date: string; itemIds: string[] }>()
+  props<{ marketId: string; date: string; itemIds: string[]; leftOffVariantIds?: Record<string, string[]> }>()
 );
 export const SetMarketDayMenuSuccess = createAction(
   '[Market Days] Set Menu Success',
-  props<{ marketId: string; date: string; itemIds: string[] }>()
+  props<{ marketId: string; date: string; itemIds: string[]; leftOffVariantIds?: Record<string, string[]> }>()
 );
 export const SetMarketDayMenuFailure = createAction('[Market Days] Set Menu Failure');
 export const ChangeItemAvailability = createAction(

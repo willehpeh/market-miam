@@ -110,6 +110,33 @@ describe('FindCustomerStorefront', () => {
       await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'] }, 'vendor-id');
     });
 
+    it('leaves out of the day’s menu a format the day leaves off, the carte keeping it', async () => {
+      await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'], leftOffVariantIds: { pizza: ['pepperoni-id'] } }, 'vendor-id');
+
+      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
+        items: [{ itemId: 'pizza', variants: [{ id: 'margherita-id' }, { id: 'pepperoni-id' }] }],
+        upcomingMarkets: [{ items: [{ itemId: 'pizza', variants: [{ id: 'margherita-id' }] }] }],
+      });
+    });
+
+    it('lists a dish among the sold-out dishes once every format the day offers is sold out', async () => {
+      await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'], leftOffVariantIds: { pizza: ['pepperoni-id'] } }, 'vendor-id');
+      await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'margherita-id' }, 'vendor-id');
+
+      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
+        upcomingMarkets: [{ marketId: 'market-1', soldOutItemIds: ['pizza'] }],
+      });
+    });
+
+    it('offers on a day already prepared a format added to the dish since', async () => {
+      await menus.setMenu({ marketId: 'market-1', date: '2024-02-05', itemIds: ['pizza'], leftOffVariantIds: { pizza: ['pepperoni-id'] } }, 'vendor-id');
+      await catalogues.reviseItem('pizza', { ...pizza, variants: [...(pizza.variants ?? []), { id: 'regina-id', name: 'Regina', description: '', price: 1300 }] }, 'vendor-id');
+
+      expect(await findStorefront('2024-02-05T10:00:00.000Z')).toMatchObject({
+        upcomingMarkets: [{ items: [{ itemId: 'pizza', variants: [{ id: 'margherita-id' }, { id: 'regina-id' }] }] }],
+      });
+    });
+
     it('lists a dish with every variant sold out among the sold-out dishes', async () => {
       await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'margherita-id' }, 'vendor-id');
       await menus.markVariantSoldOut({ marketId: 'market-1', date: '2024-02-05', itemId: 'pizza', variantId: 'pepperoni-id' }, 'vendor-id');

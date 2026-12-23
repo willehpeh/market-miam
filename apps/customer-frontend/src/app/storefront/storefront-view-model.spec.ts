@@ -187,6 +187,10 @@ describe('toViewModel', () => {
     });
   });
 
+  it('prices a dish with one format on sale at that format’s price, not as a starting price', () => {
+    expect(new PricePerVariant([{ id: 'six', name: '6 pièces', price: Euros.ofCents(600) }]).label()).toBe('6,00 €');
+  });
+
   // The variant dish's two figures: the dish names its cheapest as a dès, each variant
   // names its own. Same shape the featured market's menu draws, at catalogue prices.
   it('prices every variant of a carte item when prices are shown', () => {

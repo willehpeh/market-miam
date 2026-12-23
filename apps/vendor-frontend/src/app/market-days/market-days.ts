@@ -34,6 +34,8 @@ export interface MarketDayView {
   // server like the phase above — the device clock decides nothing here either.
   calledOff: boolean;
   itemIds: string[];
+  // The formats of a dish on the menu that the day does not offer; absent when it offers them all.
+  leftOffVariantIds?: Record<string, string[]>;
   // Which of the day's items sold out during service — may name an id the catalogue has
   // since retired, which readers ignore, mirroring the API's own contract.
   soldOutItemIds: string[];
@@ -73,7 +75,7 @@ export abstract class MarketDays {
   abstract upcoming(): Observable<MarketDayView[]>;
   abstract unrated(): Observable<UnratedMarketDayView[]>;
   abstract day(marketId: string, date: string): Observable<MarketDayView>;
-  abstract setMenu(marketId: string, date: string, itemIds: string[]): Observable<void>;
+  abstract setMenu(marketId: string, date: string, itemIds: string[], leftOffVariantIds?: Record<string, string[]>): Observable<void>;
   abstract changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): Observable<void>;
   abstract changeVariantAvailability(marketId: string, date: string, itemId: string, variantId: string, soldOut: boolean): Observable<void>;
   abstract changeClosure(marketId: string, date: string, closed: boolean): Observable<void>;

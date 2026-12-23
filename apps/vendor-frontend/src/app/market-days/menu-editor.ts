@@ -9,6 +9,9 @@ import { DishMarketPrices } from '../market-prices/dish-market-price';
 import { SellingRecordFacade } from '../selling-record/selling-record.facade';
 import { pile, PileName } from '../selling-record/pile';
 import { MarketDayFacade } from './market-day.facade';
+import { MenuChoice } from './menu-choice';
+import { Dish } from '../catalogue/dish';
+import { NamedFormat, Pricing } from '../catalogue/pricing';
 import { ClosedNotice } from './closed-notice';
 import { ReopenStand } from './reopen-stand';
 
@@ -68,6 +71,19 @@ const TONES: Record<PileName, string> = {
                 @if (item.pile) {
                   <p class="-mt-1 pb-3 pl-11 pr-3 text-xs {{ item.pileTone }}">{{ item.pile }}</p>
                 }
+                @if (item.chosen && item.formats.length) {
+                  <ul role="group" [attr.aria-label]="'Formats de ' + item.name" class="border-t border-line py-1 pl-11 pr-3">
+                    @for (format of item.formats; track format.id) {
+                      <li>
+                        <label class="flex min-h-11 items-center gap-3">
+                          <input type="checkbox" class="size-5 shrink-0" [checked]="format.offered" (change)="toggleFormat(item.dish, format.id)" />
+                          <span class="min-w-0 flex-1 break-words text-ink">{{ format.name }}</span>
+                          <span class="shrink-0 text-sm text-muted">{{ format.priceLabel }}</span>
+                        </label>
+                      </li>
+                    }
+                  </ul>
+                }
               </li>
             } @empty {
               <li class="text-sm text-ink-soft">Votre carte est vide pour l'instant.</li>
@@ -105,8 +121,8 @@ export class MenuEditor {
     this.day()?.hasLiveScreen() ? `/dashboard/market/${this.marketId}/${this.date}/live` : '/dashboard',
   );
 
-  private readonly touched = signal<ReadonlySet<string> | null>(null);
-  private readonly selected = computed(() => this.touched() ?? new Set(this.day()?.menuItemIds()));
+  private readonly touched = signal<MenuChoice | null>(null);
+  private readonly choice = computed(() => this.touched() ?? this.day()?.menuChoice() ?? MenuChoice.of([]));
 
   private readonly marketPrices = this.prices.pricesFor(this.marketId);
 
@@ -117,16 +133,26 @@ export class MenuEditor {
     return this.catalogue.items().map((dish) => {
       const pileName = pile(bilans[dish.itemId()] ?? []);
       const market = DishMarketPrices.read(this.marketPrices()[dish.itemId()]);
-      const cheapest = dish.pricing().cheapestAt(market);
+      const chosen = this.choice().includes(dish.itemId());
+      const ticked = chosen ? this.choice().formatsOfferedOf(dish) : dish.variants();
+      const quoted = ticked.length ? Pricing.byVariant(ticked.map((variant) => NamedFormat.of(variant))) : dish.pricing();
+      const cheapest = quoted.cheapestAt(market);
       return {
+        dish,
         itemId: dish.itemId(),
         name: dish.name(),
         priceLabel: cheapest.priceForMarket(market).label(),
-        severalFormats: dish.pricing().formats().length > 1,
+        severalFormats: quoted.formats().length > 1,
         atMarketPrice: cheapest.setByMarket(market),
         pile: pileName,
         pileTone: pileName ? TONES[pileName] : '',
-        chosen: this.selected().has(dish.itemId()),
+        chosen,
+        formats: dish.variants().map((variant) => ({
+          id: variant.id,
+          name: variant.name,
+          offered: this.choice().offers(dish.itemId(), variant.id),
+          priceLabel: NamedFormat.of(variant).priceForMarket(market).label(),
+        })),
       };
     });
   });
@@ -141,11 +167,11 @@ export class MenuEditor {
   }
 
   toggle(itemId: string): void {
-    const next = new Set(this.selected());
-    if (!next.delete(itemId)) {
-      next.add(itemId);
-    }
-    this.touched.set(next);
+    this.touched.set(this.choice().withDishToggled(itemId));
+  }
+
+  protected toggleFormat(dish: Dish, variantId: string): void {
+    this.touched.set(this.choice().withFormatToggled(dish, variantId));
   }
 
   reopenStand(): void {
@@ -153,6 +179,6 @@ export class MenuEditor {
   }
 
   save(): void {
-    this.marketDays.setMenu(this.marketId, this.date, [...this.selected()]);
+    this.marketDays.setMenu(this.marketId, this.date, this.choice().itemIds(), this.choice().leftOffVariantIds());
   }
 }

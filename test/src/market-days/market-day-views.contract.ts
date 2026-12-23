@@ -22,6 +22,8 @@ const menu = (overrides: Partial<MarketDayMenu> = {}): MarketDayMenu =>
   ({ marketId: 'market-1', date: DAY, itemIds: ['item-1'], ...overrides });
 const row = (overrides: Partial<MarketDayView> = {}): MarketDayView =>
   ({ ...menu(), soldOutItemIds: [], soldOutVariantIds: {}, outcomes: {}, closed: false, ...overrides });
+const leavingOff = (leftOffVariantIds: Record<string, string[]>): MarketDayMenu =>
+  menu({ itemIds: Object.keys(leftOffVariantIds), leftOffVariantIds });
 const mark = (itemId: string): AvailabilityMark => ({ marketId: 'market-1', date: DAY, itemId });
 const variantMark = (itemId: string, variantId: string): VariantAvailabilityMark => ({ ...mark(itemId), variantId });
 const bilan = (outcomes: Record<string, ItemOutcome>): BilanRecord =>
@@ -78,6 +80,19 @@ export function marketDayViewsContract(name: string, create: () => Store): void 
 
     // A replay re-applies every MarketDayMenuSet for the day, so setting must replace
     // rather than accumulate — otherwise a rebuild multiplies the menu.
+    it('records the formats a menu leaves off', async () => {
+      await store.setMenu(leavingOff({ pizza: ['grande-id'] }), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([expect.objectContaining({ itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] } })]);
+    });
+
+    it('forgets the formats left off when the day is set again without them', async () => {
+      await store.setMenu(leavingOff({ pizza: ['grande-id'] }), 'v1');
+      await store.setMenu(menu({ itemIds: ['pizza'] }), 'v1');
+
+      expect(await menusOn('v1', DAY)).toEqual([row({ itemIds: ['pizza'] })]);
+    });
+
     it('replaces the menu when the day is set again', async () => {
       await store.setMenu(menu(), 'v1');
       await store.setMenu(menu({ itemIds: ['item-2', 'item-3'] }), 'v1');

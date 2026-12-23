@@ -10,7 +10,7 @@ import { BasketLine } from '../basket/basket-line';
 import { CAP_WARNING, CapWarning } from '../basket/cap-warning';
 import { ORDER_CAP } from '../basket/order-cap';
 import { PricedLine } from '../basket/priced-line';
-import { FormatViewModel, ItemViewModel } from '../storefront-view-model';
+import { FormatViewModel, ItemViewModel, onlyFormatOf } from '../storefront-view-model';
 
 const nothing = (): void => undefined;
 
@@ -162,7 +162,7 @@ export class ItemSheet {
   open(item: ItemViewModel): void {
     this.opened.set(item);
     this.quantity.set(1);
-    this.chosen.set(null);
+    this.chosen.set(onlyFormatOf(item) ?? null);
     this.pressedOverCap.set(false);
     this.sheet().open();
   }

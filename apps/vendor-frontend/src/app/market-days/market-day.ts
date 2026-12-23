@@ -1,7 +1,8 @@
+import { MenuChoice } from './menu-choice';
 import { formatTime, longDate, timeRange } from '../core/french-date';
 import { ItemOutcome, MarketDayView } from './market-days';
 import { Dish } from '../catalogue/dish';
-import { offeringsOf } from './offering';
+import { Offering, offeringsOf } from './offering';
 
 /**
  * One market on one date, as the server says it stands. Every question a screen asks of a
@@ -129,6 +130,10 @@ export class MarketDay {
     return this.view.itemIds;
   }
 
+  menuChoice(): MenuChoice {
+    return MenuChoice.of(this.view.itemIds, this.view.leftOffVariantIds);
+  }
+
   // In catalogue order. An id the catalogue has since retired drops out, as the API's own
   // readers ignore it.
   menuOf(catalogue: readonly Dish[]): Dish[] {
@@ -150,14 +155,19 @@ export class MarketDay {
   outcomesSoFar(menu: readonly Dish[]): Record<string, ItemOutcome> {
     const soldOut = Object.fromEntries(
       menu
-        .filter((dish) => offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
+        .filter((dish) => this.offeringsOf(dish).every((offering) => offering.isSoldOutOn(this)))
         .map((dish): [string, ItemOutcome] => [dish.itemId(), 'sold_out']),
     );
     return { ...soldOut, ...this.view.outcomes };
   }
 
-  withMenu(itemIds: string[]): MarketDay {
-    return new MarketDay({ ...this.view, itemIds });
+  // What the day sells of a dish: the dish whole, or each of its formats the menu offers.
+  offeringsOf(dish: Dish): Offering[] {
+    return offeringsOf(dish).filter((offering) => offering.isOnTheMenuOf(this));
+  }
+
+  withMenu(itemIds: string[], leftOffVariantIds?: Record<string, string[]>): MarketDay {
+    return new MarketDay({ ...this.view, itemIds, leftOffVariantIds });
   }
 
   withAvailability(itemId: string, { soldOut }: { soldOut: boolean }): MarketDay {

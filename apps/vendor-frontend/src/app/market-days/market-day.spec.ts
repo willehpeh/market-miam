@@ -378,6 +378,13 @@ describe('MarketDays', () => {
     expect(req.request.body).toEqual({ itemIds: ['item-2', 'item-1'] });
   });
 
+  it('puts the formats the menu leaves off along with it', () => {
+    facade.setMenu('market-1', '2026-08-15', ['samoussas'], { samoussas: ['twelve'] });
+
+    const req = httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu');
+    expect(req.request.body).toEqual({ itemIds: ['samoussas'], leftOffVariantIds: { samoussas: ['twelve'] } });
+  });
+
   it('says the menu was not saved when the save fails', () => {
     facade.setMenu('market-1', '2026-08-15', ['item-1']);
 
@@ -395,6 +402,16 @@ describe('MarketDays', () => {
 
     await waitFor(() => expect(facade.days()).toEqual([new MarketDay({ ...day, itemIds: ['item-2', 'item-3'] })]));
     httpCtrl.expectNone('/api/market-days/upcoming');
+  });
+
+  it('patches the formats the saved menu leaves off onto its day', async () => {
+    facade.load();
+    httpCtrl.expectOne('/api/market-days/upcoming').flush(asSent([{ itemId: 'samoussas' }]));
+
+    facade.setMenu('market-1', '2026-08-15', ['samoussas'], { samoussas: ['twelve'] });
+    httpCtrl.expectOne('/api/market-days/market-1/2026-08-15/menu').flush(null);
+
+    await waitFor(() => expect(facade.days()[0].menuChoice().offers('samoussas', 'twelve')).toBe(false));
   });
 
   it('leaves other days alone when one is saved', async () => {

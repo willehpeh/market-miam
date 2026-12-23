@@ -6,6 +6,7 @@ import { MarketDayFacade } from './market-day.facade';
 export interface Offering {
   key(): string;
   name(): string;
+  isOnTheMenuOf(day: MarketDay): boolean;
   isSoldOutOn(day: MarketDay): boolean;
   markSoldOut(marketDays: MarketDayFacade, day: MarketDay): void;
   markAvailable(marketDays: MarketDayFacade, day: MarketDay): void;
@@ -25,6 +26,10 @@ class WholeDish implements Offering {
 
   name(): string {
     return this.dish.name();
+  }
+
+  isOnTheMenuOf(): boolean {
+    return true;
   }
 
   isSoldOutOn(day: MarketDay): boolean {
@@ -52,6 +57,10 @@ class DishVariant implements Offering {
 
   name(): string {
     return `${this.dish.name()} · ${this.variant.name}`;
+  }
+
+  isOnTheMenuOf(day: MarketDay): boolean {
+    return day.menuChoice().offers(this.dish.itemId(), this.variantId());
   }
 
   isSoldOutOn(day: MarketDay): boolean {

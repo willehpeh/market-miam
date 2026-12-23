@@ -18,7 +18,8 @@ import {
   MarketDayEndedError,
   MarketDayInThePastError,
   MarketDayNotFinishedError,
-  MarketDayNotTodayError
+  MarketDayNotTodayError,
+  VariantNotPlannedError
 } from './errors';
 import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
@@ -48,7 +49,7 @@ export class MarketDay extends Aggregate {
   apply(event: MarketDayEvent): void {
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = new Menu(event.payload.itemIds.map(itemId => new ItemId(itemId)));
+        this._menu = Menu.recordedIn(event.payload);
         this._availability = this._availability.onMenu(this._menu);
         this._outcomes = this._outcomes.keptBy(this._menu);
         break;
@@ -94,7 +95,7 @@ export class MarketDay extends Aggregate {
     const event: MarketDayMenuSet = {
       type: 'MarketDayMenuSet',
       payload: {
-        itemIds: menu.value(),
+        ...menu.value(),
         ...this._id.value()
       },
       version: 1
@@ -137,6 +138,9 @@ export class MarketDay extends Aggregate {
   markVariantAsSoldOut(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
+    if (!this._menu.offers(itemId, variantId)) {
+      throw new VariantNotPlannedError();
+    }
     if (this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }

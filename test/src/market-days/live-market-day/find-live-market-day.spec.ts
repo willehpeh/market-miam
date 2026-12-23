@@ -10,7 +10,7 @@ import {
 } from '@market-miam/market-days';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { available, closed, menuSet, reopened, soldOut, variantSoldOut } from '../market-day-events';
+import { available, closed, menuSet, menuSetLeavingOff, reopened, soldOut, variantSoldOut } from '../market-day-events';
 import { TODAY } from '../set-market-day-menu/test-data';
 
 const fridaysAtBelleville: MarketScheduleView = {
@@ -101,6 +101,14 @@ describe('Find Live Market Day', () => {
 
     expect((await findLiveDay())?.dishes).toMatchObject([
       { itemId: 'item-2', variants: [{ id: 'margherita-id', name: 'Margherita' }, { id: 'pepperoni-id', name: 'Pepperoni' }] },
+    ]);
+  });
+
+  it('leaves out a variant the day’s menu leaves off', async () => {
+    given(menuSetLeavingOff(TODAY, 'item-2', 'pepperoni-id'));
+
+    expect((await findLiveDay())?.dishes).toMatchObject([
+      { itemId: 'item-2', variants: [{ id: 'margherita-id' }] },
     ]);
   });
 

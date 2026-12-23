@@ -1,4 +1,4 @@
-import { render, RenderResult, screen } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { MenuEditor } from './menu-editor';
@@ -65,6 +65,28 @@ export class MenuEditorPageObject extends PageObject<MenuEditor> {
 
   queryDish(name: RegExp): HTMLElement | null {
     return screen.queryByRole('checkbox', { name });
+  }
+
+  // A ticked dish's formats: a group named after the dish, a checkbox per format.
+
+  queryFormats(dish: RegExp): HTMLElement | null {
+    return screen.queryByRole('group', { name: dish });
+  }
+
+  format(dish: RegExp, name: RegExp): HTMLElement {
+    return within(screen.getByRole('group', { name: dish })).getByRole('checkbox', { name });
+  }
+
+  toggleFormat(dish: RegExp, name: RegExp): this {
+    return this.press(this.format(dish, name));
+  }
+
+  formatRow(dish: RegExp, name: RegExp): HTMLElement {
+    return this.format(dish, name).closest('li') as HTMLElement;
+  }
+
+  dishRow(name: RegExp): HTMLElement {
+    return this.dish(name).closest('label') as HTMLElement;
   }
 
   retryButton(): HTMLElement {

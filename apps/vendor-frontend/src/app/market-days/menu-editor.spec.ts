@@ -455,4 +455,95 @@ describe('MenuEditor', () => {
     expect(page.loadingStatus()).toBeTruthy();
     expect(screen.queryByText('Bourguignon')).toBeNull();
   });
+
+  describe('a dish with several formats', () => {
+    const samoussas = (): CatalogueItemView =>
+      catalogueItem({
+        itemId: 'samoussas',
+        name: 'Samoussas',
+        price: undefined,
+        variants: [
+          { id: 'six', name: '6 pièces', description: '', price: 600 },
+          { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
+        ],
+      });
+
+    it('shows under a ticked dish each of its formats, ticked', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })), catalogue: catalogueOf(samoussas()) });
+
+      expect(page.format(/Samoussas/, /6 pièces/)).toBeChecked();
+      expect(page.format(/Samoussas/, /12 pièces/)).toBeChecked();
+    });
+
+    it('shows no formats under a dish that is not ticked', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day()), catalogue: catalogueOf(samoussas()) });
+
+      expect(page.queryFormats(/Samoussas/)).toBeNull();
+    });
+
+    it('prices each format at what this market charges for it', async () => {
+      const page = await MenuEditorPageObject.render({
+        marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })),
+        catalogue: catalogueOf(samoussas()),
+        prices: pricesOf({ 'market-1': { samoussas: { '12 pièces': 1000 } } }),
+      });
+
+      expect(page.formatRow(/Samoussas/, /6 pièces/)).toHaveTextContent('6,00');
+      expect(page.formatRow(/Samoussas/, /12 pièces/)).toHaveTextContent('10,00');
+    });
+
+    it('saves a format unticked as left off the menu', async () => {
+      const marketDays = marketDaysOf(day({ itemIds: ['samoussas'] }));
+      const page = await MenuEditorPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /12 pièces/).save();
+
+      expect(marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: ['samoussas'], leftOffVariantIds: { samoussas: ['twelve'] } });
+    });
+
+    const withoutTheTwelve = { leftOffVariantIds: { samoussas: ['twelve'] } };
+
+    it('shows unticked a format the day already leaves off', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve })), catalogue: catalogueOf(samoussas()) });
+
+      expect(page.format(/Samoussas/, /12 pièces/)).not.toBeChecked();
+      expect(page.format(/Samoussas/, /6 pièces/)).toBeChecked();
+    });
+
+    it('saves a format ticked again as back on the menu', async () => {
+      const marketDays = marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve }));
+      const page = await MenuEditorPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /12 pièces/).save();
+
+      expect(marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: ['samoussas'] });
+    });
+
+    it('unticks the dish once its last format is unticked', async () => {
+      const marketDays = marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve }));
+      const page = await MenuEditorPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /6 pièces/);
+
+      expect(page.dish(/Samoussas/)).not.toBeChecked();
+      expect(page.save() && marketDays.savedMenu).toEqual({ marketId: 'market-1', date: '2026-08-15', itemIds: [] });
+    });
+
+    it('ticks every format of a dish ticked again', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'], ...withoutTheTwelve })), catalogue: catalogueOf(samoussas()) });
+
+      page.untickDish(/Samoussas/).tickDish(/Samoussas/);
+
+      expect(page.format(/Samoussas/, /12 pièces/)).toBeChecked();
+    });
+
+    it('quotes the dish at the cheapest of the formats still ticked, alone once one is left', async () => {
+      const page = await MenuEditorPageObject.render({ marketDays: marketDaysOf(day({ itemIds: ['samoussas'] })), catalogue: catalogueOf(samoussas()) });
+
+      page.toggleFormat(/Samoussas/, /6 pièces/);
+
+      expect(page.dishRow(/Samoussas/)).toHaveTextContent('11,00');
+      expect(page.dishRow(/Samoussas/)).not.toHaveTextContent('dès');
+    });
+  });
 });

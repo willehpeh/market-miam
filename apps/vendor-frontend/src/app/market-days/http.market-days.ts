@@ -35,8 +35,8 @@ export class HttpMarketDays implements MarketDays {
       .pipe(map(withItemIds));
   }
 
-  setMenu(marketId: string, date: string, itemIds: string[]): Observable<void> {
-    return this.http.put<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/menu`, { itemIds });
+  setMenu(marketId: string, date: string, itemIds: string[], leftOffVariantIds?: Record<string, string[]>): Observable<void> {
+    return this.http.put<void>(`${environment.apiBaseUrl}/api/market-days/${marketId}/${date}/menu`, { itemIds, leftOffVariantIds });
   }
 
   changeAvailability(marketId: string, date: string, itemId: string, soldOut: boolean): Observable<void> {

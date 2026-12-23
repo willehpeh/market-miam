@@ -1,25 +1,33 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EmptyValueError } from '@market-miam/common';
 import {
+  DishLeftWithoutVariantsError,
+  ItemNotPlannedError,
   MarketDayClosedError,
   MarketDayInThePastError,
   NoSuchItemError,
-  SetMarketDayMenuHandler
+  SetMarketDayMenu,
+  SetMarketDayMenuHandler,
+  UnknownVariantError
 } from '@market-miam/market-days';
 import { LAST_SATURDAY, SATURDAY, TestSetMarketDayMenu, TODAY } from './test-data';
 import { marketDayHarness, scheduledOn } from '../market-day-harness';
-import { closed, menuSet } from '../market-day-events';
-import { catalogueStream, itemRetired } from '../catalogue-events';
+import { closed, menuSet, menuSetLeavingOff } from '../market-day-events';
+import { catalogueStream, dishWithVariantsAdded, itemRetired } from '../catalogue-events';
+
+const pizzaWithout = (...variantIds: string[]): SetMarketDayMenu =>
+  new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['pizza'], leftOffVariantIds: { pizza: variantIds }, marketId: 'market-1', date: SATURDAY });
 
 describe('Set Market Day Menu', () => {
   let store: InMemoryEventStore;
   let handler: SetMarketDayMenuHandler;
   let given: (date: string, ...history: DomainEvent[]) => void;
+  let givenCatalogue: (...history: DomainEvent[]) => void;
   let givenCalendar: (...history: DomainEvent[]) => void;
   let setMenu: (date: string, ...itemIds: string[]) => Promise<void>;
 
   beforeEach(() => {
-    ({ store, menus: handler, given, givenCalendar, setMenu } = marketDayHarness());
+    ({ store, menus: handler, given, givenCatalogue, givenCalendar, setMenu } = marketDayHarness());
   });
 
   it('sets the menu for a market day', async () => {
@@ -31,6 +39,61 @@ describe('Set Market Day Menu', () => {
         payload: { itemIds: ['item-1', 'item-2'], marketId: 'market-1', date: SATURDAY },
       }),
     ]);
+  });
+
+  it('sets a menu leaving a format of a dish off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'MarketDayMenuSet',
+        payload: { itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY },
+      }),
+    ]);
+  });
+
+  it('records a change to the formats left off alone', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    given(SATURDAY, menuSet(SATURDAY, 'pizza'));
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: { itemIds: ['pizza'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY } }),
+    ]);
+  });
+
+  it('raises nothing when the menu leaves the same formats off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    given(SATURDAY, menuSetLeavingOff(SATURDAY, 'pizza', 'grande-id'));
+
+    await handler.execute(pizzaWithout('grande-id'));
+
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects leaving off a format the dish does not have', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await expect(() => handler.execute(pizzaWithout('moyenne-id'))).rejects.toThrow(UnknownVariantError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects formats left off for a dish that is not on the menu', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+    const command = new SetMarketDayMenu({ vendorId: 'vendor-1', itemIds: ['item-1'], leftOffVariantIds: { pizza: ['grande-id'] }, marketId: 'market-1', date: SATURDAY });
+
+    await expect(() => handler.execute(command)).rejects.toThrow(ItemNotPlannedError);
+    expect(store.newEvents()).toEqual([]);
+  });
+
+  it('rejects a dish kept on the menu with every format left off', async () => {
+    givenCatalogue(dishWithVariantsAdded());
+
+    await expect(() => handler.execute(pizzaWithout('petite-id', 'grande-id'))).rejects.toThrow(DishLeftWithoutVariantsError);
+    expect(store.newEvents()).toEqual([]);
   });
 
   it('raises nothing when the menu is unchanged', async () => {

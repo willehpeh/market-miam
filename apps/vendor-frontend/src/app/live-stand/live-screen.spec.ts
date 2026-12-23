@@ -1206,6 +1206,14 @@ describe('LiveScreen', () => {
     expect(six?.compareDocumentPosition(twelve as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
+  it('lists only the formats of a dish that the day’s menu offers', async () => {
+    const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'], leftOffVariantIds: { 'item-1': ['twelve'] } }));
+    const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
+
+    expect(page.queryDish('Samoussas · 6 pièces')).toBeInTheDocument();
+    expect(page.queryDish('Samoussas · 12 pièces')).toBeNull();
+  });
+
   it('marks a variant sold out with one tap, its row moving under Épuisés, the dish’s other variants staying', async () => {
     const marketDays = arrived(day({ phase: 'due', itemIds: ['item-1'] }));
     const page = await LiveScreenPageObject.render({ marketDays, catalogue: catalogueOf(samoussas()) });
