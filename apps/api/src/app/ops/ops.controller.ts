@@ -2,7 +2,8 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, UseFilte
 import { z } from 'zod';
 import { OperatorAuthGuard } from '@market-miam/auth-nestjs';
 import { Clock } from '@market-miam/common';
-import { CommandGateway } from '@market-miam/event-sourcing';
+import { CommandGateway, QueryGateway } from '@market-miam/event-sourcing';
+import { FindOperatorAlarms, ListedOperatorAlarm } from '@market-miam/ordering';
 import { AssignSubdomain, EraseVendor, SubdomainRegistry } from '@market-miam/vendors';
 import { Accounts } from './accounts/accounts';
 import { accountList, AccountListing } from './account-list';
@@ -29,6 +30,7 @@ export class OpsController {
     private readonly subdomains: SubdomainRegistry,
     private readonly invitations: Invitations,
     private readonly commands: CommandGateway,
+    private readonly queries: QueryGateway,
     private readonly clock: Clock,
   ) {}
 
@@ -36,6 +38,11 @@ export class OpsController {
   async accountList(): Promise<AccountListing[]> {
     const [accounts, assignments] = await Promise.all([this.accounts.all(), this.subdomains.assignments()]);
     return accountList(accounts, assignments);
+  }
+
+  @Get('alarms')
+  alarms(): Promise<ListedOperatorAlarm[]> {
+    return this.queries.execute(new FindOperatorAlarms());
   }
 
   // Accepted, not created: the account opens when the processor has run (ADR 0060).

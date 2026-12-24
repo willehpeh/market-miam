@@ -21,6 +21,10 @@ export class OperatorApi {
     return this.call({ verb: 'get', path: '/ops/accounts' });
   }
 
+  alarms(): Test {
+    return this.call({ verb: 'get', path: '/ops/alarms' });
+  }
+
   invite(email: string): Test {
     return this.call({ verb: 'post', path: '/ops/vendors' }).send({ email });
   }

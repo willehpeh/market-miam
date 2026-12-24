@@ -47,6 +47,9 @@ import {
   PostgresOrderListViews,
   PostgresUnansweredOrders,
   PostgresUncollectedOrders,
+  PostgresOperatorAlarms,
+  OperatorAlarms,
+  OperatorAlarmsStore,
   UnansweredOrders,
   UnansweredOrdersStore,
   UncollectedOrders,
@@ -194,6 +197,13 @@ const views = [
   },
   { provide: UncollectedOrders, useExisting: PostgresUncollectedOrders },
   { provide: UncollectedOrdersStore, useExisting: PostgresUncollectedOrders },
+  {
+    provide: PostgresOperatorAlarms,
+    useFactory: (uow: PostgresUnitOfWork) => new PostgresOperatorAlarms(uow),
+    inject: [PostgresUnitOfWork],
+  },
+  { provide: OperatorAlarms, useExisting: PostgresOperatorAlarms },
+  { provide: OperatorAlarmsStore, useExisting: PostgresOperatorAlarms },
 ];
 
 
@@ -262,6 +272,8 @@ const views = [
     UnansweredOrdersStore,
     UncollectedOrders,
     UncollectedOrdersStore,
+    OperatorAlarms,
+    OperatorAlarmsStore,
   ],
 })
 export class PostgresPersistenceModule implements OnApplicationShutdown {
