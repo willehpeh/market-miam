@@ -75,7 +75,7 @@ As of 2026-12-24.
   storefront's one-format dish to read on a phone; whether a usual choice of formats is remembered per market
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
-* *Code quality, by priority*, below: the first three are behaviours, the rest refactors
+* *Code quality, by priority*, below: the first two are behaviours, the rest refactors
 
 ## Ordering, by importance and urgency
 
@@ -134,38 +134,29 @@ storefront takes no orders.
 
 From the review of 2026-12-04. Renames and small sweeps are made when the code is next touched.
 
-1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`'s menu and closed
-   flag, and `market-day-clock.ts` the called-off rule; one source for both. Decided 2026-12-24: two value objects
-   in `market-day/`, each taking an event and answering its next self. `LiveMenu` wraps `Menu` and
-   `MenuAvailability`, and `Closure` (`none()`, `at(time)`, `after(event)`, `isShut()`, `calledOff(hours)`) holds the closing
-   and the called-off rule; `MarketDay` and `Stand` each keep one of both, and `market-day-clock.ts` asks a
-   `Closure`. Built on `claude/beautiful-cori-l36ye0`; left: the owner's word on `isSetTo` and on `MarketDay`'s
-   field `_menu`, then landing. Rejected: one object for the whole stand; the query asking the
-   aggregate; a contract over both folds; the names `Offer`, `DayStock` and `MenuBoard`; an object saying the stand
-   is open, a clock word here and true of a day with no event
-2. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
+1. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
    `market-day`, `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
+2. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
    injecting `FindUpcomingMarketDaysHandler`
-4. the barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters
-5. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+3. the barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters
+4. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
    string; `RegistrationId` refusing an empty value; the publishable key
-6. `DishPrices.read` choosing a price by `typeof`: a stored discriminant or one factory per stored shape
-7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
-8. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
+5. `DishPrices.read` choosing a price by `typeof`: a stored discriminant or one factory per stored shape
+6. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
+7. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
    `/dashboard` uses, the payment account first
-9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
+8. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
-10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
-    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
-    healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
-    indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
-11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
+9. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
+   reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
+   healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
+   indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
+10. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
-12. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
+11. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
-13. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+12. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known*
     as an outcome, the controller still answering 404; when item 2a's alarms are designed, the noise costing only
     then (found 2026-12-24)
