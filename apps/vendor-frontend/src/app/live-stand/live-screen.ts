@@ -166,7 +166,7 @@ import { Viewport } from '../core/viewport';
         @if (showsDishes()) {
           <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
             @if (!marketDay.hasEnded()) {
-              <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le retirer de la vente, ou l’y remettre.</p>
+              <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
             }
             <ul class="mt-6 space-y-2">
               @for (item of active(); track item.key()) {
