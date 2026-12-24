@@ -26,7 +26,7 @@ As of 2026-12-21.
 * the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md`
   slice 8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting
   Stripe from the vendor app (plan, R4)
-* the lawyer — brief ready to send, 19 questions; no Market Miam text has been reviewed, so E1 asks for all of them
+* the lawyer — brief ready to send, 21 questions; no Market Miam text has been reviewed, so E1 asks for all of them
   (`docs/ordering-board/avocat.html`)
 * the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
   receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10 whether
