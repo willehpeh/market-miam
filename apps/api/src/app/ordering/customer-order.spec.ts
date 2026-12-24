@@ -35,8 +35,8 @@ describe('The customer’s order over HTTP', () => {
   it('answers an order’s state, deadline, lines and total, 200', async () => {
     await customer.order('acme', 'market-1', TUESDAY, 'order-1').expect(200, {
       state: 'awaiting-answer',
-      answerBy: '2026-06-23T09:10:00.000Z',
-      minutesToAnswer: 10,
+      answerBy: '2026-06-23T09:15:00.000Z',
+      minutesToAnswer: 15,
       lines: [
         { name: 'Bœuf bourguignon', quantity: 2, total: 2600 },
         { name: 'Pizza', variant: 'Pepperoni', quantity: 1, total: 1200 },
@@ -76,7 +76,7 @@ describe('The customer’s order over HTTP', () => {
   });
 
   it('answers 409 with the order’s reason to cancelling an order closed', async () => {
-    clock.moveTo('2026-06-23T09:11:00.000Z');
+    clock.moveTo('2026-06-23T09:16:00.000Z');
 
     await customer.cancelOrder('acme', 'market-1', TUESDAY, 'order-1').expect(409, { refused: 'expired' });
   });
