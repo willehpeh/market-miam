@@ -300,6 +300,12 @@ describe('StorefrontPage', () => {
     expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription();
   });
 
+  it('offers, on the row of a dish the basket does not hold, to add it while the storefront takes orders', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
+
+    expect(page.dish('Tarte tatin')).toHaveAccessibleDescription();
+  });
+
   it('leads to the basket from beside the menu once it holds a dish', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
