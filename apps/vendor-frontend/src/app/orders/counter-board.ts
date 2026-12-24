@@ -8,6 +8,7 @@ import { MinutesLeft } from './minutes-left';
 import { HandedOverOrders } from './handed-over-orders';
 import { PaymentPill } from './payment-pill';
 import { OrderEnding } from './order-ending';
+import { ReadyOrders } from './ready-orders';
 import { Now } from '../core/now';
 
 @Component({
@@ -88,7 +89,7 @@ import { Now } from '../core/now';
         <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ toPrepare().length }}</h2>
         <div class="mt-3 grid grid-cols-2 items-start gap-4 min-[1180px]:grid-cols-3">
           @for (order of tickets(); track order.orderId()) {
-            <mm-order-ticket [marketId]="marketId()" [order]="order" (ready)="markReady(order)" />
+            <mm-order-ticket [marketId]="marketId()" [order]="order" (ready)="ready.add(order)" />
           }
         </div>
         @if (!onTheBoard().length) {
@@ -122,7 +123,7 @@ import { Now } from '../core/now';
                   }
                 </p>
                 <mm-payment-pill [order]="order" />
-                <button type="button" class="min-h-11 bg-transparent p-0 text-base font-bold text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="takeBack(order)">Annuler</button>
+                <button type="button" class="min-h-11 bg-transparent p-0 text-base font-bold text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="ready.takeBack(order)">Annuler</button>
               </article>
             }
           </div>
@@ -133,12 +134,12 @@ import { Now } from '../core/now';
 })
 export class CounterBoard {
   protected readonly orders = inject(OrdersFacade);
+  protected readonly ready = inject(ReadyOrders);
   protected readonly now = inject(Now).time();
 
   readonly marketId = input.required<string>();
   readonly busy = input(false);
 
-  private readonly markedReady = signal<string[]>([]);
   private readonly today = computed(() => this.orders.today(this.marketId()));
   private readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
   protected readonly onTheBoard = computed(() =>
@@ -146,7 +147,7 @@ export class CounterBoard {
       .filter((order) => order.isToPrepare() || order.fellThroughOnceAccepted())
       .sort((order, other) => order.oldestAcceptedFirst(other)),
   );
-  protected readonly readyOrders = computed(() => this.onTheBoard().filter((order) => order.awaitsHandOver() && this.isReady(order)));
+  protected readonly readyOrders = computed(() => this.onTheBoard().filter((order) => order.awaitsHandOver() && this.ready.include(order)));
   protected readonly tickets = computed(() => this.onTheBoard().filter((order) => !this.readyOrders().includes(order)));
   protected readonly toPrepare = computed(() => this.tickets().filter((order) => order.isToPrepare()));
   protected readonly leftToPrepare = computed(() => DishTally.of(this.toPrepare()));
@@ -178,17 +179,5 @@ export class CounterBoard {
   protected answerLater(order: ListedOrder): void {
     this.leftForLater.update((later) => [...later, order.orderId()]);
     this.askedFor.set(undefined);
-  }
-
-  protected markReady(order: ListedOrder): void {
-    this.markedReady.update((ready) => [...ready, order.orderId()]);
-  }
-
-  protected takeBack(order: ListedOrder): void {
-    this.markedReady.update((ready) => ready.filter((orderId) => orderId !== order.orderId()));
-  }
-
-  private isReady(order: ListedOrder): boolean {
-    return this.markedReady().includes(order.orderId());
   }
 }
