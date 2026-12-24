@@ -138,8 +138,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`'s menu and closed
    flag, and `market-day-clock.ts` the called-off rule; one source for both. Decided 2026-12-24: two value objects
    in `market-day/`, each taking an event and answering its next self. `LiveMenu` wraps `Menu` and
-   `MenuAvailability`, and `MarketDay` keeps one; left: `Stand` keeping one too, then `Closure` (`none()`,
-   `at(time)`, `after(event)`, `isShut()`, `calledOff(hours)`) in place of `_closed`, `_closedAt` and both
+   `MenuAvailability`, and `MarketDay` and `Stand` each keep one; left: `Closure` (`none()`,
+   `at(time)`, `after(event)`, `isShut()`, `calledOff(hours)`) in place of their closed flags, `_closedAt` and both
    called-off rules, its name not yet confirmed. Rejected: one object for the whole stand; the query asking the
    aggregate; a contract over both folds; the names `Offer`, `DayStock` and `MenuBoard`; an object saying the stand
    is open, a clock word here and true of a day with no event
