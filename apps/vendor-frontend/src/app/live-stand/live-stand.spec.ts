@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { provideStore } from '@ngrx/store';
+import { provideStore, Store } from '@ngrx/store';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { provideMarketDays } from '../market-days/market-day.providers';
@@ -12,7 +12,7 @@ import { OrderChanges } from '../orders/order-changes';
 import { FakeOrderChanges } from '../orders/fake.order-changes';
 import { OrderSound } from '../orders/order-sound';
 import { FakeOrderSound } from '../orders/fake.order-sound';
-import { paymentAccountFeature } from '../payment-account/payment-account.state';
+import { LoadPaymentAccountSuccess, paymentAccountFeature } from '../payment-account/payment-account.state';
 import { provideNotifications } from '../core/notifications/notifications.providers';
 import { provideState } from '@ngrx/store';
 import { provideLiveStand } from './live-stand.providers';
@@ -20,6 +20,8 @@ import { CodeSound } from '../orders/code-sound';
 import { FakeCodeSound } from '../orders/fake.code-sound';
 
 const DAY = '/api/market-days/market-1/2026-08-15';
+const UPCOMING = '/api/market-days/upcoming';
+const TODAYS_ORDERS = '/api/orders/today?market=market-1';
 const PAUSE = '/api/orders/today/market-1/pause';
 
 describe('The live stand, over HTTP', () => {
@@ -30,6 +32,11 @@ describe('The live stand, over HTTP', () => {
   const dayAnswered = (overrides: Parameters<typeof testMarketDayView>[0]) => {
     const { itemIds: _itemIds, ...day } = testMarketDayView(overrides);
     api.expectOne(DAY).flush({ ...day, items: [] });
+  };
+
+  const daysAnswered = (overrides: Parameters<typeof testMarketDayView>[0]) => {
+    const { itemIds: _itemIds, ...day } = testMarketDayView(overrides);
+    api.expectOne(UPCOMING).flush({ marketDays: [{ ...day, items: [] }] });
   };
 
   beforeEach(() => {
@@ -85,5 +92,18 @@ describe('The live stand, over HTTP', () => {
 
     api.expectOne(PAUSE).flush({ kind: 'until-resumed' });
     expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'until-resumed' });
+  });
+  it('starts reading a market’s orders as it opens, for a vendor who stayed on the dashboard', () => {
+    TestBed.inject(Store).dispatch(
+      LoadPaymentAccountSuccess({ account: { canTakePayments: true, registration: 'confirmed', awaitingDetails: false, publishableKey: 'pk_test_served' } }),
+    );
+    marketDays.load();
+    daysAnswered({ phase: 'due', nextPhaseInMs: 60_000 });
+    api.expectNone(TODAYS_ORDERS);
+
+    vi.advanceTimersByTime(60_000);
+    daysAnswered({ phase: 'trading' });
+
+    expect(api.match(TODAYS_ORDERS)).toHaveLength(1);
   });
 });

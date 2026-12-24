@@ -106,6 +106,90 @@ describe('MarketDays', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  describe('as the day goes on', () => {
+    const upcoming = '/api/market-days/upcoming';
+    const answer = (...days: Partial<MarketDayView>[]) =>
+      httpCtrl.expectOne(upcoming).flush({ marketDays: days.map((overrides) => ({ ...day, ...overrides, items: [] })) });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+        httpCtrl.match('/api/market-days/unrated');
+      });
+    });
+
+    it('asks for the days again once the first of today’s markets to start or end does', () => {
+      facade.load();
+      answer({ phase: 'trading', nextPhaseInMs: 120_000 }, { marketId: 'market-2', phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
+    it('keeps the days on screen while it asks for them again', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(facade.loading()).toBe(false);
+      answer({ phase: 'trading' });
+      expect(facade.days().map((shown) => shown.isTrading())).toEqual([true]);
+    });
+
+    it('keeps the days on screen when asking for them again fails', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.failed()).toBe(false);
+      expect(facade.days()).toHaveLength(1);
+    });
+
+    it('asks which days await their bilan as a market ends, with nothing shown as loading', () => {
+      facade.load();
+      answer({ phase: 'trading', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      answer();
+      expect(facade.unratedLoading()).toBe(false);
+      const [asked] = httpCtrl.match('/api/market-days/unrated');
+      asked?.flush({ marketDays: [{ marketId: 'market-1', date: '2026-08-15', day: 'SAT', marketName: 'Marché de la Croix-Rousse' }] });
+      expect(facade.unrated().map((unrated) => unrated.marketId())).toEqual(['market-1']);
+    });
+
+    it('asks for the days again when the vendor comes back to the app', () => {
+      facade.load();
+      answer({ phase: 'trading' });
+
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
+    it('asks for nothing on coming back while no screen has asked for the days', () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(0);
+    });
+
+    it('asks for nothing when the vendor leaves the app', () => {
+      facade.load();
+      answer({ phase: 'trading' });
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      onTestFinished(() => { Reflect.deleteProperty(document, 'visibilityState'); });
+
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(0);
+    });
+  });
+
   // Decision 58: the live screen reads one day by id rather than finding it in the list.
   // At endTime today's day leaves the upcoming window, and the screen the vendor ran the
   // market on would fall to its guard branch mid-afternoon.

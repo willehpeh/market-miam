@@ -370,7 +370,7 @@ live one is capped at 640 px. In landscape from 1024 px wide, while the stall tr
 board (2026-12-23): accepted orders as tickets, oldest first, with a tally of what is left to prepare; a new request
 takes the screen as a card, its buttons inert for a third of a second, and gives way to the keypad; "Prête" folds a
 ticket away, told to no one; an order that falls through stays in red until seen. Three columns of the phone's cards
-were tried first and taken off as too busy (2026-12-22). Narrower or upright, the tabs stay, listing the same tickets
+were tried first and taken off as too busy (2026-12-22). Narrower or upright, the screen lists the same tickets
 (2026-12-24): *Demandes*, where a request keeps its place in the list, *À préparer*, *Prêtes* and *Remises*. What is
 ready is remembered by the app alone, until it is reloaded, and no other device sees it.
 
@@ -402,7 +402,7 @@ SSE trigger: Honeycomb volume or Render bill. Then poke-only + HTTP refetch, mir
 
 Phone-first, as today: many vendors have no tablet, and the phone lives in a pocket at the stall, so pushes are the main channel. Decided 2026-10-31:
 
-- Market-day screen: two tabs, *Commandes* by default and *Plats*, one tap per dish to mark it sold out. Back to *Commandes* whenever the app returns to the foreground; a new order raises a count and a push, and never switches tab on its own, so nothing moves under the vendor's thumb.
+- Market-day screen: the orders, with a "⋯" menu in the header for what is needed less often: the sold-out dishes, the menu's editor, closing the stall (2026-12-24, in place of two tabs). The sound keeps its own row. The dishes fill the screen, one tap per dish to mark it sold out, with a button back to the orders. Back to the orders whenever the app returns to the foreground; a new order raises a count on that button and a push, and never leaves the dishes on its own, so nothing moves under the vendor's thumb. No log-out on this screen, phone or tablet: it is not needed there, and dangerous mid-service.
 - Onboarding: today's setup checklist in two phases. Phase 1 unchanged up to publication. Phase 2, *Préparer la prise de commande*, a card above the published home's market days: the VAT rates for a vendor who charges VAT (built), connect Stripe, install the app, allow notifications, wait for Stripe's checks, then ordering opens. No steering from one step to the next, so nobody is pushed towards photos they don't have yet. Vendors already published, the live client among them, see only phase 2.
 - Installable app (manifest + service worker): pushes on an iPhone need it, iOS 16.4+; Chrome on Android doesn't.
 - Stripe onboarding after publication: the storefront goes live with its legal identity and terms, so Stripe's website check has a site to read, and ordering opens once the account can take payments (R4). The live client connects Stripe the same way. The prefill leaves the vendor's browser as a Stripe account token (R3).

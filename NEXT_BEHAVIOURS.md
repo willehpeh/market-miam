@@ -183,8 +183,8 @@ allows.
   enters theirs (decided 2026-12-12)
 * live mode's slice 3, the query split and the full-page *en direct* (`docs/LIVE-MODE-PLAN.md`)
 * the bilan over time, slices 2 and 3, at the plan's trigger (`docs/BILAN-RETROSPECTIVE-PLAN.md`)
-* a menu or settings page for the vendor app's home, once its list nears six or seven rows or the live day needs the
-  room (decided 2026-12-12)
+* a menu or settings page for the vendor app's home, once its list nears six or seven rows
+  (decided 2026-12-12)
 * remove an item's photo · clear the storefront's cover photo
 * retiring an item that a market day has planned
 * category and tags for dishes (`ItemAddedToCatalogue` v2)

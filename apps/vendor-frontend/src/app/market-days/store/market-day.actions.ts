@@ -2,6 +2,7 @@ import { createAction, props } from '@ngrx/store';
 import { ItemOutcome, MarketDayView, UnratedMarketDayView } from '../market-days';
 
 export const LoadMarketDays = createAction('[Market Days] Load');
+export const RefreshMarketDays = createAction('[Market Days] Refresh');
 export const LoadMarketDaysSuccess = createAction('[Market Days] Load Success', props<{ days: MarketDayView[] }>());
 export const LoadMarketDaysFailure = createAction('[Market Days] Load Failure');
 // The live screen's own read (decision 58). Unlike the list it is never cached: the screen
