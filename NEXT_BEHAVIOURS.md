@@ -36,11 +36,10 @@ As of 2026-12-24.
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
   (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
-* the owner, outside the repo — in Honeycomb, since 2026-12-23's deploys: `SampleRate` on the three poll routes and a refused or slow
-  poll arriving whole, their P99 to retune the 500 ms, the share of storefront reads with `cache.hit` true, and whether
-  the api's default metrics and logs arrive there (`OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` are unset); since
-  2026-12-24's, `subscription.lag` on a poll span reading up to a minute of events, any board or trigger on it to
-  retune, and the tick's read, one root `pg.query` span a minute for each instance, to suppress if it is noise; on the
+* the owner, outside the repo — in Honeycomb, checked from a session on 2026-12-24 and still to see: `SampleRate` on the vendor's
+  poll and the customer's order poll, neither polled in production yet, and a refused poll arriving whole; the 500 ms
+  to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
+  the api's metrics' volume, its logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
