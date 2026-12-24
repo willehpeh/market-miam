@@ -33,7 +33,7 @@ import { StorefrontStatusViewModel } from '../storefront-status';
         <span>{{ status().headline }}</span>
       </p>
       @if (status().detail; as detail) {
-        <p class="detail mt-1 text-sm text-ink-soft">{{ detail }}</p>
+        <p class="detail mt-1 text-sm text-ink lg:text-ink-soft">{{ detail }}</p>
       }
     </section>
   `,
