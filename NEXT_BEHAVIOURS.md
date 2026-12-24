@@ -15,7 +15,7 @@ As of 2026-12-24.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 2a, the admin app's alarm, on the owner's design; item 1, the swap
+  item 2a, the operator's alarms, from its specs; item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -90,8 +90,8 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
    (decided 2026-12-15):
-   a. the admin app's alarm on a vendor's repeated `UnmatchedCodeEntered` and on a payment captured by hand, the owner
-      to design, Honeycomb having no trigger to spare
+   a. the operator's alarms, by email and in the admin app, on a vendor's eighth wrong code in a day and on a payment
+      captured by hand: `docs/OPERATOR-ALARMS-SPECS.md`, from spec 1
 
 Held for a trigger:
 * a quick add on the storefront's menu, "+" on a dish's row adding one at once, each row then showing its
