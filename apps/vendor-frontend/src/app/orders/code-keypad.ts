@@ -7,6 +7,8 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 const CODE_LENGTH = 6;
 
+const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
+
 @Component({
   selector: 'mm-code-keypad',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -47,7 +49,11 @@ const CODE_LENGTH = 6;
               </p>
             }
           </div>
-          <output aria-label="Code saisi" class="block min-h-14 text-center text-5xl font-bold tracking-wider text-ink tabular-nums">{{ pairs() }}</output>
+          <output aria-label="Code saisi" class="code-digits">
+            @for (pair of pairs; track pair) {
+              <span>@for (place of pair; track place) {<span [class.next]="place === shown().length">{{ shown()[place] }}</span>}</span>{{ ' ' }}
+            }
+          </output>
           <div class="mt-auto grid grid-cols-3 gap-3">
             @for (digit of digits; track digit) {
               <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type(digit)">{{ digit }}</button>
@@ -70,6 +76,7 @@ export class CodeKeypad {
   readonly closed = output();
 
   protected readonly digits = DIGITS;
+  protected readonly pairs = PAIRS_OF_PLACES;
   private readonly typed = signal<string | null>(null);
   private readonly sent = signal('');
   private readonly entry = computed(() => this.orders.codeEntry(this.marketId()));
@@ -79,8 +86,7 @@ export class CodeKeypad {
   });
   protected readonly checking = computed(() => this.typed() === null && this.sent() !== '' && this.entry()() === undefined);
   protected readonly found = computed(() => this.answer()?.found());
-  private readonly shown = computed(() => this.typed() ?? (this.checking() ? this.sent() : ''));
-  protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
+  protected readonly shown = computed(() => this.typed() ?? (this.checking() ? this.sent() : ''));
 
   protected type(digit: string): void {
     const code = this.shown() + digit;
