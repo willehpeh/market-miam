@@ -781,6 +781,22 @@ describe('LiveScreen', () => {
     expect(page.showOtherActions().dishesButton()).toHaveTextContent(/1/);
   });
 
+  it('counts the new orders on the way back to them from the dishes', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 15 }));
+
+    page.openOtherActions().openDishes();
+
+    expect(page.ordersButton()).toHaveTextContent(/2/);
+  });
+
+  it('counts nothing on the way back to the orders while none is new', async () => {
+    const page = await openOnATradingDay(todaysOrders());
+
+    page.openOtherActions().openDishes();
+
+    expect(page.ordersButton()).not.toHaveTextContent(/\d/);
+  });
+
   it('names the day it is standing in', async () => {
     await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })) });
 

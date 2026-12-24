@@ -118,7 +118,12 @@ import { Viewport } from '../core/viewport';
               <section role="dialog" aria-modal="true" aria-labelledby="dishes-heading" class="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-canvas">
                 <div class="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-surface py-3 pr-4 pl-6">
                   <h2 id="dishes-heading" class="text-xl font-bold text-ink">Plats épuisés</h2>
-                  <button type="button" class="quiet px-3 py-2 text-sm" (click)="openOrders()">Commandes</button>
+                  <button type="button" class="quiet px-3 py-2 text-sm" (click)="openOrders()">
+                    Commandes
+                    @if (newOrderCount()) {
+                      <span class="count-badge">{{ newOrderCount() }}</span>
+                    }
+                  </button>
                 </div>
                 <div class="mx-auto max-w-4xl px-6 pb-8">
                   <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
