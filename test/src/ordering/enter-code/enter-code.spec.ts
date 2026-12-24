@@ -55,6 +55,21 @@ describe('Enter Code', () => {
     ]);
   });
 
+  it('trips the wrong-code alarm with the eighth code of the day matching no paid order', async () => {
+    given(...paidOrder('order-id', '123456'), ...Array.from({ length: 7 }, () => unmatchedCodeEntered()));
+
+    await enterAt('2026-11-21T11:50:00.000Z', '654321');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:50:00.000Z' }) }),
+      expect.objectContaining({
+        streamId: orderBookStream(),
+        type: 'WrongCodeAlarmTripped',
+        payload: { marketId: 'market-id', date: '2026-11-21', trippedAt: '2026-11-21T11:50:00.000Z' },
+      }),
+    ]);
+  });
+
   it.each([
     ['with its code', orderCollected()],
     ['without it', orderCollectedWithoutCode()],
