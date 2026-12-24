@@ -797,6 +797,16 @@ describe('LiveScreen', () => {
     expect(page.ordersButton()).not.toHaveTextContent(/\d/);
   });
 
+  it('opens the menu’s editor from the menu in its header, and not from beside the dishes', async () => {
+    const page = await openWithBourguignon();
+
+    page.openOtherActions();
+    expect(page.queryEditMenuLink()).toHaveAttribute('href', '/dashboard/market/market-1/2026-08-15/menu');
+
+    page.openDishes();
+    expect(within(page.dishesDrawer()).queryByRole('link')).toBeNull();
+  });
+
   it('names the day it is standing in', async () => {
     await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })) });
 

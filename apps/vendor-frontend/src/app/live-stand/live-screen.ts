@@ -72,7 +72,7 @@ import { Viewport } from '../core/viewport';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
           @if (showsOrders()) {
-            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="!onBoard()" [soldOutCount]="epuises().length" (openDishes)="openDishes()" (closeStand)="closeStand()" />
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="editorIsInTheMenu()" [soldOutCount]="epuises().length" [editorLink]="editorLink" (openDishes)="openDishes()" (closeStand)="closeStand()" />
           }
         </header>
         @if (takesOrders() && !onBoard()) {
@@ -190,12 +190,11 @@ import { Viewport } from '../core/viewport';
           </section>
         }
 
-        @if (!marketDay.hasEnded()) {
+        @if (!marketDay.hasEnded() && !editorIsInTheMenu()) {
           <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
             Modifier le menu
           </a>
         }
-
       </ng-template>
 
       <ng-template #closing let-marketDay>
@@ -269,6 +268,7 @@ export class LiveScreen {
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   protected readonly onBoard = computed(() => this.viewport.isWide()() && this.showsOrders());
+  protected readonly editorIsInTheMenu = computed(() => this.showsOrders() && !this.onBoard());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 

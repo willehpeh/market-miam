@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { OrdersInHand } from '../orders/orders-in-hand';
 import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
@@ -6,7 +7,7 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 @Component({
   selector: 'mm-other-actions',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DismissOnOutsidePress, OrdersInHandNotice],
+  imports: [DismissOnOutsidePress, OrdersInHandNotice, RouterLink],
   host: { class: 'contents' },
   template: `
     <div class="contents" mmDismissOnOutsidePress (dismissed)="open.set(false)">
@@ -21,6 +22,10 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
                 <span class="count-badge ml-auto">{{ soldOutCount() }}</span>
               }
             </button>
+            <a class="row" [routerLink]="editorLink()">
+              <i class="fa-solid fa-pen" aria-hidden="true"></i>
+              Modifier le menu
+            </a>
           }
           <div>
             <button type="button" class="row" [disabled]="!ordersInHand().isClear()" [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'" (click)="closeStand.emit()">
@@ -62,6 +67,7 @@ export class OtherActions {
   readonly ordersInHand = input.required<OrdersInHand>();
   readonly offersDishes = input(false);
   readonly soldOutCount = input(0);
+  readonly editorLink = input.required<readonly string[]>();
   readonly openDishes = output<void>();
   readonly closeStand = output<void>();
 
