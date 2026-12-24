@@ -37,6 +37,14 @@ export class StorefrontLayoutPageObject extends PageObject<StorefrontLayout> {
     return screen.getByText('Boutique introuvable');
   }
 
+  queryNotFoundNotice(): HTMLElement | null {
+    return screen.queryByText('Boutique introuvable');
+  }
+
+  queryLoading(): HTMLElement | null {
+    return screen.queryByRole('status');
+  }
+
   basketLink(): HTMLElement {
     return screen.getByRole('link', { name: /^Panier/ });
   }

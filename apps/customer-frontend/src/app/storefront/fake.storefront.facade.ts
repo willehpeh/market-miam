@@ -6,10 +6,16 @@ import { publishedStorefront, StorefrontViewModel } from './storefront-view-mode
 export class FakeStorefrontFacade implements StorefrontFacade {
   private readonly held = signal<StorefrontViewModel | null>(null);
   readonly view = this.held.asReadonly();
+  private readonly asked = signal(false);
+  readonly awaited = this.asked.asReadonly();
   readonly published = computed(() => publishedStorefront(this.held()));
 
   holding(storefront: StorefrontViewModel | null): void {
     this.held.set(storefront);
+  }
+
+  answerLater(): void {
+    this.asked.set(true);
   }
 
   refreshedTo(storefront: StorefrontViewModel): void {

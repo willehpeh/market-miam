@@ -101,11 +101,29 @@ describe('Storefront', () => {
     expect(storefront.view()?.status).toBe('published');
   });
 
+  it('awaits the storefront named by the host until its answer comes', () => {
+    visit();
+    expect(storefront.awaited()).toBe(true);
+
+    answer(dto(day()));
+
+    expect(storefront.awaited()).toBe(false);
+  });
+
+  it('awaits no longer a storefront whose answer failed', () => {
+    visit();
+
+    fail();
+
+    expect(storefront.awaited()).toBe(false);
+  });
+
   it('asks for nothing when the host names no vendor', () => {
     visit(null);
 
     httpCtrl.expectNone(() => true);
     expect(storefront.view()).toBeNull();
+    expect(storefront.awaited()).toBe(false);
   });
 
   it('re-asks when the tab becomes visible while live', () => {

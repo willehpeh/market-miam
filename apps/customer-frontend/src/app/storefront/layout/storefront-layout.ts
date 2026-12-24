@@ -24,6 +24,10 @@ import { StorefrontFacade } from '../storefront.facade';
           <app-coming-soon [name]="storefront.name" />
         }
       }
+    } @else if (awaited()) {
+      <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">
+        <p role="status" class="text-ink-soft">Chargement…</p>
+      </main>
     } @else {
       <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">
         <p class="text-ink-soft">Boutique introuvable</p>
@@ -32,7 +36,9 @@ import { StorefrontFacade } from '../storefront.facade';
   `,
 })
 export class StorefrontLayout {
-  protected readonly storefront = inject(StorefrontFacade).view;
+  private readonly storefronts = inject(StorefrontFacade);
+  protected readonly storefront = this.storefronts.view;
+  protected readonly awaited = this.storefronts.awaited;
   protected readonly basket = inject(BasketFacade);
   private readonly router = inject(Router);
   protected readonly onTheHome = computed(() => this.isAt('/')() || this.isAt('/panier')());
