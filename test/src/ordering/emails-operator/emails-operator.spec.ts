@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
-import { EmailsOperator, InMemoryOperatorEmails } from '@market-miam/ordering';
-import { orderBookStream, wrongCodeAlarmTripped } from '../order-events';
+import { EmailsOperator, InMemoryOperatorEmails, OperatorEmailsUnreachableError } from '@market-miam/ordering';
+import { orderBookStream, paymentCapturedByHand, wrongCodeAlarmTripped } from '../order-events';
 
 describe('Emails Operator', () => {
   let store: InMemoryEventStore;
@@ -21,5 +21,25 @@ describe('Emails Operator', () => {
     await subscription.poll();
 
     expect(emails.sent()).toEqual([{ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', trippedAt: '2026-11-21T11:50:00.000Z' }]);
+  });
+
+  it('emails the operator of a payment captured by hand: the vendor, the market, its date, the payment and when', async () => {
+    given(paymentCapturedByHand({ paymentId: 'payment-id', capturedAt: '2026-11-21T11:46:00.000Z' }));
+
+    await subscription.poll();
+
+    expect(emails.sent()).toEqual([
+      { vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', paymentId: 'payment-id', capturedAt: '2026-11-21T11:46:00.000Z' },
+    ]);
+  });
+  it('emails the operator once its emails can be sent again, having failed while they could not', async () => {
+    given(wrongCodeAlarmTripped());
+    emails.goUnreachable();
+    await expect(subscription.poll()).rejects.toThrow(OperatorEmailsUnreachableError);
+
+    emails.comeBack();
+    await subscription.poll();
+
+    expect(emails.sent()).toHaveLength(1);
   });
 });
