@@ -83,7 +83,7 @@ describe('Opens Vendor Accounts', () => {
   });
 
   // The invitation lost a race for its address: it can never become an account (ADR 0060).
-  it("erases an invitation whose email already holds another vendor's account", async () => {
+  it("erases an invitation whose email already has another vendor's account", async () => {
     const invitation = TestInviteVendor.valid();
     accounts = new InMemoryVendorAccounts([{ email: invitation.email, vendorId: 'another-vendor' }]);
 

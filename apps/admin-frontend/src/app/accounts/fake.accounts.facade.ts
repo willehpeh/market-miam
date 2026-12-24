@@ -11,10 +11,10 @@ export class FakeAccountsFacade implements AccountsFacade {
   private readonly unreachable = signal(false);
   private readonly refusing = signal(false);
   private readonly answers = new Answers();
-  private held: AccountListing[] = [];
+  private loaded: AccountListing[] = [];
   private outcome = (): void => {
     this.asking.set(false);
-    this.listed.set(this.held);
+    this.listed.set(this.loaded);
   };
 
   readonly accounts = this.listed.asReadonly();
@@ -22,8 +22,8 @@ export class FakeAccountsFacade implements AccountsFacade {
   readonly failed = this.unreachable.asReadonly();
   readonly refused = this.refusing.asReadonly();
 
-  holding(...accounts: AccountListing[]): void {
-    this.held = accounts;
+  with(...accounts: AccountListing[]): void {
+    this.loaded = accounts;
   }
 
   goUnreachable(): void {
@@ -41,7 +41,7 @@ export class FakeAccountsFacade implements AccountsFacade {
   }
 
   answerLater(): void {
-    this.answers.holdBack();
+    this.answers.delay();
   }
 
   answer(): void {

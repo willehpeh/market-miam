@@ -16,7 +16,7 @@ class FakeOperatorApiAnswers implements OperatorApiAnswers {
   ) {}
 
   answersTheLoadWith(...accounts: AccountListing[]): void {
-    this.accounts.holding(...accounts);
+    this.accounts.with(...accounts);
     this.accounts.answer();
   }
 

@@ -9,20 +9,20 @@ export class InMemoryMarketDayKeyStore implements MarketDayKeyStore {
   private readonly keys = new Map<string, { day: VendorMarketDay; key: Buffer }>();
 
   async getOrCreateKeyFor(day: VendorMarketDay): Promise<DataKey> {
-    let held = this.keys.get(day.id());
-    if (!held) {
-      held = { day, key: randomBytes(32) };
-      this.keys.set(day.id(), held);
+    let stored = this.keys.get(day.id());
+    if (!stored) {
+      stored = { day, key: randomBytes(32) };
+      this.keys.set(day.id(), stored);
     }
-    return new DataKey(held.key);
+    return new DataKey(stored.key);
   }
 
   async findKeysFor(days: VendorMarketDay[]): Promise<FoundMarketDayKeys> {
     const found = new Map<string, Buffer>();
     for (const day of days) {
-      const held = this.keys.get(day.id());
-      if (held) {
-        found.set(day.id(), held.key);
+      const stored = this.keys.get(day.id());
+      if (stored) {
+        found.set(day.id(), stored.key);
       }
     }
     return new FoundMarketDayKeys(found);

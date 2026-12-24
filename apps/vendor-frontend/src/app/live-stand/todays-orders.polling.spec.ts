@@ -103,7 +103,7 @@ describe('Today’s orders, polled', () => {
     expect(polling.readsSinceLastAsked('market-1')).toBe(0);
   });
 
-  it('keeps reading a market whose list holds orders once the account stops taking payments', () => {
+  it('keeps reading a market whose list has orders once the account stops taking payments', () => {
     const polling = new TodaysOrdersPolling().takingPayments(true).onTheLiveScreen(open).listing('market-1', [listedOrder({ state: 'paid' })]);
 
     polling.takingPayments(false);

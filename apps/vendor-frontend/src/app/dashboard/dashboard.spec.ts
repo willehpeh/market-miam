@@ -88,7 +88,7 @@ function deliverReady(
   overrides: Partial<StorefrontView> = {},
 ) {
   storefront.view.set({ ...completeStorefront, subdomain: 'acme', ...overrides });
-  catalogue.holding(aItem);
+  catalogue.with(aItem);
   markets.schedules.set([aSchedule]);
   legalIdentity.identity.set(anIdentity);
 }
@@ -152,7 +152,7 @@ describe('Dashboard', () => {
   });
 
   // The API refuses to publish without them (slice 9 of the plan), so the button waits too.
-  it('holds Publier back until the mentions légales are provided', async () => {
+  it('keeps Publier disabled until the mentions légales are provided', async () => {
     const stores = fakeStores();
     const page = await DashboardPageObject.render(stores);
     deliverReady(stores);
@@ -522,7 +522,7 @@ describe('Dashboard', () => {
     const page = await DashboardPageObject.render({ storefront, catalogue });
     storefront.view.set(blankStorefront);
     page.detectChanges();
-    catalogue.holding(aItem);
+    catalogue.with(aItem);
     page.detectChanges();
 
     const step = page.catalogueStep();
@@ -537,14 +537,14 @@ describe('Dashboard', () => {
     const page = await DashboardPageObject.render({ storefront, catalogue });
     storefront.view.set(blankStorefront);
     page.detectChanges();
-    catalogue.holding(aItem, { ...aItem, itemId: 'item-2' });
+    catalogue.with(aItem, { ...aItem, itemId: 'item-2' });
     page.detectChanges();
 
     const step = page.catalogueStep();
     expect(within(step).getByText('2 plats ajoutés')).toBeInTheDocument();
   });
 
-  it('leaves the catalogue step to do while it holds no items', async () => {
+  it('leaves the catalogue step to do while it has no items', async () => {
     const storefront = new FakeStorefrontFacade();
     const page = await DashboardPageObject.render({ storefront });
     storefront.view.set(blankStorefront);
@@ -784,7 +784,7 @@ describe('Dashboard', () => {
   // The card's empty state is a warning. Painting it before the days land would be a false
   // alarm, so the whole dashboard waits rather than the card flashing. Days already in the
   // store get the same treatment: a refetch means they may be stale, so the spinner wins.
-  it('waits for the market days before showing anything, even days it already holds', async () => {
+  it('waits for the market days before showing anything, even days it already has', async () => {
     const storefront = new FakeStorefrontFacade();
     const marketDays = new FakeMarketDayFacade();
     const page = await DashboardPageObject.render({ storefront, marketDays });
@@ -904,7 +904,7 @@ describe('Dashboard', () => {
       const paymentAccount = new FakePaymentAccountFacade();
       paymentAccount.answering({ canTakePayments: true, registration: 'confirmed', awaitingDetails: false });
       const orders = new FakeOrdersFacade();
-      orders.holding('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
+      orders.with('market-1', [listedOrder({ number: 1 }), listedOrder({ number: 2 })]);
       orders.load('market-1');
 
       const page = await publishedHome(marketDaysOf(day({ phase: 'trading', itemIds: ['item-1'] })), { paymentAccount, orders });

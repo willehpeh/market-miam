@@ -107,7 +107,7 @@ describe('SellingRecord', () => {
 
   // Every menu editor opened asks for this, once per market day the vendor plans. The set
   // is the largest of the editor's four feeds and it only moves when a bilan is recorded.
-  it('does not refetch a set it already holds', () => {
+  it('does not refetch a set it already has', () => {
     facade.load();
     httpCtrl.expectOne('/api/selling-record').flush({ markets });
 

@@ -341,7 +341,7 @@ describe('Public storefront', () => {
     });
   });
 
-  it("answers today's market's online orders paused, as Ordering holds the pause", async () => {
+  it("answers today's market's online orders paused, as Ordering has the pause", async () => {
     await seedStorefront([opened, infoEdited, coverSet, published]);
     await seedSchedule([scheduleRegistered]);
     await app.get(EventStore).append(

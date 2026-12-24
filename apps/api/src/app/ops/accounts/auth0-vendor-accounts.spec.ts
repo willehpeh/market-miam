@@ -65,7 +65,7 @@ describe('Auth0VendorAccounts', () => {
     await expect(accounts().openFor(marie)).rejects.toThrow('Auth0 refused to create a user: 400 inexistent_connection');
   });
 
-  it('fails when Auth0 refuses to say who holds a taken address', async () => {
+  it('fails when Auth0 refuses to say who has a taken address', async () => {
     auth0.users = [{ connection: 'email', email: marie.email, app_metadata: { vendorId: 'another-vendor' } }];
     auth0.lookupStatus = 503;
 

@@ -14,8 +14,8 @@ export class InMemorySubdomainRegistry implements SubdomainRegistry {
     if (assignedTo !== undefined) {
       throw new SubdomainTakenError();
     }
-    const held = await this.subdomainFor(vendorId);
-    if (held !== undefined && held !== name) {
+    const reserved = await this.subdomainFor(vendorId);
+    if (reserved !== undefined && reserved !== name) {
       throw new SubdomainAlreadyAssignedError();
     }
     this.vendors.set(name, vendorId);

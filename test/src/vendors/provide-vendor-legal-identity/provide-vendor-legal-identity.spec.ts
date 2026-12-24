@@ -73,13 +73,13 @@ describe('Provide Vendor Legal Identity', () => {
 
   it.each([
     { scenario: 'a SIRET that is too short', overrides: { siret: '7328293200007' }, error: InvalidSiretError },
-    { scenario: 'a SIRET that holds a letter', overrides: { siret: '7328293200007A' }, error: InvalidSiretError },
+    { scenario: 'a SIRET with a letter', overrides: { siret: '7328293200007A' }, error: InvalidSiretError },
     { scenario: 'a SIRET that fails its check digit', overrides: { siret: '73282932000075' }, error: InvalidSiretError },
     { scenario: 'a blank dénomination', overrides: { legalName: '  ' }, error: EmptyValueError },
     { scenario: 'a blank street', overrides: { street: '' }, error: EmptyValueError },
     { scenario: 'a blank town', overrides: { town: ' ' }, error: EmptyValueError },
     { scenario: 'a code postal of four digits', overrides: { codePostal: '9233' }, error: InvalidPostalCodeError },
-    { scenario: 'a code postal holding a letter, as a Corsican INSEE code does', overrides: { codePostal: '2A004' }, error: InvalidPostalCodeError },
+    { scenario: 'a code postal with a letter, as a Corsican INSEE code does', overrides: { codePostal: '2A004' }, error: InvalidPostalCodeError },
     { scenario: 'a blank phone', overrides: { phone: ' ' }, error: EmptyValueError },
     { scenario: 'a malformed contact email', overrides: { contactEmail: 'contact@' }, error: InvalidEmailError },
     { scenario: 'a TVA regime that is neither assujetti nor franchise', overrides: { vatRegime: 'exonéré' }, error: InvalidVatRegimeError },

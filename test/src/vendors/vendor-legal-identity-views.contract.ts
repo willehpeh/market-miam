@@ -34,13 +34,13 @@ export function vendorLegalIdentityViewsContract(name: string, create: () => Sto
       expect(await store.findByVendor('nobody')).toBeUndefined();
     });
 
-    it('holds the identity a vendor provided, nulls included', async () => {
+    it('keeps the identity a vendor provided, nulls included', async () => {
       await store.provide('v1', identity);
 
       expect(await store.findByVendor('v1')).toEqual(identity);
     });
 
-    it('holds only the latest identity', async () => {
+    it('keeps only the latest identity', async () => {
       await store.provide('v1', identity);
       const societe = { ...identity, legalName: 'Chez Marie SARL', legalForm: 'SARL', shareCapital: '5000', registryCity: 'Nanterre', legalRepresentative: 'Marie Dupont' };
 

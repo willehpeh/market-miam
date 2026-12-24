@@ -252,7 +252,7 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(point).flush({ ...day, items: [] });
     });
 
-    it('waits for another day asked after it, rather than show the one it holds', () => {
+    it('waits for another day asked after it, rather than show the one it has', () => {
       facade.loadDay('market-1', '2026-08-15');
       httpCtrl.expectOne(point).flush({ ...day, items: [] });
 
@@ -277,7 +277,7 @@ describe('MarketDays', () => {
       httpCtrl.expectOne(availability('item-1')).flush(null);
     });
 
-    it('holds it in its own slot, ids kept and the join dropped', () => {
+    it('keeps it in its own slot, ids kept and the join dropped', () => {
       facade.loadDay('market-1', '2026-08-15');
 
       httpCtrl.expectOne(point).flush({
@@ -684,7 +684,7 @@ describe('MarketDays', () => {
   // The bug the mask exists for: the dashboard re-asks on arrival, the query answers off a
   // projection that lags the response by 4–275ms, and the vendor's own finished bilan came
   // back as *à faire* — and stayed, because nothing reads it again until a refresh.
-  it('holds back a day it has just judged while the query still names it', async () => {
+  it('keeps a day it has just judged hidden while the query still names it', async () => {
     facade.recordBilan('market-1', '2026-08-15', { 'item-1': 'did_well' }, true);
     httpCtrl.expectOne(bilan).flush(null);
 

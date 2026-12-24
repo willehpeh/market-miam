@@ -72,7 +72,7 @@ describe('Bilan', () => {
   it('names the day and the market it is judging', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getByRole('heading', { name: /samedi 15 août/i })).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe('Bilan', () => {
   it("asks after the day's menu, in catalogue order", async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-3', 'item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getAllByRole('group').map(each => each.querySelector('legend')?.textContent)).toEqual([
@@ -107,7 +107,7 @@ describe('Bilan', () => {
   it('offers the answers worst to best', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(group('Bourguignon').getAllByRole('radio').map(radio => radio.closest('label')?.textContent?.trim())).toEqual([
@@ -120,7 +120,7 @@ describe('Bilan', () => {
   it('keeps each dish\'s answer when the next dish is answered', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Bourguignon', 'Bien vendu');
@@ -137,7 +137,7 @@ describe('Bilan', () => {
   it('prefills épuisé for a dish marked sold out during service', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'], soldOutItemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(chosen('Bourguignon')).toEqual(['Épuisé']);
@@ -147,7 +147,7 @@ describe('Bilan', () => {
   it('prefills épuisé for a dish whose every variant sold out during service', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six', 'twelve'] } }));
-      catalogue.holding(samoussas);
+      catalogue.with(samoussas);
     });
 
     expect(chosen('Samoussas')).toEqual(['Épuisé']);
@@ -156,7 +156,7 @@ describe('Bilan', () => {
   it('prefills épuisé for a dish whose every format on the day’s menu sold out', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], leftOffVariantIds: { 'item-3': ['twelve'] }, soldOutVariantIds: { 'item-3': ['six'] } }));
-      catalogue.holding(samoussas);
+      catalogue.with(samoussas);
     });
 
     expect(chosen('Samoussas')).toEqual(['Épuisé']);
@@ -165,7 +165,7 @@ describe('Bilan', () => {
   it('leaves unanswered a dish with only some of its variants sold out', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-3'], soldOutVariantIds: { 'item-3': ['six'] } }));
-      catalogue.holding(samoussas);
+      catalogue.with(samoussas);
     });
 
     expect(chosen('Samoussas')).toEqual([]);
@@ -183,7 +183,7 @@ describe('Bilan', () => {
           outcomes: { 'item-1': 'did_well' },
         }),
       );
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(chosen('Bourguignon')).toEqual(['Bien vendu']);
@@ -194,7 +194,7 @@ describe('Bilan', () => {
   it('submits the whole set, prefills included', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'], soldOutItemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Rôti', 'Moins bien vendu');
@@ -213,7 +213,7 @@ describe('Bilan', () => {
   it('leaves an unanswered dish out of the set', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Bourguignon', 'Bien vendu');
@@ -228,7 +228,7 @@ describe('Bilan', () => {
   it('says a half-answered bilan is not whole', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-2'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Bourguignon', 'Bien vendu');
@@ -243,7 +243,7 @@ describe('Bilan', () => {
   it('says a bilan is whole when the only dish left unanswered has left the catalogue', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1', 'item-retired'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Bourguignon', 'Bien vendu');
@@ -255,7 +255,7 @@ describe('Bilan', () => {
   it('keeps the last answer when the vendor changes their mind', async () => {
     const { marketDays } = await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past', itemIds: ['item-1'], soldOutItemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     answer('Bourguignon', 'Moins bien vendu');
@@ -270,7 +270,7 @@ describe('Bilan', () => {
   it('declines a market that is still to come, and points at the live screen', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'trading', itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getByText(/pas encore terminé/i)).toBeTruthy();
@@ -285,7 +285,7 @@ describe('Bilan', () => {
   it('sends the vendor back to the dashboard when there is no live screen to offer', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'future', itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getByText(/pas encore terminé/i)).toBeTruthy();
@@ -297,7 +297,7 @@ describe('Bilan', () => {
   it('declines a market the vendor called off before it opened', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'due', closed: true, calledOff: true, itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getByText(/n'a pas eu lieu/i)).toBeTruthy();
@@ -308,7 +308,7 @@ describe('Bilan', () => {
   it('judges a day the vendor called off before its hours ran out', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'trading', closed: true, itemIds: ['item-1'] }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(group('Bourguignon').getAllByRole('radio')).toHaveLength(3);
@@ -319,7 +319,7 @@ describe('Bilan', () => {
   it('renders an empty bilan for a finished day that carried no menu', async () => {
     await renderBilan((marketDays, catalogue) => {
       marketDays.showing(day({ phase: 'past' }));
-      catalogue.holding(...carte);
+      catalogue.with(...carte);
     });
 
     expect(screen.getByText(/aucun plat/i)).toBeTruthy();

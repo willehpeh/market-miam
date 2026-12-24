@@ -28,7 +28,7 @@ describe('CataloguePage', () => {
 
   // The reordering is a state of the catalogue, not a page of its own: the real routes
   // have to leave the title standing and swap only what sits beneath it.
-  it('holds the title while reordering takes over beneath it', async () => {
+  it('keeps the title while reordering takes over beneath it', async () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(appRoutes),

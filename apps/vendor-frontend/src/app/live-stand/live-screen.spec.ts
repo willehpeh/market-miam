@@ -43,7 +43,7 @@ function takingOrders(): FakePaymentAccountFacade {
 
 function todaysOrders(...orders: Partial<ListedOrderView>[]): FakeOrdersFacade {
   const facade = new FakeOrdersFacade();
-  facade.holding('market-1', orders.map(listedOrder));
+  facade.with('market-1', orders.map(listedOrder));
   return facade;
 }
 
@@ -744,7 +744,7 @@ describe('LiveScreen', () => {
   it('re-reads today’s orders as soon as the phone comes back to the screen', async () => {
     const orders = todaysOrders();
     const page = await openOnATradingDay(orders);
-    orders.holding('market-1', [listedOrder()]);
+    orders.with('market-1', [listedOrder()]);
 
     page.leaveTab().comeBackToTab();
 
@@ -1502,7 +1502,7 @@ describe('LiveScreen', () => {
       expect(page.tickets()).toEqual([]);
     });
 
-    it('says the stall is open while its board holds no order', async () => {
+    it('says the stall is open while its board has no order', async () => {
       const page = await openWide(todaysOrders({ number: 14 }));
 
       expect(within(page.board()).getByRole('status')).toBeInTheDocument();
@@ -1715,12 +1715,12 @@ describe('LiveScreen', () => {
       expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
     });
 
-    it('holds a request arriving while the keypad is open until it is closed', async () => {
+    it('shows a request arriving while the keypad is open only once it is closed', async () => {
       const orders = new FakeOrdersFacade();
       const page = await openWide(orders);
       page.openKeypad();
 
-      orders.holding('market-1', [listedOrder({ number: 14 })]);
+      orders.with('market-1', [listedOrder({ number: 14 })]);
       orders.load('market-1');
       page.detectChanges();
 
@@ -1790,7 +1790,7 @@ describe('LiveScreen', () => {
       expect(page.queryDish('Bourguignon')).toBeNull();
     });
 
-    it('holds a request back while its dishes are open, and shows it once they are closed', async () => {
+    it('shows a request arriving while its dishes are open only once they are closed', async () => {
       const page = await openWideWithBourguignon(todaysOrders({ number: 14 }));
 
       page.answerLater().openDishes().showRequest(14);
@@ -1811,7 +1811,7 @@ describe('LiveScreen', () => {
       expect(within(page.handedOverDialog()).getAllByRole('article').map((order) => /sans code/.test(order.textContent ?? ''))).toEqual([true, false]);
     });
 
-    it('holds a request back while the orders handed over are open, and shows it once they are closed', async () => {
+    it('shows a request arriving while the orders handed over are open only once they are closed', async () => {
       const page = await openWide(twoHandedOver({ orderId: 'order-14', number: 14 }));
 
       page.answerLater().openHandedOver().showRequest(14);

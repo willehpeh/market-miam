@@ -45,7 +45,7 @@ const published = (editeur: Editeur | null): StorefrontViewModel => ({
 let storefront: FakeStorefrontFacade;
 
 function render(view: StorefrontViewModel | null): HTMLElement {
-  storefront.holding(view);
+  storefront.with(view);
   const fixture = TestBed.createComponent(MentionsLegalesPage);
   fixture.detectChanges();
   return fixture.nativeElement;

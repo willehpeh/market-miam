@@ -78,7 +78,7 @@ describe('Record Day Closed By Hand', () => {
 
   it.each([
     ['that is empty', []],
-    ['holding only an order not placed', [orderNotPlaced()]],
+    ['with only an order not placed', [orderNotPlaced()]],
   ])('records nothing for a book %s', async (_, history) => {
     given(...history);
 

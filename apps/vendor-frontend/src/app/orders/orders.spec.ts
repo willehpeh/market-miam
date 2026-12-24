@@ -142,7 +142,7 @@ describe('Today’s orders, read over HTTP', () => {
     expect(http.orders.today('market-1')()).toEqual([listedOrder()]);
   });
 
-  it('holds each order with the name its customer gave, as the api answers it', () => {
+  it('lists each order with the name its customer gave, as the api answers it', () => {
     const http = new TodaysOrdersOverHttp();
     http.orders.load('market-1');
 

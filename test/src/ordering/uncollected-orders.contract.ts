@@ -15,7 +15,7 @@ export function uncollectedOrdersContract(name: string, create: () => Store): vo
       orders = create();
     });
 
-    it('lists each day holding orders not collected once', async () => {
+    it('lists each day with orders not collected once', async () => {
       await orders.add(uncollected('order-1'));
       await orders.add(uncollected('order-2'));
       await orders.add(uncollected('order-3', '2026-11-28'));

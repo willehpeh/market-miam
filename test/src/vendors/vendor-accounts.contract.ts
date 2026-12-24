@@ -23,19 +23,19 @@ export function vendorAccountsContract(
     });
 
     // A retry after a half-finished run finds the account it opened.
-    it("answers open when the email already holds this vendor's account", async () => {
+    it("answers open when the email already has this vendor's account", async () => {
       const accounts = await given({ email: marie.email, vendorId: marie.vendorId });
 
       expect(await accounts.openFor(marie)).toBe('open');
     });
 
-    it("answers email-in-use when the email holds another vendor's account", async () => {
+    it("answers email-in-use when the email has another vendor's account", async () => {
       const accounts = await given({ email: marie.email, vendorId: 'another-vendor' });
 
       expect(await accounts.openFor(marie)).toBe('email-in-use');
     });
 
-    it('answers email-in-use when the email holds an account made by hand, with no vendorId', async () => {
+    it('answers email-in-use when the email has an account made by hand, with no vendorId', async () => {
       const accounts = await given({ email: marie.email, vendorId: null });
 
       expect(await accounts.openFor(marie)).toBe('email-in-use');

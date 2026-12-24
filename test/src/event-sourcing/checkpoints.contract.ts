@@ -30,7 +30,7 @@ export function checkpointsContract(
       expect(behind).toEqual(['part-way', 'never-advanced']);
     });
 
-    it('counts a subscription as behind a log that holds events while no checkpoint is stored at all', async () => {
+    it('counts a subscription as behind a log with events while no checkpoint is stored at all', async () => {
       await writer.append('stream-1', [dummyEvent()], 0);
 
       const progress = await checkpoints.progress();

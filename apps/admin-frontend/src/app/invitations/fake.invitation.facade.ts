@@ -30,7 +30,7 @@ export class FakeInvitationFacade implements InvitationFacade {
   }
 
   answerLater(): void {
-    this.answers.holdBack();
+    this.answers.delay();
   }
 
   answer(): void {

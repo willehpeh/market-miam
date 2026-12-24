@@ -42,8 +42,8 @@ afterAll(async () => {
 eventDestinationsContract("StripeEventDestinations on Stripe's sandbox", () => ({
   destinations: new StripeEventDestinations(stripe),
   destination,
-  enabledEventsOf: async (held) => {
-    const response = await stripe.get(`v2/core/event_destinations/${held.value()}`);
+  enabledEventsOf: async (destination) => {
+    const response = await stripe.get(`v2/core/event_destinations/${destination.value()}`);
     return ((await response.json()) as { enabled_events: string[] }).enabled_events;
   },
 }));

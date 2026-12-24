@@ -4,14 +4,14 @@ import { publishedStorefront, StorefrontViewModel } from './storefront-view-mode
 
 @Injectable()
 export class FakeStorefrontFacade implements StorefrontFacade {
-  private readonly held = signal<StorefrontViewModel | null>(null);
-  readonly view = this.held.asReadonly();
+  private readonly current = signal<StorefrontViewModel | null>(null);
+  readonly view = this.current.asReadonly();
   private readonly asked = signal(false);
   readonly awaited = this.asked.asReadonly();
-  readonly published = computed(() => publishedStorefront(this.held()));
+  readonly published = computed(() => publishedStorefront(this.current()));
 
-  holding(storefront: StorefrontViewModel | null): void {
-    this.held.set(storefront);
+  with(storefront: StorefrontViewModel | null): void {
+    this.current.set(storefront);
   }
 
   answerLater(): void {
@@ -19,12 +19,12 @@ export class FakeStorefrontFacade implements StorefrontFacade {
   }
 
   refreshedTo(storefront: StorefrontViewModel): void {
-    this.held.set(storefront);
+    this.current.set(storefront);
   }
 }
 
 export function storefrontOf(storefront: StorefrontViewModel | null): FakeStorefrontFacade {
   const fake = new FakeStorefrontFacade();
-  fake.holding(storefront);
+  fake.with(storefront);
   return fake;
 }

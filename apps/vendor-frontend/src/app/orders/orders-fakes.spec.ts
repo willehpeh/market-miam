@@ -8,7 +8,7 @@ ordersContract('the fake', () => {
     orders,
     loadAnswered: (marketId, answer) => {
       orders.goReachable();
-      orders.holding(marketId, answer);
+      orders.with(marketId, answer);
       orders.load(marketId);
     },
     loadFailed: (marketId) => {

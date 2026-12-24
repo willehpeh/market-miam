@@ -180,10 +180,10 @@ export class FakeStripe {
 
   async accountOpenedFor(vendorId: string, withinMs = 30_000): Promise<string> {
     const deadline = Date.now() + withinMs;
-    let opened = this.accounts.find((held) => held.metadata['vendorId'] === vendorId);
+    let opened = this.accounts.find((each) => each.metadata['vendorId'] === vendorId);
     while (!opened && Date.now() < deadline) {
       await new Promise((resolve) => setTimeout(resolve, 50));
-      opened = this.accounts.find((held) => held.metadata['vendorId'] === vendorId);
+      opened = this.accounts.find((each) => each.metadata['vendorId'] === vendorId);
     }
     if (!opened) {
       throw new Error(`FakeStripe opened no account for ${vendorId}`);
@@ -196,7 +196,7 @@ export class FakeStripe {
   }
 
   completeOnboarding(accountId: string): void {
-    const account = this.accounts.find((held) => held.id === accountId);
+    const account = this.accounts.find((each) => each.id === accountId);
     if (account) {
       account.onboarded = true;
       this.raiseOnPlatform('v2.core.account[configuration.merchant].capability_status_updated', this.accountObject(accountId));
@@ -204,7 +204,7 @@ export class FakeStripe {
   }
 
   restrictCardPayments(accountId: string): void {
-    const account = this.accounts.find((held) => held.id === accountId);
+    const account = this.accounts.find((each) => each.id === accountId);
     if (account) {
       account.onboarded = false;
       this.raiseOnPlatform('v2.core.account[configuration.merchant].capability_status_updated', this.accountObject(accountId));
@@ -212,7 +212,7 @@ export class FakeStripe {
   }
 
   askForInformationBy(accountId: string, time: string): void {
-    const account = this.accounts.find((held) => held.id === accountId);
+    const account = this.accounts.find((each) => each.id === accountId);
     if (account) {
       account.informationDueBy = time;
       this.raiseOnPlatform('v2.core.account[requirements].updated', this.accountObject(accountId));
@@ -282,14 +282,14 @@ export class FakeStripe {
   }
 
   refundOf(paymentId: string): string {
-    return this.heldFor(paymentId, this.refunds, 'refund');
+    return this.idFor(paymentId, this.refunds, 'refund');
   }
 
   disputeOf(paymentId: string): string {
-    return this.heldFor(paymentId, this.disputes, 'dispute');
+    return this.idFor(paymentId, this.disputes, 'dispute');
   }
 
-  holdsEventDestination(destinationId: string, enabledEvents: string[] = []): void {
+  addEventDestination(destinationId: string, enabledEvents: string[] = []): void {
     this.eventDestinations.set(destinationId, enabledEvents);
   }
 
@@ -302,7 +302,7 @@ export class FakeStripe {
   }
 
   businessOf(accountId: string): { productDescription?: string; mcc?: string } {
-    const account = this.accounts.find((held) => held.id === accountId);
+    const account = this.accounts.find((each) => each.id === accountId);
     return { productDescription: account?.productDescription, mcc: account?.mcc };
   }
 
@@ -310,10 +310,10 @@ export class FakeStripe {
     return this.accounts.filter((account) => account.metadata['registrationId'] === registrationId).map((account) => account.id);
   }
 
-  private heldFor(paymentId: string, held: Map<string, { id: string; paymentIntent: string }>, kind: string): string {
-    const found = [...held.values()].find((each) => each.paymentIntent === paymentId);
+  private idFor(paymentId: string, from: Map<string, { id: string; paymentIntent: string }>, kind: string): string {
+    const found = [...from.values()].find((each) => each.paymentIntent === paymentId);
     if (!found) {
-      throw new Error(`FakeStripe holds no ${kind} of ${paymentId}`);
+      throw new Error(`FakeStripe has no ${kind} of ${paymentId}`);
     }
     return found.id;
   }
@@ -401,7 +401,7 @@ export class FakeStripe {
       if (!accountId.startsWith('acct_')) {
         return refuseAsNoAccountId(res, accountId);
       }
-      const account = this.accounts.find((held) => held.id === accountId);
+      const account = this.accounts.find((each) => each.id === accountId);
       if (!account) {
         return refuseAccess(res, accountId);
       }
@@ -489,7 +489,7 @@ export class FakeStripe {
   }
 
   private createAccountLink({ account, use_case }: AccountLinkRequest, res: ServerResponse): void {
-    if (!this.accounts.some((held) => held.id === account)) {
+    if (!this.accounts.some((each) => each.id === account)) {
       return refuseAccess(res, account);
     }
     if (!use_case.account_onboarding.refresh_url) {
@@ -500,7 +500,7 @@ export class FakeStripe {
   }
 
   private createLoginLink(accountId: string, res: ServerResponse): void {
-    const account = this.accounts.find((held) => held.id === accountId);
+    const account = this.accounts.find((each) => each.id === accountId);
     if (!account) {
       return refuseAccess(res, accountId);
     }
@@ -692,7 +692,7 @@ export class FakeStripe {
   }
 
   private pageWithPayment(paymentId: string, account?: string | string[]): FakePage | undefined {
-    return [...this.pages.values()].find((held) => held.paymentIntent === paymentId && (account === undefined || held.account === account));
+    return [...this.pages.values()].find((each) => each.paymentIntent === paymentId && (account === undefined || each.account === account));
   }
 
   private totalOf(page: FakePage): number {

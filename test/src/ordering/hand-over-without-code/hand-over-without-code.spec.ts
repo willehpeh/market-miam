@@ -77,7 +77,7 @@ describe('Hand Over Without Code', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('refuses an order the book doesn’t hold, recording nothing', async () => {
+  it('refuses an order not in the book, recording nothing', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken());
 
     await expect(handOverAt('2026-11-21T11:50:00.000Z', 'another-order-id')).rejects.toThrow(UnknownOrderError);

@@ -42,7 +42,7 @@ describe('OrderPage', () => {
   });
 
   it('marks the first of its steps as the current one while the order is on its way', async () => {
-    const page = await open(new FakeOrderFacade().holding({ state: 'not-yet-known' }));
+    const page = await open(new FakeOrderFacade().with({ state: 'not-yet-known' }));
 
     expect(page.currentStep()).toBe(1);
   });
@@ -52,20 +52,20 @@ describe('OrderPage', () => {
     ['accepted, none current', { state: 'accepted', lines: LINES, total: 3800 }, 3, 0],
     ['paid, the third current', { state: 'paid', code: '123456', lines: LINES, total: 3800 }, 3, 3],
     ['collected, none current', { state: 'collected', lines: LINES, total: 3800 }, 3, 0],
-  ] as const)('shows the three steps of an order %s', async (_, held, steps, current) => {
-    const page = await open(new FakeOrderFacade().holding(held));
+  ] as const)('shows the three steps of an order %s', async (_, followed, steps, current) => {
+    const page = await open(new FakeOrderFacade().with(followed));
 
     expect([page.steps().length, page.currentStep()]).toEqual([steps, current]);
   });
 
   it('shows no steps once the order broke off', async () => {
-    const page = await open(new FakeOrderFacade().holding({ state: 'refused', lines: LINES, total: 3800 }));
+    const page = await open(new FakeOrderFacade().with({ state: 'refused', lines: LINES, total: 3800 }));
 
     expect(page.steps()).toEqual([]);
   });
 
   it('counts down to the vendor’s deadline, described by what happens to the card meanwhile', async () => {
-    await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
+    await open(new FakeOrderFacade().with(AWAITING_ANSWER));
 
     const timers = screen.queryAllByRole('timer');
     expect(timers).toHaveLength(1);
@@ -75,19 +75,19 @@ describe('OrderPage', () => {
   });
 
   it('shows the code in three pairs once paid', async () => {
-    await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
+    await open(new FakeOrderFacade().with({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
 
     expect(screen.getByText('12 34 56')).toBeInTheDocument();
   });
 
   it('describes the code by where to show it and until when, from the storefront’s day', async () => {
-    await open(new FakeOrderFacade().holding(PAID), [BELLEVILLE_TODAY]);
+    await open(new FakeOrderFacade().with(PAID), [BELLEVILLE_TODAY]);
 
     expect(screen.getByText('12 34 56')).toHaveAccessibleDescription(/Belleville.*13h/);
   });
 
-  it('shows the code alone when the storefront holds no such day', async () => {
-    await open(new FakeOrderFacade().holding(PAID), [{ ...BELLEVILLE_TODAY, date: '2026-06-30' }]);
+  it('shows the code alone when the storefront has no such day', async () => {
+    await open(new FakeOrderFacade().with(PAID), [{ ...BELLEVILLE_TODAY, date: '2026-06-30' }]);
 
     expect(screen.getByText('12 34 56')).not.toHaveAccessibleDescription();
   });
@@ -96,8 +96,8 @@ describe('OrderPage', () => {
     ['awaiting an answer', AWAITING_ANSWER],
     ['paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }],
     ['refunded', { state: 'refunded', lines: LINES, total: 3800 }],
-  ] as const)('lists the lines and total of an order %s', async (_, held) => {
-    const page = await open(new FakeOrderFacade().holding(held));
+  ] as const)('lists the lines and total of an order %s', async (_, followed) => {
+    const page = await open(new FakeOrderFacade().with(followed));
 
     const [bourguignon, pizza] = page.lines();
     expect(bourguignon).toHaveTextContent(/2.*Bœuf bourguignon.*26,00 €/);
@@ -108,14 +108,14 @@ describe('OrderPage', () => {
   it.each([
     ['the vendor could not take', { state: 'refused', lines: LINES, total: 3800 }],
     ['not collected', { state: 'not-collected', lines: LINES, total: 3800 }],
-  ] as const)('describes the heading of an order %s by what happened to the money', async (_, held) => {
-    await open(new FakeOrderFacade().holding(held));
+  ] as const)('describes the heading of an order %s by what happened to the money', async (_, followed) => {
+    await open(new FakeOrderFacade().with(followed));
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveAccessibleDescription();
   });
 
   it('lists nothing for an order not placed', async () => {
-    const page = await open(new FakeOrderFacade().holding({ state: 'not-placed', reason: 'sold-out' }));
+    const page = await open(new FakeOrderFacade().with({ state: 'not-placed', reason: 'sold-out' }));
 
     expect(page.hasLines()).toBe(false);
   });
@@ -126,14 +126,14 @@ describe('OrderPage', () => {
     ['not placed for a dish sold out', { state: 'not-placed', reason: 'sold-out' }],
     ['not placed while ordering is closed', { state: 'not-placed', reason: 'closed' }],
     ['not found', { state: 'not-found' }],
-  ] as const)('leads back to the storefront from the page of an order %s, besides its header', async (_, held) => {
-    const page = await open(new FakeOrderFacade().holding(held));
+  ] as const)('leads back to the storefront from the page of an order %s, besides its header', async (_, followed) => {
+    const page = await open(new FakeOrderFacade().with(followed));
 
     expect(page.waysBackToTheStorefront()).toBe(2);
   });
 
   it('leads back to the storefront only from its header while the order goes on', async () => {
-    const page = await open(new FakeOrderFacade().holding({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
+    const page = await open(new FakeOrderFacade().with({ state: 'paid', code: '123456', lines: LINES, total: 3800 }));
 
     expect(page.waysBackToTheStorefront()).toBe(1);
   });
@@ -143,8 +143,8 @@ describe('OrderPage', () => {
     ['is not known yet', { state: 'not-yet-known' }, false],
     ['is accepted', { state: 'accepted', lines: LINES, total: 3800 }, false],
     ['is paid', { state: 'paid', code: '123456', lines: LINES, total: 3800 }, false],
-  ] as const)('offers the cancel only while the order awaits the vendor’s answer: an order that %s', async (_, held, offered) => {
-    const page = await open(new FakeOrderFacade().holding(held));
+  ] as const)('offers the cancel only while the order awaits the vendor’s answer: an order that %s', async (_, followed, offered) => {
+    const page = await open(new FakeOrderFacade().with(followed));
 
     expect(page.offersTheCancel()).toBe(offered);
   });
@@ -152,20 +152,20 @@ describe('OrderPage', () => {
   it.each([
     ['while the answer is awaited', AWAITING_ANSWER, 1],
     ['no more once the order is paid', PAID, 0],
-  ] as const)('leads to the explanation of ordering %s', async (_, held, ways) => {
-    const page = await open(new FakeOrderFacade().holding(held));
+  ] as const)('leads to the explanation of ordering %s', async (_, followed, ways) => {
+    const page = await open(new FakeOrderFacade().with(followed));
 
     expect(page.waysToTheExplanation()).toBe(ways);
   });
 
   it('offers the cancel after the order’s lines', async () => {
-    const page = await open(new FakeOrderFacade().holding(AWAITING_ANSWER));
+    const page = await open(new FakeOrderFacade().with(AWAITING_ANSWER));
 
     expect(page.offersTheCancelAfterTheLines()).toBe(true);
   });
 
   it('asks to confirm the cancel at the first tap, cancelling nothing', async () => {
-    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const order = new FakeOrderFacade().with(AWAITING_ANSWER);
     const page = await open(order);
 
     page.startCancelling();
@@ -175,7 +175,7 @@ describe('OrderPage', () => {
   });
 
   it('cancels once the cancel is confirmed', async () => {
-    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const order = new FakeOrderFacade().with(AWAITING_ANSWER);
     const page = await open(order);
 
     page.startCancelling().confirmTheCancel();
@@ -184,7 +184,7 @@ describe('OrderPage', () => {
   });
 
   it('brings the cancel back to its first tap once the customer keeps the order, cancelling nothing', async () => {
-    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const order = new FakeOrderFacade().with(AWAITING_ANSWER);
     const page = await open(order);
 
     page.startCancelling().keepTheOrder();
@@ -195,7 +195,7 @@ describe('OrderPage', () => {
   });
 
   it('disables the confirm while the cancel is on its way', async () => {
-    const page = await open(new FakeOrderFacade().holding(AWAITING_ANSWER).cancelIs('sending'));
+    const page = await open(new FakeOrderFacade().with(AWAITING_ANSWER).cancelIs('sending'));
 
     page.startCancelling();
 
@@ -203,13 +203,13 @@ describe('OrderPage', () => {
   });
 
   it('alerts that the cancel came too late, over the order’s new frame', async () => {
-    await open(new FakeOrderFacade().holding({ state: 'accepted', lines: LINES, total: 3800 }).cancelIs('too-late'));
+    await open(new FakeOrderFacade().with({ state: 'accepted', lines: LINES, total: 3800 }).cancelIs('too-late'));
 
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
   it('alerts that the cancel was not sent, and offers its first tap again', async () => {
-    const order = new FakeOrderFacade().holding(AWAITING_ANSWER);
+    const order = new FakeOrderFacade().with(AWAITING_ANSWER);
     const page = await open(order);
     page.startCancelling().confirmTheCancel();
 

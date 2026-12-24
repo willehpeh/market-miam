@@ -108,7 +108,7 @@ export class FakeAuth0 {
           errorCode: 'invalid_body',
         });
       }
-      if (this.users.some((held) => held.email === user.email && held.connection === user.connection)) {
+      if (this.users.some((each) => each.email === user.email && each.connection === user.connection)) {
         return send(res, 409, { statusCode: 409, error: 'Conflict', message: 'The user already exists.' });
       }
       this.users.push(user);

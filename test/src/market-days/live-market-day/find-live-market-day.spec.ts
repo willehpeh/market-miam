@@ -161,7 +161,7 @@ describe('Find Live Market Day', () => {
     expect(await findLiveDay()).toMatchObject({ usualVatRateSet });
   });
 
-  it('leaves out a dish on its menu that the catalogue doesn’t hold yet, so no price is guessed', async () => {
+  it('leaves out a dish on its menu that the catalogue doesn’t have yet, so no price is guessed', async () => {
     given(menuSet(TODAY, 'item-1', 'item-3'));
 
     expect((await findLiveDay())?.dishes.map(dish => dish.itemId)).toEqual(['item-1']);

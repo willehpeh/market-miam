@@ -96,7 +96,7 @@ export function operatorContract(name: string, create: () => OperatorFacades): v
         ]);
       });
 
-      it('replaces an invited row with what the api holds at the next load', () => {
+      it('replaces an invited row with what the api answers at the next load', () => {
         accounts.load();
         api.answersTheLoadWith(ACME);
         invitations.invite('marie@example.com');

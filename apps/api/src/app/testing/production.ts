@@ -39,7 +39,7 @@ export class Production {
     const auth0 = new FakeAuth0();
     const stripe = new FakeStripe();
     const stripeUrl = await stripe.start();
-    stripe.holdsEventDestination(PAYMENTS_EVENT_DESTINATION);
+    stripe.addEventDestination(PAYMENTS_EVENT_DESTINATION);
     const brevo = new FakeBrevo();
     const app = await assemble(postgres.connectionString, await auth0.start(), stripeUrl, await brevo.start(), time);
     stripe.notifies(new StripeDelivery(`${await app.getUrl()}/`, time.clock));

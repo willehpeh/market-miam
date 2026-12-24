@@ -79,7 +79,7 @@ export class FakeOrdersFacade implements OrdersFacade {
     return computed(() => this.entries()[marketId]);
   }
 
-  holding(marketId: string, orders: ListedOrderView[]): void {
+  with(marketId: string, orders: ListedOrderView[]): void {
     this.servedAt.set(marketId, orders);
   }
 

@@ -84,7 +84,7 @@ describe('Record Payment Taken', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('makes another code when the book already holds the first', async () => {
+  it('makes another code when the first is already in the book', async () => {
     const earlier = { orderId: 'earlier-order-id' };
     given(
       orderPlaced({ ...earlier, paymentId: 'pi_test_earlier' }),

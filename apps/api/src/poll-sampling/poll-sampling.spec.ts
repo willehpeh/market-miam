@@ -96,7 +96,7 @@ describe('PollSampling', () => {
     expect(exporter.names()).toEqual(['subscription poll']);
   });
 
-  it('passes on what it holds of a request still in flight when it shuts down', async () => {
+  it('passes on what it has of a request still in flight when it shuts down', async () => {
     requests.receive({ route: '/api/orders/today' });
 
     await sampling.shutdown();

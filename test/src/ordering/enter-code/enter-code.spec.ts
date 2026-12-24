@@ -70,7 +70,7 @@ describe('Enter Code', () => {
   it.each([
     ['of five digits', '12345'],
     ['of seven digits', '1234567'],
-    ['holding a letter', '12a456'],
+    ['with a letter', '12a456'],
   ])('refuses a code %s, recording nothing', async (_shape, code) => {
     given(...paidOrder('order-id', '123456'));
 

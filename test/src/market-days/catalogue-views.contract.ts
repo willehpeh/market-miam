@@ -73,7 +73,7 @@ export function catalogueViewsContract(name: string, create: () => Store): void 
       expect(items[0].name).toBe('Renamed');
     });
 
-    it('holds the usual VAT rate, and the rate of each dish that differs from it', async () => {
+    it('has the usual VAT rate, and the rate of each dish that differs from it', async () => {
       await store.addItemToCatalogue(item({ itemId: 'a' }), 'v1');
       await store.addItemToCatalogue(item({ itemId: 'b' }), 'v1');
 

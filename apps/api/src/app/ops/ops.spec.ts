@@ -70,7 +70,7 @@ describe('The operator API', () => {
     await ops.invite('Owner@ACME.test').expect(409);
   });
 
-  it('records the address in lower case, as its account will hold it', async () => {
+  it('records the address in lower case, as its account will have it', async () => {
     const marie = await ops.inviteVendor('Marie@Example.COM');
 
     expect((await marie.recorded('VendorInvited'))?.payload).toMatchObject({ email: 'marie@example.com' });

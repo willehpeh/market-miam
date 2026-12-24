@@ -10,7 +10,7 @@ const item = (itemId: string, name: string): CatalogueItemView => catalogueItem(
 
 async function renderReorder(items: CatalogueItemView[] = []) {
   const catalogue = new FakeCatalogueFacade();
-  catalogue.holding(...items);
+  catalogue.with(...items);
   const view = await render(ReorderItems, {
     providers: [provideRouter([]), { provide: CatalogueFacade, useValue: catalogue }],
   });
@@ -21,7 +21,7 @@ const rowNames = () =>
   screen.getAllByRole('listitem').map((row) => row.textContent?.replace(/\s+/g, ' ').trim());
 
 describe('ReorderItems', () => {
-  it('lists the items in the order the catalogue holds them', async () => {
+  it('lists the items in the catalogue’s order', async () => {
     await renderReorder([item('item-1', 'Bœuf bourguignon'), item('item-2', 'Blanquette de veau')]);
 
     expect(rowNames()).toEqual(['Bœuf bourguignon', 'Blanquette de veau']);
@@ -85,7 +85,7 @@ describe('ReorderItems', () => {
   it('shows the items once a cold catalogue has loaded', async () => {
     const { view, catalogue } = await renderReorder();
 
-    catalogue.holding(item('item-1', 'Bœuf bourguignon'));
+    catalogue.with(item('item-1', 'Bœuf bourguignon'));
     view.detectChanges();
 
     expect(rowNames()).toEqual(['Bœuf bourguignon']);

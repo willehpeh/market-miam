@@ -33,7 +33,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       vi.useRealTimers();
     });
 
-    it('holds no pause of online orders before it loads', () => {
+    it('has no pause of online orders before it loads', () => {
       const { orders } = create();
 
       expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'none' });
@@ -42,7 +42,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
     it.each<[string, OnlineOrdersPauseView]>([
       ['timed', { kind: 'timed', until: '2026-08-15T10:10:00.000Z' }],
       ['until resumed', { kind: 'until-resumed' }],
-    ])('holds the pause its market’s read answered, %s', (_, pause) => {
+    ])('keeps the pause its market’s read answered, %s', (_, pause) => {
       const { orders, pauseRead } = create();
 
       pauseRead('market-1', pause);
@@ -58,7 +58,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.onlineOrdersPause('market-2')()).toEqual({ kind: 'none' });
     });
 
-    it('holds no pause when its read fails', () => {
+    it('has no pause when its read fails', () => {
       const { orders, pauseRead, pauseReadFailed } = create();
       pauseRead('market-1', { kind: 'until-resumed' });
 
@@ -67,13 +67,13 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.onlineOrdersPause('market-1')()).toEqual({ kind: 'none' });
     });
 
-    it('holds no orders before it loads', () => {
+    it('has no orders before it loads', () => {
       const { orders } = create();
 
       expect(orders.today('market-1')()).toEqual([]);
     });
 
-    it('holds the orders of the market it loaded', () => {
+    it('lists the orders of the market it loaded', () => {
       const { orders, loadAnswered } = create();
 
       loadAnswered('market-1', [BOURGUIGNON]);
@@ -89,7 +89,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.failed('market-1')()).toBe(true);
     });
 
-    it('holds each market’s orders apart', () => {
+    it('keeps each market’s orders apart', () => {
       const { orders, loadAnswered } = create();
       const atAnotherMarket = listedOrder({ number: 2 });
 
@@ -100,7 +100,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-2')()).toEqual([atAnotherMarket]);
     });
 
-    it('counts the new orders it holds for a market', () => {
+    it('counts a market’s new orders', () => {
       const { orders, loadAnswered } = create();
 
       loadAnswered('market-1', [BOURGUIGNON, listedOrder({ number: 2 })]);
@@ -333,7 +333,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'accept' }]);
     });
 
-    it('keeps the orders it holds when a later read fails', () => {
+    it('keeps the orders it has when a later read fails', () => {
       const { orders, loadAnswered, loadFailed } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
 

@@ -22,7 +22,7 @@ describe('DismissOnOutsidePress', () => {
     expect(dismissed).toHaveBeenCalledOnce();
   });
 
-  it('holds when the press lands on the host', async () => {
+  it('stays open when the press lands on the host', async () => {
     const { dismissed } = await renderHost();
 
     fireEvent.pointerDown(screen.getByRole('button', { name: /confirmer/i }));
@@ -30,7 +30,7 @@ describe('DismissOnOutsidePress', () => {
     expect(dismissed).not.toHaveBeenCalled();
   });
 
-  it('holds when the press lands on an icon inside the host', async () => {
+  it('stays open when the press lands on an icon inside the host', async () => {
     const { dismissed } = await renderHost();
 
     fireEvent.pointerDown(screen.getByTestId('icon'));
