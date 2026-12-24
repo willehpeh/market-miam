@@ -295,7 +295,7 @@ export class LiveScreen {
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
-  private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).holdsAt(this.now.time()()));
+  private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
   protected readonly onBoard = computed(() => this.viewport.isWide()() && this.hasTabs());

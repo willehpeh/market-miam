@@ -36,7 +36,7 @@ export class StartCheckoutHandler implements ICommandHandler<StartCheckout> {
       this.pauses.forDay(marketDay),
       this.merchants.forVendor(vendor),
     ]);
-    const quote = day.withOrdersPaused(pause.holdsAt(this.clock.now())).quote(basket);
+    const quote = day.withOrdersPaused(pause.isPausedAt(this.clock.now())).quote(basket);
     const orderId = new OrderId(randomUUID());
     const address = await this.payments.startCheckout(
       merchant.accountTakingPayments(),

@@ -1,8 +1,8 @@
 import { OnlineOrdersPauseView } from './online-orders-pause-view';
 import { PauseState } from './pause-state';
 
-export class PauseHeldUntilResumed implements PauseState {
-  holdsAt(): boolean {
+export class PausedUntilResumed implements PauseState {
+  isPausedAt(): boolean {
     return true;
   }
 
