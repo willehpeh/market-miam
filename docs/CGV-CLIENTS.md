@@ -53,7 +53,7 @@ Une commande ne peut pas dépasser 119,99 €.
 3. En validant le paiement, vous passez une commande avec obligation de paiement. Votre carte est autorisée
    pour le montant de la commande, sans être débitée, et vous recevez par e-mail un accusé de réception avec un
    lien pour suivre votre commande.
-4. Le traiteur accepte ou refuse votre commande dans les 10 minutes, et au plus tard à l'heure de fin du marché.
+4. Le traiteur accepte ou refuse votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché.
    La vente est conclue lorsqu'il l'accepte.
    Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une
    « demande ».

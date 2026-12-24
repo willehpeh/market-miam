@@ -99,7 +99,7 @@ Honeycomb, split it by account.
 
 ## Amendment (2026-12-13): the vendor's answer, the capture and the code, on the book
 
-- **The book holds the order's lifecycle.** `OrderPlaced` records `answerBy`: 10 minutes after the hold, or the
+- **The book holds the order's lifecycle.** `OrderPlaced` records `answerBy`: 15 minutes after the hold (10 until 2026-12-24), or the
   market's end time when sooner, which the trading day answers from the end Market Days' live day gives as an
   instant. The book enforces it: any answer after it, the vendor's or the customer's, is refused as an expired
   order (`OrderClosedError`, reason `expired`), even before `OrderExpired` is recorded; an order it never placed is
@@ -137,7 +137,7 @@ Honeycomb, split it by account.
   `withdrawn`), the book recording nothing for one answered since; `ReleasesHolds` releases the hold. An order an
   acceptance already reached is left to its capture. A Checkout completing once the account takes no card payments
   is not placed (`OrderNotPlaced`, reason `not-taking-orders`): the merchant's account names the trading day an order
-  meets. Rejected: letting the orders expire, which keeps a customer waiting up to 10 minutes; reading the vendor's
+  meets. Rejected: letting the orders expire, which keeps a customer waiting up to 15 minutes; reading the vendor's
   books for the day, which needs Market Days to name the vendor's markets, for a view behind by seconds at most.
 - **Collected, with the code or without it.** `EnterCode` matches a code against the book's paid orders and answers
   its outcome rather than throwing, since a mismatch is recorded: `OrderCollected`, answered `collected` with the
@@ -225,7 +225,7 @@ Honeycomb, split it by account.
   `.lost`; `v1.charge.refunded` and `v1.charge.refund.updated`, not subscribed.
 - **Every payment command is dated by the thin event's `created`** (2026-12-15), when Stripe sent it, from the signed
   body: `PlaceOrder`'s `placedAt`, `RecordPaymentTaken`'s `takenAt`, the hold's release, refunds and disputes alike,
-  so a webhook delivered late doesn't lengthen the vendor's 10 minutes. Rejected: each object's own time, which
+  so a webhook delivered late doesn't lengthen the vendor's 15 minutes. Rejected: each object's own time, which
   Stripe gives under no common field and for some facts not at all; the time the webhook arrived.
 
 
