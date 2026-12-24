@@ -62,7 +62,8 @@ passes CI goes to production. A plan that gates deploys (e.g. `MENTIONS-LEGALES-
 slice 8) gates *pushes*.
 
 Land a branch with a linear history. In a worktree on `origin/main`, cherry-pick the branch's commits since its last
-merge of `main`; merge `origin/main` into the branch and check the two trees match. Run `npx nx affected -t lint
+merge of `main`; merge `origin/main` into the branch and check the two trees match. Run `node --test 'tools/**/*.test.mjs'`, CI's first step, which
+asks for a description of each new scenario in `tools/test-map/scenario-descriptions.json`, then `npx nx affected -t lint
 typecheck test build --base=origin/main --head=HEAD`, with `test:container` and `nx scenario api` when they are
 affected, and `node tools/storefront-checks/ssr-check.mjs --build --browser` when the storefront is. Push to `main`
 only if it has not moved, then merge `main` back into the branch. Other sessions push to `main` too, so fetch first.
