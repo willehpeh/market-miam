@@ -39,8 +39,7 @@ As of 2026-12-24.
 * the owner, outside the repo — in Honeycomb, checked from a session on 2026-12-24 and still to see: `SampleRate` on the vendor's
   poll and the customer's order poll, neither polled in production yet, and a refused poll arriving whole; the 500 ms
   to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
-  typed pokes and the lag's shape at the first event recorded, none since their deploy; the api's metrics' volume, its
-  logs not arriving; on the
+  the api's metrics' volume, its logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
