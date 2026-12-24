@@ -27,11 +27,12 @@ Temporary: deleted when the alarms land (`NEXT_BEHAVIOURS.md`, *Ordering*, item 
    emailer's first run reads the whole log, and an email that keeps failing then stops at midnight. The port carries
    the vendor's market day; the Brevo adapter asks `Stalls` for the subdomain and the names, as the list's query does.
 
-Open, for the owner: the list fails whole if a listed vendor's stall can no longer be found, an erased vendor's above
-all; the api does not start without `OPERATOR_ALARMS_EMAIL`, to set on Render before this lands; the Brevo sandbox
-contract sends no alarm email of its own.
+8. **An alarm whose stall can no longer be found is listed with its vendor's and its market's IDs** (2026-12-24), an
+   erased vendor's above all, through `Stalls.findOn`.
 
-Built: specs 1 to 9. Left: spec 10, on its mock-up.
+Built: all ten specs, on the branch. Before it lands: `OPERATOR_ALARMS_EMAIL` set on Render, the api not starting
+without it. Not done: an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract, their
+fake holding nothing a command changes.
 
 ## Specs
 
