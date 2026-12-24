@@ -501,11 +501,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   queryPauseUntilResumed(): HTMLElement | null {
     const sheet = this.queryPauseSheet();
-    return sheet && within(sheet).queryByRole('radio', { name: 'Jusqu’à ce que je reprenne' });
+    return sheet && within(sheet).queryByRole('radio', { name: 'Reprise manuelle' });
   }
 
   pauseUntilResumed(): this {
-    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Jusqu’à ce que je reprenne' }));
+    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Reprise manuelle' }));
   }
 
   cancelPause(): this {

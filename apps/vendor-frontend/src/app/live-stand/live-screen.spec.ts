@@ -1109,7 +1109,7 @@ describe('LiveScreen', () => {
     expect(page.queryPauseSheet()).toBeNull();
   });
 
-  it('sends a pause with no end once Jusqu’à ce que je reprenne is chosen', async () => {
+  it('sends a pause with no end once a resumption by hand is chosen', async () => {
     const orders = new FakeOrdersFacade();
     const page = await openOnATradingDay(orders, at('11:50'));
     page.openPause();
