@@ -59,7 +59,7 @@ import { Viewport } from '../core/viewport';
           </h1>
           @if (onBoard()) {
             <button type="button" class="quiet shrink-0 px-3 py-2 text-sm" [attr.aria-expanded]="dishesOpen()" (click)="dishesOpen.set(!dishesOpen())">
-              Plats
+              Plats épuisés
               @if (epuises().length) {
                 <span class="count-badge">{{ epuises().length }}</span>
               }
@@ -165,6 +165,9 @@ import { Viewport } from '../core/viewport';
       <ng-template #dishes let-marketDay>
         @if (showsDishes()) {
           <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
+            @if (!marketDay.hasEnded()) {
+              <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le retirer de la vente, ou l’y remettre.</p>
+            }
             <ul class="mt-6 space-y-2">
               @for (item of active(); track item.key()) {
                 <li>
