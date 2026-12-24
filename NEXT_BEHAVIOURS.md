@@ -36,11 +36,11 @@ As of 2026-12-24.
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
   (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
-* the owner, outside the repo — in Honeycomb, since 2026-12-23's deploys: `SampleRate` on the three poll routes and a refused or slow
-  poll arriving whole, their P99 to retune the 500 ms, the share of storefront reads with `cache.hit` true, and whether
-  the api's default metrics and logs arrive there (`OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` are unset); since
-  2026-12-24's, `subscription.lag` on a poll span reading up to a minute of events, any board or trigger on it to
-  retune, and the tick's read, one root `pg.query` span a minute for each instance, to suppress if it is noise; on the
+* the owner, outside the repo — in Honeycomb, checked from a session on 2026-12-24 and still to see: `SampleRate` on the vendor's
+  poll and the customer's order poll, neither polled in production yet, and a refused poll arriving whole; the 500 ms
+  to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
+  typed pokes and the lag's shape at the first event recorded, none since their deploy; the api's metrics' volume, its
+  logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
@@ -160,6 +160,12 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     chosen in the adapter (found 2026-12-16)
 12. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
+13. the customer details' sweep recording its erasure once a date and, 23 hours a day, failing an append to learn
+    so: an errored `event-store append` span an hour, by design (`OncePerStream`, ADR 0073), the load asked first or
+    the conflict not an error where the caller expects it (found in Honeycomb 2026-12-24)
+14. ADR 0073 saying the erasure is recorded in the deletion's transaction, where production's traces show the keys'
+    `DELETE` committed on its own before the append's `BEGIN`: a use-case spec for one unit of work, or the ADR's
+    sentence (found in Honeycomb 2026-12-24)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
