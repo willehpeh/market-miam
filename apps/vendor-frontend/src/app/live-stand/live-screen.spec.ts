@@ -1585,6 +1585,15 @@ describe('LiveScreen', () => {
       expect(page.queryAcceptButton(page.incomingRequest())).toBeDisabled();
     });
 
+    it('puts a request just accepted among the tickets at once, before the accept is sent', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      await onceItsButtonsAreLive(page);
+
+      page.accept(page.incomingRequest());
+
+      expect(page.tickets()).toHaveLength(1);
+    });
+
     it('keeps a request just answered listed, to take the answer back', async () => {
       const page = await openWide(todaysOrders({ number: 14 }));
       await onceItsButtonsAreLive(page);
