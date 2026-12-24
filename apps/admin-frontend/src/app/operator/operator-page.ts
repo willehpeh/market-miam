@@ -6,12 +6,14 @@ import { InviteVendorForm } from '../invitations/invite-vendor-form';
 import { InvitationFacade } from '../invitations/invitation.facade';
 import { ErasureFacade } from '../erasures/erasure.facade';
 import { AssignmentFacade } from '../assignments/assignment.facade';
+import { AlarmList } from '../alarms/alarm-list';
+import { AlarmsFacade } from '../alarms/alarms.facade';
 
 // Sign in, then invite vendors, see the accounts, and give vendors their subdomains. The api guards every operator route: if
 // it turns this sign-in away, loading the accounts says so, and nothing else is offered.
 @Component({
   selector: 'admin-operator-page',
-  imports: [AccountList, InviteVendorForm],
+  imports: [AccountList, AlarmList, InviteVendorForm],
   template: `
     <div class="mx-auto max-w-2xl p-6">
       <h1 class="mb-4 text-xl font-semibold text-gray-900">Market Miam admin</h1>
@@ -31,6 +33,7 @@ import { AssignmentFacade } from '../assignments/assignment.facade';
           </button>
         </div>
         @if (!accounts.refused()) {
+          <admin-alarm-list [alarms]="alarms.alarms()" [loading]="alarms.loading()" [loadFailed]="alarms.failed()" />
           <admin-invite-vendor-form
             [sending]="invitations.sending()"
             [refusal]="invitations.refusal()"
@@ -63,4 +66,5 @@ export class OperatorPage {
   protected readonly accounts = inject(AccountsFacade);
   protected readonly erasures = inject(ErasureFacade);
   protected readonly assignments = inject(AssignmentFacade);
+  protected readonly alarms = inject(AlarmsFacade);
 }
