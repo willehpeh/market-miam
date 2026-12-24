@@ -262,10 +262,12 @@ genuinely conditional layer, chosen per handler kind at discovery time.
 ### 7.2 The poll cycle
 
 `poll()` loops while batches are full (100): read checkpoint → `loadFrom` →
-for each event, inside one `unitOfWork.transaction`: handle (if the type
-matches) then `checkpoint.advance(from, to)`. Handle and advance commit
+for each event whose type matches, inside one `unitOfWork.transaction`: handle
+then `checkpoint.advance(from, to)`. Handle and advance commit
 **atomically** — a throw rolls both back, so a poison event replays rather than
-being skipped (per-event dead-lettering is deferred).
+being skipped (per-event dead-lettering is deferred). A run of events whose type
+does not match is passed in one advance, up to the last one read (ADR 0015,
+amended 2026-12-24).
 
 The advance is **compare-and-set** (ADR 0036): a mismatch throws
 `CheckpointConflictError`, aborting the transaction, effects and all. The
@@ -283,16 +285,21 @@ exists yet).
 ### 7.3 Schedule and failure
 
 ```ts
-PollSchedule.pokedWithBackstop(pokes, backstopMs)           // 300_000 ms default; 1_000 in dev
+PollSchedule.pokedWithTicks(pokes, checkpoints)             // a tick a minute; pokedWithBackstop(pokes, 1_000) in dev
   .pokes()
-  .pipe(exhaustMap(() => subscription.poll()),              // polls never overlap
+  .pipe(filter((poke) => poke.wakes(name, handler)),        // a Poke says whom it wakes
+        throttle(until the poll ends, leading and trailing), // polls never overlap
+        concatMap(() => subscription.poll()),
         retry({ resetOnSuccess: true, delay: exponential capped at 30_000 }))
 ```
 
 The notification stream (LISTEN/NOTIFY in Postgres, a `Subject` poked on append
-in memory) is the actual drive; the timer is a backstop for a poke discarded
-mid-poll by `exhaustMap`. Retries are infinite by design; a
-`CheckpointConflictError` logs quietly, everything else as an error.
+in memory) is the actual drive: each poke names the event type appended and wakes
+only the subscriptions that handle it. A tick every minute reads the head and
+every stored checkpoint in one statement and wakes whoever is behind; every fifth
+tick, and a tick whose read fails, wakes everyone (ADR 0030, amended 2026-12-24).
+Retries are infinite by design; a `CheckpointConflictError` logs quietly,
+everything else as an error.
 
 ### 7.4 Rebuild
 
@@ -322,7 +329,8 @@ is profile-agnostic — it wraps whatever `PERSISTED_EVENTS` answered.
 | `PERSISTED_EVENTS` | `InMemoryEventStore` | `PostgresEventStore` |
 | `DataEncryptionKeyStore` | `InMemoryDataEncryptionKeyStore` | `PostgresDataEncryptionKeyStore` + `MasterKeyring` |
 | `UnitOfWork` | `UnitOfWork.none()` | `PostgresUnitOfWork` |
-| `PollSchedule` | pokes on append, 1s backstop | LISTEN/NOTIFY pokes, 5min backstop |
+| `PollSchedule` | pokes by type on append, 1s backstop for everyone | LISTEN/NOTIFY pokes by type, a tick a minute for whoever is behind |
+| `Checkpoints` | (absent: the 1s backstop needs no read) | `PostgresCheckpoints` |
 | `CHECKPOINT_FACTORY` | (absent → `InMemoryCheckpoint`) | `PostgresCheckpoint` |
 
 ### `InMemoryEventStore`
@@ -369,8 +377,8 @@ events` connection exposed as a poke stream plus a `status()` stream
 deploy instead of surfacing as read-model lag — and each connection is reified
 as a `ListeningConnection` whose `lost` promise settles exactly once, so pg's
 double-firing failure events need no debounce. Losses after a successful start
-reconnect with capped exponential backoff and poke once on reconnect to cover
-the gap. `TracingPostgresNotifications` (app) wraps it with lifecycle wiring and
+reconnect with capped exponential backoff and poke everyone once on reconnect to
+cover the gap. A notification's payload is the appended row's event type. `TracingPostgresNotifications` (app) wraps it with lifecycle wiring and
 `pg-listen <state>` marker spans.
 
 ---
