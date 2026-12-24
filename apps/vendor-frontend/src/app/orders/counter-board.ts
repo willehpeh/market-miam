@@ -14,7 +14,7 @@ import { Now } from '../core/now';
   selector: 'mm-counter-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HandedOverOrders, IncomingRequest, MinutesLeft, OrderEnding, OrderTicket, PaymentPill],
-  host: { class: 'relative flex min-h-0 grow' },
+  host: { class: 'relative flex min-h-0 min-w-0 grow' },
   template: `
     <aside class="flex w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface p-5">
       <section aria-labelledby="requests-heading">
@@ -109,7 +109,7 @@ import { Now } from '../core/now';
           <div #readyRows class="flex flex-col gap-2">
             @for (order of readyOrders(); track order.orderId()) {
               <article class="flex items-center gap-4 rounded-card border-2 border-success bg-surface px-4 py-2">
-                <span class="rounded-pill bg-success px-3 py-1 text-sm font-bold text-white">Prête ✓</span>
+                <span class="shrink-0 rounded-pill bg-success px-3 py-1 text-sm font-bold text-white">Prête ✓</span>
                 <h3 class="shrink-0 text-xl font-bold text-ink">
                   n° {{ order.number() }}
                   @if (order.customerName(); as name) {
