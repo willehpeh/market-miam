@@ -4,3 +4,6 @@ export * from './operator-alarms.store';
 export * from './in-memory-operator-alarms';
 export * from './operator-alarms.projection';
 export * from './postgres-operator-alarms';
+export * from './listed-operator-alarm';
+export * from './find-operator-alarms';
+export * from './find-operator-alarms.handler';
