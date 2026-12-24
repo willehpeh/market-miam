@@ -1,4 +1,5 @@
 import {
+  Checkpoint,
   DomainEvent,
   EventHandler,
   EventStore,
@@ -6,20 +7,25 @@ import {
 } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { FakeEventHandler } from './fake-event-handler';
+import { SpyCheckpoint } from './spy-checkpoint';
 
 export function subscriptionContract(
   implementationName: string,
   createSubject: () => {
     writer: EventStore;
-    subscribe: (handler: EventHandler) => Subscription;
+    checkpoint: Checkpoint;
+    subscribeWith: (handler: EventHandler, checkpoint: Checkpoint) => Subscription;
   },
 ): void {
   describe(`Subscription contract: ${implementationName}`, () => {
     let writer: EventStore;
+    let checkpoint: Checkpoint;
+    let subscribeWith: (handler: EventHandler, checkpoint: Checkpoint) => Subscription;
     let subscribe: (handler: EventHandler) => Subscription;
 
     beforeEach(() => {
-      ({ writer, subscribe } = createSubject());
+      ({ writer, checkpoint, subscribeWith } = createSubject());
+      subscribe = (handler) => subscribeWith(handler, checkpoint);
     });
 
     it('dispatches matching events to the handler in global order', async () => {
@@ -90,6 +96,41 @@ export function subscriptionContract(
       await subscription.poll();
 
       expect(handler.handled().map((e) => e.type)).toEqual(['Wanted']);
+    });
+
+    it('passes a run of events the handler does not subscribe to in one checkpoint advance, up to the last', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await writer.append('stream-1', [dummyEvent('Ignored'), dummyEvent('Ignored'), dummyEvent('Ignored')], 0);
+      await subscription.poll();
+
+      const [, , last] = await writer.load('stream-1');
+      expect(spy.advances()).toEqual([last.globalPosition]);
+    });
+
+    it('leaves the checkpoint alone when there is no event to read', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await subscription.poll();
+
+      expect(spy.advances()).toEqual([]);
+    });
+
+    it('gives a handled event between two such runs its own checkpoint advance', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await writer.append(
+        'stream-1',
+        [dummyEvent('Ignored'), dummyEvent('Ignored'), dummyEvent('Wanted'), dummyEvent('Ignored'), dummyEvent('Ignored')],
+        0,
+      );
+      await subscription.poll();
+
+      const [, runBefore, wanted, , runAfter] = await writer.load('stream-1');
+      expect(spy.advances()).toEqual([runBefore.globalPosition, wanted.globalPosition, runAfter.globalPosition]);
     });
   });
 }

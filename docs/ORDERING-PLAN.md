@@ -390,6 +390,7 @@ fast rising triad for a right code, a fast falling tritone for any other answer.
 | Honeycomb volume: ~17M spans/day from polls vs a free tier of ~20M events/month (check plan) | The three polls sampled once answered: every red and every poll over 500 ms whole, the healthy rest 1 in 20 for the vendor's, 1 in 10 for the customer's (ADR 0026). Don't trace `304`s. First thing to hurt |
 | Serialized appends (ADR 0028): ~10 appends/s of order events under one global lock | Measured ceiling ~165/s at a 1.7 ms round trip (M6 baseline). Keep slow work out of processor transactions that append |
 | Projection lag: one subscription catches up across all vendors | Measure in Honeycomb; stale list = lag |
+| Subscriptions: a recorded event wakes only the subscriptions that handle its type, the others catching up once a minute; sixty orders measured at 153 statements an order, where every event waking all 24 cost 614 (ADR 0030, amended 2026-12-24) | `npm run measure:subscriptions` after a change to them; next, a subscription loading only its own types (`NEXT_BEHAVIOURS.md`, *Deferred*) |
 | Email: ~3 per order, ~8 000 orders/h peak | Provider tier |
 | Manual ops: refund queries, Stripe onboarding, DAC7, cash-register attestations | Not technical; plan for it |
 

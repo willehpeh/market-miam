@@ -2,8 +2,10 @@ import { Global, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client, Pool } from 'pg';
 import {
+  Checkpoints,
   DataEncryptionKeyStore,
   PostgresCheckpoint,
+  PostgresCheckpoints,
   PostgresDataEncryptionKeyStore,
   PostgresEventStore,
   PostgresNotifications,
@@ -106,10 +108,12 @@ const notifications = [
     useFactory: (inner: PostgresNotifications) => new TracingPostgresNotifications(inner),
     inject: [PostgresNotifications],
   },
+  { provide: Checkpoints, useFactory: (uow: PostgresUnitOfWork) => new PostgresCheckpoints(uow), inject: [PostgresUnitOfWork] },
   {
     provide: PollSchedule,
-    useFactory: (traced: TracingPostgresNotifications) => PollSchedule.pokedWithBackstop(traced.notifications()),
-    inject: [TracingPostgresNotifications],
+    useFactory: (traced: TracingPostgresNotifications, checkpoints: Checkpoints) =>
+      PollSchedule.pokedWithTicks(traced.notifications(), checkpoints),
+    inject: [TracingPostgresNotifications, Checkpoints],
   },
 ];
 

@@ -1,5 +1,6 @@
-import type { Client } from 'pg';
+import type { Client, Notification } from 'pg';
 import { Observable, ReplaySubject, Subject } from 'rxjs';
+import { Poke } from '../../domain/poke';
 
 const CHANNEL = 'events';
 const INITIAL_BACKOFF_MS = 1000;
@@ -14,9 +15,10 @@ export interface ListenStatus {
 }
 
 // One long-lived pg connection running `LISTEN events`, exposed as a poke stream.
-// A poke means "poll now"; the runner's timer is the backstop for any poke missed
-// while this is reconnecting — so the LISTEN-down window is what we watch (via the
-// status stream), not individual events.
+// A poke is for the subscriptions that handle the event type its notification names,
+// or for everyone when it names none; the runner's timer is the backstop for any poke
+// missed while this is reconnecting — so the LISTEN-down window is what we watch (via
+// the status stream), not individual events.
 //
 // Single-use: one start(), one stop(), one lifetime per instance — a restart is a
 // new instance. start() rejects if the first connection cannot be established and
@@ -33,7 +35,7 @@ export interface ListenStatus {
 // ponytail: hand-rolled LISTEN + reconnect. `pg-listen` covers the same ground;
 // reach for it only if this grows past reconnect + a single channel.
 export class PostgresNotifications {
-  private readonly pokes = new Subject<void>();
+  private readonly pokes = new Subject<Poke>();
   // ReplaySubject(1), not Subject: a host that subscribes after start() still gets
   // the current status (no seed value to invent, unlike BehaviorSubject). Pokes stay
   // a plain Subject — a stale "poll now" must not replay to a late subscriber.
@@ -48,7 +50,7 @@ export class PostgresNotifications {
     private readonly initialBackoffMs: number = INITIAL_BACKOFF_MS,
   ) {}
 
-  notifications(): Observable<void> {
+  notifications(): Observable<Poke> {
     return this.pokes.asObservable();
   }
 
@@ -97,7 +99,7 @@ export class PostgresNotifications {
           this.connection = connection;
           this.mark('reconnected', attempt);
           // Catch-up: events may have landed during the gap and produced no poke.
-          this.pokes.next();
+          this.pokes.next(Poke.forEveryone());
           break;
         } catch (error) {
           cause = error;
@@ -107,7 +109,7 @@ export class PostgresNotifications {
   }
 
   private open(): Promise<ListeningConnection> {
-    return ListeningConnection.open(this.newClient, () => this.pokes.next());
+    return ListeningConnection.open(this.newClient, (poke) => this.pokes.next(poke));
   }
 
   private delay(ms: number): Promise<void> {
@@ -130,10 +132,10 @@ export class PostgresNotifications {
 // failure events (error, end) settle the same `lost` promise, so the double-fire
 // needs no debounce: a promise settles once.
 class ListeningConnection {
-  static async open(newClient: () => Client, onPoke: () => void): Promise<ListeningConnection> {
+  static async open(newClient: () => Client, onPoke: (poke: Poke) => void): Promise<ListeningConnection> {
     const client = newClient();
     const connection = new ListeningConnection(client);
-    client.on('notification', onPoke);
+    client.on('notification', ({ payload }: Notification) => onPoke(payload ? Poke.forType(payload) : Poke.forEveryone()));
     client.on('error', (error) => connection.die(error));
     client.on('end', () => connection.die(new Error('connection ended')));
     try {

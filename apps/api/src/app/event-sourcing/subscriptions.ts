@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap, OnApplicationShutdown, Optional } from '@nestjs/common';
 import { DiscoveryService } from '@nestjs/core';
-import { concatMap, defer, from, mergeMap, retry, Subject, takeUntil, throttle, timer } from 'rxjs';
+import { concatMap, defer, filter, from, mergeMap, retry, Subject, takeUntil, throttle, timer } from 'rxjs';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   Checkpoint,
@@ -196,6 +196,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return (consumer: CheckpointedConsumer) => defer(() => {
       const pollEnded = new Subject<void>();
       return this.schedule.pokes().pipe(
+        filter((poke) => poke.wakes(consumer.name, consumer.handler)),
         throttle(() => pollEnded, { leading: true, trailing: true }),
         concatMap(() =>
           consumer.subscription
