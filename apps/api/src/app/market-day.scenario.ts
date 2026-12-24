@@ -196,8 +196,8 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(sent.slice(1)).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);
   });
 
-  it('expires the order nobody answered on the expiries’ sweep ten minutes later, releasing its hold', async () => {
-    clock.moveTo(`${TUESDAY}T07:41:00.000Z`);
+  it('expires the order nobody answered on the expiries’ sweep fifteen minutes later, releasing its hold', async () => {
+    clock.moveTo(`${TUESDAY}T07:46:00.000Z`);
 
     sweeps.expireUnansweredOrders();
 

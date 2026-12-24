@@ -43,7 +43,7 @@ describe('Today’s orders over HTTP', () => {
           ],
           total: 3800,
           receivedAt: '11:00',
-          answerBy: '11:10',
+          answerBy: '11:15',
           state: 'awaiting-answer',
         },
       ]);
