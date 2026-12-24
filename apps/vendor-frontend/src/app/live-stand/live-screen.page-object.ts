@@ -81,7 +81,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   ordersPanel(): HTMLElement {
-    return screen.getByRole('tabpanel', { name: /commandes/i });
+    return screen.getByRole('region', { name: 'Commandes' });
+  }
+
+  queryOrdersPanel(): HTMLElement | null {
+    return screen.queryByRole('region', { name: 'Commandes' });
   }
 
   ordersToPrepare(): HTMLElement {
@@ -325,6 +329,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('dialog', { name: /^plats/i });
   }
 
+  queryDishesDrawer(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: /^plats/i });
+  }
+
   closeDishes(): this {
     return this.press(within(this.dishesDrawer()).getByRole('button', { name: 'Fermer' }));
   }
@@ -350,16 +358,12 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this;
   }
 
-  ordersTab(): HTMLElement {
-    return screen.getByRole('tab', { name: /commandes/i });
+  ordersButton(): HTMLElement {
+    return within(this.dishesDrawer()).getByRole('button', { name: /^commandes/i });
   }
 
-  openOrdersTab(): this {
-    return this.press(this.ordersTab());
-  }
-
-  openDishesTab(): this {
-    return this.press(screen.getByRole('tab', { name: /plats/i }));
+  backToTheOrders(): this {
+    return this.press(this.ordersButton());
   }
 
   retryButton(): HTMLElement {

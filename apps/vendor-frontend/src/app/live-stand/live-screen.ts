@@ -45,7 +45,7 @@ import { Viewport } from '../core/viewport';
         <button type="button" class="mt-4" (click)="retry()">Réessayer</button>
       </mm-card>
     } @else if (today(); as marketDay) {
-      <div class="-mx-6 -mt-3 bg-surface" [class]="showsTabs() ? '' : 'border-b border-line'">
+      <div class="-mx-6 -mt-3 border-b border-line bg-surface">
         <header class="relative mx-auto flex items-center gap-2 py-3 pr-4 pl-2" [class]="onBoard() ? '' : 'max-w-4xl'">
           <a routerLink="/dashboard" class="icon-btn grid size-11 shrink-0 place-items-center" aria-label="Retour au tableau de bord">
             <svg width="18" height="18" viewBox="0 0 320 512" fill="currentColor" aria-hidden="true">
@@ -71,8 +71,8 @@ import { Viewport } from '../core/viewport';
           @if (offersPause()) {
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
-          @if (hasTabs()) {
-            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" (closeStand)="closeStand()" />
+          @if (showsOrders()) {
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="!onBoard()" (openDishes)="openDishes()" (closeStand)="closeStand()" />
           }
         </header>
         @if (takesOrders() && !onBoard()) {
@@ -83,33 +83,6 @@ import { Viewport } from '../core/viewport';
         }
         @if (paymentsBlocked()) {
           <mm-payments-blocked />
-        }
-        @if (showsTabs()) {
-          <div role="tablist" class="tabs mx-auto max-w-4xl px-4">
-            <button
-              type="button"
-              role="tab"
-              id="orders-tab"
-              aria-controls="orders-panel"
-              [attr.aria-selected]="!dishesOpen()"
-              (click)="openOrders()"
-            >
-              Commandes
-              @if (newOrderCount()) {
-                <span class="count-badge">{{ newOrderCount() }}</span>
-              }
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="dishes-tab"
-              aria-controls="dishes-panel"
-              [attr.aria-selected]="dishesOpen()"
-              (click)="openDishes()"
-            >
-              Plats
-            </button>
-          </div>
         }
       </div>
 
@@ -133,22 +106,33 @@ import { Viewport } from '../core/viewport';
         </div>
       } @else {
         <div class="mx-auto max-w-4xl py-3">
-          @if (showsTabs() && !dishesOpen()) {
-            <div role="tabpanel" id="orders-panel" aria-labelledby="orders-tab">
+          @if (showsOrders()) {
+            <section aria-label="Commandes">
               @if (ordersUnread()) {
                 <p role="alert" class="text-sm text-ink-soft">Les commandes n'ont pas pu être chargées.</p>
               }
               <mm-todays-orders [marketId]="marketId" />
               <mm-code-keypad class="sticky bottom-4 mt-6 block" [marketId]="marketId" />
-            </div>
+            </section>
+            @if (dishesOpen()) {
+              <section role="dialog" aria-modal="true" aria-labelledby="dishes-heading" class="fixed inset-0 z-30 overflow-y-auto overscroll-contain bg-canvas">
+                <div class="sticky top-0 flex items-center justify-between gap-4 border-b border-line bg-surface py-3 pr-4 pl-6">
+                  <h2 id="dishes-heading" class="text-xl font-bold text-ink">Plats épuisés</h2>
+                  <button type="button" class="quiet px-3 py-2 text-sm" (click)="openOrders()">Commandes</button>
+                </div>
+                <div class="mx-auto max-w-4xl px-6 pb-8">
+                  <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+                </div>
+              </section>
+            }
           }
 
           @if (marketDay.isClosed()) {
             <mm-closed-notice />
           }
 
-          <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
-          @if (!hasTabs()) {
+          @if (!showsOrders()) {
+            <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
             <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
           }
 
@@ -157,52 +141,48 @@ import { Viewport } from '../core/viewport';
       }
 
       <ng-template #dishes let-marketDay>
-        @if (showsDishes()) {
-          <div id="dishes-panel" [attr.role]="hasTabs() ? 'tabpanel' : null" [attr.aria-labelledby]="hasTabs() ? 'dishes-tab' : null">
-            @if (!marketDay.hasEnded()) {
-              <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
-            }
-            <ul class="mt-6 space-y-2">
-              @for (item of active(); track item.key()) {
+        @if (!marketDay.hasEnded()) {
+          <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
+        }
+        <ul class="mt-6 space-y-2">
+          @for (item of active(); track item.key()) {
+            <li>
+              <button
+                #row
+                type="button"
+                class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
+                [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
+                [attr.data-item]="item.key()"
+                [disabled]="marketDay.hasEnded()"
+                (click)="markSoldOut(item, marketDay)"
+              >
+                {{ item.name() }}
+              </button>
+            </li>
+          }
+        </ul>
+
+        @if (epuises().length) {
+          <section class="mt-8" aria-labelledby="epuises-heading">
+            <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
+            <ul class="mt-3 space-y-2">
+              @for (item of epuises(); track item.key()) {
                 <li>
                   <button
                     #row
                     type="button"
-                    class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
-                    [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
+                    class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
+                    [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
                     [attr.data-item]="item.key()"
                     [disabled]="marketDay.hasEnded()"
-                    (click)="markSoldOut(item, marketDay)"
+                    (click)="markAvailable(item, marketDay)"
                   >
                     {{ item.name() }}
                   </button>
                 </li>
               }
             </ul>
-
-            @if (epuises().length) {
-              <section class="mt-8" aria-labelledby="epuises-heading">
-                <h2 id="epuises-heading" class="text-sm font-bold uppercase tracking-wide text-muted">Épuisés</h2>
-                <ul class="mt-3 space-y-2">
-                  @for (item of epuises(); track item.key()) {
-                    <li>
-                      <button
-                        #row
-                        type="button"
-                        class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
-                        [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
-                        [attr.data-item]="item.key()"
-                        [disabled]="marketDay.hasEnded()"
-                        (click)="markAvailable(item, marketDay)"
-                      >
-                        {{ item.name() }}
-                      </button>
-                    </li>
-                  }
-                </ul>
-              </section>
-            }
-          </div>
+          </section>
         }
 
         @if (!marketDay.hasEnded()) {
@@ -276,16 +256,14 @@ export class LiveScreen {
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   protected readonly ordersInHand = computed(() => OrdersInHand.of(this.todaysOrders()));
   protected readonly closeLabel = computed(() => (this.today()?.isTrading() ? 'Fermer le stand' : 'Je ne peux pas venir aujourd\'hui'));
-  readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
-  readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
+  readonly showsOrders = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
+  readonly paymentsBlocked = computed(() => this.showsOrders() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));
   private readonly pause = this.orders.onlineOrdersPause(this.marketId);
   private readonly paused = computed(() => this.today() !== undefined && new OnlineOrdersPause(this.pause()).isPausedAt(this.now.time()()));
   protected readonly offersPause = computed(() => this.takesOrders() && !this.paused());
   protected readonly ordersPaused = computed(() => this.paused() && !this.today()?.hasEnded());
-  protected readonly onBoard = computed(() => this.viewport.isWide()() && this.hasTabs());
-  protected readonly showsTabs = computed(() => this.hasTabs() && !this.onBoard());
-  readonly showsDishes = computed(() => !this.hasTabs() || this.dishesOpen());
+  protected readonly onBoard = computed(() => this.viewport.isWide()() && this.showsOrders());
 
   readonly newOrderCount = this.orders.newOrderCount(this.marketId);
 

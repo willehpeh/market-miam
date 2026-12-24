@@ -125,27 +125,27 @@ describe('LiveScreen', () => {
   it('opens on its orders for a vendor who takes orders', async () => {
     const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders() });
 
-    expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
+    expect(page.ordersPanel()).toBeInTheDocument();
   });
 
-  it('shows no tabs to a vendor who takes no orders', async () => {
-    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })) });
+  it('lists no orders to a vendor who takes none', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })) });
 
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(page.queryOrdersPanel()).toBeNull();
   });
 
-  it('keeps its tabs once the account stops taking payments, while the day lists orders', async () => {
-    await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
+  it('keeps its orders once the account stops taking payments, while the day lists some', async () => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
 
-    expect(screen.queryByRole('tablist')).toBeInTheDocument();
+    expect(page.queryOrdersPanel()).toBeInTheDocument();
   });
 
-  it('says above its tabs that payments are blocked, once the account stops taking them', async () => {
+  it('says above its orders that payments are blocked, once the account stops taking them', async () => {
     const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), orders: todaysOrders({ number: 12, state: 'paid' }) });
 
     const blocked = page.queryPaymentsBlocked();
     expect(blocked).toBeInTheDocument();
-    expect(blocked?.compareDocumentPosition(screen.getByRole('tablist'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(blocked?.compareDocumentPosition(page.ordersPanel())).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('says nothing of blocked payments while the account takes them', async () => {
@@ -167,10 +167,10 @@ describe('LiveScreen', () => {
   it.each([
     ['closed by hand', day({ phase: 'trading', closed: true })],
     ['past its end time', day({ phase: 'over' })],
-  ])('shows no tabs once the day has ended, %s', async (_, ended) => {
-    await LiveScreenPageObject.render({ marketDays: arrived(ended), paymentAccount: takingOrders() });
+  ])('lists no orders once the day has ended, %s', async (_, ended) => {
+    const page = await LiveScreenPageObject.render({ marketDays: arrived(ended), paymentAccount: takingOrders() });
 
-    expect(screen.queryByRole('tablist')).toBeNull();
+    expect(page.queryOrdersPanel()).toBeNull();
   });
 
   it('lists today’s orders at its market under Commandes', async () => {
@@ -344,7 +344,7 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(threeAccepted());
     page.markReady(page.tickets()[0]);
 
-    page.openDishesTab().openOrdersTab();
+    page.openOtherActions().openDishes().backToTheOrders();
 
     expect(page.orderNumbers(page.readyOrders())).toEqual(['11']);
   });
@@ -729,18 +729,6 @@ describe('LiveScreen', () => {
     expect(within(page.ordersPanel()).getByRole('status')).toBeTruthy();
   });
 
-  it('counts the new orders on the Commandes tab', async () => {
-    const page = await openOnATradingDay(todaysOrders({ number: 14 }, { number: 15 }));
-
-    expect(page.ordersTab()).toHaveTextContent(/2/);
-  });
-
-  it('counts nothing on the Commandes tab while no order is new', async () => {
-    const page = await openOnATradingDay(todaysOrders());
-
-    expect(page.ordersTab()).not.toHaveTextContent(/\d/);
-  });
-
   it('re-reads today’s orders as soon as the phone comes back to the screen', async () => {
     const orders = todaysOrders();
     const page = await openOnATradingDay(orders);
@@ -753,11 +741,11 @@ describe('LiveScreen', () => {
 
   it('opens Commandes again when the phone comes back to the screen', async () => {
     const page = await openOnATradingDay(todaysOrders());
-    page.openDishesTab();
+    page.openOtherActions().openDishes();
 
     page.leaveTab().comeBackToTab();
 
-    expect(page.ordersTab().getAttribute('aria-selected')).toBe('true');
+    expect(page.queryDishesDrawer()).toBeNull();
   });
 
   it('says so when today’s orders cannot be read', async () => {
@@ -768,17 +756,21 @@ describe('LiveScreen', () => {
     expect(screen.getByRole('alert')).toBeTruthy();
   });
 
-  it('keeps today’s dishes under Plats for a vendor who takes orders', async () => {
-    const page = await LiveScreenPageObject.render({
+  const openWithBourguignon = (orders = new FakeOrdersFacade()): Promise<LiveScreenPageObject> =>
+    LiveScreenPageObject.render({
       marketDays: arrived(day({ phase: 'trading', itemIds: ['item-1'] })),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
       paymentAccount: takingOrders(),
+      orders,
     });
-    expect(screen.queryByRole('button', { name: 'Bourguignon' })).toBeNull();
 
-    page.openDishesTab();
+  it('opens today’s dishes from the menu in its header, away from the orders', async () => {
+    const page = await openWithBourguignon();
+    expect(page.queryDish('Bourguignon')).toBeNull();
 
-    expect(page.dish('Bourguignon')).toBeTruthy();
+    page.openOtherActions().openDishes();
+
+    expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
   });
 
   it('names the day it is standing in', async () => {
@@ -1476,11 +1468,11 @@ describe('LiveScreen', () => {
     const openWide = (orders = new FakeOrdersFacade(), now: Now = at('00:00')): Promise<LiveScreenPageObject> =>
       LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders, now, viewport: new FakeViewport().widen() });
 
-    it('shows a board of the orders to prepare in place of its tabs', async () => {
+    it('shows a board of the orders to prepare in place of its list', async () => {
       const page = await openWide();
 
       expect(page.queryBoard()).toBeInTheDocument();
-      expect(screen.queryByRole('tablist')).toBeNull();
+      expect(page.queryOrdersPanel()).toBeNull();
     });
 
     it('lists the accepted orders on its board as tickets, the oldest accepted first', async () => {
@@ -1852,14 +1844,14 @@ describe('LiveScreen', () => {
       expect(page.queryCloseStandButton()).toBeNull();
     });
 
-    it('keeps its tabs, and the way to reopen, once the stall is closed', async () => {
+    it('keeps no board, but the way to reopen, once the stall is closed', async () => {
       const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading', closed: true })), paymentAccount: takingOrders(), viewport: new FakeViewport().widen() });
 
       expect(page.queryBoard()).toBeNull();
       expect(page.queryReopenStandButton()).toBeInTheDocument();
     });
 
-    it('turns from its tabs to its board, and back, as the screen widens and narrows', async () => {
+    it('turns from its list to its board, and back, as the screen widens and narrows', async () => {
       const viewport = new FakeViewport();
       const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), viewport });
 
@@ -1867,7 +1859,7 @@ describe('LiveScreen', () => {
       expect(page.detectChanges().queryBoard()).toBeInTheDocument();
       viewport.narrow();
       expect(page.detectChanges().queryBoard()).toBeNull();
-      expect(screen.queryByRole('tablist')).toBeInTheDocument();
+      expect(page.queryOrdersPanel()).toBeInTheDocument();
     });
 
     it('keeps today’s dishes, with no board, for a vendor who takes no orders', async () => {

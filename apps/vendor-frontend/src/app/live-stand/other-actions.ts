@@ -13,6 +13,12 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
       <button type="button" class="quiet size-10 shrink-0 p-0 text-xl" aria-label="Autres actions" [attr.aria-expanded]="open()" (click)="open.set(!open())">⋯</button>
       @if (open()) {
         <div class="absolute top-full right-4 z-30 w-80 divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-frame">
+          @if (offersDishes()) {
+            <button type="button" class="row" (click)="openDishes.emit()">
+              <i class="fa-solid fa-ban" aria-hidden="true"></i>
+              Plats épuisés
+            </button>
+          }
           <div>
             <button type="button" class="row" [disabled]="!ordersInHand().isClear()" [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'" (click)="closeStand.emit()">
               <i class="fa-solid fa-lock" aria-hidden="true"></i>
@@ -51,6 +57,8 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 export class OtherActions {
   readonly closeLabel = input.required<string>();
   readonly ordersInHand = input.required<OrdersInHand>();
+  readonly offersDishes = input(false);
+  readonly openDishes = output<void>();
   readonly closeStand = output<void>();
 
   protected readonly open = signal(false);
