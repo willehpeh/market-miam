@@ -25,18 +25,15 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { MenuAvailability } from './menu-availability';
+import { LiveMenu } from './live-menu';
+import { Closure } from './closure';
 import { Item, ItemId, VariantId } from '../catalogue';
 
 export class MarketDay extends Aggregate {
 
-  private _menu = new Menu([]);
-  private _availability = new MenuAvailability();
+  private _menu = new LiveMenu();
   private _outcomes = new ItemOutcomes();
-  private _closed = false;
-  // When the stand shut, not just that it did: shutting before the market opened is a
-  // different fact from packing up early (decision 75), and a boolean cannot tell them apart.
-  private _closedAt?: LocalTime;
+  private _closure = Closure.none();
 
   // The hours come from the vendor's calendar, read by the repository — the day is
   // constituted with everything it decides on, without ever importing a schedule (ADR 0051).
@@ -47,37 +44,25 @@ export class MarketDay extends Aggregate {
   }
 
   apply(event: MarketDayEvent): void {
+    this._menu = this._menu.after(event);
+    this._closure = this._closure.after(event);
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = Menu.recordedIn(event.payload);
-        this._availability = this._availability.onMenu(this._menu);
         this._outcomes = this._outcomes.keptBy(this._menu);
-        break;
-      case 'ItemMarkedAsSoldOut':
-        this._availability = this._availability.markedSoldOut(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayBilanRecorded':
         this._outcomes = new ItemOutcomes(event.payload.outcomes);
         break;
-      case 'ItemMarkedAsAvailable':
-        this._availability = this._availability.markedAvailable(new ItemId(event.payload.itemId));
-        break;
-      case 'MarketDayClosed':
-        this._closed = true;
-        this._closedAt = new LocalTime(event.payload.time);
-        break;
       case 'MarketDayReopened':
-        this._closed = false;
-        this._closedAt = undefined;
         // Decision 30: the day kept going, so every judgment made about it is stale. Same
         // shape as MarketDayMenuSet pruning the outcomes above.
         this._outcomes = new ItemOutcomes();
         break;
+      case 'MarketDayClosed':
+      case 'ItemMarkedAsSoldOut':
+      case 'ItemMarkedAsAvailable':
       case 'VariantMarkedAsSoldOut':
-        this._availability = this._availability.markedVariantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
-        break;
       case 'VariantMarkedAsAvailable':
-        this._availability = this._availability.markedVariantAvailable(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
     }
   }
@@ -86,10 +71,10 @@ export class MarketDay extends Aggregate {
     if (this.inThePast()) {
       throw new MarketDayInThePastError();
     }
-    if (this._closed) {
+    if (this._closure.isShut()) {
       throw new MarketDayClosedError();
     }
-    if (menu.equals(this._menu)) {
+    if (this._menu.isSetTo(menu)) {
       return;
     }
     const event: MarketDayMenuSet = {
@@ -110,7 +95,7 @@ export class MarketDay extends Aggregate {
   markItemAsSoldOut(itemId: ItemId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmSoldWhole();
-    if (this._availability.ofDish(itemId).isMarkedSoldOut()) {
+    if (this._menu.ofDish(itemId).isMarkedSoldOut()) {
       return;
     }
     const event: ItemMarkedAsSoldOut = {
@@ -123,7 +108,7 @@ export class MarketDay extends Aggregate {
 
   markItemAsAvailable(itemId: ItemId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
-    if (!this._availability.ofDish(itemId).isMarkedSoldOut()) {
+    if (!this._menu.ofDish(itemId).isMarkedSoldOut()) {
       dish.confirmSoldWhole();
       return;
     }
@@ -141,7 +126,7 @@ export class MarketDay extends Aggregate {
     if (!this._menu.offers(itemId, variantId)) {
       throw new VariantNotPlannedError();
     }
-    if (this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
+    if (this._menu.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
     const event: VariantMarkedAsSoldOut = {
@@ -155,7 +140,7 @@ export class MarketDay extends Aggregate {
   markVariantAsAvailable(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
-    if (!this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
+    if (!this._menu.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
     const event: VariantMarkedAsAvailable = {
@@ -172,7 +157,7 @@ export class MarketDay extends Aggregate {
     if (this.notToday()) {
       throw new MarketDayNotTodayError();
     }
-    if (this._closed) {
+    if (this._closure.isShut()) {
       throw new MarketDayClosedError();
     }
     if (!this._menu.includes(itemId)) {
@@ -210,7 +195,7 @@ export class MarketDay extends Aggregate {
     if (this.notToday()) {
       throw new MarketDayNotTodayError();
     }
-    if (this._closed) {
+    if (this._closure.isShut()) {
       return;
     }
     const event: MarketDayClosed = {
@@ -228,7 +213,7 @@ export class MarketDay extends Aggregate {
     if (this.hasEnded(time)) {
       throw new MarketDayEndedError();
     }
-    if (!this._closed) {
+    if (!this._closure.isShut()) {
       return;
     }
     const event: MarketDayReopened = {
@@ -259,15 +244,7 @@ export class MarketDay extends Aggregate {
   // running at 09:00 on Sunday. The only rule the domain keeps about staleness is none:
   // how far back a bilan is still offered is the query's to say, not the aggregate's.
   private isFinished(time: LocalTime): boolean {
-    return !this.calledOff() && (this._closed || this.inThePast() || this.hasEnded(time));
-  }
-
-  // Decision 75: a stand shut before its market opened was called off, not traded — the
-  // vendor never stood there, so the day is never finished and never judged, whatever the
-  // clock does to it later. Closing at 11h on a market that opened at 8h is the opposite
-  // fact, and still ends the day.
-  private calledOff(): boolean {
-    return !!this._closedAt && this._hours.opening().isAfter(this._closedAt);
+    return !this._closure.calledOff(this._hours) && (this._closure.isShut() || this.inThePast() || this.hasEnded(time));
   }
 
   private notToday(): boolean {

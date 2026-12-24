@@ -36,11 +36,10 @@ As of 2026-12-24.
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
   (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
-* the owner, outside the repo — in Honeycomb, since 2026-12-23's deploys: `SampleRate` on the three poll routes and a refused or slow
-  poll arriving whole, their P99 to retune the 500 ms, the share of storefront reads with `cache.hit` true, and whether
-  the api's default metrics and logs arrive there (`OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER` are unset); since
-  2026-12-24's, `subscription.lag` on a poll span reading up to a minute of events, any board or trigger on it to
-  retune, and the tick's read, one root `pg.query` span a minute for each instance, to suppress if it is noise; on the
+* the owner, outside the repo — in Honeycomb, checked from a session on 2026-12-24 and still to see: `SampleRate` on the vendor's
+  poll and the customer's order poll, neither polled in production yet, and a refused poll arriving whole; the 500 ms
+  to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
+  the api's metrics' volume, its logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
   register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
@@ -57,13 +56,14 @@ As of 2026-12-24.
   answering 503, not 500, while Stripe is unreachable, then pinned in `stripe-troubles.scenario.ts`; *Boutique introuvable*
   answers 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
-  `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
-  *Check out*'s rate limit
+  `*.localhost:4200`; `GET …/ordering` out of *Check out*'s rate limit
 * left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
   the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
   "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
 * left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
+* left from the banner behind the logo bar (landed 2026-12-24), for the owner, on an iPhone: the bar's blur and the
+  parallax under it, seen only in headless Chromium; a next-market block of three lines
 * left from the storefront's redesign (landed 2026-12-22), for the owner: the parallax to judge by eye on a phone; the
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
@@ -77,7 +77,7 @@ As of 2026-12-24.
   storefront's one-format dish to read on a phone; whether a usual choice of formats is remembered per market
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
   slice 6)
-* *Code quality, by priority*, below: the first three are behaviours, the rest refactors
+* *Code quality, by priority*, below: the first two are behaviours, the rest refactors
 
 ## Ordering, by importance and urgency
 
@@ -132,30 +132,32 @@ storefront takes no orders.
 
 From the review of 2026-12-04. Renames and small sweeps are made when the code is next touched.
 
-1. the live day folding its events apart from the aggregate: `Stand` repeats `MarketDay.apply`'s menu and closed
-   flag, sharing only `MenuAvailability`, and `market-day-clock.ts` the called-off rule; one source for both
-2. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
+1. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the
    `market-day`, `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-3. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
+2. `FindCustomerStorefrontHandler` asking for upcoming market days through the query bus or a port, not by
    injecting `FindUpcomingMarketDaysHandler`
-4. the barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters
-5. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+3. the barrels of `market-days`, `event-sourcing` and `ordering` split into the domain and its adapters
+4. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
    string; `RegistrationId` refusing an empty value; the publishable key
-6. `DishPrices.read` choosing a price by `typeof`: a stored discriminant or one factory per stored shape
-7. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
-8. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
+5. `DishPrices.read` choosing a price by `typeof`: a stored discriminant or one factory per stored shape
+6. code copied across the apps (`core/auth`, `core/http`, `euros.ts`, `allergens.ts`): share what hasn't drifted
+7. the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
    `/dashboard` uses, the payment account first
-9. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
+8. `StartCheckout` refusing a disabled account through `MerchantCannotTakePaymentsError`, beside the trading day's
    `BasketRefusedError` with the same reason: quote through `Merchant.tradingOn(day)`, as `PlaceOrder` does, and drop
    the error and its api mapping (found 2026-12-13)
-10. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
-    reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
-    healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
-    indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
-11. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
+9. `EndUncollectedOrders` asking `TradingDays` each minute for every day holding paid orders not collected, about six
+   reads a day: when the day's-end sweep's spans show in Honeycomb's volume, first its idle runs sampled, as the
+   healthy polls are, then the day's end, the expiries and the key's shredding as one view of deadlines, due-time
+   indexed, a day's end re-armed when Market Days moves it (decided 2026-12-16)
+10. `DeliverableRequest` choosing by `createFor`'s `'refused'`: Stripe's refusal its own kind of account creation,
     chosen in the adapter (found 2026-12-16)
-12. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
+11. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
+12. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+    five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known*
+    as an outcome, the controller still answering 404; when item 2a's alarms are designed, the noise costing only
+    then (found 2026-12-24)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.

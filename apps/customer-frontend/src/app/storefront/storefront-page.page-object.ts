@@ -53,7 +53,7 @@ export class StorefrontPageObject extends PageObject<StorefrontPage> {
   }
 
   queryCover(): HTMLImageElement | null {
-    return this.view.container.querySelector('app-storefront-hero img');
+    return this.view.container.querySelector('app-storefront-hero img.cover-photo');
   }
 
   queryStatus(): HTMLElement | null {

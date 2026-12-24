@@ -20,22 +20,18 @@ import { StorefrontFooter } from './layout/storefront-footer';
   imports: [BasketLink, RouterLink, RouterOutlet, StorefrontHero, StorefrontStatus, ItemSheet, ItemRow, MarketRow, StorefrontFooter, BasketEmptied],
   template: `
     @if (storefront(); as storefront) {
-      <header class="flex items-center gap-3 bg-surface px-5 py-4 lg:px-8">
-        <img src="logo-transparent.png" alt="Market Miam" class="h-6 w-auto" />
-      </header>
+      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-10 lg:px-8 lg:pb-10">
+        <app-storefront-hero [coverReference]="storefront.coverReference" [name]="storefront.name">
+          <header heroBar class="relative flex items-center gap-3 bg-surface/50 px-5 py-4 backdrop-blur-[6px] lg:px-8">
+            <img src="logo-transparent.png" alt="Market Miam" class="h-6 w-auto" />
+          </header>
+          <div class="relative lg:col-start-2 lg:row-start-2 lg:mt-10 lg:flex lg:flex-col lg:gap-4">
+            <app-storefront-status class="bg-surface/78 px-5 py-4 lg:rounded-card lg:bg-surface lg:shadow-soft" [status]="status()" />
+            <app-basket-link docksOnDesktop [dishCount]="basket.dishCount()" [total]="basket.total()" [hasLines]="basket.lines().length > 0" />
+          </div>
+        </app-storefront-hero>
 
-      <app-storefront-hero [coverReference]="storefront.coverReference" [name]="storefront.name" />
-
-      <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:grid-rows-[auto_1fr] lg:items-start lg:gap-x-10 lg:px-8 lg:py-10">
-        <div class="lg:col-start-2 lg:row-start-1 lg:flex lg:flex-col lg:gap-4">
-          <app-storefront-status
-            class="border-b border-line bg-surface px-5 py-4 lg:rounded-card lg:border-0 lg:shadow-soft"
-            [status]="status()"
-          />
-          <app-basket-link docksOnDesktop [dishCount]="basket.dishCount()" [total]="basket.total()" [hasLines]="basket.lines().length > 0" />
-        </div>
-
-        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">
+        <div class="lg:col-start-1 lg:row-span-2 lg:row-start-2 lg:mt-10">
           <app-basket-emptied class="block px-5 lg:px-0" />
 
           <!-- The day's offering is the page: what a customer can buy at the next market.
@@ -78,7 +74,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
         </div>
 
         @if (followingMarkets().length) {
-          <aside class="mt-6 bg-surface px-5 pt-4 lg:col-start-2 lg:row-start-2 lg:mt-6 lg:rounded-card lg:shadow-soft">
+          <aside class="mt-6 bg-surface px-5 pt-4 lg:col-start-2 lg:row-start-3 lg:mt-6 lg:rounded-card lg:shadow-soft">
             <h2 id="later-markets" class="kicker">Marchés suivants</h2>
             <ul aria-labelledby="later-markets" class="mt-2">
               @for (market of followingMarkets(); track market.date + market.marketName) {

@@ -1,5 +1,6 @@
 import { LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
+import { Closure } from '../market-day/closure';
 
 type Timed = { date: string; startTime?: string; endTime?: string };
 
@@ -18,9 +19,11 @@ function wallClockOn(day: Timed, time: LocalTime): LocalDateTime {
 
 // A stand shut before its market opened was called off, not traded (decision 75) — the
 // vendor never stood there, so the day is never finished, never judged, and never worth
-// prompting about. The aggregate draws the same line at market-day.ts, off the same hours.
+// prompting about. Closing at 11h on a market that opened at 8h is the opposite fact, and
+// still ends the day. The aggregate asks its own Closure the same question.
 export function calledOff(day: Timed, closedAt?: string): boolean {
-  return !!closedAt && hoursOf(day).opening().isAfter(new LocalTime(closedAt));
+  const closure = closedAt ? Closure.at(new LocalTime(closedAt)) : Closure.none();
+  return closure.calledOff(hoursOf(day));
 }
 
 export function endsAt(day: Timed): LocalDateTime {
