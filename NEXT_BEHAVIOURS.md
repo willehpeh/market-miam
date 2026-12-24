@@ -156,8 +156,8 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
 12. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known*
-    as an outcome, the controller still answering 404; when item 2a's alarms are designed, the noise costing only
-    then (found 2026-12-24)
+    as an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only
+    then: the operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
