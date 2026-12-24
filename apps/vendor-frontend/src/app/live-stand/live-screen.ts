@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../core/card';
-import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-days/market-day.facade';
@@ -17,8 +16,8 @@ import { OrdersFacade } from '../orders/orders.facade';
 import { TodaysOrders } from '../orders/todays-orders';
 import { CodeKeypad } from '../orders/code-keypad';
 import { OrdersInHand } from '../orders/orders-in-hand';
-import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
 import { DayPhaseLabel } from './day-phase-label';
+import { OtherActions } from './other-actions';
 import { Now } from '../core/now';
 import { MarketDay } from '../market-days/market-day';
 import { PauseOrders } from '../orders/pause-orders';
@@ -32,7 +31,7 @@ import { Viewport } from '../core/viewport';
   selector: 'mm-live-screen',
   host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, DismissOnOutsidePress, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -72,15 +71,8 @@ import { Viewport } from '../core/viewport';
           @if (offersPause()) {
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
-          @if (onBoard()) {
-            <div class="contents" mmDismissOnOutsidePress (dismissed)="otherActionsOpen.set(false)">
-              <button type="button" class="quiet size-10 shrink-0 p-0 text-xl" aria-label="Autres actions" [attr.aria-expanded]="otherActionsOpen()" (click)="otherActionsOpen.set(!otherActionsOpen())">⋯</button>
-              @if (otherActionsOpen()) {
-                <div class="absolute top-full right-4 z-30 w-80 rounded-card border border-line bg-surface px-4 pb-4 shadow-frame">
-                  <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
-                </div>
-              }
-            </div>
+          @if (hasTabs()) {
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" (closeStand)="closeStand()" />
           }
         </header>
         @if (takesOrders() && !onBoard()) {
@@ -156,7 +148,9 @@ import { Viewport } from '../core/viewport';
           }
 
           <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
-          <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+          @if (!hasTabs()) {
+            <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+          }
 
           <p aria-live="polite" class="sr-only">{{ note() }}</p>
         </div>
@@ -227,19 +221,10 @@ import { Viewport } from '../core/viewport';
             <button
               type="button"
               class="quiet mt-8 flex w-full max-w-xs mx-auto justify-center"
-              [disabled]="!ordersInHand().isClear()"
-              [attr.aria-describedby]="ordersInHand().isClear() ? null : 'orders-in-hand'"
               (click)="closeStand()"
             >
-              @if (marketDay.isTrading()) {
-                Fermer le stand
-              } @else {
-                Je ne peux pas venir aujourd'hui
-              }
+              {{ closeLabel() }}
             </button>
-            @if (!ordersInHand().isClear()) {
-              <mm-orders-in-hand-notice id="orders-in-hand" class="mx-auto mt-2 max-w-xs" [orders]="ordersInHand()">Avant de fermer,</mm-orders-in-hand-notice>
-            }
           }
         }
 
@@ -268,7 +253,6 @@ export class LiveScreen {
 
   readonly dishesOpen = signal(false);
   protected readonly keypadOpen = signal(false);
-  protected readonly otherActionsOpen = signal(false);
 
   readonly marketId = this.route.snapshot.paramMap.get('marketId') ?? '';
   protected readonly ordersUnread = this.orders.failed(this.marketId);
@@ -291,6 +275,7 @@ export class LiveScreen {
   private readonly todaysOrders = this.orders.today(this.marketId);
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   protected readonly ordersInHand = computed(() => OrdersInHand.of(this.todaysOrders()));
+  protected readonly closeLabel = computed(() => (this.today()?.isTrading() ? 'Fermer le stand' : 'Je ne peux pas venir aujourd\'hui'));
   readonly hasTabs = computed(() => (this.paymentAccount.canTakePayments() || this.listsOrders()) && !this.today()?.hasEnded());
   readonly paymentsBlocked = computed(() => this.hasTabs() && !this.paymentAccount.canTakePayments());
   protected readonly takesOrders = computed(() => this.paymentAccount.canTakePayments() && (this.today()?.isOpenForOrders() ?? false));

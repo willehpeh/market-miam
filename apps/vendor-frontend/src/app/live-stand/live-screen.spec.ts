@@ -1280,6 +1280,7 @@ describe('LiveScreen', () => {
 
   it('greys out Fermer le stand while an order awaits an answer, described by a notice naming it', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+    page.openOtherActions();
 
     expect(page.closeStandButton()).toBeDisabled();
     expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s14/);
@@ -1287,6 +1288,7 @@ describe('LiveScreen', () => {
 
   it('names the orders to hand over in the notice, offering to open the vendor’s Stripe', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }, { orderId: 'o13', number: 13, state: 'accepted', acceptedAt: '11:36' }));
+    page.openOtherActions();
 
     expect(page.closeStandButton()).toBeDisabled();
     expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s12.*n°\s13/);
@@ -1295,6 +1297,7 @@ describe('LiveScreen', () => {
 
   it('offers no Stripe in the notice without an order to hand over', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14, state: 'awaiting-answer' }));
+    page.openOtherActions();
 
     expect(page.closeStandButton()).toHaveAccessibleDescription(/n°\s14/);
     expect(page.queryCloseStandStripeButton()).toBeNull();
@@ -1308,7 +1311,7 @@ describe('LiveScreen', () => {
       orders: todaysOrders({ number: 12, state: 'paid' }),
     });
 
-    page.openStripeToRefund();
+    page.openOtherActions().openStripeToRefund();
 
     expect(paymentAccount.openingStripe()).toBe(true);
   });
@@ -1327,6 +1330,7 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(
       todaysOrders({ number: 12, state: 'collected', collectedAt: '11:50' }, { orderId: 'o13', number: 13, state: 'released', acceptedAt: '11:36' }),
     );
+    page.openOtherActions();
 
     expect(page.closeStandButton()).toBeEnabled();
     expect(page.closeStandButton()).not.toHaveAccessibleDescription();
