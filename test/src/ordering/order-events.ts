@@ -1,5 +1,5 @@
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from '@market-miam/ordering';
+import { DayClosedByHand, DayReopened, HoldReleased, OrderAccepted, OrderCancelled, OrderCollected, OrderCollectedWithoutCode, OrderExpired, OrderForfeitedByVendor, OrderPlaced, OrderNotCollected, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentCapturedByHand, PaymentRefunded, PaymentTaken, UnmatchedCodeEntered, WrongCodeAlarmTripped, RefundFailed, PaymentDisputed, DisputeWon, DisputeLost, OrderRefundedInFull, OrderReleased, OrderCapturedByHand, OrderDisputed } from '@market-miam/ordering';
 import { TestCompletedCheckout, TestPlaceOrder } from './place-order/test-data';
 
 const checkout = TestCompletedCheckout.valid();
@@ -141,6 +141,17 @@ export const orderCollected = (overrides: Partial<OrderCollected['payload']> = {
     marketId: order.marketId,
     date: order.date,
     collectedAt: new Instant(placedAt).plusMinutes(8).value(),
+    ...overrides,
+  },
+  version: 1,
+});
+
+export const wrongCodeAlarmTripped = (overrides: Partial<WrongCodeAlarmTripped['payload']> = {}): WrongCodeAlarmTripped => ({
+  type: 'WrongCodeAlarmTripped',
+  payload: {
+    marketId: order.marketId,
+    date: order.date,
+    trippedAt: new Instant(placedAt).plusMinutes(8).value(),
     ...overrides,
   },
   version: 1,

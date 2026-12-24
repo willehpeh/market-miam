@@ -11,6 +11,7 @@ import { PaymentCapturedByHand } from './payment-captured-by-hand';
 import { OrderCollected } from './order-collected';
 import { OrderCollectedWithoutCode } from './order-collected-without-code';
 import { UnmatchedCodeEntered } from './unmatched-code-entered';
+import { WrongCodeAlarmTripped } from './wrong-code-alarm-tripped';
 import { DayClosedByHand } from './day-closed-by-hand';
 import { OrderRefusedByClosing } from './order-refused-by-closing';
 import { DayReopened } from './day-reopened';
@@ -40,6 +41,7 @@ export type OrderEvent =
   | OrderCollected
   | OrderCollectedWithoutCode
   | UnmatchedCodeEntered
+  | WrongCodeAlarmTripped
   | DayClosedByHand
   | OrderRefusedByClosing
   | DayReopened
