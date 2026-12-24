@@ -33,7 +33,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
 - Market Days' local `date` and `time` strings, where Ordering records instants (ADR 0072).
 - Stream names: `vendor-{id}` beside `market-day/{vendor}/{market}/{date}`, Market Days' unprefixed.
 - Legacy optionals: `allergens?`, a variant's `id?`, `price?` beside `variants?`; `MarketPricesSet`'s
-  `number | Record` (code quality, item 6).
+  `number | Record` (code quality, item 5).
 - `MarketScheduleRegistered` and `MarketScheduleAmended` each carrying the whole market.
 - The `enc:v1` reader, and the migrations as one baseline.
 
