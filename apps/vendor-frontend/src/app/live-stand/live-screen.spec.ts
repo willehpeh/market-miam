@@ -1517,6 +1517,19 @@ describe('LiveScreen', () => {
       expect(page.queryReadyOrders()).toBeNull();
     });
 
+    it('still has an order ready once the tablet is turned upright and back', async () => {
+      const viewport = new FakeViewport().widen();
+      const page = await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'trading' })), paymentAccount: takingOrders(), orders: threeAccepted(), viewport });
+      page.markReady(page.tickets()[0]);
+
+      viewport.narrow();
+      page.detectChanges();
+      viewport.widen();
+      page.detectChanges();
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '13']);
+    });
+
     it('lets a ticket whose payment is still passing be marked ready', async () => {
       const page = await openWide(threeAccepted());
 
