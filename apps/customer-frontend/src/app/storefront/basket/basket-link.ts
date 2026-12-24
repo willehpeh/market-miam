@@ -5,10 +5,10 @@ import { Euros } from '../../core/euros';
 @Component({
   selector: 'app-basket-link',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'block', '[class.h-24]': 'holdsLines() && !docksOnDesktop()' },
+  host: { class: 'block', '[class.h-24]': 'hasLines() && !docksOnDesktop()' },
   imports: [RouterLink],
   template: `
-    @if (holdsLines()) {
+    @if (hasLines()) {
       <a
         routerLink="/panier"
         queryParamsHandling="preserve"
@@ -31,7 +31,7 @@ import { Euros } from '../../core/euros';
 export class BasketLink {
   readonly dishCount = input.required<number>();
   readonly total = input.required<Euros>();
-  readonly holdsLines = input(false);
+  readonly hasLines = input(false);
   readonly docksOnDesktop = input(false, { transform: booleanAttribute });
   protected readonly label = computed(() => {
     const dishes = this.dishCount() === 1 ? 'plat' : 'plats';

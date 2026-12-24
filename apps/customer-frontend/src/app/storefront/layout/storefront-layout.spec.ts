@@ -63,7 +63,7 @@ describe('StorefrontLayout', () => {
     expect(page.queryLoading()).toBeInTheDocument();
   });
 
-  it('shows the basket link, with its dishes and their total, while the basket holds a dish', async () => {
+  it('shows the basket link, with its dishes and their total, while a dish is in the basket', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
 

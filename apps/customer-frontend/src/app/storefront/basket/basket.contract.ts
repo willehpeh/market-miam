@@ -70,14 +70,14 @@ export const withoutBourguignon = (storefront: PublishedCustomerStorefront): Pub
 
 export function basketContract(name: string, create: (storefront: PublishedCustomerStorefront) => BasketUnderTest): void {
   describe(`Basket facade contract: ${name}`, () => {
-    it('holds nothing at first', () => {
+    it('is empty at first', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       expect(basket.dishCount()).toBe(0);
       expect(basket.total().label()).toBe('0,00 €');
     });
 
-    it('holds the first name the customer gives', () => {
+    it('keeps the first name the customer gives', () => {
       const { basket } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       basket.nameCustomer('Léa');
@@ -305,7 +305,7 @@ export function basketContract(name: string, create: (storefront: PublishedCusto
       expect(basket.emptied()).toBe(true);
     });
 
-    it('says nothing of being emptied when it held nothing', () => {
+    it('says nothing of being emptied when it was empty', () => {
       const { basket, ordersStop } = create(CHEZ_MARIE_LIVE_AT_BELLEVILLE);
 
       ordersStop();

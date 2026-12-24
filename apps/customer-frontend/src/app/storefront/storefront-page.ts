@@ -32,7 +32,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
             class="border-b border-line bg-surface px-5 py-4 lg:rounded-card lg:border-0 lg:shadow-soft"
             [status]="status()"
           />
-          <app-basket-link docksOnDesktop [dishCount]="basket.dishCount()" [total]="basket.total()" [holdsLines]="basket.lines().length > 0" />
+          <app-basket-link docksOnDesktop [dishCount]="basket.dishCount()" [total]="basket.total()" [hasLines]="basket.lines().length > 0" />
         </div>
 
         <div class="lg:col-start-1 lg:row-span-2 lg:row-start-1">

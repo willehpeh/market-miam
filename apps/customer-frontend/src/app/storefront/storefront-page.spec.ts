@@ -318,7 +318,7 @@ describe('StorefrontPage', () => {
     expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription();
   });
 
-  it('leads to the basket from beside the menu once it holds a dish', async () => {
+  it('leads to the basket from beside the menu once a dish is in it', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
 
@@ -719,7 +719,7 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => line.basketLine())).toEqual([{ itemId: 'pizza', quantity: 1, variantId: 'pepperoni-id' }]);
   });
 
-  it('says how many of a format the basket holds, under its name', async () => {
+  it('says how many of a format are in the basket, under its name', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
     basket.add({ itemId: 'pizza', quantity: 2, variantId: 'margherita-id' });
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);

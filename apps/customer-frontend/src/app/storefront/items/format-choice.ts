@@ -29,7 +29,7 @@ import { FormatSummary } from './format-summary';
                 [format]="format"
                 [nameId]="id"
                 [soldOutId]="id + '-sold-out'"
-                [held]="held().get(format.id)"
+                [inBasket]="inBasket().get(format.id)"
               />
             </span>
           </label>
@@ -40,7 +40,7 @@ import { FormatSummary } from './format-summary';
 })
 export class FormatChoice {
   readonly formats = input.required<FormatViewModel[]>();
-  readonly held = input<ReadonlyMap<string | undefined, number>>(new Map());
+  readonly inBasket = input<ReadonlyMap<string | undefined, number>>(new Map());
   readonly describedBy = input<string | null>(null);
   readonly chosen = model<FormatViewModel | null>(null);
 }
