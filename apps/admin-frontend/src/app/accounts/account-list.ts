@@ -10,9 +10,10 @@ import { AssignmentRefusal, RefusedAssignment } from '../assignments/assignments
 // a vendor can be erased, once confirmed.
 @Component({
   selector: 'admin-account-list',
+  host: { role: 'region', 'aria-labelledby': 'accounts-heading', class: 'block' },
   imports: [AssignSubdomainForm],
   template: `
-    <h2 class="mt-8 mb-3 text-lg font-semibold text-gray-900">Accounts</h2>
+    <h2 id="accounts-heading" class="mt-8 mb-3 text-lg font-semibold text-gray-900">Accounts</h2>
     @if (loading()) {
       <p class="text-gray-500">Loading accounts…</p>
     } @else if (loadFailed()) {
