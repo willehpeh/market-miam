@@ -1,4 +1,4 @@
-import { render, RenderResult, screen, within } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { LiveScreen } from './live-screen';
@@ -347,6 +347,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   openOtherActions(): this {
     return this.press(screen.getByRole('button', { name: 'Autres actions' }));
+  }
+
+  touchTheBoard(): this {
+    fireEvent.pointerDown(this.board());
+    return this;
   }
 
   ordersTab(): HTMLElement {

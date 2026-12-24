@@ -633,17 +633,17 @@ describe('LiveScreen', () => {
     expect([page.saysTheCodeIsBeingChecked(), page.queryVerdictOn(12)]).toEqual([true, null]);
   });
 
-  it('says a code matches no paid order, its digits kept to be corrected, its keys live again', async () => {
+  it('says a code matches no paid order, its digits cleared, its keys live again', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 12, state: 'paid' }));
 
     page.openKeypad().typeCode('123456');
 
     expect(page.queryCodeAlert()).toBeInTheDocument();
-    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
     expect(page.disabledKeys()).toBe(0);
   });
 
-  it('says too many codes were tried, the digits kept', async () => {
+  it('says too many codes were tried, the digits cleared', async () => {
     const orders = todaysOrders({ number: 12, state: 'paid' });
     orders.limitingCodes();
     const page = await openOnATradingDay(orders);
@@ -651,10 +651,10 @@ describe('LiveScreen', () => {
     page.openKeypad().typeCode('123456');
 
     expect(page.queryCodeAlert()).toBeInTheDocument();
-    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
-  it('says a code could not be checked, the digits kept', async () => {
+  it('says a code could not be checked, the digits cleared', async () => {
     const orders = todaysOrders({ number: 12, state: 'paid' });
     orders.goUnreachable();
     const page = await openOnATradingDay(orders);
@@ -662,7 +662,7 @@ describe('LiveScreen', () => {
     page.openKeypad().typeCode('123456');
 
     expect(page.queryCodeAlert()).toBeInTheDocument();
-    expect(page.codeTyped()).toHaveTextContent('12 34 56');
+    expect(page.codeTyped()).toHaveTextContent(/^$/);
   });
 
   it('returns to the list once the keypad is closed', async () => {
@@ -1594,6 +1594,15 @@ describe('LiveScreen', () => {
       expect(page.tickets()).toHaveLength(1);
     });
 
+    it('puts a request just accepted after the tickets accepted before it', async () => {
+      const page = await openWide(todaysOrders({ orderId: 'order-12', number: 12, state: 'paid', acceptedAt: '11:50' }, { orderId: 'order-14', number: 14 }));
+      await onceItsButtonsAreLive(page);
+
+      page.accept(page.incomingRequest());
+
+      expect(page.orderNumbers(page.board())).toEqual(['12', '14']);
+    });
+
     it('offers on the ticket of an accept not yet sent only to take it back, which shows the request again', async () => {
       const page = await openWide(todaysOrders({ number: 14 }));
       await onceItsButtonsAreLive(page);
@@ -1795,6 +1804,15 @@ describe('LiveScreen', () => {
       page.closeDishes().openOtherActions();
 
       expect(page.queryCloseStandButton()).toBeInTheDocument();
+    });
+
+    it('closes the menu in its bar at a touch outside it', async () => {
+      const page = await openWide();
+      page.openOtherActions();
+
+      page.touchTheBoard();
+
+      expect(page.queryCloseStandButton()).toBeNull();
     });
 
     it('keeps its tabs, and the way to reopen, once the stall is closed', async () => {
