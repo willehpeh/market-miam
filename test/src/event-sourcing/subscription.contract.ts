@@ -109,6 +109,15 @@ export function subscriptionContract(
       expect(spy.advances()).toEqual([last.globalPosition]);
     });
 
+    it('leaves the checkpoint alone when there is no event to read', async () => {
+      const spy = new SpyCheckpoint(checkpoint);
+      const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);
+
+      await subscription.poll();
+
+      expect(spy.advances()).toEqual([]);
+    });
+
     it('gives a handled event between two such runs its own checkpoint advance', async () => {
       const spy = new SpyCheckpoint(checkpoint);
       const subscription = subscribeWith(new FakeEventHandler(['Wanted']), spy);

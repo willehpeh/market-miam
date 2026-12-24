@@ -127,6 +127,12 @@ For the owner, none of it in the decisions:
   breaking the code: 2, 5, 7, 10, 11's first half, 12.
 - **Spies, where the requirement is a number of calls**: `SpyCheckpoint` for specs 1 and 2, `SpyCheckpoints` for
   spec 11's one read a tick.
+- **Checked after the specs**, on the owner's question of confidence. The live-rebuild pin fails 2 runs of 3 on the
+  new code with the checkpoint's compare-and-set removed, where it failed 3 of 3 before: typed pokes leave fewer
+  polls to collide. Stryker on the files touched asked for four rows, now in `test`: an idle poll leaves the
+  checkpoint alone, `Poke`'s three kinds, the in-memory store's poke per type, a notification's type on the stub
+  client. `catalogue-left-half-rebuilt.scenario.ts`, a real minute long, pins the Postgres profile's wiring and a
+  tick's rescue end to end.
 - **Names chosen, to question**: `Poke.forType`, `Poke.forEveryone`, `Poke.forThoseBehind`, `poke.wakes(name,
   handler)`; `Checkpoints` for the port that reads every stored checkpoint, `progress()` its one read, `Progress`
   what it answers, `progress.isBehind(name)`; `PollSchedule.pokedWithTicks`; migration `0041_events_notify_type`.
@@ -145,6 +151,20 @@ Ordering, 10 subscriptions, 20 dishes added one at a time, each one event handle
 
 So 7 statements a subscription an event before, as counted from the code; 8 an event after for the one that
 handles it, and about 6 a subscription once a minute for the others.
+
+The whole app, 2026-12-24: `market-day.scenario.ts` on `AppModule`, its 24 subscriptions, three stalls and seven
+orders through answer, payment, refund and expiry, 87 events, then 65 s for a tick to pass.
+
+| | `main` | the branch |
+|---|---|---|
+| every statement | 12,486 | 2,405 |
+| an event, all included | 143.5 | 27.6 |
+| polls that load events | 1,149 | 140 |
+| checkpoint rows written | 2,112 | 235 |
+| reads of every stored checkpoint | 0 | 1 |
+
+Statements counted, not time: it says nothing of latency on Render's 0.1 CPU, which this container cannot stand
+in for.
 
 ## Before it lands
 
