@@ -30,6 +30,9 @@ import {
   InMemoryOrderListViews,
   InMemoryUnansweredOrders,
   InMemoryUncollectedOrders,
+  InMemoryOperatorAlarms,
+  OperatorAlarms,
+  OperatorAlarmsStore,
   MarketDayKeyStore,
   MerchantViews,
   MerchantViewStore,
@@ -96,6 +99,9 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     InMemoryUncollectedOrders,
     { provide: UncollectedOrders, useExisting: InMemoryUncollectedOrders },
     { provide: UncollectedOrdersStore, useExisting: InMemoryUncollectedOrders },
+    InMemoryOperatorAlarms,
+    { provide: OperatorAlarms, useExisting: InMemoryOperatorAlarms },
+    { provide: OperatorAlarmsStore, useExisting: InMemoryOperatorAlarms },
   ],
   exports: [
     PERSISTED_EVENTS,
@@ -124,6 +130,8 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     UnansweredOrdersStore,
     UncollectedOrders,
     UncollectedOrdersStore,
+    OperatorAlarms,
+    OperatorAlarmsStore,
   ],
 })
 export class InMemoryPersistenceModule {}

@@ -12,7 +12,12 @@ export interface EmailWords {
   html(): string;
 }
 
-export class BrevoEmail {
+export interface OutgoingEmail {
+  sentBy(sender: Email): object;
+  about(): Attributes;
+}
+
+export class BrevoEmail implements OutgoingEmail {
   private readonly key: IdempotencyKey;
 
   constructor(

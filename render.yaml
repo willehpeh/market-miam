@@ -62,6 +62,10 @@ projects:
                 sync: false
               - key: CUSTOMER_EMAILS_SENDER
                 value: commandes@marketmiam.fr
+              # Where the operator's alarms are emailed, set in the dashboard: the api does not
+              # start without it.
+              - key: OPERATOR_ALARMS_EMAIL
+                sync: false
               # Where Stripe's page sends a customer back to: each storefront's own address.
               - key: STOREFRONT_ADDRESS_PATTERN
                 value: https://{subdomain}.marketmiam.fr

@@ -17,7 +17,7 @@ import {
   vendorKeyScopes,
   VendorAccounts,
 } from '@market-miam/vendors';
-import { CustomerEmails, InMemoryCustomerEmails, InMemoryVendorEmails, VendorEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
+import { CustomerEmails, InMemoryCustomerEmails, InMemoryOperatorEmails, InMemoryVendorEmails, OperatorEmails, VendorEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccounts, Payments } from '@market-miam/ordering';
 import { StaticTokenVerifier, type VerifiedVendor } from '@market-miam/auth';
 import { AuthModule, OperatorAuthModule } from '@market-miam/auth-nestjs';
 import { MarketDaysModule } from '../market-days/market-days.module';
@@ -74,6 +74,7 @@ export interface ApiTestOptions {
   payments?: Payments;
   customerEmails?: CustomerEmails;
   vendorEmails?: VendorEmails;
+  operatorEmails?: OperatorEmails;
   cachesStorefronts?: boolean;
 }
 
@@ -90,6 +91,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     eventDestinations = new FakeEventDestinations(),
     customerEmails = new InMemoryCustomerEmails(),
     vendorEmails = new InMemoryVendorEmails(),
+    operatorEmails = new InMemoryOperatorEmails(),
     cachesStorefronts = false,
   } = options;
   const builder = Test.createTestingModule({
@@ -138,6 +140,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
   builder.overrideProvider(EventDestinations).useValue(eventDestinations);
   builder.overrideProvider(CustomerEmails).useValue(customerEmails);
   builder.overrideProvider(VendorEmails).useValue(vendorEmails);
+  builder.overrideProvider(OperatorEmails).useValue(operatorEmails);
   if (clock) {
     builder.overrideProvider(Clock).useValue(clock);
   }

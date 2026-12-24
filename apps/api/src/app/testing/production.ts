@@ -74,6 +74,7 @@ async function assemble(connectionString: string, auth0Issuer: string, stripeUrl
     BREVO_API_URL: brevoUrl,
     BREVO_API_KEY: FAKE_BREVO_KEY,
     CUSTOMER_EMAILS_SENDER: 'commandes@marketmiam.test',
+    OPERATOR_ALARMS_EMAIL: 'operator@marketmiam.test',
     STOREFRONT_ADDRESS_PATTERN: 'https://{subdomain}.marketmiam.test',
     VENDOR_APP_URL: 'https://vendor.marketmiam.test',
   });
