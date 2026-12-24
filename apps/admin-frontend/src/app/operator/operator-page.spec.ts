@@ -1,9 +1,10 @@
-import { screen } from '@testing-library/angular';
+import { screen, within } from '@testing-library/angular';
 import { FakeAuthFacade } from '../core/auth/fake.auth.facade';
 import { FakeInvitationFacade } from '../invitations/fake.invitation.facade';
 import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
+import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
 import { OperatorPageObject } from './operator-page.page-object';
 
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };
@@ -16,6 +17,7 @@ describe('OperatorPage', () => {
   let accounts: FakeAccountsFacade;
   let erasures: FakeErasureFacade;
   let assignments: FakeAssignmentFacade;
+  let alarms: FakeAlarmsFacade;
 
   beforeEach(() => {
     auth = new FakeAuthFacade();
@@ -23,10 +25,11 @@ describe('OperatorPage', () => {
     invitations = new FakeInvitationFacade(accounts);
     erasures = new FakeErasureFacade(accounts);
     assignments = new FakeAssignmentFacade(accounts);
+    alarms = new FakeAlarmsFacade();
   });
 
   function open(): Promise<OperatorPageObject> {
-    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments });
+    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments, alarms });
   }
 
   async function signedIn(): Promise<OperatorPageObject> {
@@ -330,5 +333,61 @@ describe('OperatorPage', () => {
       'owner@acme.test acme.marketmiam.fr acme-bakery Not erased: try again.',
       'owner@brioche.test no subdomain brioche-co',
     ]);
+  });
+  describe('the alarms', () => {
+    const WRONG_CODES = { kind: 'wrong-codes', vendorId: 'acme-bakery', marketId: 'market-1', subdomain: 'acme', stall: 'Acme', market: 'Marché de Belleville', date: '2026-12-19', raisedAt: '2026-12-19T08:40:00.000Z' } as const;
+    const CAPTURED = { kind: 'payment-captured-by-hand', vendorId: 'lina', marketId: 'market-2', subdomain: 'chez-lina', stall: 'Chez Lina', market: 'Marché d’Aligre', date: '2026-12-26', raisedAt: '2026-12-26T10:46:00.000Z', paymentId: 'pi_test_1' } as const;
+
+    async function signedInWithAlarms(): Promise<OperatorPageObject> {
+      const page = await signedIn();
+      alarms.load();
+      return page.detectChanges();
+    }
+
+    it('lists each alarm with its stall, its market, the market day, and the payment captured by hand', async () => {
+      alarms.with(CAPTURED, WRONG_CODES);
+
+      const page = await signedInWithAlarms();
+
+      const [captured, wrongCodes] = page.alarms();
+      expect(page.alarms()).toHaveLength(2);
+      for (const fact of ['chez-lina', 'Marché d’Aligre', '2026-12-26', 'pi_test_1']) {
+        expect(captured).toContain(fact);
+      }
+      for (const fact of ['acme', 'Marché de Belleville', '2026-12-19']) {
+        expect(wrongCodes).toContain(fact);
+      }
+    });
+
+    it('lists an alarm whose stall can no longer be found with its vendor’s ID', async () => {
+      alarms.with({ kind: 'wrong-codes', vendorId: 'vendor-gone', marketId: 'market-1', date: '2026-12-19', raisedAt: '2026-12-19T08:40:00.000Z' });
+
+      const page = await signedInWithAlarms();
+
+      expect(page.alarms()[0]).toContain('vendor-gone');
+    });
+
+    it('says so while there is no alarm', async () => {
+      const page = await signedInWithAlarms();
+
+      expect(page.alarms()).toEqual([]);
+      expect(within(page.alarmsSection()).getByRole('status')).toBeInTheDocument();
+    });
+
+    it('says so when the alarms could not be loaded', async () => {
+      alarms.goUnreachable();
+
+      const page = await signedInWithAlarms();
+
+      expect(within(page.alarmsSection()).getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('offers no alarms to a sign-in the API refused', async () => {
+      accounts.refuseTheSignIn();
+
+      const page = await signedIn();
+
+      expect(page.queryAlarmsSection()).not.toBeInTheDocument();
+    });
   });
 });

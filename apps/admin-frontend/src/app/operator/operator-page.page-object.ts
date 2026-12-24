@@ -1,4 +1,4 @@
-import { render, RenderResult, screen } from '@testing-library/angular';
+import { render, RenderResult, screen, within } from '@testing-library/angular';
 import { PageObject } from '../core/page-object';
 import { OperatorPage } from './operator-page';
 import { AuthFacade } from '../core/auth/auth.facade';
@@ -11,6 +11,8 @@ import { ErasureFacade } from '../erasures/erasure.facade';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { AssignmentFacade } from '../assignments/assignment.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
+import { AlarmsFacade } from '../alarms/alarms.facade';
+import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
 
 // The admin page as an operator uses it: signing in and out, the accounts, the invitation,
 // assigning a vendor's subdomain and erasing a vendor (ADR 0062).
@@ -25,12 +27,14 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     accounts = new FakeAccountsFacade(),
     erasures = new FakeErasureFacade(),
     assignments = new FakeAssignmentFacade(),
+    alarms = new FakeAlarmsFacade(),
   }: {
     auth?: AuthFacade;
     invitations?: InvitationFacade;
     accounts?: AccountsFacade;
     erasures?: ErasureFacade;
     assignments?: AssignmentFacade;
+    alarms?: AlarmsFacade;
   } = {}) {
     const view = await render(OperatorPage, {
       providers: [
@@ -39,6 +43,7 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
         { provide: AccountsFacade, useValue: accounts },
         { provide: ErasureFacade, useValue: erasures },
         { provide: AssignmentFacade, useValue: assignments },
+        { provide: AlarmsFacade, useValue: alarms },
       ],
     });
     return new OperatorPageObject(view);
@@ -62,13 +67,27 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     return this.press(screen.getByRole('button', { name: /sign out/i }));
   }
 
+  // The alarms
+
+  alarms(): string[] {
+    return within(this.alarmsSection()).queryAllByRole('listitem').map(visibleText);
+  }
+
+  alarmsSection(): HTMLElement {
+    return screen.getByRole('region', { name: 'Alarms' });
+  }
+
+  queryAlarmsSection(): HTMLElement | null {
+    return screen.queryByRole('region', { name: 'Alarms' });
+  }
+
   // The accounts
 
   // Each account as the operator reads its row: its visible texts, in order, without the
   // controls', its buttons and forms. A row's parts sit in elements of their own with no space
   // between them, so its textContent runs them together.
   accounts(): string[] {
-    return screen.queryAllByRole('listitem').map(visibleText);
+    return within(screen.getByRole('region', { name: 'Accounts' })).queryAllByRole('listitem').map(visibleText);
   }
 
   storefrontLink(name: string): HTMLElement {
