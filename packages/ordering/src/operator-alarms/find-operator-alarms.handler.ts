@@ -18,9 +18,8 @@ export class FindOperatorAlarmsHandler implements IQueryHandler<FindOperatorAlar
     return Promise.all(alarms.map((alarm) => this.listed(alarm)));
   }
 
-  private async listed({ vendorId, marketId, ...alarm }: OperatorAlarm): Promise<ListedOperatorAlarm> {
-    const stall = await this.stalls.on(VendorMarketDay.from({ vendorId, marketId, date: alarm.date }));
-    const { name, market } = stall.value();
-    return { ...alarm, subdomain: stall.subdomain().value(), stall: name, market };
+  private async listed(alarm: OperatorAlarm): Promise<ListedOperatorAlarm> {
+    const stall = await this.stalls.findOn(VendorMarketDay.from(alarm));
+    return { ...alarm, ...(stall && { subdomain: stall.subdomain().value(), stall: stall.value().name, market: stall.value().market }) };
   }
 }

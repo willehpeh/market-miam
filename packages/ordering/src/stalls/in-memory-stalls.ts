@@ -11,9 +11,14 @@ export class InMemoryStalls implements Stalls {
     this.stalls.set(`${vendorId}/${marketId}`, Stall.from(details));
   }
 
+  async findOn(day: VendorMarketDay): Promise<Stall | undefined> {
+    const { vendorId, marketId } = day.value();
+    return this.stalls.get(`${vendorId}/${marketId}`);
+  }
+
   async on(day: VendorMarketDay): Promise<Stall> {
     const { vendorId, marketId } = day.value();
-    const stall = this.stalls.get(`${vendorId}/${marketId}`);
+    const stall = await this.findOn(day);
     if (stall === undefined) {
       throw new Error(`No stall for ${vendorId} at ${marketId}`);
     }
