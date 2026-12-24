@@ -25,6 +25,7 @@ export * from './customer-emails';
 export * from './emails-customers';
 export * from './vendor-emails';
 export * from './emails-vendors';
+export * from './operator-emails';
 export * from './refunds-payments-captured-by-hand';
 export * from './refunds-forfeited-orders';
 export * from './enter-code';
