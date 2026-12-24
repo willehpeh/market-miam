@@ -230,7 +230,7 @@ describe('LiveScreen', () => {
     expect(within(ticket).getAllByRole('button')).toEqual([page.queryTakeBackButton(ticket)]);
   });
 
-  it('holds a refuse a few seconds, offering Annuler in place of the answers', async () => {
+  it('waits a few seconds before sending a refuse, offering Annuler in place of the answers', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
     const order = within(page.newOrders()).getByRole('article');
 
@@ -263,13 +263,13 @@ describe('LiveScreen', () => {
     expect(page.queryRefuseButton(order)).toBeNull();
   });
 
-  it('gives the answers back, saying so on the card, when a held answer could not be sent', async () => {
+  it('gives the answers back, saying so on the card, when an answer could not be sent', async () => {
     const orders = todaysOrders({ number: 14 });
     const page = await openOnATradingDay(orders);
     page.accept(within(page.newOrders()).getByRole('article'));
 
     orders.goUnreachable();
-    orders.sendHeldAnswers();
+    orders.sendUnsentAnswers();
     page.detectChanges();
 
     expect(page.queryNewOrders()).toBeInTheDocument();
@@ -284,7 +284,7 @@ describe('LiveScreen', () => {
     const page = await openOnATradingDay(orders);
     page.accept(within(page.newOrders()).getByRole('article'));
     orders.goUnreachable();
-    orders.sendHeldAnswers();
+    orders.sendUnsentAnswers();
     page.detectChanges();
 
     page.accept(within(page.newOrders()).getByRole('article')).takeBack(page.orders()[0]);
@@ -1665,7 +1665,7 @@ describe('LiveScreen', () => {
       orders.goUnreachable();
       page.accept(page.incomingRequest());
 
-      orders.sendHeldAnswers();
+      orders.sendUnsentAnswers();
       page.detectChanges();
 
       expect(within(page.incomingRequest()).getByRole('alert')).toBeInTheDocument();

@@ -125,7 +125,7 @@ describe('The order sound', () => {
     expect(heard.sound.timesPlayed()).toBe(2);
   });
 
-  it('counts an order whose answer is held as answered', () => {
+  it('counts an order whose answer is not sent yet as answered', () => {
     const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' });
     vi.advanceTimersByTime(27_000);
 
@@ -135,7 +135,7 @@ describe('The order sound', () => {
     expect(heard.sound.timesPlayed()).toBe(1);
   });
 
-  it('plays for an order awaiting again once its held answer is taken back', () => {
+  it('plays for an order awaiting again once its unsent answer is taken back', () => {
     const heard = new OrdersHeard().pollBrings('market-1', { orderId: 'order-1' }).vendorAccepts('market-1', 'order-1');
 
     heard.vendorTakesBack('order-1');

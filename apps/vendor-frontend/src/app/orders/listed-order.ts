@@ -8,7 +8,7 @@ export interface ListedOrderLineView {
 
 const JUST_NOW = '24:00';
 
-export type HeldAnswer = 'accept' | 'refuse';
+export type UnsentAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
   orderId: string;
@@ -22,8 +22,8 @@ export interface ListedOrderView {
   collectedAt?: string;
   customerName?: string;
   state: string;
-  held?: HeldAnswer;
-  unsent?: true;
+  unsentAnswer?: UnsentAnswer;
+  failedToSend?: true;
 }
 
 export class ListedOrder {
@@ -70,23 +70,23 @@ export class ListedOrder {
   }
 
   isToAnswer(): boolean {
-    return this.awaitsAnswer() && !this.isHeld();
+    return this.awaitsAnswer() && !this.hasUnsentAnswer();
   }
 
-  isHeld(): boolean {
-    return this.view.held !== undefined;
+  hasUnsentAnswer(): boolean {
+    return this.view.unsentAnswer !== undefined;
   }
 
-  holdsAnAccept(): boolean {
-    return this.view.held === 'accept';
+  acceptIsUnsent(): boolean {
+    return this.view.unsentAnswer === 'accept';
   }
 
-  holdsARefusal(): boolean {
-    return this.view.held === 'refuse';
+  refusalIsUnsent(): boolean {
+    return this.view.unsentAnswer === 'refuse';
   }
 
-  unsent(): boolean {
-    return this.view.unsent === true;
+  failedToSend(): boolean {
+    return this.view.failedToSend === true;
   }
 
   awaitsDismissal(): boolean {
@@ -122,7 +122,7 @@ export class ListedOrder {
   }
 
   isToPrepare(): boolean {
-    return this.awaitsHandOver() || this.holdsAnAccept();
+    return this.awaitsHandOver() || this.acceptIsUnsent();
   }
 
   newestHandedOverFirst(other: ListedOrder): number {

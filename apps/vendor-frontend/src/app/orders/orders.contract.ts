@@ -116,7 +116,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.newOrderCount('market-1')()).toBe(1);
     });
 
-    it.each(['accept', 'refuse'] as const)('counts no order whose %s is held', (answer) => {
+    it.each(['accept', 'refuse'] as const)('counts no order whose %s is not sent yet', (answer) => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON, listedOrder({ orderId: 'order-2', number: 2 })]);
 
@@ -125,25 +125,25 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.newOrderCount('market-1')()).toBe(1);
     });
 
-    it('holds an accept on an order awaiting an answer', () => {
+    it('lists an order just accepted with its accept unsent', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
 
       orders.accept('market-1', BOURGUIGNON.orderId);
 
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'accept' }]);
     });
 
-    it('holds a refuse on an order awaiting an answer', () => {
+    it('lists an order just refused with its refuse unsent', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
 
       orders.refuse('market-1', BOURGUIGNON.orderId);
 
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'refuse' }]);
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'refuse' }]);
     });
 
-    it('holds no answer taken back', () => {
+    it('lists an order with no unsent answer once it is taken back', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
       orders.accept('market-1', BOURGUIGNON.orderId);
@@ -219,17 +219,17 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([]);
     });
 
-    it('lists an order whose answer could not be sent as awaiting one, unsent', () => {
+    it('lists an order whose answer could not be sent as awaiting one, failed to send', () => {
       const { orders, loadAnswered, answerFailed } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
       orders.accept('market-1', BOURGUIGNON.orderId);
 
       answerFailed('market-1', BOURGUIGNON.orderId);
 
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsent: true }]);
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, failedToSend: true }]);
     });
 
-    it('no longer marks an answer unsent once the vendor answers again', () => {
+    it('no longer marks an answer as failed to send once the vendor answers again', () => {
       const { orders, loadAnswered, answerFailed } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
       orders.accept('market-1', BOURGUIGNON.orderId);
@@ -262,7 +262,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.today('market-1')()).toEqual([{ ...paid, state: 'collected-without-code' }]);
     });
 
-    it('lists an order whose hand-over could not be sent as paid, unsent', () => {
+    it('lists an order whose hand-over could not be sent as paid, failed to send', () => {
       const paid = { ...BOURGUIGNON, state: 'paid' };
       const { orders, loadAnswered, handOverFailed } = create();
       loadAnswered('market-1', [paid]);
@@ -270,7 +270,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
 
       handOverFailed('market-1', paid.orderId);
 
-      expect(orders.today('market-1')()).toEqual([{ ...paid, unsent: true }]);
+      expect(orders.today('market-1')()).toEqual([{ ...paid, failedToSend: true }]);
     });
 
     it('answers a code entered with its outcome and the order', () => {
@@ -313,24 +313,24 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.codeEntry('market-1')()).toEqual({ code: '123456', outcome: 'too-many' });
     });
 
-    it('answers a code that could not be sent as unsent', () => {
+    it('answers a code that could not be sent as failed to send', () => {
       const { orders, codesUnreachable, codeAnswered } = create();
       codesUnreachable();
 
       orders.enterCode('market-1', '123456');
       codeAnswered('market-1');
 
-      expect(orders.codeEntry('market-1')()).toEqual({ code: '123456', outcome: 'unsent' });
+      expect(orders.codeEntry('market-1')()).toEqual({ code: '123456', outcome: 'failed-to-send' });
     });
 
-    it('keeps holding an accept through a later read', () => {
+    it('keeps an accept unsent through a later read', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);
       orders.accept('market-1', BOURGUIGNON.orderId);
 
       loadAnswered('market-1', [BOURGUIGNON]);
 
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, held: 'accept' }]);
+      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'accept' }]);
     });
 
     it('keeps the orders it holds when a later read fails', () => {

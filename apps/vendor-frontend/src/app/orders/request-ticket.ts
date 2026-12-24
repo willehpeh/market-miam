@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core
 import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { FallenOrderNotice } from './fallen-order-notice';
-import { HeldAnswerNotice } from './held-answer-notice';
+import { UnsentAnswerNotice } from './unsent-answer-notice';
 import { MinutesLeft } from './minutes-left';
 import { OrderedDishes } from './ordered-dishes';
 import { OrdersFacade } from './orders.facade';
@@ -11,7 +11,7 @@ import { OrderTitle } from './order-title';
 @Component({
   selector: 'mm-request-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FallenOrderNotice, HeldAnswerNotice, MinutesLeft, OrderedDishes, OrderTitle],
+  imports: [FallenOrderNotice, UnsentAnswerNotice, MinutesLeft, OrderedDishes, OrderTitle],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
@@ -28,10 +28,10 @@ import { OrderTitle } from './order-title';
       <mm-fallen-order-notice [order]="order()" />
     } @else {
       <p class="flex justify-between px-4 pb-3 text-lg font-bold text-ink"><span>Total</span> <span>{{ order().total().label() }}</span></p>
-      @if (order().holdsARefusal()) {
-        <mm-held-answer-notice [order]="order()" />
+      @if (order().refusalIsUnsent()) {
+        <mm-unsent-answer-notice [order]="order()" />
       } @else {
-        @if (order().unsent()) {
+        @if (order().failedToSend()) {
           <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
         }
         <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">

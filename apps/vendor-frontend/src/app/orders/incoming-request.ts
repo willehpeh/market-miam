@@ -44,7 +44,7 @@ const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
         }
       </ul>
       <p class="flex justify-between text-xl font-bold text-ink"><span>Total</span> <span>{{ order().total().label() }}</span></p>
-      @if (order().unsent()) {
+      @if (order().failedToSend()) {
         <p role="alert" class="text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
       <div class="grid grid-cols-[1fr_2fr] gap-3">

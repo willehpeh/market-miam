@@ -137,7 +137,7 @@ export class CounterBoard {
       .filter((order) => order.isToAnswer())
       .sort((order, other) => order.oldestFirst(other)),
   );
-  protected readonly justRefused = computed(() => this.listedOrders().filter((order) => order.holdsARefusal()));
+  protected readonly justRefused = computed(() => this.listedOrders().filter((order) => order.refusalIsUnsent()));
   private readonly leftForLater = signal<string[]>([]);
   private readonly askedFor = signal<string | undefined>(undefined);
   protected readonly incoming = computed(() => {

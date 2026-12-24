@@ -6,7 +6,7 @@ export type OutcomeWithAnOrder = 'collected' | 'already-collected' | 'refunded' 
 
 export type CodeAnswer =
   | { outcome: OutcomeWithAnOrder; order: FoundOrder }
-  | { outcome: 'unmatched' | 'too-many' | 'unsent' };
+  | { outcome: 'unmatched' | 'too-many' | 'failed-to-send' };
 
 export type CodeEntry = { code: string } & CodeAnswer;
 

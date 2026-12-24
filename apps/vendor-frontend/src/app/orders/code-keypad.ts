@@ -39,7 +39,7 @@ const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
                   @case ('too-many') {
                     Trop de codes à la suite. Réessayez dans une minute.
                   }
-                  @case ('unsent') {
+                  @case ('failed-to-send') {
                     Le code n’a pas pu être vérifié. Réessayez.
                   }
                   @default {

@@ -35,7 +35,7 @@ import { ReadyOrders } from './ready-orders';
         <button type="button" class="ml-auto min-h-11 bg-transparent p-0 text-base font-bold text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="ready.takeBack(order())">Annuler</button>
       </div>
     </div>
-    @if (order().unsent()) {
+    @if (order().failedToSend()) {
       <p role="alert" class="pb-1 text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
     }
   `,

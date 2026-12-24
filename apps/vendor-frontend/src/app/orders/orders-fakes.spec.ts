@@ -17,16 +17,16 @@ ordersContract('the fake', () => {
     },
     answerTaken: () => {
       orders.goReachable();
-      orders.sendHeldAnswers();
+      orders.sendUnsentAnswers();
     },
     answerRefused: (_marketId, _orderId, refused) => {
       orders.goReachable();
       orders.refusingAnswers(refused);
-      orders.sendHeldAnswers();
+      orders.sendUnsentAnswers();
     },
     answerFailed: () => {
       orders.goUnreachable();
-      orders.sendHeldAnswers();
+      orders.sendUnsentAnswers();
     },
     handOverFailed: () => {
       orders.goUnreachable();
@@ -35,7 +35,7 @@ ordersContract('the fake', () => {
     answeringCode: (code, answer) => orders.answeringCode(code, answer),
     limitingCodes: () => orders.limitingCodes(),
     codesUnreachable: () => orders.goUnreachable(),
-    codeAnswered: () => orders.answerHeldCodes(),
+    codeAnswered: () => orders.answerTheCodes(),
     pauseRead: (marketId, pause) => {
       orders.goReachable();
       orders.pausing(marketId, pause);

@@ -72,7 +72,7 @@ export class TodaysOrders {
 
   private readonly today = computed(() => this.orders.today(this.marketId()));
   protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly requests = computed(() => this.listedOrders().filter((order) => order.isToAnswer() || order.holdsARefusal() || order.fellThroughUnanswered()));
+  protected readonly requests = computed(() => this.listedOrders().filter((order) => order.isToAnswer() || order.refusalIsUnsent() || order.fellThroughUnanswered()));
   protected readonly requestsToAnswer = computed(() => this.requests().filter((order) => order.isToAnswer()).length);
   protected readonly preparation = computed(() => Preparation.of(this.listedOrders(), this.markedReady));
   protected readonly handedOver = computed(() =>

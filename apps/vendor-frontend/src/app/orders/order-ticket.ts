@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { ListedOrder } from './listed-order';
 import { FallenOrderNotice } from './fallen-order-notice';
 import { HandOverConfirmation } from './hand-over-confirmation';
-import { HeldAnswerNotice } from './held-answer-notice';
+import { UnsentAnswerNotice } from './unsent-answer-notice';
 import { OrderedDishes } from './ordered-dishes';
 import { OrderTitle } from './order-title';
 import { PaymentPill } from './payment-pill';
@@ -11,7 +11,7 @@ import { ReadyOrders } from './ready-orders';
 @Component({
   selector: 'mm-order-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FallenOrderNotice, HandOverConfirmation, HeldAnswerNotice, OrderedDishes, OrderTitle, PaymentPill],
+  imports: [FallenOrderNotice, HandOverConfirmation, UnsentAnswerNotice, OrderedDishes, OrderTitle, PaymentPill],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
@@ -21,17 +21,17 @@ import { ReadyOrders } from './ready-orders';
     <mm-order-title [order]="order()">
       @if (order().fellThroughOnceAccepted()) {
         <span class="shrink-0 rounded-pill bg-surface px-3 py-1 text-sm font-bold text-danger">Ne pas préparer</span>
-      } @else if (!order().holdsAnAccept()) {
+      } @else if (!order().acceptIsUnsent()) {
         <mm-payment-pill [order]="order()" />
       }
     </mm-order-title>
     <mm-ordered-dishes [order]="order()" />
     @if (order().fellThroughOnceAccepted()) {
       <mm-fallen-order-notice [order]="order()" />
-    } @else if (order().holdsAnAccept()) {
-      <mm-held-answer-notice [order]="order()" />
+    } @else if (order().acceptIsUnsent()) {
+      <mm-unsent-answer-notice [order]="order()" />
     } @else {
-      @if (order().unsent()) {
+      @if (order().failedToSend()) {
         <p role="alert" class="px-4 pb-3 text-sm text-danger">La remise n’a pas pu être enregistrée. Réessayez.</p>
       }
       <div class="flex items-center gap-3 border-t border-line px-4 py-3">

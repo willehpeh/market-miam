@@ -1,7 +1,7 @@
 import { computed, Injectable, Signal, signal } from '@angular/core';
 import { OrdersFacade } from './orders.facade';
 import { OrderAct, VendorActs } from './vendor-acts';
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { ListedOrder, ListedOrderView, UnsentAnswer } from './listed-order';
 import { CodeAnswer, CodeEntry } from './code-entry';
 import { NO_PAUSE, OnlineOrdersPauseView } from './online-orders-pause';
 
@@ -14,12 +14,12 @@ export class FakeOrdersFacade implements OrdersFacade {
   private refusedAs?: string;
   private readonly servedAt = new Map<string, ListedOrderView[]>();
   private readonly acts = signal<Record<string, OrderAct>>({});
-  private readonly toSend = new Map<string, HeldAnswer>();
+  private readonly toSend = new Map<string, UnsentAnswer>();
   private readonly handOversToSend = new Set<string>();
   private readonly answeredCodes = new Map<string, CodeAnswer>();
   private readonly entries = signal<Record<string, CodeEntry>>({});
   private answersCodesLater = false;
-  private readonly heldCodes: { marketId: string; code: string }[] = [];
+  private readonly codesToAnswer: { marketId: string; code: string }[] = [];
   private readonly servedPauses = new Map<string, OnlineOrdersPauseView>();
   private readonly pausedAt = signal<Record<string, OnlineOrdersPauseView>>({});
   private readonly sentPauses: { marketId: string; minutes?: number }[] = [];
@@ -57,14 +57,14 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.answersCodesLater = true;
   }
 
-  answerHeldCodes(): void {
-    this.heldCodes.splice(0).forEach(({ marketId, code }) => this.answerCode(marketId, code));
+  answerTheCodes(): void {
+    this.codesToAnswer.splice(0).forEach(({ marketId, code }) => this.answerCode(marketId, code));
   }
 
   enterCode(marketId: string, code: string): void {
     this.entries.update((entries) => Object.fromEntries(Object.entries(entries).filter(([market]) => market !== marketId)));
     if (this.answersCodesLater) {
-      this.heldCodes.push({ marketId, code });
+      this.codesToAnswer.push({ marketId, code });
     } else {
       this.answerCode(marketId, code);
     }
@@ -88,11 +88,11 @@ export class FakeOrdersFacade implements OrdersFacade {
   }
 
   accept(_marketId: string, orderId: string): void {
-    this.hold(orderId, 'accept');
+    this.delay(orderId, 'accept');
   }
 
   refuse(_marketId: string, orderId: string): void {
-    this.hold(orderId, 'refuse');
+    this.delay(orderId, 'refuse');
   }
 
   takeBack(orderId: string): void {
@@ -100,7 +100,7 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.acts.update((acts) => new VendorActs(acts).takenBack(orderId));
   }
 
-  sendHeldAnswers(): void {
+  sendUnsentAnswers(): void {
     this.toSend.forEach((answer, orderId) => this.acts.update((acts) => this.sent(new VendorActs(acts), orderId, answer)));
     this.toSend.clear();
   }
@@ -112,7 +112,7 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   sendHandOvers(): void {
     if (this.unreachable) {
-      this.handOversToSend.forEach((orderId) => this.acts.update((acts) => new VendorActs(acts).unsent(orderId)));
+      this.handOversToSend.forEach((orderId) => this.acts.update((acts) => new VendorActs(acts).failedToSend(orderId)));
     }
     this.handOversToSend.clear();
   }
@@ -159,19 +159,19 @@ export class FakeOrdersFacade implements OrdersFacade {
 
   private answerTo(code: string): CodeAnswer {
     if (this.unreachable) {
-      return { outcome: 'unsent' };
+      return { outcome: 'failed-to-send' };
     }
     return this.limiting ? { outcome: 'too-many' } : (this.answeredCodes.get(code) ?? { outcome: 'unmatched' });
   }
 
-  private hold(orderId: string, answer: HeldAnswer): void {
+  private delay(orderId: string, answer: UnsentAnswer): void {
     this.toSend.set(orderId, answer);
-    this.acts.update((acts) => new VendorActs(acts).held(orderId, answer));
+    this.acts.update((acts) => new VendorActs(acts).delayed(orderId, answer));
   }
 
-  private sent(acts: VendorActs, orderId: string, answer: HeldAnswer): Record<string, OrderAct> {
+  private sent(acts: VendorActs, orderId: string, answer: UnsentAnswer): Record<string, OrderAct> {
     if (this.unreachable) {
-      return acts.unsent(orderId);
+      return acts.failedToSend(orderId);
     }
     return this.refusedAs ? acts.refused(orderId, this.refusedAs) : acts.taken(orderId, answer);
   }

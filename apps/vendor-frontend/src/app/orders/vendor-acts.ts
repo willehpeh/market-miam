@@ -1,4 +1,4 @@
-import { HeldAnswer, ListedOrderView } from './listed-order';
+import { ListedOrderView, UnsentAnswer } from './listed-order';
 
 interface StateChange {
   from: string;
@@ -6,37 +6,37 @@ interface StateChange {
 }
 
 export interface OrderAct {
-  held?: HeldAnswer;
+  unsentAnswer?: UnsentAnswer;
   change?: StateChange;
-  unsent?: true;
+  failedToSend?: true;
   dismissed?: true;
 }
 
-const STATE_ONCE_TAKEN: Record<HeldAnswer, string> = { accept: 'accepted', refuse: 'refused' };
+const STATE_ONCE_TAKEN: Record<UnsentAnswer, string> = { accept: 'accepted', refuse: 'refused' };
 
 const STATE_ONCE_REFUSED: Record<string, string> = { 'already-accepted': 'accepted' };
 
 export class VendorActs {
   constructor(private readonly byOrder: Record<string, OrderAct>) {}
 
-  held(orderId: string, answer: HeldAnswer): Record<string, OrderAct> {
-    return this.changed(orderId, { held: answer, unsent: undefined });
+  delayed(orderId: string, answer: UnsentAnswer): Record<string, OrderAct> {
+    return this.changed(orderId, { unsentAnswer: answer, failedToSend: undefined });
   }
 
   takenBack(orderId: string): Record<string, OrderAct> {
-    return this.changed(orderId, { held: undefined });
+    return this.changed(orderId, { unsentAnswer: undefined });
   }
 
-  taken(orderId: string, answer: HeldAnswer): Record<string, OrderAct> {
-    return this.changed(orderId, { held: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_TAKEN[answer] } });
+  taken(orderId: string, answer: UnsentAnswer): Record<string, OrderAct> {
+    return this.changed(orderId, { unsentAnswer: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_TAKEN[answer] } });
   }
 
   refused(orderId: string, refused: string): Record<string, OrderAct> {
-    return this.changed(orderId, { held: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_REFUSED[refused] ?? refused } });
+    return this.changed(orderId, { unsentAnswer: undefined, change: { from: 'awaiting-answer', to: STATE_ONCE_REFUSED[refused] ?? refused } });
   }
 
-  unsent(orderId: string): Record<string, OrderAct> {
-    return this.changed(orderId, { held: undefined, change: undefined, unsent: true });
+  failedToSend(orderId: string): Record<string, OrderAct> {
+    return this.changed(orderId, { unsentAnswer: undefined, change: undefined, failedToSend: true });
   }
 
   dismissed(orderId: string): Record<string, OrderAct> {
@@ -44,19 +44,19 @@ export class VendorActs {
   }
 
   handedOver(orderId: string): Record<string, OrderAct> {
-    return this.changed(orderId, { change: { from: 'paid', to: 'collected-without-code' }, unsent: undefined });
+    return this.changed(orderId, { change: { from: 'paid', to: 'collected-without-code' }, failedToSend: undefined });
   }
 
   over(orders: ListedOrderView[]): ListedOrderView[] {
     return orders.filter((order) => !this.byOrder[order.orderId]?.dismissed).map((order) => this.shown(order, this.byOrder[order.orderId] ?? {}));
   }
 
-  private shown(order: ListedOrderView, { held, change, unsent }: OrderAct): ListedOrderView {
+  private shown(order: ListedOrderView, { unsentAnswer, change, failedToSend }: OrderAct): ListedOrderView {
     const listed = change && order.state === change.from ? { ...order, state: change.to } : order;
-    if (held) {
-      return { ...listed, held };
+    if (unsentAnswer) {
+      return { ...listed, unsentAnswer };
     }
-    return unsent ? { ...listed, unsent } : listed;
+    return failedToSend ? { ...listed, failedToSend } : listed;
   }
 
   private changed(orderId: string, change: OrderAct): Record<string, OrderAct> {
