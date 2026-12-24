@@ -15,7 +15,7 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
       @if (open()) {
         <div class="absolute top-full right-4 z-30 w-80 divide-y divide-line rounded-card border border-line bg-surface px-4 shadow-frame">
           @if (offersDishes()) {
-            <button type="button" class="row" (click)="openDishes.emit()">
+            <button type="button" class="row" (click)="showDishes()">
               <i class="fa-solid fa-ban" aria-hidden="true"></i>
               Plats épuisés
               @if (soldOutCount()) {
@@ -72,4 +72,9 @@ export class OtherActions {
   readonly closeStand = output<void>();
 
   protected readonly open = signal(false);
+
+  protected showDishes(): void {
+    this.open.set(false);
+    this.openDishes.emit();
+  }
 }

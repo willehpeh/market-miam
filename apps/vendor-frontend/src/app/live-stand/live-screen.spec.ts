@@ -778,7 +778,7 @@ describe('LiveScreen', () => {
 
     page.openOtherActions().openDishes().markSoldOut('Bourguignon').backToTheOrders();
 
-    expect(page.showOtherActions().dishesButton()).toHaveTextContent(/1/);
+    expect(page.openOtherActions().dishesButton()).toHaveTextContent(/1/);
   });
 
   it('counts the new orders on the way back to them from the dishes', async () => {
@@ -805,6 +805,14 @@ describe('LiveScreen', () => {
 
     page.openDishes();
     expect(within(page.dishesDrawer()).queryByRole('link')).toBeNull();
+  });
+
+  it('closes the menu in its header once the dishes are opened from it', async () => {
+    const page = await openWithBourguignon();
+
+    page.openOtherActions().openDishes();
+
+    expect(page.queryCloseStandButton()).toBeNull();
   });
 
   it('names the day it is standing in', async () => {
