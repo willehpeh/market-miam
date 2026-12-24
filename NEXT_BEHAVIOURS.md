@@ -62,6 +62,8 @@ As of 2026-12-24.
   "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
 * left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
+* left from the banner behind the logo bar (landed 2026-12-24), for the owner, on an iPhone: the bar's blur and the
+  parallax under it, seen only in headless Chromium; a next-market block of three lines
 * left from the storefront's redesign (landed 2026-12-22), for the owner: the parallax to judge by eye on a phone; the
   order follow-up's changed wordings to read; the market's pitch under the code, which the storefront's answer holds
   and its view model drops; whether the basket-emptied alert on the home gets a dismiss; whether the first name is
