@@ -58,7 +58,7 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
       text-align: left;
       text-decoration: none;
     }
-    .row:disabled { color: var(--color-muted); }
+    .row:disabled { color: var(--color-muted); opacity: 1; }
     .row > i { width: 1.25rem; text-align: center; }
   `,
 })
