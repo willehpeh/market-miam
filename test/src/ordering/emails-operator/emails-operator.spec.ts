@@ -1,19 +1,6 @@
-import { CheckpointedProcessor, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Processor } from '@market-miam/event-sourcing';
-import { InMemoryOperatorEmails, OperatorEmails } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { EmailsOperator, InMemoryOperatorEmails } from '@market-miam/ordering';
 import { orderBookStream, wrongCodeAlarmTripped } from '../order-events';
-
-@CheckpointedProcessor('emails-operator')
-class EmailsOperator implements Processor {
-  constructor(private readonly emails: OperatorEmails) {}
-
-  async handle(): Promise<void> {
-    return;
-  }
-
-  eventTypes(): string[] {
-    return [];
-  }
-}
 
 describe('Emails Operator', () => {
   let store: InMemoryEventStore;
