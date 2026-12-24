@@ -70,7 +70,8 @@ As of 2026-12-24.
   kept in session storage with the basket's lines, a reload losing it today
 * left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a small
-  iPad, none ever checked in a real browser; whether "Prête" should be recorded and told to the customer; whether a
+  iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an iPad, and
+  the board's width there once an order is ready; whether "Prête" should be recorded and told to the customer; whether a
   ready row should offer "Remis sans code"; the other screens' 640 px cap
 * left from a day's menu choosing its formats (landed 2026-12-23), for the owner: the editor's format rows and the
   storefront's one-format dish to read on a phone; whether a usual choice of formats is remembered per market
