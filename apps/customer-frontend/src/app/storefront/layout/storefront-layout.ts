@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
 import { isActive, Router, RouterOutlet } from '@angular/router';
+import { Spinner } from '../../core/spinner';
 import { BasketFacade } from '../basket/basket.facade';
 import { BasketLink } from '../basket/basket-link';
 import { ComingSoonPage } from '../coming-soon/coming-soon-page';
@@ -8,7 +9,7 @@ import { StorefrontFacade } from '../storefront.facade';
 @Component({
   selector: 'app-storefront-layout',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, ComingSoonPage, BasketLink],
+  imports: [RouterOutlet, ComingSoonPage, BasketLink, Spinner],
   template: `
     @if (storefront(); as storefront) {
       @switch (storefront.status) {
@@ -26,7 +27,7 @@ import { StorefrontFacade } from '../storefront.facade';
       }
     } @else if (awaited()) {
       <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">
-        <p role="status" class="text-ink-soft">Chargement…</p>
+        <app-spinner label="Chargement…" />
       </main>
     } @else {
       <main class="grid min-h-dvh place-items-center bg-surface-sunk p-8 text-center">
