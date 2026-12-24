@@ -1,23 +1,6 @@
-import { CheckpointedProjection, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Projection } from '@market-miam/event-sourcing';
-import { InMemoryOperatorAlarms, OperatorAlarmsStore } from '@market-miam/ordering';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryOperatorAlarms, OperatorAlarmsProjection } from '@market-miam/ordering';
 import { orderBookStream, paymentCapturedByHand, wrongCodeAlarmTripped } from '../order-events';
-
-@CheckpointedProjection('operator-alarms')
-class OperatorAlarmsProjection implements Projection {
-  constructor(private readonly store: OperatorAlarmsStore) {}
-
-  eventTypes(): string[] {
-    return [];
-  }
-
-  async handle(): Promise<void> {
-    return;
-  }
-
-  reset(): Promise<void> {
-    return this.store.clear();
-  }
-}
 
 describe('Operator Alarms', () => {
   let store: InMemoryEventStore;
@@ -39,6 +22,15 @@ describe('Operator Alarms', () => {
 
     expect(await alarms.newestFirst()).toEqual([
       { kind: 'wrong-codes', vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', raisedAt: '2026-11-21T11:50:00.000Z' },
+    ]);
+  });
+  it('lists a payment captured by hand, with its vendor’s market day, the payment and when', async () => {
+    given(paymentCapturedByHand({ paymentId: 'payment-id', capturedAt: '2026-11-21T11:46:00.000Z' }));
+
+    await subscription.poll();
+
+    expect(await alarms.newestFirst()).toEqual([
+      { kind: 'payment-captured-by-hand', vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21', raisedAt: '2026-11-21T11:46:00.000Z', paymentId: 'payment-id' },
     ]);
   });
 });
