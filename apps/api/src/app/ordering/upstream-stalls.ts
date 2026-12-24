@@ -9,6 +9,14 @@ export class UpstreamStalls implements Stalls {
   constructor(private readonly queries: QueryGateway) {}
 
   async on(day: VendorMarketDay): Promise<Stall> {
+    const stall = await this.findOn(day);
+    if (stall === undefined) {
+      throw new Error(`No stall for ${day.id()}`);
+    }
+    return stall;
+  }
+
+  async findOn(day: VendorMarketDay): Promise<Stall | undefined> {
     const { vendorId, marketId } = day.value();
     const [stall, subdomain, identity] = await Promise.all([
       this.queries.execute(new FindStall(vendorId, marketId)),
@@ -16,7 +24,7 @@ export class UpstreamStalls implements Stalls {
       this.queries.execute(new FindVendorLegalIdentity(vendorId)),
     ]);
     if (stall === undefined || subdomain === undefined) {
-      throw new Error(`No stall for ${day.id()}`);
+      return undefined;
     }
     return Stall.from({ ...stall, subdomain, replyTo: identity?.contactEmail });
   }

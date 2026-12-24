@@ -38,7 +38,7 @@ describe('The operator’s alarms over HTTP', () => {
 
     expect(emails.sent()).toEqual([{ vendorId: testVendor.vendorId.value(), marketId: 'market-1', date: TUESDAY, trippedAt: FIXED_NOW }]);
     await new OperatorApi(app).alarms().expect(200, [
-      { kind: 'wrong-codes', subdomain: 'acme', stall: '', market: 'Marché de Belleville', date: TUESDAY, raisedAt: FIXED_NOW },
+      { kind: 'wrong-codes', vendorId: testVendor.vendorId.value(), marketId: 'market-1', subdomain: 'acme', stall: '', market: 'Marché de Belleville', date: TUESDAY, raisedAt: FIXED_NOW },
     ]);
   });
 });
