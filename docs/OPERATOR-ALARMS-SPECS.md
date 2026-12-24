@@ -23,6 +23,15 @@ Temporary: deleted when the alarms land (`NEXT_BEHAVIOURS.md`, *Ordering*, item 
    the emailer reading it, an email depending on a view that lags; a todo list closed by an event of its own, worth it
    only if the log should say the operator was emailed. Names rejected: `WrongCodesRepeated`,
    `UnmatchedCodesRepeated`, `CodeGuessingSuspected`.
+7. **An alarm whose market day is over is not emailed, and stays listed** (found while building, to confirm): the
+   emailer's first run reads the whole log, and an email that keeps failing then stops at midnight. The port carries
+   the vendor's market day; the Brevo adapter asks `Stalls` for the subdomain and the names, as the list's query does.
+
+Open, for the owner: the list fails whole if a listed vendor's stall can no longer be found, an erased vendor's above
+all; the api does not start without `OPERATOR_ALARMS_EMAIL`, to set on Render before this lands; the Brevo sandbox
+contract sends no alarm email of its own.
+
+Built: specs 1 to 9. Left: spec 10, on its mock-up.
 
 ## Specs
 
