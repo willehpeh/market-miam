@@ -773,6 +773,14 @@ describe('LiveScreen', () => {
     expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
   });
 
+  it('counts in the menu the dishes sold out', async () => {
+    const page = await openWithBourguignon();
+
+    page.openOtherActions().openDishes().markSoldOut('Bourguignon').backToTheOrders();
+
+    expect(page.showOtherActions().dishesButton()).toHaveTextContent(/1/);
+  });
+
   it('names the day it is standing in', async () => {
     await LiveScreenPageObject.render({ marketDays: arrived(day({ phase: 'due' })) });
 

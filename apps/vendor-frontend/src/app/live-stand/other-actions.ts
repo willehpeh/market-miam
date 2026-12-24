@@ -17,6 +17,9 @@ import { OrdersInHandNotice } from '../orders/orders-in-hand-notice';
             <button type="button" class="row" (click)="openDishes.emit()">
               <i class="fa-solid fa-ban" aria-hidden="true"></i>
               Plats épuisés
+              @if (soldOutCount()) {
+                <span class="count-badge ml-auto">{{ soldOutCount() }}</span>
+              }
             </button>
           }
           <div>
@@ -58,6 +61,7 @@ export class OtherActions {
   readonly closeLabel = input.required<string>();
   readonly ordersInHand = input.required<OrdersInHand>();
   readonly offersDishes = input(false);
+  readonly soldOutCount = input(0);
   readonly openDishes = output<void>();
   readonly closeStand = output<void>();
 

@@ -72,7 +72,7 @@ import { Viewport } from '../core/viewport';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
           @if (showsOrders()) {
-            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="!onBoard()" (openDishes)="openDishes()" (closeStand)="closeStand()" />
+            <mm-other-actions [closeLabel]="closeLabel()" [ordersInHand]="ordersInHand()" [offersDishes]="!onBoard()" [soldOutCount]="epuises().length" (openDishes)="openDishes()" (closeStand)="closeStand()" />
           }
         </header>
         @if (takesOrders() && !onBoard()) {

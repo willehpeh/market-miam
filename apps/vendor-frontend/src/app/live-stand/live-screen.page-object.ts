@@ -353,6 +353,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(screen.getByRole('button', { name: 'Autres actions' }));
   }
 
+  showOtherActions(): this {
+    return this.queryCloseStandButton() ? this : this.openOtherActions();
+  }
+
   touchTheBoard(): this {
     fireEvent.pointerDown(this.board());
     return this;
