@@ -28,6 +28,7 @@ export default {
     // postgres.unit-of-work, master-keyring) stay in the net — add a fast spec
     // before removing a file from this list.
     '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoint.ts',
+    '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoints.ts',
     '!packages/event-sourcing/src/adapters/postgres/postgres.data-keys.ts',
     '!packages/event-sourcing/src/adapters/postgres/postgres.event-store.ts',
     '!packages/event-sourcing/src/adapters/postgres/serialized-append.ts',
