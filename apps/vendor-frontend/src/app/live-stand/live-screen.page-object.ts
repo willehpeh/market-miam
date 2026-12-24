@@ -84,12 +84,12 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.getByRole('tabpanel', { name: /commandes/i });
   }
 
-  ordersToHandOver(): HTMLElement {
-    return screen.getByRole('region', { name: /à remettre/i });
+  ordersToPrepare(): HTMLElement {
+    return screen.getByRole('region', { name: /^à préparer/i });
   }
 
-  queryOrdersToHandOver(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /à remettre/i });
+  queryOrdersToPrepare(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^à préparer/i });
   }
 
   handedOver(): HTMLElement {
@@ -157,11 +157,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryDismissButton(order: HTMLElement): HTMLElement | null {
-    return within(order).queryByRole('button', { name: 'J’ai compris' });
+    return within(order).queryByRole('button', { name: 'Vu' });
   }
 
   dismiss(order: HTMLElement): this {
-    return this.press(within(order).getByRole('button', { name: 'J’ai compris' }));
+    return this.press(within(order).getByRole('button', { name: 'Vu' }));
   }
 
   accept(order: HTMLElement): this {
@@ -260,11 +260,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryBoard(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /^à préparer/i });
+    return this.queryOrdersToPrepare();
   }
 
   board(): HTMLElement {
-    return screen.getByRole('region', { name: /^à préparer/i });
+    return this.ordersToPrepare();
   }
 
   tickets(): HTMLElement[] {
@@ -313,10 +313,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.requestRow(orderNumber));
   }
 
-  acknowledge(order: HTMLElement): this {
-    return this.press(within(order).getByRole('button', { name: 'Vu' }));
-  }
-
   dishesButton(): HTMLElement {
     return screen.getByRole('button', { name: /^plats/i });
   }
@@ -356,6 +352,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   ordersTab(): HTMLElement {
     return screen.getByRole('tab', { name: /commandes/i });
+  }
+
+  openOrdersTab(): this {
+    return this.press(this.ordersTab());
   }
 
   openDishesTab(): this {

@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, ElementRef, input, output, viewChild } from '@angular/core';
 import { ListedOrder } from './listed-order';
+import { HandedOverOrder } from './handed-over-order';
 
 @Component({
   selector: 'mm-handed-over-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [HandedOverOrder],
   template: `
     <button
       type="button"
@@ -19,28 +21,7 @@ import { ListedOrder } from './listed-order';
           <button type="button" class="quiet" (click)="close()">Fermer</button>
         </div>
         @for (order of orders(); track order.orderId()) {
-          <article class="flex items-start gap-4 border-t border-line pt-3">
-            <div class="min-w-0 grow">
-              <h3 class="text-xl font-bold text-ink">
-                n° {{ order.number() }}
-                @if (order.customerName(); as name) {
-                  · {{ name }}
-                }
-              </h3>
-              <ul class="text-ink-soft">
-                @for (line of order.lines(); track $index) {
-                  <li>{{ line.quantity }} × {{ line.name }}</li>
-                }
-              </ul>
-            </div>
-            <div class="shrink-0 text-right">
-              <p class="text-lg font-bold text-ink">{{ order.total().label() }}</p>
-              <p class="text-sm text-muted">{{ order.collectedAt() }}</p>
-              @if (order.wasCollectedWithoutCode()) {
-                <p class="mt-1 rounded-pill bg-warn-soft px-3 py-1 text-sm font-bold text-warn">sans code</p>
-              }
-            </div>
-          </article>
+          <mm-handed-over-order class="border-t border-line pt-3" [order]="order" />
         }
       </div>
     </dialog>

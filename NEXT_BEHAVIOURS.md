@@ -71,8 +71,8 @@ As of 2026-12-24.
 * left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a small
   iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an iPad, and
-  the board's width there once an order is ready; whether "Prête" should be recorded and told to the customer; whether a
-  ready row should offer "Remis sans code"; the other screens' 640 px cap
+  the board's width there once an order is ready; whether "Prête" should be recorded, shared by the vendor's
+  devices and told to the customer; the other screens' 640 px cap
 * left from a day's menu choosing its formats (landed 2026-12-23), for the owner: the editor's format rows and the
   storefront's one-format dish to read on a phone; whether a usual choice of formats is remembered per market
 * the admin app's post-login Action brought into the repo, then rebuilding a projection (`docs/ADMIN-PLAN.md`
@@ -105,9 +105,6 @@ Held for a trigger:
   *Autoriser les notifications* (frames 17, 18), then a disabled payment account and a payment captured by hand —
   when the pilot shows orders expiring unanswered; grilled, slice B of `docs/VENDOR-NOTICES-SPECS.md` (decided
   2026-12-21)
-* a card jumping into the paid group as its payment lands, moved by view transitions or held still after a touch —
-  when a pilot vendor reports a mistap, *Remis sans code*'s confirmation naming the order meanwhile (decided
-  2026-12-17)
 * a day's key living until midnight after the market ends — when a market may end after midnight
 * a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe
   answers Q5, since the sandbox can't refuse one

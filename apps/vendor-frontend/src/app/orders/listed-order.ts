@@ -8,8 +8,6 @@ export interface ListedOrderLineView {
 
 const JUST_NOW = '24:00';
 
-const MINUTES_OF_URGENCY = 3;
-
 export type HeldAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
@@ -47,16 +45,8 @@ export class ListedOrder {
     return Euros.ofCents(this.view.total);
   }
 
-  receivedAt(): string {
-    return formatTime(this.view.receivedAt);
-  }
-
   answerBy(): string {
     return formatTime(this.view.answerBy);
-  }
-
-  acceptedAt(): string | undefined {
-    return this.timeOf(this.view.acceptedAt);
   }
 
   cancelledAt(): string | undefined {
@@ -115,10 +105,6 @@ export class ListedOrder {
     return this.view.acceptedAt !== undefined;
   }
 
-  awaitsPayment(): boolean {
-    return this.view.state === 'accepted';
-  }
-
   isPaid(): boolean {
     return this.view.state === 'paid';
   }
@@ -129,10 +115,6 @@ export class ListedOrder {
 
   wasCollectedWithoutCode(): boolean {
     return this.view.state === 'collected-without-code';
-  }
-
-  isUrgentAt(now: string): boolean {
-    return this.isToAnswer() && this.minutesOf(this.view.answerBy) - this.minutesOf(now) <= MINUTES_OF_URGENCY;
   }
 
   awaitsHandOver(): boolean {

@@ -369,8 +369,10 @@ On a screen 1024 px wide or more the vendor's keypad and confirmations are centr
 live one is capped at 640 px. In landscape from 1024 px wide, while the stall trades, the live screen is a counter
 board (2026-12-23): accepted orders as tickets, oldest first, with a tally of what is left to prepare; a new request
 takes the screen as a card, its buttons inert for a third of a second, and gives way to the keypad; "Prête" folds a
-ticket away on that screen only, told to no one; an order that falls through stays in red until seen. Three columns
-of the phone's cards were tried first and taken off as too busy (2026-12-22). Narrower or upright, the tabs stay.
+ticket away, told to no one; an order that falls through stays in red until seen. Three columns of the phone's cards
+were tried first and taken off as too busy (2026-12-22). Narrower or upright, the tabs stay, listing the same tickets
+(2026-12-24): *Demandes*, where a request keeps its place in the list, *À préparer*, *Prêtes* and *Remises*. What is
+ready is remembered by the app alone, until it is reloaded, and no other device sees it.
 
 The vendor's keypad says what a code did (2026-12-22). While the code is checked its digits stay, the keys are disabled
 and a status says so. A right code replaces the keys with a green confirmation: the order's number, the first name

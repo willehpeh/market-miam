@@ -78,7 +78,8 @@ export const ordersFeature = createFeature({
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
-        (listedAt) => (listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length,
+        selectActs,
+        (listedAt, acts) => new VendorActs(acts).over(listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).isToAnswer()).length,
       ),
     selectOrdersToAnswer: createSelector(
       selectListedAt,

@@ -116,6 +116,15 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.newOrderCount('market-1')()).toBe(1);
     });
 
+    it.each(['accept', 'refuse'] as const)('counts no order whose %s is held', (answer) => {
+      const { orders, loadAnswered } = create();
+      loadAnswered('market-1', [BOURGUIGNON, listedOrder({ orderId: 'order-2', number: 2 })]);
+
+      orders[answer]('market-1', BOURGUIGNON.orderId);
+
+      expect(orders.newOrderCount('market-1')()).toBe(1);
+    });
+
     it('holds an accept on an order awaiting an answer', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON]);

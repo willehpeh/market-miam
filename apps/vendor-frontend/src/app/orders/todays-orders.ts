@@ -1,39 +1,52 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
-import { OrderCard } from './order-card';
+import { HandedOverOrder } from './handed-over-order';
+import { OrderTicket } from './order-ticket';
+import { Preparation } from './preparation';
+import { ReadyOrder } from './ready-order';
+import { ReadyOrders } from './ready-orders';
+import { RequestTicket } from './request-ticket';
 
 @Component({
   selector: 'mm-todays-orders',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [OrderCard],
+  imports: [HandedOverOrder, OrderTicket, ReadyOrder, RequestTicket],
   template: `
     @if (listedOrders().length) {
-      @if (newOrders().length) {
-        <section aria-labelledby="new-orders-heading" class="flex flex-col gap-2">
-          <h2 id="new-orders-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Demandes@if (ordersAwaitingAnswer()) { · {{ ordersAwaitingAnswer() }}}</h2>
-          @for (order of newOrders(); track order.number()) {
-            <mm-order-card [marketId]="marketId()" [order]="order" />
+      @if (requests().length) {
+        <section aria-labelledby="requests-heading" class="flex flex-col gap-3">
+          <h2 id="requests-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">Demandes · {{ requestsToAnswer() }}</h2>
+          @for (order of requests(); track order.orderId()) {
+            <mm-request-ticket [marketId]="marketId()" [order]="order" />
           }
         </section>
       }
-      @if (ordersToHandOver().length) {
-        <section aria-labelledby="orders-to-hand-over-heading" class="flex flex-col gap-2">
-          <h2 id="orders-to-hand-over-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À remettre@if (ordersAwaitingHandOver()) { · {{ ordersAwaitingHandOver() }}}</h2>
-          @for (order of ordersToHandOver(); track order.number()) {
-            <mm-order-card [marketId]="marketId()" [order]="order" />
+      @if (preparation().tickets().length) {
+        <section aria-labelledby="to-prepare-heading" class="mt-4 flex flex-col gap-3">
+          <h2 id="to-prepare-heading" class="mt-2 text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
+          @for (order of preparation().tickets(); track order.orderId()) {
+            <mm-order-ticket [marketId]="marketId()" [order]="order" />
           }
         </section>
       }
-      @if (handedOverOrders().length) {
-        <section aria-labelledby="handed-over-heading">
+      @if (preparation().readyOrders().length) {
+        <section aria-labelledby="ready-heading" class="mt-4 flex flex-col gap-3">
+          <h2 id="ready-heading" class="mt-2 text-sm font-bold tracking-wide text-success uppercase">Prêtes · {{ preparation().readyOrders().length }} · en attente du client</h2>
+          @for (order of preparation().readyOrders(); track order.orderId()) {
+            <mm-ready-order [marketId]="marketId()" [order]="order" />
+          }
+        </section>
+      }
+      @if (handedOver().length) {
+        <section aria-labelledby="handed-over-heading" class="mt-4">
           <details>
             <summary class="mt-2 cursor-pointer text-muted">
-              <h2 id="handed-over-heading" class="inline text-sm font-bold tracking-wide uppercase">Remises · {{ handedOverOrders().length }}</h2>
+              <h2 id="handed-over-heading" class="inline text-sm font-bold tracking-wide uppercase">Remises · {{ handedOver().length }}</h2>
             </summary>
-            <div class="mt-2 flex flex-col gap-2">
-              @for (order of handedOverOrders(); track order.number()) {
-                <mm-order-card [marketId]="marketId()" [order]="order" />
+            <div class="mt-3 divide-y divide-line rounded-2xl bg-surface px-4 shadow-soft">
+              @for (order of handedOver(); track order.orderId()) {
+                <mm-handed-over-order class="py-3" [order]="order" />
               }
             </div>
           </details>
@@ -53,20 +66,16 @@ import { OrderCard } from './order-card';
 })
 export class TodaysOrders {
   private readonly orders = inject(OrdersFacade);
+  private readonly markedReady = inject(ReadyOrders);
 
   readonly marketId = input.required<string>();
 
   private readonly today = computed(() => this.orders.today(this.marketId()));
   protected readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly newOrders = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer() || (order.awaitsDismissal() && !order.wasAccepted())));
-  protected readonly ordersAwaitingAnswer = computed(() => this.listedOrders().filter((order) => order.awaitsAnswer()).length);
-  protected readonly ordersToHandOver = computed(() => [
-    ...this.listedOrders().filter((order) => order.isPaid()),
-    ...this.listedOrders().filter((order) => order.awaitsPayment()),
-    ...this.listedOrders().filter((order) => order.awaitsDismissal() && order.wasAccepted()),
-  ]);
-  protected readonly ordersAwaitingHandOver = computed(() => this.listedOrders().filter((order) => order.awaitsHandOver()).length);
-  protected readonly handedOverOrders = computed(() =>
+  protected readonly requests = computed(() => this.listedOrders().filter((order) => order.isToAnswer() || order.holdsARefusal() || order.fellThroughUnanswered()));
+  protected readonly requestsToAnswer = computed(() => this.requests().filter((order) => order.isToAnswer()).length);
+  protected readonly preparation = computed(() => Preparation.of(this.listedOrders(), this.markedReady));
+  protected readonly handedOver = computed(() =>
     this.listedOrders()
       .filter((order) => order.wasCollected())
       .sort((order, other) => order.newestHandedOverFirst(other)),
