@@ -184,7 +184,7 @@ describe('MarketSchedules', () => {
     expect(first.request.body.market.id).not.toBe(second.request.body.market.id);
   });
 
-  it('adds the new schedule after those already held', () => {
+  it('adds the new schedule after those already loaded', () => {
     seedOneSchedule();
 
     facade.registerSchedule(content);

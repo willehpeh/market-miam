@@ -20,7 +20,7 @@ describe('StripeEventDestinations on FakeStripe', () => {
     exporter.reset();
     stripe = new FakeStripe();
     destinations = new StripeEventDestinations(new StripeApi(new Url(await stripe.start()), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
-    stripe.holdsEventDestination(DESTINATION.value());
+    stripe.addEventDestination(DESTINATION.value());
   });
 
   afterEach(async () => {

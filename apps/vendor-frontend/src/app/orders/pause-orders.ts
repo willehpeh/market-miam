@@ -32,13 +32,13 @@ import { PauseLength } from './pause-length';
               @if (length().lastsToTheEnd()) {
                 reprise à la fin du marché
               } @else {
-                reprise toute seule à {{ length().resumesAt() }}
+                reprise automatique à {{ length().resumesAt() }}
               }
             </p>
           </div>
           <label class="choice">
             <input type="radio" name="pause-length" [checked]="untilResumed()" (change)="untilResumed.set(true)" />
-            Jusqu’à ce que je reprenne
+            Reprise manuelle
           </label>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">

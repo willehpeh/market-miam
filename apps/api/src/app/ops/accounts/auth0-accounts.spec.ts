@@ -97,14 +97,14 @@ describe('Auth0Accounts', () => {
     await expect(directory.all()).resolves.toEqual([]);
   });
 
-  it('contains an address an account holds, asking Auth0 for that address alone', async () => {
+  it('contains an account’s address, asking Auth0 for that address alone', async () => {
     auth0.users = [{ connection: 'email', email: 'owner@acme.test', app_metadata: { vendorId: 'acme-bakery' } }];
 
     expect(await accounts().contains(new SignInAddress('Owner@ACME.test'))).toBe(true);
     expect(auth0.userPages).toEqual([]);
   });
 
-  it('does not contain an address no account holds', async () => {
+  it('does not contain an address no account has', async () => {
     auth0.users = [{ connection: 'email', email: 'owner@acme.test' }];
 
     expect(await accounts().contains(new SignInAddress('marie@example.com'))).toBe(false);
@@ -118,18 +118,18 @@ describe('Auth0Accounts', () => {
     await expect(accounts().contains(new SignInAddress('marie,dupont@example.com'))).rejects.toThrow(InvalidEmailError);
   });
 
-  it('fails when Auth0 refuses to say who holds an address', async () => {
+  it('fails when Auth0 refuses to say who has an address', async () => {
     auth0.lookupStatus = 503;
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/503/);
   });
 
-  it("names Auth0's error code when it refuses to say who holds an address", async () => {
+  it("names Auth0's error code when it refuses to say who has an address", async () => {
     auth0.lookupStatus = 403;
     auth0.lookupErrorCode = 'insufficient_scope';
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(
-      'Auth0 refused to say who holds an address: 403 insufficient_scope',
+      'Auth0 refused to say who has an address: 403 insufficient_scope',
     );
   });
 

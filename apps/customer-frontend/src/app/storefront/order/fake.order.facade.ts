@@ -3,16 +3,16 @@ import { Cancellation, FollowedOrder, NOT_YET_KNOWN, OrderAddress } from './orde
 import { OrderFacade } from './order.facade';
 
 export class FakeOrderFacade implements OrderFacade {
-  private readonly held = signal<FollowedOrder>(NOT_YET_KNOWN);
-  readonly followed = this.held.asReadonly();
+  private readonly current = signal<FollowedOrder>(NOT_YET_KNOWN);
+  readonly followed = this.current.asReadonly();
   private readonly cancelling = signal<Cancellation>('idle');
   readonly cancellation = this.cancelling.asReadonly();
   private readonly addresses: OrderAddress[] = [];
   private leaves = 0;
   private cancels = 0;
 
-  holding(order: FollowedOrder): this {
-    this.held.set(order);
+  with(order: FollowedOrder): this {
+    this.current.set(order);
     return this;
   }
 

@@ -90,13 +90,13 @@ describe('QrCodeScreen', () => {
     await waitFor(() => expect(page.downloadButton()).toBeEnabled());
   });
 
-  it('holds the button while the file is being prepared', async () => {
+  it('disables the button while the file is being prepared', async () => {
     const storefront = new FakeStorefrontFacade();
     const exports = new FakeQrCodeExport();
     const page = await QrCodeScreenPageObject.render({ storefront, exports });
     storefront.view.set(published);
     page.detectChanges();
-    exports.holding = true;
+    exports.answersLater = true;
 
     page.download();
 
@@ -183,13 +183,13 @@ describe('QrCodeScreen', () => {
     await waitFor(() => expect(page.alert()).toHaveTextContent(/n.a pas pu être préparée/i));
   });
 
-  it('holds both actions while the sheet is being prepared, naming the one in progress', async () => {
+  it('disables both actions while the sheet is being prepared, naming the one in progress', async () => {
     const storefront = new FakeStorefrontFacade();
     const exports = new FakeQrCodeExport();
     const page = await QrCodeScreenPageObject.render({ storefront, exports });
     storefront.view.set(published);
     page.detectChanges();
-    exports.holding = true;
+    exports.answersLater = true;
 
     page.share();
 

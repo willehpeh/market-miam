@@ -6,15 +6,17 @@ import { DishTally } from './dish-tally';
 import { IncomingRequest } from './incoming-request';
 import { MinutesLeft } from './minutes-left';
 import { HandedOverOrders } from './handed-over-orders';
-import { PaymentPill } from './payment-pill';
+import { Preparation } from './preparation';
+import { ReadyOrder } from './ready-order';
 import { OrderEnding } from './order-ending';
+import { ReadyOrders } from './ready-orders';
 import { Now } from '../core/now';
 
 @Component({
   selector: 'mm-counter-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HandedOverOrders, IncomingRequest, MinutesLeft, OrderEnding, OrderTicket, PaymentPill],
-  host: { class: 'relative flex min-h-0 grow' },
+  imports: [HandedOverOrders, IncomingRequest, MinutesLeft, OrderEnding, OrderTicket, ReadyOrder],
+  host: { class: 'relative flex min-h-0 min-w-0 grow' },
   template: `
     <aside class="flex w-64 shrink-0 flex-col gap-6 overflow-y-auto border-r border-line bg-surface p-5">
       <section aria-labelledby="requests-heading">
@@ -27,10 +29,10 @@ import { Now } from '../core/now';
               <button type="button" class="quiet border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
             </li>
           }
-          @for (order of answered(); track order.orderId()) {
+          @for (order of justRefused(); track order.orderId()) {
             <li class="flex items-center gap-3 px-5 py-2">
               <span class="w-10 shrink-0 text-2xl font-bold text-ink tabular-nums">{{ order.number() }}</span>
-              <span class="grow font-bold text-ink">{{ order.holdsAnAccept() ? 'Acceptée' : 'Refusée' }}</span>
+              <span class="grow font-bold text-ink">Refusée</span>
               <button type="button" class="quiet" (click)="orders.takeBack(order.orderId())">Annuler</button>
             </li>
           }
@@ -51,7 +53,7 @@ import { Now } from '../core/now';
               </button>
             </li>
           } @empty {
-            @if (!answered().length) {
+            @if (!justRefused().length) {
               <li class="px-5 py-2 text-sm text-ink-soft">Aucune en attente</li>
             }
           }
@@ -85,17 +87,17 @@ import { Now } from '../core/now';
     }
     <div class="flex min-w-0 grow flex-col gap-6 overflow-y-auto p-6">
       <section aria-labelledby="to-prepare-heading">
-        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ toPrepare().length }}</h2>
+        <h2 id="to-prepare-heading" class="text-sm font-bold tracking-wide text-muted uppercase">À préparer · {{ preparation().toPrepare().length }}</h2>
         <div class="mt-3 grid grid-cols-2 items-start gap-4 min-[1180px]:grid-cols-3">
-          @for (order of tickets(); track order.orderId()) {
-            <mm-order-ticket [marketId]="marketId()" [order]="order" (ready)="markReady(order)" />
+          @for (order of preparation().tickets(); track order.orderId()) {
+            <mm-order-ticket [marketId]="marketId()" [order]="order" />
           }
         </div>
-        @if (!onTheBoard().length) {
+        @if (preparation().isEmpty()) {
           <p role="status" class="py-24 text-center text-lg text-ink-soft">Le stand est ouvert. Les commandes acceptées s’affichent ici.</p>
         }
       </section>
-      @if (readyOrders().length) {
+      @if (preparation().readyOrders().length) {
         <section aria-labelledby="ready-heading" class="contents">
           <h2 id="ready-heading" class="sticky -bottom-6 -mx-6 -mb-3 border-t border-line bg-canvas px-6">
             <button
@@ -103,27 +105,12 @@ import { Now } from '../core/now';
               class="min-h-11 w-full justify-start bg-transparent p-0 text-sm font-bold tracking-wide text-success uppercase shadow-none hover:bg-transparent"
               (click)="readyRows.scrollIntoView({ behavior: 'smooth' })"
             >
-              Prêtes · {{ readyOrders().length }} · en attente du client
+              Prêtes · {{ preparation().readyOrders().length }} · en attente du client
             </button>
           </h2>
           <div #readyRows class="flex flex-col gap-2">
-            @for (order of readyOrders(); track order.orderId()) {
-              <article class="flex items-center gap-4 rounded-card border-2 border-success bg-surface px-4 py-2">
-                <span class="rounded-pill bg-success px-3 py-1 text-sm font-bold text-white">Prête ✓</span>
-                <h3 class="shrink-0 text-xl font-bold text-ink">
-                  n° {{ order.number() }}
-                  @if (order.customerName(); as name) {
-                    · {{ name }}
-                  }
-                </h3>
-                <p class="min-w-0 grow truncate text-ink-soft">
-                  @for (line of order.lines(); track $index) {
-                    {{ line.quantity }} × {{ line.name }}{{ $last ? '' : ' · ' }}
-                  }
-                </p>
-                <mm-payment-pill [order]="order" />
-                <button type="button" class="min-h-11 bg-transparent p-0 text-base font-bold text-ink-soft underline underline-offset-2 shadow-none hover:bg-transparent hover:text-ink" (click)="takeBack(order)">Annuler</button>
-              </article>
+            @for (order of preparation().readyOrders(); track order.orderId()) {
+              <mm-ready-order [marketId]="marketId()" [order]="order" />
             }
           </div>
         </section>
@@ -133,23 +120,16 @@ import { Now } from '../core/now';
 })
 export class CounterBoard {
   protected readonly orders = inject(OrdersFacade);
+  private readonly markedReady = inject(ReadyOrders);
   protected readonly now = inject(Now).time();
 
   readonly marketId = input.required<string>();
   readonly busy = input(false);
 
-  private readonly markedReady = signal<string[]>([]);
   private readonly today = computed(() => this.orders.today(this.marketId()));
   private readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
-  protected readonly onTheBoard = computed(() =>
-    this.listedOrders()
-      .filter((order) => order.awaitsHandOver() || order.fellThroughOnceAccepted())
-      .sort((order, other) => order.oldestAcceptedFirst(other)),
-  );
-  protected readonly readyOrders = computed(() => this.onTheBoard().filter((order) => order.awaitsHandOver() && this.isReady(order)));
-  protected readonly tickets = computed(() => this.onTheBoard().filter((order) => !this.readyOrders().includes(order)));
-  protected readonly toPrepare = computed(() => this.tickets().filter((order) => order.awaitsHandOver()));
-  protected readonly leftToPrepare = computed(() => DishTally.of(this.toPrepare()));
+  protected readonly preparation = computed(() => Preparation.of(this.listedOrders(), this.markedReady));
+  protected readonly leftToPrepare = computed(() => DishTally.of(this.preparation().toPrepare()));
   protected readonly fallenRequests = computed(() => this.listedOrders().filter((order) => order.fellThroughUnanswered()));
 
   protected readonly requests = computed(() =>
@@ -157,7 +137,7 @@ export class CounterBoard {
       .filter((order) => order.isToAnswer())
       .sort((order, other) => order.oldestFirst(other)),
   );
-  protected readonly answered = computed(() => this.listedOrders().filter((order) => order.isHeld()));
+  protected readonly justRefused = computed(() => this.listedOrders().filter((order) => order.refusalIsUnsent()));
   private readonly leftForLater = signal<string[]>([]);
   private readonly askedFor = signal<string | undefined>(undefined);
   protected readonly incoming = computed(() => {
@@ -178,17 +158,5 @@ export class CounterBoard {
   protected answerLater(order: ListedOrder): void {
     this.leftForLater.update((later) => [...later, order.orderId()]);
     this.askedFor.set(undefined);
-  }
-
-  protected markReady(order: ListedOrder): void {
-    this.markedReady.update((ready) => [...ready, order.orderId()]);
-  }
-
-  protected takeBack(order: ListedOrder): void {
-    this.markedReady.update((ready) => ready.filter((orderId) => orderId !== order.orderId()));
-  }
-
-  private isReady(order: ListedOrder): boolean {
-    return this.markedReady().includes(order.orderId());
   }
 }

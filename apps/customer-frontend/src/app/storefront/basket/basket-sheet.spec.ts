@@ -231,7 +231,7 @@ describe('BasketSheet', () => {
     expect(basket.customerName()).toBe('Léa');
   });
 
-  it('opens on the first name the basket holds, the CGV box unticked', async () => {
+  it('opens on the first name in the basket, the CGV box unticked', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
     basket.nameCustomer('Léa');

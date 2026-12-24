@@ -10,17 +10,21 @@ export const LoadStorefrontFailure = createAction('[Storefront] Load Storefront 
 
 export interface StorefrontState {
   view: StorefrontViewModel | null;
+  awaited: boolean;
 }
 
 export const initialState: StorefrontState = {
   view: null,
+  awaited: false,
 };
 
 export const storefrontFeature = createFeature({
   name: 'storefront',
   reducer: createReducer<StorefrontState>(
     initialState,
-    on(LoadStorefrontSuccess, (state, { view }): StorefrontState => ({ ...state, view })),
+    on(LoadStorefront, (state): StorefrontState => ({ ...state, awaited: true })),
+    on(LoadStorefrontSuccess, (state, { view }): StorefrontState => ({ ...state, view, awaited: false })),
+    on(LoadStorefrontFailure, (state): StorefrontState => ({ ...state, awaited: false })),
   ),
   extraSelectors: ({ selectView }) => ({
     selectFeaturedMarket: createSelector(selectView, featuredMarket),

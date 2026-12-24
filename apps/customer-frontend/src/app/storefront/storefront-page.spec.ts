@@ -290,17 +290,35 @@ describe('StorefrontPage', () => {
   // The day's menu is browsable like the carte, not a price list: same cards, same sheet.
   // Only the featured card goes this far — repeating full cards for every upcoming market
   // would bury the page.
-  it('says on a dish\'s row how many the basket holds, and nothing on a dish it does not hold', async () => {
+  it('says on a dish\'s row how many are in the basket, with no count on a dish not in it', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
 
     const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true), basket);
 
     expect(page.dish('Bœuf bourguignon')).toHaveAccessibleDescription(/2/);
+    expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription(/\d/);
+  });
+
+  it('offers, on the row of a dish not in the basket, to add it while the storefront takes orders', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(true));
+
+    expect(page.dish('Tarte tatin')).toHaveAccessibleDescription();
+  });
+
+  it('offers nothing to add on the row of a dish sold out', async () => {
+    const page = await open(ACME_SOLD_OUT_OF_BOURGUIGNON, new FakeOrderingFacade(true));
+
+    expect(page.dish('Bœuf bourguignon')).not.toHaveAccessibleDescription();
+  });
+
+  it('offers nothing to add on a dish’s row while the storefront takes no orders', async () => {
+    const page = await open(ACME_LIVE_AT_SAINT_ANTOINE, new FakeOrderingFacade(false));
+
     expect(page.dish('Tarte tatin')).not.toHaveAccessibleDescription();
   });
 
-  it('leads to the basket from beside the menu once it holds a dish', async () => {
+  it('leads to the basket from beside the menu once a dish is in it', async () => {
     const basket = basketFor(ACME_LIVE_AT_SAINT_ANTOINE);
     basket.add({ itemId: 'item-1', quantity: 2 });
 
@@ -701,7 +719,7 @@ describe('StorefrontPage', () => {
     expect(basket.lines().map((line) => line.basketLine())).toEqual([{ itemId: 'pizza', quantity: 1, variantId: 'pepperoni-id' }]);
   });
 
-  it('says how many of a format the basket holds, under its name', async () => {
+  it('says how many of a format are in the basket, under its name', async () => {
     const basket = basketFor(ACME_LIVE_WITH_PIZZA_BY_FORMAT);
     basket.add({ itemId: 'pizza', quantity: 2, variantId: 'margherita-id' });
     const page = await open(ACME_LIVE_WITH_PIZZA_BY_FORMAT, new FakeOrderingFacade(true), basket);

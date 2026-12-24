@@ -2,3 +2,7 @@
 @import "tailwindcss" source("..");
 @import "../../../packages/design-system/fonts.css";
 @import "../../../packages/design-system/theme.css";
+
+html {
+  touch-action: manipulation;
+}

@@ -73,7 +73,7 @@ describe('Storefront', () => {
 
   // The sign-in asks first and the screens after it ask again, so only an unknown storefront
   // is fetched: a re-GET could put a projection that lags a save back over it.
-  it('does not ask again once it holds the storefront', () => {
+  it('does not ask again once it has the storefront', () => {
     facade.load();
     httpCtrl.expectOne('/api/storefront').flush(ACME);
 
@@ -219,7 +219,7 @@ describe('Storefront', () => {
     expect(facade.saved()).toBe(true);
   });
 
-  it('holds a save made before the storefront has loaded, with a new storefront\'s defaults', () => {
+  it('keeps a save made before the storefront has loaded, with a new storefront\'s defaults', () => {
     facade.save('La Table de Margaux', 'Cuisine de marché', '06 12 34 56 78');
     httpCtrl.expectOne('/api/storefront').flush(null);
 

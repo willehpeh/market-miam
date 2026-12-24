@@ -148,7 +148,7 @@ describe('MarketPrices', () => {
   });
 
   // A second GET would land after the patch and put the lagging projection back over it.
-  it('does not refetch a set it already holds', () => {
+  it('does not refetch a set it already has', () => {
     facade.load();
     httpCtrl.expectOne('/api/market-prices').flush({ markets });
 

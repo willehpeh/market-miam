@@ -25,7 +25,7 @@ export class FakeCatalogueFacade implements CatalogueFacade {
   retiredItem: string | undefined;
 
   // The dishes the catalogue holds, as the API answers them.
-  holding(...views: CatalogueItemView[]): void {
+  with(...views: CatalogueItemView[]): void {
     this.items.set(views.map((view) => new Dish(view)));
   }
 
@@ -69,6 +69,6 @@ export class FakeCatalogueFacade implements CatalogueFacade {
 // A catalogue that has already loaded these dishes.
 export function catalogueOf(...items: CatalogueItemView[]): FakeCatalogueFacade {
   const catalogue = new FakeCatalogueFacade();
-  catalogue.holding(...items);
+  catalogue.with(...items);
   return catalogue;
 }

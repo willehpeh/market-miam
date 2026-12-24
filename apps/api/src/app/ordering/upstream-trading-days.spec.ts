@@ -137,6 +137,6 @@ describe('Trading days, from Market Days’ live day and the vendor’s VAT regi
 
     day.pause(orders, NOON, new PauseUntilResumed());
 
-    expect(orders.holdsAt(NOON)).toBe(true);
+    expect(orders.isPausedAt(NOON)).toBe(true);
   });
 });

@@ -296,7 +296,7 @@ describe('AddSchedule', () => {
 
     const ordersAt = (marketId: string) => {
       const orders = new FakeOrdersFacade();
-      orders.holding(marketId, [listedOrder({ number: 12, state: 'paid' }), listedOrder({ orderId: 'o14', number: 14 })]);
+      orders.with(marketId, [listedOrder({ number: 12, state: 'paid' }), listedOrder({ orderId: 'o14', number: 14 })]);
       return orders;
     };
 
@@ -313,7 +313,7 @@ describe('AddSchedule', () => {
       expect(page.querySaveStripeButton()).toBeInTheDocument();
     });
 
-    it('leaves Enregistrer live while only another market holds orders today', async () => {
+    it('leaves Enregistrer live while only another market has orders today', async () => {
       const page = await AddSchedulePageObject.render({ markets: schedulesOf(existing), orders: ordersAt('market-2'), scheduleId: 'schedule-1' });
 
       expect(page.saveButton()).toBeEnabled();

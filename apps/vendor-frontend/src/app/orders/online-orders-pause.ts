@@ -9,7 +9,7 @@ const PARIS_TIME = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', 
 export class OnlineOrdersPause {
   constructor(private readonly view: OnlineOrdersPauseView) {}
 
-  holdsAt(time: string): boolean {
+  isPausedAt(time: string): boolean {
     switch (this.view.kind) {
       case 'timed':
         return this.endsAt(this.view.until) > time;

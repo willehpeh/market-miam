@@ -284,7 +284,7 @@ export class AddSchedule {
     this.attempt.flags(this.fields.codePostal(), (tried) => tried.market.codePostal),
   );
 
-  private readonly daysAsTried = computed(() => this.attempt.holds(this.days(), (tried) => tried.days));
+  private readonly daysAsTried = computed(() => this.attempt.matches(this.days(), (tried) => tried.days));
 
   protected readonly noDayFlagged = computed(() => this.daysAsTried() && this.days().length === 0);
 

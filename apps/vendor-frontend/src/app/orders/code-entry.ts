@@ -6,7 +6,7 @@ export type OutcomeWithAnOrder = 'collected' | 'already-collected' | 'refunded' 
 
 export type CodeAnswer =
   | { outcome: OutcomeWithAnOrder; order: FoundOrder }
-  | { outcome: 'unmatched' | 'too-many' | 'unsent' };
+  | { outcome: 'unmatched' | 'too-many' | 'failed-to-send' };
 
 export type CodeEntry = { code: string } & CodeAnswer;
 
@@ -21,9 +21,5 @@ export class AnsweredCode {
 
   found(): FoundByCode | undefined {
     return 'order' in this.entry ? { outcome: this.entry.outcome, order: this.entry.order } : undefined;
-  }
-
-  keepsDigits(): boolean {
-    return this.found() === undefined;
   }
 }

@@ -12,12 +12,12 @@ export class Attempt<Tried> {
     return this.tried() !== null;
   }
 
-  holds<Value>(value: Value, read: (tried: Tried) => Value | undefined): boolean {
+  matches<Value>(value: Value, read: (tried: Tried) => Value | undefined): boolean {
     const tried = this.tried();
     return tried !== null && read(tried) === value;
   }
 
   flags(field: FieldState<string>, read: (tried: Tried) => string | undefined): boolean {
-    return field.invalid() && this.holds(field.value(), read);
+    return field.invalid() && this.matches(field.value(), read);
   }
 }

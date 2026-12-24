@@ -1,4 +1,4 @@
-import { render, RenderResult, screen, within } from '@testing-library/angular';
+import { fireEvent, render, RenderResult, screen, within } from '@testing-library/angular';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { PageObject } from '../core/page-object';
 import { LiveScreen } from './live-screen';
@@ -81,15 +81,19 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   ordersPanel(): HTMLElement {
-    return screen.getByRole('tabpanel', { name: /commandes/i });
+    return screen.getByRole('region', { name: 'Commandes' });
   }
 
-  ordersToHandOver(): HTMLElement {
-    return screen.getByRole('region', { name: /à remettre/i });
+  queryOrdersPanel(): HTMLElement | null {
+    return screen.queryByRole('region', { name: 'Commandes' });
   }
 
-  queryOrdersToHandOver(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /à remettre/i });
+  ordersToPrepare(): HTMLElement {
+    return screen.getByRole('region', { name: /^à préparer/i });
+  }
+
+  queryOrdersToPrepare(): HTMLElement | null {
+    return screen.queryByRole('region', { name: /^à préparer/i });
   }
 
   handedOver(): HTMLElement {
@@ -157,11 +161,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryDismissButton(order: HTMLElement): HTMLElement | null {
-    return within(order).queryByRole('button', { name: 'J’ai compris' });
+    return within(order).queryByRole('button', { name: 'Vu' });
   }
 
   dismiss(order: HTMLElement): this {
-    return this.press(within(order).getByRole('button', { name: 'J’ai compris' }));
+    return this.press(within(order).getByRole('button', { name: 'Vu' }));
   }
 
   accept(order: HTMLElement): this {
@@ -260,11 +264,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
   }
 
   queryBoard(): HTMLElement | null {
-    return screen.queryByRole('region', { name: /^à préparer/i });
+    return this.queryOrdersToPrepare();
   }
 
   board(): HTMLElement {
-    return screen.getByRole('region', { name: /^à préparer/i });
+    return this.ordersToPrepare();
   }
 
   tickets(): HTMLElement[] {
@@ -313,10 +317,6 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(this.requestRow(orderNumber));
   }
 
-  acknowledge(order: HTMLElement): this {
-    return this.press(within(order).getByRole('button', { name: 'Vu' }));
-  }
-
   dishesButton(): HTMLElement {
     return screen.getByRole('button', { name: /^plats/i });
   }
@@ -327,6 +327,10 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   dishesDrawer(): HTMLElement {
     return screen.getByRole('dialog', { name: /^plats/i });
+  }
+
+  queryDishesDrawer(): HTMLElement | null {
+    return screen.queryByRole('dialog', { name: /^plats/i });
   }
 
   closeDishes(): this {
@@ -349,12 +353,17 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(screen.getByRole('button', { name: 'Autres actions' }));
   }
 
-  ordersTab(): HTMLElement {
-    return screen.getByRole('tab', { name: /commandes/i });
+  touchTheBoard(): this {
+    fireEvent.pointerDown(this.board());
+    return this;
   }
 
-  openDishesTab(): this {
-    return this.press(screen.getByRole('tab', { name: /plats/i }));
+  ordersButton(): HTMLElement {
+    return within(this.dishesDrawer()).getByRole('button', { name: /^commandes/i });
+  }
+
+  backToTheOrders(): this {
+    return this.press(this.ordersButton());
   }
 
   retryButton(): HTMLElement {
@@ -501,11 +510,11 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
 
   queryPauseUntilResumed(): HTMLElement | null {
     const sheet = this.queryPauseSheet();
-    return sheet && within(sheet).queryByRole('radio', { name: 'Jusqu’à ce que je reprenne' });
+    return sheet && within(sheet).queryByRole('radio', { name: 'Reprise manuelle' });
   }
 
   pauseUntilResumed(): this {
-    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Jusqu’à ce que je reprenne' }));
+    return this.press(within(this.pauseSheet()).getByRole('radio', { name: 'Reprise manuelle' }));
   }
 
   cancelPause(): this {

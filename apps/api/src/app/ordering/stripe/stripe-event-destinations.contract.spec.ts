@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 eventDestinationsContract('StripeEventDestinations on FakeStripe', () => {
-  stripe.holdsEventDestination('ed_test_payments', ['v1.checkout.session.completed']);
+  stripe.addEventDestination('ed_test_payments', ['v1.checkout.session.completed']);
   return {
     destinations: new StripeEventDestinations(api),
     destination: new EventDestinationId('ed_test_payments'),

@@ -28,7 +28,7 @@ export class FakeAssignmentFacade implements AssignmentFacade {
   }
 
   answerLater(): void {
-    this.answers.holdBack();
+    this.answers.delay();
   }
 
   answer(): void {

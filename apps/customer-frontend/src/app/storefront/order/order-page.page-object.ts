@@ -99,7 +99,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
 
 export function storefrontNamed(name: string, upcomingMarkets: MarketViewModel[] = []): FakeStorefrontFacade {
   const storefront = new FakeStorefrontFacade();
-  storefront.holding({
+  storefront.with({
     status: 'published',
     editeur: null,
     vatExempt: false,

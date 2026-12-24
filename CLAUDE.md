@@ -184,7 +184,7 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 - **A command answers its outcome** when it has more than one legitimate outcome and one of them is recorded, rather
   than throwing after the record (`EnterCode` answers `CodeEntry`).
 - **Events are named in the past tense, for what happened** (`OrderRefundedInFull`, not `RefundOrder`). Say
-  encrypt/decrypt, never seal, in code, docs and replies.
+  encrypt/decrypt, never seal, in code, docs and replies. *Hold* is only a domain term, a payment's hold on a card.
 - **Test doubles say what they are.** A fake, which works, is `InMemory…` in a package or `Fake…` in an app, and
   may offer read-back methods for what it holds; a stub, which only answers, is `Stub…` named for the type it stands
   in for, as `StubEvents` is. A spy, which records how it was called, is the exception: only where the requirement

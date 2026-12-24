@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { Orders } from './orders';
-import { HeldAnswer, ListedOrderView } from './listed-order';
+import { ListedOrderView, UnsentAnswer } from './listed-order';
 import { CodeAnswer } from './code-entry';
 import { OnlineOrdersPauseView } from './online-orders-pause';
 import { environment } from '../../environments/environment';
@@ -15,7 +15,7 @@ export class HttpOrders implements Orders {
     return this.http.get<ListedOrderView[]>(`${environment.apiBaseUrl}/api/orders/today`, { params: { market: marketId } });
   }
 
-  send(marketId: string, orderId: string, answer: HeldAnswer): Observable<void> {
+  send(marketId: string, orderId: string, answer: UnsentAnswer): Observable<void> {
     return this.http.post<void>(`${environment.apiBaseUrl}/api/orders/today/${marketId}/${orderId}/${answer}`, null);
   }
 

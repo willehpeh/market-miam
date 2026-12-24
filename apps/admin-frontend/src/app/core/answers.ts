@@ -1,10 +1,10 @@
 export class Answers {
   private send = (answer: () => void): void => answer();
-  private held: (() => void) | undefined;
+  private delayed: (() => void) | undefined;
 
-  holdBack(): void {
+  delay(): void {
     this.send = (answer) => {
-      this.held = answer;
+      this.delayed = answer;
     };
   }
 
@@ -13,8 +13,8 @@ export class Answers {
   }
 
   release(): void {
-    const answer = this.held;
-    this.held = undefined;
+    const answer = this.delayed;
+    this.delayed = undefined;
     answer?.();
   }
 }

@@ -103,14 +103,21 @@ import { PricedLine } from './priced-line';
       </ng-template>
       <ng-template appSheetActions>
         @if (ordering.paused(); as pause) {
-          <p id="paused" class="mb-3 rounded-field border border-line bg-surface px-4 py-3 text-sm text-ink">
-            @if (pause.resumesAt; as time) {
-              {{ storefront()?.name }} a mis les commandes en ligne en pause jusqu'à {{ time }}.
-            } @else {
-              {{ storefront()?.name }} a mis les commandes en ligne en pause pour le moment.
-            }
-            Gardez votre panier : vous pourrez commander à la reprise.
-          </p>
+          <div id="paused" class="mb-3 flex items-start gap-3 rounded-field border-2 border-warn bg-warn-soft px-4 py-3 text-ink">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true" class="shrink-0 text-warn">
+              <path d="M9 5v14M15 5v14" />
+            </svg>
+            <div>
+              <p class="text-base font-bold">
+                @if (pause.resumesAt; as time) {
+                  Commandes en pause jusqu’à {{ time }}
+                } @else {
+                  Commandes en pause
+                }
+              </p>
+              <p class="mt-1 text-sm">Gardez votre panier : vous pourrez commander à la reprise.</p>
+            </div>
+          </div>
         }
         <button
           type="submit"

@@ -126,7 +126,7 @@ describe('Legal identity', () => {
   });
 
   // The projection lags the PUT, so a reload could 404 and take the saved identity back.
-  it('holds the saved identity without asking the API again', () => {
+  it('keeps the saved identity without asking the API again', () => {
     facade.save(IDENTITY);
     httpCtrl.expectOne('/api/legal-identity').flush(null);
 

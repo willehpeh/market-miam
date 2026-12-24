@@ -52,7 +52,7 @@ describe('Accept Order', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('refuses to accept an order the book doesn’t hold, recording nothing', async () => {
+  it('refuses to accept an order not in the book, recording nothing', async () => {
     given(orderPlaced());
 
     await expect(acceptAt('2026-11-21T11:45:00.000Z', 'another-order-id')).rejects.toThrow(UnknownOrderError);

@@ -207,7 +207,7 @@ describe('CatalogueView', () => {
     })
   });
 
-  it('holds the usual VAT rate, and the rate of each dish that differs from it', async () => {
+  it('has the usual VAT rate, and the rate of each dish that differs from it', async () => {
     const { first, second, vendorId } = givenTwoItems(given);
     given(vatRatesSet(550, { [second.itemId]: 1000 }));
 

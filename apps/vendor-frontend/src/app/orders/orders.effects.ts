@@ -7,7 +7,7 @@ import { Orders } from './orders';
 import { OrderSound } from './order-sound';
 import { CodeSound } from './code-sound';
 import { ErrorRaised } from '../core/notifications/notifications.state';
-import { AnswerRefused, AnswerTaken, AnswerUnsent, CodeAnswered, EnterCode, HandOverUnsent, HandOverWithoutCode, HoldAnswer, TakeBackAnswer, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, PauseOnlineOrders, ResumeOnlineOrders, ordersFeature } from './orders.state';
+import { AnswerFailedToSend, AnswerRefused, AnswerTaken, CodeAnswered, DelayAnswer, EnterCode, HandOverFailedToSend, HandOverWithoutCode, LoadOnlineOrdersPause, LoadOnlineOrdersPauseFailure, LoadOnlineOrdersPauseSuccess, LoadTodaysOrders, LoadTodaysOrdersFailure, LoadTodaysOrdersSuccess, ordersFeature, PauseOnlineOrders, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
 
 const SECONDS_BETWEEN_SOUNDS = 30;
 
@@ -48,16 +48,16 @@ export class OrdersEffects {
     { dispatch: false },
   );
 
-  sendHeldAnswer$ = createEffect(() =>
+  sendUnsentAnswer$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HoldAnswer),
+      ofType(DelayAnswer),
       mergeMap(({ marketId, orderId, answer }) =>
         timer(5000).pipe(
           takeUntil(this.actions$.pipe(ofType(TakeBackAnswer), filter((takenBack) => takenBack.orderId === orderId))),
           switchMap(() => this.orders.send(marketId, orderId, answer)),
           map(() => AnswerTaken({ orderId, answer })),
           catchError((error: HttpErrorResponse) =>
-            of(error.status === 409 ? AnswerRefused({ orderId, refused: error.error.refused }) : AnswerUnsent({ orderId })),
+            of(error.status === 409 ? AnswerRefused({ orderId, refused: error.error.refused }) : AnswerFailedToSend({ orderId })),
           ),
         ),
       ),
@@ -70,7 +70,7 @@ export class OrdersEffects {
       mergeMap(({ marketId, orderId }) =>
         this.orders.handOverWithoutCode(marketId, orderId).pipe(
           ignoreElements(),
-          catchError(() => of(HandOverUnsent({ orderId }))),
+          catchError(() => of(HandOverFailedToSend({ orderId }))),
         ),
       ),
     ),
@@ -81,7 +81,7 @@ export class OrdersEffects {
       ofType(EnterCode),
       mergeMap(({ marketId, code }) =>
         this.orders.enterCode(marketId, code).pipe(
-          catchError((error: HttpErrorResponse) => of({ outcome: error.status === 429 ? ('too-many' as const) : ('unsent' as const) })),
+          catchError((error: HttpErrorResponse) => of({ outcome: error.status === 429 ? ('too-many' as const) : ('failed-to-send' as const) })),
           map((answer) => CodeAnswered({ marketId, code, answer })),
         ),
       ),

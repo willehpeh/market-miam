@@ -26,7 +26,7 @@ export class FakeErasureFacade implements ErasureFacade {
   }
 
   answerLater(): void {
-    this.answers.holdBack();
+    this.answers.delay();
   }
 
   answer(): void {

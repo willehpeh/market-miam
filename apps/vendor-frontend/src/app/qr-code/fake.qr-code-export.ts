@@ -8,7 +8,7 @@ export class FakeQrCodeExport implements QrCodeExport {
   shared: QrCodeImage[] = [];
   outcome: 'done' | 'failed' | 'backed-out' = 'done';
   /** When set, `save` and `share` stay pending until `finish()` — for what the screen shows meanwhile. */
-  holding = false;
+  answersLater = false;
   private release: (() => void) | undefined;
 
   canShare(): boolean {
@@ -33,7 +33,7 @@ export class FakeQrCodeExport implements QrCodeExport {
     if (this.outcome === 'failed') {
       return Promise.reject(new Error('export failed'));
     }
-    if (!this.holding) {
+    if (!this.answersLater) {
       return Promise.resolve();
     }
     return new Promise((resolve) => {

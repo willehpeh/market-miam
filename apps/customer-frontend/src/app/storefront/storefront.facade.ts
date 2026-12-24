@@ -3,5 +3,6 @@ import { PublishedStorefrontViewModel, StorefrontViewModel } from './storefront-
 
 export abstract class StorefrontFacade {
   abstract readonly view: Signal<StorefrontViewModel | null>;
+  abstract readonly awaited: Signal<boolean>;
   abstract readonly published: Signal<PublishedStorefrontViewModel | null>;
 }

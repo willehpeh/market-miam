@@ -1,7 +1,7 @@
 import { Euros } from '../../core/euros';
 import { FlatPrice } from '../items/dish-price';
 import { basketFor, FakeBasketFacade } from '../basket/fake.basket.facade';
-import { storefrontOf } from '../fake.storefront.facade';
+import { FakeStorefrontFacade, storefrontOf } from '../fake.storefront.facade';
 import { PublishedStorefrontViewModel, StorefrontViewModel } from '../storefront-view-model';
 import { StorefrontLayoutPageObject } from './storefront-layout.page-object';
 
@@ -53,7 +53,17 @@ describe('StorefrontLayout', () => {
     expect(page.notFoundNotice()).toBeInTheDocument();
   });
 
-  it('shows the basket link, with its dishes and their total, while the basket holds a dish', async () => {
+  it('waits for a storefront still being asked for, never saying it was not found', async () => {
+    const storefront = new FakeStorefrontFacade();
+    storefront.answerLater();
+
+    const page = await StorefrontLayoutPageObject.render({ storefront });
+
+    expect(page.queryNotFoundNotice()).toBeNull();
+    expect(page.queryLoading()).toBeInTheDocument();
+  });
+
+  it('shows the basket link, with its dishes and their total, while a dish is in the basket', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 2 });
 

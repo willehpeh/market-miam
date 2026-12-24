@@ -39,7 +39,7 @@ describe('CgvPage', () => {
   });
 
   function render(view: StorefrontViewModel): HTMLElement {
-    storefront.holding(view);
+    storefront.with(view);
     const fixture = TestBed.createComponent(CgvPage);
     fixture.detectChanges();
     return fixture.nativeElement;

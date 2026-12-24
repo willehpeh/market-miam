@@ -52,7 +52,7 @@ describe('Order', () => {
     httpCtrl.expectOne(({ url }) => isOrderRead(url)).flush(null, { status: 404, statusText: 'Not Found' });
   };
 
-  it('asks for the order at its page’s address and holds its answer', () => {
+  it('asks for the order at its page’s address and keeps its answer', () => {
     visit();
 
     order.follow(ORDER_PAGE);
@@ -61,7 +61,7 @@ describe('Order', () => {
     expect(order.followed()).toEqual(AWAITING_ANSWER);
   });
 
-  it('forgets the order it held once it follows another, until that one answers', () => {
+  it('forgets the order it had once it follows another, until that one answers', () => {
     visit();
     order.follow(ORDER_PAGE);
     answer({ ...AWAITING_ANSWER, state: 'paid', code: '123456' });
@@ -75,14 +75,14 @@ describe('Order', () => {
   it.each<[string, object]>([
     ['awaits an answer', AWAITING_ANSWER],
     ['is paid', { ...AWAITING_ANSWER, state: 'paid', code: '123456' }],
-  ])('asks again when the page comes back into view while the order %s', (_, held) => {
+  ])('asks again when the page comes back into view while the order %s', (_, followed) => {
     visit();
     order.follow(ORDER_PAGE);
-    answer(held);
+    answer(followed);
 
     document.dispatchEvent(new Event('visibilitychange'));
 
-    answer(held);
+    answer(followed);
   });
 
   it.each<[string, () => void]>([
@@ -139,7 +139,7 @@ describe('Order', () => {
     it.each<[string, () => void]>([
       ['a server error', () => httpCtrl.expectOne(({ url }) => isOrderRead(url)).flush(null, { status: 500, statusText: 'Server Error' })],
       ['a lost connection', () => httpCtrl.expectOne(({ url }) => isOrderRead(url)).error(new ProgressEvent('error'))],
-    ])('keeps the order it holds after %s, and asks again 30 seconds later', (_, fail) => {
+    ])('keeps the order it has after %s, and asks again 30 seconds later', (_, fail) => {
       visit();
       order.follow(ORDER_PAGE);
       answer(AWAITING_ANSWER);
@@ -151,7 +151,7 @@ describe('Order', () => {
       answer(ACCEPTED);
     });
 
-    it('gives an order still not known up after 2 minutes, holding it as not found, and stops asking', () => {
+    it('gives an order still not known up after 2 minutes, as not found, and stops asking', () => {
       visit();
       order.follow(ORDER_PAGE);
       answerNotFound();
@@ -172,7 +172,7 @@ describe('Order', () => {
 
     const cancel = (): void => order.cancel();
 
-    it('cancels the order it follows, holds it cancelled with its lines, and asks no more', () => {
+    it('cancels the order it follows, keeps it as cancelled with its lines, and asks no more', () => {
       visit();
       order.follow(ORDER_PAGE);
       answer(AWAITING_ANSWER);
@@ -185,7 +185,7 @@ describe('Order', () => {
       httpCtrl.expectNone(({ url }) => isOrderRead(url));
     });
 
-    it('holds the cancel as sending until the api answers', () => {
+    it('says the cancel is sending until the api answers', () => {
       visit();
       order.follow(ORDER_PAGE);
       answer(AWAITING_ANSWER);
@@ -196,7 +196,7 @@ describe('Order', () => {
       httpCtrl.expectOne(({ method, url }) => method === 'POST' && isCancel(url)).flush(null, { status: 204, statusText: 'No Content' });
     });
 
-    it('asks for the order again at once when the cancel comes too late, holding its answer and the cancel as too late', () => {
+    it('asks for the order again at once when the cancel comes too late, keeping its answer and the cancel as too late', () => {
       visit();
       order.follow(ORDER_PAGE);
       answer(AWAITING_ANSWER);
@@ -213,7 +213,7 @@ describe('Order', () => {
       ['a lost connection', (request) => request.error(new ProgressEvent('error'))],
       ['a server error', (request) => request.flush(null, { status: 500, statusText: 'Server Error' })],
       ['too many attempts', (request) => request.flush(null, { status: 429, statusText: 'Too Many Requests' })],
-    ])('keeps the order it holds and the cancel as not sent after %s', (_, fail) => {
+    ])('keeps the order it has and the cancel as not sent after %s', (_, fail) => {
       visit();
       order.follow(ORDER_PAGE);
       answer(AWAITING_ANSWER);

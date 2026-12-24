@@ -37,7 +37,7 @@ export class PollSampling implements SpanProcessor {
   }
 
   shutdown(): Promise<void> {
-    [...this.inFlight.values()].flatMap((request) => request.heldUnanswered()).forEach((held) => this.next.onEnd(held));
+    [...this.inFlight.values()].flatMap((request) => request.undecided()).forEach((span) => this.next.onEnd(span));
     return this.next.shutdown();
   }
 }

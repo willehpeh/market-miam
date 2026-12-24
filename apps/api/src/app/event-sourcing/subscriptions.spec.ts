@@ -109,7 +109,7 @@ class SideEffectProcessor implements Processor {
   }
 }
 
-const storeHolding = (count: number): InMemoryEventStore => {
+const storeOf = (count: number): InMemoryEventStore => {
   const store = new InMemoryEventStore();
   store.seedWith('stream-1', Array.from({ length: count }, thing));
   return store;
@@ -465,7 +465,7 @@ describe('Subscriptions', () => {
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(250) });
+    const running = await RunningSubscriptions.unpolled({ store: storeOf(250) });
 
     await running.subscriptions().drain();
 
@@ -473,19 +473,19 @@ describe('Subscriptions', () => {
   });
 
   it('yields to a concurrent writer rather than failing a drain', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpointFactory: (name) => new StubCheckpoint(name) });
+    const running = await RunningSubscriptions.unpolled({ store: storeOf(1), checkpointFactory: (name) => new StubCheckpoint(name) });
 
     await expect(running.subscriptions().drain()).resolves.toBeUndefined();
   });
 
   it('yields to a concurrent writer rather than failing a rebuild', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), checkpointFactory: (name) => new StubCheckpoint(name) });
+    const running = await RunningSubscriptions.unpolled({ store: storeOf(1), checkpointFactory: (name) => new StubCheckpoint(name) });
 
     await expect(running.subscriptions().rebuild('fake-projection')).resolves.toBeUndefined();
   });
 
   it('rebuilds a projection: clears its read model and replays from zero', async () => {
-    const store = storeHolding(3);
+    const store = storeOf(3);
     const running = await RunningSubscriptions.unpolled({ store });
     await running.subscriptions().drain();
     const [stale] = await store.loadFrom(0, 1);
@@ -498,7 +498,7 @@ describe('Subscriptions', () => {
   });
 
   it('refuses to replay a processor — re-running commands would duplicate side effects', async () => {
-    const running = await RunningSubscriptions.unpolled({ store: storeHolding(1), consumers: [SideEffectProcessor] });
+    const running = await RunningSubscriptions.unpolled({ store: storeOf(1), consumers: [SideEffectProcessor] });
     await running.subscriptions().drain();
 
     await expect(running.subscriptions().rebuild('side-effect')).rejects.toThrow(ProcessorNotReplayableError);

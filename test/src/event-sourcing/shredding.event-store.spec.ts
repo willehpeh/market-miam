@@ -271,7 +271,7 @@ describe('ShreddingEventStore', () => {
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
     });
 
-    it('looks up no data keys for a read that holds nothing encrypted', async () => {
+    it('looks up no data keys for a read with nothing encrypted', async () => {
       const { store, keys } = storeOver(new SpyDataEncryptionKeyStore());
       await store.append('vendor-v1', [{ type: 'Opened', payload: {}, version: 1 }], 0, v1);
 

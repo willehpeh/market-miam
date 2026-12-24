@@ -142,7 +142,7 @@ describe('Today’s orders, read over HTTP', () => {
     expect(http.orders.today('market-1')()).toEqual([listedOrder()]);
   });
 
-  it('holds each order with the name its customer gave, as the api answers it', () => {
+  it('lists each order with the name its customer gave, as the api answers it', () => {
     const http = new TodaysOrdersOverHttp();
     http.orders.load('market-1');
 
@@ -203,7 +203,7 @@ describe('The vendor’s answers, sent over HTTP', () => {
     vi.useRealTimers();
   });
 
-  it('sends an accept once it has been held 5 seconds', () => {
+  it('sends an accept 5 seconds after the vendor’s tap', () => {
     const http = new TodaysOrdersOverHttp();
     http.orders.accept('market-1', 'order-1');
 
@@ -213,7 +213,7 @@ describe('The vendor’s answers, sent over HTTP', () => {
     expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
   });
 
-  it('sends a refuse once it has been held 5 seconds', () => {
+  it('sends a refuse 5 seconds after the vendor’s tap', () => {
     const http = new TodaysOrdersOverHttp();
     http.orders.refuse('market-1', 'order-1');
 

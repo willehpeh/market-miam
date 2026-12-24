@@ -2,11 +2,12 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, EMPTY, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, filter, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { comingBackToTheApp } from '../../core/coming-back-to-the-app';
 import { MarketDays } from '../market-days';
 import { ErrorRaised } from '../../core/notifications/notifications.state';
-import { selectMarketDays } from './market-day.state';
+import { marketDayFeature, selectMarketDays } from './market-day.state';
 import {
   ChangeItemAvailability,
   ChangeItemAvailabilityFailure, ChangeAvailabilitySuccess,
@@ -19,7 +20,7 @@ import {
   LoadUnratedMarketDaysFailure, LoadUnratedMarketDaysSuccess,
   RecordBilan,
   RecordBilanFailure,
-  RecordBilanSuccess, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
+  RecordBilanSuccess, RefreshMarketDays, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
 } from './market-day.actions';
 
 @Injectable()
@@ -31,7 +32,7 @@ export class MarketDayEffects {
 
   loadMarketDays$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadMarketDays),
+      ofType(LoadMarketDays, RefreshMarketDays),
       switchMap(() =>
         this.marketDays.upcoming().pipe(
           map(days => LoadMarketDaysSuccess({ days })),
@@ -43,7 +44,7 @@ export class MarketDayEffects {
 
   loadUnrated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadUnratedMarketDays),
+      ofType(LoadUnratedMarketDays, RefreshMarketDays),
       switchMap(() =>
         this.marketDays.unrated().pipe(
           map(marketDays => LoadUnratedMarketDaysSuccess({ marketDays })),
@@ -63,6 +64,22 @@ export class MarketDayEffects {
           catchError((error: HttpErrorResponse) => of(LoadMarketDayFailure({ status: error.status }))),
         ),
       ),
+    ),
+  );
+
+  reaskDaysAtNextPhase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadMarketDaysSuccess),
+      map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
+      switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => RefreshMarketDays())) : EMPTY)),
+    ),
+  );
+
+  reaskDaysOnComingBack$ = createEffect(() =>
+    comingBackToTheApp().pipe(
+      withLatestFrom(this.store.select(marketDayFeature.selectFresh)),
+      filter(([, daysRead]) => daysRead),
+      map(() => RefreshMarketDays()),
     ),
   );
 

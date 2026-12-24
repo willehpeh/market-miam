@@ -87,7 +87,7 @@ describe('Pause Online Orders', () => {
     expect(store.newEvents()).toEqual([]);
   });
 
-  it('refuses to pause a day the calendar does not hold', async () => {
+  it('refuses to pause a day not in the calendar', async () => {
     tradingDays.unschedule();
 
     await expect(pauseAt('2026-11-21T10:00:00.000Z', new PauseForMinutes(20))).rejects.toThrow(MarketDayNotTodayError);

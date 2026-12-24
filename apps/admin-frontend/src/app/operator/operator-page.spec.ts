@@ -65,7 +65,7 @@ describe('OperatorPage', () => {
   });
 
   it('lists each account with its storefront and its vendor id', async () => {
-    accounts.holding(
+    accounts.with(
       { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' },
       { email: 'owner@brioche.test', vendorId: 'brioche-co', subdomain: null },
     );
@@ -80,7 +80,7 @@ describe('OperatorPage', () => {
   });
 
   it('marks an account that is not a vendor, and one without an email', async () => {
-    accounts.holding(
+    accounts.with(
       { email: 'operator@marketmiam.test', vendorId: null, subdomain: null },
       { email: null, vendorId: 'no-email-vendor', subdomain: null },
     );
@@ -95,7 +95,7 @@ describe('OperatorPage', () => {
 
   // Its account opens once the processor has run (ADR 0060): until then it is an invitation.
   it('shows an invited vendor as invited, with its vendor id', async () => {
-    accounts.holding({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true });
+    accounts.with({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: null, invited: true });
 
     const page = await signedIn();
 
@@ -104,7 +104,7 @@ describe('OperatorPage', () => {
 
   // Their address waits for their first sign-in (ADR 0065).
   it("shows an invited vendor's storefront once assigned, still invited", async () => {
-    accounts.holding({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: 'chez-marie', invited: true });
+    accounts.with({ email: 'marie@example.com', vendorId: 'new-vendor', subdomain: 'chez-marie', invited: true });
 
     const page = await signedIn();
 
@@ -151,7 +151,7 @@ describe('OperatorPage', () => {
   });
 
   it('invites the vendor whose address is typed, listing them as invited', async () => {
-    accounts.holding(ACME);
+    accounts.with(ACME);
     invitations.mintingVendorId('new-vendor');
     const page = await signedIn();
 
@@ -206,7 +206,7 @@ describe('OperatorPage', () => {
 
   // Their storefront's address, which their printed QR codes will carry (ADR 0065).
   it("assigns the subdomain typed on the row of a vendor with none, listing their storefront", async () => {
-    accounts.holding(ACME, BRIOCHE);
+    accounts.with(ACME, BRIOCHE);
     const page = await signedIn();
 
     await page.assignSubdomain('owner@brioche.test', 'brioche');
@@ -222,7 +222,7 @@ describe('OperatorPage', () => {
     ['a vendor who has one', ACME],
     ['an erased vendor', { ...BRIOCHE, erased: true as const }],
   ])('offers no subdomain to %s', async (_, account) => {
-    accounts.holding(account);
+    accounts.with(account);
     const page = await signedIn();
 
     expect(page.querySubdomainField(account.email)).not.toBeInTheDocument();
@@ -230,8 +230,8 @@ describe('OperatorPage', () => {
 
   // One assignment at a time: a second asked for while one is in flight would be ignored, so none
   // is offered until the api answers.
-  it('holds every Assign button while an assignment is in flight', async () => {
-    accounts.holding(BRIOCHE, CROISSANT);
+  it('disables every Assign button while an assignment is in flight', async () => {
+    accounts.with(BRIOCHE, CROISSANT);
     assignments.answerLater();
     const page = await signedIn();
 
@@ -246,7 +246,7 @@ describe('OperatorPage', () => {
     ['taken', 'Not assigned: that subdomain is taken, or this vendor has one already.'],
     ['invalid', 'Not assigned: no storefront can have that subdomain.'],
   ] as const)('says why the api refused a subdomain (%s), beside its row', async (refusal, message) => {
-    accounts.holding(BRIOCHE, CROISSANT);
+    accounts.with(BRIOCHE, CROISSANT);
     assignments.refusing(refusal);
     const page = await signedIn();
 
@@ -260,7 +260,7 @@ describe('OperatorPage', () => {
   });
 
   it("says beside its row when a subdomain couldn't be assigned, keeping the name to retry", async () => {
-    accounts.holding(BRIOCHE, CROISSANT);
+    accounts.with(BRIOCHE, CROISSANT);
     assignments.goUnreachable();
     const page = await signedIn();
 
@@ -275,7 +275,7 @@ describe('OperatorPage', () => {
 
   // Assign would otherwise give the name typed to whichever vendor's row took its place.
   it('keeps a name typed with its vendor when an invitation joins the list above them', async () => {
-    accounts.holding(BRIOCHE);
+    accounts.with(BRIOCHE);
     invitations.mintingVendorId('new-vendor');
     const page = await signedIn();
     page.typeSubdomain('owner@brioche.test', 'brioche');
@@ -288,7 +288,7 @@ describe('OperatorPage', () => {
 
   // Erasure cannot be undone (ADR 0058): the operator confirms it before it goes.
   it('erases a vendor once the operator confirms, listing them as erased', async () => {
-    accounts.holding(ACME);
+    accounts.with(ACME);
     const page = await signedIn();
 
     page.askToErase('owner@acme.test').confirmErasure();
@@ -298,7 +298,7 @@ describe('OperatorPage', () => {
 
   // Its account closes once the processor has run: there is nothing left to erase (ADR 0063).
   it('shows an erased vendor as erased, with nothing left to erase', async () => {
-    accounts.holding({ ...ACME, erased: true });
+    accounts.with({ ...ACME, erased: true });
     const page = await signedIn();
 
     expect(page.accounts()).toEqual(['owner@acme.test erased acme-bakery']);
@@ -307,8 +307,8 @@ describe('OperatorPage', () => {
 
   // One erasure at a time: a second asked for while one is in flight would be ignored, so none is
   // offered until the api answers.
-  it('holds every Erase button while an erasure is in flight', async () => {
-    accounts.holding(ACME, BRIOCHE);
+  it('disables every Erase button while an erasure is in flight', async () => {
+    accounts.with(ACME, BRIOCHE);
     erasures.answerLater();
     const page = await signedIn();
 
@@ -320,7 +320,7 @@ describe('OperatorPage', () => {
 
   // Beside the row it concerns, whose Erase button is there to try again.
   it('says which vendor could not be erased, beside their row', async () => {
-    accounts.holding(ACME, BRIOCHE);
+    accounts.with(ACME, BRIOCHE);
     erasures.goUnreachable();
     const page = await signedIn();
 

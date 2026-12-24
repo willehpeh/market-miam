@@ -35,7 +35,7 @@ describe('CatalogueList', () => {
   it('lists each item with its name and price in euros', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item(), item({ itemId: 'item-2', name: 'Blanquette de veau', price: 1100 }));
+    catalogue.with(item(), item({ itemId: 'item-2', name: 'Blanquette de veau', price: 1100 }));
     page.detectChanges();
 
     expect(screen.getByText('Bœuf bourguignon')).toBeInTheDocument();
@@ -47,7 +47,7 @@ describe('CatalogueList', () => {
   it('shows a variant item as "dès {min} €" with its formats listed', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding({
+    catalogue.with({
       itemId: 'pizza',
       name: 'Pizza',
       description: 'Wood-fired',
@@ -70,7 +70,7 @@ describe('CatalogueList', () => {
   it('counts the formats of a dish sold by format', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding({
+    catalogue.with({
       itemId: 'pizza',
       name: 'Pizza',
       description: '',
@@ -89,7 +89,7 @@ describe('CatalogueList', () => {
   it('shows a flat dish with its one price and no formats', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item());
+    catalogue.with(item());
     page.detectChanges();
 
     expect(page.dishLink(/Bœuf bourguignon/)).toHaveTextContent(/^Bœuf bourguignon13,00 €$/);
@@ -99,7 +99,7 @@ describe('CatalogueList', () => {
   it('flags a dish whose allergens are not declared yet', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item({ itemId: 'old', name: 'Tarte tatin', allergens: null }), item({ itemId: 'new', name: 'Parmentier' }));
+    catalogue.with(item({ itemId: 'old', name: 'Tarte tatin', allergens: null }), item({ itemId: 'new', name: 'Parmentier' }));
     page.detectChanges();
 
     const flagged = screen.getAllByText('Allergènes à renseigner');
@@ -111,7 +111,7 @@ describe('CatalogueList', () => {
   it('flags nothing on a dish declared free of the 14', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item({ allergens: [] }));
+    catalogue.with(item({ allergens: [] }));
     page.detectChanges();
 
     expect(screen.queryByText('Allergènes à renseigner')).not.toBeInTheDocument();
@@ -120,7 +120,7 @@ describe('CatalogueList', () => {
   it('lists the items in catalogue order, as the storefront shows them', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item({ itemId: 'item-1' }), item({ itemId: 'item-2' }));
+    catalogue.with(item({ itemId: 'item-1' }), item({ itemId: 'item-2' }));
     page.detectChanges();
 
     const editHrefs = page.dishLinks().map((link) => link.getAttribute('href'));
@@ -130,7 +130,7 @@ describe('CatalogueList', () => {
   it('renders each item photo with a thumbnail rendition', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item({ imageReference: 'v1/items/acme/item-1' }));
+    catalogue.with(item({ imageReference: 'v1/items/acme/item-1' }));
     page.detectChanges();
 
     expect(page.photo()).toHaveAttribute(
@@ -142,7 +142,7 @@ describe('CatalogueList', () => {
   it('shows a camera placeholder instead of a broken image for an item with no photo', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item({ imageReference: '' }));
+    catalogue.with(item({ imageReference: '' }));
     page.detectChanges();
 
     expect(page.queryPhoto()).toBeNull();
@@ -152,7 +152,7 @@ describe('CatalogueList', () => {
   it('links each item to its edit route', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item());
+    catalogue.with(item());
     page.detectChanges();
 
     expect(page.dishLink(/bœuf bourguignon/i)).toHaveAttribute('href', '/dashboard/catalogue/item-1/edit');
@@ -161,7 +161,7 @@ describe('CatalogueList', () => {
   it('links the add-item button to the new-item route', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item());
+    catalogue.with(item());
     page.detectChanges();
 
     expect(page.addDishLink()).toHaveAttribute('href', '/dashboard/catalogue/new');
@@ -170,7 +170,7 @@ describe('CatalogueList', () => {
   it('offers to reorder once there are two items to put in an order', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item(), item({ itemId: 'item-2', name: 'Blanquette de veau' }));
+    catalogue.with(item(), item({ itemId: 'item-2', name: 'Blanquette de veau' }));
     page.detectChanges();
 
     expect(page.reorderLink()).toHaveAttribute('href', '/dashboard/catalogue/order');
@@ -179,7 +179,7 @@ describe('CatalogueList', () => {
   it('has nothing to reorder with a single item', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item());
+    catalogue.with(item());
     page.detectChanges();
 
     expect(page.queryReorderLink()).toBeNull();
@@ -226,7 +226,7 @@ describe('CatalogueList', () => {
   it('drops the empty line once the catalogue has an item', async () => {
     const catalogue = new FakeCatalogueFacade();
     const page = await CatalogueListPageObject.render({ catalogue });
-    catalogue.holding(item());
+    catalogue.with(item());
     page.detectChanges();
 
     expect(screen.queryByText(/carte est vide/i)).toBeNull();

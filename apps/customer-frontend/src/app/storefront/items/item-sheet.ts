@@ -44,7 +44,7 @@ const nothing = (): void => undefined;
             <app-read-more class="mt-3 text-lg text-ink-soft" [text]="item.description" />
             @if (item.variants; as variants) {
               @if (orderable()) {
-                <app-format-choice [formats]="variants" [held]="heldPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
+                <app-format-choice [formats]="variants" [inBasket]="inBasketPerFormat()" [describedBy]="chosen() ? null : formatPrompt" [(chosen)]="chosen" />
               } @else {
                 <p class="field-label mt-5 border-t border-line pt-4">Formats</p>
                 <ul class="mt-1">
@@ -132,7 +132,7 @@ export class ItemSheet {
   protected readonly chosen = signal<FormatViewModel | null>(null);
   private readonly dishLines = computed(() => this.lines().filter((line) => line.itemId === this.item()?.itemId));
   protected readonly inBasket = computed(() => this.dishLines().find((line) => line.variantId === this.chosen()?.id));
-  protected readonly heldPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variantId, line.quantity])));
+  protected readonly inBasketPerFormat = computed(() => new Map(this.dishLines().map((line) => [line.variantId, line.quantity])));
   protected readonly draft = computed(() => {
     const item = this.item();
     return item && item.price.priced(item, { itemId: item.itemId, quantity: this.quantity(), variantId: this.chosen()?.id });

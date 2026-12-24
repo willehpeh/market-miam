@@ -1089,7 +1089,7 @@ describe('AddItem', () => {
     }
 
     function deliver(catalogue: FakeCatalogueFacade, items: CatalogueItemView[]) {
-      catalogue.holding(...items);
+      catalogue.with(...items);
       catalogue.loading.set(false);
     }
 
@@ -1157,7 +1157,7 @@ describe('AddItem', () => {
       deliver(catalogue, [existing]);
       page.detectChanges().enterName('Bœuf mode');
 
-      catalogue.holding({ ...existing, imageReference: 'v2/items/acme/item-1' });
+      catalogue.with({ ...existing, imageReference: 'v2/items/acme/item-1' });
       page.detectChanges();
 
       expect(page.nameField()).toHaveValue('Bœuf mode');
@@ -1169,7 +1169,7 @@ describe('AddItem', () => {
       deliver(catalogue, [existing]);
       page.detectChanges().chooseSeveralFormats();
 
-      catalogue.holding({ ...existing, imageReference: 'v2/items/acme/item-1' });
+      catalogue.with({ ...existing, imageReference: 'v2/items/acme/item-1' });
       page.detectChanges();
 
       expect(page.formatNames()).toHaveLength(2);

@@ -69,7 +69,7 @@ describe('Storefront', () => {
     httpCtrl.expectOne(({ url }) => isStorefrontFetch(url)).flush(null, { status: 500, statusText: 'Server Error' });
   };
 
-  const holding = (storefrontAnswer: CustomerStorefront, platform = 'browser'): void => {
+  const visitAnswered = (storefrontAnswer: CustomerStorefront, platform = 'browser'): void => {
     visit('acme', platform);
     answer(storefrontAnswer);
   };
@@ -83,7 +83,7 @@ describe('Storefront', () => {
   };
 
   const sitsStillOver = (storefrontAnswer: CustomerStorefront): void => {
-    holding(storefrontAnswer);
+    visitAnswered(storefrontAnswer);
 
     becomeVisible();
 
@@ -101,15 +101,33 @@ describe('Storefront', () => {
     expect(storefront.view()?.status).toBe('published');
   });
 
+  it('awaits the storefront named by the host until its answer comes', () => {
+    visit();
+    expect(storefront.awaited()).toBe(true);
+
+    answer(dto(day()));
+
+    expect(storefront.awaited()).toBe(false);
+  });
+
+  it('awaits no longer a storefront whose answer failed', () => {
+    visit();
+
+    fail();
+
+    expect(storefront.awaited()).toBe(false);
+  });
+
   it('asks for nothing when the host names no vendor', () => {
     visit(null);
 
     httpCtrl.expectNone(() => true);
     expect(storefront.view()).toBeNull();
+    expect(storefront.awaited()).toBe(false);
   });
 
   it('re-asks when the tab becomes visible while live', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
 
     becomeVisible();
 
@@ -119,7 +137,7 @@ describe('Storefront', () => {
   });
 
   it('stops re-asking once a re-ask finds the market over', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
     becomeVisible();
     answer(dto(day({ inProgress: false })));
 
@@ -129,7 +147,7 @@ describe('Storefront', () => {
   });
 
   it('keeps re-asking after a re-ask fails', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
     becomeVisible();
     fail();
 
@@ -143,7 +161,7 @@ describe('Storefront', () => {
     afterEach(() => vi.useRealTimers());
 
     it('re-asks while live', () => {
-      holding(dto(day()));
+      visitAnswered(dto(day()));
 
       vi.advanceTimersByTime(60_000);
 
@@ -151,7 +169,7 @@ describe('Storefront', () => {
     });
 
     it('re-asks once a minute, however many answers came before', () => {
-      holding(dto(day()));
+      visitAnswered(dto(day()));
       vi.advanceTimersByTime(60_000);
       answer(dto(day()));
 
@@ -161,7 +179,7 @@ describe('Storefront', () => {
     });
 
     it('stays quiet while the tab is hidden', () => {
-      holding(dto(day()));
+      visitAnswered(dto(day()));
       hideTab();
 
       vi.advanceTimersByTime(60_000);
@@ -173,7 +191,7 @@ describe('Storefront', () => {
       ['a minute passing', () => vi.advanceTimersByTime(60_000)],
       ['the tab becoming visible', becomeVisible],
     ])('never re-asks on the server, which has no tab to keep fresh, on %s', (_, wake) => {
-      holding(dto(day()), 'server');
+      visitAnswered(dto(day()), 'server');
 
       wake();
 
@@ -194,7 +212,7 @@ describe('Storefront', () => {
     sitsStillOver({ status: 'coming-soon', name: 'Acme Bakery' }));
 
   it('keeps the last view when a re-ask fails', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
 
     becomeVisible();
     fail();
@@ -203,7 +221,7 @@ describe('Storefront', () => {
   });
 
   it('keeps the last view when a re-ask answers something it cannot read', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
 
     becomeVisible();
     answer({ status: 'published' });
@@ -212,7 +230,7 @@ describe('Storefront', () => {
   });
 
   it('stays quiet while the tab is hidden', () => {
-    holding(dto(day()));
+    visitAnswered(dto(day()));
     hideTab();
 
     becomeVisible();

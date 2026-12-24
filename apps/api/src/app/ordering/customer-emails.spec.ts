@@ -86,7 +86,7 @@ describe('Emailing customers', () => {
     expect(emails.sent(kind)).toEqual([expect.objectContaining({ orderId: 'order-1', to: customerEmail })]);
   });
 
-  it('emails the customer of an order collected with its code a receipt naming its seller as Vendors holds it', async () => {
+  it('emails the customer of an order collected with its code a receipt naming its seller as Vendors has it', async () => {
     const { code } = await belleville.payAnOrder();
     await app.get(Subscriptions).drain();
 

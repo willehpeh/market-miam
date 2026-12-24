@@ -1,7 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { OrdersFacade } from './orders.facade';
-import { DismissOrder, EnterCode, HandOverWithoutCode, HoldAnswer, LoadOnlineOrdersPause, LoadTodaysOrders, ordersFeature, PauseOnlineOrders, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
+import { DelayAnswer, DismissOrder, EnterCode, HandOverWithoutCode, LoadOnlineOrdersPause, LoadTodaysOrders, ordersFeature, PauseOnlineOrders, ResumeOnlineOrders, TakeBackAnswer } from './orders.state';
 import { ListedOrderView } from './listed-order';
 import { CodeEntry } from './code-entry';
 import { OnlineOrdersPauseView } from './online-orders-pause';
@@ -51,11 +51,11 @@ export class StoreOrdersFacade implements OrdersFacade {
   }
 
   accept(marketId: string, orderId: string): void {
-    this.store.dispatch(HoldAnswer({ marketId, orderId, answer: 'accept' }));
+    this.store.dispatch(DelayAnswer({ marketId, orderId, answer: 'accept' }));
   }
 
   refuse(marketId: string, orderId: string): void {
-    this.store.dispatch(HoldAnswer({ marketId, orderId, answer: 'refuse' }));
+    this.store.dispatch(DelayAnswer({ marketId, orderId, answer: 'refuse' }));
   }
 
   dismiss(orderId: string): void {

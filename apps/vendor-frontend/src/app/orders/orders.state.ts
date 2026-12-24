@@ -1,5 +1,5 @@
 import { createAction, createFeature, createReducer, createSelector, on, props } from '@ngrx/store';
-import { HeldAnswer, ListedOrder, ListedOrderView } from './listed-order';
+import { ListedOrder, ListedOrderView, UnsentAnswer } from './listed-order';
 import { OrdersToAnswer } from './orders-to-answer';
 import { OrderAct, VendorActs } from './vendor-acts';
 import { CodeAnswer, CodeEntry } from './code-entry';
@@ -13,13 +13,13 @@ export const LoadTodaysOrdersSuccess = createAction(
 
 export const LoadTodaysOrdersFailure = createAction('[Orders] Load Today’s Orders Failure', props<{ marketId: string }>());
 
-export const HoldAnswer = createAction('[Orders] Hold Answer', props<{ marketId: string; orderId: string; answer: HeldAnswer }>());
+export const DelayAnswer = createAction('[Orders] Delay Answer', props<{ marketId: string; orderId: string; answer: UnsentAnswer }>());
 export const TakeBackAnswer = createAction('[Orders] Take Back Answer', props<{ orderId: string }>());
-export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ orderId: string; answer: HeldAnswer }>());
+export const AnswerTaken = createAction('[Orders] Answer Taken', props<{ orderId: string; answer: UnsentAnswer }>());
 export const AnswerRefused = createAction('[Orders] Answer Refused', props<{ orderId: string; refused: string }>());
-export const AnswerUnsent = createAction('[Orders] Answer Unsent', props<{ orderId: string }>());
+export const AnswerFailedToSend = createAction('[Orders] Answer Failed To Send', props<{ orderId: string }>());
 export const HandOverWithoutCode = createAction('[Orders] Hand Over Without Code', props<{ marketId: string; orderId: string }>());
-export const HandOverUnsent = createAction('[Orders] Hand Over Unsent', props<{ orderId: string }>());
+export const HandOverFailedToSend = createAction('[Orders] Hand Over Failed To Send', props<{ orderId: string }>());
 export const EnterCode = createAction('[Orders] Enter Code', props<{ marketId: string; code: string }>());
 export const CodeAnswered = createAction('[Orders] Code Answered', props<{ marketId: string; code: string; answer: CodeAnswer }>());
 export const DismissOrder = createAction('[Orders] Dismiss Order', props<{ orderId: string }>());
@@ -58,18 +58,18 @@ export const ordersFeature = createFeature({
       failedAt: { ...state.failedAt, [marketId]: false },
     })),
     on(LoadTodaysOrdersFailure, (state, { marketId }) => ({ ...state, failedAt: { ...state.failedAt, [marketId]: true } })),
-    on(HoldAnswer, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).held(orderId, answer) })),
+    on(DelayAnswer, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).delayed(orderId, answer) })),
     on(TakeBackAnswer, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).takenBack(orderId) })),
     on(AnswerTaken, (state, { orderId, answer }) => ({ ...state, acts: new VendorActs(state.acts).taken(orderId, answer) })),
     on(AnswerRefused, (state, { orderId, refused }) => ({ ...state, acts: new VendorActs(state.acts).refused(orderId, refused) })),
-    on(AnswerUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
+    on(AnswerFailedToSend, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).failedToSend(orderId) })),
     on(DismissOrder, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).dismissed(orderId) })),
     on(HandOverWithoutCode, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).handedOver(orderId) })),
     on(EnterCode, (state, { marketId }) => ({ ...state, codeEntries: Object.fromEntries(Object.entries(state.codeEntries).filter(([market]) => market !== marketId)) })),
     on(CodeAnswered, (state, { marketId, code, answer }) => ({ ...state, codeEntries: { ...state.codeEntries, [marketId]: { code, ...answer } } })),
     on(LoadOnlineOrdersPauseSuccess, (state, { marketId, pause }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: pause } })),
     on(LoadOnlineOrdersPauseFailure, (state, { marketId }) => ({ ...state, pausedAt: { ...state.pausedAt, [marketId]: NO_PAUSE } })),
-    on(HandOverUnsent, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).unsent(orderId) })),
+    on(HandOverFailedToSend, (state, { orderId }) => ({ ...state, acts: new VendorActs(state.acts).failedToSend(orderId) })),
   ),
   extraSelectors: ({ selectListedAt, selectFailedAt, selectActs, selectCodeEntries, selectPausedAt }) => ({
     selectOnlineOrdersPauseOf: (marketId: string) => createSelector(selectPausedAt, (pausedAt) => pausedAt[marketId] ?? NO_PAUSE),
@@ -78,7 +78,8 @@ export const ordersFeature = createFeature({
     selectNewOrderCountOf: (marketId: string) =>
       createSelector(
         selectListedAt,
-        (listedAt) => (listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).awaitsAnswer()).length,
+        selectActs,
+        (listedAt, acts) => new VendorActs(acts).over(listedAt[marketId] ?? []).filter((order) => new ListedOrder(order).isToAnswer()).length,
       ),
     selectOrdersToAnswer: createSelector(
       selectListedAt,

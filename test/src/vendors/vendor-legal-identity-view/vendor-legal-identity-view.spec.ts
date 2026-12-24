@@ -32,7 +32,7 @@ describe('VendorLegalIdentityView', () => {
     expect(await views.findByVendor('vendor-id')).toBeUndefined();
   });
 
-  it('holds the latest identity the vendor provided, with what the domain derived', async () => {
+  it('has the latest identity the vendor provided, with what the domain derived', async () => {
     given(legalIdentityProvided(), legalIdentityProvided('vendor-id', { street: '3 place du Marché', codePostal: '92160', town: 'Antony' }));
 
     await subscription.poll();

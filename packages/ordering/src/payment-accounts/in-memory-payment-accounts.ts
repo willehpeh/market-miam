@@ -13,12 +13,12 @@ import { RegistrationId } from './registration-id';
 
 export type ExistingAccount = { vendorId: string; registrationId: string; accountId: string };
 
-type HeldAccount = ExistingAccount & { cardPayments: CardPayments; details: Details; accountToken?: string; businessUrl?: string };
+type KnownAccount = ExistingAccount & { cardPayments: CardPayments; details: Details; accountToken?: string; businessUrl?: string };
 
 export type StartedOnboarding = { accountId: string; returnAddress: string; refreshAddress: string };
 
 export class InMemoryPaymentAccounts implements PaymentAccounts {
-  private readonly held: Map<string, HeldAccount>;
+  private readonly accounts: Map<string, KnownAccount>;
   private readonly onboardings = new Map<string, StartedOnboarding>();
   private readonly dashboards = new Map<string, string>();
   private reachable = true;
@@ -28,7 +28,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   constructor(existing: ExistingAccount[] = []) {
-    this.held = new Map(existing.map((account) => [account.accountId, { ...account, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited() }]));
+    this.accounts = new Map(existing.map((account) => [account.accountId, { ...account, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited() }]));
   }
 
   createFor({ vendorId, registrationId: id, accountToken: token, businessUrl }: Registration): Promise<AccountCreation> {
@@ -40,40 +40,40 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
       }
       if (this.accountsMadeFor(registrationId).length === 0) {
         const accountId = InMemoryPaymentAccounts.accountIdFor(registrationId);
-        this.held.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl.value() });
+        this.accounts.set(accountId, { accountId, vendorId, registrationId, cardPayments: new CardPaymentsDisabled(), details: new DetailsAwaited(), accountToken, businessUrl: businessUrl.value() });
       }
       return Promise.resolve('created');
     });
   }
 
   completeOnboarding(accountId: string): void {
-    const held = this.held.get(accountId);
-    if (held) {
-      this.held.set(accountId, { ...held, cardPayments: new CardPaymentsEnabled(), details: new DetailsProvided() });
+    const account = this.accounts.get(accountId);
+    if (account) {
+      this.accounts.set(accountId, { ...account, cardPayments: new CardPaymentsEnabled(), details: new DetailsProvided() });
     }
   }
 
   disableCardPayments(accountId: string): void {
-    const held = this.held.get(accountId);
-    if (held) {
-      this.held.set(accountId, { ...held, cardPayments: new CardPaymentsDisabled() });
+    const account = this.accounts.get(accountId);
+    if (account) {
+      this.accounts.set(accountId, { ...account, cardPayments: new CardPaymentsDisabled() });
     }
   }
 
   read(accountId: PaymentAccountId): Promise<PaymentAccountReading> {
     return this.whenReachable(() => {
-      const held = this.held.get(accountId.value());
-      if (!held) {
+      const account = this.accounts.get(accountId.value());
+      if (!account) {
         return Promise.resolve<PaymentAccountReading>(new NoSuchPaymentAccount());
       }
       return Promise.resolve(
         new PaymentAccount(
-          new VendorId(held.vendorId),
-          new RegistrationId(held.registrationId),
+          new VendorId(account.vendorId),
+          new RegistrationId(account.registrationId),
           accountId,
-          held.cardPayments,
+          account.cardPayments,
           new NothingDue(),
-          held.details,
+          account.details,
         ),
       );
     });
@@ -100,11 +100,11 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   businessUrlOf(accountId: string): string | undefined {
-    return this.held.get(accountId)?.businessUrl;
+    return this.accounts.get(accountId)?.businessUrl;
   }
 
   accountsMadeFor(registrationId: string): string[] {
-    return [...this.held.values()].filter((held) => held.registrationId === registrationId).map((held) => held.accountId);
+    return [...this.accounts.values()].filter((account) => account.registrationId === registrationId).map((account) => account.accountId);
   }
 
   goUnreachable(): void {
@@ -116,7 +116,7 @@ export class InMemoryPaymentAccounts implements PaymentAccounts {
   }
 
   private madeAnotherAccount(accountToken: string, registrationId: string): boolean {
-    return [...this.held.values()].some((held) => held.accountToken === accountToken && held.registrationId !== registrationId);
+    return [...this.accounts.values()].some((account) => account.accountToken === accountToken && account.registrationId !== registrationId);
   }
 
   private whenReachable<T>(call: () => Promise<T>): Promise<T> {

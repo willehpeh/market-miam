@@ -25,9 +25,9 @@ export class FakeBasketFacade implements BasketFacade {
   add(line: BasketLine): void {
     this.droppedALine.set(false);
     this.added.update((lines) => {
-      const held = lines.find((each) => sameLine(each, line));
-      return held
-        ? lines.map((each) => (each === held ? { ...held, quantity: held.quantity + line.quantity } : each))
+      const inBasket = lines.find((each) => sameLine(each, line));
+      return inBasket
+        ? lines.map((each) => (each === inBasket ? { ...inBasket, quantity: inBasket.quantity + line.quantity } : each))
         : [...lines, line];
     });
   }

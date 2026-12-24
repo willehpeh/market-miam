@@ -368,7 +368,7 @@ describe('Catalogue', () => {
     expect(TestBed.inject(NotificationsFacade).message()).toBe("Le plat n'a pas été ajouté. Veuillez réessayer.");
   });
 
-  it('adds the item at the end of the ones it holds', () => {
+  it('adds the item at the end of the ones it has', () => {
     facade.load();
     httpCtrl.expectOne('/api/catalogue').flush({ items });
 
@@ -468,7 +468,7 @@ describe('Catalogue', () => {
       req.flush(null);
     });
 
-    it('is kept in the catalogue held once a revision is recorded', () => {
+    it('is kept in the loaded catalogue once a revision is recorded', () => {
       facade.load();
       httpCtrl.expectOne('/api/catalogue').flush({ items });
 
@@ -495,7 +495,7 @@ describe('Catalogue', () => {
     req.flush(null);
   });
 
-  it('holds the VAT rates it loads, the usual one and each dish’s own', () => {
+  it('keeps the VAT rates it loads, the usual one and each dish’s own', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Chaï maison', description: '', price: 350, imageReference: '', allergens: null, vatBasisPoints: 1000 };
     facade.load();
 
@@ -513,7 +513,7 @@ describe('Catalogue', () => {
     req.flush(null);
   });
 
-  it('holds the VAT rates it saved once the api accepts them', () => {
+  it('keeps the VAT rates it saved once the api accepts them', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Chaï maison', description: '', price: 350, imageReference: '', allergens: null };
     facade.load();
     httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });
@@ -539,7 +539,7 @@ describe('Catalogue', () => {
     expect(TestBed.inject(NotificationsFacade).message()).toBeDefined();
   });
 
-  it('reorders the items it holds on success', () => {
+  it('reorders the items it has on success', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: 'À l\'ancienne', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
     facade.load();
     httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });
@@ -573,7 +573,7 @@ describe('Catalogue', () => {
     req.flush(null);
   });
 
-  it('drops the retired item from the ones it holds on success', () => {
+  it('drops the retired item from the ones it has on success', () => {
     const second: CatalogueItemView = { itemId: 'item-2', name: 'Blanquette de veau', description: 'À l\'ancienne', price: 1100, imageReference: 'v1/items/acme/item-2', allergens: null };
     facade.load();
     httpCtrl.expectOne('/api/catalogue').flush({ items: [...items, second] });

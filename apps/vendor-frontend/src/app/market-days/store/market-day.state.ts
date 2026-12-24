@@ -84,7 +84,7 @@ export const marketDayFeature = createFeature({
     on(LoadMarketDays, (state): MarketDayState => ({ ...state, loading: true, failed: false })),
     on(LoadMarketDaysSuccess, (state, { days }): MarketDayState => ({ ...state, loading: false, fresh: true, days })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
-    on(LoadMarketDaysFailure, (state): MarketDayState => ({ ...state, loading: false, failed: true })),
+    on(LoadMarketDaysFailure, (state): MarketDayState => (state.fresh ? state : { ...state, loading: false, failed: true })),
     on(RegisterMarketScheduleSuccess, AmendMarketScheduleSuccess, wentStale),
     // A re-ask over a day already on screen must not flip to loading: the phase timer and
     // the tab coming back both fire on a screen the vendor is using, and a spinner over it
@@ -105,8 +105,7 @@ export const marketDayFeature = createFeature({
     on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds, leftOffVariantIds }): MarketDayState =>
       patchDay(state, marketId, date, day => day.withMenu(itemIds, leftOffVariantIds))),
     on(LoadUnratedMarketDays, (state): MarketDayState => ({ ...state, unratedLoading: true })),
-    // The dashboard asks on every arrival, deliberately — a market ending mid-session has
-    // nothing else to raise the prompt — so the answer is filtered rather than the question
+    // The dashboard asks on every arrival, so the answer is filtered rather than the question
     // withheld: a day judged whole is held back until the query stops naming it, which is
     // the projection catching up and the mask's own cue to drop it.
     on(LoadUnratedMarketDaysSuccess, (state, { marketDays }): MarketDayState => {

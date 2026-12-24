@@ -7,5 +7,6 @@ import { storefrontFeature } from './storefront.state';
 export class StoreStorefrontFacade implements StorefrontFacade {
   private readonly store = inject(Store);
   readonly view = this.store.selectSignal(storefrontFeature.selectView);
+  readonly awaited = this.store.selectSignal(storefrontFeature.selectAwaited);
   readonly published = this.store.selectSignal(storefrontFeature.selectPublished);
 }

@@ -95,7 +95,7 @@ describe("A vendor's life, from invitation to erasure", () => {
     expect(auth0.users).toEqual([{ connection: 'email', email: MARIE, app_metadata: { vendorId: marie.id } }]);
   });
 
-  it('gives her a subdomain, held until her first sign-in', async () => {
+  it('gives her a subdomain, reserved until her first sign-in', async () => {
     await ops.assignSubdomain(marie.id, 'chez-marie').expect(204);
     expect(typesOf(await marie.history())).toEqual(['VendorInvited', 'VendorAccountOpened', 'VendorSubdomainAssigned']);
   });

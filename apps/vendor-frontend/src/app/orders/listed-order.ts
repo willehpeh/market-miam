@@ -6,11 +6,9 @@ export interface ListedOrderLineView {
   quantity: number;
 }
 
-const HANDED_OVER_JUST_NOW = '24:00';
+const JUST_NOW = '24:00';
 
-const MINUTES_OF_URGENCY = 3;
-
-export type HeldAnswer = 'accept' | 'refuse';
+export type UnsentAnswer = 'accept' | 'refuse';
 
 export interface ListedOrderView {
   orderId: string;
@@ -24,8 +22,8 @@ export interface ListedOrderView {
   collectedAt?: string;
   customerName?: string;
   state: string;
-  held?: HeldAnswer;
-  unsent?: true;
+  unsentAnswer?: UnsentAnswer;
+  failedToSend?: true;
 }
 
 export class ListedOrder {
@@ -47,16 +45,8 @@ export class ListedOrder {
     return Euros.ofCents(this.view.total);
   }
 
-  receivedAt(): string {
-    return formatTime(this.view.receivedAt);
-  }
-
   answerBy(): string {
     return formatTime(this.view.answerBy);
-  }
-
-  acceptedAt(): string | undefined {
-    return this.timeOf(this.view.acceptedAt);
   }
 
   cancelledAt(): string | undefined {
@@ -80,19 +70,23 @@ export class ListedOrder {
   }
 
   isToAnswer(): boolean {
-    return this.awaitsAnswer() && !this.isHeld();
+    return this.awaitsAnswer() && !this.hasUnsentAnswer();
   }
 
-  isHeld(): boolean {
-    return this.view.held !== undefined;
+  hasUnsentAnswer(): boolean {
+    return this.view.unsentAnswer !== undefined;
   }
 
-  holdsAnAccept(): boolean {
-    return this.view.held === 'accept';
+  acceptIsUnsent(): boolean {
+    return this.view.unsentAnswer === 'accept';
   }
 
-  unsent(): boolean {
-    return this.view.unsent === true;
+  refusalIsUnsent(): boolean {
+    return this.view.unsentAnswer === 'refuse';
+  }
+
+  failedToSend(): boolean {
+    return this.view.failedToSend === true;
   }
 
   awaitsDismissal(): boolean {
@@ -111,10 +105,6 @@ export class ListedOrder {
     return this.view.acceptedAt !== undefined;
   }
 
-  awaitsPayment(): boolean {
-    return this.view.state === 'accepted';
-  }
-
   isPaid(): boolean {
     return this.view.state === 'paid';
   }
@@ -127,16 +117,16 @@ export class ListedOrder {
     return this.view.state === 'collected-without-code';
   }
 
-  isUrgentAt(now: string): boolean {
-    return this.isToAnswer() && this.minutesOf(this.view.answerBy) - this.minutesOf(now) <= MINUTES_OF_URGENCY;
-  }
-
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
   }
 
+  isToPrepare(): boolean {
+    return this.awaitsHandOver() || this.acceptIsUnsent();
+  }
+
   newestHandedOverFirst(other: ListedOrder): number {
-    return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
+    return (other.view.collectedAt ?? JUST_NOW).localeCompare(this.view.collectedAt ?? JUST_NOW);
   }
 
   minutesToAnswerAt(now: string): number {
@@ -152,7 +142,7 @@ export class ListedOrder {
   }
 
   oldestAcceptedFirst(other: ListedOrder): number {
-    return (this.view.acceptedAt ?? '').localeCompare(other.view.acceptedAt ?? '') || this.view.number - other.view.number;
+    return (this.view.acceptedAt ?? JUST_NOW).localeCompare(other.view.acceptedAt ?? JUST_NOW) || this.view.number - other.view.number;
   }
 
   private minutesOf(time: string): number {
