@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EnterCode, EnterCodeHandler, MalformedCollectionCodeError, OrderBooks } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { disputeWon, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentDisputed, paymentRefunded, paymentTaken, refundFailed, unmatchedCodeEntered } from '../order-events';
+import { disputeWon, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentDisputed, paymentRefunded, paymentTaken, refundFailed, wrongCodeAlarmTripped, unmatchedCodeEntered } from '../order-events';
 
 describe('Enter Code', () => {
   let store: InMemoryEventStore;
@@ -62,11 +62,27 @@ describe('Enter Code', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:50:00.000Z' }) }),
-      expect.objectContaining({
-        streamId: orderBookStream(),
-        type: 'WrongCodeAlarmTripped',
-        payload: { marketId: 'market-id', date: '2026-11-21', trippedAt: '2026-11-21T11:50:00.000Z' },
-      }),
+      expect.objectContaining({ streamId: orderBookStream(), ...wrongCodeAlarmTripped({ trippedAt: '2026-11-21T11:50:00.000Z' }) }),
+    ]);
+  });
+
+  it('trips no second alarm with a ninth code matching no paid order', async () => {
+    given(...paidOrder('order-id', '123456'), ...Array.from({ length: 8 }, () => unmatchedCodeEntered()), wrongCodeAlarmTripped());
+
+    await enterAt('2026-11-21T11:55:00.000Z', '654321');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:55:00.000Z' }) }),
+    ]);
+  });
+
+  it('counts no code that matched an order towards the alarm', async () => {
+    given(...paidOrder('order-id', '123456'), orderCollected(), ...Array.from({ length: 6 }, () => unmatchedCodeEntered()));
+
+    await enterAt('2026-11-21T11:55:00.000Z', '654321');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...unmatchedCodeEntered({ enteredAt: '2026-11-21T11:55:00.000Z' }) }),
     ]);
   });
 

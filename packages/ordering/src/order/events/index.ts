@@ -11,6 +11,7 @@ export * from './payment-captured-by-hand';
 export * from './order-collected';
 export * from './order-collected-without-code';
 export * from './unmatched-code-entered';
+export * from './wrong-code-alarm-tripped';
 export * from './day-closed-by-hand';
 export * from './order-refused-by-closing';
 export * from './day-reopened';

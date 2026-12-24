@@ -1,6 +1,6 @@
 import { Aggregate } from '@market-miam/event-sourcing';
 import { Instant } from '@market-miam/common';
-import { DayClosedByHand, DayReopened, OrderEvent, OrderPlaced, OrderNotPlaced, UnmatchedCodeEntered } from './events';
+import { DayClosedByHand, DayReopened, OrderEvent, OrderPlaced, OrderNotPlaced, UnmatchedCodeEntered, WrongCodeAlarmTripped } from './events';
 import { RefusalReason } from './refusal-reason';
 import { TradingDay } from './trading-day';
 import { EndingDay } from './ending-day';
@@ -24,11 +24,14 @@ import { CheckedOutOrder } from './checked-out-order';
 import { UnplacedOrder } from './unplaced-order';
 
 export class OrderBook extends Aggregate {
+  private static readonly WRONG_CODES_TRIPPING_THE_ALARM = 8;
+
   private readonly _payments: PaymentLedger;
   private readonly _placedOrders = new Map<string, PlacedOrder>();
   private readonly _checkedOutOrders = new Map<string, CheckedOutOrder>();
   private readonly _paidOrdersByCode = new Map<string, PlacedOrder>();
   private _closedByHand = false;
+  private _wrongCodes = 0;
 
   constructor(private readonly _day: VendorMarketDay) {
     super();
@@ -145,6 +148,9 @@ export class OrderBook extends Aggregate {
     const order = this._paidOrdersByCode.get(code.value());
     if (!order) {
       this.raise(this.unmatchedCodeEntered(enteredAt));
+      if (this._wrongCodes === OrderBook.WRONG_CODES_TRIPPING_THE_ALARM) {
+        this.raise(this.wrongCodeAlarmTripped(enteredAt));
+      }
       return { outcome: 'unmatched' };
     }
     const reason = order.reasonNotCollectable();
@@ -248,6 +254,9 @@ export class OrderBook extends Aggregate {
         this._closedByHand = false;
         break;
       case 'UnmatchedCodeEntered':
+        this._wrongCodes += 1;
+        break;
+      case 'WrongCodeAlarmTripped':
         break;
     }
   }
@@ -337,6 +346,14 @@ export class OrderBook extends Aggregate {
     return {
       type: 'UnmatchedCodeEntered',
       payload: { ...this._day.marketDay(), enteredAt: enteredAt.value() },
+      version: 1,
+    };
+  }
+
+  private wrongCodeAlarmTripped(trippedAt: Instant): WrongCodeAlarmTripped {
+    return {
+      type: 'WrongCodeAlarmTripped',
+      payload: { ...this._day.marketDay(), trippedAt: trippedAt.value() },
       version: 1,
     };
   }
