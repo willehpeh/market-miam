@@ -1,6 +1,6 @@
 export const CHEZ_MARIE_CGV = `Conditions générales de vente de Chez Marie
 
-Version du 23 décembre 2026. Texte provisoire, en attente de relecture juridique.
+Version du 24 décembre 2026. Texte provisoire, en attente de relecture juridique.
 
 1. Le vendeur
 
@@ -32,7 +32,7 @@ Une commande ne peut pas dépasser 119,99 €.
 
 3. En validant le paiement, vous passez une commande avec obligation de paiement. Votre carte est autorisée pour le montant de la commande, sans être débitée, et vous recevez par e-mail un accusé de réception avec un lien pour suivre votre commande.
 
-4. Le traiteur accepte ou refuse votre commande dans les 10 minutes, et au plus tard à l'heure de fin du marché. La vente est conclue lorsqu'il l'accepte. Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une « demande ».
+4. Le traiteur accepte ou refuse votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché. La vente est conclue lorsqu'il l'accepte. Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une « demande ».
 
 Avant de valider le paiement, vous pouvez à tout moment revenir en arrière et corriger votre commande.
 

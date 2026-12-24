@@ -27,7 +27,7 @@ import { StorefrontFacade } from '../storefront.facade';
           </li>
           <li>
             <strong class="text-ink">{{ stall }} répond à votre demande.</strong>
-            Le stand a 10 minutes pour l'accepter ou la refuser. La page de suivi et un e-mail vous disent où elle en est. Tant que le stand
+            Le stand a 15 minutes pour l'accepter ou la refuser. La page de suivi et un e-mail vous disent où elle en est. Tant que le stand
             n'a pas répondu, nous parlons de votre « demande » : c'est votre commande, en attente de son acceptation.
           </li>
           <li>
