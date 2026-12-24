@@ -27,10 +27,10 @@ import { Now } from '../core/now';
               <button type="button" class="quiet border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
             </li>
           }
-          @for (order of answered(); track order.orderId()) {
+          @for (order of justRefused(); track order.orderId()) {
             <li class="flex items-center gap-3 px-5 py-2">
               <span class="w-10 shrink-0 text-2xl font-bold text-ink tabular-nums">{{ order.number() }}</span>
-              <span class="grow font-bold text-ink">{{ order.holdsAnAccept() ? 'Acceptée' : 'Refusée' }}</span>
+              <span class="grow font-bold text-ink">Refusée</span>
               <button type="button" class="quiet" (click)="orders.takeBack(order.orderId())">Annuler</button>
             </li>
           }
@@ -51,7 +51,7 @@ import { Now } from '../core/now';
               </button>
             </li>
           } @empty {
-            @if (!answered().length) {
+            @if (!justRefused().length) {
               <li class="px-5 py-2 text-sm text-ink-soft">Aucune en attente</li>
             }
           }
@@ -143,12 +143,12 @@ export class CounterBoard {
   private readonly listedOrders = computed(() => this.today()().map((order) => new ListedOrder(order)));
   protected readonly onTheBoard = computed(() =>
     this.listedOrders()
-      .filter((order) => order.awaitsHandOver() || order.fellThroughOnceAccepted())
+      .filter((order) => order.isToPrepare() || order.fellThroughOnceAccepted())
       .sort((order, other) => order.oldestAcceptedFirst(other)),
   );
   protected readonly readyOrders = computed(() => this.onTheBoard().filter((order) => order.awaitsHandOver() && this.isReady(order)));
   protected readonly tickets = computed(() => this.onTheBoard().filter((order) => !this.readyOrders().includes(order)));
-  protected readonly toPrepare = computed(() => this.tickets().filter((order) => order.awaitsHandOver()));
+  protected readonly toPrepare = computed(() => this.tickets().filter((order) => order.isToPrepare()));
   protected readonly leftToPrepare = computed(() => DishTally.of(this.toPrepare()));
   protected readonly fallenRequests = computed(() => this.listedOrders().filter((order) => order.fellThroughUnanswered()));
 
@@ -157,7 +157,7 @@ export class CounterBoard {
       .filter((order) => order.isToAnswer())
       .sort((order, other) => order.oldestFirst(other)),
   );
-  protected readonly answered = computed(() => this.listedOrders().filter((order) => order.isHeld()));
+  protected readonly justRefused = computed(() => this.listedOrders().filter((order) => order.holdsARefusal()));
   private readonly leftForLater = signal<string[]>([]);
   private readonly askedFor = signal<string | undefined>(undefined);
   protected readonly incoming = computed(() => {

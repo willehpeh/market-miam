@@ -91,6 +91,10 @@ export class ListedOrder {
     return this.view.held === 'accept';
   }
 
+  holdsARefusal(): boolean {
+    return this.view.held === 'refuse';
+  }
+
   unsent(): boolean {
     return this.view.unsent === true;
   }
@@ -133,6 +137,10 @@ export class ListedOrder {
 
   awaitsHandOver(): boolean {
     return ['accepted', 'paid'].includes(this.view.state);
+  }
+
+  isToPrepare(): boolean {
+    return this.awaitsHandOver() || this.holdsAnAccept();
   }
 
   newestHandedOverFirst(other: ListedOrder): number {

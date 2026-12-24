@@ -24,7 +24,7 @@ import { OrdersFacade } from './orders.facade';
       </h3>
       @if (order().fellThroughOnceAccepted()) {
         <span class="shrink-0 rounded-pill bg-surface px-3 py-1 text-sm font-bold text-danger">Ne pas préparer</span>
-      } @else {
+      } @else if (!order().holdsAnAccept()) {
         <mm-payment-pill [order]="order()" />
       }
     </div>
@@ -37,6 +37,12 @@ import { OrdersFacade } from './orders.facade';
       <div class="flex items-center gap-3 border-t border-danger/30 px-4 py-3">
         <p role="alert" class="grow font-bold text-danger"><mm-order-ending [order]="order()" /></p>
         <button type="button" class="quiet border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order().orderId())">Vu</button>
+      </div>
+    } @else if (order().holdsAnAccept()) {
+      <div class="undo mx-4 mb-4">
+        <span>Acceptée</span>
+        <button type="button" class="quiet" (click)="orders.takeBack(order().orderId())">Annuler</button>
+        <div class="drain running" aria-hidden="true"><span></span></div>
       </div>
     } @else {
       @if (order().unsent()) {

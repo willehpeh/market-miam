@@ -1594,10 +1594,32 @@ describe('LiveScreen', () => {
       expect(page.tickets()).toHaveLength(1);
     });
 
-    it('keeps a request just answered listed, to take the answer back', async () => {
+    it('offers on the ticket of an accept not yet sent only to take it back, which shows the request again', async () => {
       const page = await openWide(todaysOrders({ number: 14 }));
       await onceItsButtonsAreLive(page);
       page.accept(page.incomingRequest());
+
+      expect(within(page.tickets()[0]).getAllByRole('button')).toEqual([page.queryTakeBackButton(page.tickets()[0])]);
+      expect(page.queryTakeBackButton(page.newOrders())).toBeNull();
+      page.takeBack(page.tickets()[0]);
+
+      expect(page.tickets()).toEqual([]);
+      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+    });
+
+    it('counts the dishes of a request just accepted in what is left to prepare', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      await onceItsButtonsAreLive(page);
+
+      page.accept(page.incomingRequest());
+
+      expect(page.leftToPrepare()).toEqual(['1 × Bourguignon']);
+    });
+
+    it('keeps a request just refused listed, to take the refusal back', async () => {
+      const page = await openWide(todaysOrders({ number: 14 }));
+      await onceItsButtonsAreLive(page);
+      page.refuse(page.incomingRequest());
 
       page.takeBack(page.newOrders());
 
