@@ -1,8 +1,10 @@
+import { Instant, StubClock } from '@market-miam/common';
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
 import { EmailsOperator, InMemoryOperatorEmails, OperatorEmailsUnreachableError } from '@market-miam/ordering';
 import { orderBookStream, paymentCapturedByHand, wrongCodeAlarmTripped } from '../order-events';
 
 describe('Emails Operator', () => {
+  let now: string;
   let store: InMemoryEventStore;
   let emails: InMemoryOperatorEmails;
   let subscription: PollingSubscription;
@@ -10,7 +12,8 @@ describe('Emails Operator', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     emails = new InMemoryOperatorEmails();
-    subscription = new PollingSubscription(store, new EmailsOperator(emails), new InMemoryCheckpoint('emails-operator'));
+    now = '2026-11-21T12:00:00.000Z';
+    subscription = new PollingSubscription(store, new EmailsOperator(emails, new StubClock(() => new Instant(now))), new InMemoryCheckpoint('emails-operator'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
@@ -41,5 +44,16 @@ describe('Emails Operator', () => {
     await subscription.poll();
 
     expect(emails.sent()).toHaveLength(1);
+  });
+  it.each([
+    ['a wrong-code alarm tripped', wrongCodeAlarmTripped()],
+    ['a payment captured by hand', paymentCapturedByHand()],
+  ])('emails nothing of %s once its market day is over', async (_alarm, event) => {
+    given(event);
+    now = '2026-11-21T23:00:00.000Z';
+
+    await subscription.poll();
+
+    expect(emails.sent()).toEqual([]);
   });
 });
