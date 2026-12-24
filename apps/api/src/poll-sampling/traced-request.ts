@@ -5,7 +5,7 @@ import { Poll } from './poll';
 
 export class TracedRequest {
   private readonly routes: (AttributeValue | undefined)[] = [];
-  private readonly held: ReadableSpan[] = [];
+  private readonly undecidedSpans: ReadableSpan[] = [];
   private open = 0;
   private kept?: boolean;
 
@@ -21,20 +21,20 @@ export class TracedRequest {
     if (this.kept !== undefined) {
       return this.kept ? [span] : [];
     }
-    this.held.push(span);
+    this.undecidedSpans.push(span);
     if (span.kind !== SpanKind.SERVER) {
       return [];
     }
     this.kept = this.isKeptOn(new Answer(span, this.routes));
-    return this.kept ? this.held.splice(0) : [];
+    return this.kept ? this.undecidedSpans.splice(0) : [];
   }
 
   isOver(): boolean {
     return this.kept !== undefined && this.open === 0;
   }
 
-  heldUnanswered(): ReadableSpan[] {
-    return this.held;
+  undecided(): ReadableSpan[] {
+    return this.undecidedSpans;
   }
 
   private isKeptOn(answer: Answer): boolean {

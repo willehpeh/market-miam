@@ -129,7 +129,7 @@ describe('Auth0Accounts', () => {
     auth0.lookupErrorCode = 'insufficient_scope';
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(
-      'Auth0 refused to say who holds an address: 403 insufficient_scope',
+      'Auth0 refused to say who has an address: 403 insufficient_scope',
     );
   });
 

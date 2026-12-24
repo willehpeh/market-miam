@@ -485,14 +485,14 @@ export class AddItem {
   protected readonly priceFlagged = computed(() => this.attempt.flags(this.fields.price(), (tried) => tried.dish.price));
 
   protected readonly allergensFlagged = computed(
-    () => this.allergens() === null && this.attempt.holds(this.allergens(), (tried) => tried.allergens),
+    () => this.allergens() === null && this.attempt.matches(this.allergens(), (tried) => tried.allergens),
   );
 
   protected readonly duplicatesFlagged = computed(
     () => this.attempt.made() && this.fields.variants().errors().some((error) => error.kind === 'duplicateFormat'),
   );
 
-  protected readonly waitFlagged = computed(() => this.uploading() && this.attempt.holds(true, (tried) => tried.uploading));
+  protected readonly waitFlagged = computed(() => this.uploading() && this.attempt.matches(true, (tried) => tried.uploading));
 
   constructor() {
     this.catalogue.beginItem();

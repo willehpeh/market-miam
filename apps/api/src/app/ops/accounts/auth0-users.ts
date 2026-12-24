@@ -64,7 +64,7 @@ export class Auth0Users {
     if (response.status === BAD_REQUEST) {
       throw new InvalidEmailError();
     }
-    return answerOf(response, 'say who holds an address');
+    return answerOf(response, 'say who has an address');
   }
 
   // Users whose app_metadata holds exactly this vendorId. Auth0's user search is full-text and
