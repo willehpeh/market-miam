@@ -36,13 +36,13 @@ describe('Place Order', () => {
     expect(store.newEvents()).toEqual([expect.objectContaining({ streamId: orderBookStream(), ...orderPlaced() })]);
   });
 
-  it('records that the vendor must answer within 10 minutes of the hold', async () => {
+  it('records that the vendor must answer within 15 minutes of the hold', async () => {
     await handler.execute(TestPlaceOrder.with({ placedAt: '2026-11-21T11:42:00.000Z' }));
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         streamId: orderBookStream(),
-        ...orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }),
+        ...orderPlaced({ answerBy: '2026-11-21T11:57:00.000Z' }),
       }),
     ]);
   });
