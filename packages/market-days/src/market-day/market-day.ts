@@ -25,13 +25,12 @@ import { MarketDayId } from './market-day-id';
 import { ItemOutcomes } from './item-outcomes';
 import { OpeningHours } from '../calendar/schedule/opening-hours';
 import { Menu } from './menu';
-import { MenuAvailability } from './menu-availability';
+import { LiveMenu } from './live-menu';
 import { Item, ItemId, VariantId } from '../catalogue';
 
 export class MarketDay extends Aggregate {
 
-  private _menu = new Menu([]);
-  private _availability = new MenuAvailability();
+  private _menu = new LiveMenu();
   private _outcomes = new ItemOutcomes();
   private _closed = false;
   // When the stand shut, not just that it did: shutting before the market opened is a
@@ -47,20 +46,13 @@ export class MarketDay extends Aggregate {
   }
 
   apply(event: MarketDayEvent): void {
+    this._menu = this._menu.after(event);
     switch (event.type) {
       case 'MarketDayMenuSet':
-        this._menu = Menu.recordedIn(event.payload);
-        this._availability = this._availability.onMenu(this._menu);
         this._outcomes = this._outcomes.keptBy(this._menu);
-        break;
-      case 'ItemMarkedAsSoldOut':
-        this._availability = this._availability.markedSoldOut(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayBilanRecorded':
         this._outcomes = new ItemOutcomes(event.payload.outcomes);
-        break;
-      case 'ItemMarkedAsAvailable':
-        this._availability = this._availability.markedAvailable(new ItemId(event.payload.itemId));
         break;
       case 'MarketDayClosed':
         this._closed = true;
@@ -73,11 +65,10 @@ export class MarketDay extends Aggregate {
         // shape as MarketDayMenuSet pruning the outcomes above.
         this._outcomes = new ItemOutcomes();
         break;
+      case 'ItemMarkedAsSoldOut':
+      case 'ItemMarkedAsAvailable':
       case 'VariantMarkedAsSoldOut':
-        this._availability = this._availability.markedVariantSoldOut(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
-        break;
       case 'VariantMarkedAsAvailable':
-        this._availability = this._availability.markedVariantAvailable(new ItemId(event.payload.itemId), new VariantId(event.payload.variantId));
         break;
     }
   }
@@ -89,7 +80,7 @@ export class MarketDay extends Aggregate {
     if (this._closed) {
       throw new MarketDayClosedError();
     }
-    if (menu.equals(this._menu)) {
+    if (this._menu.isSetTo(menu)) {
       return;
     }
     const event: MarketDayMenuSet = {
@@ -110,7 +101,7 @@ export class MarketDay extends Aggregate {
   markItemAsSoldOut(itemId: ItemId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmSoldWhole();
-    if (this._availability.ofDish(itemId).isMarkedSoldOut()) {
+    if (this._menu.ofDish(itemId).isMarkedSoldOut()) {
       return;
     }
     const event: ItemMarkedAsSoldOut = {
@@ -123,7 +114,7 @@ export class MarketDay extends Aggregate {
 
   markItemAsAvailable(itemId: ItemId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
-    if (!this._availability.ofDish(itemId).isMarkedSoldOut()) {
+    if (!this._menu.ofDish(itemId).isMarkedSoldOut()) {
       dish.confirmSoldWhole();
       return;
     }
@@ -141,7 +132,7 @@ export class MarketDay extends Aggregate {
     if (!this._menu.offers(itemId, variantId)) {
       throw new VariantNotPlannedError();
     }
-    if (this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
+    if (this._menu.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
     const event: VariantMarkedAsSoldOut = {
@@ -155,7 +146,7 @@ export class MarketDay extends Aggregate {
   markVariantAsAvailable(itemId: ItemId, variantId: VariantId, dish: Item, time: LocalTime) {
     this.assertMarkable(itemId);
     dish.confirmOffers(variantId);
-    if (!this._availability.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
+    if (!this._menu.ofDish(itemId).isVariantMarkedSoldOut(variantId)) {
       return;
     }
     const event: VariantMarkedAsAvailable = {

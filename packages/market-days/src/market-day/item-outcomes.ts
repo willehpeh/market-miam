@@ -1,6 +1,6 @@
 import { ItemId } from '../catalogue';
 import { ItemOutcome } from './events';
-import { Menu } from './menu';
+import { LiveMenu } from './live-menu';
 
 // The bilan the day currently carries. Replaced whole rather than added to (decision 72),
 // which is why it answers `equals` the way Menu does rather than holding a per-item verb.
@@ -11,13 +11,13 @@ export class ItemOutcomes {
     this._byItemId = new Map(Object.entries(outcomes));
   }
 
-  keptBy(menu: Menu): ItemOutcomes {
+  keptBy(menu: LiveMenu): ItemOutcomes {
     return new ItemOutcomes(Object.fromEntries(
       [...this._byItemId].filter(([itemId]) => menu.includes(new ItemId(itemId))),
     ));
   }
 
-  everyItemOn(menu: Menu): boolean {
+  everyItemOn(menu: LiveMenu): boolean {
     return [...this._byItemId.keys()].every(itemId => menu.includes(new ItemId(itemId)));
   }
 
