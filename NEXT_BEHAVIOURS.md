@@ -57,8 +57,7 @@ As of 2026-12-24.
   answering 503, not 500, while Stripe is unreachable, then pinned in `stripe-troubles.scenario.ts`; *Boutique introuvable*
   answers 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
-  `*.localhost:4200`; the Render probe service; `GET …/ordering` out of
-  *Check out*'s rate limit
+  `*.localhost:4200`; `GET …/ordering` out of *Check out*'s rate limit
 * left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
   the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
   "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
