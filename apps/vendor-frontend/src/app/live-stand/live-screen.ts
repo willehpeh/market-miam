@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../core/card';
+import { DismissOnOutsidePress } from '../core/dismiss-on-outside-press';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-days/market-day.facade';
@@ -31,7 +32,7 @@ import { Viewport } from '../core/viewport';
   selector: 'mm-live-screen',
   host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
+  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, DismissOnOutsidePress, OrderSoundConfig, OrdersInHandNotice, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -72,12 +73,14 @@ import { Viewport } from '../core/viewport';
             <mm-pause-orders [marketId]="marketDay.marketId()" [marketEndsAt]="marketDay.endsAt()" />
           }
           @if (onBoard()) {
-            <button type="button" class="quiet size-10 shrink-0 p-0 text-xl" aria-label="Autres actions" [attr.aria-expanded]="otherActionsOpen()" (click)="otherActionsOpen.set(!otherActionsOpen())">⋯</button>
-            @if (otherActionsOpen()) {
-              <div class="absolute top-full right-4 z-30 w-80 rounded-card border border-line bg-surface px-4 pb-4 shadow-frame">
-                <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
-              </div>
-            }
+            <div class="contents" mmDismissOnOutsidePress (dismissed)="otherActionsOpen.set(false)">
+              <button type="button" class="quiet size-10 shrink-0 p-0 text-xl" aria-label="Autres actions" [attr.aria-expanded]="otherActionsOpen()" (click)="otherActionsOpen.set(!otherActionsOpen())">⋯</button>
+              @if (otherActionsOpen()) {
+                <div class="absolute top-full right-4 z-30 w-80 rounded-card border border-line bg-surface px-4 pb-4 shadow-frame">
+                  <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+                </div>
+              }
+            </div>
           }
         </header>
         @if (takesOrders() && !onBoard()) {
