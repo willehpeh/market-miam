@@ -1,31 +1,18 @@
 import { ItemId, VariantId } from '../catalogue';
 import { MarketDayEvent } from '../market-day';
 import { LiveMenu } from '../market-day/live-menu';
+import { Closure } from '../market-day/closure';
 import { MarketDayPhase } from '../market-schedule-view/market-day-clock';
 import { CatalogueViewItem } from '../catalogue-view/catalogue-view';
 import { LiveDish, LiveMarketDay } from './live-market-day';
 
 export class Stand {
   private _menu = new LiveMenu();
-  private _closed = false;
+  private _closure = Closure.none();
 
   apply(event: MarketDayEvent): void {
     this._menu = this._menu.after(event);
-    switch (event.type) {
-      case 'MarketDayClosed':
-        this._closed = true;
-        break;
-      case 'MarketDayReopened':
-        this._closed = false;
-        break;
-      case 'MarketDayMenuSet':
-      case 'ItemMarkedAsSoldOut':
-      case 'ItemMarkedAsAvailable':
-      case 'VariantMarkedAsSoldOut':
-      case 'VariantMarkedAsAvailable':
-      case 'MarketDayBilanRecorded':
-        break;
-    }
+    this._closure = this._closure.after(event);
   }
 
   answer(phase: MarketDayPhase, pricedCatalogue: CatalogueViewItem[], usualVatBasisPoints: number | undefined, endsAt: string): LiveMarketDay {
@@ -33,7 +20,7 @@ export class Stand {
       dishes: pricedCatalogue
         .filter(item => this._menu.includes(new ItemId(item.itemId)))
         .map(item => this.dishFrom(item, usualVatBasisPoints)),
-      closed: this._closed,
+      closed: this._closure.isShut(),
       phase,
       usualVatRateSet: usualVatBasisPoints !== undefined,
       endsAt,
