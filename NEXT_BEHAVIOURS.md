@@ -175,6 +175,11 @@ allows.
   enters theirs (decided 2026-12-12)
 * live mode's slice 3, the query split and the full-page *en direct* (`docs/LIVE-MODE-PLAN.md`)
 * the bilan over time, slices 2 and 3, at the plan's trigger (`docs/BILAN-RETROSPECTIVE-PLAN.md`)
+* the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
+  mock-up first (found 2026-12-24)
+* the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
+  its orders being read, and across midnight on a dashboard left open and awake (found 2026-12-24;
+  `docs/LIVE-MODE-PLAN.md`, decision 79)
 * a menu or settings page for the vendor app's home, once its list nears six or seven rows
   (decided 2026-12-12)
 * remove an item's photo · clear the storefront's cover photo
