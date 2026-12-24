@@ -1313,6 +1313,16 @@ describe('LiveScreen', () => {
     expect(paymentAccount.openingStripe()).toBe(true);
   });
 
+  it('keeps closing the stall behind a menu in its header, away from the orders', async () => {
+    const page = await openOnATradingDay(todaysOrders());
+
+    expect(page.queryCloseStandButton()).not.toBeInTheDocument();
+
+    page.openOtherActions();
+
+    expect(page.queryCloseStandButton()).toBeEnabled();
+  });
+
   it('leaves Fermer le stand live once the list is clear, orders handed over or awaiting Vu included', async () => {
     const page = await openOnATradingDay(
       todaysOrders({ number: 12, state: 'collected', collectedAt: '11:50' }, { orderId: 'o13', number: 13, state: 'released', acceptedAt: '11:36' }),
