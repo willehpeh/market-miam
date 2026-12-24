@@ -48,7 +48,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
                 <ul aria-label="Au menu" aria-live="polite" class="lg:grid lg:grid-cols-2 lg:gap-x-10">
                   @for (item of market.items; track item.itemId) {
                     <li class="border-b border-line">
-                      <app-item-row [item]="item" [held]="held().get(item.itemId)" (chosen)="sheet.open($event)" />
+                      <app-item-row [item]="item" [inBasket]="inBasket().get(item.itemId)" [orderable]="takingOrders()" (chosen)="sheet.open($event)" />
                     </li>
                   }
                 </ul>
@@ -124,12 +124,12 @@ export class StorefrontPage {
   // menu; with the carte a single button, the same market reads twice in one screen.
   protected readonly followingMarkets = computed(() => this.storefront()?.upcomingMarkets.slice(1) ?? []);
   protected readonly status = computed(() => storefrontStatus(this.storefront()?.upcomingMarkets ?? [], this.takingOrders()));
-  protected readonly held = computed(() => {
-    const held = new Map<string, number>();
+  protected readonly inBasket = computed(() => {
+    const inBasket = new Map<string, number>();
     for (const line of this.basket.lines()) {
-      held.set(line.itemId, (held.get(line.itemId) ?? 0) + line.quantity);
+      inBasket.set(line.itemId, (inBasket.get(line.itemId) ?? 0) + line.quantity);
     }
-    return held;
+    return inBasket;
   });
   protected readonly featuredPriced = computed(() => !!this.nextMarket()?.items.some((item) => item.price.label()));
 }

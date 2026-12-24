@@ -10,7 +10,7 @@ import { ItemViewModel, onlyFormatOf } from '../storefront-view-model';
     <button
       type="button"
       class="flex w-full items-start justify-start gap-4 rounded-none bg-transparent px-0 py-4 text-left font-normal text-ink shadow-none hover:bg-transparent active:scale-100 active:bg-transparent"
-      [attr.aria-describedby]="held() ? countId() : null"
+      [attr.aria-describedby]="hasBadge() ? badgeId() : null"
       (click)="chosen.emit(dish)"
     >
       <span class="min-w-0 flex-1">
@@ -30,19 +30,24 @@ import { ItemViewModel, onlyFormatOf } from '../storefront-view-model';
           <span class="kicker mt-2 inline-block rounded-pill bg-line-strong px-2 py-0.5 normal-case text-neutral-600">Épuisé</span>
         }
       </span>
-      <span class="relative flex shrink-0 justify-end" [class.min-w-7]="held()">
+      <span class="relative flex shrink-0 justify-end" [class.self-end]="!dish.photo">
         @if (dish.photo; as photo) {
           <img [src]="photo.src" [srcset]="photo.srcset" sizes="6rem" alt="" class="size-24 rounded-card object-cover" [class.grayscale]="dish.soldOut" />
         }
-        @if (held(); as held) {
+        @if (hasBadge()) {
           <span
-            [id]="countId()"
-            class="grid h-7 min-w-7 place-items-center rounded-pill bg-brand px-2 text-sm font-bold text-white ring-2 ring-surface"
+            [id]="badgeId()"
+            class="grid h-10 min-w-10 place-items-center rounded-pill px-2 text-base font-bold shadow-md"
+            [class]="inBasket() ? 'bg-brand text-white' : 'bg-surface text-brand ring-1 ring-line-strong'"
             [class.absolute]="dish.photo"
-            [class.-right-2]="dish.photo"
-            [class.-top-2]="dish.photo"
+            [class.-right-1.5]="dish.photo"
+            [class.-bottom-1.5]="dish.photo"
           >
-            {{ held }}<span class="sr-only"> dans votre panier</span>
+            @if (inBasket(); as inBasket) {
+              {{ inBasket }}<span class="sr-only"> dans votre panier</span>
+            } @else {
+              <i class="fa-solid fa-plus" aria-hidden="true"></i><span class="sr-only">Ajouter au panier</span>
+            }
           </span>
         }
       </span>
@@ -51,8 +56,10 @@ import { ItemViewModel, onlyFormatOf } from '../storefront-view-model';
 })
 export class ItemRow {
   readonly item = input.required<ItemViewModel>();
-  readonly held = input<number>();
+  readonly inBasket = input<number>();
+  readonly orderable = input(false);
   readonly chosen = output<ItemViewModel>();
   protected readonly onlyFormat = computed(() => onlyFormatOf(this.item()));
-  protected readonly countId = computed(() => `item-row-count-${this.item().itemId}`);
+  protected readonly hasBadge = computed(() => this.inBasket() || (this.orderable() && !this.item().soldOut));
+  protected readonly badgeId = computed(() => `item-row-badge-${this.item().itemId}`);
 }

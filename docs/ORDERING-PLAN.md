@@ -441,8 +441,10 @@ Mock-ups, agreed 2026-12-05: every frame of the wireframes and the VAT step's sc
   cancelled market, none planned), its first line short by its wording and its type scaling with its block; the
   server says when the next market opens today, the phone's clock never consulted. The next market's dishes are
   rows that open the sheet, with a count for a dish in the basket and nothing where a photo is missing; later markets
-  are rows opening on their planned dishes; the carte takes the same rows. No quick add from a row: the sheet is
-  where a customer sees a dish's allergens before choosing it.
+  are rows opening on their planned dishes; the carte takes the same rows. While the stall takes orders, a dish on sale
+  shows a "+" where its count would be (2026-12-24), nothing on the home having said that dishes can be ordered; it opens
+  the sheet as the rest of the row does. No quick add from a row: the sheet is where a customer sees a dish's allergens
+  before choosing it.
   The order's follow-up, redesigned 2026-12-22: three steps (sent, the stall's answer, to collect) while the order
   moves forward, none once it broke off; while the stall answers, the minutes left and the deadline, both the
   server's at each poll, the phone's clock never consulted, the server answering `expired` from the deadline on;
