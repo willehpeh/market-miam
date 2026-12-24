@@ -106,6 +106,26 @@ describe('MarketDays', () => {
     expect(facade.loading()).toBe(false);
   });
 
+  describe('as the day goes on', () => {
+    const upcoming = '/api/market-days/upcoming';
+    const answer = (...days: Partial<MarketDayView>[]) =>
+      httpCtrl.expectOne(upcoming).flush({ marketDays: days.map((overrides) => ({ ...day, ...overrides, items: [] })) });
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      onTestFinished(() => { vi.useRealTimers(); });
+    });
+
+    it('asks for the days again once the first of today’s markets to start or end does', () => {
+      facade.load();
+      answer({ phase: 'trading', nextPhaseInMs: 120_000 }, { marketId: 'market-2', phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+  });
+
   // Decision 58: the live screen reads one day by id rather than finding it in the list.
   // At endTime today's day leaves the upcoming window, and the screen the vendor ran the
   // market on would fall to its guard branch mid-afternoon.

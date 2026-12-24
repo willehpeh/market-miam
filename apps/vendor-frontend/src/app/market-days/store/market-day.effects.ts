@@ -66,6 +66,14 @@ export class MarketDayEffects {
     ),
   );
 
+  reaskDaysAtNextPhase$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadMarketDaysSuccess),
+      map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
+      switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => LoadMarketDays())) : EMPTY)),
+    ),
+  );
+
   reaskAtNextPhase$ = createEffect(() =>
     this.actions$.pipe(
       ofType(LoadMarketDaySuccess),
