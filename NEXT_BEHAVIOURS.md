@@ -160,12 +160,6 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
     chosen in the adapter (found 2026-12-16)
 12. poll sampling keeping for good the entry of two requests served at once under one caller's `traceparent`: a
     request known by its server span, not its trace (found 2026-12-23; ADR 0026)
-13. the customer details' sweep recording its erasure once a date and, 23 hours a day, failing an append to learn
-    so: an errored `event-store append` span an hour, by design (`OncePerStream`, ADR 0073), the load asked first or
-    the conflict not an error where the caller expects it (found in Honeycomb 2026-12-24)
-14. ADR 0073 saying the erasure is recorded in the deletion's transaction, where production's traces show the keys'
-    `DELETE` committed on its own before the append's `BEGIN`: a use-case spec for one unit of work, or the ADR's
-    sentence (found in Honeycomb 2026-12-24)
 
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
