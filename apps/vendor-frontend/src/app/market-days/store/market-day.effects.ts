@@ -2,11 +2,11 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, EMPTY, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, filter, fromEvent, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MarketDays } from '../market-days';
 import { ErrorRaised } from '../../core/notifications/notifications.state';
-import { selectMarketDays } from './market-day.state';
+import { marketDayFeature, selectMarketDays } from './market-day.state';
 import {
   ChangeItemAvailability,
   ChangeItemAvailabilityFailure, ChangeAvailabilitySuccess,
@@ -71,6 +71,15 @@ export class MarketDayEffects {
       ofType(LoadMarketDaysSuccess),
       map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
       switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => RefreshMarketDays())) : EMPTY)),
+    ),
+  );
+
+  reaskDaysOnComingBack$ = createEffect(() =>
+    fromEvent(document, 'visibilitychange').pipe(
+      filter(() => document.visibilityState === 'visible'),
+      withLatestFrom(this.store.select(marketDayFeature.selectFresh)),
+      filter(([, daysRead]) => daysRead),
+      map(() => RefreshMarketDays()),
     ),
   );
 

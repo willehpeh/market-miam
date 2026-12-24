@@ -162,6 +162,32 @@ describe('MarketDays', () => {
       asked?.flush({ marketDays: [{ marketId: 'market-1', date: '2026-08-15', day: 'SAT', marketName: 'Marché de la Croix-Rousse' }] });
       expect(facade.unrated().map((unrated) => unrated.marketId())).toEqual(['market-1']);
     });
+
+    it('asks for the days again when the vendor comes back to the app', () => {
+      facade.load();
+      answer({ phase: 'trading' });
+
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
+    it('asks for nothing on coming back while no screen has asked for the days', () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(0);
+    });
+
+    it('asks for nothing when the vendor leaves the app', () => {
+      facade.load();
+      answer({ phase: 'trading' });
+      Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+      onTestFinished(() => { Reflect.deleteProperty(document, 'visibilityState'); });
+
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(0);
+    });
   });
 
   // Decision 58: the live screen reads one day by id rather than finding it in the list.
