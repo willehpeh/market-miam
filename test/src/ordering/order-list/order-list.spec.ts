@@ -56,7 +56,7 @@ describe('OrderList', () => {
         ],
         total: 3400,
         receivedAt: '12:42',
-        answerBy: '12:52',
+        answerBy: '12:57',
         state: 'awaiting-answer',
       },
     ]);
@@ -68,7 +68,7 @@ describe('OrderList', () => {
     await subscription.poll();
 
     expect(await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'))).toEqual([
-      expect.objectContaining({ orderId: 'order-id', answerBy: '12:52' }),
+      expect.objectContaining({ orderId: 'order-id', answerBy: '12:57' }),
     ]);
   });
 

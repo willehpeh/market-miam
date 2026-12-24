@@ -87,13 +87,13 @@ describe('What becomes of an order’s hold', () => {
 
   it('expires an order past its deadline within a minute, its hold then released', async () => {
     await app.get(Subscriptions).drain();
-    clock.moveTo('2026-06-23T09:11:00.000Z');
+    clock.moveTo('2026-06-23T09:16:00.000Z');
 
     sweepTicks.next();
     await app.get(Subscriptions).drain();
 
     expect(await new EventLog(app).ofType('OrderExpired')).toEqual([
-      expect.objectContaining({ payload: expect.objectContaining({ orderId: 'order-1', expiredAt: '2026-06-23T09:11:00.000Z' }) }),
+      expect.objectContaining({ payload: expect.objectContaining({ orderId: 'order-1', expiredAt: '2026-06-23T09:16:00.000Z' }) }),
     ]);
     expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });

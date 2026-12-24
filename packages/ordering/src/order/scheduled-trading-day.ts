@@ -26,7 +26,7 @@ export type Stand = {
 };
 
 export class ScheduledTradingDay implements TradingDay, EndingDay, PausableDay {
-  private static readonly MINUTES_TO_ANSWER = 10;
+  private static readonly MINUTES_TO_ANSWER = 15;
 
   constructor(
     private readonly stand: Stand,
