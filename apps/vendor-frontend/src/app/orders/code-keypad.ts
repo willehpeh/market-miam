@@ -79,7 +79,7 @@ export class CodeKeypad {
   });
   protected readonly checking = computed(() => this.typed() === null && this.sent() !== '' && this.entry()() === undefined);
   protected readonly found = computed(() => this.answer()?.found());
-  private readonly shown = computed(() => this.typed() ?? (this.checking() || this.answer()?.keepsDigits() ? this.sent() : ''));
+  private readonly shown = computed(() => this.typed() ?? (this.checking() ? this.sent() : ''));
   protected readonly pairs = computed(() => this.shown().match(/.{1,2}/g)?.join(' ') ?? '');
 
   protected type(digit: string): void {

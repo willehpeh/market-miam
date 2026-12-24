@@ -22,8 +22,4 @@ export class AnsweredCode {
   found(): FoundByCode | undefined {
     return 'order' in this.entry ? { outcome: this.entry.outcome, order: this.entry.order } : undefined;
   }
-
-  keepsDigits(): boolean {
-    return this.found() === undefined;
-  }
 }
