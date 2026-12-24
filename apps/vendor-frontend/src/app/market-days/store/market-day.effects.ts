@@ -19,7 +19,7 @@ import {
   LoadUnratedMarketDaysFailure, LoadUnratedMarketDaysSuccess,
   RecordBilan,
   RecordBilanFailure,
-  RecordBilanSuccess, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
+  RecordBilanSuccess, RefreshMarketDays, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
 } from './market-day.actions';
 
 @Injectable()
@@ -31,7 +31,7 @@ export class MarketDayEffects {
 
   loadMarketDays$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadMarketDays),
+      ofType(LoadMarketDays, RefreshMarketDays),
       switchMap(() =>
         this.marketDays.upcoming().pipe(
           map(days => LoadMarketDaysSuccess({ days })),
@@ -43,7 +43,7 @@ export class MarketDayEffects {
 
   loadUnrated$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(LoadUnratedMarketDays),
+      ofType(LoadUnratedMarketDays, RefreshMarketDays),
       switchMap(() =>
         this.marketDays.unrated().pipe(
           map(marketDays => LoadUnratedMarketDaysSuccess({ marketDays })),
@@ -70,7 +70,7 @@ export class MarketDayEffects {
     this.actions$.pipe(
       ofType(LoadMarketDaysSuccess),
       map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
-      switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => LoadMarketDays())) : EMPTY)),
+      switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => RefreshMarketDays())) : EMPTY)),
     ),
   );
 

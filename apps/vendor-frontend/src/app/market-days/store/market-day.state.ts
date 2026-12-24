@@ -84,7 +84,7 @@ export const marketDayFeature = createFeature({
     on(LoadMarketDays, (state): MarketDayState => ({ ...state, loading: true, failed: false })),
     on(LoadMarketDaysSuccess, (state, { days }): MarketDayState => ({ ...state, loading: false, fresh: true, days })),
     // A failed load leaves the cache stale on purpose: the next screen visit retries.
-    on(LoadMarketDaysFailure, (state): MarketDayState => ({ ...state, loading: false, failed: true })),
+    on(LoadMarketDaysFailure, (state): MarketDayState => (state.fresh ? state : { ...state, loading: false, failed: true })),
     on(RegisterMarketScheduleSuccess, AmendMarketScheduleSuccess, wentStale),
     // A re-ask over a day already on screen must not flip to loading: the phase timer and
     // the tab coming back both fire on a screen the vendor is using, and a spinner over it

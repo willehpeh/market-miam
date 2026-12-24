@@ -113,7 +113,10 @@ describe('MarketDays', () => {
 
     beforeEach(() => {
       vi.useFakeTimers();
-      onTestFinished(() => { vi.useRealTimers(); });
+      onTestFinished(() => {
+        vi.useRealTimers();
+        httpCtrl.match('/api/market-days/unrated');
+      });
     });
 
     it('asks for the days again once the first of today’s markets to start or end does', () => {
@@ -123,6 +126,41 @@ describe('MarketDays', () => {
       vi.advanceTimersByTime(60_000);
 
       expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
+    it('keeps the days on screen while it asks for them again', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(facade.loading()).toBe(false);
+      answer({ phase: 'trading' });
+      expect(facade.days().map((shown) => shown.isTrading())).toEqual([true]);
+    });
+
+    it('keeps the days on screen when asking for them again fails', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      expect(facade.failed()).toBe(false);
+      expect(facade.days()).toHaveLength(1);
+    });
+
+    it('asks which days await their bilan as a market ends, with nothing shown as loading', () => {
+      facade.load();
+      answer({ phase: 'trading', nextPhaseInMs: 60_000 });
+
+      vi.advanceTimersByTime(60_000);
+
+      answer();
+      expect(facade.unratedLoading()).toBe(false);
+      const [asked] = httpCtrl.match('/api/market-days/unrated');
+      asked?.flush({ marketDays: [{ marketId: 'market-1', date: '2026-08-15', day: 'SAT', marketName: 'Marché de la Croix-Rousse' }] });
+      expect(facade.unrated().map((unrated) => unrated.marketId())).toEqual(['market-1']);
     });
   });
 
