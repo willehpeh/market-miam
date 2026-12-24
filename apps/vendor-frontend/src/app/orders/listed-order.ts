@@ -6,7 +6,7 @@ export interface ListedOrderLineView {
   quantity: number;
 }
 
-const HANDED_OVER_JUST_NOW = '24:00';
+const JUST_NOW = '24:00';
 
 const MINUTES_OF_URGENCY = 3;
 
@@ -144,7 +144,7 @@ export class ListedOrder {
   }
 
   newestHandedOverFirst(other: ListedOrder): number {
-    return (other.view.collectedAt ?? HANDED_OVER_JUST_NOW).localeCompare(this.view.collectedAt ?? HANDED_OVER_JUST_NOW);
+    return (other.view.collectedAt ?? JUST_NOW).localeCompare(this.view.collectedAt ?? JUST_NOW);
   }
 
   minutesToAnswerAt(now: string): number {
@@ -160,7 +160,7 @@ export class ListedOrder {
   }
 
   oldestAcceptedFirst(other: ListedOrder): number {
-    return (this.view.acceptedAt ?? '').localeCompare(other.view.acceptedAt ?? '') || this.view.number - other.view.number;
+    return (this.view.acceptedAt ?? JUST_NOW).localeCompare(other.view.acceptedAt ?? JUST_NOW) || this.view.number - other.view.number;
   }
 
   private minutesOf(time: string): number {
