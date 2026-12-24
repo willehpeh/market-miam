@@ -105,8 +105,7 @@ export const marketDayFeature = createFeature({
     on(SetMarketDayMenuSuccess, (state, { marketId, date, itemIds, leftOffVariantIds }): MarketDayState =>
       patchDay(state, marketId, date, day => day.withMenu(itemIds, leftOffVariantIds))),
     on(LoadUnratedMarketDays, (state): MarketDayState => ({ ...state, unratedLoading: true })),
-    // The dashboard asks on every arrival, deliberately — a market ending mid-session has
-    // nothing else to raise the prompt — so the answer is filtered rather than the question
+    // The dashboard asks on every arrival, so the answer is filtered rather than the question
     // withheld: a day judged whole is held back until the query stops naming it, which is
     // the projection catching up and the mask's own cue to drop it.
     on(LoadUnratedMarketDaysSuccess, (state, { marketDays }): MarketDayState => {

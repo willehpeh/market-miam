@@ -2,8 +2,9 @@ import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, concatMap, EMPTY, filter, fromEvent, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
+import { catchError, concatMap, EMPTY, filter, map, merge, of, switchMap, tap, timer, withLatestFrom } from 'rxjs';
 import { Store } from '@ngrx/store';
+import { comingBackToTheApp } from '../../core/coming-back-to-the-app';
 import { MarketDays } from '../market-days';
 import { ErrorRaised } from '../../core/notifications/notifications.state';
 import { marketDayFeature, selectMarketDays } from './market-day.state';
@@ -75,8 +76,7 @@ export class MarketDayEffects {
   );
 
   reaskDaysOnComingBack$ = createEffect(() =>
-    fromEvent(document, 'visibilitychange').pipe(
-      filter(() => document.visibilityState === 'visible'),
+    comingBackToTheApp().pipe(
       withLatestFrom(this.store.select(marketDayFeature.selectFresh)),
       filter(([, daysRead]) => daysRead),
       map(() => RefreshMarketDays()),

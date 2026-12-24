@@ -1,9 +1,9 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChildren } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, fromEvent, Observable } from 'rxjs';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Card } from '../core/card';
+import { comingBackToTheApp } from '../core/coming-back-to-the-app';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-days/market-day.facade';
@@ -292,17 +292,13 @@ export class LiveScreen {
     this.catalogue.load();
     this.paymentAccount.load();
     this.readTodaysOrders();
-    this.phoneComingBackToTheScreen()
+    comingBackToTheApp()
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         this.reask();
         this.readTodaysOrders();
         this.openOrders();
       });
-  }
-
-  private phoneComingBackToTheScreen(): Observable<Event> {
-    return fromEvent(document, 'visibilitychange').pipe(filter(() => document.visibilityState === 'visible'));
   }
 
   protected openOrders(): void {

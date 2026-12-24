@@ -1,6 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, fromEvent } from 'rxjs';
+import { comingBackToTheApp } from '../core/coming-back-to-the-app';
 import { ScreenWakeLock } from '../core/screen-wake-lock';
 import { OrderSound } from './order-sound';
 
@@ -55,11 +55,8 @@ export class OrderSoundConfig {
 
   constructor() {
     this.keepAwakeUnlessMuted();
-    fromEvent(document, 'visibilitychange')
-      .pipe(
-        filter(() => document.visibilityState === 'visible'),
-        takeUntilDestroyed(),
-      )
+    comingBackToTheApp()
+      .pipe(takeUntilDestroyed())
       .subscribe(() => this.keepAwakeUnlessMuted());
     inject(DestroyRef).onDestroy(() => this.wakeLock.release());
   }
