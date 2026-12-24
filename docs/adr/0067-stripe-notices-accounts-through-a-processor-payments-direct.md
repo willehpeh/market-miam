@@ -323,6 +323,12 @@ recorded had to stay readable; migration 0039 drops `market_day_views`' two paus
 - **At most 20 entries a minute per vendor**, every code entered counted before the command, matched, unmatched
   or malformed; the 21st answers 429 with `Retry-After`. The codeless hand-over, which names an order and can't guess
   a code, is not counted.
+- **The eighth unmatched code of a market day trips an alarm** (2026-12-24): the order book records
+  `WrongCodeAlarmTripped` with its eighth `UnmatchedCodeEntered`, in one write, once a day. `EmailsOperator` emails the
+  operator of it and of each `PaymentCapturedByHand`, at `OPERATOR_ALARMS_EMAIL`, through Brevo, once per alarm and
+  never once the market day is over; `GET /api/ops/alarms` lists both, newest first, with the stall's subdomain and
+  the names, or the IDs of a stall no longer found. Rejected: a window of minutes; every wrong code; the list's
+  projection counting; a todo list closed by an event of its own; the list alone, or the email alone.
 - **The codeless hand-over** answers 204, a repeat included; 404 for an order never placed or another vendor's;
   409 `{ refused: 'not-paid' }` for one not paid, through a filter on the vendor's orders alone, so the refund and
   dispute webhooks' refusal stays unfiltered for Stripe to retry; 409 `{ refused: <its reason> }` for one ended.

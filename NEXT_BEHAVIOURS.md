@@ -15,7 +15,7 @@ As of 2026-12-24.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 2a, the operator's alarms, from its specs; item 1, the swap
+  item 1, the swap
   to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
@@ -88,10 +88,6 @@ design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVd
 
 1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
-2. the api, in slices, each grilled, built and landed on its own, in the order a first real order reaches them
-   (decided 2026-12-15):
-   a. the operator's alarms, by email and in the admin app, on a vendor's eighth wrong code in a day and on a payment
-      captured by hand: `docs/OPERATOR-ALARMS-SPECS.md`, from spec 1
 
 Held for a trigger:
 * a quick add on the storefront's menu, "+" on a dish's row adding one at once, each row then showing its
@@ -175,6 +171,9 @@ allows.
   enters theirs (decided 2026-12-12)
 * live mode's slice 3, the query split and the full-page *en direct* (`docs/LIVE-MODE-PLAN.md`)
 * the bilan over time, slices 2 and 3, at the plan's trigger (`docs/BILAN-RETROSPECTIVE-PLAN.md`)
+* left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+  fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
+  times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
 * the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
   mock-up first (found 2026-12-24)
 * the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
