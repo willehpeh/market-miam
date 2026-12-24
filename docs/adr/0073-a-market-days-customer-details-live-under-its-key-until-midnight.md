@@ -28,7 +28,8 @@ its own, erased at midnight, Paris time, at the end of the market's date.
 - **The sweep runs hourly from boot** (`CustomerDetailsSweep`), so details go within an hour of
   midnight and a restart skips no night.
 - **The erasure is an event of no vendor**: `CustomerDetailsErased { through }`, once per date, on
-  `ordering-customer-details-erasure/<date>`, recorded in the same transaction as the deletion.
+  `ordering-customer-details-erasure/<date>`, recorded after the deletion, in a transaction of its own:
+  when the record fails, the next hourly run deletes nothing more and records it.
   `OncePerStream` records it at position 0 and treats a repeat as recorded. Projections clear
   their copies when they project it: the order list clears every name through its date.
 
