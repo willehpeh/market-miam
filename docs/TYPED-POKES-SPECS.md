@@ -163,6 +163,21 @@ orders through answer, payment, refund and expiry, 87 events, then 65 s for a ti
 | checkpoint rows written | 2,112 | 235 |
 | reads of every stored checkpoint | 0 | 1 |
 
+Sixty orders, 2026-12-24, a throwaway run on the scenario's helpers: the same three stalls, one order every two
+seconds, each accepted and paid, three events an order, then 65 s for a tick. Counted from the first order on.
+
+| | `main` | the branch |
+|---|---|---|
+| every statement | 36,840 | 9,171 |
+| an order, all included | 614 | 153 |
+| polls that load events | 4,320 | 678 |
+| checkpoint rows written | 4,320 | 990 |
+| reads of every stored checkpoint | 0 | 3 |
+
+On `main` 4,320 is 180 events times 24 subscriptions, exactly. Thirty orders a minute is the plan's pace for
+ninety stalls, not three: at three stalls' real pace, an order a minute, each order would carry a tick's
+catch-up of its own, about 6 statements for each subscription that does not handle it. Arithmetic, not measured.
+
 Statements counted, not time: it says nothing of latency on Render's 0.1 CPU, which this container cannot stand
 in for.
 
