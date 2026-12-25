@@ -74,6 +74,11 @@ share their source in turn), and so that the code can never be taken
 closed-source by anyone, the author included. There is no CLA, on purpose:
 see [CONTRIBUTING.md](CONTRIBUTING.md).
 
+The licence covers the code, not the Market Miam name or logos: a service run
+from a fork needs its own. See [TRADEMARKS.md](TRADEMARKS.md).
+The [two typefaces](packages/design-system/README.md#fonts) are under the SIL Open
+Font License.
+
 Copyright © 2026 William Alexander
 
 This program is free software: you can redistribute it and/or modify it under

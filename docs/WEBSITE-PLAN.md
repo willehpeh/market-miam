@@ -144,7 +144,3 @@ Stale since slice 0. Shoot on a live market morning so the frame carries *Procha
 - **Inline markup inside a flex `<li>` needs a wrapper.** A bare `<strong>` becomes its own flex item and opens the `gap` mid-sentence. Wrap the entry in a `<span>`.
 - **French guillemets need a literal U+00A0**, not `&nbsp;`, in JS strings interpolated as text.
 - Assets in `public/` are generated; provenance and the regeneration recipe are in `apps/website/README.md`.
-
-## Doc drift to fix elsewhere
-
-- Trademark: INPI check clear, registration requested 2026-08, confirmation pending (`docs/MARKET_MIAM.md`).

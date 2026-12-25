@@ -189,14 +189,13 @@ Subscription-based (monthly fee) rather than transaction-based (commission per o
 
 ## Trademark Note
 
-The original name “Market Monster” carried a minor risk from Monster Beverage Corporation, which has filed over 1,000 trademark cases (including forcing Ubisoft to rename “Gods & Monsters”). The project was renamed to “Market Miam” to sidestep this. The INPI check came back **clear** (2026-08); trademark registration has been **requested and is awaiting confirmation**.
+The original name “Market Monster” carried a minor risk from Monster Beverage Corporation, which has filed over 1,000 trademark cases (including forcing Ubisoft to rename “Gods & Monsters”). The project was renamed to “Market Miam” to sidestep this. The INPI check came back **clear** (2026-08); the name, without the logo, is **registered in France** for software as a service (INPI no. 5280496, filed on 21 July 2026). What others may do with the name: [`TRADEMARKS.md`](../TRADEMARKS.md).
 
 ## Open Items
 
 - Customer-facing bounded context design (when customer signals land)
 - Notification mechanics (for item requests, sold-out alerts)
 - ~~Pricing tiers and feature gating~~ — settled 2026-10-24: one package at 50 € HT/month, ordering included
-- Trademark registration confirmation (requested 2026-08; INPI check came back clear)
 
 *(Resolved since the vision draft: aggregate boundaries and invariants — see the
 aggregates above and `adr/`; projection strategy — polling subscriptions +

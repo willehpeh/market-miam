@@ -10,7 +10,7 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-24.
+As of 2026-12-25.
 
 **Now**
 
@@ -36,12 +36,14 @@ As of 2026-12-24.
 * Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object
   fetched just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account
   (Q14); the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
+* the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps the
+  French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
 * the owner, outside the repo — in Honeycomb, checked from a session on 2026-12-24 and still to see: `SampleRate` on the vendor's
   poll and the customer's order poll, neither polled in production yet, and a refused poll arriving whole; the 500 ms
   to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
   the api's metrics' volume, its logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
-  register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
+  register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
   --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on
   Render, the api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the
@@ -178,6 +180,9 @@ allows.
 * the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
   its orders being read, and across midnight on a dashboard left open and awake (found 2026-12-24;
   `docs/LIVE-MODE-PLAN.md`, decision 79)
+* who runs the instance, in one configuration: name, address, contact, website and source URL, hard-coded today in the
+  mentions légales, the terms of sale, the website, the apps' footers and the api's `X-Source-Code`, so that a fork
+  names its own operator and offers its own source (AGPL §13, `TRADEMARKS.md`; found 2026-12-25)
 * a menu or settings page for the vendor app's home, once its list nears six or seven rows
   (decided 2026-12-12)
 * remove an item's photo · clear the storefront's cover photo
