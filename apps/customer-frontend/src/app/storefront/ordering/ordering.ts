@@ -9,8 +9,13 @@ export type Checkout = {
 
 export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders' | 'paused';
 
+export type UnsentCause = 'payments-unavailable';
+
 export class CheckoutFailure {
-  constructor(readonly refused: RefusalReason | null) {}
+  constructor(
+    readonly refused: RefusalReason | null,
+    readonly unsentBecause: UnsentCause | null = null,
+  ) {}
 }
 
 export abstract class Ordering {

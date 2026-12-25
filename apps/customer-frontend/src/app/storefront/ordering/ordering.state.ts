@@ -3,13 +3,13 @@ import { live } from '../live-status';
 import { basketFeature } from '../basket/basket.state';
 import { storefrontFeature } from '../storefront.state';
 import { TermsOfSale } from '../cgv/terms-of-sale';
-import { Checkout, RefusalReason } from './ordering';
+import { Checkout, RefusalReason, UnsentCause } from './ordering';
 import { CheckOut, CheckoutFailed, LoadOrdering, LoadOrderingSuccess } from './ordering.actions';
 
 export interface OrderingState {
   asked: boolean;
   canTakePayments: boolean;
-  failure: { refused: RefusalReason | null } | null;
+  failure: { refused: RefusalReason | null; unsentBecause: UnsentCause | null } | null;
 }
 
 export const initialState: OrderingState = {
@@ -25,7 +25,7 @@ export const orderingFeature = createFeature({
     on(LoadOrdering, (state): OrderingState => ({ ...state, asked: true })),
     on(LoadOrderingSuccess, (state, { canTakePayments }): OrderingState => ({ ...state, canTakePayments })),
     on(CheckOut, (state): OrderingState => ({ ...state, failure: null })),
-    on(CheckoutFailed, (state, { refused }): OrderingState => ({ ...state, failure: { refused } })),
+    on(CheckoutFailed, (state, { refused, unsentBecause }): OrderingState => ({ ...state, failure: { refused, unsentBecause } })),
   ),
 });
 
@@ -51,6 +51,8 @@ export const selectTakingOrders = createSelector(
 );
 
 export const selectUnsent = createSelector(orderingFeature.selectFailure, (failure) => failure !== null && failure.refused === null);
+
+export const selectUnsentBecause = createSelector(orderingFeature.selectFailure, (failure) => failure?.unsentBecause ?? null);
 
 export const selectPaused = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.pause ?? null);
 
