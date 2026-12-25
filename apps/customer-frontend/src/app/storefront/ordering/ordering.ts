@@ -9,7 +9,7 @@ export type Checkout = {
 
 export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders' | 'paused';
 
-export type UnsentCause = 'payments-unavailable';
+export type UnsentCause = 'payments-unavailable' | 'server-fault';
 
 export class CheckoutFailure {
   constructor(
