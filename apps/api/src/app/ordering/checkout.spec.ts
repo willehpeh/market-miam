@@ -55,6 +55,14 @@ describe('Starting a checkout over HTTP', () => {
     });
   });
 
+  it('answers 503 while Stripe is unreachable', async () => {
+    await belleville.openForOrders();
+    await belleville.planTuesday();
+    payments.goUnreachable();
+
+    await new Visitor(app).startCheckout('acme', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(503);
+  });
+
   it('starts the checkout with the name its visitor gave', async () => {
     await belleville.openForOrders();
     await belleville.planTuesday();
