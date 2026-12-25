@@ -1,7 +1,7 @@
 import { FakeKeptBasket } from '../basket/fake.kept-basket';
 import { KeptBasket } from '../basket/kept-basket';
 import { onTestFinished, vi } from 'vitest';
-import { PLATFORM_ID } from '@angular/core';
+import { PLATFORM_ID, Signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -67,6 +67,8 @@ async function sha256(text: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
+
+type TellingWhyUnsent = OrderingFacade & { unsentBecause?: Signal<'no-answer' | 'payments-unavailable' | 'server-fault' | null> };
 
 describe('Ordering', () => {
   let ordering: OrderingFacade;
@@ -262,6 +264,15 @@ describe('Ordering', () => {
     (await checkoutRequest()).error(new ProgressEvent('error'));
 
     expect(ordering.unsent()).toBe(true);
+  });
+
+  it('says payments are unavailable when the api answers that they cannot be reached', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush(null, { status: 503, statusText: 'Service Unavailable' });
+
+    expect((ordering as TellingWhyUnsent).unsentBecause?.()).toBe('payments-unavailable');
   });
 
   it('no longer says the order was not sent once Commander is pressed again', async () => {
