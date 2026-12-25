@@ -3,6 +3,7 @@ import { FlatPrice } from '../items/dish-price';
 import { basketFor, FakeBasketFacade } from '../basket/fake.basket.facade';
 import { FakeStorefrontFacade, storefrontOf } from '../fake.storefront.facade';
 import { PublishedStorefrontViewModel, StorefrontViewModel } from '../storefront-view-model';
+import { FakePageStatus } from '../../core/fake.page-status';
 import { StorefrontLayoutPageObject } from './storefront-layout.page-object';
 
 const CHEZ_MARIE: PublishedStorefrontViewModel = {
@@ -35,22 +36,6 @@ const CHEZ_MARIE: PublishedStorefrontViewModel = {
   ],
 };
 
-abstract class PageStatus {
-  abstract notFound(): void;
-}
-
-class FakePageStatus implements PageStatus {
-  private missing = false;
-
-  notFound(): void {
-    this.missing = true;
-  }
-
-  saidNotFound(): boolean {
-    return this.missing;
-  }
-}
-
 describe('StorefrontLayout', () => {
   function open(view: StorefrontViewModel | null, basket = new FakeBasketFacade()): Promise<StorefrontLayoutPageObject> {
     return StorefrontLayoutPageObject.render({ storefront: storefrontOf(view), basket });
@@ -72,7 +57,7 @@ describe('StorefrontLayout', () => {
   it('answers the page as not found when there is no storefront', async () => {
     const status = new FakePageStatus();
 
-    await StorefrontLayoutPageObject.render({ storefront: storefrontOf(null), providers: [{ provide: PageStatus, useValue: status }] });
+    await StorefrontLayoutPageObject.render({ storefront: storefrontOf(null), status });
 
     expect(status.saidNotFound()).toBe(true);
   });
