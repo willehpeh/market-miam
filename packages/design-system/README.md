@@ -22,6 +22,9 @@ storefront is a page the *vendor* publishes and answers for.
 | Hanken Grotesk | `hanken-grotesk-{latin,latin-ext}.woff2` | Variable, `wght 100 900` — one file per subset covers every weight |
 | Space Mono | `space-mono-{400,700}-{latin,latin-ext}.woff2` | Static; only the two weights the design uses |
 
+Both are under the SIL Open Font License 1.1, not the AGPL. `fonts/hanken-grotesk-OFL.txt` and
+`fonts/space-mono-OFL.txt` travel with the files, wherever they are copied.
+
 Import `fonts.css` and the files come with it — the `url()`s are relative to that
 stylesheet and the bundler rewrites them, emitting hashed copies into the app's own
 output (`media/` for the Angular apps, `_astro/` for the site). Nothing to copy by hand,

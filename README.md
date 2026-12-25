@@ -76,6 +76,8 @@ see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The licence covers the code, not the Market Miam name or logos: a service run
 from a fork needs its own. See [TRADEMARKS.md](TRADEMARKS.md).
+The [two typefaces](packages/design-system/README.md#fonts) are under the SIL Open
+Font License.
 
 Copyright © 2026 William Alexander
 
