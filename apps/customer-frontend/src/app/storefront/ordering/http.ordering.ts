@@ -4,11 +4,11 @@ import { catchError, map, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { Checkout, CheckoutFailure, Ordering, UnsentCause } from './ordering';
 
-function unsentCauseOf(status: number): UnsentCause | null {
+function unsentCauseOf(status: number): UnsentCause {
   if (status === HttpStatusCode.ServiceUnavailable) {
     return 'payments-unavailable';
   }
-  return status >= HttpStatusCode.InternalServerError ? 'server-fault' : null;
+  return status >= HttpStatusCode.InternalServerError ? 'server-fault' : 'no-answer';
 }
 
 @Injectable()
@@ -27,7 +27,7 @@ export class HttpOrdering implements Ordering {
       .pipe(
         map((answer) => answer.url),
         catchError((response: HttpErrorResponse) =>
-          throwError(() => new CheckoutFailure(response.error?.refused ?? null, unsentCauseOf(response.status))),
+          throwError(() => CheckoutFailure.answered(response.error?.refused ?? null, unsentCauseOf(response.status))),
         ),
       );
   }

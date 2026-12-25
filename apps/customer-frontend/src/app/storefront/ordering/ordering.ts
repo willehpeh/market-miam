@@ -9,13 +9,17 @@ export type Checkout = {
 
 export type RefusalReason = 'closed' | 'not-yet-open' | 'ended' | 'sold-out' | 'over-cap' | 'not-taking-orders' | 'paused';
 
-export type UnsentCause = 'payments-unavailable' | 'server-fault';
+export type UnsentCause = 'no-answer' | 'payments-unavailable' | 'server-fault';
 
 export class CheckoutFailure {
-  constructor(
+  private constructor(
     readonly refused: RefusalReason | null,
-    readonly unsentBecause: UnsentCause | null = null,
+    readonly unsentBecause: UnsentCause | null,
   ) {}
+
+  static answered(refused: RefusalReason | null, otherwise: UnsentCause): CheckoutFailure {
+    return new CheckoutFailure(refused, refused ? null : otherwise);
+  }
 }
 
 export abstract class Ordering {
