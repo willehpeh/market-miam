@@ -30,7 +30,7 @@ and the draft moved to the ordering site as annexe 6 of the lawyer brief (§7).
 | Storefront lives at a subdomain; assignment is a publication requirement | ADRs 0031/0032 |
 | Ordering decided 2026-10-04, paid online through each vendor's Stripe account, in the only package (was: no ordering, no payment on-platform). Still no delivery | `ORDERING-PLAN.md` |
 | What ships: vitrine, carte, calendrier, menu du jour, épuisé, bilan, repères | `MARKET_MIAM.md` MVP status |
-| Trademark: INPI check clear, registration requested 2026-08, confirmation pending | `MARKET_MIAM.md` |
+| Trademark: registered in France, for software as a service | `MARKET_MIAM.md` |
 
 ## 2. Decisions taken — 2026-08-26
 
@@ -129,8 +129,6 @@ Settled with the owner; a lawyer may push back on any of them.
 
 ## 3. Facts to confirm outside the repo
 
-- **Trademark registration outcome.** Pending since 2026-08. Registered or merely filed
-  decides the IP clause's strength.
 - **Sub-processor legal identities and transfer bases**: Auth0/Okta, Render, Cloudinary,
   Brevo, Tally. `PRIVACY-PLAN.md` §3 owes the list; the CGU's sub-processor annex needs the same
   one. Render's coordinates in `mentions-legales.astro` are unconfirmed against render.com.

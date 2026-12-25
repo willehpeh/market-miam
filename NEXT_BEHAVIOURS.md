@@ -41,7 +41,7 @@ As of 2026-12-24.
   to retune once storefront reads have traffic, an uncached read taking 100 to 620 ms and 4% of them kept as slow;
   the api's metrics' volume, its logs not arriving; on the
   live screen's network tab, no `OPTIONS` before each poll; the website's Tally copy, CTA and demo link (`docs/WEBSITE-PLAN.md` §1–2); the art. 30
-  register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the trademark (`docs/MARKET_MIAM.md`); the api's `TZ` on Render
+  register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); the api's `TZ` on Render
   deleted if kept (ADR 0072); Cloudinary's *Fetched URL* restricted; merged remote branches deleted (`git branch -r
   --merged origin/main`); the `STRIPE_SANDBOX_PAYMENTS_ACCOUNT` repository variable, `acct_1UlAwCFqcQZ2UPNd`; on
   Render, the api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the
