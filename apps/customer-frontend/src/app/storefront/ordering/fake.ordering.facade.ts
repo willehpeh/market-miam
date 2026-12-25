@@ -1,12 +1,13 @@
 import { Signal, signal } from '@angular/core';
 import { PauseViewModel } from '../storefront-view-model';
-import { RefusalReason } from './ordering';
+import { RefusalReason, UnsentCause } from './ordering';
 import { OrderingFacade } from './ordering.facade';
 
 export class FakeOrderingFacade implements OrderingFacade {
   readonly takingOrders: Signal<boolean>;
   private readonly failedToSend = signal(false);
   readonly unsent = this.failedToSend.asReadonly();
+  readonly unsentBecause = signal<UnsentCause | null>(null).asReadonly();
   private readonly refusedFor = signal<RefusalReason | null>(null);
   readonly refused = this.refusedFor.asReadonly();
   private readonly pausedFor = signal<PauseViewModel | null>(null);

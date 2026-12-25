@@ -1,8 +1,10 @@
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpStatusCode } from '@angular/common/http';
 import { catchError, map, Observable, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { Checkout, CheckoutFailure, Ordering } from './ordering';
+import { Checkout, CheckoutFailure, Ordering, UnsentCause } from './ordering';
+
+const UNSENT_CAUSES: Record<number, UnsentCause> = { [HttpStatusCode.ServiceUnavailable]: 'payments-unavailable' };
 
 @Injectable()
 export class HttpOrdering implements Ordering {
@@ -19,7 +21,9 @@ export class HttpOrdering implements Ordering {
       .post<{ url: string }>(`${environment.apiBaseUrl}/api/public/storefront/${subdomain}/checkout`, checkout)
       .pipe(
         map((answer) => answer.url),
-        catchError((response: HttpErrorResponse) => throwError(() => new CheckoutFailure(response.error?.refused ?? null))),
+        catchError((response: HttpErrorResponse) =>
+          throwError(() => new CheckoutFailure(response.error?.refused ?? null, UNSENT_CAUSES[response.status] ?? null)),
+        ),
       );
   }
 }

@@ -53,7 +53,7 @@ export class OrderingEffects {
           ? from(terms.fingerprint()).pipe(
               switchMap((acceptedTermsOfSale) => this.ordering.checkOut(subdomain, { ...checkout, acceptedTermsOfSale, customerName })),
               map((url) => CheckoutOpened({ url })),
-              catchError(({ refused }: CheckoutFailure) => of(CheckoutFailed({ refused }))),
+              catchError(({ refused, unsentBecause }: CheckoutFailure) => of(CheckoutFailed({ refused, unsentBecause }))),
             )
           : EMPTY;
       }),
