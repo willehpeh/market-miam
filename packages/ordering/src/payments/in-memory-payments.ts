@@ -123,6 +123,7 @@ export class InMemoryPayments implements Payments {
   }
 
   async startCheckout(accountId: PaymentAccountId, { orderId, marketDay, lines, expiresAt, acceptedTermsOfSale, customerName, successAddress, cancelAddress }: Checkout): Promise<Url> {
+    this.refuseIfUnreachable();
     const address = `https://checkout.stripe.test/${this.startedCheckouts.size + 1}`;
     this.startedCheckouts.set(address, { accountId: accountId.value(), ...marketDay.value(), orderId: orderId.value(), lines: lines.map((line) => line.snapshot()), expiresAt: expiresAt.value(), acceptedTermsOfSale: acceptedTermsOfSale.value(), ...withName(customerName.value()), successAddress: successAddress.value(), cancelAddress: cancelAddress.value() });
     return new Url(address);
