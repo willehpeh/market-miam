@@ -127,6 +127,12 @@ describe('MentionsLegalesPage', () => {
     expect(status.saidNotFound()).toBe(true);
   });
 
+  it('does not answer the page as not found once the vendor has provided their identity', () => {
+    render(published(SOLE_TRADER));
+
+    expect(status.saidNotFound()).toBe(false);
+  });
+
   it('leads back to the storefront by its name', () => {
     const page = render(published(SOLE_TRADER));
 
