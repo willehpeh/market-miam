@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { MentionsLegalesPage } from './mentions-legales-page';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
+import { FakePageStatus } from '../../core/fake.page-status';
+import { PageStatus } from '../../core/page-status';
 import { StorefrontViewModel } from '../storefront-view-model';
 import { Editeur } from '../customer-storefront';
 
@@ -43,6 +45,7 @@ const published = (editeur: Editeur | null): StorefrontViewModel => ({
 });
 
 let storefront: FakeStorefrontFacade;
+let status: FakePageStatus;
 
 function render(view: StorefrontViewModel | null): HTMLElement {
   storefront.with(view);
@@ -56,8 +59,9 @@ const text = (page: HTMLElement) => (page.textContent ?? '').replace(/\s+/g, ' '
 describe('MentionsLegalesPage', () => {
   beforeEach(() => {
     storefront = new FakeStorefrontFacade();
+    status = new FakePageStatus();
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }],
+      providers: [provideRouter([]), { provide: StorefrontFacade, useValue: storefront }, { provide: PageStatus, useValue: status }],
     });
   });
 
@@ -115,6 +119,12 @@ describe('MentionsLegalesPage', () => {
 
     expect(text(page)).not.toContain('Directeur de la publication');
     expect(text(page)).toContain('Page introuvable');
+  });
+
+  it('answers the page as not found until the vendor has provided their identity', () => {
+    render(published(null));
+
+    expect(status.saidNotFound()).toBe(true);
   });
 
   it('leads back to the storefront by its name', () => {

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NotFound } from '../../core/not-found';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 
@@ -19,7 +20,7 @@ const RENDER = {
 @Component({
   selector: 'app-mentions-legales-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader],
+  imports: [BackToStorefrontHeader, NotFound],
   template: `
     @if (storefront(); as storefront) {
       @if (storefront.editeur; as editeur) {
@@ -139,9 +140,7 @@ const RENDER = {
         </div>
 
       } @else {
-        <div class="grid min-h-dvh place-items-center p-8 text-center">
-          <p class="text-ink-soft">Page introuvable</p>
-        </div>
+        <app-not-found>Page introuvable</app-not-found>
       }
     }
   `,
