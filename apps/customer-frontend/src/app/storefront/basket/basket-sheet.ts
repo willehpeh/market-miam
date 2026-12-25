@@ -24,10 +24,20 @@ import { PricedLine } from './priced-line';
     <div class="px-5 pt-5 pb-6">
       <h2 id="basket-title" class="text-2xl font-bold tracking-tight text-ink">Votre panier</h2>
       @if (basket.lines().length) {
-        @if (ordering.unsent()) {
-          <app-alert class="mt-4">
-            Votre demande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.
-          </app-alert>
+        @switch (ordering.unsentBecause()) {
+          @case ('no-answer') {
+            <app-alert class="mt-4">Votre demande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.</app-alert>
+          }
+          @case ('payments-unavailable') {
+            <app-alert class="mt-4">
+              Le paiement est momentanément indisponible. Votre demande n'a pas été envoyée : réessayez dans un instant.
+            </app-alert>
+          }
+          @case ('server-fault') {
+            <app-alert class="mt-4">
+              Un problème est survenu de notre côté. Votre demande n'a pas été envoyée : réessayez dans quelques minutes.
+            </app-alert>
+          }
         }
         @if (basket.withdrawn()) {
           <app-alert class="mt-4">Un plat de votre panier n'est plus proposé : il a été retiré.</app-alert>

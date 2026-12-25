@@ -7,12 +7,14 @@ export class FakeOrderingFacade implements OrderingFacade {
   readonly takingOrders: Signal<boolean>;
   private readonly failedToSend = signal(false);
   readonly unsent = this.failedToSend.asReadonly();
-  readonly unsentBecause = signal<UnsentCause | null>(null).asReadonly();
+  private readonly cause = signal<UnsentCause | null>(null);
+  readonly unsentBecause = this.cause.asReadonly();
   private readonly refusedFor = signal<RefusalReason | null>(null);
   readonly refused = this.refusedFor.asReadonly();
   private readonly pausedFor = signal<PauseViewModel | null>(null);
   readonly paused = this.pausedFor.asReadonly();
   private connected = true;
+  private trouble: UnsentCause | null = null;
   private refusal: RefusalReason | null = null;
   private readonly names: (string | undefined)[] = [];
 
@@ -23,6 +25,7 @@ export class FakeOrderingFacade implements OrderingFacade {
   checkOut(customerName?: string): void {
     this.names.push(customerName);
     this.failedToSend.set(!this.connected);
+    this.cause.set(this.trouble);
     this.refusedFor.set(this.refusal);
   }
 
@@ -33,6 +36,17 @@ export class FakeOrderingFacade implements OrderingFacade {
 
   loseTheConnection(): this {
     this.connected = false;
+    this.trouble = 'no-answer';
+    return this;
+  }
+
+  loseItsPayments(): this {
+    this.trouble = 'payments-unavailable';
+    return this;
+  }
+
+  breakDown(): this {
+    this.trouble = 'server-fault';
     return this;
   }
 

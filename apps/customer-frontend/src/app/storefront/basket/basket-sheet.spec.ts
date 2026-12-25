@@ -261,6 +261,19 @@ describe('BasketSheet', () => {
     expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
+  it.each([
+    ['payments are unavailable', (ordering: FakeOrderingFacade) => ordering.loseItsPayments()],
+    ['the server is at fault', (ordering: FakeOrderingFacade) => ordering.breakDown()],
+  ])('says the order could not be sent when %s', async (_cause, trouble) => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket, trouble(new FakeOrderingFacade(true)));
+
+    page.acceptTerms().order();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+  });
+
   it('says the vendor cannot take the order for now when Ordering refuses it', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
