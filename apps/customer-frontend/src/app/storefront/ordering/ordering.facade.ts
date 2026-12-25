@@ -4,7 +4,6 @@ import { RefusalReason, UnsentCause } from './ordering';
 
 export abstract class OrderingFacade {
   abstract readonly takingOrders: Signal<boolean>;
-  abstract readonly unsent: Signal<boolean>;
   abstract readonly unsentBecause: Signal<UnsentCause | null>;
   abstract readonly refused: Signal<RefusalReason | null>;
   abstract readonly paused: Signal<PauseViewModel | null>;
