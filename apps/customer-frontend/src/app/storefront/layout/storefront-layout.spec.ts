@@ -35,6 +35,22 @@ const CHEZ_MARIE: PublishedStorefrontViewModel = {
   ],
 };
 
+abstract class PageStatus {
+  abstract notFound(): void;
+}
+
+class FakePageStatus implements PageStatus {
+  private missing = false;
+
+  notFound(): void {
+    this.missing = true;
+  }
+
+  saidNotFound(): boolean {
+    return this.missing;
+  }
+}
+
 describe('StorefrontLayout', () => {
   function open(view: StorefrontViewModel | null, basket = new FakeBasketFacade()): Promise<StorefrontLayoutPageObject> {
     return StorefrontLayoutPageObject.render({ storefront: storefrontOf(view), basket });
@@ -51,6 +67,14 @@ describe('StorefrontLayout', () => {
     const page = await open(null);
 
     expect(page.notFoundNotice()).toBeInTheDocument();
+  });
+
+  it('answers the page as not found when there is no storefront', async () => {
+    const status = new FakePageStatus();
+
+    await StorefrontLayoutPageObject.render({ storefront: storefrontOf(null), providers: [{ provide: PageStatus, useValue: status }] });
+
+    expect(status.saidNotFound()).toBe(true);
   });
 
   it('waits for a storefront still being asked for, never saying it was not found', async () => {
