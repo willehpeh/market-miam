@@ -171,6 +171,16 @@ describe('A market day’s troubles with Stripe', () => {
     await vendor.api.acceptOrder(antony.id, orderOf('Zoé')).expect(409, { refused: 'released' });
   });
 
+  it('answers 503 to a checkout while Stripe is unreachable', async () => {
+    stripe.goUnreachable();
+
+    await Visitor.at(app, '203.0.113.10')
+      .startCheckout(vendor.subdomain, { marketId: antony.id, basket: [{ dishId: 'far', quantity: 1 }], customerName: 'Rose' })
+      .expect(503);
+
+    stripe.comeBack();
+  });
+
   it('accepts an order while Stripe is unreachable, taking its payment once Stripe is back', async () => {
     stripe.goUnreachable();
 
