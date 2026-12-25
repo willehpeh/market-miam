@@ -264,6 +264,15 @@ describe('Ordering', () => {
     expect(ordering.unsent()).toBe(true);
   });
 
+  it('says there was no answer when the connection is lost', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).error(new ProgressEvent('error'));
+
+    expect(ordering.unsentBecause()).toBe('no-answer');
+  });
+
   it('says payments are unavailable when the api answers that they cannot be reached', async () => {
     readyToCheckOut();
     ordering.checkOut();
