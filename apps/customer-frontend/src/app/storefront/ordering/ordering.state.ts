@@ -50,8 +50,6 @@ export const selectTakingOrders = createSelector(
   (view, canTakePayments, terms) => live(view) && canTakePayments && terms !== null,
 );
 
-export const selectUnsent = createSelector(orderingFeature.selectFailure, (failure) => failure !== null && failure.refused === null);
-
 export const selectUnsentBecause = createSelector(orderingFeature.selectFailure, (failure) => failure?.unsentBecause ?? null);
 
 export const selectPaused = createSelector(storefrontFeature.selectFeaturedMarket, (market) => market?.pause ?? null);

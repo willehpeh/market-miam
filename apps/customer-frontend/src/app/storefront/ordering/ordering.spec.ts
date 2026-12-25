@@ -255,15 +255,6 @@ describe('Ordering', () => {
     expect(browserLocation.assigned()).toEqual(['https://checkout.stripe.com/c/pay/cs_test_1']);
   });
 
-  it('says the order was not sent when the connection is lost', async () => {
-    readyToCheckOut();
-    ordering.checkOut();
-
-    (await checkoutRequest()).error(new ProgressEvent('error'));
-
-    expect(ordering.unsent()).toBe(true);
-  });
-
   it('says there was no answer when the connection is lost', async () => {
     readyToCheckOut();
     ordering.checkOut();
@@ -298,7 +289,7 @@ describe('Ordering', () => {
 
     ordering.checkOut();
 
-    expect(ordering.unsent()).toBe(false);
+    expect(ordering.unsentBecause()).toBeNull();
     (await checkoutRequest()).flush({ url: 'https://checkout.stripe.com/c/pay/cs_test_1' });
   });
 
