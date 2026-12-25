@@ -54,7 +54,7 @@ As of 2026-12-25.
 
 * held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
   `webpack-dev-server` 6, until `@nx/webpack` does
-* small, from the storefront's slice 1: a 500 or a 503 from *Check out* reads as a lost connection; *Boutique introuvable*
+* small, from the storefront's slice 1: *Boutique introuvable*
   answers 200; `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`; `GET …/ordering` out of *Check out*'s rate limit
