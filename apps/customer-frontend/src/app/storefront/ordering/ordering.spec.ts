@@ -273,6 +273,15 @@ describe('Ordering', () => {
     expect(ordering.unsentBecause()).toBe('payments-unavailable');
   });
 
+  it('says the server is at fault when the api answers with an error of its own', async () => {
+    readyToCheckOut();
+    ordering.checkOut();
+
+    (await checkoutRequest()).flush(null, { status: 500, statusText: 'Internal Server Error' });
+
+    expect(ordering.unsentBecause()).toBe('server-fault');
+  });
+
   it('no longer says the order was not sent once Commander is pressed again', async () => {
     readyToCheckOut();
     ordering.checkOut();
