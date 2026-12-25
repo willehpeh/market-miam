@@ -1,6 +1,7 @@
 # Trademarks
 
-*Market Miam* is a registered trademark of William Alexander in France, for software as a service.
+*Market Miam* is a registered word mark of William Alexander in France, for software as a service: INPI
+no. 5280496, 21 July 2026. The logos are not registered.
 
 The [AGPL](LICENSE) covers this repository's code. As its section 7(e) allows, no right is granted under
 trademark law to use the Market Miam name, in any spelling, or its logos.

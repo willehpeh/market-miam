@@ -189,7 +189,7 @@ Subscription-based (monthly fee) rather than transaction-based (commission per o
 
 ## Trademark Note
 
-The original name “Market Monster” carried a minor risk from Monster Beverage Corporation, which has filed over 1,000 trademark cases (including forcing Ubisoft to rename “Gods & Monsters”). The project was renamed to “Market Miam” to sidestep this. The INPI check came back **clear** (2026-08); the trademark is **registered in France**, for software as a service. What others may do with the name: [`TRADEMARKS.md`](../TRADEMARKS.md).
+The original name “Market Monster” carried a minor risk from Monster Beverage Corporation, which has filed over 1,000 trademark cases (including forcing Ubisoft to rename “Gods & Monsters”). The project was renamed to “Market Miam” to sidestep this. The INPI check came back **clear** (2026-08); the name, without the logo, is **registered in France** for software as a service (INPI no. 5280496, 21 July 2026). What others may do with the name: [`TRADEMARKS.md`](../TRADEMARKS.md).
 
 ## Open Items
 
