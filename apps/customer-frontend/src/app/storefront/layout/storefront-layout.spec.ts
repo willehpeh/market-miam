@@ -62,6 +62,22 @@ describe('StorefrontLayout', () => {
     expect(status.saidNotFound()).toBe(true);
   });
 
+  it.each<[string, () => FakeStorefrontFacade]>([
+    ['published', () => storefrontOf(CHEZ_MARIE)],
+    ['coming soon', () => storefrontOf({ status: 'coming-soon', name: 'Chez Demo' })],
+    ['still being asked for', () => {
+      const storefront = new FakeStorefrontFacade();
+      storefront.answerLater();
+      return storefront;
+    }],
+  ])('does not answer the page as not found for a storefront %s', async (_state, storefront) => {
+    const status = new FakePageStatus();
+
+    await StorefrontLayoutPageObject.render({ storefront: storefront(), status });
+
+    expect(status.saidNotFound()).toBe(false);
+  });
+
   it('waits for a storefront still being asked for, never saying it was not found', async () => {
     const storefront = new FakeStorefrontFacade();
     storefront.answerLater();
