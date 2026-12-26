@@ -119,9 +119,9 @@ describe('Auth0Accounts', () => {
   });
 
   it('fails when Auth0 refuses to say who has an address', async () => {
-    auth0.lookupStatus = 503;
+    auth0.lookupStatus = 403;
 
-    await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/503/);
+    await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/403/);
   });
 
   it("names Auth0's error code when it refuses to say who has an address", async () => {

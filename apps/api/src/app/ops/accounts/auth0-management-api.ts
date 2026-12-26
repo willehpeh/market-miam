@@ -1,3 +1,5 @@
+import { Auth0UnreachableError } from './auth0-unreachable.error';
+
 const RENEW_BEFORE_EXPIRY_MS = 60_000;
 
 interface Token {
@@ -66,7 +68,11 @@ export class Auth0ManagementApi {
     return { value: access_token, expiresAt: requestedAt + expires_in * 1000 };
   }
 
-  private call(path: string, request: Request): Promise<Response> {
-    return fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) });
+  private async call(path: string, request: Request): Promise<Response> {
+    const response = await fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) });
+    if (response.status === 429 || response.status >= 500) {
+      throw new Auth0UnreachableError();
+    }
+    return response;
   }
 }
