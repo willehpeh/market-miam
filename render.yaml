@@ -1,4 +1,4 @@
-# Exported from Render on 2026-06-21T14:41:44Z
+# A key marked `sync: false` is set by hand in Render's dashboard.
 version: "1"
 projects:
   - name: Market Miam
@@ -15,17 +15,14 @@ projects:
                 sync: false
               - key: AUTH0_AUDIENCE
                 sync: false
-              # The operator API's own Auth0 audience, so a vendor's token is never an
-              # operator's. An identifier, not a secret.
+              # The operator API's own audience, so a vendor's token is never an operator's.
               - key: AUTH0_OPS_AUDIENCE
                 value: https://api.marketmiam.fr/ops
-              # The Auth0 "Management" machine-to-machine app, for the operator API's account
-              # list; it needs only read:users. Set both in the dashboard.
+              # Auth0's "Management" machine-to-machine app, which needs only read:users.
               - key: AUTH0_MGMT_CLIENT_ID
                 sync: false
               - key: AUTH0_MGMT_CLIENT_SECRET
                 sync: false
-              # Cloudinary signed uploads (vendor photo uploads); set all three in the dashboard
               - key: CLOUDINARY_CLOUD_NAME
                 sync: false
               - key: CLOUDINARY_API_KEY
@@ -36,50 +33,45 @@ projects:
                 fromDatabase:
                   name: event-store
                   property: connectionString
-              # Stripe's API, and the keys of production's own sandbox until live payments open
-              # (NEXT_BEHAVIOURS, the swap to live keys); set both keys in the dashboard, from the same account.
+              # Both keys from the same account: production's own sandbox until live payments open
+              # (NEXT_BEHAVIOURS, the swap to live keys).
               - key: STRIPE_API_URL
                 value: https://api.stripe.com/
               - key: STRIPE_SECRET_KEY
                 sync: false
               - key: STRIPE_PUBLISHABLE_KEY
                 sync: false
-              # Stripe's signing secret for each event destination, accounts' and payments'
-              # (ADR 0067); set both in the dashboard.
+              # The signing secrets of Stripe's two event destinations, accounts' and payments' (ADR 0067).
               - key: STRIPE_ACCOUNTS_WEBHOOK_SECRET
                 sync: false
               - key: STRIPE_PAYMENTS_WEBHOOK_SECRET
                 sync: false
-              # The payments event destination, whose events the api sets at boot to those its
-              # webhook takes; its signing secret is the one above. Production's sandbox's.
+              # The payments destination, in production's sandbox: the api sets its events at boot.
               - key: STRIPE_PAYMENTS_EVENT_DESTINATION
                 value: ed_test_61Vuzx8GGlkwgBpJ216Vuz2pK5DPZcidKX9TrkPtA4FE
-              # Brevo's transactional API, which sends the customers' emails, its key set in the
-              # dashboard; and the address they come from, under the stall's name.
               - key: BREVO_API_URL
                 value: https://api.brevo.com/
               - key: BREVO_API_KEY
                 sync: false
               - key: CUSTOMER_EMAILS_SENDER
                 value: commandes@marketmiam.fr
-              # Where the operator's alarms are emailed, set in the dashboard: the api does not
-              # start without it.
+              # The api does not start without it.
               - key: OPERATOR_ALARMS_EMAIL
                 sync: false
-              # Where Stripe's page sends a customer back to: each storefront's own address.
+              # Where Stripe's page sends a customer back to.
               - key: STOREFRONT_ADDRESS_PATTERN
                 value: https://{subdomain}.marketmiam.fr
-              # Where Stripe's onboarding sends a vendor back to: the vendor app.
+              # Where Stripe's onboarding sends a vendor back to.
               - key: VENDOR_APP_URL
                 value: https://app.marketmiam.fr
-              # OpenTelemetry -> Honeycomb (ADR 0026)
+              # OpenTelemetry to Honeycomb (ADR 0026)
               - key: OTEL_SERVICE_NAME
                 value: api
               - key: OTEL_EXPORTER_OTLP_ENDPOINT
                 value: https://api.honeycomb.io
               - key: OTEL_EXPORTER_OTLP_PROTOCOL
                 value: http/protobuf
-              # Secret: set in dashboard as `x-honeycomb-team=<ingest-key>`
+              # `x-honeycomb-team=<ingest-key>`
               - key: OTEL_EXPORTER_OTLP_HEADERS
                 sync: false
             region: frankfurt
@@ -118,10 +110,7 @@ projects:
                 - package-lock.json
                 - nx.json
                 - tsconfig.base.json
-          # The admin app, for operators only: GitHub sign-in through Auth0, and every call
-          # to the api's operator routes checked for the `operate` permission. The headers
-          # keep the page from loading anything but its own files, Auth0 and the api, and
-          # from being framed, indexed or leaking its URL.
+          # For operators only. The headers let the page load its own files, Auth0 and the api, nothing else.
           - type: web
             name: admin-frontend
             runtime: static
@@ -179,10 +168,7 @@ projects:
             domains:
               - '*.marketmiam.fr'
             autoDeployTrigger: checksPass
-            # Vendor storefronts are addressed by subdomain, so the SSR resolver reads the
-            # host's first label as the vendor. On the bare onrender.com hostname that label
-            # is the service name, which sent a scanner-driven 404 to the API every couple of
-            # hours. Closing it leaves only *.marketmiam.fr, where the label is always a vendor.
+            # The host's first label is read as the vendor, and on onrender.com it would be the service's name.
             renderSubdomainPolicy: disabled
             buildFilter:
               paths:
@@ -211,9 +197,8 @@ projects:
                 - package-lock.json
                 - nx.json
                 - tsconfig.base.json
-          # The design-system showcase (apps/design-showcase), on its bare onrender.com
-          # URL: a name under marketmiam.fr would sit in the storefronts' wildcard. It
-          # rebuilds on the frontends' sources too — its icon list is read from them.
+          # On its onrender.com URL: a name under marketmiam.fr would sit in the storefronts' wildcard.
+          # Rebuilt on the frontends' sources too, since its icon list is read from them.
           - type: web
             name: design-showcase
             runtime: static
@@ -229,8 +214,7 @@ projects:
                 - package.json
                 - package-lock.json
                 - nx.json
-          # The interactive test map (tools/test-map). Built with bare Node — the
-          # generator reads spec files straight off the checkout, no npm ci needed.
+          # Built with bare Node: the generator reads the spec files off the checkout, with no npm ci.
           - type: web
             name: test-map
             runtime: static
@@ -244,10 +228,7 @@ projects:
                 - packages/**
                 - test/**
                 - tools/test-map/**
-          # The event model (tools/event-model) — the system's behaviour as
-          # slices of commands, events, read models and automations, derived
-          # from the packages test suite and each bounded context's declared
-          # seams. Same contract as test-map: bare Node, no npm ci.
+          # Built with bare Node, as the test map is.
           - type: web
             name: event-model
             runtime: static
@@ -262,11 +243,7 @@ projects:
                 - packages/ordering/**
                 - test/**
                 - tools/event-model/**
-          # The ordering briefs (docs/ordering-board): hand-written pages for outside readers,
-          # the briefs for the lawyer and the accountant and the draft vendor terms, listed by
-          # its index. The board it was named for was retired into docs/ORDERING-PLAN.md, and
-          # the name kept with the address. Nothing to build, so it publishes the folder as it
-          # stands; bare onrender.com URL, like the other tool sites.
+          # The briefs for the lawyer and the accountant, and the draft vendor terms, published as they stand.
           - type: web
             name: ordering-board
             runtime: static
