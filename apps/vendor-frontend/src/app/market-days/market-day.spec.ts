@@ -150,6 +150,17 @@ describe('MarketDays', () => {
       expect(facade.days()).toHaveLength(1);
     });
 
+    it('asks for the days again a little later when asking for them again failed', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+      vi.advanceTimersByTime(60_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      vi.advanceTimersByTime(15_000);
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
     it('asks which days await their bilan as a market ends, with nothing shown as loading', () => {
       facade.load();
       answer({ phase: 'trading', nextPhaseInMs: 60_000 });
