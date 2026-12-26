@@ -72,4 +72,13 @@ describe('EmailsCustomers on FakeBrevo', () => {
 
     expect(brevo.recipients()).toEqual(['marie@example.test', 'paul@example.test']);
   });
+
+  it("an address Brevo refuses does not stop the other customers' emails", async () => {
+    await ordersPlacedBy('marie@example.test', 'paul@example.test');
+    brevo.refuseAddress('marie@example.test');
+
+    await emailsRun();
+
+    expect(brevo.recipients()).toEqual(['paul@example.test']);
+  });
 });
