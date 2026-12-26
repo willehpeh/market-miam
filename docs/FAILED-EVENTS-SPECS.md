@@ -45,6 +45,10 @@ their code. The outage of 2026-12-21 had the same shape.
 10. **Every 401 and 403 from Auth0 is a refusal of the platform key**, on the token request or on a call made with the
     token: vendors have no key there. Rejected: waiting only on `insufficient_scope`, against a 403 about one user,
     none being documented for the platform's kind of token.
+11. **A token Auth0 refuses is kept, as today**: it carries the permissions it was issued with, so after giving one back
+    in Auth0, restart the api, or it is refused until the token expires, up to a day. A refusal takes a change made by
+    hand in Auth0, so it is rare. Rejected for now: forgetting the token at each refusal, a new one every 30 seconds
+    while it lasts; the same at most every few minutes, one more rule.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
