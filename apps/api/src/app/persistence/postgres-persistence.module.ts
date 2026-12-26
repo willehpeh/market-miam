@@ -94,6 +94,7 @@ const pool = {
       // Acquisition only, so it complements the above rather than replacing it; kept
       // under it so the two cannot stack into one long stall.
       connectionTimeoutMillis: 5_000,
+      idle_in_transaction_session_timeout: 60_000,
     });
     connections.on('error', ({ message }) => new Logger('Postgres').error(`Unused connection lost: ${message}`));
     return connections;
