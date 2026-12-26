@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeAuth0 } from '../../testing/fake-auth0';
 import { Auth0ManagementApi } from './auth0-management-api';
+import { Auth0UnreachableError } from './auth0-unreachable.error';
 import { Auth0Users } from './auth0-users';
 import { Auth0VendorAccounts } from './auth0-vendor-accounts';
 
@@ -8,8 +9,6 @@ const CLIENT_ID = 'management-client';
 const CLIENT_SECRET = 'management-secret';
 
 const marie = { vendorId: 'vendor-id', email: 'marie@example.fr' };
-
-class Auth0UnreachableError extends Error {}
 
 describe('Auth0VendorAccounts', () => {
   let auth0: FakeAuth0;
@@ -40,9 +39,9 @@ describe('Auth0VendorAccounts', () => {
 
   // Thrown, so the processor's subscription retries: the account may well not exist.
   it('fails when Auth0 refuses to open the account for another reason', async () => {
-    auth0.createStatus = 500;
+    auth0.createStatus = 403;
 
-    await expect(accounts().openFor(marie)).rejects.toThrow(/500/);
+    await expect(accounts().openFor(marie)).rejects.toThrow(/403/);
   });
 
   // Auth0 checks addresses more strictly than our Email: such an invitation can never become an
@@ -71,9 +70,9 @@ describe('Auth0VendorAccounts', () => {
 
   it('fails when Auth0 refuses to say who has a taken address', async () => {
     auth0.users = [{ connection: 'email', email: marie.email, app_metadata: { vendorId: 'another-vendor' } }];
-    auth0.lookupStatus = 503;
+    auth0.lookupStatus = 403;
 
-    await expect(accounts().openFor(marie)).rejects.toThrow(/503/);
+    await expect(accounts().openFor(marie)).rejects.toThrow(/403/);
   });
 
   it.each([429, 500, 503])("Auth0 being unavailable, with a %i, is not taken for a refusal of the vendor's account", async (status) => {
