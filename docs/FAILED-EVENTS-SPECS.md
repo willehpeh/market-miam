@@ -35,6 +35,10 @@ their code. The outage of 2026-12-21 had the same shape.
 7. **Processors only.** A projection fails through a bug, whose fix is a deploy, after which it goes on by itself; set
    aside, its view would stay wrong, since nothing in production can start a rebuild (`docs/ADMIN-PLAN.md`, slice 6).
    The health check reports a stuck one meanwhile. Rejected: both kinds with a *Rebuild* button now; both without it.
+8. **`403 forbidden` on reading a vendor's account is that vendor's trouble, so it counts as a try.** Stripe's v2 calls
+   answer it for an account out of reach (sandbox, 2026-12-26), and its message suggests the same for a permission the
+   platform key lacks. On creating an account, which names none, it is still a refusal of the key, or a registration
+   would be recorded as refused for good. Rejected: waiting, one vendor's account then stopping every vendor's checks.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -49,7 +53,7 @@ the operator who asked.
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
 outage would otherwise set events aside
 
-3. Stripe refusing the platform's key
+3. Stripe refusing the platform's key, told apart from an account out of reach
 4. Brevo refusing the platform's key
 5. Auth0 not answering, or answering 429 or 5xx
 6. Auth0 refusing the platform's key
@@ -86,9 +90,6 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 
 ## Open
 
-- **Spec 3:** Stripe's v2 calls, which read vendors' accounts, answer an account out of reach with `403 forbidden`, not
-  `account_invalid` (sandbox, 2026-12-26). Its message suggests the same code for a permission the platform's key lacks:
-  one vendor's trouble or everyone's, to tell apart or to choose between.
 - **Spec 9:** how a processor learns that an error waits, without choosing by its class (`CLAUDE.md`, no
   `instanceof`). Put to the owner with that spec's red.
 - **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
