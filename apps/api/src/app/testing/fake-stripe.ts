@@ -160,7 +160,7 @@ export class FakeStripe {
   private delayMs = 0;
   private tokensExpired = false;
   private readonly expiredTokens = new Set<string>();
-  private readonly accountsOutOfReach = new Set<string>();
+  private readonly accountsWithoutAccess = new Set<string>();
   private delivery?: StripeDelivery;
   private readonly notices: FakeNotice[] = [];
 
@@ -225,7 +225,7 @@ export class FakeStripe {
   }
 
   loseAccessTo(accountId: string): void {
-    this.accountsOutOfReach.add(accountId);
+    this.accountsWithoutAccess.add(accountId);
   }
 
   goUnreachable(): void {
@@ -368,7 +368,7 @@ export class FakeStripe {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
     }
     const connected = String(req.headers['stripe-context'] ?? req.headers['stripe-account']);
-    if (this.accountsOutOfReach.has(connected)) {
+    if (this.accountsWithoutAccess.has(connected)) {
       return send(res, 403, {
         error: {
           type: 'api_error',
