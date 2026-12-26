@@ -1036,11 +1036,11 @@ describe('LiveScreen', () => {
     expect(page.queryCallOffButton()).toBeNull();
   });
 
-  it('stops the rows being availability controls once the market is over', async () => {
+  it('shows no dishes once the market is over, sold out or not', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], { phase: 'over' }));
 
-    expect(page.dish('Bourguignon')).toBeDisabled();
-    expect(page.soldOutDish('Tatin')).toBeDisabled();
+    expect(page.queryDish('Bourguignon')).toBeNull();
+    expect(page.querySoldOutGroup()).toBeNull();
   });
 
   it('offers the bilan once the market is over', async () => {
