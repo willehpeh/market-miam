@@ -63,6 +63,9 @@ their code. The outage of 2026-12-21 had the same shape.
     left off counts as a try, which shows on the list. Rejected: the adapters reporting an outage through shared state,
     a guess that one lost permission undoes; ports answering *unreachable*, an answer a handler can drop, the event
     then lost; a base class, which Ordering's errors would extend to say whose service failed.
+15. **A notice about an account the platform can no longer read is set aside like any failing event**, and dismissed by
+    hand. Recording the loss as a fact, the storefront then closed to orders, is its own item (`NEXT_BEHAVIOURS.md`):
+    Stripe's `403 forbidden` may also mean a key lacking a permission. Rejected: reading it as no account, silent.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
