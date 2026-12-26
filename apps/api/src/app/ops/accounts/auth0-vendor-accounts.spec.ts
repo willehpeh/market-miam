@@ -88,6 +88,12 @@ describe('Auth0VendorAccounts', () => {
     await expect(accounts().openFor(marie)).rejects.toThrow(KeyRefusedByAuth0Error);
   });
 
+  it.each([401, 403])("Auth0 refusing the platform's token, with a %i, is not taken for a refusal of the vendor's account", async (status) => {
+    auth0.createStatus = status;
+
+    await expect(accounts().openFor(marie)).rejects.toThrow(KeyRefusedByAuth0Error);
+  });
+
   it("Auth0 never answering is not taken for a refusal of the vendor's account", async () => {
     auth0.goSilent();
 
