@@ -1,3 +1,4 @@
+import { setTimeout } from 'node:timers/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { DomainEvent, PostgresEventStore, PostgresUnitOfWork } from '@market-miam/event-sourcing';
@@ -5,7 +6,7 @@ import { PostgresHarness, startPostgres } from './testcontainer';
 
 const registered: DomainEvent = { type: 'VendorRegistered', payload: {}, version: 1 };
 
-describe('PostgresUnitOfWork, when Postgres answers too late', () => {
+describe('PostgresUnitOfWork, on Postgres', () => {
   let pg: PostgresHarness;
   let instance: Pool;
   let otherInstance: Pool;
@@ -38,5 +39,17 @@ describe('PostgresUnitOfWork, when Postgres answers too late', () => {
     const next = new PostgresEventStore(otherInstance).append('vendor-next', [registered], 0);
 
     await expect(next).resolves.toBeUndefined();
+  });
+
+  it('a transaction Postgres ends for staying idle fails alone, leaving the process running', async () => {
+    const crashes: Error[] = [];
+    process.setUncaughtExceptionCaptureCallback((error) => crashes.push(error));
+    const strict = new Pool({ connectionString: pg.connectionString, idle_in_transaction_session_timeout: 50 });
+
+    await expect(new PostgresUnitOfWork(strict).transaction(() => setTimeout(300))).rejects.toThrow();
+    await strict.end();
+    process.setUncaughtExceptionCaptureCallback(null);
+
+    expect(crashes).toEqual([]);
   });
 });
