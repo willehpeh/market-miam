@@ -1,6 +1,7 @@
 import { Url } from '@market-miam/common';
 import { SecretKey } from './secret-key';
 import { StripeForm } from './stripe-form';
+import { StripeRefusal } from './stripe-refusal';
 
 type Post = { body: object; idempotencyKey: string; version?: string };
 type FormPost = { form: StripeForm; idempotencyKey: string; account: string };
@@ -46,9 +47,13 @@ export class StripeApi {
     if (response.status === 429 || response.status >= 500) {
       throw this.unreachable();
     }
-    if (response.status === 401 || response.status === 403) {
+    if (await this.refusesOurKey(response)) {
       throw new Error(`Stripe refused our key: ${response.status}`);
     }
     return response;
+  }
+
+  private async refusesOurKey(response: Response): Promise<boolean> {
+    return response.status === 401 || (response.status === 403 && !(await StripeRefusal.readFrom(response.clone())).isForAnAccountOutOfReach());
   }
 }
