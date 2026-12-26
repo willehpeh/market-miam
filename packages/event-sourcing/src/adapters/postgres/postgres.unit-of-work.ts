@@ -4,6 +4,8 @@ import { UnitOfWork } from '../../ports/unit-of-work';
 import { Queryable } from './queryable';
 import { UnitOfWorkRolledBackError } from './unit-of-work-rolled-back.error';
 
+const leaveItToTheNextQuery = () => undefined;
+
 // A UnitOfWork backed by a real pg transaction, and the Queryable the pg adapters
 // run through. transaction() opens BEGIN/COMMIT on a pooled client stashed in
 // AsyncLocalStorage; query() routes to that client while inside a transaction, else
@@ -34,11 +36,12 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
 
   private async ownTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
+    client.on('error', leaveItToTheNextQuery);
     try {
       await client.query('BEGIN');
       const result = await this.active.run(client, () => fn(client));
       await this.commitVerified(client);
-      client.release();
+      this.release(client);
       return result;
     } catch (error) {
       await this.rollBackAndRelease(client);
@@ -48,9 +51,14 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
 
   private rollBackAndRelease(client: PoolClient): Promise<void> {
     return client.query('ROLLBACK').then(
-      () => client.release(),
-      (unanswered: Error) => client.release(unanswered),
+      () => this.release(client),
+      (unanswered: Error) => this.release(client, unanswered),
     );
+  }
+
+  private release(client: PoolClient, broken?: Error): void {
+    client.off('error', leaveItToTheNextQuery);
+    client.release(broken);
   }
 
   // Postgres resolves COMMIT on an aborted transaction successfully, with a ROLLBACK
