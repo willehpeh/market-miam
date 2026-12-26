@@ -291,8 +291,8 @@ export class FakeStripe {
     return [...this.pages.values()].filter((page) => page.account === accountId && page.paymentStatus === 'canceled').map((page) => page.paymentIntent ?? '');
   }
 
-  hasCaptured(paymentId: string): boolean {
-    return this.pageWithPayment(paymentId)?.paymentStatus === 'succeeded';
+  capturedPayments(): string[] {
+    return [...this.pages.values()].flatMap(({ paymentIntent, paymentStatus }) => (paymentIntent && paymentStatus === 'succeeded' ? [paymentIntent] : []));
   }
 
   refundOf(paymentId: string): string {
