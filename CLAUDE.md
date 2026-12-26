@@ -69,6 +69,11 @@ affected, and `node tools/storefront-checks/ssr-check.mjs --build --browser` whe
 only if it has not moved, then merge `main` back into the branch. Other sessions push to `main` too, so fetch first.
 A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own items: keep each side's.
 
+After the push, check that each service whose `buildFilter` paths changed has a deploy of the new commit, in Render's
+dashboard or its deploys list. On 26 December 2026 a push of five commits passed CI and deployed nothing: the last
+commit touched only `render.yaml`, and Render probably reads the filter against that commit alone (not in its docs,
+unconfirmed). Deploy a skipped service by hand, once the push itself was approved.
+
 ## Nx 24 hides a task's output
 
 `npx nx test <project>` prints only a summary unless given `--output-style=static`. One spec:
