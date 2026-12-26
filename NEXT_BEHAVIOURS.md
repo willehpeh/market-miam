@@ -42,13 +42,11 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
-   answers for an account the platform can't reach, so one such capture blocks all later ones; the outage of
-   2026-12-21 had the same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose
-   trigger, the first poison event, is met (`docs/O11Y-PLAN.md`)
-6. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
-   or `uncollected-orders` nor for a failed sweep, and one order that throws ends both sweeps' run (found 2026-12-26,
-   read from the code). Proposed: each order isolated, the sweeps and both projections on the health route
+5. One vendor's failing event no longer stopping every vendor: grilled, 22 specs, from spec 1
+   (`docs/FAILED-EVENTS-SPECS.md`)
+6. A watchdog for the order deadlines: the health route says nothing of a failed sweep, and one order that throws ends
+   both sweeps' run (found 2026-12-26, read from the code). Proposed: each order isolated, the sweeps on the health
+   route; a stuck `unanswered-orders` or `uncollected-orders` is reported by the item above, its spec 15
 7. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
    own
@@ -94,41 +92,43 @@ No account takes live payments before the vendor's CGV page and the customers' p
    its checkpoint and a change reported at boot. Before the next new processor or added event type
 3. one event that can't be decrypted stopping all 26 consumers: a subscription loading only its own event types, an
    event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
-4. outside calls made before the transaction, not inside it: eleven processors call Stripe, Brevo or Auth0 while
+4. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
+   until then a stuck projection waits for its fix (`docs/FAILED-EVENTS-SPECS.md`, decision 7)
+5. outside calls made before the transaction, not inside it: eleven processors call Stripe, Brevo or Auth0 while
    `PollingSubscription` keeps their transaction open and a connection taken, though no rollback can undo the call.
    Each split in two, the call first, then a short transaction for its result and the checkpoint; a failure between
    the two repeats the call, as today, so each needs its idempotency key (found 2026-12-26). After the subscriptions'
    own pool
-5. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+6. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-6. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+7. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-7. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
+8. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-8. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
    without a reload
-9. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
-   *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-10. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+10. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+    *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
+11. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-11. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+12. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-12. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+13. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-13. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+14. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-14. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+15. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-15. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+16. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-16. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+17. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have

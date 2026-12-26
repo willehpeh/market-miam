@@ -265,7 +265,8 @@ genuinely conditional layer, chosen per handler kind at discovery time.
 for each event whose type matches, inside one `unitOfWork.transaction`: handle
 then `checkpoint.advance(from, to)`. Handle and advance commit
 **atomically** — a throw rolls both back, so a poison event replays rather than
-being skipped (per-event dead-lettering is deferred). A run of events whose type
+being skipped (a processor setting it aside is decided, not built:
+`FAILED-EVENTS-SPECS.md`). A run of events whose type
 does not match is passed in one advance, up to the last one read (ADR 0015,
 amended 2026-12-24).
 
