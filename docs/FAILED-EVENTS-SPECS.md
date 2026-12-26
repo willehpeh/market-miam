@@ -42,6 +42,9 @@ their code. The outage of 2026-12-21 had the same shape.
    stopping every vendor's checks.
 9. **Running out of Brevo credits waits, like a refused key**: every email is refused until there are credits again, the
    next day on the free plan. Rejected: skipping each email, as today, every one lost, codes included, with no alert.
+10. **Every 401 and 403 from Auth0 is a refusal of the platform key**, on the token request or on a call made with the
+    token: vendors have no key there. Rejected: waiting only on `insufficient_scope`, against a 403 about one user,
+    none being documented for the platform's kind of token.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
