@@ -1,6 +1,7 @@
 import { Url } from '@market-miam/common';
 import { ThirdPartyApi } from '../../third-party/third-party-api';
 import { Auth0UnreachableError } from './auth0-unreachable.error';
+import { KeyRefusedByAuth0Error } from './key-refused-by-auth0.error';
 
 const RENEW_BEFORE_EXPIRY_MS = 60_000;
 
@@ -66,6 +67,9 @@ export class Auth0ManagementApi {
         audience: new URL('api/v2/', this.issuer).href,
       }),
     });
+    if (response.status === 401 || response.status === 403) {
+      throw new KeyRefusedByAuth0Error(response.status);
+    }
     if (!response.ok) {
       throw new Error(`Auth0 refused the Management API token: ${response.status}`);
     }
