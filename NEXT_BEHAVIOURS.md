@@ -10,7 +10,7 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-25.
+As of 2026-12-26.
 
 **Now**
 
@@ -187,7 +187,8 @@ remedies are proposed, not decided.
 3. a checkpoint knowing only a number: a new or renamed processor acts on all of history, and an event type added to a
    consumer is never read for the past. Each processor declaring where it starts, each consumer's types stored beside
    its checkpoint and a change reported at boot
-4. one event that can't be decrypted stopping all 26 consumers: decrypt only the events a consumer handles
+4. one event that can't be decrypted stopping all 26 consumers: a subscription loading only its own event types, an
+   event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
 5. event versions written and never read, and aggregates ignoring a type they don't know: one upcasting step on load,
    with the first version 2 (`ItemAddedToCatalogue`)
 6. a rebuild emptying its view while it is read: fill a second table, then swap, with the admin's rebuild
@@ -267,8 +268,6 @@ remedies are proposed, not decided.
   second instance, with the rate limits' counts (decided 2026-12-23)
 * the health route judging a subscription by what the tick sees, at the head healthy and behind for fifteen minutes
   dead, and its lag measured from the tick's read — each a change of its own (decided 2026-12-23)
-* a subscription loading only its own event types, an event decrypted once its type is checked — when the ticks'
-  reads show in the database's load (found 2026-12-23)
 * the views updated in the command's transaction, or an outbox written at append — if the views' lag or
   dead-lettering becomes the need (rejected for now 2026-12-23, ADR 0030's amendment)
 * the customer's order answered `304` by the day's position, its poll loading and decrypting the day's whole book
