@@ -68,7 +68,7 @@ export class Auth0ManagementApi {
       }),
     });
     if (response.status === 401 || response.status === 403) {
-      throw new KeyRefusedByAuth0Error(response.status);
+      throw new KeyRefusedByAuth0Error('issue a token', response.status);
     }
     if (!response.ok) {
       throw new Error(`Auth0 refused the Management API token: ${response.status}`);

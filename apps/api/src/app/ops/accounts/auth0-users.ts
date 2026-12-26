@@ -1,5 +1,6 @@
 import { InvalidEmailError } from '@market-miam/common';
 import { Auth0ManagementApi } from './auth0-management-api';
+import { KeyRefusedByAuth0Error } from './key-refused-by-auth0.error';
 
 // A user as the Management API returns it, as far as Market Miam reads one.
 export interface Auth0User {
@@ -54,7 +55,7 @@ export class Auth0Users {
     if (response.status === BAD_REQUEST && refusesTheAddress(error)) {
       return 'address-refused';
     }
-    throw new Auth0Refusal('create a user', response.status, error.errorCode);
+    throw refusalTo('create a user', response, error);
   }
 
   async withEmail(email: string): Promise<Auth0User[]> {
@@ -84,7 +85,7 @@ export class Auth0Users {
   async delete(userId: string): Promise<void> {
     const response = await this.api.fetch(`api/v2/users/${encodeURIComponent(userId)}`, { method: 'DELETE' });
     if (!response.ok) {
-      throw new Auth0Refusal('delete a user', response.status, (await errorBodyOf(response)).errorCode);
+      throw refusalTo('delete a user', response, await errorBodyOf(response));
     }
   }
 
@@ -101,9 +102,13 @@ export class Auth0Users {
 
 async function answerOf<T>(response: Response, what: string): Promise<T> {
   if (!response.ok) {
-    throw new Auth0Refusal(what, response.status, (await errorBodyOf(response)).errorCode);
+    throw refusalTo(what, response, await errorBodyOf(response));
   }
   return (await response.json()) as T;
+}
+
+function refusalTo(what: string, { status }: Response, { errorCode }: ErrorBody): Error {
+  return status === 401 || status === 403 ? new KeyRefusedByAuth0Error(what, status, errorCode) : new Auth0Refusal(what, status, errorCode);
 }
 
 // Auth0 answers errors in JSON, but whatever stands in front of it may not.
