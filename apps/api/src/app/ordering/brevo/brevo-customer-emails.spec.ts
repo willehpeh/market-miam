@@ -200,7 +200,7 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
   });
 
   it('records an email Brevo refuses on its trace, with Brevo’s answer, and goes on', async () => {
-    brevo.runOutOfCredits();
+    brevo.refuseAddress('customer@example.test');
 
     await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
     expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
@@ -210,7 +210,7 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
           'order.id': 'order-id',
           'email.kind': 'order-received',
           'brevo.status': 400,
-          'brevo.error.code': 'not_enough_credits',
+          'brevo.error.code': 'invalid_parameter',
           'brevo.error.message': expect.any(String),
           'exception.slug': 'email-refused',
         },

@@ -67,6 +67,10 @@ export class FakeBrevo {
     this.creditsLeft = false;
   }
 
+  addCredits(): void {
+    this.creditsLeft = true;
+  }
+
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const body = await bodyOf(req);
     if (this.everyCallAnswered !== undefined) {
