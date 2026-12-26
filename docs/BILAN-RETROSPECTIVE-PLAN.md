@@ -36,26 +36,25 @@ Mockups at 360 px: [`design/ce-qui-se-vend-screens.html`](design/ce-qui-se-vend-
 [`c-dish-transpose`](design/ce-qui-se-vend-c-dish-transpose.png). Screens there, reasoning
 here.
 
-**1. The pile.** Every (dish × market) pair falls into exactly one of five, named in market
-French rather than the form's neutral radio labels:
+**1. The pile.** Every (dish × market) pair falls into exactly one of five, named in the
+bilan form's own words (decision 8; the mockups still show the earlier names):
 
 | Pile | Rule |
 |---|---|
-| **Toujours épuisé** | ≥3 bilans, `sold_out` in at least half |
-| **Ça part bien** | ≥3 bilans, `did_well` in at least half |
-| **Il en reste** | ≥3 bilans, `did_not_do_well` in at least half |
-| **Ça dépend des jours** | ≥3 bilans, no outcome reaching half |
-| **Trop tôt pour dire** | 1–2 bilans; shows its answers, claims nothing |
+| **Souvent épuisé ici** | ≥3 bilans, `sold_out` in at least half |
+| **Se vend bien ici** | ≥3 bilans, `did_well` in at least half |
+| **Se vend moins bien ici** | ≥3 bilans, `did_not_do_well` in at least half |
+| **Ventes variables ici** | ≥3 bilans, no outcome reaching half |
+| **Pas encore assez de bilans** | 1–2 bilans; shows its answers, claims nothing |
 
 Plus **Jamais apporté ici**: carte dishes with no bilan at that market, collapsed and last.
-Ties break toward the most recent bilan. No pile shows a percentage or an average. *Il en
-reste* was *Ça reste* until 2026-08 (decision 22).
+Ties break toward the most recent bilan. No pile shows a percentage or an average.
 
 **2. The streak.** Under each dish, its last bilans as short tokens, *Épuisé* · *Bien* ·
 *Reste*, oldest → newest:
 
 ```
-Il en reste                                                ← the pile heading
+Se vend moins bien ici                                     ← the pile heading
   Chorba                                            6,00 €
   Reste · Bien · Reste · Reste           depuis le 12 juil.
 ```
@@ -64,7 +63,7 @@ Chronological, as the only element that can show a trend. Capped at six, prefixe
 truncated, with the date of the oldest shown. Tokens rather than full labels: decision 13.
 
 **3. The line in the menu editor.** The pile name alone, one `text-xs` line under the dish
-row while the vendor ticks the menu for that market: *Toujours épuisé*, *Il en reste*. Not
+row while the vendor ticks the menu for that market: *Souvent épuisé ici*, *Se vend moins bien ici*. Not
 the streak (see *Mobile*): the editor wants the conclusion, the record page the evidence.
 
 ## Where it hangs, in value order
@@ -195,7 +194,7 @@ This removed the streak from the editor. `3 derniers bilans : Bien vendu · Épu
 is 48 characters: two lines at 375 px, three at 320 px. The worst case,
 `3 derniers bilans : Moins bien vendu · Moins bien vendu · Bien vendu`, is 68 characters and
 four lines at 320 px: +32 to +64 px per row at a ~16 px `text-xs` line box, twenty times on
-a twenty-dish carte. The longest pile name, *Ça dépend des jours*, is 19 characters: one line
+a twenty-dish carte. The longest pile name, *Pas encore assez de bilans*, is 26 characters: one line
 at every width above, given the row's full width.
 
 Rules:
@@ -220,8 +219,8 @@ Do not re-litigate without a reason.
 | 4 | **The pile rule lives in the frontend, the window in the handler.** Thresholds are a UX rule the pilot will move at no migration or rebuild; the window bounds the scan. |
 | 5 | **No new read model in slice 1.** The fold is a bounded prefix scan on the key order `0013_market_day_views_key_order` set. **Trigger: the fold shows in a trace, or the window must span years.** |
 | 6 | **The streak reads oldest → newest.** Reversed, improvement reads as decline. |
-| 7 | **`Ça dépend des jours` is a pile, not a gap.** An inconsistent dish is a real finding. |
-| 8 | **Group headings speak market French; the bilan form stays neutral.** A radio label is a verdict the vendor pronounces; a heading describes a pile of trays. |
+| 7 | **`Ventes variables ici` is a pile, not a gap.** An inconsistent dish is a real finding. |
+| 8 | **The pile names reuse the bilan form's words and each says *ici*.** Beside a tick box, *Toujours épuisé* read as *still sold out* and *Il en reste* as today's stock; *Souvent*, since the rule is half the bilans, not all. |
 | 9 | **`Ce qui se vend`, not `Ce qui marche`.** *Marche* collides with *marché* on the same screen. |
 | 10 | **Nothing on the bilan screen, nothing on the dashboard.** Anchoring on one, noise on the other. |
 | 11 | **The editor line gates the spinner with the other three feeds.** A late fourth feed would reflow every row under the vendor's thumb. |
@@ -235,7 +234,7 @@ Do not re-litigate without a reason.
 | 19 | **`pile.ts` gets no spec of its own; the piles are driven through the menu editor.** Pure derivations are tested through their component (`quote`, `hasLiveScreen`, `formatEuros`, `longDate` have no spec). |
 | 20 | **The pile line's colour is decoration, and is not tested.** Claiming piles are coloured and bold, withholding ones muted; `--mm-warn`, `--mm-success`, `--mm-danger` clear 4.5:1 on `--mm-surface`. Zero `toHaveClass` assertions; `PileName` is a closed union, so the tone map is exhaustive. |
 | 21 | **A recorded bilan stales the cached set; it never patches it.** A patch would be a second fold, free to drift. |
-| 22 | **The *did_not_do_well* pile is *Il en reste*, not *Ça reste*.** *Ça reste* can read as *it's still fine* and names no leftovers; *Il en reste* is what a vendor says of a tray that came home. The token stays **Reste**. |
+| 22 | **The *did_not_do_well* pile is *Se vend moins bien ici*, the comparative.** It compares, where *mal vendu* would scold. The token stays **Reste**. |
 | 23 | **The card is the `<li>`; the `<label>` keeps its own padding.** The pile sits inside the card and outside the `<label>` (decision 14), so border, background and `relative` move to the `<li>`. A padded `<li>` would leave a 12 px ring that looks tappable, so the label keeps `p-3` and the pile line carries `pr-3`/`pb-3`. |
 
 ## Deferred — trigger-gated
@@ -255,7 +254,7 @@ Do not re-litigate without a reason.
   fourth of four parallel requests rather than the slowest; if that changes, narrow surface A
   to `?market=` (decision 3).
 
-- **Splitting *épuisé tôt* from *épuisé en fin de marché*.** *Toujours épuisé* is ambiguous:
+- **Splitting *épuisé tôt* from *épuisé en fin de marché*.** *Souvent épuisé ici* is ambiguous:
   gone at 10h means the van was underloaded, gone at 12h55 means it was packed perfectly.
   Nothing new needs capturing: `ItemMarkedAsSoldOut` carries its time and `market_day_views`
   keeps `closed_at`; the read model does not keep the mark's time. **Trigger: the first pilot
