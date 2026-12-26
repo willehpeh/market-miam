@@ -49,6 +49,9 @@ their code. The outage of 2026-12-21 had the same shape.
     in Auth0, restart the api, or it is refused until the token expires, up to a day. A refusal takes a change made by
     hand in Auth0, so it is rare. Rejected for now: forgetting the token at each refusal, a new one every 30 seconds
     while it lasts; the same at most every few minutes, one more rule.
+12. **The vendors' `email` connection switched off in Auth0, `400 inexistent_connection`, is an ordinary refusal**, so
+    each invitation is set aside: few, sent by hand, run again after the repair. Rejected: waiting, a rule for one code
+    among many.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
