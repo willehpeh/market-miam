@@ -419,6 +419,18 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('link', { name: 'Modifier le menu' });
   }
 
+  queryEndedHeading(): HTMLElement | null {
+    return screen.queryByRole('heading', { level: 2 });
+  }
+
+  queryReviewBilanLink(): HTMLElement | null {
+    return screen.queryByRole('link', { name: 'Revoir le bilan' });
+  }
+
+  dashboardLinks(): HTMLElement[] {
+    return screen.queryAllByRole('link').filter((link) => link.getAttribute('href') === '/dashboard');
+  }
+
   bilanLink(): HTMLElement {
     return screen.getByRole('link', { name: 'Faire le bilan' });
   }

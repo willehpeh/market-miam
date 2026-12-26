@@ -1046,10 +1046,42 @@ describe('LiveScreen', () => {
     expect(page.querySoldOutGroup()).toBeNull();
   });
 
+  it('says the market is over once the clock has ended the day', async () => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
+
+    expect(page.queryEndedHeading()).toBeInTheDocument();
+  });
+
+  it.each([
+    ['while the market is running', { phase: 'trading' }],
+    ['on a stall closed early, whose market is still running', { phase: 'trading', closed: true }],
+  ] as const)('does not say the market is over %s', async (_when, running) => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], running));
+
+    expect(page.queryEndedHeading()).toBeNull();
+  });
+
   it('offers the bilan once the market is over', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
 
     expect(page.bilanLink().getAttribute('href')).toBe('/dashboard/market/market-1/2026-08-15/bilan');
+  });
+
+  it.each([
+    ['once the market is over', { phase: 'over' }],
+    ['on a stall closed early', { phase: 'trading', closed: true }],
+  ] as const)('says the bilan is done %s and every dish on the menu was judged, offering to see it again', async (_when, ended) => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], { ...ended, outcomes: { 'item-1': 'did_well', 'item-2': 'sold_out' } }));
+
+    expect(page.queryBilanLink()).toBeNull();
+    expect(page.queryReviewBilanLink()).toHaveAttribute('href', '/dashboard/market/market-1/2026-08-15/bilan');
+  });
+
+  it('still offers the bilan while a dish on the menu is left to judge', async () => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over', outcomes: { 'item-1': 'did_well' } }));
+
+    expect(page.queryBilanLink()).toBeInTheDocument();
+    expect(page.queryReviewBilanLink()).toBeNull();
   });
 
   it('offers the bilan on a stand the vendor closed early', async () => {
