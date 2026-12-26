@@ -14,8 +14,8 @@ export class StripeRefusal {
     return new StripeRefusal(response.status, (await response.json()) as StripeAnswer);
   }
 
-  hasCode(code: string): boolean {
-    return this.answer.error.code === code;
+  hasCode(...codes: string[]): boolean {
+    return codes.includes(this.answer.error.code ?? '');
   }
 
   recordAs(name: string, slug: string, about: Attributes): void {
