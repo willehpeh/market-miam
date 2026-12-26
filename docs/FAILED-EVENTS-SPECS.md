@@ -69,6 +69,11 @@ their code. The outage of 2026-12-21 had the same shape.
 16. **An entry names no vendor**: the list shown to the operator reads each event from the log, for its type and for
     its vendor when its metadata has one; a notice from Stripe or an operator's event has none. Rejected: the ID copied
     into the entry, a second place to erase; a vendor found per event type, a lookup that can fail in its turn.
+17. ***Run again* runs in the operator's request, once**: the processor's handler on that one event, in one transaction
+    with taking the entry off the list, so the operator sees it gone or listed with its new error. During an outage it
+    fails with the outage's error and is pressed again later. It runs beside the processor's polling, each call
+    carrying its idempotency key. Rejected: marking the entry for the processor to run, a third state and a dashboard
+    to refresh; seven tries, the events behind it waiting again.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
