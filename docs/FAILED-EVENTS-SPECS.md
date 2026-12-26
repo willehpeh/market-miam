@@ -4,9 +4,9 @@ Temporary: deleted when the last spec lands (`NEXT_BEHAVIOURS.md`, *One vendor's
 vendor*). Grilled 2026-12-26.
 
 A processor handles events in order and never moves past one that throws, so one vendor's failing event stops every
-vendor's later ones. Found: `StripeApi` throws on any 403, and Stripe answers `403 account_invalid` for an account the
-platform can't reach (checked in the sandbox, 2026-12-26). The vendor accepts, nothing is captured, no customer gets
-their code. The outage of 2026-12-21 had the same shape.
+vendor's later ones. The outage of 2026-12-21 had that shape. The one known case, Stripe's `403 account_invalid` for
+an account the platform has no access to, no longer throws (specs 1 to 6, landed 2026-12-26). What is left makes every
+other failure safe: the event is set aside, an alarm sounds, and an operator runs it again or dismisses it.
 
 ## Decisions
 
@@ -95,32 +95,45 @@ each say by an error of their own that they can't be reached or refuse the platf
 
 7. An event that fails seven times is set aside, and the ones behind it are handled
 8. One that succeeds before the seventh try is not set aside
-9. During an outage nothing is set aside, however many tries
-10. If the list can't be written, the processor doesn't move past the event
-11. An entry holds the processor, the event's position, the tries, the date, the error's type and code
-12. A projection's event is never set aside
-13. One contract, on the in-memory and the Postgres lists
-14. A capture, a release or a refund that Stripe refuses fails, so it is set aside and can be run again
-15. An email Brevo refuses, for its address or anything else, fails, so it is set aside in its turn
+9. During an outage nothing is set aside, however many tries: an error whose class is on `Outages`
+10. Each module's outages are on the list: Stripe's, Brevo's and Auth0's, and the key store's
+11. If the list can't be written, the processor doesn't move past the event
+12. An entry holds the processor, the event's position, the tries, the date, the error's type and code
+13. A projection's event is never set aside
+14. One contract, on the in-memory and the Postgres lists
+15. A capture, a release or a refund that Stripe refuses fails, so it is set aside and can be run again
+16. An email Brevo refuses, for its address or anything else, fails, so it is set aside in its turn
 
 **4. The alarm**
 
-16. The health check answers 503 while the list isn't empty
-17. It answers 503 for a stuck projection
+17. The health check answers 503 while the list isn't empty
+18. It answers 503 for a stuck projection
 
 **5. The repair**
 
-18. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
-19. *Run again* that succeeds takes the event off the list
-20. *Run again* that fails keeps it, with the new error
-21. *Dismiss* takes it off without running it
-22. Either, on an event no longer listed, is refused
-23. The routes, for operators only
-24. The dashboard's list and its two buttons
+19. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
+20. *Run again* that succeeds takes the event off the list
+21. *Run again* that fails keeps it, with the new error, after one try
+22. *Dismiss* takes it off without running it
+23. Either, on an event no longer listed, is refused
+24. The routes, for operators only
+25. The dashboard's list and its two buttons
 
 **Then a scenario:** one vendor's event keeps failing at a market while the other vendors' orders are paid.
 
 Parts 3 to 5 land together: setting aside without an alarm hides the failure, and an alarm without a repair stays on.
+
+## When it lands
+
+- A new ADR for decisions 1 to 7, 14, 16 and 17; ADR 0060's rejected dead-letter queue and ADR 0066's deferral point at
+  it.
+- ADR 0078: no refusal by Brevo is skipped (decision 18).
+- `docs/ORDERING-PLAN.md`: a refused capture, release or refund is set aside (decision 13), in the four places that
+  say it is recorded on its trace; Q5 stays, for the vendor's screen.
+- `CLAUDE.md`: `Outages` as the third exception to the rule on `instanceof`.
+- `docs/EVENT-SOURCING-ARCHITECTURE.md` 7.2, `docs/O11Y-PLAN.md` item 5, `docs/ADMIN-PLAN.md` slice 7 and
+  `docs/archive/DEFERRED.md`: built, no longer decided.
+- `NEXT_BEHAVIOURS.md`: the item deleted, the watchdog's and the projection's items no longer pointing here.
 
 ## Open
 
