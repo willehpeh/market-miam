@@ -81,9 +81,9 @@ describe('Auth0VendorAccounts', () => {
     await expect(accounts().openFor(marie)).rejects.toThrow(Auth0UnreachableError);
   });
 
-  it('fails once its timeout passes when Auth0 never answers', async () => {
+  it("Auth0 never answering is not taken for a refusal of the vendor's account", async () => {
     auth0.goSilent();
 
-    await expect(impatientAccounts().openFor(marie)).rejects.toThrow('timeout');
+    await expect(impatientAccounts().openFor(marie)).rejects.toThrow(Auth0UnreachableError);
   });
 });
