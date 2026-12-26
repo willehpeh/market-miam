@@ -55,7 +55,7 @@ As of 2026-12-25.
 * held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
   `webpack-dev-server` 6, until `@nx/webpack` does
 * small, from the storefront's slice 1: *Commande introuvable* answering 200 on the order's page, where the two other notices now answer 404
-  (found 2026-12-25); `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
+  (found 2026-12-25); the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
   `*.localhost:4200`
 * left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
