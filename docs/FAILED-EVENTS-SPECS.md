@@ -36,7 +36,7 @@ their code. The outage of 2026-12-21 had the same shape.
    aside, its view would stay wrong, since nothing in production can start a rebuild (`docs/ADMIN-PLAN.md`, slice 6).
    The health check reports a stuck one meanwhile. Rejected: both kinds with a *Rebuild* button now; both without it.
 8. **`403 forbidden` on reading a vendor's account is that vendor's trouble, so it counts as a try.** Stripe's v2 calls
-   answer it for an account out of reach (sandbox, 2026-12-26), and its message suggests the same for a permission the
+   answer it for an account the platform has no access to (sandbox, 2026-12-26), and its message suggests the same for a permission the
    platform key lacks. On creating an account, which names none, it is still a refusal of the key, or a registration
    would be recorded as refused for good. Rejected: waiting, one vendor's account then stopping every vendor's checks.
 
@@ -47,13 +47,13 @@ the operator who asked.
 
 **1. The known case**, landing by itself
 
-1. A vendor's Stripe account out of reach does not stop the other vendors' payments
+1. Losing access to one vendor's Stripe account does not stop the other vendors' payments
 2. A refusal of the platform key loses no payment: each is captured once the key works again
 
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
 outage would otherwise set events aside
 
-3. Stripe refusing the platform's key, told apart from an account out of reach
+3. Stripe refusing the platform's key, told apart from having no access to a vendor's account
 4. Brevo refusing the platform's key
 5. Auth0 not answering, or answering 429 or 5xx
 6. Auth0 refusing the platform's key

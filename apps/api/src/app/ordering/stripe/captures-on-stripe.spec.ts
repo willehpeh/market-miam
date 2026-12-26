@@ -56,7 +56,7 @@ describe('CapturesPayments on FakeStripe', () => {
     return captures.poll().catch(() => undefined);
   }
 
-  it("a vendor's Stripe account out of reach does not stop the other vendors' payments", async () => {
+  it("losing access to one vendor's Stripe account does not stop the other vendors' payments", async () => {
     const rosesPayment = await aHeldPayment(ROSE);
     const odilesPayment = await aHeldPayment(ODILE);
     stripe.loseAccessTo(ROSE);

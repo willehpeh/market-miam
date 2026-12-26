@@ -14,7 +14,7 @@ export class StripeRefusal {
     return new StripeRefusal(response.status, (await response.json()) as StripeAnswer);
   }
 
-  isForAnAccountOutOfReach(): boolean {
+  deniesAccessToAccount(): boolean {
     return this.answer.error.code === 'account_invalid';
   }
 
