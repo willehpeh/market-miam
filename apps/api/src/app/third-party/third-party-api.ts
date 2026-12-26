@@ -1,6 +1,6 @@
 import { Url } from '@market-miam/common';
 
-export class OutsideService {
+export class ThirdPartyApi {
   constructor(
     private readonly baseUrl: Url,
     private readonly unreachable: () => Error,

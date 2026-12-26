@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { OutsideService } from '../../outside-services/outside-service';
+import { ThirdPartyApi } from '../../third-party/third-party-api';
 import { Auth0UnreachableError } from './auth0-unreachable.error';
 
 const RENEW_BEFORE_EXPIRY_MS = 60_000;
@@ -18,7 +18,7 @@ interface Request {
 // The tenant's Management API, as a machine-to-machine client. Auth0 meters those clients'
 // tokens, so one is kept until a minute before it expires, and calls started together share it.
 export class Auth0ManagementApi {
-  private readonly auth0: OutsideService;
+  private readonly auth0: ThirdPartyApi;
   private token?: Promise<Token>;
 
   constructor(
@@ -28,7 +28,7 @@ export class Auth0ManagementApi {
     private readonly now: () => number = Date.now,
     timeoutMs = 10_000,
   ) {
-    this.auth0 = new OutsideService(new Url(issuer), () => new Auth0UnreachableError(), timeoutMs);
+    this.auth0 = new ThirdPartyApi(new Url(issuer), () => new Auth0UnreachableError(), timeoutMs);
   }
 
   async fetch(path: string, request: Request = {}): Promise<Response> {

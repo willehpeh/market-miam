@@ -1,6 +1,6 @@
 import { Url } from '@market-miam/common';
 import { PaymentAccountId } from '@market-miam/ordering';
-import { OutsideService } from '../../outside-services/outside-service';
+import { ThirdPartyApi } from '../../third-party/third-party-api';
 import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeForm } from './stripe-form';
@@ -14,7 +14,7 @@ const NO_ACCESS_TO_ACCOUNT = 'account_invalid';
 const NO_ACCESS_TO_READ_ACCOUNT = 'forbidden';
 
 export class StripeApi {
-  private readonly stripe: OutsideService;
+  private readonly stripe: ThirdPartyApi;
 
   constructor(
     baseUrl: Url,
@@ -22,7 +22,7 @@ export class StripeApi {
     unreachable: () => Error,
     timeoutMs = 10_000,
   ) {
-    this.stripe = new OutsideService(baseUrl, unreachable, timeoutMs);
+    this.stripe = new ThirdPartyApi(baseUrl, unreachable, timeoutMs);
   }
 
   post(path: string, { body, idempotencyKey, version = GENERAL_RELEASE }: Post): Promise<Response> {
