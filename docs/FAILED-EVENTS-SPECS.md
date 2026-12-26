@@ -43,7 +43,7 @@ the operator who asked.
 
 **1. The known case**, landing by itself
 
-1. The other vendors' payments are captured when one vendor's account is out of reach
+1. A vendor's Stripe account out of reach does not stop the other vendors' payments
 2. Stripe refusing our own key still stops the captures
 
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
