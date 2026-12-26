@@ -160,6 +160,7 @@ export class FakeStripe {
   private delayMs = 0;
   private tokensExpired = false;
   private readonly expiredTokens = new Set<string>();
+  private readonly accountsOutOfReach = new Set<string>();
   private delivery?: StripeDelivery;
   private readonly notices: FakeNotice[] = [];
 
@@ -221,6 +222,10 @@ export class FakeStripe {
 
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
+  }
+
+  loseAccessTo(accountId: string): void {
+    this.accountsOutOfReach.add(accountId);
   }
 
   goUnreachable(): void {
@@ -357,6 +362,16 @@ export class FakeStripe {
     }
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
+    }
+    const connected = String(req.headers['stripe-context'] ?? req.headers['stripe-account']);
+    if (this.accountsOutOfReach.has(connected)) {
+      return send(res, 403, {
+        error: {
+          type: 'api_error',
+          code: 'account_invalid',
+          message: `The provided key does not have access to account '${connected}' (or that account does not exist). Application access may have been revoked.`,
+        },
+      });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
       const key = req.headers['idempotency-key'];
