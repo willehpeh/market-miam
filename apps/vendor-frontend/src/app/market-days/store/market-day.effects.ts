@@ -23,6 +23,8 @@ import {
   RecordBilanSuccess, RefreshMarketDays, SetMarketDayMenu, SetMarketDayMenuFailure, SetMarketDayMenuSuccess
 } from './market-day.actions';
 
+const SECONDS_BEFORE_ASKING_AGAIN = 15;
+
 @Injectable()
 export class MarketDayEffects {
   private readonly actions$ = inject(Actions);
@@ -72,6 +74,15 @@ export class MarketDayEffects {
       ofType(LoadMarketDaysSuccess),
       map(({ days }) => days.map((day) => day.nextPhaseInMs).filter((ms) => ms !== undefined)),
       switchMap((phases) => (phases.length ? timer(Math.min(...phases)).pipe(map(() => RefreshMarketDays())) : EMPTY)),
+    ),
+  );
+
+  reaskDaysAfterAFailedReask$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(LoadMarketDaysFailure),
+      withLatestFrom(this.store.select(marketDayFeature.selectFresh)),
+      filter(([, daysRead]) => daysRead),
+      switchMap(() => timer(SECONDS_BEFORE_ASKING_AGAIN * 1000).pipe(map(() => RefreshMarketDays()))),
     ),
   );
 
