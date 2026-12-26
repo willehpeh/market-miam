@@ -185,7 +185,11 @@ Going live, in this order, by the owner:
 *All three done 2026-11-14. `/api/health` answered 200 that evening, `closes-vendor-accounts` with
 no failures.*
 
-**6. Rebuild a projection.** A transport for `Subscriptions.rebuild()`.
+**6. Rebuild a projection.** A transport for `Subscriptions.rebuild()`. Once built, a projection's failing event can be
+set aside too (`docs/archive/DEFERRED.md`).
+
+**7. The events set aside.** A list of what a processor couldn't handle, each to run again or dismiss
+(`docs/FAILED-EVENTS-SPECS.md`, specs 16–22). Built before slice 6.
 
 Every write records the operator's Auth0 id in the metadata of what it appends, and asks for
 confirmation where it cannot be undone.

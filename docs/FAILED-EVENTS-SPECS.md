@@ -1,0 +1,93 @@
+# Failed events: specs
+
+Temporary: deleted when the last spec lands (`NEXT_BEHAVIOURS.md`, *One vendor's failing event no longer stopping every
+vendor*). Grilled 2026-12-26.
+
+A processor handles events in order and never moves past one that throws, so one vendor's failing event stops every
+vendor's later ones. Found: `StripeApi` throws on any 403, and Stripe answers `403 account_invalid` for an account the
+platform can't reach (checked in the sandbox, 2026-12-26). The vendor accepts, nothing is captured, no customer gets
+their code. The outage of 2026-12-21 had the same shape.
+
+## Decisions
+
+1. **An event a processor can't handle is set aside, and the ones behind it go on.** Each capture, release, refund,
+   email or account stands alone, so a later one doesn't need an earlier one. This reverses *freeze and alert*
+   (`docs/archive/DEFERRED.md`): the event is kept, raises an alarm and can be run again, so nothing is lost in
+   silence. Rejected: everything waiting, as today; setting aside the vendor's later events too, more to track for the
+   same result.
+2. **`FailedEvents`, a list of references**: the event stays in the log, and the entry names it by its position, so no
+   customer detail is copied. Written in the transaction that moves the processor past the event. Rejected:
+   `FailingEventQueue`, nothing taking the events out in order and nothing still trying them; `EventsSetAside`,
+   without its reason; `UnhandledEvents`, read as *no handler for this type*.
+3. **An error that concerns every vendor waits, any other counts as a try**: no answer, a 429, a 5xx and a refusal of
+   our own key wait for as long as they last, so an outage repairs itself. An error nobody foresaw counts. A database
+   outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage setting every
+   event aside; trying the next event to tell the two apart, which runs events out of order.
+4. **Set aside after 7 tries, about a minute** (1, 2, 4, 8, 16, then 30 s apart), counted in memory: a restart only
+   begins the count again. Rejected: 5 tries, too short for an object Stripe doesn't find just after announcing it;
+   10, two and a half minutes for every other vendor; a durable count.
+5. **The health check answers 503 while the list isn't empty**, so Better Stack alerts without depending on Brevo; then
+   the list on the admin dashboard. Known cost: a second failure raises no new alert while the first is listed.
+   Rejected: an email, whose processor can be the one that failed.
+6. **Repaired by hand from the dashboard, *Run again* or *Dismiss*.** *Dismiss* only takes the event off the list: a
+   hold it leaves is still to be released. Rejected: running it again automatically, which could capture a Saturday's
+   hold on Sunday, for a meal the customer had no code to collect.
+7. **Processors only.** A projection fails through a bug, whose fix is a deploy, after which it goes on by itself; set
+   aside, its view would stay wrong, since nothing in production can start a rebuild (`docs/ADMIN-PLAN.md`, slice 6).
+   The health check reports a stuck one meanwhile. Rejected: both kinds with a *Rebuild* button now; both without it.
+
+An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
+the operator who asked.
+
+## Specs
+
+**1. The known case**, landing by itself
+
+1. A capture on an account the platform can't reach is recorded as refused, and the captures behind it go on
+2. Stripe refusing our own key still stops the captures
+
+**2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
+outage would otherwise set events aside
+
+3. Stripe refusing our key
+4. Brevo refusing our key
+5. Auth0 not answering, or answering 429 or 5xx
+6. Auth0 refusing our key
+
+**3. `FailedEvents`**
+
+7. An event that fails seven times is set aside, and the ones behind it are handled
+8. One that succeeds before the seventh try is not set aside
+9. During an outage nothing is set aside, however many tries
+10. If the list can't be written, the processor doesn't move past the event
+11. An entry holds the processor, the event's position and type, the vendor, the tries, the date, the error's type and
+    code
+12. A projection's event is never set aside
+13. One contract, on the in-memory and the Postgres lists
+
+**4. The alarm**
+
+14. The health check answers 503 while the list isn't empty
+15. It answers 503 for a stuck projection
+
+**5. The repair**
+
+16. The operator lists the events set aside
+17. *Run again* that succeeds takes the event off the list
+18. *Run again* that fails keeps it, with the new error
+19. *Dismiss* takes it off without running it
+20. Either, on an event no longer listed, is refused
+21. The routes, for operators only
+22. The dashboard's list and its two buttons
+
+**Then a scenario:** one vendor's event keeps failing at a market while the other vendors' orders are paid.
+
+Parts 3 to 5 land together: setting aside without an alarm hides the failure, and an alarm without a repair stays on.
+
+## Open
+
+- **Spec 9:** how a processor learns that an error waits, without choosing by its class (`CLAUDE.md`, no
+  `instanceof`). Put to the owner with that spec's red.
+- **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
+  sandbox `account_invalid` came back without its idempotency key, so it seems not to be kept; no repaired account was
+  tried.

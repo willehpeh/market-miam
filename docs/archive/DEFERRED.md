@@ -32,11 +32,11 @@ Acceptable at current scale (erasure is rare, manual, and the log is small), and
 
 A renamed `@Checkpointed('<name>')` silently orphans the old checkpoint and replays from zero. Detectable at bootstrap by diffing persisted checkpoint names against discovered ones (needs `Checkpoint.names()`; `PostgresCheckpoint` = `SELECT subscription_name`), warning on leftovers. Deferred because warn-only prevents nothing (the replay has already happened by the time it logs), the trigger (renaming a checkpoint) is rare, and the one dangerous variant — a renamed *processor* silently auto-replaying side effects — this wouldn't stop anyway. Revisit if a checkpoint is ever actually renamed, or if the processor-auto-replay gap becomes worth a real guard.
 
-## Per-event dead-lettering with a durable attempt count
+## Setting a projection's failing event aside
 
-*(from `POSTGRES-PLAN.md` item 4 — when a poison event bites)*
+*(from `POSTGRES-PLAN.md` item 4, per-event dead-lettering — its trigger, the first poison event, met 2026-12-26)*
 
-A throwing event never advances the checkpoint → replays forever (backoff only slows it). Resolution when needed: retry K times, then record the event to a durable dead-letter table (`global_position` + attempt count + error, next free migration number) and advance past it. **Kind-aware:** skip-and-advance is safe for a *projection* (stale reads, recoverable via `rebuild`), wrong for a *processor* (silently drops a business command with no replay recovery — the rebuild guard refuses processors); processors want freeze-and-alert, not skip. The DLQ needs monitoring — silent DLQ = silent data loss. Near-term value is the alert, not the table: detection already works (`logger.error` + Honeycomb error span; 1:1 event-type→consumer mapping identifies the stuck consumer), and the push-alert design is specced in `O11Y-PLAN.md` "Stuck-subscription alert". Deferred until there's evidence of a real poison event.
+Decided for processors, in `docs/FAILED-EVENTS-SPECS.md`: set aside, alarmed, run again by hand. A projection's failing event still stops its view for every vendor until the bug is fixed. Setting it aside leaves one vendor's view wrong, and running the event late would apply it out of order, so its repair is a rebuild: deferred until an operator can start one (`docs/ADMIN-PLAN.md`, slice 6).
 
 ## Lock-free appends
 

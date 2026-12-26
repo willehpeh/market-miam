@@ -72,7 +72,9 @@ A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own
 After the push, check that each service whose `buildFilter` paths changed has a deploy of the new commit, in Render's
 dashboard or its deploys list. On 26 December 2026 a push of five commits passed CI and deployed nothing: the last
 commit touched only `render.yaml`, and Render probably reads the filter against that commit alone (not in its docs,
-unconfirmed). Deploy a skipped service by hand, once the push itself was approved.
+but a later push that day fits: its last commit touched only `apps/api`, and the services watching just `packages/`
+were skipped). So order the commits for the last one to touch the service that matters most, and deploy a skipped
+service by hand, once the push itself was approved.
 
 ## Nx 24 hides a task's output
 
