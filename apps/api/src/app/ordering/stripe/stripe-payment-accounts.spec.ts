@@ -57,6 +57,10 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     await expect(accounts.read(new PaymentAccountId('acct_unknown'))).rejects.toThrow(AccountReadRefusedByStripeError);
   });
 
+  it("having no access to a vendor's account is not taken for a refusal of the platform key", async () => {
+    await expect(accounts.read(new PaymentAccountId('acct_without_access'))).rejects.toThrow(AccountReadRefusedByStripeError);
+  });
+
   it('throws when Stripe refuses an onboarding link, which only a bug could cause', async () => {
     stripe.answerEveryCallWith(400);
 
