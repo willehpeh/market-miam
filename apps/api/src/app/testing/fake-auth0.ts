@@ -39,6 +39,7 @@ export class FakeAuth0 {
   // lookup as in a creation.
   refusesEmails = false;
   expiresInSeconds = 86_400;
+  private silent = false;
   private server!: Server;
   // Auth0's user_id for each user, kept off the records the specs compare.
   private readonly ids = new WeakMap<Auth0User, string>();
@@ -51,10 +52,20 @@ export class FakeAuth0 {
   }
 
   stop(): Promise<void> {
-    return new Promise((resolve) => this.server.close(() => resolve()));
+    return new Promise((resolve) => {
+      this.server.close(() => resolve());
+      this.server.closeAllConnections();
+    });
+  }
+
+  goSilent(): void {
+    this.silent = true;
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (this.silent) {
+      return;
+    }
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/oauth/token') {
       this.tokenRequests.push(JSON.parse(await bodyOf(req)));
