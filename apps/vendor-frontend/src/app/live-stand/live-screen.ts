@@ -7,6 +7,7 @@ import { comingBackToTheApp } from '../core/coming-back-to-the-app';
 import { Spinner } from '../core/spinner';
 import { CatalogueFacade } from '../catalogue/catalogue.facade';
 import { MarketDayFacade } from '../market-days/market-day.facade';
+import { BilanDoor } from '../market-days/bilan-door';
 import { ClosedNotice } from '../market-days/closed-notice';
 import { ReopenStand } from '../market-days/reopen-stand';
 import { Offering } from '../market-days/offering';
@@ -31,7 +32,7 @@ import { Viewport } from '../core/viewport';
   selector: 'mm-live-screen',
   host: { '[class]': "onBoard() ? 'flex h-[calc(100dvh-1.5rem)] flex-col' : ''" },
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
+  imports: [BilanDoor, Card, ClosedNotice, CodeKeypad, CounterBoard, DayPhaseLabel, OrderSoundConfig, OtherActions, OrdersPaused, PauseOrders, PaymentsBlocked, ReopenStand, NgTemplateOutlet, RouterLink, Spinner, TodaysOrders],
   template: `
     @if (loading()) {
       <mm-card back="/dashboard">
@@ -148,19 +149,15 @@ import { Viewport } from '../core/viewport';
       }
 
       <ng-template #dishes let-marketDay>
-        @if (!marketDay.hasEnded()) {
-          <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
-        }
+        <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
         <ul class="mt-6 space-y-2">
           @for (item of active(); track item.key()) {
             <li>
               <button
                 #row
                 type="button"
-                class="w-full rounded-card border p-3 text-left font-bold text-ink disabled:opacity-100"
-                [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface'"
+                class="w-full rounded-card border border-line bg-surface p-3 text-left font-bold text-ink"
                 [attr.data-item]="item.key()"
-                [disabled]="marketDay.hasEnded()"
                 (click)="markSoldOut(item, marketDay)"
               >
                 {{ item.name() }}
@@ -178,10 +175,8 @@ import { Viewport } from '../core/viewport';
                   <button
                     #row
                     type="button"
-                    class="w-full rounded-card border p-3 text-left font-bold text-muted disabled:opacity-100"
-                    [class]="marketDay.hasEnded() ? 'border-transparent bg-canvas' : 'border-line bg-surface-sunk'"
+                    class="w-full rounded-card border border-line bg-surface-sunk p-3 text-left font-bold text-muted"
                     [attr.data-item]="item.key()"
-                    [disabled]="marketDay.hasEnded()"
                     (click)="markAvailable(item, marketDay)"
                   >
                     {{ item.name() }}
@@ -192,7 +187,7 @@ import { Viewport } from '../core/viewport';
           </section>
         }
 
-        @if (!marketDay.hasEnded() && !dishesAreInTheMenu()) {
+        @if (!dishesAreInTheMenu()) {
           <a [routerLink]="editorLink" class="mt-8 block text-center text-sm font-bold text-brand no-underline">
             Modifier le menu
           </a>
@@ -204,9 +199,10 @@ import { Viewport } from '../core/viewport';
           <section class="mx-auto mt-6 max-w-md rounded-card border border-line bg-surface p-6 text-center shadow-soft">
             <h2 class="text-xl font-bold text-ink">Marché terminé</h2>
             @if (marketDay.canBeJudged()) {
-              <a [routerLink]="bilanLink" class="btn-link mt-5 flex w-full justify-center">Faire le bilan</a>
+              <mm-bilan-door class="mt-5" [link]="bilanLink" [judged]="judged()" />
             }
           </section>
+          <a routerLink="/dashboard" class="mt-6 block text-center text-sm font-bold text-brand no-underline">Retour au tableau de bord</a>
         } @else {
           @if (marketDay.isClosed()) {
             <mm-reopen-stand (reopen)="reopenStand()" />
@@ -220,7 +216,7 @@ import { Viewport } from '../core/viewport';
             </button>
           }
           @if (marketDay.canBeJudged()) {
-            <a [routerLink]="bilanLink" class="btn-link mt-8 flex w-full max-w-xs mx-auto">Faire le bilan</a>
+            <mm-bilan-door class="mx-auto mt-8 max-w-xs text-center" [link]="bilanLink" [judged]="judged()" />
           }
         }
       </ng-template>
@@ -286,6 +282,8 @@ export class LiveScreen {
     const day = this.occurrence();
     return day ? this.daysMenu().flatMap((dish) => day.offeringsOf(dish)) : [];
   });
+
+  protected readonly judged = computed(() => this.occurrence()?.isJudged(this.daysMenu()) ?? false);
 
   readonly active = computed(() => this.offerings().filter((item) => !this.isSoldOut(item)));
   readonly epuises = computed(() => this.offerings().filter((item) => this.isSoldOut(item)));

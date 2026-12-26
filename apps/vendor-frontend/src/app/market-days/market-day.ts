@@ -149,6 +149,10 @@ export class MarketDay {
     return this.view.soldOutVariantIds[itemId]?.includes(variantId) ?? false;
   }
 
+  isJudged(menu: readonly Dish[]): boolean {
+    return menu.length > 0 && menu.every((dish) => dish.itemId() in this.view.outcomes);
+  }
+
   // The service log's sold-out marks, a dish with variants once every variant sold out,
   // under the recorded bilan, which outranks them: a vendor who already overrode a mark
   // should not meet it again on a second visit (decisions 49, 72).

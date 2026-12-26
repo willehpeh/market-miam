@@ -1084,6 +1084,18 @@ describe('LiveScreen', () => {
     expect(page.queryReviewBilanLink()).toBeNull();
   });
 
+  it('still offers the bilan of a market over with no dish on its menu', async () => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over', itemIds: [] }));
+
+    expect(page.queryBilanLink()).toBeInTheDocument();
+  });
+
+  it('leads back to the dashboard from under the word that the market is over', async () => {
+    const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'over' }));
+
+    expect(page.dashboardLinks()).toHaveLength(2);
+  });
+
   it('offers the bilan on a stand the vendor closed early', async () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'trading', closed: true }));
 
