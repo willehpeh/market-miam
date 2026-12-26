@@ -42,8 +42,10 @@ Not a copy of the website one. What actually differs:
 | Retention | 3 ans après le dernier échange | Durée du compte + délais légaux |
 | Sub-processors | Tally, Render | Render, Auth0, Cloudinary, Honeycomb, Brevo |
 
-Include one plain-French sentence on irreversibility — *la suppression est définitive,
-vos informations deviennent définitivement illisibles, y compris dans les sauvegardes*.
+Include one plain-French sentence on irreversibility — *la suppression est définitive :
+vos informations deviennent illisibles dans le service, puis, sous 7 jours au plus, dans les sauvegardes*. Seven days
+covers Render's recovery window, 3 days on Hobby and 7 on Pro, and a manual export, kept 7 days
+(render.com/docs/postgresql-backups, read 2026-12-26).
 State the consequence, never the algorithm: no "AES", no "clé", no "chiffrement" in
 user-facing text. The precise claim belongs in ADR 0025, which is versioned and can be
 corrected; a public page can't be, and ADR 0025 already names a case where a blanket

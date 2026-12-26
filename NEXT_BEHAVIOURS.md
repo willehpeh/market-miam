@@ -26,58 +26,58 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To send now, the replies taking longest**
 
-1. backups in the texts the lawyer will read: a shredded key stays in the backups until their window closes, where the
-   vendors' conditions (`docs/ordering-board/conditions-traiteurs.html`), the privacy annex of the lawyer's brief
-   (`avocat.html`) and `docs/PRIVACY-PLAN.md` say « illisibles, y compris dans les sauvegardes »; the brief's own
-   question on customers' data already says so. The delay said in all three
-2. the lawyer — brief ready to send, 21 questions; no Market Miam text has been reviewed, so E1 asks for all of them
+1. the lawyer — brief ready to send, 21 questions, once the vendors' privacy page it copies (annex 3) is live with the
+   backups' delay; no Market Miam text has been reviewed, so E1 asks for all of them
    (`docs/ordering-board/avocat.html`)
-3. the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
+2. the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
-4. Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object fetched
+3. Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object fetched
    just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account (Q14);
    the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
-5. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
+4. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
    from the vendor app (plan, R4)
 
 **To build meanwhile, in this order**
 
-6. A timed-out append destroying its connection: past `query_timeout` twice, its `ROLLBACK` is dropped and
+5. A timed-out append destroying its connection: past `query_timeout` twice, its `ROLLBACK` is dropped and
    `PostgresUnitOfWork` returns the connection to the pool with its transaction open, which can keep the append lock
    and lose later writes that reported success (reproduced on Postgres 16, 2026-12-26). Proposed:
    `client.release(error)` when the rollback fails, and `idle_in_transaction_session_timeout` on the database role
-7. Auth0's calls given a timeout, as Stripe's have: they have none, and run inside a processor's transaction (found
+6. Auth0's calls given a timeout, as Stripe's have: they have none, and run inside a processor's transaction (found
    2026-12-26, read from the code)
-8. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
+7. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
    answers for an account the platform can't reach, so one such capture blocks all later ones; the outage of
    2026-12-21 had the same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose
    trigger, the first poison event, is met (`docs/O11Y-PLAN.md`)
-9. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
+8. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
    or `uncollected-orders` nor for a failed sweep, and one order that throws ends both sweeps' run (found 2026-12-26,
    read from the code). Proposed: each order isolated, the sweeps and both projections on the health route
-10. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
-    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
-    own
+9. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
+   their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
+   own
 
 **Last, just before the swap**
 
-11. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+10. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
     landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
     small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
     iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
     vendor's devices and told to the customer; the other screens' 640 px cap
-12. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+11. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
     iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-13. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+12. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-14. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+13. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
+14. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+    article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
+    database
 15. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
 16. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
@@ -103,34 +103,33 @@ No account takes live payments before the vendor's CGV page and the customers' p
 4. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-5. erasures replayed after a restore, which brings back keys shredded since the backup
-6. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+5. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-7. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
+6. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-8. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+7. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
    without a reload
-9. the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
+8. the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
    mock-up first (found 2026-12-24)
-10. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
-    countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
-    server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-11. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+9. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+   countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
+   server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
+10. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-12. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-13. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+12. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-14. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+13. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-15. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+14. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-16. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+15. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have
