@@ -286,6 +286,10 @@ export class FakeStripe {
     return [...this.pages.values()].filter((page) => page.account === accountId && page.paymentStatus === 'canceled').map((page) => page.paymentIntent ?? '');
   }
 
+  hasCaptured(paymentId: string): boolean {
+    return this.pageWithPayment(paymentId)?.paymentStatus === 'succeeded';
+  }
+
   refundOf(paymentId: string): string {
     return this.idFor(paymentId, this.refunds, 'refund');
   }
