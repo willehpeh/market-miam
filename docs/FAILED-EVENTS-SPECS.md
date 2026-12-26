@@ -55,7 +55,7 @@ the operator who asked.
 outage would otherwise set events aside
 
 3. Stripe refusing the platform's key, told apart from having no access to a vendor's account
-4. Brevo refusing the platform's key
+4. A refusal of the platform key by Brevo loses no email: it is sent once the key works again
 5. Auth0 not answering, or answering 429 or 5xx
 6. Auth0 refusing the platform's key
 

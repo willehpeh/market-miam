@@ -1,0 +1,72 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { Email, Url } from '@market-miam/common';
+import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { EmailsCustomers, InMemorySellers, InMemoryStalls, OrderBooks, OrderPlaced, StorefrontAddresses } from '@market-miam/ordering';
+import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
+import { BrevoApi } from './brevo-api';
+import { BrevoCustomerEmails } from './brevo-customer-emails';
+import { BrevoKey } from './brevo-key';
+import { BrevoOutbox } from './brevo-outbox';
+
+describe('EmailsCustomers on FakeBrevo', () => {
+  let brevo: FakeBrevo;
+  let events: InMemoryEventStore;
+  let emails: PollingSubscription;
+
+  beforeEach(async () => {
+    brevo = new FakeBrevo();
+    events = new InMemoryEventStore();
+    const api = new BrevoApi(new Url(await brevo.start()), new BrevoKey(FAKE_BREVO_KEY));
+    const stalls = new InMemoryStalls();
+    stalls.open({ vendorId: 'rose', marketId: 'belleville', name: 'Chez Rose', market: 'Marché de Belleville', subdomain: 'chez-rose' });
+    const emailsCustomers = new EmailsCustomers(
+      new BrevoCustomerEmails(new BrevoOutbox(api, new Email('commandes@marketmiam.fr'))),
+      stalls,
+      new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
+      new OrderBooks(new VendorScopedEvents(events)),
+      new InMemorySellers(),
+    );
+    emails = new PollingSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
+  });
+
+  afterEach(async () => {
+    await brevo.stop();
+  });
+
+  function orderPlacedBy(customerEmail: string): Promise<void> {
+    const placed: OrderPlaced = {
+      type: 'OrderPlaced',
+      payload: {
+        orderId: 'order',
+        marketId: 'belleville',
+        date: '2026-12-26',
+        lines: [{ dishId: 'dish', name: 'Tarte', quantity: 1, unitPrice: 650 }],
+        number: 1,
+        paymentId: 'pi_rose',
+        accountId: 'acct_rose',
+        acceptedTermsOfSale: '2026-12-01',
+        customerEmail,
+        placedAt: '2026-12-26T10:00:00.000Z',
+        answerBy: '2026-12-26T10:15:00.000Z',
+      },
+      version: 1,
+    };
+    return events.append('orders', [placed], 0, { vendorId: 'rose' });
+  }
+
+  function emailsRun(): Promise<void> {
+    return emails.poll().catch(() => undefined);
+  }
+
+  it.each([401, 403])('a refusal of the platform key, a %i, loses no email: it is sent once the key works again', async (status) => {
+    await orderPlacedBy('marie@example.test');
+
+    brevo.answerEveryCallWith(status);
+    await emailsRun();
+    brevo.comeBack();
+    await emailsRun();
+
+    expect(brevo.sent().map(({ to }) => to)).toEqual([[{ email: 'marie@example.test' }]]);
+  });
+});
