@@ -137,7 +137,9 @@ import { Viewport } from '../core/viewport';
           }
 
           @if (!showsOrders()) {
-            <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+            @if (!marketDay.isAfterHours()) {
+              <ng-container [ngTemplateOutlet]="dishes" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
+            }
             <ng-container [ngTemplateOutlet]="closing" [ngTemplateOutletContext]="{ $implicit: marketDay }" />
           }
 
