@@ -16,11 +16,11 @@ import { ClosedNotice } from './closed-notice';
 import { ReopenStand } from './reopen-stand';
 
 const TONES: Record<PileName, string> = {
-  'Toujours épuisé': 'font-bold text-warn',
-  'Ça part bien': 'font-bold text-success',
-  'Il en reste': 'font-bold text-danger',
-  'Ça dépend des jours': 'text-muted',
-  'Trop tôt pour dire': 'text-muted',
+  'Souvent épuisé ici': 'font-bold text-warn',
+  'Se vend bien ici': 'font-bold text-success',
+  'Se vend moins bien ici': 'font-bold text-danger',
+  'Ventes variables ici': 'text-muted',
+  'Pas encore assez de bilans': 'text-muted',
 };
 
 @Component({
