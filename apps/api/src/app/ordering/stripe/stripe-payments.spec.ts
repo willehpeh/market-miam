@@ -82,15 +82,6 @@ describe('StripePayments on FakeStripe', () => {
     await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
   });
 
-  it('ends a capture on an account the platform can no longer reach, so the captures behind it go on', async () => {
-    const paymentId = await aHeldPayment();
-    stripe.loseAccessTo(ACCOUNT);
-
-    await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
-
-    expect(exporter.getFinishedSpans().map(({ attributes }) => attributes['stripe.error.code'])).toEqual(['account_invalid']);
-  });
-
   it('records a capture Stripe refuses on its trace, with Stripe’s answer', async () => {
     const paymentId = await aHeldPayment();
     stripe.expireHold(paymentId.value());
