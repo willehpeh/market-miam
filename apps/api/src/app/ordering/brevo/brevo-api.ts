@@ -1,26 +1,24 @@
 import { Url } from '@market-miam/common';
+import { OutsideService } from '../../outside-services/outside-service';
 import { BrevoKey } from './brevo-key';
 import { BrevoUnreachableError } from './brevo-unreachable.error';
 
 export class BrevoApi {
-  constructor(
-    private readonly baseUrl: Url,
-    private readonly key: BrevoKey,
-    private readonly timeoutMs = 10_000,
-  ) {}
+  private readonly brevo: OutsideService;
 
-  async send(email: object): Promise<Response> {
-    const response = await fetch(new URL('v3/smtp/email', this.baseUrl.value()), {
+  constructor(
+    baseUrl: Url,
+    private readonly key: BrevoKey,
+    timeoutMs = 10_000,
+  ) {
+    this.brevo = new OutsideService(baseUrl, () => new BrevoUnreachableError(), timeoutMs);
+  }
+
+  send(email: object): Promise<Response> {
+    return this.brevo.call('v3/smtp/email', {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...this.key.header() },
       body: JSON.stringify(email),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    }).catch(() => {
-      throw new BrevoUnreachableError();
     });
-    if (response.status === 429 || response.status >= 500) {
-      throw new BrevoUnreachableError();
-    }
-    return response;
   }
 }

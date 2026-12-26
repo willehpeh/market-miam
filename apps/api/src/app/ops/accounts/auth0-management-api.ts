@@ -1,3 +1,5 @@
+import { Url } from '@market-miam/common';
+import { OutsideService } from '../../outside-services/outside-service';
 import { Auth0UnreachableError } from './auth0-unreachable.error';
 
 const RENEW_BEFORE_EXPIRY_MS = 60_000;
@@ -16,6 +18,7 @@ interface Request {
 // The tenant's Management API, as a machine-to-machine client. Auth0 meters those clients'
 // tokens, so one is kept until a minute before it expires, and calls started together share it.
 export class Auth0ManagementApi {
+  private readonly auth0: OutsideService;
   private token?: Promise<Token>;
 
   constructor(
@@ -23,12 +26,14 @@ export class Auth0ManagementApi {
     private readonly clientId: string,
     private readonly clientSecret: string,
     private readonly now: () => number = Date.now,
-    private readonly timeoutMs = 10_000,
-  ) {}
+    timeoutMs = 10_000,
+  ) {
+    this.auth0 = new OutsideService(new Url(issuer), () => new Auth0UnreachableError(), timeoutMs);
+  }
 
   async fetch(path: string, request: Request = {}): Promise<Response> {
     const token = await this.currentToken();
-    return this.call(path, {
+    return this.auth0.call(path, {
       ...request,
       headers: { ...request.headers, authorization: `Bearer ${token}` },
     });
@@ -51,7 +56,7 @@ export class Auth0ManagementApi {
 
   private async requestToken(): Promise<Token> {
     const requestedAt = this.now();
-    const response = await this.call('oauth/token', {
+    const response = await this.auth0.call('oauth/token', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -66,15 +71,5 @@ export class Auth0ManagementApi {
     }
     const { access_token, expires_in } = (await response.json()) as { access_token: string; expires_in: number };
     return { value: access_token, expiresAt: requestedAt + expires_in * 1000 };
-  }
-
-  private async call(path: string, request: Request): Promise<Response> {
-    const response = await fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) }).catch(() => {
-      throw new Auth0UnreachableError();
-    });
-    if (response.status === 429 || response.status >= 500) {
-      throw new Auth0UnreachableError();
-    }
-    return response;
   }
 }
