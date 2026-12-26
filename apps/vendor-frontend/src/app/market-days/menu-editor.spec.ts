@@ -336,7 +336,7 @@ describe('MenuEditor', () => {
       record: recordOf(brought('market-1', 'item-1', 'sold_out', 'sold_out', 'did_well')),
     });
 
-    expect(screen.getByText('Toujours épuisé')).toBeTruthy();
+    expect(screen.getByText('Souvent épuisé ici')).toBeTruthy();
   });
 
   // The row is a <label> around a checkbox, so anything inside it is read out as part of
@@ -351,46 +351,44 @@ describe('MenuEditor', () => {
     });
 
     expect(page.dish(/Bourguignon/)).toBeTruthy();
-    expect(page.queryDish(/Toujours épuisé/)).toBeNull();
+    expect(page.queryDish(/Souvent épuisé ici/)).toBeNull();
   });
 
-  it('calls a dish that mostly did well Ça part bien', async () => {
+  it('names the pile of a dish that mostly did well', async () => {
     await MenuEditorPageObject.render({
       marketDays: marketDaysOf(day()),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
       record: recordOf(brought('market-1', 'item-1', 'did_well', 'did_well', 'sold_out')),
     });
 
-    expect(screen.getByText('Ça part bien')).toBeTruthy();
+    expect(screen.getByText('Se vend bien ici')).toBeTruthy();
   });
 
-  // Moins bien vendu is a fair thing to tick once and a scolding thing to read down a
-  // column; Il en reste is what the vendor says out loud about a tray that came home.
-  it('calls a dish that mostly came home Il en reste', async () => {
+  it('names the pile of a dish that mostly came home', async () => {
     await MenuEditorPageObject.render({
       marketDays: marketDaysOf(day()),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
       record: recordOf(brought('market-1', 'item-1', 'did_not_do_well', 'did_not_do_well', 'did_well')),
     });
 
-    expect(screen.getByText('Il en reste')).toBeTruthy();
+    expect(screen.getByText('Se vend moins bien ici')).toBeTruthy();
   });
 
   // Not a failure to classify but a real finding: this dish rides on weather or crowd, and
   // burying it in an unclassified bucket would hide what most deserves the vendor's own
   // judgment (decision 7).
-  it('calls a dish with no dominant outcome Ça dépend des jours', async () => {
+  it('names the pile of a dish with no dominant outcome', async () => {
     await MenuEditorPageObject.render({
       marketDays: marketDaysOf(day()),
       catalogue: catalogueOf(item('item-1', 'Bourguignon')),
       record: recordOf(brought('market-1', 'item-1', 'sold_out', 'did_well', 'did_not_do_well')),
     });
 
-    expect(screen.getByText('Ça dépend des jours')).toBeTruthy();
+    expect(screen.getByText('Ventes variables ici')).toBeTruthy();
   });
 
   // Shows its answers and claims nothing. Three is where a pile starts being a claim, so
-  // two sold-out mornings must not read as Toujours épuisé.
+  // two sold-out mornings must not read as often sold out.
   it('claims nothing about a dish with only two bilans here', async () => {
     await MenuEditorPageObject.render({
       marketDays: marketDaysOf(day()),
@@ -398,8 +396,8 @@ describe('MenuEditor', () => {
       record: recordOf(brought('market-1', 'item-1', 'sold_out', 'sold_out')),
     });
 
-    expect(screen.getByText('Trop tôt pour dire')).toBeTruthy();
-    expect(screen.queryByText('Toujours épuisé')).toBeNull();
+    expect(screen.getByText('Pas encore assez de bilans')).toBeTruthy();
+    expect(screen.queryByText('Souvent épuisé ici')).toBeNull();
   });
 
   // Jamais apporté ici is a pile on the record page, where it is the only forward-looking
@@ -411,8 +409,8 @@ describe('MenuEditor', () => {
       record: recordOf(brought('market-1', 'item-1', 'sold_out', 'sold_out', 'sold_out')),
     });
 
-    expect(screen.getByText('Toujours épuisé')).toBeTruthy();
-    expect(screen.queryByText('Trop tôt pour dire')).toBeNull();
+    expect(screen.getByText('Souvent épuisé ici')).toBeTruthy();
+    expect(screen.queryByText('Pas encore assez de bilans')).toBeNull();
   });
 
   // The clientele is the market's, not the carte's: a dish that empties at la Croix-Rousse
@@ -425,7 +423,7 @@ describe('MenuEditor', () => {
       record: recordOf(brought('market-9', 'item-1', 'sold_out', 'sold_out', 'sold_out')),
     });
 
-    expect(screen.queryByText('Toujours épuisé')).toBeNull();
+    expect(screen.queryByText('Souvent épuisé ici')).toBeNull();
   });
 
   // Two outcomes can both reach half. The recent morning is the one that describes the
@@ -437,8 +435,8 @@ describe('MenuEditor', () => {
       record: recordOf(brought('market-1', 'item-1', 'sold_out', 'sold_out', 'did_well', 'did_well')),
     });
 
-    expect(screen.getByText('Ça part bien')).toBeTruthy();
-    expect(screen.queryByText('Toujours épuisé')).toBeNull();
+    expect(screen.getByText('Se vend bien ici')).toBeTruthy();
+    expect(screen.queryByText('Souvent épuisé ici')).toBeNull();
   });
 
   // A fourth feed landing late would reflow every row under the vendor's thumb — the pile
