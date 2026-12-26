@@ -42,11 +42,11 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. One vendor's failing event no longer stopping every vendor: grilled, 17 specs left, from spec 7
+5. One vendor's failing event no longer stopping every vendor: grilled, 18 specs left, from spec 7
    (`docs/FAILED-EVENTS-SPECS.md`)
 6. A watchdog for the order deadlines: the health route says nothing of a failed sweep, and one order that throws ends
    both sweeps' run (found 2026-12-26, read from the code). Proposed: each order isolated, the sweeps on the health
-   route; a stuck `unanswered-orders` or `uncollected-orders` is reported by the item above, its spec 16
+   route; a stuck `unanswered-orders` or `uncollected-orders` is reported by the item above, its spec 17
 7. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
    own

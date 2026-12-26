@@ -74,6 +74,11 @@ their code. The outage of 2026-12-21 had the same shape.
     fails with the outage's error and is pressed again later. It runs beside the processor's polling, each call
     carrying its idempotency key. Rejected: marking the entry for the processor to run, a third state and a dashboard
     to refresh; seven tries, the events behind it waiting again.
+18. **No refusal by Brevo is skipped any more**: each fails, so the email is set aside, the alarm sounds and *Run again*
+    sends it after the repair. A repeat Brevo has already sent still counts as sent. Skipping was ADR 0078's way to
+    keep one bad address from stopping every email, which setting aside now does; it lost in silence every refusal
+    nobody had foreseen. Built with part 3. Rejected: skipping all but the outages, the next unknown one lost;
+    skipping only a refused address, a rule resting on the wording of one answer.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -94,21 +99,22 @@ each say by an error of their own that they can't be reached or refuse the platf
 13. One contract, on the in-memory and the Postgres lists
 14. A capture, a release or a refund that Stripe refuses for an account the platform has no access to fails, so it
     is set aside and can be run again after the repair
+15. An email Brevo refuses, for its address or anything else, fails, so it is set aside in its turn
 
 **4. The alarm**
 
-15. The health check answers 503 while the list isn't empty
-16. It answers 503 for a stuck projection
+16. The health check answers 503 while the list isn't empty
+17. It answers 503 for a stuck projection
 
 **5. The repair**
 
-17. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
-18. *Run again* that succeeds takes the event off the list
-19. *Run again* that fails keeps it, with the new error
-20. *Dismiss* takes it off without running it
-21. Either, on an event no longer listed, is refused
-22. The routes, for operators only
-23. The dashboard's list and its two buttons
+18. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
+19. *Run again* that succeeds takes the event off the list
+20. *Run again* that fails keeps it, with the new error
+21. *Dismiss* takes it off without running it
+22. Either, on an event no longer listed, is refused
+23. The routes, for operators only
+24. The dashboard's list and its two buttons
 
 **Then a scenario:** one vendor's event keeps failing at a market while the other vendors' orders are paid.
 
