@@ -44,7 +44,7 @@ the operator who asked.
 **1. The known case**, landing by itself
 
 1. A vendor's Stripe account out of reach does not stop the other vendors' payments
-2. Stripe refusing the platform's key still stops the captures
+2. A refusal of the platform key loses no payment: each is captured once the key works again
 
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
 outage would otherwise set events aside
