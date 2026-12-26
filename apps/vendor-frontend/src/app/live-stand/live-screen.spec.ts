@@ -1004,11 +1004,14 @@ describe('LiveScreen', () => {
 
   // Asserted as disabled rather than by clicking: fireEvent dispatches straight to the listener,
   // where a browser suppresses activation entirely.
-  it('stops the rows being availability controls once the stand is closed', async () => {
-    const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], { phase: 'trading', closed: true }));
+  it.each([
+    ['closed early', { phase: 'trading', closed: true }],
+    ['called off before the market opened', { phase: 'due', closed: true, calledOff: true }],
+  ] as const)('shows no dishes on a stall %s, sold out or not', async (_how, shut) => {
+    const page = await LiveScreenPageObject.render(aLiveDay(['item-2'], shut));
 
-    expect(page.dish('Bourguignon')).toBeDisabled();
-    expect(page.soldOutDish('Tatin')).toBeDisabled();
+    expect(page.queryDish('Bourguignon')).toBeNull();
+    expect(page.querySoldOutGroup()).toBeNull();
   });
 
   it('asks again when the tab comes back', async () => {
@@ -1060,7 +1063,6 @@ describe('LiveScreen', () => {
     const page = await LiveScreenPageObject.render(aLiveDay([], { phase: 'due', closed: true, calledOff: true }));
 
     expect(page.queryBilanLink()).toBeNull();
-    expect(page.dish('Bourguignon')).toBeDisabled();
     expect(page.reopenStandButton()).toBeTruthy();
   });
 
