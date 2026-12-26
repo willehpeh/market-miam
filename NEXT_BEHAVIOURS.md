@@ -13,7 +13,8 @@ leaves a short note for the next session, deleted once read.
 As of 2026-12-26. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
 urgent blocks it, or loses money or data once it happens. An item is cited by its name, since numbers move.
 
-* next: the messages below sent, and *Auth0's calls given a timeout* built (`docs/ORDERING-PLAN.md`, ADRs 0066–0078)
+* next: the messages below sent, and *One vendor's failing event no longer stopping every vendor* built
+  (`docs/ORDERING-PLAN.md`, ADRs 0066–0078)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (*the swap to live keys*); assigning a subdomain is live once `api` and `admin-frontend`
   are deployed by hand on Render (`docs/ADMIN-PLAN.md`)
@@ -41,48 +42,44 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. Auth0's calls given a timeout, as Stripe's have: a silent Auth0 takes a processor and its connection for five
-   minutes a try, Node's own limit (measured 2026-12-26). Then `idle_in_transaction_session_timeout` in the pool's
-   settings, about 60 s, longer than the slowest handler's outside calls: an abandoned transaction can't keep the
-   append lock for good
-6. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
+5. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
    answers for an account the platform can't reach, so one such capture blocks all later ones; the outage of
    2026-12-21 had the same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose
    trigger, the first poison event, is met (`docs/O11Y-PLAN.md`)
-7. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
+6. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
    or `uncollected-orders` nor for a failed sweep, and one order that throws ends both sweeps' run (found 2026-12-26,
    read from the code). Proposed: each order isolated, the sweeps and both projections on the health route
-8. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
+7. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
    own
 
 **Last, just before the swap**
 
-9. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+8. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
    landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-10. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
-    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-11. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+9. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
+10. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-12. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+11. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-13. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+12. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
     article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
     database
-14. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+13. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-15. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+14. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-16. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
+15. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
     shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
     (`docs/STRUCTURE-REVIEW.md`)
-17. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+16. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
