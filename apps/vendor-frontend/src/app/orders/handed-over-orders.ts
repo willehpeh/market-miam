@@ -18,7 +18,7 @@ import { HandedOverOrder } from './handed-over-order';
       <div class="flex flex-col gap-4 p-5">
         <div class="flex items-center justify-between">
           <h2 id="handed-over-heading" class="text-xl font-bold text-ink">Remises · {{ orders().length }}</h2>
-          <button type="button" class="quiet" (click)="close()">Fermer</button>
+          <button type="button" class="quiet text-base" (click)="close()">Fermer</button>
         </div>
         @for (order of orders(); track order.orderId()) {
           <mm-handed-over-order class="border-t border-line pt-3" [order]="order" />

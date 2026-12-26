@@ -35,7 +35,7 @@ import { OrderTitle } from './order-title';
           <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
         }
         <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
-          <button type="button" class="quiet" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
+          <button type="button" class="quiet text-base" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
           <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
         </div>
       }

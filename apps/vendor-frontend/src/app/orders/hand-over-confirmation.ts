@@ -20,7 +20,7 @@ import { OrdersFacade } from './orders.facade';
         </ul>
         <p class="text-ink-soft">Le client en est prévenu par email.</p>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
-          <button type="button" class="quiet" (click)="confirmation.close()">Annuler</button>
+          <button type="button" class="quiet text-base" (click)="confirmation.close()">Annuler</button>
           <button type="button" (click)="orders.handOverWithoutCode(marketId(), order().orderId())">Remettre sans code</button>
         </div>
       </div>

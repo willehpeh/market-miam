@@ -42,7 +42,7 @@ import { PauseLength } from './pause-length';
           </label>
         </div>
         <div class="grid grid-cols-[1fr_2fr] gap-2">
-          <button type="button" class="quiet" (click)="sheet.close()">Annuler</button>
+          <button type="button" class="quiet text-base" (click)="sheet.close()">Annuler</button>
           <button type="button" (click)="pause(); sheet.close()">Mettre en pause</button>
         </div>
       </div>

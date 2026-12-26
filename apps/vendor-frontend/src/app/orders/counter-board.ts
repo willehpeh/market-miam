@@ -26,14 +26,14 @@ import { Now } from '../core/now';
             <li role="alert" class="flex items-center gap-3 border-l-4 border-danger bg-danger-soft px-5 py-2 text-danger">
               <span class="w-10 shrink-0 text-2xl font-bold tabular-nums">{{ order.number() }}</span>
               <span class="min-w-0 grow text-sm"><b class="block text-lg">{{ order.customerName() }}</b> <mm-order-ending [order]="order" /></span>
-              <button type="button" class="quiet border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
+              <button type="button" class="quiet text-base border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
             </li>
           }
           @for (order of justRefused(); track order.orderId()) {
             <li class="flex items-center gap-3 px-5 py-2">
               <span class="w-10 shrink-0 text-2xl font-bold text-ink tabular-nums">{{ order.number() }}</span>
               <span class="grow font-bold text-ink">Refusée</span>
-              <button type="button" class="quiet" (click)="orders.takeBack(order.orderId())">Annuler</button>
+              <button type="button" class="quiet text-base" (click)="orders.takeBack(order.orderId())">Annuler</button>
             </li>
           }
           @for (order of requests(); track order.orderId()) {
