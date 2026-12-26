@@ -14,6 +14,10 @@ export class StripeRefusal {
     return new StripeRefusal(response.status, (await response.json()) as StripeAnswer);
   }
 
+  isForAnAccountOutOfReach(): boolean {
+    return this.answer.error.code === 'account_invalid';
+  }
+
   recordAs(name: string, slug: string, about: Attributes): void {
     tracer
       .startSpan(name, {
