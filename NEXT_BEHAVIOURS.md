@@ -178,6 +178,9 @@ allows.
   the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
   a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
   without a reload
+* left from the buttons' one size (2026-12-26), for the owner to see: the vendor's catalogue, markets, legal identity,
+  storefront form, Stripe and QR code screens, the pause sheet and the keypad, and the storefront's basket and order
+  page, none compared before and after; four buttons that still state `px-3 py-2 text-sm` by hand
 * the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
   *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
 * the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no

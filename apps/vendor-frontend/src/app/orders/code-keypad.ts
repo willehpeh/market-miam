@@ -23,7 +23,7 @@ const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
             <p id="keypad-waiting" class="rounded-pill bg-warn-soft px-3 py-1 text-sm font-bold text-warn">{{ waiting() }} {{ waiting() > 1 ? 'demandes' : 'demande' }} en attente</p>
           }
           @if (!found()) {
-            <button type="button" class="quiet" (click)="leave(keypad)">Fermer</button>
+            <button type="button" class="quiet text-base" (click)="leave(keypad)">Fermer</button>
           }
         </div>
         @if (found(); as found) {
@@ -60,7 +60,7 @@ const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
             }
             <span></span>
             <button type="button" class="quiet h-16 text-2xl" [disabled]="checking()" (click)="type('0')">0</button>
-            <button type="button" class="quiet h-16" [disabled]="checking()" (click)="erase()">Effacer</button>
+            <button type="button" class="quiet text-base h-16" [disabled]="checking()" (click)="erase()">Effacer</button>
           </div>
         }
       </div>
