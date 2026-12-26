@@ -1,4 +1,6 @@
 import { Attributes, trace } from '@opentelemetry/api';
+import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
+import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
 
 type BrevoError = { code?: string; message?: string };
 
@@ -36,7 +38,13 @@ export class BrevoAnswers {
     if (response.ok) {
       return SENT;
     }
+    if (response.status === 401 || response.status === 403) {
+      throw new KeyRefusedByBrevoError(response.status);
+    }
     const error = (await response.json()) as BrevoError;
+    if (error.code === 'not_enough_credits') {
+      throw new OutOfCreditsAtBrevoError();
+    }
     return error.code === 'duplicate_parameter' ? SENT : new Refused(response.status, error);
   }
 }
