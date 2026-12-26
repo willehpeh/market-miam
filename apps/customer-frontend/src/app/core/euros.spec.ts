@@ -1,6 +1,5 @@
 import { Euros } from './euros';
-
-class NotAnAmountInCentsError extends Error {}
+import { NotAnAmountInCentsError } from './not-an-amount-in-cents.error';
 
 describe('Euros', () => {
   it('refuses a fraction of a cent', () => {
