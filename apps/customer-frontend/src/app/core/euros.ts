@@ -2,7 +2,7 @@ import { NotAnAmountInCentsError } from './not-an-amount-in-cents.error';
 
 export class Euros {
   private constructor(private readonly cents: number) {
-    if (!Number.isInteger(cents)) {
+    if (!Number.isInteger(cents) || cents < 0) {
       throw new NotAnAmountInCentsError(cents);
     }
   }
