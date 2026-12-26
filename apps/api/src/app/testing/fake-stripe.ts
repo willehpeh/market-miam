@@ -157,6 +157,7 @@ export class FakeStripe {
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
   private everyCallAnswered?: number;
+  private keyLacksPermission = false;
   private delayMs = 0;
   private tokensExpired = false;
   private readonly expiredTokens = new Set<string>();
@@ -226,6 +227,10 @@ export class FakeStripe {
 
   loseAccessTo(accountId: string): void {
     this.accountsWithoutAccess.add(accountId);
+  }
+
+  takePermissionFromKey(): void {
+    this.keyLacksPermission = true;
   }
 
   goUnreachable(): void {
@@ -366,6 +371,9 @@ export class FakeStripe {
     }
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
+    }
+    if (this.keyLacksPermission) {
+      return send(res, 403, { error: { code: 'forbidden', message: 'Permission denied. The API key does not have the correct permissions for this call.' } });
     }
     const connected = String(req.headers['stripe-context'] ?? req.headers['stripe-account']);
     if (this.accountsWithoutAccess.has(connected)) {
