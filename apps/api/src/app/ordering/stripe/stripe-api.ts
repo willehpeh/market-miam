@@ -1,4 +1,5 @@
 import { Url } from '@market-miam/common';
+import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeForm } from './stripe-form';
 import { StripeRefusal } from './stripe-refusal';
@@ -48,7 +49,7 @@ export class StripeApi {
       throw this.unreachable();
     }
     if (await this.isKeyRefusal(response)) {
-      throw new Error(`Stripe refused platform key: ${response.status}`);
+      throw new KeyRefusedByStripeError(response.status);
     }
     return response;
   }
