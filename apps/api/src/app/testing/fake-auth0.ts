@@ -40,6 +40,7 @@ export class FakeAuth0 {
   refusesEmails = false;
   expiresInSeconds = 86_400;
   private silent = false;
+  private everyCallAnswered?: number;
   private server!: Server;
   // Auth0's user_id for each user, kept off the records the specs compare.
   private readonly ids = new WeakMap<Auth0User, string>();
@@ -58,6 +59,10 @@ export class FakeAuth0 {
     });
   }
 
+  answerEveryCallWith(status: number): void {
+    this.everyCallAnswered = status;
+  }
+
   goSilent(): void {
     this.silent = true;
   }
@@ -65,6 +70,9 @@ export class FakeAuth0 {
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if (this.silent) {
       return;
+    }
+    if (this.everyCallAnswered) {
+      return send(res, this.everyCallAnswered, { statusCode: this.everyCallAnswered });
     }
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/oauth/token') {
