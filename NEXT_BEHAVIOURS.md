@@ -180,9 +180,9 @@ allows.
   without a reload
 * the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
   mock-up first (found 2026-12-24)
-* the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
-  its orders being read, and across midnight on a dashboard left open and awake (found 2026-12-24;
-  `docs/LIVE-MODE-PLAN.md`, decision 79)
+* the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+  countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the server
+  the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
 * who runs the instance, in one configuration: name, address, contact, website and source URL, hard-coded today in the
   mentions légales, the terms of sale, the website, the apps' footers and the api's `X-Source-Code`, so that a fork
   names its own operator and offers its own source (AGPL §13, `TRADEMARKS.md`; found 2026-12-25)
