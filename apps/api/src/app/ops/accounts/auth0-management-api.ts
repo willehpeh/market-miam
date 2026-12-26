@@ -21,11 +21,12 @@ export class Auth0ManagementApi {
     private readonly clientId: string,
     private readonly clientSecret: string,
     private readonly now: () => number = Date.now,
+    private readonly timeoutMs = 10_000,
   ) {}
 
   async fetch(path: string, request: Request = {}): Promise<Response> {
     const token = await this.currentToken();
-    return fetch(new URL(path, this.issuer), {
+    return this.call(path, {
       ...request,
       headers: { ...request.headers, authorization: `Bearer ${token}` },
     });
@@ -48,7 +49,7 @@ export class Auth0ManagementApi {
 
   private async requestToken(): Promise<Token> {
     const requestedAt = this.now();
-    const response = await fetch(new URL('oauth/token', this.issuer), {
+    const response = await this.call('oauth/token', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
@@ -63,5 +64,9 @@ export class Auth0ManagementApi {
     }
     const { access_token, expires_in } = (await response.json()) as { access_token: string; expires_in: number };
     return { value: access_token, expiresAt: requestedAt + expires_in * 1000 };
+  }
+
+  private call(path: string, request: Request): Promise<Response> {
+    return fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) });
   }
 }

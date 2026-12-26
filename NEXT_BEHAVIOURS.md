@@ -41,9 +41,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. Auth0's calls given a timeout, as Stripe's have: they have none, and run inside a processor's transaction (found
-   2026-12-26, read from the code). Then `idle_in_transaction_session_timeout` in the pool's settings, about 60 s,
-   longer than the slowest handler's outside calls: an abandoned transaction can't keep the append lock for good
+5. Auth0's calls given a timeout, as Stripe's have: a silent Auth0 takes a processor and its connection for five
+   minutes a try, Node's own limit (measured 2026-12-26). Then `idle_in_transaction_session_timeout` in the pool's
+   settings, about 60 s, longer than the slowest handler's outside calls: an abandoned transaction can't keep the
+   append lock for good
 6. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
    answers for an account the platform can't reach, so one such capture blocks all later ones; the outage of
    2026-12-21 had the same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose

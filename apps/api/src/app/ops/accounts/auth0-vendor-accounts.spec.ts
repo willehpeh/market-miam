@@ -1,4 +1,3 @@
-import { setTimeout } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { FakeAuth0 } from '../../testing/fake-auth0';
 import { Auth0ManagementApi } from './auth0-management-api';
@@ -16,9 +15,7 @@ describe('Auth0VendorAccounts', () => {
 
   const accounts = () => new Auth0VendorAccounts(new Auth0Users(new Auth0ManagementApi(issuer, CLIENT_ID, CLIENT_SECRET)));
 
-  const ImpatientApi: new (issuer: string, id: string, secret: string, now: () => number, timeoutMs: number) => Auth0ManagementApi =
-    Auth0ManagementApi;
-  const impatientAccounts = () => new Auth0VendorAccounts(new Auth0Users(new ImpatientApi(issuer, CLIENT_ID, CLIENT_SECRET, Date.now, 50)));
+  const impatientAccounts = () => new Auth0VendorAccounts(new Auth0Users(new Auth0ManagementApi(issuer, CLIENT_ID, CLIENT_SECRET, Date.now, 50)));
 
   beforeEach(async () => {
     auth0 = new FakeAuth0();
@@ -77,11 +74,9 @@ describe('Auth0VendorAccounts', () => {
     await expect(accounts().openFor(marie)).rejects.toThrow(/503/);
   });
 
-  it('fails when Auth0 never answers, rather than waiting for good', async () => {
+  it('fails once its timeout passes when Auth0 never answers', async () => {
     auth0.goSilent();
 
-    const opening = impatientAccounts().openFor(marie).then(() => 'opened', () => 'failed');
-
-    expect(await Promise.race([opening, setTimeout(500, 'still waiting')])).toBe('failed');
+    await expect(impatientAccounts().openFor(marie)).rejects.toThrow('timeout');
   });
 });
