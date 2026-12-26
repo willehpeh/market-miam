@@ -43,7 +43,7 @@ the operator who asked.
 
 **1. The known case**, landing by itself
 
-1. A capture on an account the platform can't reach is recorded as refused, and the captures behind it go on
+1. The other vendors' payments are captured when one vendor's account is out of reach
 2. Stripe refusing our own key still stops the captures
 
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
@@ -86,6 +86,9 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 
 ## Open
 
+- **Spec 3:** Stripe's v2 calls, which read vendors' accounts, answer an account out of reach with `403 forbidden`, not
+  `account_invalid` (sandbox, 2026-12-26). Its message suggests the same code for a permission our key lacks: one
+  vendor's trouble or everyone's, to tell apart or to choose between.
 - **Spec 9:** how a processor learns that an error waits, without choosing by its class (`CLAUDE.md`, no
   `instanceof`). Put to the owner with that spec's red.
 - **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
