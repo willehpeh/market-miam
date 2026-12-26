@@ -178,8 +178,8 @@ allows.
   the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
   a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
   without a reload
-* the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
-  mock-up first (found 2026-12-24)
+* the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+  *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
 * the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
   countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the server
   the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
