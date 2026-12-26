@@ -21,6 +21,8 @@ import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 
+class KeyRefusedByStripeError extends Error {}
+
 describe('StripePaymentAccounts on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
@@ -110,11 +112,11 @@ describe('StripePaymentAccounts on FakeStripe', () => {
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
-  it.each([401, 403])('never fails a registration over Stripe answering %i to our key, a fault of ours', async (status) => {
+  it.each([401, 403])('leaves a registration unanswered when Stripe refuses the platform key with a %i, for it to be tried again', async (status) => {
     stripe.answerEveryCallWith(status);
 
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
-      .rejects.toThrow(`Stripe refused platform key: ${status}`);
+      .rejects.toThrow(KeyRefusedByStripeError);
   });
 
   describe('once the registration\'s token has expired, its hour over', () => {
