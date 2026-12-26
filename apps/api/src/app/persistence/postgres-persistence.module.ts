@@ -75,12 +75,14 @@ const pool = {
       // client, but a data-key mint inside that transaction still takes a second
       // (PostgresDataEncryptionKeyStore is deliberately pool-bound) — keep max ≥ 2.
       max: Number(config.get<string>('DATABASE_POOL_MAX')) || 10,
-      // Keep one connection alive rather than raising idleTimeoutMillis above the poll
+      // Keep connections alive rather than raising idleTimeoutMillis above the poll
       // interval: the timeout fix would silently re-break the day the interval changes.
+      // Four, as many as an uncached storefront read uses at once: opening one costs
+      // 100 to 500 ms on basic-256mb's 0.1 CPU.
       // pg-pool only arms its idle-eviction timer while the pool is above min, so this
-      // pins exactly one connection; burst extras still evict on the 10s default.
-      // It is an eviction floor, not a warm-up — the first poll after boot fills it.
-      min: 1,
+      // pins four connections; burst extras still evict on the 10s default.
+      // It is an eviction floor, not a warm-up — the first bursts after boot fill it.
+      min: 4,
       // Long-idle connections get dropped by the network without pg noticing until the
       // next query fails. TCP keepalive surfaces the death instead.
       keepAlive: true,
