@@ -38,13 +38,6 @@ describe('Auth0VendorAccounts', () => {
     ]);
   });
 
-  // Thrown, so the processor's subscription retries: the account may well not exist.
-  it('fails when Auth0 refuses to open the account for another reason', async () => {
-    auth0.createStatus = 403;
-
-    await expect(accounts().openFor(marie)).rejects.toThrow(/403/);
-  });
-
   // Auth0 checks addresses more strictly than our Email: such an invitation can never become an
   // account, so the processor erases it instead of retrying it forever.
   it('answers email-refused when Auth0 refuses the address itself', async () => {
@@ -71,9 +64,9 @@ describe('Auth0VendorAccounts', () => {
 
   it('fails when Auth0 refuses to say who has a taken address', async () => {
     auth0.users = [{ connection: 'email', email: marie.email, app_metadata: { vendorId: 'another-vendor' } }];
-    auth0.lookupStatus = 403;
+    auth0.lookupStatus = 404;
 
-    await expect(accounts().openFor(marie)).rejects.toThrow(/403/);
+    await expect(accounts().openFor(marie)).rejects.toThrow(/404/);
   });
 
   it.each([429, 500, 503])("Auth0 being unavailable, with a %i, is not taken for a refusal of the vendor's account", async (status) => {

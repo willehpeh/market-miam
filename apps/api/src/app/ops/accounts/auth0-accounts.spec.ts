@@ -119,9 +119,9 @@ describe('Auth0Accounts', () => {
   });
 
   it('fails when Auth0 refuses to say who has an address', async () => {
-    auth0.lookupStatus = 403;
+    auth0.lookupStatus = 404;
 
-    await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/403/);
+    await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/404/);
   });
 
   it("names Auth0's error code when it refuses to say who has an address", async () => {
@@ -129,13 +129,13 @@ describe('Auth0Accounts', () => {
     auth0.lookupErrorCode = 'insufficient_scope';
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(
-      'Auth0 refused to say who has an address: 403 insufficient_scope',
+      'Auth0 refused platform key to say who has an address: 403 insufficient_scope',
     );
   });
 
   it('fails when Auth0 refuses the user list', async () => {
     auth0.usersStatus = 403;
 
-    await expect(accounts().all()).rejects.toThrow('Auth0 refused to list users: 403 insufficient_scope');
+    await expect(accounts().all()).rejects.toThrow('Auth0 refused platform key to list users: 403 insufficient_scope');
   });
 });
