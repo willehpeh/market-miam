@@ -69,7 +69,9 @@ export class Auth0ManagementApi {
   }
 
   private async call(path: string, request: Request): Promise<Response> {
-    const response = await fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) });
+    const response = await fetch(new URL(path, this.issuer), { ...request, signal: AbortSignal.timeout(this.timeoutMs) }).catch(() => {
+      throw new Auth0UnreachableError();
+    });
     if (response.status === 429 || response.status >= 500) {
       throw new Auth0UnreachableError();
     }
