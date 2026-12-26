@@ -531,7 +531,8 @@ the brief.
   before. The expired charge still reads `succeeded`, uncaptured, so a charge's status never means paid. Then Stripe
   support: can a valid hold still be refused at capture, and what reports it? If nothing does, the processor records
   the failure itself, an exception to R2; until then, a refused capture ends the attempt, recorded on its trace
-  with Stripe's answer, and is not tried again (decided 2026-12-14). The same message asks Q14's question, and whether an object fetched just
+  with Stripe's answer, and is not tried again (decided 2026-12-14). Decided 2026-12-26, not built: it fails and is
+  set aside with an alarm (`FAILED-EVENTS-SPECS.md`, decision 13). The same message asks Q14's question, and whether an object fetched just
   after a thin event is sure to show that event's change (ADR 0067), and whether a connected account on the full
   Dashboard can edit a payment's metadata (*Flow*, *2, identity*). Read
   [Place a hold](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method),
