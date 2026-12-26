@@ -200,7 +200,14 @@ import { Viewport } from '../core/viewport';
       </ng-template>
 
       <ng-template #closing let-marketDay>
-        @if (!marketDay.isAfterHours()) {
+        @if (marketDay.isAfterHours()) {
+          <section class="mx-auto mt-6 max-w-md rounded-card border border-line bg-surface p-6 text-center shadow-soft">
+            <h2 class="text-xl font-bold text-ink">Marché terminé</h2>
+            @if (marketDay.canBeJudged()) {
+              <a [routerLink]="bilanLink" class="btn-link mt-5 flex w-full justify-center">Faire le bilan</a>
+            }
+          </section>
+        } @else {
           @if (marketDay.isClosed()) {
             <mm-reopen-stand (reopen)="reopenStand()" />
           } @else {
@@ -212,10 +219,9 @@ import { Viewport } from '../core/viewport';
               {{ closeLabel() }}
             </button>
           }
-        }
-
-        @if (marketDay.canBeJudged()) {
-          <a [routerLink]="bilanLink" class="btn-link mt-8 flex w-full max-w-xs mx-auto">Faire le bilan</a>
+          @if (marketDay.canBeJudged()) {
+            <a [routerLink]="bilanLink" class="btn-link mt-8 flex w-full max-w-xs mx-auto">Faire le bilan</a>
+          }
         }
       </ng-template>
     } @else {
