@@ -6,7 +6,6 @@ const PAGE_SIZE = 100;
 // ponytail: Auth0's GET /users stops at the first 1,000 users; its bulk export job is the way past.
 const MAX_PAGES = 10;
 
-// The accounts in the Auth0 tenant, read through its Management API with `read:users` only.
 export class Auth0Accounts implements Accounts {
   constructor(private readonly users: Auth0Users) {}
 
@@ -22,7 +21,7 @@ export class Auth0Accounts implements Accounts {
     return accounts;
   }
 
-  async contains(address: SignInAddress): Promise<boolean> {
+  async anySignsInAt(address: SignInAddress): Promise<boolean> {
     return (await this.users.withEmail(address.value())).length > 0;
   }
 }

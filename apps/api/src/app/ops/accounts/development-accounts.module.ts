@@ -3,8 +3,6 @@ import { InMemoryVendorAccounts, VendorAccounts } from '@market-miam/vendors';
 import { Accounts } from './accounts';
 import { DevelopmentAccounts } from './development-accounts';
 
-// Local development's identity provider, with no Auth0: the one account the dev sign-in
-// uses, and vendors' accounts kept in memory.
 @Global()
 @Module({
   providers: [

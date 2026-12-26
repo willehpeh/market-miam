@@ -7,8 +7,6 @@ import { Auth0ManagementApi } from './auth0-management-api';
 import { Auth0VendorAccounts } from './auth0-vendor-accounts';
 import { Auth0Users } from './auth0-users';
 
-// The identity provider outside development: the Auth0 tenant, through one Management API
-// client, so the account list and the invitation processor share its metered token.
 @Global()
 @Module({
   providers: [
