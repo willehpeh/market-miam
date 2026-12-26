@@ -110,28 +110,34 @@ No account takes live payments before the vendor's CGV page and the customers' p
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
 9. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-10. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+10. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
+    orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
+    sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
+    permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
+    first, a notice, a checkout or a capture. Until then the notice is set aside and dismissed by hand
+    (`docs/FAILED-EVENTS-SPECS.md`, decision 15). After the failed events land (found 2026-12-26)
+11. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-11. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+12. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
     *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-12. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+13. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-13. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+14. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-14. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+15. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-15. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+16. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-16. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+17. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-17. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+18. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-18. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+19. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have
