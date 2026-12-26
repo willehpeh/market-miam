@@ -174,6 +174,10 @@ allows.
 * left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
   fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
   times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
+* the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+  the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
+  a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
+  without a reload
 * the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
   mock-up first (found 2026-12-24)
 * the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
