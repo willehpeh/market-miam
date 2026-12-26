@@ -14,8 +14,8 @@ export class StripeRefusal {
     return new StripeRefusal(response.status, (await response.json()) as StripeAnswer);
   }
 
-  deniesAccessToAccount(): boolean {
-    return this.answer.error.code === 'account_invalid';
+  deniesAccessToAccount(noAccess: string): boolean {
+    return this.answer.error.code === noAccess;
   }
 
   recordAs(name: string, slug: string, about: Attributes): void {

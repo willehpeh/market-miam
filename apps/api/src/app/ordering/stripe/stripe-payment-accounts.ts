@@ -89,7 +89,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
   }
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccountReading> {
-    const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
+    const response = await this.stripe.getAccount(accountId);
     if (!response.ok) {
       const answer = await response.text();
       if (this.refusesTheIdAsNoAccounts(response.status, answer)) {
