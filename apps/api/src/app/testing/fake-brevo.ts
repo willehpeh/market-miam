@@ -42,6 +42,10 @@ export class FakeBrevo {
     return [...this.delivered];
   }
 
+  recipients(): string[] {
+    return this.delivered.flatMap(({ to }) => to.map(({ email }) => email));
+  }
+
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
   }
