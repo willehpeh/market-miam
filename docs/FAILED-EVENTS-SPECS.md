@@ -20,8 +20,8 @@ their code. The outage of 2026-12-21 had the same shape.
    `FailingEventQueue`, nothing taking the events out in order and nothing still trying them; `EventsSetAside`,
    without its reason; `UnhandledEvents`, read as *no handler for this type*.
 3. **An error that concerns every vendor waits, any other counts as a try**: no answer, a 429, a 5xx and a refusal of
-   our own key wait for as long as they last, so an outage repairs itself. An error nobody foresaw counts. A database
-   outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage setting every
+   the platform's key wait for as long as they last, so an outage repairs itself. An error nobody foresaw counts. A
+   database outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage setting every
    event aside; trying the next event to tell the two apart, which runs events out of order.
 4. **Set aside after 7 tries, about a minute** (1, 2, 4, 8, 16, then 30 s apart), counted in memory: a restart only
    begins the count again. Rejected: 5 tries, too short for an object Stripe doesn't find just after announcing it;
@@ -44,15 +44,15 @@ the operator who asked.
 **1. The known case**, landing by itself
 
 1. A vendor's Stripe account out of reach does not stop the other vendors' payments
-2. Stripe refusing our own key still stops the captures
+2. Stripe refusing the platform's key still stops the captures
 
 **2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
 outage would otherwise set events aside
 
-3. Stripe refusing our key
-4. Brevo refusing our key
+3. Stripe refusing the platform's key
+4. Brevo refusing the platform's key
 5. Auth0 not answering, or answering 429 or 5xx
-6. Auth0 refusing our key
+6. Auth0 refusing the platform's key
 
 **3. `FailedEvents`**
 
@@ -87,8 +87,8 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 ## Open
 
 - **Spec 3:** Stripe's v2 calls, which read vendors' accounts, answer an account out of reach with `403 forbidden`, not
-  `account_invalid` (sandbox, 2026-12-26). Its message suggests the same code for a permission our key lacks: one
-  vendor's trouble or everyone's, to tell apart or to choose between.
+  `account_invalid` (sandbox, 2026-12-26). Its message suggests the same code for a permission the platform's key lacks:
+  one vendor's trouble or everyone's, to tell apart or to choose between.
 - **Spec 9:** how a processor learns that an error waits, without choosing by its class (`CLAUDE.md`, no
   `instanceof`). Put to the owner with that spec's red.
 - **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
