@@ -1,6 +1,7 @@
 import { Url } from '@market-miam/common';
 import { CustomerEmailsUnreachableError } from '@market-miam/ordering';
 import { BrevoKey } from './brevo-key';
+import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
 
 export class BrevoApi {
   constructor(
@@ -20,6 +21,9 @@ export class BrevoApi {
     });
     if (response.status === 429 || response.status >= 500) {
       throw new CustomerEmailsUnreachableError();
+    }
+    if (response.status === 401 || response.status === 403) {
+      throw new KeyRefusedByBrevoError(response.status);
     }
     return response;
   }
