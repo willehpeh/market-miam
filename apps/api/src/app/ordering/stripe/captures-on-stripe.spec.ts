@@ -66,4 +66,17 @@ describe('CapturesPayments on FakeStripe', () => {
 
     expect(stripe.hasCaptured(odilesPayment.paymentId)).toBe(true);
   });
+
+  it.each([401, 403])('a refusal of the platform key, a %i, loses no payment: each is captured once the key works again', async (status) => {
+    const rosesPayment = await aHeldPayment(ROSE);
+    const odilesPayment = await aHeldPayment(ODILE);
+    await acceptedInOrder(rosesPayment, odilesPayment);
+
+    stripe.answerEveryCallWith(status);
+    await capturesRun();
+    stripe.comeBack();
+    await capturesRun();
+
+    expect([rosesPayment, odilesPayment].map(({ paymentId }) => stripe.hasCaptured(paymentId))).toEqual([true, true]);
+  });
 });
