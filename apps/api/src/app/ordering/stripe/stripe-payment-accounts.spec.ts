@@ -122,6 +122,13 @@ describe('StripePaymentAccounts on FakeStripe', () => {
       .rejects.toThrow(KeyRefusedByStripeError);
   });
 
+  it("the platform key lacking a permission is not taken for a refusal of the vendor's registration", async () => {
+    stripe.takePermissionFromKey();
+
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
+      .rejects.toThrow(KeyRefusedByStripeError);
+  });
+
   describe('once the registration\'s token has expired, its hour over', () => {
     it('answers created for a registration resent after its account was made', async () => {
       const registration = { vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME };
