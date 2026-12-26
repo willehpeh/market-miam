@@ -111,8 +111,8 @@ No account takes live payments before the vendor's CGV page and the customers' p
    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
    without a reload
-8. the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
-   mock-up first (found 2026-12-24)
+8. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+   *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
 9. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
    countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
    server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
@@ -148,6 +148,9 @@ No account takes live payments before the vendor's CGV page and the customers' p
 * the vendor app's initial bundle, past its 700 kB warning (its error budget raised to 800 kB): load later what only
   `/dashboard` uses, the payment account first
 * two banner wordings to confirm (`markets/market-schedule.effects.ts`)
+* left from the buttons' one size (2026-12-26), for the owner to see: the vendor's catalogue, markets, legal identity,
+  storefront form, Stripe and QR code screens, the pause sheet and the keypad, and the storefront's basket and order
+  page, none compared before and after; four buttons that still state `px-3 py-2 text-sm` by hand
 
 **Storefront**
 

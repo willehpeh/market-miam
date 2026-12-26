@@ -93,7 +93,7 @@
   input[type="button"],
   input[type="submit"],
   input[type="reset"] {
-    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors;
+    @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-medium text-white shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none font-bold;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
     @apply disabled:pointer-events-none disabled:opacity-50;
@@ -141,25 +141,25 @@
   }
   /* anchors dressed as buttons — the base layer above only reaches <button> */
   .btn-link {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white no-underline shadow-sm transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-field bg-brand px-4 py-3 text-sm font-bold text-white no-underline shadow-sm transition-colors;
     @apply hover:bg-brand-deep active:bg-brand-deep active:scale-[0.98] active:shadow-none;
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   .btn-link-alt {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-brand px-4 py-2 text-sm font-bold text-brand no-underline transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-field border border-brand px-4 py-3 text-sm font-bold text-brand no-underline transition-colors;
     @apply hover:bg-brand-soft active:bg-brand-soft active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* quiet filled control — pairs an <a> and a <button> that must look identical */
   .btn-soft {
-    @apply inline-flex items-center justify-center gap-2 rounded-field bg-canvas px-4 py-3 text-base font-bold text-ink-soft no-underline shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-field bg-canvas px-4 py-3 text-sm font-bold text-ink-soft no-underline shadow-none transition-colors;
     @apply hover:bg-line active:bg-line active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
   /* neutral outline control — a secondary action that must read as a button without
      claiming the brand colour or the danger colour */
   .quiet {
-    @apply inline-flex items-center justify-center gap-2 rounded-field border border-line-strong bg-transparent px-4 py-3 text-base font-bold text-ink-soft shadow-none transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-field border border-line-strong bg-transparent px-4 py-3 text-sm font-bold text-ink-soft shadow-none transition-colors;
     @apply hover:bg-surface-sunk active:bg-surface-sunk active:scale-[0.98];
     @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
   }
