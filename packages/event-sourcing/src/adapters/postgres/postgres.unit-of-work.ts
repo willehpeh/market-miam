@@ -38,13 +38,19 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
       await client.query('BEGIN');
       const result = await this.active.run(client, () => fn(client));
       await this.commitVerified(client);
+      client.release();
       return result;
     } catch (error) {
-      await client.query('ROLLBACK').catch(() => undefined);
+      await this.rollBack(client);
       throw error;
-    } finally {
-      client.release();
     }
+  }
+
+  private rollBack(client: PoolClient): Promise<void> {
+    return client.query('ROLLBACK').then(
+      () => client.release(),
+      (unanswered: Error) => client.release(unanswered),
+    );
   }
 
   // Postgres resolves COMMIT on an aborted transaction successfully, with a ROLLBACK
