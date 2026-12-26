@@ -9,6 +9,8 @@ const CLIENT_SECRET = 'management-secret';
 
 const marie = { vendorId: 'vendor-id', email: 'marie@example.fr' };
 
+class Auth0UnreachableError extends Error {}
+
 describe('Auth0VendorAccounts', () => {
   let auth0: FakeAuth0;
   let issuer: string;
@@ -72,6 +74,12 @@ describe('Auth0VendorAccounts', () => {
     auth0.lookupStatus = 503;
 
     await expect(accounts().openFor(marie)).rejects.toThrow(/503/);
+  });
+
+  it.each([429, 500, 503])("Auth0 being unavailable, with a %i, is not taken for a refusal of the vendor's account", async (status) => {
+    auth0.answerEveryCallWith(status);
+
+    await expect(accounts().openFor(marie)).rejects.toThrow(Auth0UnreachableError);
   });
 
   it('fails once its timeout passes when Auth0 never answers', async () => {
