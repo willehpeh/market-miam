@@ -112,7 +112,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
-  it.each([401, 403])('leaves a registration unanswered when Stripe refuses the platform key with a %i, for it to be tried again', async (status) => {
+  it.each([401, 403])("a refusal of the platform key, a %i, is not taken for a refusal of the vendor's registration", async (status) => {
     stripe.answerEveryCallWith(status);
 
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
