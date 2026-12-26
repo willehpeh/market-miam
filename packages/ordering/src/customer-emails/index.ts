@@ -10,4 +10,3 @@ export * from './refund-made';
 export * from './receipt-issued';
 export * from './customer-emails';
 export * from './in-memory-customer-emails';
-export * from './customer-emails-unreachable.error';
