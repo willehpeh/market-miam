@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
+import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
 import { Checkpoints, EventStore, PostgresCheckpoints, PostgresUnitOfWork, UnitOfWork } from '@market-miam/event-sourcing';
 import {
@@ -24,6 +25,7 @@ import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
 import { MarketDaysModule } from '../market-days/market-days.module';
 import { VendorsModule } from '../vendors/vendors.module';
 import { testVendor } from '../testing/api-test-app';
+import { FakeLogger } from '../testing/fake-logger';
 import { PostgresPersistenceModule } from './postgres-persistence.module';
 import { Auth0AccountsModule } from '../ops/accounts/auth0-accounts.module';
 import {
@@ -99,5 +101,15 @@ describe('PostgresPersistenceModule', () => {
       expect.any(PostgresMarketDayKeyStore),
       expect.any(PostgresCheckpoints),
     ]);
+  });
+
+  it('logs the loss of an unused connection, leaving the process running', async () => {
+    const app = await compile();
+    const logger = new FakeLogger();
+    app.useLogger(logger);
+
+    expect(() => app.get(Pool).emit('error', new Error('terminating connection'))).not.toThrow();
+
+    expect(logger.errors()).toHaveLength(1);
   });
 });
