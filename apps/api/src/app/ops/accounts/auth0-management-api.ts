@@ -1,26 +1,14 @@
 import { Url } from '@market-miam/common';
 import { ThirdPartyApi } from '../../third-party/third-party-api';
+import { Auth0Refusal } from './auth0-refusal';
 import { Auth0UnreachableError } from './auth0-unreachable.error';
-import { KeyRefusedByAuth0Error } from './key-refused-by-auth0.error';
+import { ManagementToken } from './management-token';
 
-const RENEW_BEFORE_EXPIRY_MS = 60_000;
+type Request = { method?: string; headers?: Record<string, string>; body?: string };
 
-interface Token {
-  readonly value: string;
-  readonly expiresAt: number;
-}
-
-interface Request {
-  readonly method?: string;
-  readonly headers?: Record<string, string>;
-  readonly body?: string;
-}
-
-// The tenant's Management API, as a machine-to-machine client. Auth0 meters those clients'
-// tokens, so one is kept until a minute before it expires, and calls started together share it.
 export class Auth0ManagementApi {
   private readonly auth0: ThirdPartyApi;
-  private token?: Promise<Token>;
+  private sharedToken?: Promise<ManagementToken>;
 
   constructor(
     private readonly issuer: string,
@@ -36,26 +24,26 @@ export class Auth0ManagementApi {
     const token = await this.currentToken();
     return this.auth0.call(path, {
       ...request,
-      headers: { ...request.headers, authorization: `Bearer ${token}` },
+      headers: { ...request.headers, authorization: token.authorization() },
     });
   }
 
-  private async currentToken(): Promise<string> {
-    if (!this.token) {
-      this.token = this.requestToken().catch((error: unknown) => {
-        this.token = undefined;
+  private async currentToken(): Promise<ManagementToken> {
+    if (!this.sharedToken) {
+      this.sharedToken = this.requestToken().catch((error: unknown) => {
+        this.sharedToken = undefined;
         throw error;
       });
     }
-    const token = await this.token;
-    if (this.now() < token.expiresAt - RENEW_BEFORE_EXPIRY_MS) {
-      return token.value;
+    const token = await this.sharedToken;
+    if (!token.isDueForRenewalAt(this.now())) {
+      return token;
     }
-    this.token = undefined;
+    this.sharedToken = undefined;
     return this.currentToken();
   }
 
-  private async requestToken(): Promise<Token> {
+  private async requestToken(): Promise<ManagementToken> {
     const requestedAt = this.now();
     const response = await this.auth0.call('oauth/token', {
       method: 'POST',
@@ -67,13 +55,9 @@ export class Auth0ManagementApi {
         audience: new URL('api/v2/', this.issuer).href,
       }),
     });
-    if (response.status === 401 || response.status === 403) {
-      throw new KeyRefusedByAuth0Error('issue a token', response.status);
-    }
     if (!response.ok) {
-      throw new Error(`Auth0 refused the Management API token: ${response.status}`);
+      throw (await Auth0Refusal.readFrom(response)).asErrorTo('issue a token');
     }
-    const { access_token, expires_in } = (await response.json()) as { access_token: string; expires_in: number };
-    return { value: access_token, expiresAt: requestedAt + expires_in * 1000 };
+    return ManagementToken.readFrom(response, requestedAt);
   }
 }
