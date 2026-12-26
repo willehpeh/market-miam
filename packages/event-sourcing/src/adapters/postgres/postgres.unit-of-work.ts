@@ -41,12 +41,12 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
       client.release();
       return result;
     } catch (error) {
-      await this.rollBack(client);
+      await this.rollBackAndRelease(client);
       throw error;
     }
   }
 
-  private rollBack(client: PoolClient): Promise<void> {
+  private rollBackAndRelease(client: PoolClient): Promise<void> {
     return client.query('ROLLBACK').then(
       () => client.release(),
       (unanswered: Error) => client.release(unanswered),
