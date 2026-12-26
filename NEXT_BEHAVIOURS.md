@@ -26,8 +26,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To send now, the replies taking longest**
 
-1. the lawyer — brief ready to send, 21 questions, once the vendors' privacy page it copies (annex 3) is live with the
-   backups' delay; no Market Miam text has been reviewed, so E1 asks for all of them
+1. the lawyer — brief ready to send, 21 questions; no Market Miam text has been reviewed, so E1 asks for all of them
    (`docs/ordering-board/avocat.html`)
 2. the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
