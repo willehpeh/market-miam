@@ -180,6 +180,20 @@ describe('storefront routes', () => {
 
   // Same card, but not the same address: two pages advertising one og:url compete for the
   // same entry, and a link shared from the carte resolves to the home page.
+  it.each(['/mentions-legales', '/conditions-generales-de-vente'])('keeps the legal page %s out of search engines', async (url) => {
+    await start();
+    await navigateTo(url);
+
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
+  it('says its share previews are in French', async () => {
+    await start();
+    await navigateTo('/');
+
+    expect(metaContent('property="og:locale"')).toBe('fr_FR');
+  });
+
   it('gives each page its own canonical address', async () => {
     await start({ ...ACME, editeur: ACME_EDITEUR });
     await navigateTo('/');

@@ -56,6 +56,7 @@ export class StorefrontMetadata {
     this.setCanonical(card.url);
     this.meta.updateTag({ property: 'og:site_name', content: SITE_NAME });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
+    this.meta.updateTag({ property: 'og:locale', content: 'fr_FR' });
     this.meta.updateTag({ property: 'og:url', content: card.url });
     this.meta.updateTag({ property: 'og:title', content: card.title });
     this.meta.updateTag({ name: 'twitter:title', content: card.title });

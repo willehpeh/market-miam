@@ -54,10 +54,9 @@ As of 2026-12-25.
 
 * held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
   `webpack-dev-server` 6, until `@nx/webpack` does
-* small, from the storefront's slice 1: *Commande introuvable* answering 200 on the order's page, where the two other notices now answer 404
-  (found 2026-12-25); `Euros` validating its cents (ADR 0007); the basket link above the iPhone safe area; links keeping the
+* small, from the storefront's slice 1: the basket link above the iPhone safe area; links keeping the
   query; the wireframes' frame 8 (a basket line on one row, the sold-out line in the total); CORS for
-  `*.localhost:4200`; `GET …/ordering` out of *Check out*'s rate limit
+  `*.localhost:4200`
 * left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording of
   the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
   "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
@@ -175,6 +174,10 @@ allows.
 * left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
   fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
   times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
+* the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+  the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
+  a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
+  without a reload
 * the vendor's page of an ended market: *Marché terminé* and *Faire le bilan* first, without the greyed-out dishes;
   mock-up first (found 2026-12-24)
 * the dashboard's days read again after a failed re-read, so that a lost connection as the market opens does not stop
