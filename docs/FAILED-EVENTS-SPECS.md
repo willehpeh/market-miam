@@ -52,6 +52,10 @@ their code. The outage of 2026-12-21 had the same shape.
 12. **The vendors' `email` connection switched off in Auth0, `400 inexistent_connection`, is an ordinary refusal**, so
     each invitation is set aside: few, sent by hand, run again after the repair. Rejected: waiting, a rule for one code
     among many.
+13. **A capture, release or refund refused for an account the platform has no access to fails**, where today it is
+    written on a trace and skipped: the vendor believes the order accepted and the customer waits for a code. Set
+    aside, it raises the alarm and *Run again* captures after the repair. Built with part 3, since a failure stops
+    every vendor until then. Rejected: skipping, silent; an alarm email, which depends on Brevo and can't be run again.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -71,21 +75,23 @@ each say by an error of their own that they can't be reached or refuse the platf
     code
 12. A projection's event is never set aside
 13. One contract, on the in-memory and the Postgres lists
+14. A capture, a release or a refund that Stripe refuses for an account the platform has no access to fails, so it
+    is set aside and can be run again after the repair
 
 **4. The alarm**
 
-14. The health check answers 503 while the list isn't empty
-15. It answers 503 for a stuck projection
+15. The health check answers 503 while the list isn't empty
+16. It answers 503 for a stuck projection
 
 **5. The repair**
 
-16. The operator lists the events set aside
-17. *Run again* that succeeds takes the event off the list
-18. *Run again* that fails keeps it, with the new error
-19. *Dismiss* takes it off without running it
-20. Either, on an event no longer listed, is refused
-21. The routes, for operators only
-22. The dashboard's list and its two buttons
+17. The operator lists the events set aside
+18. *Run again* that succeeds takes the event off the list
+19. *Run again* that fails keeps it, with the new error
+20. *Dismiss* takes it off without running it
+21. Either, on an event no longer listed, is refused
+22. The routes, for operators only
+23. The dashboard's list and its two buttons
 
 **Then a scenario:** one vendor's event keeps failing at a market while the other vendors' orders are paid.
 
