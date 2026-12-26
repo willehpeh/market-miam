@@ -1,6 +1,8 @@
 import { createServer, IncomingMessage, Server, ServerResponse } from 'node:http';
 import { AddressInfo } from 'node:net';
 
+type Refusal = { status: number; errorCode?: string };
+
 export interface Auth0User {
   connection?: string;
   email?: string;
@@ -12,37 +14,29 @@ function send(res: ServerResponse, status: number, body: unknown): void {
   res.end(JSON.stringify(body));
 }
 
+function refuse(res: ServerResponse, { status, errorCode }: Refusal, message?: string): void {
+  send(res, status, { statusCode: status, errorCode, message });
+}
+
 async function bodyOf(req: IncomingMessage): Promise<string> {
   let body = '';
   for await (const chunk of req) body += chunk;
   return body;
 }
 
-// Stands in for the Management API endpoints the adapters call, on a local port:
-// client-credentials tokens, then the paged user list, user creation and the lookup by email,
-// which want the latest token, and the search by vendorId and deletion that close an account.
-// Like Auth0, it refuses a second user with an email already on that connection, and the lookup
-// answers whatever the connection.
 export class FakeAuth0 {
   readonly tokenRequests: Record<string, string>[] = [];
   readonly userPages: URLSearchParams[] = [];
   users: Auth0User[] = [];
-  tokenStatus = 200;
-  usersStatus = 200;
-  createStatus = 201;
-  // The errorCode Auth0 sends with a refused creation.
-  createErrorCode?: string;
-  lookupStatus = 200;
-  // The errorCode Auth0 sends with a refused lookup.
-  lookupErrorCode?: string;
-  // Refuses every address as Auth0 refuses one it finds malformed, stricter than our Email, in a
-  // lookup as in a creation.
-  refusesEmails = false;
-  expiresInSeconds = 86_400;
+  private tokenRefusal?: Refusal;
+  private listRefusal?: Refusal;
+  private creationRefusal?: Refusal;
+  private lookupRefusal?: Refusal;
+  private findsAddressesMalformed = false;
+  private tokenLifetimeInSeconds = 86_400;
   private silent = false;
   private everyCallAnswered?: number;
   private server!: Server;
-  // Auth0's user_id for each user, kept off the records the specs compare.
   private readonly ids = new WeakMap<Auth0User, string>();
   private lastId = 0;
 
@@ -57,6 +51,34 @@ export class FakeAuth0 {
       this.server.close(() => resolve());
       this.server.closeAllConnections();
     });
+  }
+
+  refuseTokens(status: number): void {
+    this.tokenRefusal = { status };
+  }
+
+  grantTokens(): void {
+    this.tokenRefusal = undefined;
+  }
+
+  expireTokensAfter(seconds: number): void {
+    this.tokenLifetimeInSeconds = seconds;
+  }
+
+  refuseLists(status: number, errorCode?: string): void {
+    this.listRefusal = { status, errorCode };
+  }
+
+  refuseCreations(status: number, errorCode?: string): void {
+    this.creationRefusal = { status, errorCode };
+  }
+
+  refuseLookups(status: number, errorCode?: string): void {
+    this.lookupRefusal = { status, errorCode };
+  }
+
+  findAddressesMalformed(): void {
+    this.findsAddressesMalformed = true;
   }
 
   answerEveryCallWith(status: number): void {
@@ -77,18 +99,16 @@ export class FakeAuth0 {
     const url = new URL(req.url ?? '/', 'http://fake');
     if (req.method === 'POST' && url.pathname === '/oauth/token') {
       this.tokenRequests.push(JSON.parse(await bodyOf(req)));
-      return this.tokenStatus === 200
-        ? send(res, 200, { access_token: this.latestToken(), expires_in: this.expiresInSeconds, token_type: 'Bearer' })
-        : send(res, this.tokenStatus, { error: 'access_denied' });
+      return this.tokenRefusal
+        ? send(res, this.tokenRefusal.status, { error: 'access_denied' })
+        : send(res, 200, { access_token: this.latestToken(), expires_in: this.tokenLifetimeInSeconds, token_type: 'Bearer' });
     }
     if (req.method === 'GET' && url.pathname === '/api/v2/users' && url.searchParams.has('q')) {
       if (this.refusesToken(req, res)) {
         return;
       }
       const vendorId = /^app_metadata\.vendorId:"(.*)"$/.exec(url.searchParams.get('q') ?? '')?.[1];
-      // As loose as a full-text search may be: every vendorId containing the one asked for.
-      const found = this.users.filter((user) => !!vendorId && !!user.app_metadata?.vendorId?.includes(vendorId));
-      return send(res, 200, found.map((user) => ({ user_id: this.idOf(user), app_metadata: user.app_metadata })));
+      return send(res, 200, this.nearMatchesOf(vendorId).map((user) => ({ user_id: this.idOf(user), app_metadata: user.app_metadata })));
     }
     if (req.method === 'DELETE' && url.pathname.startsWith('/api/v2/users/')) {
       if (this.refusesToken(req, res)) {
@@ -104,8 +124,8 @@ export class FakeAuth0 {
         return;
       }
       this.userPages.push(url.searchParams);
-      if (this.usersStatus !== 200) {
-        return send(res, this.usersStatus, { statusCode: this.usersStatus, errorCode: 'insufficient_scope' });
+      if (this.listRefusal) {
+        return refuse(res, this.listRefusal);
       }
       const page = Number(url.searchParams.get('page'));
       const perPage = Number(url.searchParams.get('per_page'));
@@ -115,11 +135,11 @@ export class FakeAuth0 {
       if (this.refusesToken(req, res)) {
         return;
       }
-      if (this.createStatus !== 201) {
-        return send(res, this.createStatus, { statusCode: this.createStatus, errorCode: this.createErrorCode });
-      }
       const user = JSON.parse(await bodyOf(req)) as Auth0User;
-      if (this.refusesEmails) {
+      if (this.creationRefusal) {
+        return refuse(res, this.creationRefusal, `The user ${user.email} could not be created.`);
+      }
+      if (this.findsAddressesMalformed) {
         return send(res, 400, {
           statusCode: 400,
           error: 'Bad Request',
@@ -137,19 +157,22 @@ export class FakeAuth0 {
       if (this.refusesToken(req, res)) {
         return;
       }
-      if (this.refusesEmails) {
+      if (this.findsAddressesMalformed) {
         return send(res, 400, { statusCode: 400, error: 'Bad Request' });
       }
-      if (this.lookupStatus !== 200) {
-        return send(res, this.lookupStatus, { statusCode: this.lookupStatus, errorCode: this.lookupErrorCode });
+      if (this.lookupRefusal) {
+        return refuse(res, this.lookupRefusal);
       }
       const email = url.searchParams.get('email');
-      return send(res, 200, this.users.filter((user) => user.email === email).map(asReturned));
+      return send(res, 200, this.users.filter((user) => user.email === email).map(withoutItsConnection));
     }
     send(res, 404, {});
   }
 
-  // Every call but the token's own wants the latest token, as Auth0 wants an unexpired one.
+  private nearMatchesOf(vendorId?: string): Auth0User[] {
+    return this.users.filter((user) => !!vendorId && !!user.app_metadata?.vendorId?.includes(vendorId));
+  }
+
   private refusesToken(req: IncomingMessage, res: ServerResponse): boolean {
     if (req.headers.authorization === `Bearer ${this.latestToken()}`) {
       return false;
@@ -169,7 +192,6 @@ export class FakeAuth0 {
   }
 }
 
-// A user as the Management API returns it, which has no top-level connection.
-function asReturned({ email, app_metadata }: Auth0User) {
+function withoutItsConnection({ email, app_metadata }: Auth0User) {
   return { email, ...(app_metadata && { app_metadata }) };
 }

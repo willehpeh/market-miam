@@ -68,7 +68,7 @@ describe('Auth0Accounts', () => {
   });
 
   it('asks for a new token a minute before the current one expires', async () => {
-    auth0.expiresInSeconds = 3600;
+    auth0.expireTokensAfter(3600);
     const directory = accounts();
     await directory.all();
 
@@ -79,7 +79,7 @@ describe('Auth0Accounts', () => {
   });
 
   it('fails without leaking the secret when Auth0 refuses the credentials', async () => {
-    auth0.tokenStatus = 401;
+    auth0.refuseTokens(401);
 
     const failure = accounts().all();
 
@@ -88,11 +88,11 @@ describe('Auth0Accounts', () => {
   });
 
   it('asks for a fresh token after a refused one, rather than keeping the failure', async () => {
-    auth0.tokenStatus = 401;
+    auth0.refuseTokens(401);
     const directory = accounts();
     await expect(directory.all()).rejects.toThrow();
 
-    auth0.tokenStatus = 200;
+    auth0.grantTokens();
 
     await expect(directory.all()).resolves.toEqual([]);
   });
@@ -113,20 +113,19 @@ describe('Auth0Accounts', () => {
   // Auth0 checks addresses more strictly than Email does. Refused as Email refuses them, so the
   // operator hears the address was refused, as for a typo Email catches.
   it('refuses an address Auth0 finds malformed', async () => {
-    auth0.refusesEmails = true;
+    auth0.findAddressesMalformed();
 
     await expect(accounts().contains(new SignInAddress('marie,dupont@example.com'))).rejects.toThrow(InvalidEmailError);
   });
 
   it('fails when Auth0 refuses to say who has an address', async () => {
-    auth0.lookupStatus = 404;
+    auth0.refuseLookups(404);
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(/404/);
   });
 
   it("names Auth0's error code when it refuses to say who has an address", async () => {
-    auth0.lookupStatus = 403;
-    auth0.lookupErrorCode = 'insufficient_scope';
+    auth0.refuseLookups(403, 'insufficient_scope');
 
     await expect(accounts().contains(new SignInAddress('marie@example.com'))).rejects.toThrow(
       'Auth0 refused platform key to say who has an address: 403 insufficient_scope',
@@ -134,7 +133,7 @@ describe('Auth0Accounts', () => {
   });
 
   it('fails when Auth0 refuses the user list', async () => {
-    auth0.usersStatus = 403;
+    auth0.refuseLists(403, 'insufficient_scope');
 
     await expect(accounts().all()).rejects.toThrow('Auth0 refused platform key to list users: 403 insufficient_scope');
   });
