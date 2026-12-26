@@ -150,6 +150,40 @@ describe('MarketDays', () => {
       expect(facade.days()).toHaveLength(1);
     });
 
+    it('asks for the days again a little later when asking for them again failed', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+      vi.advanceTimersByTime(60_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      vi.advanceTimersByTime(15_000);
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(1);
+    });
+
+    it('keeps asking for the days while asking for them again fails', () => {
+      facade.load();
+      answer({ phase: 'due', nextPhaseInMs: 60_000 });
+      vi.advanceTimersByTime(60_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+      vi.advanceTimersByTime(15_000);
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      vi.advanceTimersByTime(15_000);
+
+      answer({ phase: 'trading' });
+      expect(facade.days().map((shown) => shown.isTrading())).toEqual([true]);
+    });
+
+    it('asks for nothing again when the first read of the days fails, leaving that to the screen’s retry', () => {
+      facade.load();
+      httpCtrl.expectOne(upcoming).flush(null, { status: 500, statusText: 'Server Error' });
+
+      vi.advanceTimersByTime(60_000);
+
+      expect(httpCtrl.match(upcoming)).toHaveLength(0);
+    });
+
     it('asks which days await their bilan as a market ends, with nothing shown as loading', () => {
       facade.load();
       answer({ phase: 'trading', nextPhaseInMs: 60_000 });
