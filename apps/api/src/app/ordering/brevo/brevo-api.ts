@@ -1,6 +1,6 @@
 import { Url } from '@market-miam/common';
-import { CustomerEmailsUnreachableError } from '@market-miam/ordering';
 import { BrevoKey } from './brevo-key';
+import { BrevoUnreachableError } from './brevo-unreachable.error';
 
 export class BrevoApi {
   constructor(
@@ -16,10 +16,10 @@ export class BrevoApi {
       body: JSON.stringify(email),
       signal: AbortSignal.timeout(this.timeoutMs),
     }).catch(() => {
-      throw new CustomerEmailsUnreachableError();
+      throw new BrevoUnreachableError();
     });
     if (response.status === 429 || response.status >= 500) {
-      throw new CustomerEmailsUnreachableError();
+      throw new BrevoUnreachableError();
     }
     return response;
   }
