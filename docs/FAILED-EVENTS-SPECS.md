@@ -35,10 +35,11 @@ their code. The outage of 2026-12-21 had the same shape.
 7. **Processors only.** A projection fails through a bug, whose fix is a deploy, after which it goes on by itself; set
    aside, its view would stay wrong, since nothing in production can start a rebuild (`docs/ADMIN-PLAN.md`, slice 6).
    The health check reports a stuck one meanwhile. Rejected: both kinds with a *Rebuild* button now; both without it.
-8. **`403 forbidden` on reading a vendor's account is that vendor's trouble, so it counts as a try.** Stripe's v2 calls
-   answer it for an account the platform has no access to (sandbox, 2026-12-26), and its message suggests the same for a permission the
-   platform key lacks. On creating an account, which names none, it is still a refusal of the key, or a registration
-   would be recorded as refused for good. Rejected: waiting, one vendor's account then stopping every vendor's checks.
+8. **`403 forbidden` on reading a vendor's account is that vendor's trouble, so it counts as a try.** Stripe's v2
+   calls answer it for an account the platform has no access to (sandbox, 2026-12-26), and its message suggests the
+   same for a permission the platform key lacks. On creating an account, which names none, it is still a refusal of
+   the key, or a registration would be recorded as refused for good. Rejected: waiting, one vendor's account then
+   stopping every vendor's checks.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
