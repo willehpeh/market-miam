@@ -221,7 +221,7 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   or crosses contexts, written when the code lands; once built, the code and its specs hold it. The ordering plan (`docs/ORDERING-PLAN.md`) holds the rules, the order's flow and the
   questions open with outsiders: what was decided and why, never how. A decision in the plan is a default: when
   building shows something new, put it back to the owner rather than ruling it out.
-- **Keep `NEXT_BEHAVIOURS.md`'s *Ordering, by importance and urgency* current**: delete a behaviour when it lands,
+- **Keep `NEXT_BEHAVIOURS.md`'s ranking, urgent, important, nice to have, current**: delete a behaviour when it lands,
   with its notes and decisions, rather than striking it through or recording it as done; add one where it ranks when
   it is found, and say which is next. The same holds for every line of the file: it says what is left, never what
   was done.

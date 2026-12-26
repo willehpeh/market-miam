@@ -6,7 +6,7 @@ Live client and every prospect: Market Miam unusable until customers can order. 
 
 This plan holds the ordering design that stays: the rules, the order's flow, the Stripe Connect setup and the
 questions open with outsiders, each with what was decided, when and why, never how. A decision about a behaviour
-still to build lives in the backlog item it shapes (`NEXT_BEHAVIOURS.md`, *Ordering, by importance and urgency*),
+still to build lives in the backlog item it shapes (`NEXT_BEHAVIOURS.md`),
 and in an ADR when it is hard to reverse or crosses contexts; the code and its specs carry the build. A decision
 here is a default, not a fence: when building shows something new, it goes back to the owner.
 
