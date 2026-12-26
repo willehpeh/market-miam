@@ -1,6 +1,6 @@
 # The vendor's notices: specs
 
-Temporary: deleted when the pushes land (`NEXT_BEHAVIOURS.md`, *Ordering*, *Held for a trigger*). Grilled 2026-12-21.
+Temporary: deleted when the pushes land (`NEXT_BEHAVIOURS.md`, *Held for a trigger*, *Ordering*). Grilled 2026-12-21.
 What is left is slice B, the pushes, held until the pilot shows orders expiring unanswered. The vendor's email
 (ADR 0078) and the order sound (plan, *Live updates*) landed 2026-12-21.
 

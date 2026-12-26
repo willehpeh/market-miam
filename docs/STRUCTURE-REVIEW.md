@@ -6,7 +6,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
 ## What production holds (the owner, 2026-12-19)
 
 - No Ordering event, and no `OnlineOrdersPaused` or `OnlineOrdersResumed`. Not checked by a query from a session.
-- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (`NEXT_BEHAVIOURS.md`, *Ordering*, item 1).
+- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (`NEXT_BEHAVIOURS.md`, *the swap to live keys*).
 - A wipe would also need Auth0's users, Stripe's sandbox accounts, Cloudinary's folders and the live client's
   `vendorId` handled by hand: the client re-invited, or its ID re-seeded.
 
@@ -33,7 +33,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
 - Market Days' local `date` and `time` strings, where Ordering records instants (ADR 0072).
 - Stream names: `vendor-{id}` beside `market-day/{vendor}/{market}/{date}`, Market Days' unprefixed.
 - Legacy optionals: `allergens?`, a variant's `id?`, `price?` beside `variants?`; `MarketPricesSet`'s
-  `number | Record` (code quality, item 5).
+  `number | Record` (the backlog's `DishPrices.read`).
 - `MarketScheduleRegistered` and `MarketScheduleAmended` each carrying the whole market.
 - The `enc:v1` reader, and the migrations as one baseline.
 
