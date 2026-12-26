@@ -34,11 +34,11 @@ describe('EmailsCustomers on FakeBrevo', () => {
     await brevo.stop();
   });
 
-  function orderPlacedBy(customerEmail: string): Promise<void> {
-    const placed: OrderPlaced = {
+  function orderPlacedBy(customerEmail: string): OrderPlaced {
+    return {
       type: 'OrderPlaced',
       payload: {
-        orderId: 'order',
+        orderId: `order-of-${customerEmail}`,
         marketId: 'belleville',
         date: '2026-12-26',
         lines: [{ dishId: 'dish', name: 'Tarte', quantity: 1, unitPrice: 650 }],
@@ -52,21 +52,24 @@ describe('EmailsCustomers on FakeBrevo', () => {
       },
       version: 1,
     };
-    return events.append('orders', [placed], 0, { vendorId: 'rose' });
+  }
+
+  function ordersPlacedBy(...customerEmails: string[]): Promise<void> {
+    return events.append('orders', customerEmails.map(orderPlacedBy), 0, { vendorId: 'rose' });
   }
 
   function emailsRun(): Promise<void> {
     return emails.poll().catch(() => undefined);
   }
 
-  it.each([401, 403])('a refusal of the platform key, a %i, loses no email: it is sent once the key works again', async (status) => {
-    await orderPlacedBy('marie@example.test');
+  it.each([401, 403])("Brevo refusing the platform key, with a %i, loses no customer's email: each is sent once the key works again", async (status) => {
+    await ordersPlacedBy('marie@example.test', 'paul@example.test');
 
     brevo.answerEveryCallWith(status);
     await emailsRun();
     brevo.comeBack();
     await emailsRun();
 
-    expect(brevo.sent().map(({ to }) => to)).toEqual([[{ email: 'marie@example.test' }]]);
+    expect(brevo.recipients()).toEqual(['marie@example.test', 'paul@example.test']);
   });
 });
