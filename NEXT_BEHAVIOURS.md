@@ -15,10 +15,9 @@ As of 2026-12-25.
 **Now**
 
 * ordering, test-first from `test/src/ordering/` (`docs/ORDERING-PLAN.md`, ADRs 0066–0078), inner layers first: next,
-  item 1, the swap
-  to live keys, on the gates below it
+  item 1, a timed-out append, then items 2 to 4, before item 5, the swap to live keys, on the gates below it
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
-  holds live payments back (item 1); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
+  holds live payments back (item 5); assigning a subdomain is live once `api` and `admin-frontend` are deployed by
   hand on Render (`docs/ADMIN-PLAN.md`)
 
 **Waiting on someone else**
@@ -86,7 +85,21 @@ doubles, before its adapters, api and screens. Most important and most urgent fi
 reaches it. A decision lives in the item it shapes until it lands, then in the code or an ADR; the plan holds the
 design that stays. Mock-ups: [canvas](https://claude.ai/artifact/SU6FzpABFXUKQVdCqEu9Bo).
 
-1. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
+1. A timed-out append destroying its connection: past `query_timeout` twice, its `ROLLBACK` is dropped and
+   `PostgresUnitOfWork` returns the connection to the pool with its transaction open, which can keep the append lock and
+   lose later writes that reported success (reproduced on Postgres 16, 2026-12-26). Proposed: `client.release(error)`
+   when the rollback fails, and `idle_in_transaction_session_timeout` on the database role
+2. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also answers
+   for an account the platform can't reach, so one such capture blocks all later ones; the outage of 2026-12-21 had the
+   same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose trigger, the first poison
+   event, is met (`docs/O11Y-PLAN.md`)
+3. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders` or
+   `uncollected-orders` nor for a failed sweep, and one order that throws ends both sweeps' run (found 2026-12-26, read
+   from the code). Proposed: each order isolated, the sweeps and both projections on the health route
+4. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
+   their transaction, on a pool of ten, and Auth0's calls have no timeout (found 2026-12-26, read from the code).
+   Proposed: Auth0's timeout first, then a pool of the subscriptions' own
+5. Stripe: production's swap to live keys once no gate below holds live payments back (decided 2026-12-11), the
    live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 Held for a trigger:
@@ -162,6 +175,28 @@ From the review of 2026-12-04. Renames and small sweeps are made when the code i
 From the structure review of 2026-12-19, recommended and not decided (`docs/STRUCTURE-REVIEW.md`): what only a wipe
 allows.
 
+## Event sourcing, by urgency
+
+Found by the review of 2026-12-26, read from the code unless said; its four most urgent are Ordering's items 1 to 4. The
+remedies are proposed, not decided.
+
+1. a view rebuilt by a migration, refilled by the old version still running during the deploy, in the old shape: a
+   versioned checkpoint and table, or the rewind once the old instance is gone
+2. backups keeping a shredded key until their window closes: the delay said in the privacy text, which claims
+   « y compris dans les sauvegardes » (`docs/PRIVACY-PLAN.md`), and erasures replayed after a restore
+3. a checkpoint knowing only a number: a new or renamed processor acts on all of history, and an event type added to a
+   consumer is never read for the past. Each processor declaring where it starts, each consumer's types stored beside
+   its checkpoint and a change reported at boot
+4. one event that can't be decrypted stopping all 26 consumers: decrypt only the events a consumer handles
+5. event versions written and never read, and aggregates ignoring a type they don't know: one upcasting step on load,
+   with the first version 2 (`ItemAddedToCatalogue`)
+6. a rebuild emptying its view while it is read: fill a second table, then swap, with the admin's rebuild
+   (`docs/ADMIN-PLAN.md` slice 6)
+7. `withdraws-held-orders` reading `unanswered-orders`, which may lag, an order missed there left to expire: acceptable
+   once Ordering's item 3 is done
+8. growth: the stream counted at each append, and every stream replayed whole, without snapshots — when load or append
+   times climb in Honeycomb; the longest stream loaded had 50 events (`docs/findings/`, M6)
+
 ## Product
 
 * a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
@@ -219,7 +254,6 @@ allows.
 * subscription as a publication requirement — with the first paid plan (ADR 0048)
 * scoped projection reset — when full-log replay gets slow or erasure volume shows
 * orphan-checkpoint detection — if a checkpoint is renamed
-* per-event dead-lettering — on the first poison event (`docs/O11Y-PLAN.md`)
 * lock-free appends — above ~50 appends/s or a climbing p99; a capped high-water mark
 * per-type span attributes — on evidence (`docs/O11Y-PLAN.md`)
 * an OTel collector, and tail-based sampling beyond the polls' — when volume warrants
