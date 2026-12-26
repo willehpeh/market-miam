@@ -48,7 +48,7 @@ export class StripeApi {
       throw this.unreachable();
     }
     if (await this.isKeyRefusal(response)) {
-      throw new Error(`Stripe refused our key: ${response.status}`);
+      throw new Error(`Stripe refused platform key: ${response.status}`);
     }
     return response;
   }

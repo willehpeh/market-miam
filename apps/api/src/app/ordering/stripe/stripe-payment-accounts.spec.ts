@@ -114,7 +114,7 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.answerEveryCallWith(status);
 
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
-      .rejects.toThrow(`Stripe refused our key: ${status}`);
+      .rejects.toThrow(`Stripe refused platform key: ${status}`);
   });
 
   describe('once the registration\'s token has expired, its hour over', () => {
