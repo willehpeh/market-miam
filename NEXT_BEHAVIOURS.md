@@ -42,7 +42,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. One vendor's failing event no longer stopping every vendor: grilled, 22 specs, from spec 1
+5. One vendor's failing event no longer stopping every vendor: grilled, 16 specs left, from spec 7
    (`docs/FAILED-EVENTS-SPECS.md`)
 6. A watchdog for the order deadlines: the health route says nothing of a failed sweep, and one order that throws ends
    both sweeps' run (found 2026-12-26, read from the code). Proposed: each order isolated, the sweeps on the health

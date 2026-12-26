@@ -54,8 +54,11 @@ checkpoint on only once it has handled an event, so a crash between a send and t
 - **The words live in the repo**: each email a class in the api building its subject, text and plain HTML, every value
   escaped, wording that agrees with no vendor-written name. Sent from the stall's name on `CUSTOMER_EMAILS_SENDER`,
   replies to the contact email of the vendor's mentions légales, none without one.
-- **A timeout, a 5xx or a 429 throws** `CustomerEmailsUnreachableError` and the subscription retries; any other refusal
-  is recorded on the trace as `email refused` and skipped, so one bad address holds up no other email.
+- **What stops every email throws, and the subscription retries**: a timeout, a 5xx or a 429 (`BrevoUnreachableError`),
+  a 401 or 403 (`KeyRefusedByBrevoError`), and running out of credits (`OutOfCreditsAtBrevoError`), so each email goes
+  once Brevo takes them again. Any other refusal is recorded on the trace as `email refused` and skipped, so one bad
+  address delays no other email. Amended 2026-12-26: a refused key and spent credits were skipped until then, losing
+  every email, codes included.
 - **One contract**, on `FakeBrevo` with every push and in Brevo's sandbox mode nightly under `BREVO_SANDBOX_KEY`, as
   Stripe's is (ADR 0069). Development holds the emails in memory.
 

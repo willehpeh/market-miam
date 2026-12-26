@@ -58,19 +58,8 @@ the operator who asked.
 
 ## Specs
 
-**1. The known case**, landing by itself
-
-1. Losing access to one vendor's Stripe account does not stop the other vendors' payments
-2. A refusal of the platform key loses no payment: each is captured once the key works again
-
-**2. Errors that wait**, landing by themselves, before part 3: an error of no known kind counts as a try, so a short
-outage would otherwise set events aside
-
-3. Stripe refusing the platform's key, told apart from having no access to a vendor's account
-4. Brevo refusing the platform key loses no customer's email: each is sent once the key works again. The same for
-   running out of credits
-5. Auth0 not answering, or answering 429 or 5xx
-6. Auth0 refusing the platform's key
+Specs 1 to 6 landed 2026-12-26: one vendor's Stripe account no longer stops the others, and Stripe, Brevo and Auth0
+each say by an error of their own that they can't be reached or refuse the platform key.
 
 **3. `FailedEvents`**
 
