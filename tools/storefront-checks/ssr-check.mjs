@@ -172,6 +172,7 @@ try {
   const basket = await get('/panier?subdomain=acme', 'localhost:' + APP_PORT);
   report('f', basket.status === 200 && !basket.body.includes('<app-basket-sheet'), `GET /panier?subdomain=acme -> HTTP ${basket.status}, rendered by the server: ${basket.body.includes('<app-basket-sheet')}; the basket lives in the tab, so the browser alone renders its page`);
 
+  report('i', html.includes('<html lang="fr"'), `the page says it is in French: ${html.includes('<html lang="fr"')}`);
   const unknown = await get('/?subdomain=nobody', 'localhost:' + APP_PORT);
   report('g', unknown.status === 404 && unknown.body.includes('Boutique introuvable'), `GET /?subdomain=nobody -> HTTP ${unknown.status}, says Boutique introuvable: ${unknown.body.includes('Boutique introuvable')}`);
   const mentions = await get('/mentions-legales?subdomain=acme', 'localhost:' + APP_PORT);
@@ -192,4 +193,4 @@ try {
     console.log(left ? `LEFTOVER PROCESSES:\n${left}` : 'no leftover processes');
   } catch {}
 }
-process.exit(results.length === (process.argv.includes('--browser') ? 11 : 7) && results.every(Boolean) ? 0 : 1);
+process.exit(results.length === (process.argv.includes('--browser') ? 12 : 8) && results.every(Boolean) ? 0 : 1);

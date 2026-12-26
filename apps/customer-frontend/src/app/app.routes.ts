@@ -23,8 +23,8 @@ export const appRoutes: Route[] = [
         ],
       },
       { path: 'carte', component: CartePage },
-      { path: 'mentions-legales', component: MentionsLegalesPage },
-      { path: 'conditions-generales-de-vente', component: CgvPage },
+      { path: 'mentions-legales', component: MentionsLegalesPage, data: { indexed: false } },
+      { path: 'conditions-generales-de-vente', component: CgvPage, data: { indexed: false } },
       { path: 'comment-ca-marche', component: HowItWorksPage, data: { indexed: false } },
       {
         path: 'commande/:marketId/:date/:orderId',
