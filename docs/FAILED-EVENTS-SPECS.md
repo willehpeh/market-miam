@@ -40,6 +40,8 @@ their code. The outage of 2026-12-21 had the same shape.
    same for a permission the platform key lacks. On creating an account, which names none, it is still a refusal of
    the key, or a registration would be recorded as refused for good. Rejected: waiting, one vendor's account then
    stopping every vendor's checks.
+9. **Running out of Brevo credits waits, like a refused key**: every email is refused until there are credits again, the
+   next day on the free plan. Rejected: skipping each email, as today, every one lost, codes included, with no alert.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -55,7 +57,8 @@ the operator who asked.
 outage would otherwise set events aside
 
 3. Stripe refusing the platform's key, told apart from having no access to a vendor's account
-4. Brevo refusing the platform key loses no customer's email: each is sent once the key works again
+4. Brevo refusing the platform key loses no customer's email: each is sent once the key works again. The same for
+   running out of credits
 5. Auth0 not answering, or answering 429 or 5xx
 6. Auth0 refusing the platform's key
 

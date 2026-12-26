@@ -99,36 +99,39 @@ No account takes live payments before the vendor's CGV page and the customers' p
    Each split in two, the call first, then a short transaction for its result and the checkpoint; a failure between
    the two repeats the call, as today, so each needs its idempotency key (found 2026-12-26). After the subscriptions'
    own pool
-6. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+6. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
+   emails an order, and the collection codes past it come late or never. Starter's 5,000 a month is about 1,250 orders
+   with no daily limit (Brevo's help pages, 2026-12-26). Before a second vendor, or a day likely to pass 50 orders
+7. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-7. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+8. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-8. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
+9. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
-   the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
-   a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
-   without a reload
-10. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+10. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
+    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
+    without a reload
+11. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
     *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-11. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+12. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-12. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+13. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-13. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+14. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-14. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+15. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-15. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+16. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-16. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+17. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-17. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+18. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have
