@@ -47,13 +47,13 @@ export class StripeApi {
     if (response.status === 429 || response.status >= 500) {
       throw this.unreachable();
     }
-    if (await this.refusesOurKey(response)) {
+    if (await this.isKeyRefusal(response)) {
       throw new Error(`Stripe refused our key: ${response.status}`);
     }
     return response;
   }
 
-  private async refusesOurKey(response: Response): Promise<boolean> {
+  private async isKeyRefusal(response: Response): Promise<boolean> {
     return response.status === 401 || (response.status === 403 && !(await StripeRefusal.readFrom(response.clone())).isForAnAccountOutOfReach());
   }
 }
