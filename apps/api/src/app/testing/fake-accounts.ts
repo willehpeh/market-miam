@@ -8,7 +8,7 @@ export class FakeAccounts implements Accounts {
     return Promise.resolve(this.accounts);
   }
 
-  contains(address: SignInAddress): Promise<boolean> {
+  anySignsInAt(address: SignInAddress): Promise<boolean> {
     return Promise.resolve(this.accounts.some(({ email }) => email !== null && address.equals(new SignInAddress(email))));
   }
 }

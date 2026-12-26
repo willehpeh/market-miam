@@ -25,7 +25,7 @@ export class Invitations {
   // The vendorId minted for whoever will sign in at this address.
   async send(email: string): Promise<string> {
     const address = new SignInAddress(email);
-    if (await this.accounts.contains(address)) {
+    if (await this.accounts.anySignsInAt(address)) {
       throw new EmailInUseError();
     }
     const vendorId = randomUUID();
