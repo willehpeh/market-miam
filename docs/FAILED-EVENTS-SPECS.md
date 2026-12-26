@@ -21,8 +21,8 @@ their code. The outage of 2026-12-21 had the same shape.
    without its reason; `UnhandledEvents`, read as *no handler for this type*.
 3. **An error that concerns every vendor waits, any other counts as a try**: no answer, a 429, a 5xx and a refusal of
    the platform's key wait for as long as they last, so an outage repairs itself. An error nobody foresaw counts. A
-   database outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage setting every
-   event aside; trying the next event to tell the two apart, which runs events out of order.
+   database outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage
+   setting every event aside; trying the next event to tell the two apart, which runs events out of order.
 4. **Set aside after 7 tries, about a minute** (1, 2, 4, 8, 16, then 30 s apart), counted in memory: a restart only
    begins the count again. Rejected: 5 tries, too short for an object Stripe doesn't find just after announcing it;
    10, two and a half minutes for every other vendor; a durable count.
