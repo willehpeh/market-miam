@@ -19,10 +19,11 @@ their code. The outage of 2026-12-21 had the same shape.
    customer detail is copied. Written in the transaction that moves the processor past the event. Rejected:
    `FailingEventQueue`, nothing taking the events out in order and nothing still trying them; `EventsSetAside`,
    without its reason; `UnhandledEvents`, read as *no handler for this type*.
-3. **An error that concerns every vendor waits, any other counts as a try**: no answer, a 429, a 5xx and a refusal of
-   the platform's key wait for as long as they last, so an outage repairs itself. An error nobody foresaw counts. A
-   database outage needs no rule, the list being unwritable too. Rejected: the number of tries alone, an outage
-   setting every event aside; trying the next event to tell the two apart, which runs events out of order.
+3. **An outage waits, any other error counts as a try.** An outage is a failure that stops every vendor: no answer, a
+   429, a 5xx, a refusal of the platform key, spent Brevo credits, the key store unreachable. It waits for as long as
+   it lasts, so it repairs itself. An error nobody foresaw counts. A database outage needs no rule, the list being
+   unwritable too. Rejected: the number of tries alone, an outage setting every event aside; trying the next event to
+   tell the two apart, which runs events out of order.
 4. **Set aside after 7 tries, about a minute** (1, 2, 4, 8, 16, then 30 s apart), counted in memory: a restart only
    begins the count again. Rejected: 5 tries, too short for an object Stripe doesn't find just after announcing it;
    10, two and a half minutes for every other vendor; a durable count.
@@ -56,6 +57,12 @@ their code. The outage of 2026-12-21 had the same shape.
     written on a trace and skipped: the vendor believes the order accepted and the customer waits for a code. Set
     aside, it raises the alarm and *Run again* captures after the repair. Built with part 3, since a failure stops
     every vendor until then. Rejected: skipping, silent; an alarm email, which depends on Brevo and can't be run again.
+14. **`Outages`, a list of the error classes that are outages**, each module adding its own beside its adapter's
+    wiring; the processor asks it of every failure it catches. A caught value has no type to send a message to, so the
+    class is checked there, a third exception to `CLAUDE.md`'s rule beside the two that are catch sites too. A class
+    left off counts as a try, which shows on the list. Rejected: the adapters reporting an outage through shared state,
+    a guess that one lost permission undoes; ports answering *unreachable*, an answer a handler can drop, the event
+    then lost; a base class, which Ordering's errors would extend to say whose service failed.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -99,8 +106,6 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 
 ## Open
 
-- **Spec 9:** how a processor learns that an error waits, without choosing by its class (`CLAUDE.md`, no
-  `instanceof`). Put to the owner with that spec's red.
 - **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
   sandbox `account_invalid` came back without its idempotency key, so it seems not to be kept; no repaired account was
   tried.
