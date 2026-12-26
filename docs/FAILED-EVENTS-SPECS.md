@@ -66,6 +66,9 @@ their code. The outage of 2026-12-21 had the same shape.
 15. **A notice about an account the platform can no longer read is set aside like any failing event**, and dismissed by
     hand. Recording the loss as a fact, the storefront then closed to orders, is its own item (`NEXT_BEHAVIOURS.md`):
     Stripe's `403 forbidden` may also mean a key lacking a permission. Rejected: reading it as no account, silent.
+16. **An entry names no vendor**: the list shown to the operator reads each event from the log, for its type and for
+    its vendor when its metadata has one; a notice from Stripe or an operator's event has none. Rejected: the ID copied
+    into the entry, a second place to erase; a vendor found per event type, a lookup that can fail in its turn.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -81,8 +84,7 @@ each say by an error of their own that they can't be reached or refuse the platf
 8. One that succeeds before the seventh try is not set aside
 9. During an outage nothing is set aside, however many tries
 10. If the list can't be written, the processor doesn't move past the event
-11. An entry holds the processor, the event's position and type, the vendor, the tries, the date, the error's type and
-    code
+11. An entry holds the processor, the event's position, the tries, the date, the error's type and code
 12. A projection's event is never set aside
 13. One contract, on the in-memory and the Postgres lists
 14. A capture, a release or a refund that Stripe refuses for an account the platform has no access to fails, so it
@@ -95,7 +97,7 @@ each say by an error of their own that they can't be reached or refuse the platf
 
 **5. The repair**
 
-17. The operator lists the events set aside
+17. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
 18. *Run again* that succeeds takes the event off the list
 19. *Run again* that fails keeps it, with the new error
 20. *Dismiss* takes it off without running it
