@@ -53,10 +53,13 @@ their code. The outage of 2026-12-21 had the same shape.
 12. **The vendors' `email` connection switched off in Auth0, `400 inexistent_connection`, is an ordinary refusal**, so
     each invitation is set aside: few, sent by hand, run again after the repair. Rejected: waiting, a rule for one code
     among many.
-13. **A capture, release or refund refused for an account the platform has no access to fails**, where today it is
-    written on a trace and skipped: the vendor believes the order accepted and the customer waits for a code. Set
-    aside, it raises the alarm and *Run again* captures after the repair. Built with part 3, since a failure stops
-    every vendor until then. Rejected: skipping, silent; an alarm email, which depends on Brevo and can't be run again.
+13. **A capture, release or refund Stripe refuses fails**, whatever the refusal, where today it is written on a trace
+    and skipped: for a lost account or a valid hold refused (the plan's Q5), the vendor believes the order accepted
+    and the customer waits for a code. Set aside, it raises the alarm, then *Run again* or *Dismiss*. Known cost: an
+    alarm for a refusal Stripe's own notices already settle, a hold expired or cancelled just before its capture, a
+    payment already refunded. Built with part 3, since a failure stops every vendor until then. Rejected: only the
+    lost account failing, Q5's case silent until Stripe answers; skipping the harmless codes, a list resting on
+    Stripe's wording; an alarm email, which depends on Brevo and can't be run again.
 14. **`Outages`, a list of the error classes that are outages**, each module adding its own beside its adapter's
     wiring; the processor asks it of every failure it catches. A caught value has no type to send a message to, so the
     class is checked there, a third exception to `CLAUDE.md`'s rule beside the two that are catch sites too. A class
@@ -97,8 +100,7 @@ each say by an error of their own that they can't be reached or refuse the platf
 11. An entry holds the processor, the event's position, the tries, the date, the error's type and code
 12. A projection's event is never set aside
 13. One contract, on the in-memory and the Postgres lists
-14. A capture, a release or a refund that Stripe refuses for an account the platform has no access to fails, so it
-    is set aside and can be run again after the repair
+14. A capture, a release or a refund that Stripe refuses fails, so it is set aside and can be run again
 15. An email Brevo refuses, for its address or anything else, fails, so it is set aside in its turn
 
 **4. The alarm**
@@ -122,6 +124,7 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 
 ## Open
 
-- **A repaired account's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included. In the
+- **A repaired refusal's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included, so *Run
+  again* within a day may get the same refusal back. In the
   sandbox `account_invalid` came back without its idempotency key, so it seems not to be kept; no repaired account was
   tried.
