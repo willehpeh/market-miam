@@ -148,6 +148,12 @@ describe('Starting a checkout over HTTP', () => {
       await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [{ dishId: 'item-1', quantity: 1 }] }).expect(429);
     });
 
+    it('still answers them whether the vendor takes payments', async () => {
+      await belleville.openForOrders();
+
+      await visitor.ordering('acme').expect(200, { canTakePayments: true });
+    });
+
     it('tells them when to try again', async () => {
       const response = await visitor.startCheckout('nobody', { marketId: 'market-1', basket: [] }).expect(429);
 
