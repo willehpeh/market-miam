@@ -4,13 +4,12 @@ import { Auth0ManagementApi } from './auth0-management-api';
 import { Auth0UnreachableError } from './auth0-unreachable.error';
 import { Auth0Users } from './auth0-users';
 import { Auth0VendorAccounts } from './auth0-vendor-accounts';
+import { KeyRefusedByAuth0Error } from './key-refused-by-auth0.error';
 
 const CLIENT_ID = 'management-client';
 const CLIENT_SECRET = 'management-secret';
 
 const marie = { vendorId: 'vendor-id', email: 'marie@example.fr' };
-
-class KeyRefusedByAuth0Error extends Error {}
 
 describe('Auth0VendorAccounts', () => {
   let auth0: FakeAuth0;
