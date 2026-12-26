@@ -27,7 +27,7 @@ export class Visitor {
   }
 
   ordering(subdomain: string): Test {
-    return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`);
+    return request(this.app.getHttpServer()).get(`/public/storefront/${subdomain}/ordering`).set(this.headers);
   }
 
   order(subdomain: string, marketId: string, date: string, orderId: string): Test {
