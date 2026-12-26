@@ -63,6 +63,6 @@ export class StripeApi {
   }
 
   private async isKeyRefusal(response: Response, noAccess: string): Promise<boolean> {
-    return response.status === 401 || (response.status === 403 && !(await StripeRefusal.readFrom(response.clone())).deniesAccessToAccount(noAccess));
+    return response.status === 401 || (response.status === 403 && !(await StripeRefusal.readFrom(response.clone())).hasCode(noAccess));
   }
 }

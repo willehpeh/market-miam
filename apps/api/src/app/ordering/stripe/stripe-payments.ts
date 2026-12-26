@@ -60,12 +60,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `capture-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('capture refused', 'capture-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.recordIfRefused('capture', response, accountId, paymentId);
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -74,12 +69,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('release refused', 'release-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.recordIfRefused('release', response, accountId, paymentId);
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -88,12 +78,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `refund-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('refund refused', 'refund-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.recordIfRefused('refund', response, accountId, paymentId);
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -131,6 +116,15 @@ export class StripePayments implements Payments {
         customerEmail: new Email(page.customer_details.email),
       },
     };
+  }
+
+  private async recordIfRefused(move: 'capture' | 'release' | 'refund', response: Response, accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+    if (!response.ok) {
+      (await StripeRefusal.readFrom(response)).recordAs(`${move} refused`, `${move}-refused`, {
+        'payment.id': paymentId.value(),
+        'payment.account_id': accountId.value(),
+      });
+    }
   }
 
   private async paymentIntent(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaymentIntent> {
