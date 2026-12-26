@@ -18,11 +18,15 @@ describe('CapturesPayments on FakeStripe', () => {
   let stripe: FakeStripe;
   let baseUrl: string;
   let payments: StripePayments;
+  let events: InMemoryEventStore;
+  let captures: PollingSubscription;
 
   beforeEach(async () => {
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
     payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
+    events = new InMemoryEventStore();
+    captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
   });
 
   afterEach(async () => {
@@ -44,11 +48,12 @@ describe('CapturesPayments on FakeStripe', () => {
     };
   }
 
-  async function acceptedInOrder(...held: HeldPayment[]): Promise<void> {
-    const events = new InMemoryEventStore();
-    await events.append('orders', held.map(orderAccepted), 0);
-    const captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
-    await captures.poll().catch(() => undefined);
+  function acceptedInOrder(...held: HeldPayment[]): Promise<void> {
+    return events.append('orders', held.map(orderAccepted), 0);
+  }
+
+  function capturesRun(): Promise<void> {
+    return captures.poll().catch(() => undefined);
   }
 
   it("a vendor's Stripe account out of reach does not stop the other vendors' payments", async () => {
@@ -57,6 +62,7 @@ describe('CapturesPayments on FakeStripe', () => {
     stripe.loseAccessTo(ROSE);
 
     await acceptedInOrder(rosesPayment, odilesPayment);
+    await capturesRun();
 
     expect(stripe.hasCaptured(odilesPayment.paymentId)).toBe(true);
   });
