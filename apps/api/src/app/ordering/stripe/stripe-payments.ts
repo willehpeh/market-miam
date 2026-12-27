@@ -2,6 +2,7 @@ import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
   Amount,
+  CaptureRefusedError,
   Checkout,
   CheckoutId,
   CompletedCheckout,
@@ -15,6 +16,8 @@ import {
   Payments,
   RaisedDispute,
   RefundId,
+  RefundRefusedError,
+  ReleaseRefusedError,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -60,12 +63,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `capture-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('capture refused', 'capture-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.throwIfRefused(response, (code) => new CaptureRefusedError(paymentId, code));
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -74,12 +72,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('release refused', 'release-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.throwIfRefused(response, (code) => new ReleaseRefusedError(paymentId, code));
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -88,12 +81,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `refund-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs('refund refused', 'refund-refused', {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
-    }
+    await this.throwIfRefused(response, (code) => new RefundRefusedError(paymentId, code));
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -131,6 +119,12 @@ export class StripePayments implements Payments {
         customerEmail: new Email(page.customer_details.email),
       },
     };
+  }
+
+  private async throwIfRefused(response: Response, refusal: (code?: string) => Error): Promise<void> {
+    if (!response.ok) {
+      throw (await StripeRefusal.readFrom(response)).asError(refusal);
+    }
   }
 
   private async paymentIntent(accountId: PaymentAccountId, paymentId: PaymentId): Promise<PaymentIntent> {

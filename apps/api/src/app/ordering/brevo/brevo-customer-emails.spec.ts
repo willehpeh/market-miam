@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { Amount, CollectionCode, CustomerEmailsUnreachableError, IdentifiedSeller, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, Receipt, ReceiptIssued, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
+import { Amount, CollectionCode, IdentifiedSeller, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, Receipt, ReceiptIssued, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
-import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { BrevoOutbox } from './brevo-outbox';
+import { BrevoUnreachableError } from './brevo-unreachable.error';
 import { OrderEndedEmail } from './order-ended-email';
 import { OrderHandedOverWithoutCodeEmail } from './order-handed-over-without-code-email';
 import { OrderLeftUncollectedEmail } from './order-left-uncollected-email';
@@ -16,7 +16,6 @@ import { OrderRefundedEmail } from './order-refunded-email';
 import { ReceiptIssuedEmail } from './receipt-issued-email';
 import { RefundMadeEmail } from './refund-made-email';
 
-const exporter = registerSpanCapture();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -56,7 +55,6 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
   let emails: BrevoCustomerEmails;
 
   beforeEach(async () => {
-    exporter.reset();
     brevo = new FakeBrevo();
     const api = new BrevoApi(new Url(await brevo.start()), new BrevoKey(FAKE_BREVO_KEY));
     emails = new BrevoCustomerEmails(new BrevoOutbox(api, new Email('commandes@marketmiam.fr')));
@@ -189,40 +187,28 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
   it.each([500, 503, 429])('throws for the subscription to try again when Brevo answers %i', async (status) => {
     brevo.answerEveryCallWith(status);
 
-    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(CustomerEmailsUnreachableError);
+    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(BrevoUnreachableError);
   });
 
   it('throws for the subscription to try again when Brevo cannot be reached', async () => {
     await brevo.stop();
 
-    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(CustomerEmailsUnreachableError);
+    await expect(emails.orderReceived(orderReceived())).rejects.toThrow(BrevoUnreachableError);
     await brevo.start();
   });
 
-  it('records an email Brevo refuses on its trace, with Brevo’s answer, and goes on', async () => {
-    brevo.runOutOfCredits();
+  it("fails an email Brevo refuses, naming Brevo's code", async () => {
+    brevo.refuseAddress('customer@example.test');
 
-    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'email refused',
-        attributes: {
-          'order.id': 'order-id',
-          'email.kind': 'order-received',
-          'brevo.status': 400,
-          'brevo.error.code': 'not_enough_credits',
-          'brevo.error.message': expect.any(String),
-          'exception.slug': 'email-refused',
-        },
-      },
-    ]);
+    await expect(emails.orderReceived(orderReceived())).rejects.toMatchObject({
+      name: 'EmailRefusedByBrevoError',
+      code: 'invalid_parameter',
+    });
   });
 
-  it('records no refusal for an email Brevo already has under its key', async () => {
+  it('takes an email Brevo already has under its key as sent', async () => {
     await emails.orderReceived(orderReceived());
 
-    await emails.orderReceived(orderReceived());
-
-    expect(exporter.getFinishedSpans()).toEqual([]);
+    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
   });
 });

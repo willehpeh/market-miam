@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import type { Pool, PoolClient, QueryResult } from 'pg';
 import { PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/event-sourcing';
@@ -10,7 +11,7 @@ function fakePool(commitTag = 'COMMIT') {
   const statements: string[] = [];
   let released = 0;
   let connections = 0;
-  const client = {
+  const client = Object.assign(new EventEmitter(), {
     query: (text: string) => {
       statements.push(text);
       const command = text === 'COMMIT' ? commitTag : text;
@@ -19,7 +20,7 @@ function fakePool(commitTag = 'COMMIT') {
     release: () => {
       released++;
     },
-  } as unknown as PoolClient;
+  }) as unknown as PoolClient;
   const pool = {
     connect: () => {
       connections++;

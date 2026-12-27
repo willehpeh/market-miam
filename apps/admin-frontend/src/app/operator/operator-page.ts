@@ -8,12 +8,14 @@ import { ErasureFacade } from '../erasures/erasure.facade';
 import { AssignmentFacade } from '../assignments/assignment.facade';
 import { AlarmList } from '../alarms/alarm-list';
 import { AlarmsFacade } from '../alarms/alarms.facade';
+import { EventSetAsideList } from '../events-set-aside/event-set-aside-list';
+import { EventsSetAsideFacade } from '../events-set-aside/events-set-aside.facade';
 
 // Sign in, then invite vendors, see the accounts, and give vendors their subdomains. The api guards every operator route: if
 // it turns this sign-in away, loading the accounts says so, and nothing else is offered.
 @Component({
   selector: 'admin-operator-page',
-  imports: [AccountList, AlarmList, InviteVendorForm],
+  imports: [AccountList, AlarmList, EventSetAsideList, InviteVendorForm],
   template: `
     <div class="mx-auto max-w-2xl p-6">
       <h1 class="mb-4 text-xl font-semibold text-gray-900">Market Miam admin</h1>
@@ -34,6 +36,15 @@ import { AlarmsFacade } from '../alarms/alarms.facade';
         </div>
         @if (!accounts.refused()) {
           <admin-alarm-list [alarms]="alarms.alarms()" [loading]="alarms.loading()" [loadFailed]="alarms.failed()" />
+          <admin-event-set-aside-list
+            [events]="eventsSetAside.events()"
+            [loading]="eventsSetAside.loading()"
+            [loadFailed]="eventsSetAside.failed()"
+            [acting]="eventsSetAside.acting()"
+            [actionFailed]="eventsSetAside.actionFailed()"
+            (runAgain)="eventsSetAside.runAgain($event)"
+            (dismiss)="eventsSetAside.dismiss($event)"
+          />
           <admin-invite-vendor-form
             [sending]="invitations.sending()"
             [refusal]="invitations.refusal()"
@@ -67,4 +78,5 @@ export class OperatorPage {
   protected readonly erasures = inject(ErasureFacade);
   protected readonly assignments = inject(AssignmentFacade);
   protected readonly alarms = inject(AlarmsFacade);
+  protected readonly eventsSetAside = inject(EventsSetAsideFacade);
 }

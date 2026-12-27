@@ -1,7 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, DisputeId, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, RefundId, VendorMarketDay } from '@market-miam/ordering';
+import {
+  AcceptedTermsOfSale,
+  Amount,
+  CaptureRefusedError,
+  Checkout,
+  CheckoutId,
+  CustomerName,
+  DisputeId,
+  OrderId,
+  OrderLine,
+  PaymentAccountId,
+  PaymentId,
+  PaymentNotTakenError,
+  Payments,
+  RefundId,
+  ReleaseRefusedError,
+  VendorMarketDay,
+} from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -84,24 +101,24 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       await expect(payments.amountTaken(accountId, order.paymentId)).rejects.toThrow(PaymentNotTakenError);
     });
 
-    it('takes nothing from a hold released, captured afterwards', async () => {
+    it('refuses to capture a hold already released, and takes nothing', async () => {
       const { payments, accountId, customer } = await create();
       const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
       const { order } = await payments.completedCheckout(accountId, checkoutId);
       await payments.release(accountId, order.paymentId);
 
-      await payments.capture(accountId, order.paymentId);
+      await expect(payments.capture(accountId, order.paymentId)).rejects.toThrow(CaptureRefusedError);
 
       await expect(payments.amountTaken(accountId, order.paymentId)).rejects.toThrow(PaymentNotTakenError);
     });
 
-    it('keeps a payment taken when asked to release it', async () => {
+    it('refuses to release a payment already taken, and keeps it', async () => {
       const { payments, accountId, customer } = await create();
       const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
       const { order } = await payments.completedCheckout(accountId, checkoutId);
       await payments.capture(accountId, order.paymentId);
 
-      await payments.release(accountId, order.paymentId);
+      await expect(payments.release(accountId, order.paymentId)).rejects.toThrow(ReleaseRefusedError);
 
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });

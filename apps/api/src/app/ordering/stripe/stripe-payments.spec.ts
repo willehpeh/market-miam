@@ -3,7 +3,6 @@ import { Url } from '@market-miam/common';
 import { CheckoutId, DisputeId, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundId } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
-import { registerSpanCapture } from '../../testing/span-capture';
 import { StripeCustomer } from '../../testing/stripe-customer';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -20,7 +19,6 @@ import { StripePayments } from './stripe-payments';
 const ACCOUNT = 'acct_fake_1';
 const ACCOUNT_ID = new PaymentAccountId(ACCOUNT);
 
-const exporter = registerSpanCapture();
 
 describe('StripePayments on FakeStripe', () => {
   let stripe: FakeStripe;
@@ -29,7 +27,6 @@ describe('StripePayments on FakeStripe', () => {
   let payments: StripePayments;
 
   beforeEach(async () => {
-    exporter.reset();
     stripe = new FakeStripe();
     baseUrl = await stripe.start();
     api = new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError());
@@ -75,75 +72,35 @@ describe('StripePayments on FakeStripe', () => {
     return new RefundId(stripe.refundOf(paymentId.value()));
   }
 
-  it('ends a capture Stripe refuses without throwing, so the captures behind it go on', async () => {
+  it("fails a capture Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
     stripe.expireHold(paymentId.value());
 
-    await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
+    await expect(payments.capture(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'CaptureRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
   });
 
-  it('records a capture Stripe refuses on its trace, with Stripe’s answer', async () => {
+  it("fails a release Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
     stripe.expireHold(paymentId.value());
 
-    await payments.capture(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'capture refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'payment_intent_unexpected_state',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'capture-refused',
-        },
-      },
-    ]);
+    await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'ReleaseRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
   });
 
-  it('records a release Stripe refuses on its trace, with Stripe’s answer', async () => {
-    const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
-
-    await payments.release(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'release refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'payment_intent_unexpected_state',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'release-refused',
-        },
-      },
-    ]);
-  });
-
-  it('records a refund Stripe refuses on its trace, with Stripe’s answer', async () => {
+  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
     await api.postForm('v1/refunds', { form: new StripeForm().with({ payment_intent: paymentId.value() }), idempotencyKey: 'by-hand', account: ACCOUNT });
 
-    await payments.refund(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'refund refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'charge_already_refunded',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'refund-refused',
-        },
-      },
-    ]);
+    await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'RefundRefusedError',
+      code: 'charge_already_refunded',
+    });
   });
 
   it.each([

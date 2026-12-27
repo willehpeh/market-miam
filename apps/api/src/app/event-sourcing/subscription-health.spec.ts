@@ -1,3 +1,4 @@
+import { Clock, DateClock } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -5,7 +6,9 @@ import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { EMPTY } from 'rxjs';
 import {
+  Checkpoint,
   CheckpointConflictError,
+  InMemoryCheckpoint,
   CheckpointedProcessor,
   CheckpointedProjection,
   EventHandler,
@@ -14,9 +17,12 @@ import {
   Processor,
   Projection,
   StoredEvent,
+  FailedEvents,
+  InMemoryFailedEvents,
+  Outages,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
-import { Subscriptions } from './subscriptions';
+import { CHECKPOINT_FACTORY, Subscriptions } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 import { HealthController } from './health.controller';
 
@@ -37,6 +43,24 @@ const oneShipEvent: Events = {
   head: () => Promise.resolve(1),
   loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
 };
+
+class StripeUnreachableError extends Error {}
+
+class StubCheckpoint implements Checkpoint {
+  constructor(private readonly name: string) {}
+
+  read(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
+  advance(from: number): Promise<void> {
+    return Promise.reject(new CheckpointConflictError(this.name, from));
+  }
+
+  reset(): Promise<void> {
+    return Promise.resolve();
+  }
+}
 
 class Handler implements EventHandler {
   constructor(private readonly types: string[], public behave: () => Promise<void> = () => Promise.resolve()) {}
@@ -99,7 +123,9 @@ describe('Stuck-subscription health', () => {
     vi.useRealTimers();
   });
 
-  async function boot(): Promise<INestApplication> {
+  async function boot({ yieldingToAnotherWriter }: { yieldingToAnotherWriter?: string } = {}): Promise<INestApplication> {
+    const checkpointFor = (name: string): Checkpoint =>
+      name === yieldingToAnotherWriter ? new StubCheckpoint(name) : new InMemoryCheckpoint(name);
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       controllers: [HealthController],
@@ -110,6 +136,10 @@ describe('Stuck-subscription health', () => {
         Viewer,
         { provide: Events, useValue: oneShipEvent },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
+        { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
+        { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
+        { provide: Clock, useValue: new DateClock() },
+        { provide: CHECKPOINT_FACTORY, useValue: checkpointFor },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],
     }).compile();
@@ -145,10 +175,11 @@ describe('Stuck-subscription health', () => {
 
   // The page condition, matching the trigger the free tier cannot hold: a processor
   // failing more than five consecutive polls is stuck, and an external monitor polling
-  // this route is what pages.
-  it('goes unavailable once a processor is stuck', async () => {
+  // this route is what pages. Only an outage lasts that long: any other failing event is
+  // set aside on its seventh try.
+  it('goes unavailable once a processor is stuck in an outage', async () => {
     await boot();
-    app.get(Shipper).behave = () => Promise.reject(new Error('side effect boom'));
+    app.get(Shipper).behave = () => Promise.reject(new StripeUnreachableError());
 
     await failuresOf(6);
 
@@ -159,18 +190,25 @@ describe('Stuck-subscription health', () => {
     );
   });
 
-  // The warn half of the asymmetry: a lagging projection means stale reads, not lost
-  // side effects — reported in the body, never paged on.
-  it('stays ok while only a projection struggles', async () => {
+  it('goes unavailable while an event is set aside, though its processor has moved on', async () => {
+    await boot();
+    app.get(Shipper).behave = () => Promise.reject(new Error('side effect boom'));
+
+    await failuresOf(7);
+
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('events-set-aside');
+  });
+
+  it('goes unavailable once a projection is stuck: its event is never set aside, so its view waits for a fix', async () => {
     await boot();
     app.get(Viewer).behave = () => Promise.reject(new Error('view boom'));
 
-    await failuresOf(6);
+    await failuresOf(7);
 
-    const response = await request(app.getHttpServer()).get('/health').expect(200);
-    const viewer = (response.body.subscriptions as { name: string; consecutiveFailures: number }[])
-      .find(subscription => subscription.name === 'viewer');
-    expect(viewer?.consecutiveFailures).toBeGreaterThan(5);
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('stuck');
+    expect(subscriptionNamed(response.body, 'viewer')?.consecutiveFailures).toBeGreaterThan(5);
   });
 
   it('clears the count once a poll succeeds again', async () => {
@@ -190,8 +228,7 @@ describe('Stuck-subscription health', () => {
   // A checkpoint conflict is a concurrent writer, not a failure — a deploy overlap must
   // not page anyone.
   it('does not count yielding to a concurrent writer', async () => {
-    await boot();
-    app.get(Shipper).behave = () => Promise.reject(new CheckpointConflictError('shipper', 0));
+    await boot({ yieldingToAnotherWriter: 'shipper' });
 
     await failuresOf(6);
 
@@ -219,16 +256,15 @@ describe('Stuck-subscription health', () => {
     expect(shipper?.secondsSinceLastPoll).toBeGreaterThan(SILENCE_THRESHOLD_MS / 1000);
   });
 
-  // The same silence from a projection is stale reads, not lost side effects — the warn
-  // half of the asymmetry holds for hangs exactly as it does for failures.
-  it('stays ok while only a projection has gone silent', async () => {
+  it('goes unavailable once a projection has stopped completing polls at all', async () => {
     await boot();
     app.get(Viewer).behave = () => new Promise<void>(() => undefined);
 
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(PAST_SILENCE_MS);
 
-    const response = await request(app.getHttpServer()).get('/health').expect(200);
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('stuck');
     expect(subscriptionNamed(response.body, 'viewer')?.secondsSinceLastPoll)
       .toBeGreaterThan(SILENCE_THRESHOLD_MS / 1000);
   });
@@ -251,8 +287,7 @@ describe('Stuck-subscription health', () => {
   // writer holding the position, and stopped. Conflicts must not page by the silence
   // route any more than they do by the failure count.
   it('does not go silent while only yielding to a concurrent writer', async () => {
-    await boot();
-    app.get(Shipper).behave = () => Promise.reject(new CheckpointConflictError('shipper', 0));
+    await boot({ yieldingToAnotherWriter: 'shipper' });
 
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(PAST_SILENCE_MS);

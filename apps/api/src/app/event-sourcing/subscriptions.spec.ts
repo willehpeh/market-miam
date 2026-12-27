@@ -16,6 +16,9 @@ import {
   InMemoryCheckpoint,
   InMemoryCheckpoints,
   InMemoryEventStore,
+  InMemoryFailedEvents,
+  FailedEvents,
+  Outages,
   Lineage,
   Poke,
   Processor,
@@ -31,6 +34,7 @@ import { RetryBackoff } from './retry-backoff';
 import { UnknownSubscriptionError } from './unknown-subscription.error';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
+import { Clock, DateClock } from '@market-miam/common';
 
 class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
@@ -66,6 +70,10 @@ class FakeProjection implements Projection {
     this.finish();
   }
 
+  failOn(streamId: string): void {
+    this.recorded.failOn(streamId);
+  }
+
   eventTypes(): string[] {
     return this.recorded.eventTypes();
   }
@@ -92,6 +100,8 @@ const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
 const backoff = new RetryBackoff();
 
+const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1000);
+
 @CheckpointedProcessor('side-effect')
 class SideEffectProcessor implements Processor {
   private readonly effects = new FakeEventHandler(['Thing']);
@@ -104,8 +114,16 @@ class SideEffectProcessor implements Processor {
     return this.effects.handle(event);
   }
 
+  failOn(streamId: string): void {
+    this.effects.failOn(streamId);
+  }
+
   handled(): StoredEvent[] {
     return this.effects.handled();
+  }
+
+  handledStreams(): string[] {
+    return this.handled().map(({ streamId }) => streamId);
   }
 }
 
@@ -197,6 +215,7 @@ class RunningSubscriptions {
       logger = new FakeLogger(),
       checkpoints = new InMemoryCheckpoints(store),
       checkpointFactory = (name) => checkpoints.named(name),
+      failedEvents = new InMemoryFailedEvents(),
     }: Options & { checkpoints?: InMemoryCheckpoints },
   ): Promise<RunningSubscriptions> {
     const readCheckpoints = new SpyCheckpoints(checkpoints);
@@ -210,6 +229,9 @@ class RunningSubscriptions {
         { provide: PollSchedule, useValue: schedule({ store, readCheckpoints }) },
         { provide: Logger, useValue: logger },
         { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
+        { provide: FailedEvents, useValue: failedEvents },
+        { provide: Outages, useValue: new Outages() },
+        { provide: Clock, useValue: new DateClock() },
       ],
     }).compile();
     const app = moduleRef.createNestApplication();
@@ -283,6 +305,7 @@ interface Options {
   consumers?: Consumer[];
   logger?: FakeLogger;
   checkpointFactory?: (name: string) => Checkpoint;
+  failedEvents?: InMemoryFailedEvents;
 }
 
 describe('Subscriptions', () => {
@@ -462,6 +485,33 @@ describe('Subscriptions', () => {
 
     await running.waitFor(backoff.after(1) + 1);
     expect(running.projection().handledPositions()).toEqual([1]);
+  });
+
+  it("sets a processor's failing event aside after seven tries, about a minute, and handles the next vendor's", async () => {
+    const failedEvents = new InMemoryFailedEvents();
+    const running = await RunningSubscriptions.pokedByTheStore({ consumers: [SideEffectProcessor], failedEvents });
+    const processor = running.consumer(SideEffectProcessor);
+    processor.failOn('marie');
+    await running.store.append('marie', [thing()], 0);
+    await running.store.append('paul', [thing()], 0);
+
+    await running.waitFor(A_MINUTE_OF_TRIES);
+
+    expect(failedEvents.positions()).toEqual([1]);
+    expect(processor.handledStreams()).toEqual(['paul']);
+  });
+
+  it("never sets a projection's failing event aside: its view waits for the fix", async () => {
+    const failedEvents = new InMemoryFailedEvents();
+    const running = await RunningSubscriptions.pokedByTheStore({ failedEvents });
+    running.projection().failOn('marie');
+    await running.store.append('marie', [thing()], 0);
+    await running.store.append('paul', [thing()], 0);
+
+    await running.waitFor(A_MINUTE_OF_TRIES);
+
+    expect(failedEvents.positions()).toEqual([]);
+    expect(running.projection().handledPositions()).toEqual([]);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {

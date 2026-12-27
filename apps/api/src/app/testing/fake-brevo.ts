@@ -27,6 +27,7 @@ export class FakeBrevo {
   private readonly idempotencyKeys = new Set<string>();
   private everyCallAnswered?: number;
   private creditsLeft = true;
+  private readonly refusedAddresses = new Set<string>();
 
   async start(): Promise<string> {
     this.server = createServer((req, res) => void this.handle(req, res));
@@ -42,6 +43,10 @@ export class FakeBrevo {
     return [...this.delivered];
   }
 
+  recipients(): string[] {
+    return this.delivered.flatMap(({ to }) => to.map(({ email }) => email));
+  }
+
   answerEveryCallWith(status: number): void {
     this.everyCallAnswered = status;
   }
@@ -54,8 +59,16 @@ export class FakeBrevo {
     this.everyCallAnswered = undefined;
   }
 
+  refuseAddress(email: string): void {
+    this.refusedAddresses.add(email);
+  }
+
   runOutOfCredits(): void {
     this.creditsLeft = false;
+  }
+
+  addCredits(): void {
+    this.creditsLeft = true;
   }
 
   private async handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
@@ -73,6 +86,9 @@ export class FakeBrevo {
       return this.answer(res, 400, { code: 'not_enough_credits', message: 'Not enough credits' });
     }
     const send = JSON.parse(body) as BrevoSend;
+    if (send.to.some(({ email }) => this.refusedAddresses.has(email))) {
+      return this.answer(res, 400, { code: 'invalid_parameter', message: 'email is not valid in to' });
+    }
     const idempotencyKey = send.headers?.['idempotencyKey'];
     if (idempotencyKey !== undefined && this.idempotencyKeys.has(idempotencyKey)) {
       return this.answer(res, 400, { code: 'duplicate_parameter', message: 'Email for the idempotency key has already been processed' });

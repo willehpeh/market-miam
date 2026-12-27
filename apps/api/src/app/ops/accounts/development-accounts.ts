@@ -11,7 +11,7 @@ export class DevelopmentAccounts implements Accounts {
     return Promise.resolve([{ email: this.address.value(), vendorId: DEV_FALLBACK_VENDOR_ID }]);
   }
 
-  contains(address: SignInAddress): Promise<boolean> {
+  anySignsInAt(address: SignInAddress): Promise<boolean> {
     return Promise.resolve(address.equals(this.address));
   }
 }

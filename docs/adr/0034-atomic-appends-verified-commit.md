@@ -48,3 +48,9 @@ Rejected:
   SQL, and there is nothing to persist.
 - The defect's original shape — a dropped promise — is also guarded statically:
   `@typescript-eslint/no-floating-promises` runs workspace-wide (#23).
+
+## Amendment (2026-12-26): a rollback must be answered too
+
+A `ROLLBACK` queued behind a query that timed out times out in turn and is never sent, so the transaction stays open.
+`PostgresUnitOfWork` then hands the pool the error, which closes the connection. Returned, it kept the append lock
+(ADR 0028) and later writes on it reported success before being lost.

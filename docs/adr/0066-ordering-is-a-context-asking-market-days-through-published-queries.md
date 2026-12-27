@@ -47,7 +47,7 @@ outbox, which is the log again. The question reopens with the first of:
 - notice lag that splitting the processor by account does not cure (ADR 0067);
 - delayed work that a polled deadline cannot carry, where a queue inside Postgres, whose enqueues
   commit with the append (ADR 0035), comes before a broker;
-- per-event dead-lettering, already deferred until the first poison event.
+- per-event dead-lettering, deferred then until the first poison event, and built since (ADR 0082).
 
 ## Consequences
 

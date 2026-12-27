@@ -84,3 +84,13 @@ its silence.
   work that legitimately holds a pool connection longer — a bulk backfill,
   or a rebuild that stops batching at 100 — must revisit the 10s, or it
   turns a slow query into a retry storm.
+
+## Amendment (2026-12-26): idle transactions end, lost connections don't stop the api
+
+`idle_in_transaction_session_timeout: 60_000` joins the pool's settings: Postgres ends a transaction left idle, which
+frees the append lock (ADR 0028) that an abandoned one would keep. Server-side is right here: the connection it closes
+is the one nobody is using. Sixty seconds is longer than a handler's outside calls, each stopped after ten.
+
+Ending a connection makes node-postgres emit an error, which stops the process when nothing listens. So
+`PostgresUnitOfWork` listens during a transaction, whose next query fails, and the pool logs the loss of an unused
+connection. A database restart no longer stops the api either.

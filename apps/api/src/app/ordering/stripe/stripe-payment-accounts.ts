@@ -19,6 +19,7 @@ import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { StripeApi } from './stripe-api';
+import { StripeRefusal } from './stripe-refusal';
 import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
@@ -26,10 +27,6 @@ import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by
 const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
 const PREPARED_DISHES = 'Plats préparés vendus sur les marchés, commandés en ligne et retirés au stand.';
 const CATERER = '5811';
-
-const TOKEN_ERRORS = ['token_expired', 'token_already_used'];
-
-type StripeError = { error: { code: string } };
 
 type StripeInvalidFields = { error: { invalid_fields?: { field: string }[] } };
 
@@ -57,8 +54,8 @@ export class StripePaymentAccounts implements PaymentAccounts {
     if (response.ok) {
       return 'created';
     }
-    const { error } = (await response.json()) as StripeError;
-    return TOKEN_ERRORS.includes(error.code) && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
+    const tokenIsSpent = (await StripeRefusal.readFrom(response)).hasCode('token_expired', 'token_already_used');
+    return tokenIsSpent && (await this.anyAccountMadeFor(registrationId)) ? 'created' : 'refused';
   }
 
   async onboardingLinkFor(accountId: PaymentAccountId, { returnAddress, refreshAddress }: Onboarding): Promise<Url> {
@@ -89,7 +86,7 @@ export class StripePaymentAccounts implements PaymentAccounts {
   }
 
   async read(accountId: PaymentAccountId): Promise<PaymentAccountReading> {
-    const response = await this.stripe.get(`v2/core/accounts/${accountId.value()}?include=configuration.merchant&include=requirements`);
+    const response = await this.stripe.getAccount(accountId);
     if (!response.ok) {
       const answer = await response.text();
       if (this.refusesTheIdAsNoAccounts(response.status, answer)) {

@@ -9,13 +9,18 @@ import {
   checkpointMetadata,
   EventHandler,
   Events,
+  FailedEvents,
   InMemoryCheckpoint,
   Lineage,
+  Outages,
   PollingSubscription,
   Projection,
+  StoredEvent,
   Subscription,
+  Tries,
   UnitOfWork
 } from '@market-miam/event-sourcing';
+import { Clock } from '@market-miam/common';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
@@ -30,8 +35,11 @@ import { UnknownSubscriptionError } from './unknown-subscription.error';
 export const CHECKPOINT_FACTORY = Symbol('CHECKPOINT_FACTORY');
 export type CheckpointFactory = (name: string) => Checkpoint;
 
+const TRIES_BEFORE_SETTING_ASIDE = 7;
+
 interface ConsumerShape {
   readonly name: string;
+  readonly driven: EventHandler;
   readonly checkpoint: Checkpoint;
   readonly subscription: Subscription;
 }
@@ -73,6 +81,9 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     // Required, not optional: every profile must state its wake policy. A module
     // that forgets fails at boot instead of silently never polling.
     private readonly schedule: PollSchedule,
+    private readonly failedEvents: FailedEvents,
+    private readonly outages: Outages,
+    private readonly clock: Clock,
     @Optional() @Inject(CHECKPOINT_FACTORY) private readonly checkpointFor: CheckpointFactory = (name) => new InMemoryCheckpoint(name),
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
@@ -143,6 +154,14 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     await this.pollDirectly(consumer);
   }
 
+  async handleAgain(name: string, event: StoredEvent): Promise<void> {
+    const consumer = this.consumers.find((candidate) => candidate.name === name);
+    if (!consumer) {
+      throw new UnknownSubscriptionError(name);
+    }
+    await consumer.driven.handle(event);
+  }
+
   private buildConsumers(): CheckpointedConsumer[] {
     const checkpoints = new Set<string>();
     return this.handlers().map(({ handler, name, kind }): CheckpointedConsumer => {
@@ -157,13 +176,23 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         unitOfWork: this.unitOfWork,
         name,
         spanMetadata,
+        tries: kind === 'processor' ? this.triesOf(name) : Tries.unlimited(),
       });
-      const shape = { name, checkpoint, subscription };
+      const shape = { name, driven, checkpoint, subscription };
       // Sound: only @CheckpointedProjection stamps kind 'projection', and its
       // signature only accepts classes implementing Projection.
       return kind === 'projection'
         ? { ...shape, kind, handler: handler as Projection }
         : { ...shape, kind, handler };
+    });
+  }
+
+  private triesOf(processor: string): Tries {
+    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, {
+      processor,
+      failedEvents: this.failedEvents,
+      outages: this.outages,
+      clock: this.clock,
     });
   }
 
@@ -210,10 +239,9 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       );
     }).pipe(
       // ponytail: exponential backoff, capped, reset once a poll succeeds. Infinite
-      // retries are deliberate — a transient store outage should recover, not kill
-      // the consumer. A poison event (handler throws on the same event every time)
-      // still replays forever; skipping it needs per-event dead-lettering inside
-      // poll(), which is a durable-store concern — deferred until Postgres.
+      // retries are deliberate — an outage should recover, not kill the consumer. A
+      // processor's event that fails for any other reason is set aside on its last try,
+      // inside poll(), so this retry then finds the poll succeeding.
       // A checkpoint conflict is not a failure: it means a concurrent writer — a
       // rebuild's reset, or another instance during a deploy overlap — owns the
       // position this poll expected. The retry re-reads and continues from wherever

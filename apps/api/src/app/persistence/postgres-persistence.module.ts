@@ -1,10 +1,12 @@
-import { Global, Module, OnApplicationShutdown } from '@nestjs/common';
+import { Global, Logger, Module, OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client, Pool } from 'pg';
 import {
   Checkpoints,
   DataEncryptionKeyStore,
+  FailedEvents,
   PostgresCheckpoint,
+  PostgresFailedEvents,
   PostgresCheckpoints,
   PostgresDataEncryptionKeyStore,
   PostgresEventStore,
@@ -64,8 +66,8 @@ import { Migrations } from '../database/migrations';
 
 const pool = {
   provide: Pool,
-  useFactory: (config: ConfigService) =>
-    new Pool({
+  useFactory: (config: ConfigService) => {
+    const connections = new Pool({
       connectionString: config.getOrThrow<string>('DATABASE_CONNECTION_STRING'),
       // ponytail: explicit, sized under the DB connection cap. Steady state per api
       // instance ≈ max + 1 (the dedicated LISTEN client); migrate-on-boot adds one
@@ -94,7 +96,11 @@ const pool = {
       // Acquisition only, so it complements the above rather than replacing it; kept
       // under it so the two cannot stack into one long stall.
       connectionTimeoutMillis: 5_000,
-    }),
+      idle_in_transaction_session_timeout: 60_000,
+    });
+    connections.on('error', ({ message }) => new Logger('Postgres').error(`Unused connection lost: ${message}`));
+    return connections;
+  },
   inject: [ConfigService],
 };
 
@@ -242,6 +248,7 @@ const views = [
       useFactory: (uow: PostgresUnitOfWork) => (name: string) => new PostgresCheckpoint(uow, name),
       inject: [PostgresUnitOfWork],
     },
+    { provide: FailedEvents, useFactory: (uow: PostgresUnitOfWork) => new PostgresFailedEvents(uow), inject: [PostgresUnitOfWork] },
     ...notifications,
     ...views,
     Migrations,
@@ -253,6 +260,7 @@ const views = [
     UnitOfWork,
     PollSchedule,
     CHECKPOINT_FACTORY,
+    FailedEvents,
     VendorStorefrontViews,
     VendorStorefrontViewStore,
     VendorLegalIdentityViews,

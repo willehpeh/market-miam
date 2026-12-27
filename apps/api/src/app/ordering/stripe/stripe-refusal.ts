@@ -14,6 +14,14 @@ export class StripeRefusal {
     return new StripeRefusal(response.status, (await response.json()) as StripeAnswer);
   }
 
+  hasCode(...codes: string[]): boolean {
+    return codes.includes(this.answer.error.code ?? '');
+  }
+
+  asError(refusal: (code?: string) => Error): Error {
+    return refusal(this.answer.error.code);
+  }
+
   recordAs(name: string, slug: string, about: Attributes): void {
     tracer
       .startSpan(name, {

@@ -17,6 +17,7 @@ import { StripeApi } from './stripe-api';
 import { StripePaymentAccounts } from './stripe-payment-accounts';
 import { AccountReadRefusedByStripeError } from './account-read-refused-by-stripe.error';
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
+import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
@@ -54,6 +55,10 @@ describe('StripePaymentAccounts on FakeStripe', () => {
     stripe.answerEveryCallWith(404);
 
     await expect(accounts.read(new PaymentAccountId('acct_unknown'))).rejects.toThrow(AccountReadRefusedByStripeError);
+  });
+
+  it("having no access to a vendor's account is not taken for a refusal of the platform key", async () => {
+    await expect(accounts.read(new PaymentAccountId('acct_without_access'))).rejects.toThrow(AccountReadRefusedByStripeError);
   });
 
   it('throws when Stripe refuses an onboarding link, which only a bug could cause', async () => {
@@ -110,11 +115,18 @@ describe('StripePaymentAccounts on FakeStripe', () => {
       .rejects.toThrow(PaymentAccountsUnreachableError);
   });
 
-  it.each([401, 403])('never fails a registration over Stripe answering %i to our key, a fault of ours', async (status) => {
+  it.each([401, 403])("a refusal of the platform key, a %i, is not taken for a refusal of the vendor's registration", async (status) => {
     stripe.answerEveryCallWith(status);
 
     await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
-      .rejects.toThrow(`Stripe refused our key: ${status}`);
+      .rejects.toThrow(KeyRefusedByStripeError);
+  });
+
+  it("the platform key lacking a permission is not taken for a refusal of the vendor's registration", async () => {
+    stripe.takePermissionFromKey();
+
+    await expect(accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId('registration-1'), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: STOREFRONT_HOME }))
+      .rejects.toThrow(KeyRefusedByStripeError);
   });
 
   describe('once the registration\'s token has expired, its hour over', () => {

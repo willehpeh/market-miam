@@ -13,7 +13,8 @@ leaves a short note for the next session, deleted once read.
 As of 2026-12-26. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
 urgent blocks it, or loses money or data once it happens. An item is cited by its name, since numbers move.
 
-* next: the messages below sent, and *a timed-out append* built (`docs/ORDERING-PLAN.md`, ADRs 0066–0078)
+* next: the messages below sent, and *One vendor's failing event no longer stopping every vendor* built
+  (`docs/ORDERING-PLAN.md`, ADRs 0066–0078)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (*the swap to live keys*); assigning a subdomain is live once `api` and `admin-frontend`
   are deployed by hand on Render (`docs/ADMIN-PLAN.md`)
@@ -26,8 +27,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To send now, the replies taking longest**
 
-1. the lawyer — brief ready to send, 21 questions, once the vendors' privacy page it copies (annex 3) is live with the
-   backups' delay; no Market Miam text has been reviewed, so E1 asks for all of them
+1. the lawyer — brief ready to send, 21 questions; no Market Miam text has been reviewed, so E1 asks for all of them
    (`docs/ordering-board/avocat.html`)
 2. the accountant — brief ready to send, 10 questions, K7 confirming the VAT rates the vendor app offers, K8 the
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
@@ -42,50 +42,42 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. A timed-out append destroying its connection: past `query_timeout` twice, its `ROLLBACK` is dropped and
-   `PostgresUnitOfWork` returns the connection to the pool with its transaction open, which can keep the append lock
-   and lose later writes that reported success (reproduced on Postgres 16, 2026-12-26). Proposed:
-   `client.release(error)` when the rollback fails, and `idle_in_transaction_session_timeout` on the database role
-6. Auth0's calls given a timeout, as Stripe's have: they have none, and run inside a processor's transaction (found
-   2026-12-26, read from the code)
-7. One vendor's failing event no longer stopping every vendor: `StripeApi` throws on any 403, which Stripe also
-   answers for an account the platform can't reach, so one such capture blocks all later ones; the outage of
-   2026-12-21 had the same shape. Proposed: `account_invalid` recorded as a refusal, then dead-lettering, whose
-   trigger, the first poison event, is met (`docs/O11Y-PLAN.md`)
-8. A watchdog for the order deadlines: the health route pages for processors only, not for a stuck `unanswered-orders`
-   or `uncollected-orders` nor for a failed sweep, and one order that throws ends both sweeps' run (found 2026-12-26,
-   read from the code). Proposed: each order isolated, the sweeps and both projections on the health route
-9. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
+5. A watchdog for the order deadlines: the health route says nothing of a failed sweep, and one order that throws ends
+   both sweeps' run (found 2026-12-26, read from the code). Proposed: each order isolated, the sweeps on the health
+   route; a stuck `unanswered-orders` or `uncollected-orders` projection already turns it to 503 (ADR 0082)
+6. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
    own
 
 **Last, just before the swap**
 
-10. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
-    landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
-    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
-    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
-    vendor's devices and told to the customer; the other screens' 640 px cap
-11. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
-    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-12. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+7. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+   landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
+   small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
+   iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
+   vendor's devices and told to the customer; the other screens' 640 px cap
+8. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
+9. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-13. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+10. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+    aside* to see in production, its wording to read
+11. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-14. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+12. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
     article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
     database
-15. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+13. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-16. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+14. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-17. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
+15. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
     shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
     (`docs/STRUCTURE-REVIEW.md`)
-18. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+16. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
@@ -100,36 +92,56 @@ No account takes live payments before the vendor's CGV page and the customers' p
    its checkpoint and a change reported at boot. Before the next new processor or added event type
 3. one event that can't be decrypted stopping all 26 consumers: a subscription loading only its own event types, an
    event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
-4. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+4. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
+   until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
+5. outside calls made before the transaction, not inside it: eleven processors call Stripe, Brevo or Auth0 while
+   `PollingSubscription` keeps their transaction open and a connection taken, though no rollback can undo the call.
+   Each split in two, the call first, then a short transaction for its result and the checkpoint; a failure between
+   the two repeats the call, as today, so each needs its idempotency key (found 2026-12-26). After the subscriptions'
+   own pool
+6. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
+   emails an order, and the collection codes past it come late or never. Starter's 5,000 a month is about 1,250 orders
+   with no daily limit (Brevo's help pages, 2026-12-26). Before a second vendor, or a day likely to pass 50 orders
+7. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-5. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+8. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-6. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
+9. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-7. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
-   the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
-   a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
-   without a reload
-8. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
-   *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-9. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
-   countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
-   server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-10. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+10. *Run again* after a repaired refusal, checked on Stripe's sandbox: Stripe keeps a v1 call's first answer for 24
+    hours under its idempotency key, errors included, so a run within a day may get the old refusal back.
+    `account_invalid` came back without its key in the sandbox, so it seems not to be kept; no repaired account was
+    tried (found 2026-12-26). Before the first live account
+11. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
+    orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
+    sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
+    permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
+    first, a notice, a checkout or a capture. Until then the notice is set aside and dismissed by hand
+    (ADR 0082), Stripe's `403 forbidden` on reading an account counting as a try (found 2026-12-26)
+12. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+    the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
+    a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
+    without a reload
+13. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+    *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
+14. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+    countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
+    server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
+15. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-11. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+16. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-12. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+17. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-13. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+18. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-14. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+19. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-15. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+20. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
 
 ## Nice to have
@@ -219,6 +231,8 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 13. the event model's defaults confirmed, `tools/event-model/story.mjs`'s order first (`docs/EVENT-MODEL-PLAN.md`)
 14. held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
     `webpack-dev-server` 6, until `@nx/webpack` does
+15. the api's build warning that `CloudinarySignedUpload` is not exported from `signed-uploads`: a type imported as a
+    value in `fake-signed-uploads.ts`; the build succeeds (seen 2026-12-27)
 
 ## Held for a trigger
 
@@ -257,6 +271,9 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 
 **Event sourcing**
 
+* a larger Postgres plan, `basic-1gb` at $19 a month against $6 — when real orders arrive or a storefront read passes
+  500 ms again: since the pool of 26 December none did, the slowest 197 ms, and the database uses a fifth of its
+  256 MB; about 4% of SELECTs still take 60 ms or more, the database's own (measured 2026-12-27)
 * growth: the stream counted at each append, and every stream replayed whole, without snapshots — when load or append
   times climb in Honeycomb; the longest stream loaded had 50 events (`docs/findings/`, M6)
 * `withdraws-held-orders` reading `unanswered-orders`, which may lag, an order missed there left to expire: acceptable

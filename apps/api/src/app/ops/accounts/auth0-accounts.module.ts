@@ -1,14 +1,15 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Outages } from '@market-miam/event-sourcing';
 import { VendorAccounts } from '@market-miam/vendors';
 import { Accounts } from './accounts';
 import { Auth0Accounts } from './auth0-accounts';
 import { Auth0ManagementApi } from './auth0-management-api';
 import { Auth0VendorAccounts } from './auth0-vendor-accounts';
+import { Auth0UnreachableError } from './auth0-unreachable.error';
 import { Auth0Users } from './auth0-users';
+import { KeyRefusedByAuth0Error } from './key-refused-by-auth0.error';
 
-// The identity provider outside development: the Auth0 tenant, through one Management API
-// client, so the account list and the invitation processor share its metered token.
 @Global()
 @Module({
   providers: [
@@ -28,4 +29,10 @@ import { Auth0Users } from './auth0-users';
   ],
   exports: [Accounts, VendorAccounts],
 })
-export class Auth0AccountsModule {}
+export class Auth0AccountsModule implements OnModuleInit {
+  constructor(private readonly outages: Outages) {}
+
+  onModuleInit(): void {
+    this.outages.add(Auth0UnreachableError, KeyRefusedByAuth0Error);
+  }
+}

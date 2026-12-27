@@ -5,10 +5,12 @@ import {
   ApplicationEventStore,
   CommandGateway,
   DataEncryptionKeyStore,
+  DataEncryptionKeyStoreUnreachableError,
   Events,
   EventStore,
   KeyScopes,
   Lineage,
+  Outages,
   PersonalDataEncryption,
   PersonalDataFields,
   QueryGateway,
@@ -16,16 +18,19 @@ import {
   SubjectKeys,
 } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY, VendorScopedEvents } from '@market-miam/shared-kernel';
+import { ClockModule } from '../clock.module';
 import { LineageModule } from '../lineage/lineage.module';
 import { TracingCommandGateway } from './tracing/command-gateway';
 import { spanMetadata } from './tracing/span-metadata';
 import { TracingQueryGateway } from './tracing/query-gateway';
+import { EventsSetAside } from './events-set-aside';
+import { PERSISTED_EVENTS } from './persisted-events';
 import { Subscriptions } from './subscriptions';
 import { HealthController } from './health.controller';
 
 // The leaf adapter ApplicationEventStore wraps. One token for "whatever store the
 // profile plugs in", so the wrapping stays written once instead of once per profile.
-export const PERSISTED_EVENTS = Symbol('PERSISTED_EVENTS');
+export { PERSISTED_EVENTS } from './persisted-events';
 
 export interface PersonalDataLayer {
   imports?: ModuleMetadata['imports'];
@@ -44,7 +49,7 @@ export class EventSourcingModule {
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule, ...layers.flatMap((layer) => layer.imports ?? [])],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       controllers: [HealthController],
       providers: [
         ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
@@ -69,11 +74,13 @@ export class EventSourcingModule {
         { provide: CommandGateway, useExisting: TracingCommandGateway },
         TracingQueryGateway,
         { provide: QueryGateway, useExisting: TracingQueryGateway },
+        { provide: Outages, useFactory: () => Outages.of(DataEncryptionKeyStoreUnreachableError) },
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,
+        EventsSetAside,
       ],
-      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions],
+      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages, EventsSetAside],
     };
   }
 }

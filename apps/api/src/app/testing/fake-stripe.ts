@@ -157,9 +157,11 @@ export class FakeStripe {
   private readonly replies = new Map<string, { status: number; body: unknown }>();
   private lastToken = 0;
   private everyCallAnswered?: number;
+  private keyLacksPermission = false;
   private delayMs = 0;
   private tokensExpired = false;
   private readonly expiredTokens = new Set<string>();
+  private readonly accountsWithoutAccess = new Set<string>();
   private delivery?: StripeDelivery;
   private readonly notices: FakeNotice[] = [];
 
@@ -223,6 +225,18 @@ export class FakeStripe {
     this.everyCallAnswered = status;
   }
 
+  loseAccessTo(accountId: string): void {
+    this.accountsWithoutAccess.add(accountId);
+  }
+
+  regainAccessTo(accountId: string): void {
+    this.accountsWithoutAccess.delete(accountId);
+  }
+
+  takePermissionFromKey(): void {
+    this.keyLacksPermission = true;
+  }
+
   goUnreachable(): void {
     this.everyCallAnswered = 503;
   }
@@ -279,6 +293,10 @@ export class FakeStripe {
 
   releasedHoldsOn(accountId: string): string[] {
     return [...this.pages.values()].filter((page) => page.account === accountId && page.paymentStatus === 'canceled').map((page) => page.paymentIntent ?? '');
+  }
+
+  capturedPayments(): string[] {
+    return [...this.pages.values()].flatMap(({ paymentIntent, paymentStatus }) => (paymentIntent && paymentStatus === 'succeeded' ? [paymentIntent] : []));
   }
 
   refundOf(paymentId: string): string {
@@ -357,6 +375,19 @@ export class FakeStripe {
     }
     if (this.everyCallAnswered) {
       return send(res, this.everyCallAnswered, { error: { type: 'api_error', message: 'Stripe could not answer.' } });
+    }
+    if (this.keyLacksPermission) {
+      return send(res, 403, { error: { code: 'forbidden', message: 'Permission denied. The API key does not have the correct permissions for this call.' } });
+    }
+    const connected = String(req.headers['stripe-context'] ?? req.headers['stripe-account']);
+    if (this.accountsWithoutAccess.has(connected)) {
+      return send(res, 403, {
+        error: {
+          type: 'api_error',
+          code: 'account_invalid',
+          message: `The provided key does not have access to account '${connected}' (or that account does not exist). Application access may have been revoked.`,
+        },
+      });
     }
     if (req.method === 'POST' && url.pathname === '/v2/core/accounts') {
       const key = req.headers['idempotency-key'];

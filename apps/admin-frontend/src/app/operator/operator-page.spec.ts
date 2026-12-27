@@ -5,6 +5,8 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
+import { EventSetAside } from '../events-set-aside/events-set-aside';
+import { FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
 import { OperatorPageObject } from './operator-page.page-object';
 
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };
@@ -18,6 +20,7 @@ describe('OperatorPage', () => {
   let erasures: FakeErasureFacade;
   let assignments: FakeAssignmentFacade;
   let alarms: FakeAlarmsFacade;
+  let eventsSetAside: FakeEventsSetAsideFacade;
 
   beforeEach(() => {
     auth = new FakeAuthFacade();
@@ -26,10 +29,11 @@ describe('OperatorPage', () => {
     erasures = new FakeErasureFacade(accounts);
     assignments = new FakeAssignmentFacade(accounts);
     alarms = new FakeAlarmsFacade();
+    eventsSetAside = new FakeEventsSetAsideFacade();
   });
 
   function open(): Promise<OperatorPageObject> {
-    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments, alarms });
+    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments, alarms, eventsSetAside });
   }
 
   async function signedIn(): Promise<OperatorPageObject> {
@@ -388,6 +392,117 @@ describe('OperatorPage', () => {
       const page = await signedIn();
 
       expect(page.queryAlarmsSection()).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the events set aside', () => {
+    const CAPTURE: EventSetAside = {
+      processor: 'captures-payments',
+      position: 412,
+      tries: 7,
+      setAsideAt: '2026-12-27T09:00:00.000Z',
+      error: { type: 'CaptureRefusedError', code: 'payment_intent_unexpected_state' },
+      eventType: 'OrderAccepted',
+      vendorId: 'acme-bakery',
+    };
+    const NOTICE: EventSetAside = {
+      processor: 'checks-payment-accounts',
+      position: 498,
+      tries: 8,
+      setAsideAt: '2026-12-27T10:30:00.000Z',
+      error: { type: 'AccountReadRefusedByStripeError' },
+      eventType: 'PaymentAccountUpdateDetected',
+    };
+
+    async function signedInWithEventsSetAside(): Promise<OperatorPageObject> {
+      const page = await signedIn();
+      eventsSetAside.load();
+      return page.detectChanges();
+    }
+
+    it('lists each event set aside with its processor, its event, its vendor when it has one, its tries and its error', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      const page = await signedInWithEventsSetAside();
+
+      const [capture, notice] = page.eventsSetAside();
+      expect(page.eventsSetAside()).toHaveLength(2);
+      for (const fact of ['captures-payments', 'OrderAccepted', 'acme-bakery', '7', 'CaptureRefusedError', 'payment_intent_unexpected_state']) {
+        expect(capture).toContain(fact);
+      }
+      for (const fact of ['checks-payment-accounts', 'PaymentAccountUpdateDetected', '8', 'AccountReadRefusedByStripeError']) {
+        expect(notice).toContain(fact);
+      }
+    });
+
+    it('asks to run again the event whose Run again is pressed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      (await signedInWithEventsSetAside()).runAgain(NOTICE);
+
+      expect(eventsSetAside.ranAgain()).toEqual([NOTICE]);
+    });
+
+    it('asks to dismiss the event whose Dismiss is pressed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      (await signedInWithEventsSetAside()).dismiss(CAPTURE);
+
+      expect(eventsSetAside.dismissed()).toEqual([CAPTURE]);
+    });
+
+    it('lets no one press Run again or Dismiss while one of them is in flight', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+      const page = await signedInWithEventsSetAside();
+      eventsSetAside.answerLater();
+
+      page.runAgain(CAPTURE);
+
+      for (const button of [page.runAgainButton(CAPTURE), page.dismissButton(CAPTURE), page.runAgainButton(NOTICE), page.dismissButton(NOTICE)]) {
+        expect(button).toBeDisabled();
+      }
+    });
+
+    it('says so while no event is set aside', async () => {
+      const page = await signedInWithEventsSetAside();
+
+      expect(page.eventsSetAside()).toEqual([]);
+      expect(within(page.eventsSetAsideSection()).getByRole('status')).toBeInTheDocument();
+    });
+
+    it('says it is loading the events set aside', async () => {
+      eventsSetAside.answerLater();
+
+      const page = await signedInWithEventsSetAside();
+
+      expect(within(page.eventsSetAsideSection()).getByText('Loading', { exact: false })).toBeInTheDocument();
+    });
+
+    it('says so when the events set aside could not be loaded', async () => {
+      eventsSetAside.goUnreachable();
+
+      const page = await signedInWithEventsSetAside();
+
+      expect(within(page.eventsSetAsideSection()).getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('says, on its row, which event could not be run again or dismissed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+      eventsSetAside.failActions();
+
+      const page = (await signedInWithEventsSetAside()).dismiss(NOTICE);
+
+      const [capture, notice] = within(page.eventsSetAsideSection()).getAllByRole('listitem');
+      expect(within(notice).getByRole('alert')).toBeInTheDocument();
+      expect(within(capture).queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('offers no events set aside to a sign-in the API refused', async () => {
+      accounts.refuseTheSignIn();
+
+      const page = await signedIn();
+
+      expect(page.queryEventsSetAsideSection()).not.toBeInTheDocument();
     });
   });
 });

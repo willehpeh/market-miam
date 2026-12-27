@@ -167,3 +167,11 @@ Facts about Stripe that shaped the adapters and `FakeStripe`, checked in the san
   finished and information asked for, which take an account onboarded by hand, and an account token expiring after
   its hour. Rejected: a scenario against the sandbox, whose clock can't move, whose webhooks need a public address
   and whose accounts can't be onboarded by the API.
+
+## Amendment (2026-12-27): a refused capture, release or refund fails
+
+A capture, a release or a refund Stripe refuses throws the port's `CaptureRefusedError`, `ReleaseRefusedError` or
+`RefundRefusedError`, with Stripe's code, where it ended the attempt on a trace; its processor's event is then set
+aside (ADR 0082). The contract refuses the capture of a released hold and the release of a taken payment, on the
+in-memory adapter, the HTTP fake and the sandbox (checked 2026-12-27); a repeat under the same key still answers as
+the first did. The `capture refused`, `release refused` and `refund refused` spans are gone.
