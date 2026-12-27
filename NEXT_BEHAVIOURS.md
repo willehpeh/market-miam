@@ -276,6 +276,10 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   256 MB; about 4% of SELECTs still take 60 ms or more, the database's own (measured 2026-12-27)
 * growth: the stream counted at each append, and every stream replayed whole, without snapshots — when load or append
   times climb in Honeycomb; the longest stream loaded had 50 events (`docs/findings/`, M6)
+* the order deadlines as delayed jobs, one per order, in place of the sweeps: BullMQ on its PostgreSQL backend
+  (`@nestjs/bullmq`), whose maturity is unchecked — when a deadline needs better than a minute or one pass no longer
+  fits in a minute; for a second api instance alone, `@OnOneInstance` from `@nestjs/locks` on the sweeps is enough
+  (weighed 2026-12-27)
 * `withdraws-held-orders` reading `unanswered-orders`, which may lag, an order missed there left to expire: acceptable
   once *the watchdog* is done
 
