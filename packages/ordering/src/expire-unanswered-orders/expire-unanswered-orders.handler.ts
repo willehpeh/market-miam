@@ -17,7 +17,11 @@ export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnan
     const now = this.clock.now();
     const leftUnexpired: OrderLeftUnexpired[] = [];
     for (const order of await this.unanswered.pastAnswerBy(now)) {
-      await this.expire(order, now).catch((failure: unknown) => leftUnexpired.push({ orderId: order.orderId, failure }));
+      try {
+        await this.expire(order, now);
+      } catch (failure) {
+        leftUnexpired.push({ orderId: order.orderId, failure });
+      }
     }
     return leftUnexpired;
   }

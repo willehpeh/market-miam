@@ -2,16 +2,14 @@ import { Provider } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { ExpireUnansweredOrders } from '@market-miam/ordering';
-import { Cadence } from '../cadence';
-import { Sweep } from '../sweep';
-import { Sweeps } from '../sweeps';
+import { Cadence } from '../sweeps/cadence';
+import { Sweep } from '../sweeps/sweep';
+import { Sweeps } from '../sweeps/sweeps';
 
 export const UNANSWERED_ORDERS_SWEEP_TICKS = 'UNANSWERED_ORDERS_SWEEP_TICKS';
 
 const NAME = 'UnansweredOrdersSweep';
-const MINUTE_MS = 60 * 1000;
-
-const EVERY_MINUTE = Cadence.every(MINUTE_MS);
+const EVERY_MINUTE = Cadence.everyMinute();
 
 export const UnansweredOrdersSweep: Provider[] = [
   { provide: UNANSWERED_ORDERS_SWEEP_TICKS, useFactory: () => EVERY_MINUTE.ticks() },

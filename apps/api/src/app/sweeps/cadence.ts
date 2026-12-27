@@ -10,8 +10,16 @@ export class Cadence {
     private readonly firstPassAfterMs: number,
   ) {}
 
-  static every(intervalMs: number): Cadence {
-    return new Cadence(intervalMs, 0);
+  static everyMinute(): Cadence {
+    return new Cadence(MINUTE_MS, 0);
+  }
+
+  static hourly(): Cadence {
+    return new Cadence(60 * MINUTE_MS, 0);
+  }
+
+  static daily(): Cadence {
+    return new Cadence(24 * 60 * MINUTE_MS, 0);
   }
 
   startingAfter(delayMs: number): Cadence {

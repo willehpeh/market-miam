@@ -1,9 +1,9 @@
 import { Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { FailureStreaks } from './failure-streaks';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
-import { FailureCause } from '@market-miam/event-sourcing';
 import { exhaustMap, merge, Observable, Subject, switchMap, takeUntil } from 'rxjs';
+import { FailureCause } from '@market-miam/event-sourcing';
 import { Cadence } from './cadence';
+import { FailureStreaks } from './failure-streaks';
 
 const tracer = trace.getTracer('sweeps');
 
@@ -37,7 +37,6 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   onApplicationBootstrap(): void {
-    this.lastPassFinishedAt = Date.now();
     const retries = this.failedPasses.pipe(switchMap(() => this.cadence.retryAfterAFailedPass()));
     merge(this.ticks, retries)
       .pipe(

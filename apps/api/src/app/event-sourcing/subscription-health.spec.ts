@@ -25,7 +25,7 @@ import { registerSpanCapture } from '../testing/span-capture';
 import { CHECKPOINT_FACTORY, Subscriptions } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 import { HealthController } from './health.controller';
-import { Sweeps } from '../sweeps';
+import { Sweeps } from '../sweeps/sweeps';
 
 const exporter = registerSpanCapture();
 
