@@ -11,6 +11,10 @@ export class FailureStreaks {
     this.bySubject = new Map(subjects.map((subject) => [subject, (this.bySubject.get(subject) ?? 0) + 1]));
   }
 
+  of(subject: string): number {
+    return this.bySubject.get(subject) ?? 0;
+  }
+
   longest(): number {
     return Math.max(this.wholePasses, ...this.bySubject.values());
   }
