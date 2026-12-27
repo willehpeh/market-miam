@@ -72,4 +72,14 @@ describe("The operator's events set aside", () => {
     const { body } = await ops.eventsSetAside().expect(200);
     expect(body).toMatchObject([{ processor: OPENS_ACCOUNTS, position, tries: 8, error: { type: 'VendorAccountsUnreachableError' } }]);
   });
+
+  it('dismisses an event: it leaves the list and is never run', async () => {
+    const { position } = await anInvitationSetAside();
+    vendorAccounts.comeBack();
+
+    await ops.dismiss(OPENS_ACCOUNTS, position).expect(204);
+
+    await ops.eventsSetAside().expect(200, []);
+    expect(vendorAccounts.all()).toEqual([]);
+  });
 });
