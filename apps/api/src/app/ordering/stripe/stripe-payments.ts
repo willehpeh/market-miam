@@ -2,6 +2,7 @@ import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
   Amount,
+  CaptureRefusedError,
   Checkout,
   CheckoutId,
   CompletedCheckout,
@@ -15,6 +16,7 @@ import {
   Payments,
   RaisedDispute,
   RefundId,
+  ReleaseRefusedError,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
 import { CheckoutRefusedByStripeError } from './checkout-refused-by-stripe.error';
@@ -60,7 +62,9 @@ export class StripePayments implements Payments {
       idempotencyKey: `capture-${paymentId.value()}`,
       account: accountId.value(),
     });
-    await this.recordIfRefused('capture', response, accountId, paymentId);
+    if (!response.ok) {
+      throw new CaptureRefusedError(paymentId);
+    }
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -69,7 +73,9 @@ export class StripePayments implements Payments {
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
-    await this.recordIfRefused('release', response, accountId, paymentId);
+    if (!response.ok) {
+      throw new ReleaseRefusedError(paymentId);
+    }
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -118,7 +124,7 @@ export class StripePayments implements Payments {
     };
   }
 
-  private async recordIfRefused(move: 'capture' | 'release' | 'refund', response: Response, accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+  private async recordIfRefused(move: 'refund', response: Response, accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     if (!response.ok) {
       (await StripeRefusal.readFrom(response)).recordAs(`${move} refused`, `${move}-refused`, {
         'payment.id': paymentId.value(),

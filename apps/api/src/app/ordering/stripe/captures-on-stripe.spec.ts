@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DateClock, Url } from '@market-miam/common';
+import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, PollingSubscription, Tries } from '@market-miam/event-sourcing';
 import { CapturesPayments, OrderAccepted, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
 import { StripeCustomer } from '../../testing/stripe-customer';
+import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
@@ -26,7 +27,11 @@ describe('CapturesPayments on FakeStripe', () => {
     baseUrl = await stripe.start();
     payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
     events = new InMemoryEventStore();
-    captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
+    const outages = new Outages();
+    outages.add(PaymentsUnreachableError, KeyRefusedByStripeError);
+    captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
+      tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents: new InMemoryFailedEvents(), outages, clock: new DateClock() }),
+    });
   });
 
   afterEach(async () => {
@@ -52,8 +57,10 @@ describe('CapturesPayments on FakeStripe', () => {
     return events.append('orders', held.map(orderAccepted), 0);
   }
 
-  function capturesRun(): Promise<void> {
-    return captures.poll().catch(() => undefined);
+  async function capturesRun(times = 1): Promise<void> {
+    for (let run = 0; run < times; run++) {
+      await captures.poll().catch(() => undefined);
+    }
   }
 
   it("losing access to one vendor's Stripe account does not stop the other vendors' payments", async () => {
@@ -62,7 +69,7 @@ describe('CapturesPayments on FakeStripe', () => {
     stripe.loseAccessTo(ROSE);
 
     await acceptedInOrder(rosesPayment, odilesPayment);
-    await capturesRun();
+    await capturesRun(7);
 
     expect(stripe.capturedPayments()).toEqual([odilesPayment.paymentId]);
   });
