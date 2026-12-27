@@ -112,11 +112,18 @@ describe('A sweep', () => {
   });
 
   describe('whose passes fail on some orders', () => {
-    let failingAtEachPass: string[][];
+    const THE_WHOLE_PASS = 'the whole pass';
+    let failingAtEachPass: (string[] | typeof THE_WHOLE_PASS)[];
 
-    const sweepFailingOn = (...atEachPass: string[][]) => {
+    const sweepFailingOn = (...atEachPass: (string[] | typeof THE_WHOLE_PASS)[]) => {
       failingAtEachPass = atEachPass;
-      const work = async () => (failingAtEachPass.shift() ?? []).map((subject) => ({ subject, cause: new UnreadableBookError() }));
+      const work = async () => {
+        const failing = failingAtEachPass.shift() ?? [];
+        if (failing === THE_WHOLE_PASS) {
+          throw new Error('database unreachable');
+        }
+        return failing.map((subject) => ({ subject, cause: new UnreadableBookError() }));
+      };
       sweep = new Sweep('EveryMinute', EVERY_MINUTE, asyncScheduler, work);
       sweep.start();
     };
@@ -143,6 +150,24 @@ describe('A sweep', () => {
       await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('well');
+    });
+
+    it('stays well while whole passes fail every other minute: each pass that finishes tried every order due', async () => {
+      sweepFailingOn(
+        THE_WHOLE_PASS, ['order-a'], THE_WHOLE_PASS, ['order-b'], THE_WHOLE_PASS, ['order-c'], THE_WHOLE_PASS, ['order-d'], THE_WHOLE_PASS, ['order-e'],
+      );
+
+      await vi.advanceTimersByTimeAsync(9 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('well');
+    });
+
+    it('is failing once the same order has failed five tries in a row, a whole pass that failed between them being no try of it', async () => {
+      sweepFailingOn(['order-a'], THE_WHOLE_PASS, ['order-a'], THE_WHOLE_PASS, ['order-a'], THE_WHOLE_PASS, ['order-a'], THE_WHOLE_PASS, ['order-a']);
+
+      await vi.advanceTimersByTimeAsync(8 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('failing');
     });
 
     it('traces each order a pass failed on as an error, with the order, why, and how many passes in a row', async () => {
