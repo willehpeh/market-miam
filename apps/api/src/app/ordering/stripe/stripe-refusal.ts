@@ -18,6 +18,10 @@ export class StripeRefusal {
     return codes.includes(this.answer.error.code ?? '');
   }
 
+  as<Refusal>(refusal: (code?: string) => Refusal): Refusal {
+    return refusal(this.answer.error.code);
+  }
+
   recordAs(name: string, slug: string, about: Attributes): void {
     tracer
       .startSpan(name, {

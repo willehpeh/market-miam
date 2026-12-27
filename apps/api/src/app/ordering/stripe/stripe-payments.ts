@@ -16,6 +16,7 @@ import {
   Payments,
   RaisedDispute,
   RefundId,
+  RefundRefusedError,
   ReleaseRefusedError,
 } from '@market-miam/ordering';
 import { CheckoutNotFoundAtStripeError } from './checkout-not-found-at-stripe.error';
@@ -62,9 +63,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `capture-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      throw new CaptureRefusedError(paymentId);
-    }
+    await this.throwIfRefused(response, (code) => new CaptureRefusedError(paymentId, code));
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -73,9 +72,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
-    if (!response.ok) {
-      throw new ReleaseRefusedError(paymentId);
-    }
+    await this.throwIfRefused(response, (code) => new ReleaseRefusedError(paymentId, code));
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
@@ -84,7 +81,7 @@ export class StripePayments implements Payments {
       idempotencyKey: `refund-${paymentId.value()}`,
       account: accountId.value(),
     });
-    await this.recordIfRefused('refund', response, accountId, paymentId);
+    await this.throwIfRefused(response, (code) => new RefundRefusedError(paymentId, code));
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -124,12 +121,9 @@ export class StripePayments implements Payments {
     };
   }
 
-  private async recordIfRefused(move: 'refund', response: Response, accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
+  private async throwIfRefused(response: Response, refusal: (code?: string) => Error): Promise<void> {
     if (!response.ok) {
-      (await StripeRefusal.readFrom(response)).recordAs(`${move} refused`, `${move}-refused`, {
-        'payment.id': paymentId.value(),
-        'payment.account_id': accountId.value(),
-      });
+      throw (await StripeRefusal.readFrom(response)).as(refusal);
     }
   }
 
