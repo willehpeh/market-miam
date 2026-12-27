@@ -14,7 +14,10 @@ export const CustomerDetailsSweep: Provider[] = [
   {
     provide: Symbol(NAME),
     useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => commands.execute(new EraseCustomerDetails())),
+      new Sweep(NAME, ticks, async () => {
+        await commands.execute(new EraseCustomerDetails());
+        return [];
+      }),
     inject: [CommandGateway, CUSTOMER_DETAILS_SWEEP_TICKS],
   },
 ];

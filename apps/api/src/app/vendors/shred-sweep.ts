@@ -14,7 +14,10 @@ export const ShredSweep: Provider[] = [
   {
     provide: Symbol(NAME),
     useFactory: (keys: DataEncryptionKeyStore, clock: Clock, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => keys.shredDue(new Date(clock.now().value()))),
+      new Sweep(NAME, ticks, async () => {
+        await keys.shredDue(new Date(clock.now().value()));
+        return [];
+      }),
     inject: [DataEncryptionKeyStore, Clock, SHRED_SWEEP_TICKS],
   },
 ];
