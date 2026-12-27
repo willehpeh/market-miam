@@ -229,10 +229,9 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       );
     }).pipe(
       // ponytail: exponential backoff, capped, reset once a poll succeeds. Infinite
-      // retries are deliberate — a transient store outage should recover, not kill
-      // the consumer. A poison event (handler throws on the same event every time)
-      // still replays forever; skipping it needs per-event dead-lettering inside
-      // poll(), which is a durable-store concern — deferred until Postgres.
+      // retries are deliberate — an outage should recover, not kill the consumer. A
+      // processor's event that fails for any other reason is set aside on its last try,
+      // inside poll(), so this retry then finds the poll succeeding.
       // A checkpoint conflict is not a failure: it means a concurrent writer — a
       // rebuild's reset, or another instance during a deploy overlap — owns the
       // position this poll expected. The retry re-reads and continues from wherever

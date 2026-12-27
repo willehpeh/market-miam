@@ -18,7 +18,7 @@ export class StripeRefusal {
     return codes.includes(this.answer.error.code ?? '');
   }
 
-  as<Refusal>(refusal: (code?: string) => Refusal): Refusal {
+  asError(refusal: (code?: string) => Error): Error {
     return refusal(this.answer.error.code);
   }
 

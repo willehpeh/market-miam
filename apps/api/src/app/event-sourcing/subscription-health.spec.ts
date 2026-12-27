@@ -44,9 +44,6 @@ const oneShipEvent: Events = {
 
 class StripeUnreachableError extends Error {}
 
-const outages = new Outages();
-outages.add(StripeUnreachableError);
-
 class Handler implements EventHandler {
   constructor(private readonly types: string[], public behave: () => Promise<void> = () => Promise.resolve()) {}
 
@@ -120,7 +117,7 @@ describe('Stuck-subscription health', () => {
         { provide: Events, useValue: oneShipEvent },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
-        { provide: Outages, useValue: outages },
+        { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
         { provide: Clock, useValue: new DateClock() },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],

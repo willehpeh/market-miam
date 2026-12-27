@@ -32,8 +32,7 @@ describe('EmailsCustomers on FakeBrevo', () => {
       new InMemorySellers(),
     );
     failedEvents = new InMemoryFailedEvents();
-    const outages = new Outages();
-    outages.add(BrevoUnreachableError, KeyRefusedByBrevoError, OutOfCreditsAtBrevoError);
+    const outages = Outages.of(BrevoUnreachableError, KeyRefusedByBrevoError, OutOfCreditsAtBrevoError);
     emails = new PollingSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'), {
       tries: Tries.upTo(7, { processor: 'emails-customers', failedEvents, outages, clock: new DateClock() }),
     });

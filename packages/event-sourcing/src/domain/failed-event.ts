@@ -3,10 +3,5 @@ export interface FailedEvent {
   readonly position: number;
   readonly tries: number;
   readonly setAsideAt: string;
-  readonly error: FailureCause;
-}
-
-export interface FailureCause {
-  readonly type: string;
-  readonly code?: string;
+  readonly error: { readonly type: string; readonly code?: string };
 }

@@ -23,11 +23,7 @@ export class InMemoryFailedEvents implements FailedEvents {
   }
 
   all(): Promise<FailedEvent[]> {
-    return Promise.resolve(this.entries());
-  }
-
-  entries(): FailedEvent[] {
-    return [...this.listed].sort(bySettingAside);
+    return Promise.resolve([...this.listed].sort(bySettingAside));
   }
 
   positions(): number[] {
