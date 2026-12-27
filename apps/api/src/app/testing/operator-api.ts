@@ -25,6 +25,18 @@ export class OperatorApi {
     return this.call({ verb: 'get', path: '/ops/alarms' });
   }
 
+  eventsSetAside(): Test {
+    return this.call({ verb: 'get', path: '/ops/events-set-aside' });
+  }
+
+  runAgain(processor: string, position: number): Test {
+    return this.call({ verb: 'post', path: `/ops/events-set-aside/${processor}/${position}/run` });
+  }
+
+  dismiss(processor: string, position: number): Test {
+    return this.call({ verb: 'delete', path: `/ops/events-set-aside/${processor}/${position}` });
+  }
+
   invite(email: string): Test {
     return this.call({ verb: 'post', path: '/ops/vendors' }).send({ email });
   }
