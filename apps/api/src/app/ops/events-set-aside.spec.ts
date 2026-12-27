@@ -82,4 +82,21 @@ describe("The operator's events set aside", () => {
     await ops.eventsSetAside().expect(200, []);
     expect(vendorAccounts.all()).toEqual([]);
   });
+
+  it('refuses to run again an event no longer on the list, and runs nothing', async () => {
+    const { position } = await anInvitationSetAside();
+    await ops.dismiss(OPENS_ACCOUNTS, position).expect(204);
+    vendorAccounts.comeBack();
+
+    await ops.runAgain(OPENS_ACCOUNTS, position).expect(404);
+
+    expect(vendorAccounts.all()).toEqual([]);
+  });
+
+  it('refuses to dismiss an event no longer on the list', async () => {
+    const { position } = await anInvitationSetAside();
+    await ops.dismiss(OPENS_ACCOUNTS, position).expect(204);
+
+    await ops.dismiss(OPENS_ACCOUNTS, position).expect(404);
+  });
 });
