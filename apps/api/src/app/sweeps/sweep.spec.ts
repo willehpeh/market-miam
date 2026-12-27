@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Logger } from '@nestjs/common';
 import { SpanStatusCode } from '@opentelemetry/api';
 import { asyncScheduler } from 'rxjs';
 import { Cadence } from './cadence';
@@ -27,6 +28,7 @@ describe('A sweep', () => {
 
   afterEach(() => {
     sweep.stop();
+    vi.restoreAllMocks();
     vi.useRealTimers();
   });
 
@@ -151,6 +153,18 @@ describe('A sweep', () => {
       await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('well');
+    });
+
+    it('logs each order a pass failed on, with its cause', async () => {
+      const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+      sweepFailingOn(['order-a', 'order-b']);
+
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(logged.mock.calls).toEqual([
+        ['Sweep failed on order-a', expect.any(UnreadableBookError)],
+        ['Sweep failed on order-b', expect.any(UnreadableBookError)],
+      ]);
     });
 
     it('stays well while whole passes fail every other minute: each pass that finishes tried every order due', async () => {
