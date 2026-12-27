@@ -52,4 +52,14 @@ describe("The operator's events set aside", () => {
       },
     ]);
   });
+
+  it('runs an event again once its cause is repaired, and takes it off the list', async () => {
+    const { marie, position } = await anInvitationSetAside();
+    vendorAccounts.comeBack();
+
+    await ops.runAgain(OPENS_ACCOUNTS, position).expect(200, { outcome: 'handled' });
+
+    await ops.eventsSetAside().expect(200, []);
+    expect(vendorAccounts.all()).toEqual([{ email: 'marie@example.com', vendorId: marie.id }]);
+  });
 });
