@@ -59,4 +59,43 @@ describe('Events set aside', () => {
     expect(facade.failed()).toBe(true);
     expect(facade.loading()).toBe(false);
   });
+
+  it('asks the API to run an event again, then reads the list again, whichever way the run ended', () => {
+    facade.runAgain(CAPTURE);
+    expect(facade.acting()).toBe(true);
+
+    const run = api.expectOne(`${EVENTS_SET_ASIDE}/captures-payments/412/run`);
+    expect(run.request.method).toBe('POST');
+    run.flush({ outcome: 'failed' });
+
+    api.expectOne(EVENTS_SET_ASIDE).flush([{ ...CAPTURE, tries: 8 }]);
+    expect(facade.acting()).toBe(false);
+    expect(facade.events()).toEqual([{ ...CAPTURE, tries: 8 }]);
+  });
+
+  it('asks the API to dismiss an event, then reads the list again', () => {
+    facade.dismiss(CAPTURE);
+    expect(facade.acting()).toBe(true);
+
+    const dismissal = api.expectOne(`${EVENTS_SET_ASIDE}/captures-payments/412`);
+    expect(dismissal.request.method).toBe('DELETE');
+    dismissal.flush(null, { status: 204, statusText: 'No Content' });
+
+    api.expectOne(EVENTS_SET_ASIDE).flush([]);
+    expect(facade.acting()).toBe(false);
+    expect(facade.events()).toEqual([]);
+  });
+
+  it('says which event could not be run again or dismissed when the API does not answer, until the next try', () => {
+    facade.dismiss(CAPTURE);
+    api.expectOne(`${EVENTS_SET_ASIDE}/captures-payments/412`).flush(null, { status: 500, statusText: 'Server Error' });
+    expect(facade.actionFailed()).toEqual(CAPTURE);
+    expect(facade.acting()).toBe(false);
+
+    facade.runAgain(CAPTURE);
+
+    expect(facade.actionFailed()).toBeNull();
+    api.expectOne(`${EVENTS_SET_ASIDE}/captures-payments/412/run`).flush({ outcome: 'handled' });
+    api.expectOne(EVENTS_SET_ASIDE).flush([]);
+  });
 });
