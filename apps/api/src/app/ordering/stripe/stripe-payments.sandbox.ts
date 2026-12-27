@@ -91,28 +91,27 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     expect(((await response.json()) as { metadata: object }).metadata).toStrictEqual({ orderId: checkout.orderId.value(), ...checkout.marketDay.value() });
   });
 
-  it('ends the capture of a hold already released without throwing', async () => {
-    const paymentId = await aHeldPayment();
-    await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
-
-    await expect(payments.capture(accountId, paymentId)).resolves.toBeUndefined();
-  });
-
-  it('ends a second capture of a captured hold, under another key, without throwing, as a retry past the key’s 24 hours meets', async () => {
+  it('refuses a second capture of a captured hold, under another key, as a retry past the key’s 24 hours meets', async () => {
     const paymentId = await aHeldPayment();
     await stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
 
-    await expect(payments.capture(accountId, paymentId)).resolves.toBeUndefined();
+    await expect(payments.capture(accountId, paymentId)).rejects.toMatchObject({
+      name: 'CaptureRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
   });
 
-  it('ends the release of a hold already released, under another key, without throwing, as Stripe’s 7-day expiry or the vendor leaves it', async () => {
+  it('refuses the release of a hold already released, under another key, as Stripe’s 7-day expiry or the vendor leaves it', async () => {
     const paymentId = await aHeldPayment();
     await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
 
-    await expect(payments.release(accountId, paymentId)).resolves.toBeUndefined();
+    await expect(payments.release(accountId, paymentId)).rejects.toMatchObject({
+      name: 'ReleaseRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
   });
 
-  it('ends the refund of a payment already refunded by hand or under another key, without throwing', async () => {
+  it('refuses the refund of a payment already refunded by hand or under another key', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(accountId, paymentId);
     await stripe.postForm('v1/refunds', {
@@ -121,7 +120,10 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
       account,
     });
 
-    await expect(payments.refund(accountId, paymentId)).resolves.toBeUndefined();
+    await expect(payments.refund(accountId, paymentId)).rejects.toMatchObject({
+      name: 'RefundRefusedError',
+      code: 'charge_already_refunded',
+    });
   });
 
   it('closes the page when the checkout expires', async () => {
