@@ -22,6 +22,10 @@ export class PostgresFailedEvents implements FailedEvents {
     );
   }
 
+  async remove(processor: string, position: number): Promise<void> {
+    await this.db.query('DELETE FROM failed_events WHERE processor = $1 AND position = $2', [processor, position]);
+  }
+
   async all(): Promise<FailedEvent[]> {
     const { rows } = await this.db.query<FailedEventRow>(
       `SELECT processor, position, tries, set_aside_at, error_type, error_code

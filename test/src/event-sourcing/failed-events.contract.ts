@@ -33,6 +33,19 @@ export function failedEventsContract(implementationName: string, createFailedEve
       expect(await failedEvents.all()).toEqual([earlier, later]);
     });
 
+    it('takes one event off the list, leaving the same event of another processor and the others', async () => {
+      const dismissed = entry({ processor: 'captures-payments', position: 4 });
+      const sameEvent = entry({ processor: 'emails-customers', position: 4 });
+      const another = entry({ processor: 'captures-payments', position: 5 });
+      await failedEvents.add(dismissed);
+      await failedEvents.add(sameEvent);
+      await failedEvents.add(another);
+
+      await failedEvents.remove('captures-payments', 4);
+
+      expect(await failedEvents.all()).toEqual([sameEvent, another]);
+    });
+
     it('lists one event once for each processor that set it aside', async () => {
       const captures = entry({ processor: 'captures-payments' });
       const emails = entry({ processor: 'emails-customers' });
