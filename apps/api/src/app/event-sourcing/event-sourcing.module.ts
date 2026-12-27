@@ -82,7 +82,7 @@ export class EventSourcingModule {
         Sweeps,
         EventsSetAside,
       ],
-      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages, EventsSetAside],
+      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Sweeps, Outages, EventsSetAside],
     };
   }
 }

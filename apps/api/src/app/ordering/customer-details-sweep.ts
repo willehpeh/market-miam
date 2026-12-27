@@ -4,6 +4,7 @@ import { CommandGateway } from '@market-miam/event-sourcing';
 import { EraseCustomerDetails } from '@market-miam/ordering';
 import { Cadence } from '../cadence';
 import { Sweep } from '../sweep';
+import { Sweeps } from '../sweeps';
 
 export const CUSTOMER_DETAILS_SWEEP_TICKS = 'CUSTOMER_DETAILS_SWEEP_TICKS';
 
@@ -16,11 +17,11 @@ export const CustomerDetailsSweep: Provider[] = [
   { provide: CUSTOMER_DETAILS_SWEEP_TICKS, useFactory: () => HOURLY.ticks() },
   {
     provide: Symbol(NAME),
-    useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, HOURLY, ticks, async () => {
+    useFactory: (sweeps: Sweeps, commands: CommandGateway, ticks: Observable<unknown>) =>
+      sweeps.register(new Sweep(NAME, HOURLY, ticks, async () => {
         await commands.execute(new EraseCustomerDetails());
         return [];
-      }),
-    inject: [CommandGateway, CUSTOMER_DETAILS_SWEEP_TICKS],
+      })),
+    inject: [Sweeps, CommandGateway, CUSTOMER_DETAILS_SWEEP_TICKS],
   },
 ];
