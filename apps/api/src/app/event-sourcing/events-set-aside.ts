@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { EventMetadata, Events, FailedEvent, FailedEvents, UnitOfWork } from '@market-miam/event-sourcing';
+import { EventMetadata, Events, FailedEvent, FailedEvents, FailureCause, UnitOfWork } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY } from '@market-miam/shared-kernel';
 import { PERSISTED_EVENTS } from './persisted-events';
 import { Subscriptions } from './subscriptions';
@@ -9,7 +9,7 @@ export interface ListedEventSetAside extends FailedEvent {
   readonly vendorId?: string;
 }
 
-export type RunAgain = 'handled';
+export type RunAgain = 'handled' | 'failed';
 
 @Injectable()
 export class EventsSetAside {
@@ -27,11 +27,26 @@ export class EventsSetAside {
 
   async runAgain(processor: string, position: number): Promise<RunAgain> {
     const [event] = await this.events.loadFrom(position - 1, 1);
+    try {
+      await this.unitOfWork.transaction(async () => {
+        await this.subscriptions.handleAgain(processor, event);
+        await this.failedEvents.remove(processor, position);
+      });
+      return 'handled';
+    } catch (failure) {
+      await this.triedAgain(processor, position, FailureCause.of(failure));
+      return 'failed';
+    }
+  }
+
+  private async triedAgain(processor: string, position: number, { type, code }: FailureCause): Promise<void> {
+    const listed = (await this.failedEvents.all()).filter((entry) => entry.processor === processor && entry.position === position);
     await this.unitOfWork.transaction(async () => {
-      await this.subscriptions.handleAgain(processor, event);
-      await this.failedEvents.remove(processor, position);
+      for (const entry of listed) {
+        await this.failedEvents.remove(processor, position);
+        await this.failedEvents.add({ ...entry, tries: entry.tries + 1, error: { type, code } });
+      }
     });
-    return 'handled';
   }
 
   private async withItsEvent(entry: FailedEvent): Promise<ListedEventSetAside> {
