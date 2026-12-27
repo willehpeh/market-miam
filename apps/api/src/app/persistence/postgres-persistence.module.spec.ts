@@ -3,7 +3,15 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
-import { Checkpoints, EventStore, PostgresCheckpoints, PostgresUnitOfWork, UnitOfWork } from '@market-miam/event-sourcing';
+import {
+  Checkpoints,
+  EventStore,
+  FailedEvents,
+  PostgresCheckpoints,
+  PostgresFailedEvents,
+  PostgresUnitOfWork,
+  UnitOfWork,
+} from '@market-miam/event-sourcing';
 import {
   CatalogueViews,
   MarketScheduleViews,
@@ -101,6 +109,12 @@ describe('PostgresPersistenceModule', () => {
       expect.any(PostgresMarketDayKeyStore),
       expect.any(PostgresCheckpoints),
     ]);
+  });
+
+  it('keeps the events set aside in Postgres, where a restart loses none', async () => {
+    const app = await compile();
+
+    expect(app.get(FailedEvents)).toBeInstanceOf(PostgresFailedEvents);
   });
 
   it('logs the loss of an unused connection, leaving the process running', async () => {
