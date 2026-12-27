@@ -1,15 +1,20 @@
 import { TestingModuleBuilder } from '@nestjs/testing';
-import { VirtualAction, VirtualTimeScheduler } from 'rxjs';
+import { VirtualTimeScheduler } from 'rxjs';
 import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
 
 const MINUTE_MS = 60 * 1000;
+const JUST_SHORT_OF_THE_NEXT_TICK_MS = -1;
 
 export class SweepTime {
-  private readonly scheduler = new VirtualTimeScheduler(VirtualAction, -1);
-  private elapsedMs = 0;
+  private readonly scheduler = new VirtualTimeScheduler();
+  private elapsedMs = JUST_SHORT_OF_THE_NEXT_TICK_MS;
 
   driveIn(builder: TestingModuleBuilder): TestingModuleBuilder {
     return builder.overrideProvider(SWEEP_SCHEDULER).useValue(this.scheduler);
+  }
+
+  halfAMinutePasses(): void {
+    this.passes(MINUTE_MS / 2);
   }
 
   aMinutePasses(): void {

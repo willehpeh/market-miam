@@ -37,6 +37,49 @@ describe('The api’s sweeps', () => {
     expect(names.sort()).toEqual(['CustomerDetailsSweep', 'ShredSweep', 'UnansweredOrdersSweep', 'UncollectedOrdersSweep']);
   });
 
+  describe('each at its own cadence', () => {
+    const passesOf = (command: string) => exporter.getFinishedSpans().filter(({ name }) => name === command).length;
+    const passesSoFar = async () => {
+      await app.get(Subscriptions).drain();
+      return {
+        expiries: passesOf('ExpireUnansweredOrders'),
+        daysEnds: passesOf('EndUncollectedOrders'),
+        erasures: passesOf('EraseCustomerDetails'),
+      };
+    };
+
+    it('expire at boot and end the days half a minute later, so the two never meet on an order book', async () => {
+      sweepTime.halfAMinutePasses();
+      expect(await passesSoFar()).toMatchObject({ expiries: 1, daysEnds: 0 });
+
+      sweepTime.halfAMinutePasses();
+      expect(await passesSoFar()).toMatchObject({ expiries: 1, daysEnds: 1 });
+    });
+
+    it('expire and end the days once a minute, and erase customers’ details once an hour', async () => {
+      sweepTime.aMinutePasses();
+      await passesSoFar();
+      sweepTime.aMinutePasses();
+      await passesSoFar();
+      sweepTime.aMinutePasses();
+      expect(await passesSoFar()).toEqual({ expiries: 3, daysEnds: 3, erasures: 1 });
+
+      sweepTime.anHourPasses();
+      expect(await passesSoFar()).toMatchObject({ erasures: 2 });
+    });
+
+    it('stop with the api', async () => {
+      sweepTime.aMinutePasses();
+      await passesSoFar();
+
+      await app.close();
+      sweepTime.aMinutePasses();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+
+      expect(passesOf('ExpireUnansweredOrders')).toBe(1);
+    });
+  });
+
   it('counts an order not expired against the sweep of unanswered orders', async () => {
     await app.get(UnansweredOrdersStore).add({
       vendorId: 'vendor-1', marketId: 'market-1', date: YESTERDAY, orderId: 'order-its-book-never-recorded', answerBy: '2026-06-22T10:00:00.000Z',
