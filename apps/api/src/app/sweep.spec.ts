@@ -24,6 +24,7 @@ describe('A sweep', () => {
       if (passes === 1) {
         throw new Error('the first pass fails');
       }
+      return [];
     };
     sweep = new Sweep('DailySweep', timer(0, DAY_MS), failingOnlyTheFirstTime);
 
@@ -42,6 +43,7 @@ describe('A sweep', () => {
         if (databaseIsDown) {
           throw new Error('database unreachable');
         }
+        return [];
       };
       sweep = new Sweep('EveryMinute', timer(0, MINUTE_MS), work);
       sweep.onApplicationBootstrap();

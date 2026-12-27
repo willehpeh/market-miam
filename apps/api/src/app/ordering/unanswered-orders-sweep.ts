@@ -14,7 +14,10 @@ export const UnansweredOrdersSweep: Provider[] = [
   {
     provide: Symbol(NAME),
     useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => commands.execute(new ExpireUnansweredOrders())),
+      new Sweep(NAME, ticks, async () => {
+        await commands.execute(new ExpireUnansweredOrders());
+        return [];
+      }),
     inject: [CommandGateway, UNANSWERED_ORDERS_SWEEP_TICKS],
   },
 ];

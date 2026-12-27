@@ -15,7 +15,10 @@ export const UncollectedOrdersSweep: Provider[] = [
   {
     provide: Symbol(NAME),
     useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => commands.execute(new EndUncollectedOrders())),
+      new Sweep(NAME, ticks, async () => {
+        await commands.execute(new EndUncollectedOrders());
+        return [];
+      }),
     inject: [CommandGateway, UNCOLLECTED_ORDERS_SWEEP_TICKS],
   },
 ];
