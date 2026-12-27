@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks, OrderPlaced, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -90,5 +91,18 @@ describe('Expire Unanswered Orders', () => {
         failure: expect.any(UnknownOrderError),
       },
     ]);
+  });
+
+  it('expires a customer’s order when the list gives, ahead of it, a row no order book can be found for', async () => {
+    const rowWithoutAMarket = { vendorId, marketId: '', date: '2026-11-21', orderId: 'another-order', answerBy: '2026-11-21T11:50:00.000Z' };
+    await unanswered.add(rowWithoutAMarket);
+    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    const notExpired = await expireAt('2026-11-21T11:53:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderExpired({ expiredAt: '2026-11-21T11:53:00.000Z' }) }),
+    ]);
+    expect(notExpired).toEqual([{ order: rowWithoutAMarket, failure: expect.any(EmptyValueError) }]);
   });
 });
