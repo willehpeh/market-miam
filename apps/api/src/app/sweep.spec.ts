@@ -107,4 +107,24 @@ describe('A sweep', () => {
       expect(sweep.status().state).toBe('well');
     });
   });
+
+  describe('whose pass never finishes', () => {
+    beforeEach(() => {
+      const hanging = () => new Promise<never>(() => undefined);
+      sweep = new Sweep('DailySweep', DAILY, DAILY.ticks(), hanging);
+      sweep.onApplicationBootstrap();
+    });
+
+    it('is still well a quarter of an hour past its interval, less a minute', async () => {
+      await vi.advanceTimersByTimeAsync(DAY_MS + 14 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('well');
+    });
+
+    it('is silent once no pass has finished for its interval and a quarter of an hour more', async () => {
+      await vi.advanceTimersByTimeAsync(DAY_MS + 16 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('silent');
+    });
+  });
 });
