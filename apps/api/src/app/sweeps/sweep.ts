@@ -15,8 +15,9 @@ export interface SweepFailure {
 export interface SweepStatus {
   name: string;
   state: 'well' | 'failing' | 'silent';
-  failedPassesInARow: number;
-  failures: number;
+  wholePassesFailedInARow: number;
+  subjectsFailing: number;
+  mostTriesFailedInARow: number;
   secondsSinceLastPass: number;
 }
 
@@ -59,8 +60,9 @@ export class Sweep {
     return {
       name: this.name,
       state: this.stateAfter(msSinceLastPass),
-      failedPassesInARow: this.streaks.longest(),
-      failures: this.streaks.subjectsFailing(),
+      wholePassesFailedInARow: this.streaks.ofWholePasses(),
+      subjectsFailing: this.streaks.subjectsFailing(),
+      mostTriesFailedInARow: this.streaks.longestOfASubject(),
       secondsSinceLastPass: Math.round(msSinceLastPass / 1000),
     };
   }
