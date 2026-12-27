@@ -61,21 +61,23 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 9. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-10. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+10. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+    aside* to see in production, its wording to read
+11. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-11. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+12. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
     article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
     database
-12. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+13. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-13. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+14. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-14. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
+15. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
     shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
     (`docs/STRUCTURE-REVIEW.md`)
-15. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+16. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
@@ -229,6 +231,8 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 13. the event model's defaults confirmed, `tools/event-model/story.mjs`'s order first (`docs/EVENT-MODEL-PLAN.md`)
 14. held from the dependency upgrade: TypeScript 7, until Angular, `typescript-eslint` and Nx accept it;
     `webpack-dev-server` 6, until `@nx/webpack` does
+15. the api's build warning that `CloudinarySignedUpload` is not exported from `signed-uploads`: a type imported as a
+    value in `fake-signed-uploads.ts`; the build succeeds (seen 2026-12-27)
 
 ## Held for a trigger
 
@@ -267,6 +271,9 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 
 **Event sourcing**
 
+* a larger Postgres plan, `basic-1gb` at $19 a month against $6 — when real orders arrive or a storefront read passes
+  500 ms again: since the pool of 26 December none did, the slowest 197 ms, and the database uses a fifth of its
+  256 MB; about 4% of SELECTs still take 60 ms or more, the database's own (measured 2026-12-27)
 * growth: the stream counted at each append, and every stream replayed whole, without snapshots — when load or append
   times climb in Honeycomb; the longest stream loaded had 50 events (`docs/findings/`, M6)
 * `withdraws-held-orders` reading `unanswered-orders`, which may lag, an order missed there left to expire: acceptable

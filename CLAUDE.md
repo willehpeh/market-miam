@@ -65,7 +65,10 @@ Land a branch with a linear history. In a worktree on `origin/main`, cherry-pick
 merge of `main`; merge `origin/main` into the branch and check the two trees match. Run `node --test 'tools/**/*.test.mjs'`, CI's first step, which
 asks for a description of each new scenario in `tools/test-map/scenario-descriptions.json`, then `npx nx affected -t lint
 typecheck test build --base=origin/main --head=HEAD`, with `test:container` and `nx scenario api` when they are
-affected, and `node tools/storefront-checks/ssr-check.mjs --build --browser` when the storefront is. Push to `main`
+affected, `node tools/storefront-checks/ssr-check.mjs --build --browser` when the storefront is, and the sandbox
+contracts (*Stripe's sandbox from a cloud session*) when the payments contract or the Stripe adapter changed: nothing
+else runs the `.sandbox.ts` specs, and four stale ones were found that way on 27 December 2026. The tools' test on
+scenario descriptions fails while a new scenario file is untracked: commit the file with its description. Push to `main`
 only if it has not moved, then merge `main` back into the branch. Other sessions push to `main` too, so fetch first.
 A `NEXT_BEHAVIOURS.md` conflict usually means two sessions each edited their own items: keep each side's.
 
@@ -74,12 +77,24 @@ dashboard or its deploys list. On 26 December 2026 a push of five commits passed
 commit touched only `render.yaml`, and Render probably reads the filter against that commit alone (not in its docs,
 but a later push that day fits: its last commit touched only `apps/api`, and the services watching just `packages/`
 were skipped). So order the commits for the last one to touch the service that matters most, and deploy a skipped
-service by hand, once the push itself was approved.
+service by hand, once the push itself was approved and CI has passed, the api first. The admin app's filter is its
+own folder, without `packages/`, so a change it needs from the api never deploys it by itself.
+
+| Service | Render ID |
+|---|---|
+| workspace | `tea-d850m6ek1jcs73ao6180` |
+| api | `srv-d8s3oscvikkc73976mbg` |
+| admin-frontend | `srv-dbjqfkijnfac738pb8kg` |
+| vendor-frontend | `srv-d8s3oscvikkc73976me0` |
+| customer-frontend | `srv-d8s3oscvikkc73976mb0` |
+| website | `srv-d8s3oscvikkc73976mc0` |
+| Postgres `event-store` | `dpg-d92ohtlaeets73acgmmg-a` |
 
 ## Nx 24 hides a task's output
 
 `npx nx test <project>` prints only a summary unless given `--output-style=static`. One spec:
-`npx nx test <app> --include=<path>.spec.ts --skip-nx-cache --output-style=static` in a frontend; in `test` and
+`npx nx test <app> --include=<path>.spec.ts --skip-nx-cache --output-style=static` in a frontend, the path from the
+repository's root (`apps/<app>/src/…`), or it answers *No tests found*; in `test` and
 `api`, which run vitest itself and refuse `--include`: `npx nx test api --output-style=static -- <path>`, the path
 from the project's folder (`src/…`). One scenario, from `apps/api`: `TEST_POSTGRES_URL=… npx vitest run --config
 vitest.scenario.config.mts <path>`. Playwright, the storefront checks included, needs
@@ -158,10 +173,11 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 - **Be brief.** Replies: what changed, what failed, the one question. Commit bodies: a few lines. Don't restate
   what the owner has already seen.
 - **No first-person pronouns**, for compliance reasons: the agent never writes *I*, *me*, *my*, *we*, *us* or *our*
-  in its replies, commit messages or notes.
+  in its replies, commit messages or notes, nor *our* in a name or a document: *the platform key*, not *our key*.
 - **Red, green, refactor, one cycle at a time.** Show each red, its test's code and its failing output, and wait for
   the owner before going green unless they asked for several cycles at once. Expect "is this worth it?" of every
-  test, and the owner to question every test's description.
+  test, and the owner to question every test's description: it states the test's purpose in plain words, and the
+  test shows its requirement, with two vendors or two customers where the rule is about one among several.
 - **A red fails only its new test, on its assertion.** When the test needs scaffolding first, a preparation
   commit under a green bar touches only fakes and spec setup; production code arrives only in a green. A pin on
   code that already exists is shown red by breaking that code, then restoring it. A refusal is asserted with its
@@ -170,7 +186,9 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   whose test builder type-checks the whole app, declares it in the spec file itself, with only the members the test
   touches; it moves into production code with the green. No speculative code: nothing a test has not asked for.
 - **Check a commit's exit status, not its output.** A single spec's run doesn't typecheck, so run `typecheck` and `lint`
-  on the touched projects before each commit; a check piped through `grep` hides a failure. Don't run Prettier.
+  on the touched projects before each commit; a check piped through `grep` hides a failure. Don't run Prettier. A
+  preparation or a red runs its own spec file with them; every suite runs on each green and at the end, the
+  independent ones side by side.
 - **Specs assert behaviour**, such as recorded events, never which commands were sent. A frontend spec finds a
   message by its role (`getByRole('alert')`, an accessible description), never by its wording, which i18n would
   break; the words are checked by hand.

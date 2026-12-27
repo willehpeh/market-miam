@@ -48,6 +48,8 @@ Built for processors (ADR 0082): set aside, alarmed, run again by hand. A projec
 - Check the stream before taking the lock, with `MAX(stream_position)`. The `(stream_id, stream_position)` unique index catches a writer that slips in between; `SerializedAppend` maps that violation to `ConcurrencyError`. The lock is held ~1.5 round trips instead of ~2.5.
 - In `PollingSubscription`, advance the checkpoint before handling, so a processor's append is the last statement before `COMMIT`.
 
+**Before the next step, the processors' outside calls leave their transactions** (`NEXT_BEHAVIOURS.md`, *outside calls made before the transaction*): an append made in a transaction that then waits up to ten seconds on Stripe, Brevo or Auth0 keeps a gap open, and the high-water mark below would stand still for every subscription meanwhile.
+
 **Then: a capped high-water mark, with no NOTIFY.** Drop the advisory lock and migration 0002's NOTIFY trigger; NOTIFY serialises the commits of notifying transactions on a database-wide lock held through the WAL flush. Measured without both: ~1,300–1,400 appends/s at 1.7 ms, bound by the pool, and ~2,700–3,100 direct (M6, *Without the global lock*).
 - Appends take no global lock; the unique index alone guards streams.
 - One agent per API instance computes the high-water mark H every ~100 ms: the highest `global_position` below which no gap is open. Subscriptions read `global_position > checkpoint AND global_position <= H`, and the agent pokes them whenever H advances. It watches H, not `max(global_position)`: a gap filling below the head doesn't move the max. The agent replaces ADR 0030's LISTEN/NOTIFY: no trigger, no dedicated LISTEN connection, no reconnect logic.
