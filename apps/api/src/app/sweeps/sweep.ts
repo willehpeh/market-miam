@@ -77,13 +77,13 @@ export class Sweep {
       const failures = await this.pass();
       this.streaks.passEndedWith(failures.map(({ subject }) => subject));
       failures.forEach(({ subject, cause }) =>
-        this.traceError('sweep failure', cause, { 'sweep.subject': subject, 'sweep.failed_passes_in_a_row': this.streaks.of(subject) }),
+        this.traceError('sweep failure', 'sweep-failure', cause, { 'sweep.subject': subject, 'sweep.failed_passes_in_a_row': this.streaks.of(subject) }),
       );
       this.finished('done');
     } catch (cause) {
       this.logger.error('Sweep failed', cause);
       this.streaks.passFailed();
-      this.traceError('sweep pass failed', cause, { 'sweep.failed_passes_in_a_row': this.streaks.ofWholePasses() });
+      this.traceError('sweep pass failed', 'sweep-pass-failed', cause, { 'sweep.failed_passes_in_a_row': this.streaks.ofWholePasses() });
       this.finished('failed whole');
     }
   }
@@ -93,9 +93,10 @@ export class Sweep {
     this.finishedPasses.next(pass);
   }
 
-  private traceError(name: string, cause: unknown, attributes: Attributes): void {
+  private traceError(name: string, slug: string, cause: unknown, attributes: Attributes): void {
+    const { type, code } = FailureCause.of(cause);
     const span = tracer.startSpan(name, {
-      attributes: { 'sweep.name': this.name, ...attributes, 'error.type': FailureCause.of(cause).type },
+      attributes: { 'sweep.name': this.name, ...attributes, 'error.type': type, ...(code ? { 'error.code': code } : {}), 'exception.slug': slug },
     });
     span.recordException(cause as Exception);
     span.setStatus({ code: SpanStatusCode.ERROR });
