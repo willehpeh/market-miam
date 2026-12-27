@@ -68,4 +68,39 @@ describe('A sweep', () => {
       expect(sweep.status().state).toBe('well');
     });
   });
+
+  describe('whose passes leave orders undone', () => {
+    let leftUndoneAtEachPass: string[][];
+
+    const sweepLeavingUndone = (...atEachPass: string[][]) => {
+      leftUndoneAtEachPass = atEachPass;
+      const work = async () => (leftUndoneAtEachPass.shift() ?? []).map((subject) => ({ subject, failure: new Error('unreadable book') }));
+      sweep = new Sweep('EveryMinute', timer(0, MINUTE_MS), work);
+      sweep.onApplicationBootstrap();
+    };
+
+    it('is failing once the same order was left undone five passes in a row', async () => {
+      sweepLeavingUndone(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-a']);
+
+      await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('failing');
+    });
+
+    it('is well when five passes in a row each left a different order undone, as conflicts would', async () => {
+      sweepLeavingUndone(['order-a'], ['order-b'], ['order-c'], ['order-d'], ['order-e']);
+
+      await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('well');
+    });
+
+    it('counts an order from the start again once a pass no longer leaves it undone', async () => {
+      sweepLeavingUndone(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-b'], ['order-a']);
+
+      await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
+
+      expect(sweep.status().state).toBe('well');
+    });
+  });
 });
