@@ -93,6 +93,22 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     return section ? within(section).queryAllByRole('listitem').map(visibleText) : [];
   }
 
+  runAgainButton({ processor, position }: { processor: string; position: number }): HTMLButtonElement {
+    return screen.getByRole('button', { name: `Run again: ${processor}, event ${position}` });
+  }
+
+  dismissButton({ processor, position }: { processor: string; position: number }): HTMLButtonElement {
+    return screen.getByRole('button', { name: `Dismiss: ${processor}, event ${position}` });
+  }
+
+  runAgain(event: { processor: string; position: number }): this {
+    return this.press(this.runAgainButton(event));
+  }
+
+  dismiss(event: { processor: string; position: number }): this {
+    return this.press(this.dismissButton(event));
+  }
+
   queryEventsSetAsideSection(): HTMLElement | null {
     return screen.queryByRole('region', { name: 'Events set aside' });
   }
