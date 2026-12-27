@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { OperatorAuthGuard } from '@market-miam/auth-nestjs';
 import { Clock } from '@market-miam/common';
@@ -11,7 +11,7 @@ import { shapeOf } from '../shape-of.pipe';
 import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
 import { Invitations } from './invitations';
 import { ConflictFilter } from './conflict.filter';
-import { EventsSetAside, ListedEventSetAside } from '../event-sourcing/events-set-aside';
+import { EventsSetAside, ListedEventSetAside, RunAgain } from '../event-sourcing/events-set-aside';
 
 // Shape only (ADR 0046): what an email must be is the Email value object's to say.
 const InvitationBody = z.object({ email: z.string() });
@@ -50,6 +50,12 @@ export class OpsController {
   @Get('events-set-aside')
   eventsSetAside(): Promise<ListedEventSetAside[]> {
     return this.setAside.listed();
+  }
+
+  @Post('events-set-aside/:processor/:position/run')
+  @HttpCode(HttpStatus.OK)
+  async runAgain(@Param('processor') processor: string, @Param('position', ParseIntPipe) position: number): Promise<{ outcome: RunAgain }> {
+    return { outcome: await this.setAside.runAgain(processor, position) };
   }
 
   // Accepted, not created: the account opens when the processor has run (ADR 0060).

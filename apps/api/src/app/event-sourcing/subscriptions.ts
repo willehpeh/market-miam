@@ -15,6 +15,7 @@ import {
   Outages,
   PollingSubscription,
   Projection,
+  StoredEvent,
   Subscription,
   Tries,
   UnitOfWork
@@ -38,6 +39,7 @@ const TRIES_BEFORE_SETTING_ASIDE = 7;
 
 interface ConsumerShape {
   readonly name: string;
+  readonly driven: EventHandler;
   readonly checkpoint: Checkpoint;
   readonly subscription: Subscription;
 }
@@ -152,6 +154,14 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     await this.pollDirectly(consumer);
   }
 
+  async handleAgain(name: string, event: StoredEvent): Promise<void> {
+    const consumer = this.consumers.find((candidate) => candidate.name === name);
+    if (!consumer) {
+      throw new UnknownSubscriptionError(name);
+    }
+    await consumer.driven.handle(event);
+  }
+
   private buildConsumers(): CheckpointedConsumer[] {
     const checkpoints = new Set<string>();
     return this.handlers().map(({ handler, name, kind }): CheckpointedConsumer => {
@@ -168,7 +178,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         spanMetadata,
         tries: kind === 'processor' ? this.triesOf(name) : Tries.unlimited(),
       });
-      const shape = { name, checkpoint, subscription };
+      const shape = { name, driven, checkpoint, subscription };
       // Sound: only @CheckpointedProjection stamps kind 'projection', and its
       // signature only accepts classes implementing Projection.
       return kind === 'projection'

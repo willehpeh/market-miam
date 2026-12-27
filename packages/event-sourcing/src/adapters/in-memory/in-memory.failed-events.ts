@@ -3,7 +3,7 @@ import { FailedEvents } from '../../ports/failed-events';
 import { FailedEventsUnreachableError } from './failed-events-unreachable.error';
 
 export class InMemoryFailedEvents implements FailedEvents {
-  private readonly listed: FailedEvent[] = [];
+  private listed: FailedEvent[] = [];
   private reachable = true;
 
   goUnreachable(): void {
@@ -24,6 +24,11 @@ export class InMemoryFailedEvents implements FailedEvents {
 
   all(): Promise<FailedEvent[]> {
     return Promise.resolve([...this.listed].sort(bySettingAside));
+  }
+
+  remove(processor: string, position: number): Promise<void> {
+    this.listed = this.listed.filter((entry) => entry.processor !== processor || entry.position !== position);
+    return Promise.resolve();
   }
 
   positions(): number[] {
