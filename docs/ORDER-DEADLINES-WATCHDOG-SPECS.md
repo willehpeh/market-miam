@@ -47,7 +47,8 @@ Sweep and cadence (api):
 7. An order sweep is failing when the same order (or day) failed five passes in a row; failures of different orders
    do not add up, and an order that leaves the list clears its count.
 8. A sweep is silent when no pass has finished for its interval plus 15 minutes.
-9. A failed order is an error on the pass's span, with the order's ID and the error's type.
+9. A failed order is an error span of its own, `sweep left undone`, with the order's ID and the error's type; a pass
+   that fails whole is one too, `sweep pass failed`. No span for a clean pass: two a minute for nothing.
 
 Health route (api):
 
@@ -60,5 +61,5 @@ Scenario:
 12. On Postgres, an order whose expiry fails leaves another order expiring, and the health route turns to 503 after
     five passes.
 
-At landing: an ADR for sweeps on the health route (or 0082 amended), `docs/O11Y-PLAN.md`, the *Held* line on
+All twelve are built (2026-12-27), on the branch. At landing: an ADR for sweeps on the health route (or 0082 amended), `docs/O11Y-PLAN.md`, the *Held* line on
 `withdraws-held-orders`.
