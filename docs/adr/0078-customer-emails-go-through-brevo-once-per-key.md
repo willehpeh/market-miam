@@ -56,9 +56,10 @@ checkpoint on only once it has handled an event, so a crash between a send and t
   replies to the contact email of the vendor's mentions légales, none without one.
 - **What stops every email throws, and the subscription retries**: a timeout, a 5xx or a 429 (`BrevoUnreachableError`),
   a 401 or 403 (`KeyRefusedByBrevoError`), and running out of credits (`OutOfCreditsAtBrevoError`), so each email goes
-  once Brevo takes them again. Any other refusal is recorded on the trace as `email refused` and skipped, so one bad
-  address delays no other email. Amended 2026-12-26: a refused key and spent credits were skipped until then, losing
-  every email, codes included.
+  once Brevo takes them again. Any other refusal fails with `EmailRefusedByBrevoError`, carrying Brevo's code: the
+  email is set aside after seven tries and the ones behind it go, so one bad address still delays no other email
+  (ADR 0082). Amended 2026-12-26: a refused key and spent credits were skipped until then, losing every email, codes
+  included. Amended 2026-12-27: every other refusal was skipped, written on a trace as `email refused`.
 - **One contract**, on `FakeBrevo` with every push and in Brevo's sandbox mode nightly under `BREVO_SANDBOX_KEY`, as
   Stripe's is (ADR 0069). Development holds the emails in memory.
 

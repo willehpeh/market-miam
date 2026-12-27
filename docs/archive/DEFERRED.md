@@ -36,7 +36,7 @@ A renamed `@Checkpointed('<name>')` silently orphans the old checkpoint and repl
 
 *(from `POSTGRES-PLAN.md` item 4, per-event dead-lettering — its trigger, the first poison event, met 2026-12-26)*
 
-Decided for processors, in `docs/FAILED-EVENTS-SPECS.md`: set aside, alarmed, run again by hand. A projection's failing event still stops its view for every vendor until the bug is fixed. Setting it aside leaves one vendor's view wrong, and running the event late would apply it out of order, so its repair is a rebuild: deferred until an operator can start one (`docs/ADMIN-PLAN.md`, slice 6).
+Built for processors (ADR 0082): set aside, alarmed, run again by hand. A projection's failing event still stops its view for every vendor until the bug is fixed. Setting it aside leaves one vendor's view wrong, and running the event late would apply it out of order, so its repair is a rebuild: deferred until an operator can start one (`docs/ADMIN-PLAN.md`, slice 6).
 
 ## Lock-free appends
 
