@@ -2,6 +2,7 @@ import { Observable, timer } from 'rxjs';
 
 const MINUTE_MS = 60 * 1000;
 const FAILED_PASSES_IN_A_ROW_BEFORE_FAILING = 5;
+const SILENCE_ALLOWED_PAST_THE_INTERVAL_MS = 15 * MINUTE_MS;
 
 export class Cadence {
   private constructor(
@@ -27,5 +28,9 @@ export class Cadence {
 
   isFailingAfter(failedPassesInARow: number): boolean {
     return failedPassesInARow >= FAILED_PASSES_IN_A_ROW_BEFORE_FAILING;
+  }
+
+  isSilentAfter(msSinceLastPass: number): boolean {
+    return msSinceLastPass >= this.intervalMs + SILENCE_ALLOWED_PAST_THE_INTERVAL_MS;
   }
 }

@@ -9,7 +9,7 @@ export interface LeftUndone {
 }
 
 export interface SweepStatus {
-  state: 'well' | 'failing';
+  state: 'well' | 'failing' | 'silent';
 }
 
 export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -17,6 +17,7 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly failedPasses = new Subject<void>();
   private readonly logger: Logger;
   private readonly failures = new FailureStreaks();
+  private lastPassFinishedAt = Date.now();
 
   constructor(
     name: string,
@@ -28,6 +29,7 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   onApplicationBootstrap(): void {
+    this.lastPassFinishedAt = Date.now();
     const retries = this.failedPasses.pipe(switchMap(() => this.cadence.retryAfterAFailedPass()));
     merge(this.ticks, retries)
       .pipe(
@@ -43,7 +45,14 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   status(): SweepStatus {
-    return { state: this.cadence.isFailingAfter(this.failures.longest()) ? 'failing' : 'well' };
+    return { state: this.state() };
+  }
+
+  private state(): SweepStatus['state'] {
+    if (this.cadence.isFailingAfter(this.failures.longest())) {
+      return 'failing';
+    }
+    return this.cadence.isSilentAfter(Date.now() - this.lastPassFinishedAt) ? 'silent' : 'well';
   }
 
   private async pass(): Promise<void> {
@@ -55,5 +64,6 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
       this.failures.passFailed();
       this.failedPasses.next();
     }
+    this.lastPassFinishedAt = Date.now();
   }
 }
