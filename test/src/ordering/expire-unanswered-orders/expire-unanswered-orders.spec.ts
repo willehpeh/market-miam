@@ -64,4 +64,16 @@ describe('Expire Unanswered Orders', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('expires a customer’s order when another customer’s order, listed ahead of it, fails to expire', async () => {
+    const { marketId, date } = orderPlaced().payload;
+    await unanswered.add({ vendorId, marketId, date, orderId: 'order-its-book-never-recorded', answerBy: '2026-11-21T11:50:00.000Z' });
+    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    await expireAt('2026-11-21T11:53:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderExpired({ expiredAt: '2026-11-21T11:53:00.000Z' }) }),
+    ]);
+  });
 });
