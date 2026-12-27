@@ -10,11 +10,11 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-26. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
+As of 2026-12-27. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
 urgent blocks it, or loses money or data once it happens. An item is cited by its name, since numbers move.
 
-* next: the messages below sent, and *One vendor's failing event no longer stopping every vendor* built
-  (`docs/ORDERING-PLAN.md`, ADRs 0066–0078)
+* next: the messages below sent, and *Outside calls no longer able to starve the api's connections* built
+  (`docs/ORDERING-PLAN.md`, ADRs 0066–0083)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (*the swap to live keys*); assigning a subdomain is live once `api` and `admin-frontend`
   are deployed by hand on Render (`docs/ADMIN-PLAN.md`)
@@ -42,43 +42,39 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. A watchdog for the order deadlines: the health route says nothing of a failed sweep, and one order that throws ends
-   both sweeps' run (found 2026-12-26, read from the code). Decisions and specs:
-   `docs/ORDER-DEADLINES-WATCHDOG-SPECS.md`; a stuck `unanswered-orders` or `uncollected-orders` projection already
-   turns it to 503 (ADR 0082)
-6. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
+5. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
    their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
    own
 
 **Last, just before the swap**
 
-7. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+6. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
    landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-8. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+7. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-9. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+8. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-10. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+9. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
     aside* to see in production, its wording to read
-11. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+10. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-12. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+11. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
     article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
     database
-13. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+12. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-14. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+13. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-15. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
+14. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
     shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
     (`docs/STRUCTURE-REVIEW.md`)
-16. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+15. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
@@ -281,8 +277,6 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   (`@nestjs/bullmq`), whose maturity is unchecked — when a deadline needs better than a minute or one pass no longer
   fits in a minute; for a second api instance alone, `@OnOneInstance` from `@nestjs/locks` on the sweeps is enough
   (weighed 2026-12-27)
-* `withdraws-held-orders` reading `unanswered-orders`, which may lag, an order missed there left to expire: acceptable
-  once *the watchdog* is done
 
 **Everywhere** (rationale: `docs/archive/DEFERRED.md`)
 

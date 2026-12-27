@@ -93,3 +93,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0080](0080-vendors-is-a-context-contexts-publish-a-language-the-api-asks.md) | Vendors is a context; a context publishes a language, and the api does the asking | 2026-12-20 |
 | [0081](0081-a-days-menu-records-the-variants-it-leaves-off.md) | A day's menu records the variants it leaves off | 2026-12-23 |
 | [0082](0082-a-processor-sets-a-failing-event-aside-an-outage-waits.md) | A processor sets a failing event aside; an outage waits | 2026-12-27 |
+| [0083](0083-a-sweep-isolates-each-order-and-is-judged-on-the-health-route.md) | A sweep isolates each order and is judged on the health route | 2026-12-27 |
