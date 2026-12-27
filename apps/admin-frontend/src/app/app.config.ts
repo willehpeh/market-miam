@@ -9,6 +9,7 @@ import { provideAccounts } from './accounts/accounts.providers';
 import { provideErasures } from './erasures/erasure.providers';
 import { provideAssignments } from './assignments/assignment.providers';
 import { provideAlarms } from './alarms/alarms.providers';
+import { provideEventsSetAside } from './events-set-aside/events-set-aside.providers';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,5 +23,6 @@ export const appConfig: ApplicationConfig = {
     provideErasures(),
     provideAssignments(),
     provideAlarms(),
+    provideEventsSetAside(),
   ],
 };
