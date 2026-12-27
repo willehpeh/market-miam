@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { Attributes, trace } from '@opentelemetry/api';
 import { EventMetadata, Events, FailedEvent, FailedEvents, FailureCause, UnitOfWork } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY } from '@market-miam/shared-kernel';
 import { EventNotSetAsideError } from './event-not-set-aside.error';
@@ -11,6 +12,8 @@ export interface ListedEventSetAside extends FailedEvent {
 }
 
 export type RunAgain = 'handled' | 'failed';
+
+const tracer = trace.getTracer('events-set-aside');
 
 @Injectable()
 export class EventsSetAside {
@@ -26,7 +29,19 @@ export class EventsSetAside {
     return Promise.all((await this.failedEvents.all()).map((entry) => this.withItsEvent(entry)));
   }
 
-  async runAgain(processor: string, position: number): Promise<RunAgain> {
+  async runAgain(processor: string, position: number, operatorId: string): Promise<RunAgain> {
+    const outcome = await this.ranAgain(processor, position);
+    this.record('event set aside run again', { ...about(processor, position, operatorId), 'run.outcome': outcome });
+    return outcome;
+  }
+
+  async dismiss(processor: string, position: number, operatorId: string): Promise<void> {
+    await this.entryFor(processor, position);
+    await this.failedEvents.remove(processor, position);
+    this.record('event set aside dismissed', about(processor, position, operatorId));
+  }
+
+  private async ranAgain(processor: string, position: number): Promise<RunAgain> {
     const entry = await this.entryFor(processor, position);
     const [event] = await this.events.loadFrom(position - 1, 1);
     try {
@@ -41,9 +56,8 @@ export class EventsSetAside {
     }
   }
 
-  async dismiss(processor: string, position: number): Promise<void> {
-    await this.entryFor(processor, position);
-    await this.failedEvents.remove(processor, position);
+  private record(name: string, attributes: Attributes): void {
+    tracer.startSpan(name, { attributes }).end();
   }
 
   private async entryFor(processor: string, position: number): Promise<FailedEvent> {
@@ -65,4 +79,8 @@ export class EventsSetAside {
     const [event] = await this.log.loadFrom(entry.position - 1, 1);
     return { ...entry, eventType: event.type, vendorId: new EventMetadata(event.metadata).text(VENDOR_ID_METADATA_KEY) };
   }
+}
+
+function about(processor: string, position: number, operatorId: string): Attributes {
+  return { 'processor.name': processor, 'event.position': position, 'operator.id': operatorId };
 }
