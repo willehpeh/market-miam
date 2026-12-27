@@ -90,34 +90,24 @@ other failure safe: the event is set aside, an alarm sounds, and an operator run
     payments contract now refuses the capture of a released hold and the release of a taken payment, checked on
     Stripe's sandbox 2026-12-27. The `capture refused`, `release refused`, `refund refused` and `email refused` spans
     are gone: the handler's own error span and the list say it.
+21. **The operator's routes**: `GET ops/events-set-aside`; `POST ops/events-set-aside/:processor/:position/run`,
+    answering `{ outcome: 'handled' | 'failed' }`, since a run that fails again is recorded on the entry, its tries one
+    more; `DELETE ops/events-set-aside/:processor/:position`, 204. Either answers 404 for an event not on the list
+    (`EventNotSetAsideError`). Each leaves a span naming the processor, the position and the operator.
+22. **The health check's three answers**: `stuck`, a processor or a projection failing more than five times in a row
+    or silent for 15 minutes; `events-set-aside`, the list not empty; `ok`.
+23. **The dashboard's section, *Events set aside***, above the invitation: each event's type, time, processor,
+    position, vendor ID when it has one, error and tries, with *Dismiss* and *Run again*; the list is read again
+    after either. Its wording is to check by hand.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
 
 ## Specs
 
-Specs 1 to 6 landed 2026-12-26: one vendor's Stripe account no longer stops the others, and Stripe, Brevo and Auth0
-each say by an error of their own that they can't be reached or refuse the platform key. Specs 7 to 16 are built on
-the branch: a processor sets a failing event aside after seven tries, on a list kept in Postgres.
-
-**4. The alarm**
-
-17. The health check answers 503 while the list isn't empty
-18. It answers 503 for a stuck projection
-
-**5. The repair**
-
-19. The operator lists the events set aside, each with its event's type, and its vendor when the event names one
-20. *Run again* that succeeds takes the event off the list
-21. *Run again* that fails keeps it, with the new error, after one try
-22. *Dismiss* takes it off without running it
-23. Either, on an event no longer listed, is refused
-24. The routes, for operators only
-25. The dashboard's list and its two buttons
-
-**Then a scenario:** one vendor's event keeps failing at a market while the other vendors' orders are paid.
-
-Parts 3 to 5 land together: setting aside without an alarm hides the failure, and an alarm without a repair stays on.
+All 25 are built, with the scenario: specs 1 to 6 landed 2026-12-26, specs 7 to 25 are on the branch, to land together.
+The scenario, `failed-events.scenario.ts`: at one market, Rose's capture is set aside while Odile's order is paid, then
+run again by the operator.
 
 ## When it lands
 
@@ -132,6 +122,7 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
   `docs/archive/DEFERRED.md`: built, no longer decided.
 - `NEXT_BEHAVIOURS.md`: the item deleted, the watchdog's and the projection's items no longer pointing here.
 - Migration `0043_failed_events.sql` runs at the api's boot.
+- The admin app deploys with the api: its new section calls routes the old api answers 404 to.
 
 ## Open
 

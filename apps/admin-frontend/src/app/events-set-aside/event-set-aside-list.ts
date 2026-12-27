@@ -16,8 +16,8 @@ import { EventSetAside } from './events-set-aside';
       <ul class="divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200">
         @for (event of events(); track event.processor + ' ' + event.position) {
           <li class="px-4 py-3">
-            <div class="flex items-baseline justify-between gap-4">
-              <span class="font-medium text-gray-900">{{ event.eventType }}</span>
+            <div class="flex flex-wrap items-baseline justify-between gap-x-4">
+              <span class="font-medium break-all text-gray-900">{{ event.eventType }}</span>
               <span class="text-sm whitespace-nowrap text-gray-500">{{ event.setAsideAt | date: 'd MMM y, HH:mm' }}</span>
             </div>
             <p class="text-sm text-gray-700">
