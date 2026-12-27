@@ -1,9 +1,7 @@
 import { Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
 import { FailureStreaks } from './failure-streaks';
-import { exhaustMap, merge, Observable, Subject, switchMap, takeUntil, timer } from 'rxjs';
-
-const RETRY_AFTER_A_FAILED_PASS_MS = 60 * 1000;
-const FAILING_AFTER_FAILED_PASSES_IN_A_ROW = 5;
+import { exhaustMap, merge, Observable, Subject, switchMap, takeUntil } from 'rxjs';
+import { Cadence } from './cadence';
 
 export interface LeftUndone {
   subject: string;
@@ -22,6 +20,7 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
 
   constructor(
     name: string,
+    private readonly cadence: Cadence,
     private readonly ticks: Observable<unknown>,
     private readonly work: () => Promise<LeftUndone[]>,
   ) {
@@ -29,7 +28,7 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   onApplicationBootstrap(): void {
-    const retries = this.failedPasses.pipe(switchMap(() => timer(RETRY_AFTER_A_FAILED_PASS_MS)));
+    const retries = this.failedPasses.pipe(switchMap(() => this.cadence.retryAfterAFailedPass()));
     merge(this.ticks, retries)
       .pipe(
         exhaustMap(() => this.pass()),
@@ -44,7 +43,7 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   status(): SweepStatus {
-    return { state: this.failures.longest() >= FAILING_AFTER_FAILED_PASSES_IN_A_ROW ? 'failing' : 'well' };
+    return { state: this.cadence.isFailingAfter(this.failures.longest()) ? 'failing' : 'well' };
   }
 
   private async pass(): Promise<void> {

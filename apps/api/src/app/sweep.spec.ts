@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { timer } from 'rxjs';
+import { Cadence } from './cadence';
 import { Sweep } from './sweep';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
+const EVERY_MINUTE = Cadence.every(MINUTE_MS);
+const DAILY = Cadence.every(DAY_MS);
 
 describe('A sweep', () => {
   let sweep: Sweep;
@@ -26,7 +28,7 @@ describe('A sweep', () => {
       }
       return [];
     };
-    sweep = new Sweep('DailySweep', timer(0, DAY_MS), failingOnlyTheFirstTime);
+    sweep = new Sweep('DailySweep', DAILY, DAILY.ticks(), failingOnlyTheFirstTime);
 
     sweep.onApplicationBootstrap();
     await vi.advanceTimersByTimeAsync(MINUTE_MS);
@@ -45,7 +47,7 @@ describe('A sweep', () => {
         }
         return [];
       };
-      sweep = new Sweep('EveryMinute', timer(0, MINUTE_MS), work);
+      sweep = new Sweep('EveryMinute', EVERY_MINUTE, EVERY_MINUTE.ticks(), work);
       sweep.onApplicationBootstrap();
     });
 
@@ -77,7 +79,7 @@ describe('A sweep', () => {
     const sweepLeavingUndone = (...atEachPass: string[][]) => {
       leftUndoneAtEachPass = atEachPass;
       const work = async () => (leftUndoneAtEachPass.shift() ?? []).map((subject) => ({ subject, failure: new Error('unreadable book') }));
-      sweep = new Sweep('EveryMinute', timer(0, MINUTE_MS), work);
+      sweep = new Sweep('EveryMinute', EVERY_MINUTE, EVERY_MINUTE.ticks(), work);
       sweep.onApplicationBootstrap();
     };
 
