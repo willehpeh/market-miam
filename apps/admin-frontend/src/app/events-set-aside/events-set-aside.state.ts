@@ -6,6 +6,8 @@ export const LoadEventsSetAsideSuccess = createAction('[Events Set Aside] Load S
 export const LoadEventsSetAsideFailure = createAction('[Events Set Aside] Load Failure');
 export const RunEventAgain = createAction('[Events Set Aside] Run Again', props<{ event: EventSetAside }>());
 export const DismissEvent = createAction('[Events Set Aside] Dismiss', props<{ event: EventSetAside }>());
+export const EventActedOn = createAction('[Events Set Aside] Acted On');
+export const EventActionFailed = createAction('[Events Set Aside] Action Failed', props<{ event: EventSetAside }>());
 
 export interface EventsSetAsideState {
   loading: boolean;
@@ -24,5 +26,8 @@ export const eventsSetAsideFeature = createFeature({
     on(LoadEventsSetAside, (state): EventsSetAsideState => ({ ...state, loading: true, failed: false })),
     on(LoadEventsSetAsideSuccess, (state, { events }): EventsSetAsideState => ({ ...state, loading: false, events })),
     on(LoadEventsSetAsideFailure, (state): EventsSetAsideState => ({ ...state, loading: false, failed: true })),
+    on(RunEventAgain, DismissEvent, (state): EventsSetAsideState => ({ ...state, acting: true, actionFailed: null })),
+    on(EventActedOn, (state): EventsSetAsideState => ({ ...state, acting: false })),
+    on(EventActionFailed, (state, { event }): EventsSetAsideState => ({ ...state, acting: false, actionFailed: event })),
   ),
 });

@@ -12,4 +12,6 @@ export interface EventSetAside {
 
 export abstract class EventsSetAside {
   abstract list(): Observable<EventSetAside[]>;
+  abstract runAgain(event: EventSetAside): Observable<void>;
+  abstract dismiss(event: EventSetAside): Observable<void>;
 }
