@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SpanStatusCode } from '@opentelemetry/api';
 import { Cadence } from './cadence';
+import { registerSpanCapture } from './testing/span-capture';
 import { Sweep } from './sweep';
 
 const MINUTE_MS = 60 * 1000;
@@ -7,11 +9,18 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const EVERY_MINUTE = Cadence.every(MINUTE_MS);
 const DAILY = Cadence.every(DAY_MS);
 
+class UnreadableBookError extends Error {
+  override readonly name = 'UnreadableBookError';
+}
+
+const exporter = registerSpanCapture();
+
 describe('A sweep', () => {
   let sweep: Sweep;
 
   beforeEach(() => {
     vi.useFakeTimers();
+    exporter.reset();
   });
 
   afterEach(() => {
@@ -78,7 +87,7 @@ describe('A sweep', () => {
 
     const sweepLeavingUndone = (...atEachPass: string[][]) => {
       leftUndoneAtEachPass = atEachPass;
-      const work = async () => (leftUndoneAtEachPass.shift() ?? []).map((subject) => ({ subject, failure: new Error('unreadable book') }));
+      const work = async () => (leftUndoneAtEachPass.shift() ?? []).map((subject) => ({ subject, failure: new UnreadableBookError() }));
       sweep = new Sweep('EveryMinute', EVERY_MINUTE, EVERY_MINUTE.ticks(), work);
       sweep.onApplicationBootstrap();
     };
@@ -105,6 +114,20 @@ describe('A sweep', () => {
       await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('well');
+    });
+
+    it('traces each order left undone as an error, with the order, why, and how many passes in a row', async () => {
+      sweepLeavingUndone(['order-a'], ['order-a', 'order-b']);
+
+      await vi.advanceTimersByTimeAsync(MINUTE_MS);
+
+      const leftUndone = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep left undone');
+      expect(leftUndone.map(({ attributes }) => attributes)).toEqual([
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError' },
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 2, 'error.type': 'UnreadableBookError' },
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-b', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError' },
+      ]);
+      expect(leftUndone.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
     });
   });
 
