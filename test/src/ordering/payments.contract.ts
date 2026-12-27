@@ -1,11 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import { AcceptedTermsOfSale, Amount, Checkout, CheckoutId, CustomerName, DisputeId, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, RefundId, VendorMarketDay } from '@market-miam/ordering';
-
-class CaptureRefusedError extends Error {}
-
-class ReleaseRefusedError extends Error {}
+import {
+  AcceptedTermsOfSale,
+  Amount,
+  CaptureRefusedError,
+  Checkout,
+  CheckoutId,
+  CustomerName,
+  DisputeId,
+  OrderId,
+  OrderLine,
+  PaymentAccountId,
+  PaymentId,
+  PaymentNotTakenError,
+  Payments,
+  RefundId,
+  ReleaseRefusedError,
+  VendorMarketDay,
+} from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;

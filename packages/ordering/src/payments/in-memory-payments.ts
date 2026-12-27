@@ -1,9 +1,11 @@
 import { Email, Url } from '@market-miam/common';
 import { AcceptedTermsOfSale, Amount, CustomerName, DisputeId, OrderId, OrderLine, OrderLineSnapshot, PaymentId, RefundId, VendorMarketDay } from '../order';
 import { PaymentAccountId } from '../payment-accounts/payment-account-id';
+import { CaptureRefusedError } from './capture-refused.error';
 import { CheckoutId } from './checkout-id';
 import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
+import { ReleaseRefusedError } from './release-refused.error';
 import { Checkout, CompletedCheckout, DisputeState, IssuedRefund, PaidOrder, Payments, RaisedDispute, RefundState } from './payments';
 
 type StartedCheckout = {
@@ -132,7 +134,7 @@ export class InMemoryPayments implements Payments {
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     this.refuseIfUnreachable();
     if (this.released.some((hold) => hold.paymentId === paymentId.value())) {
-      return;
+      throw new CaptureRefusedError(paymentId);
     }
     this.captured.push({ accountId: accountId.value(), paymentId: paymentId.value() });
     if (this.disputing.has(paymentId.value())) {
@@ -142,6 +144,9 @@ export class InMemoryPayments implements Payments {
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     this.refuseIfUnreachable();
+    if (this.captured.some((hold) => hold.paymentId === paymentId.value())) {
+      throw new ReleaseRefusedError(paymentId);
+    }
     this.released.push({ accountId: accountId.value(), paymentId: paymentId.value() });
   }
 

@@ -75,55 +75,6 @@ describe('StripePayments on FakeStripe', () => {
     return new RefundId(stripe.refundOf(paymentId.value()));
   }
 
-  it('ends a capture Stripe refuses without throwing, so the captures behind it go on', async () => {
-    const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
-
-    await expect(payments.capture(ACCOUNT_ID, paymentId)).resolves.toBeUndefined();
-  });
-
-  it('records a capture Stripe refuses on its trace, with Stripe’s answer', async () => {
-    const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
-
-    await payments.capture(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'capture refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'payment_intent_unexpected_state',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'capture-refused',
-        },
-      },
-    ]);
-  });
-
-  it('records a release Stripe refuses on its trace, with Stripe’s answer', async () => {
-    const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
-
-    await payments.release(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'release refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'payment_intent_unexpected_state',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'release-refused',
-        },
-      },
-    ]);
-  });
-
   it('records a refund Stripe refuses on its trace, with Stripe’s answer', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
