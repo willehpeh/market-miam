@@ -75,26 +75,35 @@ describe('StripePayments on FakeStripe', () => {
     return new RefundId(stripe.refundOf(paymentId.value()));
   }
 
-  it('records a refund Stripe refuses on its trace, with Stripe’s answer', async () => {
+  it("fails a capture Stripe refuses, naming Stripe's code", async () => {
+    const paymentId = await aHeldPayment();
+    stripe.expireHold(paymentId.value());
+
+    await expect(payments.capture(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'CaptureRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
+  });
+
+  it("fails a release Stripe refuses, naming Stripe's code", async () => {
+    const paymentId = await aHeldPayment();
+    stripe.expireHold(paymentId.value());
+
+    await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'ReleaseRefusedError',
+      code: 'payment_intent_unexpected_state',
+    });
+  });
+
+  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
     await api.postForm('v1/refunds', { form: new StripeForm().with({ payment_intent: paymentId.value() }), idempotencyKey: 'by-hand', account: ACCOUNT });
 
-    await payments.refund(ACCOUNT_ID, paymentId);
-
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'refund refused',
-        attributes: {
-          'payment.id': paymentId.value(),
-          'payment.account_id': ACCOUNT,
-          'stripe.status': 400,
-          'stripe.error.code': 'charge_already_refunded',
-          'stripe.error.message': expect.any(String),
-          'exception.slug': 'refund-refused',
-        },
-      },
-    ]);
+    await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
+      name: 'RefundRefusedError',
+      code: 'charge_already_refunded',
+    });
   });
 
   it.each([
