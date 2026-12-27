@@ -18,7 +18,9 @@ Read side — `QueryGateway` span: `QueryGateway` port (`event-sourcing`) mirror
 
 5. **Stuck-subscription alert** — page when a subscription (esp. a **processor**) stops making
    forward progress. A processor's failing event is set aside and alerts, and a stuck
-   projection is paged on too (ADR 0082).
+   projection is paged on too (ADR 0082). The api's four sweeps are judged on the same
+   route, `sweep-failing` for one failing five passes in a row or silent, each order or pass
+   that failed leaving a `sweep failure` or `sweep pass failed` error span (ADR 0083).
 
    **Shipped with live-mode slice 1** — decision 24 of `LIVE-MODE-PLAN.md` called the
    evidence gate: a lagging projection now means a sold-out dish stays on sale. Built as
@@ -47,7 +49,7 @@ Read side — `QueryGateway` span: `QueryGateway` port (`event-sourcing`) mirror
    - The span code stays kind-agnostic (just tags `kind`). ~~Honeycomb owns the policy:
      Trigger on `MAX(subscription.retry_count) WHERE subscription.kind = "processor"` grouped
      by `subscription.name`, ~10-min window, `> 5` → page~~ — revised at build time: the free
-     tier had no trigger slot, so the policy lives in `GET /health` (`health.controller.ts`)
+     tier had no trigger slot, so the policy lives in `GET /health` (`health/health.controller.ts`)
      instead — 503 once a **processor** exceeds five consecutive failures, projections
      reported in the body but never paged on, checkpoint conflicts never counted, a
      successful poll clears the count (`Subscriptions.status()`). An external uptime monitor
