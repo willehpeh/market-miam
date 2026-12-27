@@ -70,6 +70,10 @@ class FakeProjection implements Projection {
     this.finish();
   }
 
+  failOn(streamId: string): void {
+    this.recorded.failOn(streamId);
+  }
+
   eventTypes(): string[] {
     return this.recorded.eventTypes();
   }
@@ -495,6 +499,19 @@ describe('Subscriptions', () => {
 
     expect(failedEvents.positions()).toEqual([1]);
     expect(processor.handledStreams()).toEqual(['paul']);
+  });
+
+  it("never sets a projection's failing event aside: its view waits for the fix", async () => {
+    const failedEvents = new InMemoryFailedEvents();
+    const running = await RunningSubscriptions.pokedByTheStore({ failedEvents });
+    running.projection().failOn('marie');
+    await running.store.append('marie', [thing()], 0);
+    await running.store.append('paul', [thing()], 0);
+
+    await running.waitFor(A_MINUTE_OF_TRIES);
+
+    expect(failedEvents.positions()).toEqual([]);
+    expect(running.projection().handledPositions()).toEqual([]);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
