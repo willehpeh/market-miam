@@ -1,8 +1,10 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Url } from '@market-miam/common';
+import { Outages } from '@market-miam/event-sourcing';
 import { PaymentAccounts, PaymentAccountsUnreachableError, Payments, PaymentsUnreachableError } from '@market-miam/ordering';
 import { EventDestinations } from './event-destinations';
+import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripeEventDestinations } from './stripe-event-destinations';
@@ -37,4 +39,10 @@ const stripeFor = (config: ConfigService, unreachable: () => Error) =>
   ],
   exports: [PaymentAccounts, Payments, EventDestinations],
 })
-export class StripeModule {}
+export class StripeModule implements OnModuleInit {
+  constructor(private readonly outages: Outages) {}
+
+  onModuleInit(): void {
+    this.outages.add(PaymentsUnreachableError, PaymentAccountsUnreachableError, KeyRefusedByStripeError);
+  }
+}
