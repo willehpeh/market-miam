@@ -229,6 +229,10 @@ export class FakeStripe {
     this.accountsWithoutAccess.add(accountId);
   }
 
+  regainAccessTo(accountId: string): void {
+    this.accountsWithoutAccess.delete(accountId);
+  }
+
   takePermissionFromKey(): void {
     this.keyLacksPermission = true;
   }
