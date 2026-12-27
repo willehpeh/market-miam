@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { EventSetAside } from './events-set-aside';
 
 @Component({
@@ -28,6 +28,26 @@ import { EventSetAside } from './events-set-aside';
             }
             · {{ event.tries }} tries
           </p>
+          <div class="mt-2 flex flex-wrap justify-end gap-2">
+            <button
+              type="button"
+              class="min-h-11 rounded border border-gray-300 px-3 text-sm disabled:opacity-50"
+              [attr.aria-label]="'Dismiss: ' + event.processor + ', event ' + event.position"
+              [disabled]="acting()"
+              (click)="dismiss.emit(event)"
+            >
+              Dismiss
+            </button>
+            <button
+              type="button"
+              class="min-h-11 rounded bg-gray-900 px-3 text-sm text-white disabled:opacity-50"
+              [attr.aria-label]="'Run again: ' + event.processor + ', event ' + event.position"
+              [disabled]="acting()"
+              (click)="runAgain.emit(event)"
+            >
+              Run again
+            </button>
+          </div>
         </li>
       }
     </ul>
@@ -35,4 +55,7 @@ import { EventSetAside } from './events-set-aside';
 })
 export class EventSetAsideList {
   readonly events = input.required<EventSetAside[]>();
+  readonly acting = input.required<boolean>();
+  readonly runAgain = output<EventSetAside>();
+  readonly dismiss = output<EventSetAside>();
 }
