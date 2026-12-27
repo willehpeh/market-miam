@@ -104,6 +104,14 @@ describe('A sweep', () => {
       expect(failedPasses.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
     });
 
+    it('logs each pass that failed whole, with its cause', async () => {
+      const logged = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
+
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(logged.mock.calls).toEqual([['Sweep failed', expect.any(Error)]]);
+    });
+
     it('is well again after one clean pass', async () => {
       await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
 
