@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { Email, Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DateClock, Email, Url } from '@market-miam/common';
+import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, PollingSubscription, Tries } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemorySellers, InMemoryStalls, OrderBooks, OrderPlaced, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
@@ -8,11 +8,15 @@ import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { BrevoOutbox } from './brevo-outbox';
+import { BrevoUnreachableError } from './brevo-unreachable.error';
+import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
+import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
 
 describe('EmailsCustomers on FakeBrevo', () => {
   let brevo: FakeBrevo;
   let events: InMemoryEventStore;
   let emails: PollingSubscription;
+  let failedEvents: InMemoryFailedEvents;
 
   beforeEach(async () => {
     brevo = new FakeBrevo();
@@ -27,7 +31,12 @@ describe('EmailsCustomers on FakeBrevo', () => {
       new OrderBooks(new VendorScopedEvents(events)),
       new InMemorySellers(),
     );
-    emails = new PollingSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
+    failedEvents = new InMemoryFailedEvents();
+    const outages = new Outages();
+    outages.add(BrevoUnreachableError, KeyRefusedByBrevoError, OutOfCreditsAtBrevoError);
+    emails = new PollingSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'), {
+      tries: Tries.upTo(7, { processor: 'emails-customers', failedEvents, outages, clock: new DateClock() }),
+    });
   });
 
   afterEach(async () => {
@@ -58,8 +67,10 @@ describe('EmailsCustomers on FakeBrevo', () => {
     return events.append('orders', customerEmails.map(orderPlacedBy), 0, { vendorId: 'rose' });
   }
 
-  function emailsRun(): Promise<void> {
-    return emails.poll().catch(() => undefined);
+  async function emailsRun(times = 1): Promise<void> {
+    for (let run = 0; run < times; run++) {
+      await emails.poll().catch(() => undefined);
+    }
   }
 
   it.each([401, 403])("Brevo refusing the platform key, with a %i, loses no customer's email: each is sent once the key works again", async (status) => {
@@ -84,12 +95,13 @@ describe('EmailsCustomers on FakeBrevo', () => {
     expect(brevo.recipients()).toEqual(['marie@example.test', 'paul@example.test']);
   });
 
-  it("an address Brevo refuses does not stop the other customers' emails", async () => {
+  it("an email Brevo refuses is set aside, and the other customers' emails go", async () => {
     await ordersPlacedBy('marie@example.test', 'paul@example.test');
     brevo.refuseAddress('marie@example.test');
 
-    await emailsRun();
+    await emailsRun(7);
 
+    expect(failedEvents.positions()).toEqual([1]);
     expect(brevo.recipients()).toEqual(['paul@example.test']);
   });
 });
