@@ -1,0 +1,55 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { INestApplication } from '@nestjs/common';
+import { InMemoryVendorAccounts } from '@market-miam/vendors';
+import { Subscriptions } from '../event-sourcing/subscriptions';
+import { bootApiTestApp, FIXED_NOW, fixedClock } from '../testing/api-test-app';
+import { OperatorApi } from '../testing/operator-api';
+import { VendorOnRecord } from '../testing/vendor-on-record';
+
+const OPENS_ACCOUNTS = 'opens-vendor-accounts';
+
+describe("The operator's events set aside", () => {
+  let app: INestApplication;
+  let ops: OperatorApi;
+  let vendorAccounts: InMemoryVendorAccounts;
+
+  beforeEach(async () => {
+    vendorAccounts = new InMemoryVendorAccounts();
+    app = await bootApiTestApp({ clock: fixedClock, vendorAccounts });
+    ops = new OperatorApi(app);
+  });
+
+  afterEach(async () => {
+    await app.close();
+  });
+
+  async function processorsTry(times: number): Promise<void> {
+    for (let tries = 0; tries < times; tries++) {
+      await app.get(Subscriptions).drain().catch(() => undefined);
+    }
+  }
+
+  async function anInvitationSetAside(): Promise<{ marie: VendorOnRecord; position: number }> {
+    vendorAccounts.refuseRequests();
+    const marie = await ops.inviteVendor('marie@example.com');
+    await processorsTry(7);
+    const invited = await marie.recorded('VendorInvited');
+    return { marie, position: invited?.globalPosition ?? 0 };
+  }
+
+  it('lists an event set aside with its processor, its tries, its error, and its event’s type and vendor', async () => {
+    const { marie, position } = await anInvitationSetAside();
+
+    await ops.eventsSetAside().expect(200, [
+      {
+        processor: OPENS_ACCOUNTS,
+        position,
+        tries: 7,
+        setAsideAt: FIXED_NOW,
+        error: { type: 'VendorAccountRequestRefusedError' },
+        eventType: 'VendorInvited',
+        vendorId: marie.id,
+      },
+    ]);
+  });
+});
