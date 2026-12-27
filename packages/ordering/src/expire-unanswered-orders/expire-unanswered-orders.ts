@@ -1,4 +1,4 @@
 import { Command } from '@nestjs/cqrs';
-import { OrderLeftUnexpired } from './order-left-unexpired';
+import { OrderNotExpired } from './order-not-expired';
 
-export class ExpireUnansweredOrders extends Command<OrderLeftUnexpired[]> {}
+export class ExpireUnansweredOrders extends Command<OrderNotExpired[]> {}

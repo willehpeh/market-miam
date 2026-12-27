@@ -9,6 +9,7 @@ import { vendorPersonalDataFields, vendorKeyScopes } from '@market-miam/vendors'
 import { MarketDaysModule } from '../market-days/market-days.module';
 import { VendorsModule } from '../vendors/vendors.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
+import { HealthModule } from '../health/health.module';
 import { PostgresPersistenceModule } from '../persistence/postgres-persistence.module';
 import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.module';
 import { globalFilters } from '../global-filters';
@@ -52,6 +53,7 @@ export async function bootPostgresApp(
       // Auth0's accounts in memory: the invitation processor needs them since admin slice 4.
       DevelopmentAccountsModule,
       EventSourcingModule.forRoot({ ...vendorPersonalDataFields, ...marketDaysPersonalDataFields }, vendorKeyScopes),
+      HealthModule,
       MarketDaysModule,
       VendorsModule,
     ],

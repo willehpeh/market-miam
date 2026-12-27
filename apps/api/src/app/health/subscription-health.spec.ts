@@ -22,8 +22,8 @@ import {
   Outages,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
-import { CHECKPOINT_FACTORY, Subscriptions } from './subscriptions';
-import { PollSchedule } from './poll-schedule';
+import { CHECKPOINT_FACTORY, Subscriptions } from '../event-sourcing/subscriptions';
+import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { HealthController } from './health.controller';
 import { Sweeps } from '../sweeps/sweeps';
 

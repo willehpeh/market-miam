@@ -1,4 +1,4 @@
 import { Command } from '@nestjs/cqrs';
-import { DayLeftUnended } from './day-left-unended';
+import { DayNotEnded } from './day-not-ended';
 
-export class EndUncollectedOrders extends Command<DayLeftUnended[]> {}
+export class EndUncollectedOrders extends Command<DayNotEnded[]> {}
