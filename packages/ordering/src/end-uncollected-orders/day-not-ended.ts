@@ -1,3 +1,3 @@
-import { VendorMarketDay } from '../order';
+import { VendorMarketDaySnapshot } from '../order';
 
-export type DayNotEnded = { day: VendorMarketDay; failure: unknown };
+export type DayNotEnded = { day: VendorMarketDaySnapshot; failure: unknown };

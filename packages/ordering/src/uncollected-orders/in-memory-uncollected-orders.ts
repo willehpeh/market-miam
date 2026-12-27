@@ -1,4 +1,4 @@
-import { VendorMarketDay } from '../order';
+import { VendorMarketDaySnapshot } from '../order';
 import { UncollectedOrder } from './uncollected-order';
 import { UncollectedOrders } from './uncollected-orders';
 import { UncollectedOrdersStore } from './uncollected-orders.store';
@@ -14,11 +14,8 @@ export class InMemoryUncollectedOrders implements UncollectedOrders, Uncollected
     this.orders = this.orders.filter((order) => order.orderId !== orderId);
   }
 
-  async days(): Promise<VendorMarketDay[]> {
-    const days = new Map(this.orders.map(({ vendorId, marketId, date }) => {
-      const day = VendorMarketDay.from({ vendorId, marketId, date });
-      return [day.id(), day];
-    }));
+  async days(): Promise<VendorMarketDaySnapshot[]> {
+    const days = new Map(this.orders.map(({ vendorId, marketId, date }) => [[vendorId, marketId, date].join('/'), { vendorId, marketId, date }]));
     return [...days.values()];
   }
 

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { UncollectedOrders, UncollectedOrdersStore, VendorMarketDay } from '@market-miam/ordering';
+import { UncollectedOrders, UncollectedOrdersStore } from '@market-miam/ordering';
 
 type Store = UncollectedOrders & UncollectedOrdersStore;
 
 const uncollected = (orderId: string, date = '2026-11-21') => ({ vendorId: 'v1', marketId: 'market-1', date, orderId });
 
-const day = (date: string) => VendorMarketDay.from({ vendorId: 'v1', marketId: 'market-1', date });
+const day = (date: string) => ({ vendorId: 'v1', marketId: 'market-1', date });
 
 export function uncollectedOrdersContract(name: string, create: () => Store): void {
   describe(`UncollectedOrders contract: ${name}`, () => {
