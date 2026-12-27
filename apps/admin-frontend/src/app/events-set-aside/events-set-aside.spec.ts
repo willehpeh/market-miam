@@ -1,5 +1,4 @@
 import { onTestFinished } from 'vitest';
-import { EnvironmentProviders, makeEnvironmentProviders, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
@@ -9,30 +8,7 @@ import { environment } from '../../environments/environment';
 import { LoginSuccess } from '../core/auth/auth.state';
 import { EventSetAside } from './events-set-aside';
 import { EventsSetAsideFacade } from './events-set-aside.facade';
-
-class NotYetBuilt implements EventsSetAsideFacade {
-  readonly events = signal<EventSetAside[]>([]);
-  readonly loading = signal(false);
-  readonly failed = signal(false);
-  readonly acting = signal(false);
-  readonly actionFailed = signal<EventSetAside | null>(null);
-
-  load(): void {
-    return undefined;
-  }
-
-  runAgain(): void {
-    return undefined;
-  }
-
-  dismiss(): void {
-    return undefined;
-  }
-}
-
-function provideEventsSetAside(): EnvironmentProviders {
-  return makeEnvironmentProviders([{ provide: EventsSetAsideFacade, useClass: NotYetBuilt }]);
-}
+import { provideEventsSetAside } from './events-set-aside.providers';
 
 const EVENTS_SET_ASIDE = `${environment.apiBaseUrl}/api/ops/events-set-aside`;
 

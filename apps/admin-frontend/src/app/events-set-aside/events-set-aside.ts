@@ -1,3 +1,5 @@
+import { Observable } from 'rxjs';
+
 export interface EventSetAside {
   processor: string;
   position: number;
@@ -6,4 +8,8 @@ export interface EventSetAside {
   error: { type: string; code?: string };
   eventType: string;
   vendorId?: string;
+}
+
+export abstract class EventsSetAside {
+  abstract list(): Observable<EventSetAside[]>;
 }
