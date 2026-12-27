@@ -1,8 +1,11 @@
 import { Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { catchError, EMPTY, exhaustMap, from, Observable, Subject, takeUntil } from 'rxjs';
+import { exhaustMap, merge, Observable, Subject, switchMap, takeUntil, timer } from 'rxjs';
+
+const RETRY_AFTER_A_FAILED_PASS_MS = 60 * 1000;
 
 export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly stopped = new Subject<void>();
+  private readonly failedPasses = new Subject<void>();
   private readonly logger: Logger;
 
   constructor(
@@ -14,16 +17,10 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   onApplicationBootstrap(): void {
-    this.ticks
+    const retries = this.failedPasses.pipe(switchMap(() => timer(RETRY_AFTER_A_FAILED_PASS_MS)));
+    merge(this.ticks, retries)
       .pipe(
-        exhaustMap(() =>
-          from(this.work()).pipe(
-            catchError((error: unknown) => {
-              this.logger.error('Sweep failed', error);
-              return EMPTY;
-            }),
-          ),
-        ),
+        exhaustMap(() => this.pass()),
         takeUntil(this.stopped),
       )
       .subscribe();
@@ -32,5 +29,14 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   onApplicationShutdown(): void {
     this.stopped.next();
     this.stopped.complete();
+  }
+
+  private async pass(): Promise<void> {
+    try {
+      await this.work();
+    } catch (error) {
+      this.logger.error('Sweep failed', error);
+      this.failedPasses.next();
+    }
   }
 }
