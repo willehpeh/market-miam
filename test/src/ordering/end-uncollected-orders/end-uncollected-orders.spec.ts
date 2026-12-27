@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced, UnknownOrderError, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
@@ -140,5 +141,19 @@ describe('End Uncollected Orders', () => {
     expect(notEnded).toEqual([
       { day: VendorMarketDay.from({ vendorId: vendorWithAnUnreadableBook, marketId, date }), failure: expect.any(UnknownOrderError) },
     ]);
+  });
+
+  it('ends a vendor’s day when the list gives, ahead of it, a day no order book can be found for', async () => {
+    const dayWithoutAMarket = { vendorId: 'another-vendor', marketId: '', date: '2026-11-21' };
+    await uncollected.add({ ...dayWithoutAMarket, orderId: 'another-order' });
+    await given(orderPlaced(), orderAccepted(), paymentTaken());
+    tradingDays.end();
+
+    const notEnded = await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotCollected({ notCollectedAt: '2026-11-21T13:05:00.000Z' }) }),
+    ]);
+    expect(notEnded).toEqual([{ day: dayWithoutAMarket, failure: expect.any(EmptyValueError) }]);
   });
 });
