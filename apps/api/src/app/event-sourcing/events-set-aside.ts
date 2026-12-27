@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EventMetadata, Events, FailedEvent, FailedEvents, FailureCause, UnitOfWork } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY } from '@market-miam/shared-kernel';
+import { EventNotSetAsideError } from './event-not-set-aside.error';
 import { PERSISTED_EVENTS } from './persisted-events';
 import { Subscriptions } from './subscriptions';
 
@@ -26,6 +27,7 @@ export class EventsSetAside {
   }
 
   async runAgain(processor: string, position: number): Promise<RunAgain> {
+    const entry = await this.entryFor(processor, position);
     const [event] = await this.events.loadFrom(position - 1, 1);
     try {
       await this.unitOfWork.transaction(async () => {
@@ -34,22 +36,28 @@ export class EventsSetAside {
       });
       return 'handled';
     } catch (failure) {
-      await this.triedAgain(processor, position, FailureCause.of(failure));
+      await this.keep(entry, FailureCause.of(failure));
       return 'failed';
     }
   }
 
-  dismiss(processor: string, position: number): Promise<void> {
-    return this.failedEvents.remove(processor, position);
+  async dismiss(processor: string, position: number): Promise<void> {
+    await this.entryFor(processor, position);
+    await this.failedEvents.remove(processor, position);
   }
 
-  private async triedAgain(processor: string, position: number, { type, code }: FailureCause): Promise<void> {
-    const listed = (await this.failedEvents.all()).filter((entry) => entry.processor === processor && entry.position === position);
-    await this.unitOfWork.transaction(async () => {
-      for (const entry of listed) {
-        await this.failedEvents.remove(processor, position);
-        await this.failedEvents.add({ ...entry, tries: entry.tries + 1, error: { type, code } });
-      }
+  private async entryFor(processor: string, position: number): Promise<FailedEvent> {
+    const entry = (await this.failedEvents.all()).find((listed) => listed.processor === processor && listed.position === position);
+    if (!entry) {
+      throw new EventNotSetAsideError(processor, position);
+    }
+    return entry;
+  }
+
+  private keep(entry: FailedEvent, { type, code }: FailureCause): Promise<void> {
+    return this.unitOfWork.transaction(async () => {
+      await this.failedEvents.remove(entry.processor, entry.position);
+      await this.failedEvents.add({ ...entry, tries: entry.tries + 1, error: { type, code } });
     });
   }
 

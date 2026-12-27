@@ -11,6 +11,7 @@ import { shapeOf } from '../shape-of.pipe';
 import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
 import { Invitations } from './invitations';
 import { ConflictFilter } from './conflict.filter';
+import { EventNotSetAsideFilter } from './event-not-set-aside.filter';
 import { EventsSetAside, ListedEventSetAside, RunAgain } from '../event-sourcing/events-set-aside';
 
 // Shape only (ADR 0046): what an email must be is the Email value object's to say.
@@ -24,7 +25,7 @@ const SubdomainBody = z.object({ subdomain: z.string() });
 @Controller('ops')
 @UseGuards(OperatorAuthGuard)
 @UseInterceptors(OperatorLineageInterceptor)
-@UseFilters(ConflictFilter)
+@UseFilters(ConflictFilter, EventNotSetAsideFilter)
 export class OpsController {
   constructor(
     private readonly accounts: Accounts,
