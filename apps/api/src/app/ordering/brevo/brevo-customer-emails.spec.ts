@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
 import { Amount, CollectionCode, IdentifiedSeller, OrderEmail, OrderEnded, OrderHandedOverWithoutCode, OrderId, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, Receipt, ReceiptIssued, RefundEmail, RefundId, RefundMade, Stall, Subdomain, VendorMarketDay } from '@market-miam/ordering';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
-import { registerSpanCapture } from '../../testing/span-capture';
 import { BrevoApi } from './brevo-api';
 import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
@@ -17,7 +16,6 @@ import { OrderRefundedEmail } from './order-refunded-email';
 import { ReceiptIssuedEmail } from './receipt-issued-email';
 import { RefundMadeEmail } from './refund-made-email';
 
-const exporter = registerSpanCapture();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -57,7 +55,6 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
   let emails: BrevoCustomerEmails;
 
   beforeEach(async () => {
-    exporter.reset();
     brevo = new FakeBrevo();
     const api = new BrevoApi(new Url(await brevo.start()), new BrevoKey(FAKE_BREVO_KEY));
     emails = new BrevoCustomerEmails(new BrevoOutbox(api, new Email('commandes@marketmiam.fr')));
@@ -209,11 +206,9 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     });
   });
 
-  it('records no refusal for an email Brevo already has under its key', async () => {
+  it('takes an email Brevo already has under its key as sent', async () => {
     await emails.orderReceived(orderReceived());
 
-    await emails.orderReceived(orderReceived());
-
-    expect(exporter.getFinishedSpans()).toEqual([]);
+    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
   });
 });

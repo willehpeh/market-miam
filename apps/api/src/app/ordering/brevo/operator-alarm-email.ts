@@ -1,5 +1,4 @@
 import { Email } from '@market-miam/common';
-import { Attributes } from '@opentelemetry/api';
 import { EmailWords, OutgoingEmail } from './brevo-email';
 import { IdempotencyKey } from './idempotency-key';
 
@@ -25,9 +24,5 @@ export class OperatorAlarmEmail implements OutgoingEmail {
       headers: { idempotencyKey: this.key.value() },
       tags: [this.kind],
     };
-  }
-
-  about(): Attributes {
-    return { 'email.kind': this.kind };
   }
 }
