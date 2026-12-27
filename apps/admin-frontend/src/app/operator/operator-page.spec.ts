@@ -5,6 +5,7 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
+import { EventSetAside, FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
 import { OperatorPageObject } from './operator-page.page-object';
 
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };
@@ -18,6 +19,7 @@ describe('OperatorPage', () => {
   let erasures: FakeErasureFacade;
   let assignments: FakeAssignmentFacade;
   let alarms: FakeAlarmsFacade;
+  let eventsSetAside: FakeEventsSetAsideFacade;
 
   beforeEach(() => {
     auth = new FakeAuthFacade();
@@ -26,10 +28,11 @@ describe('OperatorPage', () => {
     erasures = new FakeErasureFacade(accounts);
     assignments = new FakeAssignmentFacade(accounts);
     alarms = new FakeAlarmsFacade();
+    eventsSetAside = new FakeEventsSetAsideFacade();
   });
 
   function open(): Promise<OperatorPageObject> {
-    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments, alarms });
+    return OperatorPageObject.render({ auth, invitations, accounts, erasures, assignments, alarms, eventsSetAside });
   }
 
   async function signedIn(): Promise<OperatorPageObject> {
@@ -388,6 +391,47 @@ describe('OperatorPage', () => {
       const page = await signedIn();
 
       expect(page.queryAlarmsSection()).not.toBeInTheDocument();
+    });
+  });
+
+  describe('the events set aside', () => {
+    const CAPTURE: EventSetAside = {
+      processor: 'captures-payments',
+      position: 412,
+      tries: 7,
+      setAsideAt: '2026-12-27T09:00:00.000Z',
+      error: { type: 'CaptureRefusedError', code: 'payment_intent_unexpected_state' },
+      eventType: 'OrderAccepted',
+      vendorId: 'acme-bakery',
+    };
+    const NOTICE: EventSetAside = {
+      processor: 'checks-payment-accounts',
+      position: 498,
+      tries: 8,
+      setAsideAt: '2026-12-27T10:30:00.000Z',
+      error: { type: 'AccountReadRefusedByStripeError' },
+      eventType: 'PaymentAccountUpdateDetected',
+    };
+
+    async function signedInWithEventsSetAside(): Promise<OperatorPageObject> {
+      const page = await signedIn();
+      eventsSetAside.load();
+      return page.detectChanges();
+    }
+
+    it('lists each event set aside with its processor, its event, its vendor when it has one, its tries and its error', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      const page = await signedInWithEventsSetAside();
+
+      const [capture, notice] = page.eventsSetAside();
+      expect(page.eventsSetAside()).toHaveLength(2);
+      for (const fact of ['captures-payments', 'OrderAccepted', 'acme-bakery', '7', 'CaptureRefusedError', 'payment_intent_unexpected_state']) {
+        expect(capture).toContain(fact);
+      }
+      for (const fact of ['checks-payment-accounts', 'PaymentAccountUpdateDetected', '8', 'AccountReadRefusedByStripeError']) {
+        expect(notice).toContain(fact);
+      }
     });
   });
 });

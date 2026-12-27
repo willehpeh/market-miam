@@ -13,6 +13,7 @@ import { AssignmentFacade } from '../assignments/assignment.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { AlarmsFacade } from '../alarms/alarms.facade';
 import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
+import { EventsSetAsideFacade, FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
 
 // The admin page as an operator uses it: signing in and out, the accounts, the invitation,
 // assigning a vendor's subdomain and erasing a vendor (ADR 0062).
@@ -28,6 +29,7 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     erasures = new FakeErasureFacade(),
     assignments = new FakeAssignmentFacade(),
     alarms = new FakeAlarmsFacade(),
+    eventsSetAside = new FakeEventsSetAsideFacade(),
   }: {
     auth?: AuthFacade;
     invitations?: InvitationFacade;
@@ -35,6 +37,7 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     erasures?: ErasureFacade;
     assignments?: AssignmentFacade;
     alarms?: AlarmsFacade;
+    eventsSetAside?: EventsSetAsideFacade;
   } = {}) {
     const view = await render(OperatorPage, {
       providers: [
@@ -44,6 +47,7 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
         { provide: ErasureFacade, useValue: erasures },
         { provide: AssignmentFacade, useValue: assignments },
         { provide: AlarmsFacade, useValue: alarms },
+        { provide: EventsSetAsideFacade, useValue: eventsSetAside },
       ],
     });
     return new OperatorPageObject(view);
@@ -79,6 +83,17 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
 
   queryAlarmsSection(): HTMLElement | null {
     return screen.queryByRole('region', { name: 'Alarms' });
+  }
+
+  // The events set aside
+
+  eventsSetAside(): string[] {
+    const section = this.queryEventsSetAsideSection();
+    return section ? within(section).queryAllByRole('listitem').map(visibleText) : [];
+  }
+
+  queryEventsSetAsideSection(): HTMLElement | null {
+    return screen.queryByRole('region', { name: 'Events set aside' });
   }
 
   // The accounts
