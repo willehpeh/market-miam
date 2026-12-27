@@ -5,7 +5,10 @@ import { EventStore } from '@market-miam/event-sourcing';
 import { UnansweredOrdersStore, UncollectedOrdersStore } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, fixedClock, startApp } from '../testing/api-test-app';
 import { Subscriptions } from '../event-sourcing/subscriptions';
+import { registerSpanCapture } from '../testing/span-capture';
 import { SweepTime } from '../testing/sweep-time';
+
+const exporter = registerSpanCapture();
 
 describe('The api’s sweeps', () => {
   const YESTERDAY = '2026-06-22';
@@ -18,6 +21,7 @@ describe('The api’s sweeps', () => {
   };
 
   beforeEach(async () => {
+    exporter.reset();
     sweepTime = new SweepTime();
     app = await startApp(apiTestModule({ clock: fixedClock, sweepTime }));
   });
@@ -42,6 +46,18 @@ describe('The api’s sweeps', () => {
     await app.get(Subscriptions).drain();
 
     expect(await sweepNamed('UnansweredOrdersSweep')).toEqual(expect.objectContaining({ failures: 1, failedPassesInARow: 1 }));
+  });
+
+  it('traces an order not expired with its vendor’s day, so its order book can be found', async () => {
+    await app.get(UnansweredOrdersStore).add({
+      vendorId: 'vendor-1', marketId: 'market-1', date: YESTERDAY, orderId: 'order-its-book-never-recorded', answerBy: '2026-06-22T10:00:00.000Z',
+    });
+
+    sweepTime.aMinutePasses();
+    await app.get(Subscriptions).drain();
+
+    const failures = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep failure');
+    expect(failures.map(({ attributes }) => attributes['sweep.subject'])).toEqual([`vendor-1/market-1/${YESTERDAY}/order-its-book-never-recorded`]);
   });
 
   it('counts a vendor’s day not ended against the sweep of uncollected orders', async () => {
