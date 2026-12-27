@@ -62,4 +62,14 @@ describe("The operator's events set aside", () => {
     await ops.eventsSetAside().expect(200, []);
     expect(vendorAccounts.all()).toEqual([{ email: 'marie@example.com', vendorId: marie.id }]);
   });
+
+  it('keeps an event whose run fails again, with its new error, after that one try', async () => {
+    const { position } = await anInvitationSetAside();
+    vendorAccounts.goUnreachable();
+
+    await ops.runAgain(OPENS_ACCOUNTS, position).expect(200, { outcome: 'failed' });
+
+    const { body } = await ops.eventsSetAside().expect(200);
+    expect(body).toMatchObject([{ processor: OPENS_ACCOUNTS, position, tries: 8, error: { type: 'VendorAccountsUnreachableError' } }]);
+  });
 });
