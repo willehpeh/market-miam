@@ -1,6 +1,6 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
-import { Clock } from '@market-miam/common';
-import { OrderBooks } from '../order';
+import { Clock, Instant } from '@market-miam/common';
+import { OrderBooks, VendorMarketDay } from '../order';
 import { TradingDays } from '../trading-days';
 import { UncollectedOrders } from '../uncollected-orders';
 import { EndUncollectedOrders } from './end-uncollected-orders';
@@ -17,9 +17,13 @@ export class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollect
   async execute(): Promise<void> {
     const now = this.clock.now();
     for (const day of await this.uncollected.days()) {
-      const book = await this.orderBooks.forDay(day);
-      book.end(await this.tradingDays.on(day), now);
-      await this.orderBooks.save(book, day.vendorId());
+      await this.end(day, now).catch(() => undefined);
     }
+  }
+
+  private async end(day: VendorMarketDay, now: Instant): Promise<void> {
+    const book = await this.orderBooks.forDay(day);
+    book.end(await this.tradingDays.on(day), now);
+    await this.orderBooks.save(book, day.vendorId());
   }
 }
