@@ -25,6 +25,7 @@ import { registerSpanCapture } from '../testing/span-capture';
 import { CHECKPOINT_FACTORY, Subscriptions } from './subscriptions';
 import { PollSchedule } from './poll-schedule';
 import { HealthController } from './health.controller';
+import { Sweeps } from '../sweeps';
 
 const exporter = registerSpanCapture();
 
@@ -131,6 +132,7 @@ describe('Stuck-subscription health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
+        Sweeps,
         Lineage,
         Shipper,
         Viewer,
@@ -170,6 +172,7 @@ describe('Stuck-subscription health', () => {
         { name: 'shipper', kind: 'processor', consecutiveFailures: 0, secondsSinceLastPoll: 0 },
         { name: 'viewer', kind: 'projection', consecutiveFailures: 0, secondsSinceLastPoll: 0 },
       ],
+      sweeps: [],
     });
   });
 

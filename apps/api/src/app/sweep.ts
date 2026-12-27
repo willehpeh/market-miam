@@ -13,7 +13,11 @@ export interface LeftUndone {
 }
 
 export interface SweepStatus {
+  name: string;
   state: 'well' | 'failing' | 'silent';
+  failedPassesInARow: number;
+  leftUndone: number;
+  secondsSinceLastPass: number;
 }
 
 export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
@@ -49,14 +53,21 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
   }
 
   status(): SweepStatus {
-    return { state: this.state() };
+    const msSinceLastPass = Date.now() - this.lastPassFinishedAt;
+    return {
+      name: this.name,
+      state: this.stateAfter(msSinceLastPass),
+      failedPassesInARow: this.failures.longest(),
+      leftUndone: this.failures.subjectsLeftUndone(),
+      secondsSinceLastPass: Math.round(msSinceLastPass / 1000),
+    };
   }
 
-  private state(): SweepStatus['state'] {
+  private stateAfter(msSinceLastPass: number): SweepStatus['state'] {
     if (this.cadence.isFailingAfter(this.failures.longest())) {
       return 'failing';
     }
-    return this.cadence.isSilentAfter(Date.now() - this.lastPassFinishedAt) ? 'silent' : 'well';
+    return this.cadence.isSilentAfter(msSinceLastPass) ? 'silent' : 'well';
   }
 
   private async pass(): Promise<void> {

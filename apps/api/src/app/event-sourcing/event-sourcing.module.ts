@@ -25,6 +25,7 @@ import { spanMetadata } from './tracing/span-metadata';
 import { TracingQueryGateway } from './tracing/query-gateway';
 import { EventsSetAside } from './events-set-aside';
 import { PERSISTED_EVENTS } from './persisted-events';
+import { Sweeps } from '../sweeps';
 import { Subscriptions } from './subscriptions';
 import { HealthController } from './health.controller';
 
@@ -78,6 +79,7 @@ export class EventSourcingModule {
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,
+        Sweeps,
         EventsSetAside,
       ],
       exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages, EventsSetAside],
