@@ -46,6 +46,23 @@ describe('A sweep', () => {
     expect(passes).toBe(2);
   });
 
+  it('makes one pass, not two, the minute after a failed one when it sweeps every minute', async () => {
+    let passes = 0;
+    const failingOnlyTheFirstTime = async () => {
+      passes += 1;
+      if (passes === 1) {
+        throw new Error('the first pass fails');
+      }
+      return [];
+    };
+    sweep = new Sweep('EveryMinute', EVERY_MINUTE, asyncScheduler, failingOnlyTheFirstTime);
+
+    sweep.start();
+    await vi.advanceTimersByTimeAsync(MINUTE_MS);
+
+    expect(passes).toBe(2);
+  });
+
   describe('whose every pass fails', () => {
     let databaseIsDown: boolean;
 
