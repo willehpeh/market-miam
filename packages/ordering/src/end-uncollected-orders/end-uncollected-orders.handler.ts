@@ -22,7 +22,7 @@ export class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollect
       try {
         await this.end(day, now);
       } catch (failure) {
-        notEnded.push({ day: day.value(), failure });
+        notEnded.push({ day, failure });
       }
     }
     return notEnded;
