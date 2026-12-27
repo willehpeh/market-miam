@@ -1,3 +1,5 @@
+const TRIES_FAILED_IN_A_ROW_BEFORE_TOO_LONG = 5;
+
 export class FailureStreaks {
   private wholePasses = 0;
   private bySubject = new Map<string, number>();
@@ -21,6 +23,10 @@ export class FailureStreaks {
 
   subjectsFailing(): number {
     return this.bySubject.size;
+  }
+
+  haveLastedTooLong(): boolean {
+    return this.longest() >= TRIES_FAILED_IN_A_ROW_BEFORE_TOO_LONG;
   }
 
   longest(): number {

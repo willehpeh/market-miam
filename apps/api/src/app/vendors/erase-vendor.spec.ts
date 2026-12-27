@@ -121,7 +121,7 @@ describe("The erased vendor's legal identity", () => {
     return events.find((event) => event.type === 'VendorLegalIdentityProvided')?.payload['legalName'];
   };
 
-  // In memory, a sweep tick has shredded synchronously by the time next() returns.
+  // In memory, the sweep has shredded synchronously by the time the minute has passed.
   const sweepAt = (instant: string) => {
     clock.moveTo(instant);
     sweepTime.aMinutePasses();

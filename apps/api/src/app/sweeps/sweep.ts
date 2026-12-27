@@ -66,7 +66,7 @@ export class Sweep {
   }
 
   private stateAfter(msSinceLastPass: number): SweepStatus['state'] {
-    if (this.cadence.isFailingAfter(this.streaks.longest())) {
+    if (this.streaks.haveLastedTooLong()) {
       return 'failing';
     }
     return this.cadence.isSilentAfter(msSinceLastPass) ? 'silent' : 'well';

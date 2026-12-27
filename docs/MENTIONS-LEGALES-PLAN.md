@@ -64,10 +64,10 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
 - **Scheduled shred** (migration 0021): erasure calls `scheduleShred('{vendorId}:legal',
   +5 years)`, stamping `shred_after`. Done by `ErasesVendors` from `erasedAt` since slice 4.
 - **Sweep built, not deferred** (ADR 0056 amendment): `ShredSweep` calls `shredDue(now)` on boot,
-  then daily (in-process `timer`). A failed sweep logs; the next tick retries. Assumes the API
+  then daily (in-process `timer`). A failed sweep logs and tries again a minute later (ADR 0083). Assumes the API
   never sleeps; Render Cron Job is the fallback.
 - Proof: `erase-vendor.spec.ts` moves the clock to 5 years − 1 ms (readable) and 5 years
-  (`SHREDDED`), driving the injected sweep ticks.
+  (`SHREDDED`), letting the sweeps' time pass.
 
 ### 4. Read model + HTTP — shipped (`d30f77b`, `465e5b9`, `8123e69`)
 
