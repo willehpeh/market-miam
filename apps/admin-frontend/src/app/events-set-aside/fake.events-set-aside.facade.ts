@@ -6,6 +6,11 @@ import { EventsSetAsideFacade } from './events-set-aside.facade';
 export class FakeEventsSetAsideFacade implements EventsSetAsideFacade {
   private readonly listed = signal<EventSetAside[]>([]);
   private readonly inFlight = signal(false);
+  private readonly asking = signal(false);
+  private readonly unreachable = signal(false);
+  private readonly notDoneFor = signal<EventSetAside | null>(null);
+  private actionsFail = false;
+  private loadsFail = false;
   private readonly answers = new Answers();
   private readonly askedToRunAgain: EventSetAside[] = [];
   private readonly askedToDismiss: EventSetAside[] = [];
@@ -13,6 +18,9 @@ export class FakeEventsSetAsideFacade implements EventsSetAsideFacade {
 
   readonly events = this.listed.asReadonly();
   readonly acting = this.inFlight.asReadonly();
+  readonly loading = this.asking.asReadonly();
+  readonly failed = this.unreachable.asReadonly();
+  readonly actionFailed = this.notDoneFor.asReadonly();
 
   with(...events: EventSetAside[]): void {
     this.setAside = events;
@@ -22,18 +30,32 @@ export class FakeEventsSetAsideFacade implements EventsSetAsideFacade {
     this.answers.delay();
   }
 
+  goUnreachable(): void {
+    this.loadsFail = true;
+  }
+
+  failActions(): void {
+    this.actionsFail = true;
+  }
+
   load(): void {
-    this.listed.set(this.setAside);
+    this.asking.set(true);
+    this.unreachable.set(false);
+    this.answers.give(() => {
+      this.asking.set(false);
+      this.unreachable.set(this.loadsFail);
+      this.listed.set(this.loadsFail ? [] : this.setAside);
+    });
   }
 
   runAgain(event: EventSetAside): void {
     this.askedToRunAgain.push(event);
-    this.act();
+    this.act(event);
   }
 
   dismiss(event: EventSetAside): void {
     this.askedToDismiss.push(event);
-    this.act();
+    this.act(event);
   }
 
   ranAgain(): EventSetAside[] {
@@ -44,8 +66,12 @@ export class FakeEventsSetAsideFacade implements EventsSetAsideFacade {
     return [...this.askedToDismiss];
   }
 
-  private act(): void {
+  private act(event: EventSetAside): void {
     this.inFlight.set(true);
-    this.answers.give(() => this.inFlight.set(false));
+    this.notDoneFor.set(null);
+    this.answers.give(() => {
+      this.inFlight.set(false);
+      this.notDoneFor.set(this.actionsFail ? event : null);
+    });
   }
 }

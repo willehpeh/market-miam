@@ -109,6 +109,10 @@ export class OperatorPageObject extends PageObject<OperatorPage> {
     return this.press(this.dismissButton(event));
   }
 
+  eventsSetAsideSection(): HTMLElement {
+    return screen.getByRole('region', { name: 'Events set aside' });
+  }
+
   queryEventsSetAsideSection(): HTMLElement | null {
     return screen.queryByRole('region', { name: 'Events set aside' });
   }

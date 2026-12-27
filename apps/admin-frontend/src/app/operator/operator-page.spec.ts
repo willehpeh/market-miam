@@ -461,5 +461,47 @@ describe('OperatorPage', () => {
         expect(button).toBeDisabled();
       }
     });
+
+    it('says so while no event is set aside', async () => {
+      const page = await signedInWithEventsSetAside();
+
+      expect(page.eventsSetAside()).toEqual([]);
+      expect(within(page.eventsSetAsideSection()).getByRole('status')).toBeInTheDocument();
+    });
+
+    it('says it is loading the events set aside', async () => {
+      eventsSetAside.answerLater();
+
+      const page = await signedInWithEventsSetAside();
+
+      expect(within(page.eventsSetAsideSection()).getByText('Loading', { exact: false })).toBeInTheDocument();
+    });
+
+    it('says so when the events set aside could not be loaded', async () => {
+      eventsSetAside.goUnreachable();
+
+      const page = await signedInWithEventsSetAside();
+
+      expect(within(page.eventsSetAsideSection()).getByRole('alert')).toBeInTheDocument();
+    });
+
+    it('says, on its row, which event could not be run again or dismissed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+      eventsSetAside.failActions();
+
+      const page = (await signedInWithEventsSetAside()).dismiss(NOTICE);
+
+      const [capture, notice] = within(page.eventsSetAsideSection()).getAllByRole('listitem');
+      expect(within(notice).getByRole('alert')).toBeInTheDocument();
+      expect(within(capture).queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('offers no events set aside to a sign-in the API refused', async () => {
+      accounts.refuseTheSignIn();
+
+      const page = await signedIn();
+
+      expect(page.queryEventsSetAsideSection()).not.toBeInTheDocument();
+    });
   });
 });
