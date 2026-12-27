@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
+import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks, OrderPlaced, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
@@ -75,5 +75,15 @@ describe('Expire Unanswered Orders', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderExpired({ expiredAt: '2026-11-21T11:53:00.000Z' }) }),
     ]);
+  });
+
+  it('answers the order that failed to expire, with its failure, and not the one that expired', async () => {
+    const { marketId, date } = orderPlaced().payload;
+    await unanswered.add({ vendorId, marketId, date, orderId: 'order-its-book-never-recorded', answerBy: '2026-11-21T11:50:00.000Z' });
+    await given(orderPlaced({ answerBy: '2026-11-21T11:52:00.000Z' }));
+
+    const leftUnexpired = await expireAt('2026-11-21T11:53:00.000Z');
+
+    expect(leftUnexpired).toEqual([{ orderId: 'order-its-book-never-recorded', failure: expect.any(UnknownOrderError) }]);
   });
 });
