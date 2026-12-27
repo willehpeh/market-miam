@@ -72,6 +72,17 @@ describe('A sweep', () => {
       expect(sweep.status().state).toBe('failing');
     });
 
+    it('traces each pass that failed whole as an error, with why and how many in a row', async () => {
+      await vi.advanceTimersByTimeAsync(MINUTE_MS);
+
+      const failedPasses = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep pass failed');
+      expect(failedPasses.map(({ attributes }) => attributes)).toEqual([
+        { 'sweep.name': 'EveryMinute', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'Error' },
+        { 'sweep.name': 'EveryMinute', 'sweep.failed_passes_in_a_row': 2, 'error.type': 'Error' },
+      ]);
+      expect(failedPasses.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
+    });
+
     it('is well again after one clean pass', async () => {
       await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
 
