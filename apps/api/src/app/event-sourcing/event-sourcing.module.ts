@@ -7,8 +7,11 @@ import {
   DataEncryptionKeyStore,
   Events,
   EventStore,
+  FailedEvents,
+  InMemoryFailedEvents,
   KeyScopes,
   Lineage,
+  Outages,
   PersonalDataEncryption,
   PersonalDataFields,
   QueryGateway,
@@ -16,6 +19,7 @@ import {
   SubjectKeys,
 } from '@market-miam/event-sourcing';
 import { VENDOR_ID_METADATA_KEY, VendorScopedEvents } from '@market-miam/shared-kernel';
+import { ClockModule } from '../clock.module';
 import { LineageModule } from '../lineage/lineage.module';
 import { TracingCommandGateway } from './tracing/command-gateway';
 import { spanMetadata } from './tracing/span-metadata';
@@ -44,7 +48,7 @@ export class EventSourcingModule {
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule, ...layers.flatMap((layer) => layer.imports ?? [])],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       controllers: [HealthController],
       providers: [
         ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
@@ -69,6 +73,8 @@ export class EventSourcingModule {
         { provide: CommandGateway, useExisting: TracingCommandGateway },
         TracingQueryGateway,
         { provide: QueryGateway, useExisting: TracingQueryGateway },
+        { provide: FailedEvents, useClass: InMemoryFailedEvents },
+        { provide: Outages, useValue: new Outages() },
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,
