@@ -38,7 +38,7 @@ const odile = {
   dishes: [{ itemId: 'far', name: 'Far breton', description: 'Aux pruneaux', price: 400, allergens: ['gluten', 'eggs', 'milk'] }],
 };
 
-type SweepOnTheHealthRoute = { name: string; state: string; failedPassesInARow: number; failures: number };
+type SweepOnTheHealthRoute = { name: string; state: string; mostTriesFailedInARow: number; subjectsFailing: number };
 
 describe('An order the expiries’ sweep cannot expire', () => {
   let production: Production;
@@ -51,7 +51,7 @@ describe('An order the expiries’ sweep cannot expire', () => {
   const health = () => request(app.getHttpServer()).get('/health');
   const expiries = async (): Promise<SweepOnTheHealthRoute> =>
     (await health()).body.sweeps.find(({ name }: SweepOnTheHealthRoute) => name === 'UnansweredOrdersSweep');
-  const passesFailedInARow = (count: number) => eventually(expiries, ({ failedPassesInARow }) => failedPassesInARow === count);
+  const triesFailedInARow = (count: number) => eventually(expiries, ({ mostTriesFailedInARow }) => mostTriesFailedInARow === count);
 
   beforeAll(async () => {
     clock = new FakeClock(`${SATURDAY}T07:30:00.000Z`);
@@ -82,19 +82,19 @@ describe('An order the expiries’ sweep cannot expire', () => {
 
     const orders = await eventually(() => odiles.todaysOrders(antony.id), ([order]) => order.state === 'expired');
     expect(orders).toMatchObject([{ customerName: 'Hugo', state: 'expired' }]);
-    expect(await passesFailedInARow(1)).toMatchObject({ state: 'well', failures: 1 });
+    expect(await triesFailedInARow(1)).toMatchObject({ state: 'well', subjectsFailing: 1 });
     await health().expect(200);
   });
 
   it('turns the health check to 503 once the same order has failed to expire five passes in a row', async () => {
     for (const pass of [2, 3, 4, 5]) {
       sweepTime.aMinutePasses();
-      await passesFailedInARow(pass);
+      await triesFailedInARow(pass);
     }
 
     const { body } = await health().expect(503);
     expect(body.status).toBe('sweep-failing');
-    expect(await expiries()).toMatchObject({ state: 'failing', failedPassesInARow: 5, failures: 1 });
+    expect(await expiries()).toMatchObject({ state: 'failing', mostTriesFailedInARow: 5, subjectsFailing: 1 });
   });
 
   it('answers ok again on the first pass after the list no longer holds that order', async () => {
@@ -102,7 +102,7 @@ describe('An order the expiries’ sweep cannot expire', () => {
 
     sweepTime.aMinutePasses();
 
-    expect(await passesFailedInARow(0)).toMatchObject({ state: 'well', failures: 0 });
+    expect(await triesFailedInARow(0)).toMatchObject({ state: 'well', subjectsFailing: 0 });
     await health().expect(200);
   });
 });

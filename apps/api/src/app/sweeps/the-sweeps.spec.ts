@@ -88,7 +88,7 @@ describe('The api’s sweeps', () => {
     sweepTime.aMinutePasses();
     await app.get(Subscriptions).drain();
 
-    expect(await sweepNamed('UnansweredOrdersSweep')).toEqual(expect.objectContaining({ failures: 1, failedPassesInARow: 1 }));
+    expect(await sweepNamed('UnansweredOrdersSweep')).toEqual(expect.objectContaining({ subjectsFailing: 1, mostTriesFailedInARow: 1 }));
   });
 
   it('traces an order not expired with its vendor’s day, so its order book can be found', async () => {
@@ -115,6 +115,6 @@ describe('The api’s sweeps', () => {
     sweepTime.aMinutePasses();
     await app.get(Subscriptions).drain();
 
-    expect(await sweepNamed('UncollectedOrdersSweep')).toEqual(expect.objectContaining({ failures: 1, failedPassesInARow: 1 }));
+    expect(await sweepNamed('UncollectedOrdersSweep')).toEqual(expect.objectContaining({ subjectsFailing: 1, mostTriesFailedInARow: 1 }));
   });
 });

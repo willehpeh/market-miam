@@ -25,11 +25,11 @@ export class FailureStreaks {
     return this.bySubject.size;
   }
 
-  haveLastedTooLong(): boolean {
-    return this.longest() >= TRIES_FAILED_IN_A_ROW_BEFORE_TOO_LONG;
+  longestOfASubject(): number {
+    return Math.max(0, ...this.bySubject.values());
   }
 
-  longest(): number {
-    return Math.max(this.wholePasses, ...this.bySubject.values());
+  haveLastedTooLong(): boolean {
+    return Math.max(this.wholePasses, this.longestOfASubject()) >= TRIES_FAILED_IN_A_ROW_BEFORE_TOO_LONG;
   }
 }
