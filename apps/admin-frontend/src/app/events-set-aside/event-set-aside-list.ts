@@ -8,6 +8,11 @@ import { EventSetAside } from './events-set-aside';
   host: { role: 'region', 'aria-labelledby': 'events-set-aside-heading', class: 'block' },
   template: `
     <h2 id="events-set-aside-heading" class="mt-8 mb-3 text-lg font-semibold text-gray-900">Events set aside</h2>
+    @if (loading()) {
+      <p class="text-gray-500">Loading the events set aside…</p>
+    } @else if (loadFailed()) {
+      <p role="alert" class="text-red-700">The events set aside could not be loaded.</p>
+    } @else {
     <ul class="divide-y divide-gray-200 overflow-hidden rounded-lg border border-gray-200">
       @for (event of events(); track event.processor + ' ' + event.position) {
         <li class="px-4 py-3">
@@ -48,14 +53,23 @@ import { EventSetAside } from './events-set-aside';
               Run again
             </button>
           </div>
+          @if (actionFailed() === event) {
+            <p role="alert" class="mt-2 text-right text-sm text-red-700">That could not be done. The event is still set aside.</p>
+          }
         </li>
+      } @empty {
+        <li role="status" class="px-4 py-3 text-gray-500">No events set aside</li>
       }
     </ul>
+    }
   `,
 })
 export class EventSetAsideList {
   readonly events = input.required<EventSetAside[]>();
+  readonly loading = input.required<boolean>();
+  readonly loadFailed = input.required<boolean>();
   readonly acting = input.required<boolean>();
+  readonly actionFailed = input.required<EventSetAside | null>();
   readonly runAgain = output<EventSetAside>();
   readonly dismiss = output<EventSetAside>();
 }

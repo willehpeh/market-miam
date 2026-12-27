@@ -453,9 +453,10 @@ describe('OperatorPage', () => {
 
     it('lets no one press Run again or Dismiss while one of them is in flight', async () => {
       eventsSetAside.with(CAPTURE, NOTICE);
+      const page = await signedInWithEventsSetAside();
       eventsSetAside.answerLater();
 
-      const page = (await signedInWithEventsSetAside()).runAgain(CAPTURE);
+      page.runAgain(CAPTURE);
 
       for (const button of [page.runAgainButton(CAPTURE), page.dismissButton(CAPTURE), page.runAgainButton(NOTICE), page.dismissButton(NOTICE)]) {
         expect(button).toBeDisabled();

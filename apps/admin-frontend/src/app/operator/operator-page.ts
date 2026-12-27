@@ -38,7 +38,10 @@ import { EventsSetAsideFacade } from '../events-set-aside/events-set-aside.facad
           <admin-alarm-list [alarms]="alarms.alarms()" [loading]="alarms.loading()" [loadFailed]="alarms.failed()" />
           <admin-event-set-aside-list
             [events]="eventsSetAside.events()"
+            [loading]="eventsSetAside.loading()"
+            [loadFailed]="eventsSetAside.failed()"
             [acting]="eventsSetAside.acting()"
+            [actionFailed]="eventsSetAside.actionFailed()"
             (runAgain)="eventsSetAside.runAgain($event)"
             (dismiss)="eventsSetAside.dismiss($event)"
           />
