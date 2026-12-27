@@ -76,16 +76,22 @@ export class Sweep {
     try {
       const failures = await this.pass();
       this.streaks.passEndedWith(failures.map(({ subject }) => subject));
-      failures.forEach(({ subject, cause }) =>
-        this.traceError('sweep failure', 'sweep-failure', cause, { 'sweep.subject': subject, 'sweep.failed_passes_in_a_row': this.streaks.of(subject) }),
-      );
+      failures.forEach((failure) => this.report(failure));
       this.finished('done');
     } catch (cause) {
-      this.logger.error('Sweep failed', cause);
       this.streaks.passFailed();
+      this.logger.error('Sweep failed', cause);
       this.traceError('sweep pass failed', 'sweep-pass-failed', cause, { 'sweep.failed_passes_in_a_row': this.streaks.ofWholePasses() });
       this.finished('failed whole');
     }
+  }
+
+  private report({ subject, cause }: SweepFailure): void {
+    this.logger.error(`Sweep failed on ${subject}`, cause);
+    this.traceError('sweep failure', 'sweep-failure', cause, {
+      'sweep.subject': subject,
+      'sweep.failed_passes_in_a_row': this.streaks.of(subject),
+    });
   }
 
   private finished(pass: 'done' | 'failed whole'): void {
