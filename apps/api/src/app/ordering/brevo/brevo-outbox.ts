@@ -1,7 +1,7 @@
 import { Email } from '@market-miam/common';
-import { BrevoAnswers } from './brevo-answer';
 import { BrevoApi } from './brevo-api';
 import { OutgoingEmail } from './brevo-email';
+import { BrevoRefusal } from './brevo-refusal';
 
 export class BrevoOutbox {
   constructor(
@@ -10,7 +10,13 @@ export class BrevoOutbox {
   ) {}
 
   async send(email: OutgoingEmail): Promise<void> {
-    const answer = await BrevoAnswers.readFrom(await this.api.send(email.sentBy(this.sender)));
-    answer.recordIfRefused(email.about());
+    const response = await this.api.send(email.sentBy(this.sender));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await BrevoRefusal.readFrom(response);
+    if (!refusal.isOfAnEmailAlreadySent()) {
+      throw refusal.asError();
+    }
   }
 }

@@ -1,5 +1,4 @@
 import { Email } from '@market-miam/common';
-import { Attributes } from '@opentelemetry/api';
 import { IdempotencyKey } from './idempotency-key';
 
 export type EmailSender = { name: string; replyTo?: string };
@@ -14,7 +13,6 @@ export interface EmailWords {
 
 export interface OutgoingEmail {
   sentBy(sender: Email): object;
-  about(): Attributes;
 }
 
 export class BrevoEmail implements OutgoingEmail {
@@ -41,9 +39,5 @@ export class BrevoEmail implements OutgoingEmail {
       headers: { idempotencyKey: this.key.value() },
       tags: [this.kind],
     };
-  }
-
-  about(): Attributes {
-    return { 'order.id': this.addressed.orderId, 'email.kind': this.kind };
   }
 }
