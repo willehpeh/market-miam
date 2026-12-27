@@ -20,8 +20,9 @@ describe('A processor whose handler fails on an event', () => {
     store = new InMemoryEventStore();
     handler = new FakeEventHandler(['OrderAccepted']);
     failedEvents = new InMemoryFailedEvents();
-    const options = { name: 'captures-payments', tries: Tries.upTo(7, failedEvents) };
-    processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), options);
+    processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
+      tries: Tries.upTo(7, failedEvents),
+    });
   });
 
   it("sets aside an event that fails seven times, and handles the next vendor's event", async () => {
@@ -34,6 +35,18 @@ describe('A processor whose handler fails on an event', () => {
     const [maries] = await store.load('marie');
     expect(failedEvents.positions()).toEqual([maries.globalPosition]);
     expect(handler.handled().map((event) => event.streamId)).toEqual(['paul']);
+  });
+
+  it('handles an event that succeeds on its seventh try, setting nothing aside', async () => {
+    await store.append('marie', [orderAccepted()], 0);
+    handler.failOn('marie');
+    await poll(processor, 6);
+
+    handler.recover();
+    await poll(processor, 1);
+
+    expect(handler.handled().map((event) => event.streamId)).toEqual(['marie']);
+    expect(failedEvents.positions()).toEqual([]);
   });
 });
 
