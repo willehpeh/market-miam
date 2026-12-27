@@ -96,6 +96,8 @@ const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
 const backoff = new RetryBackoff();
 
+const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1);
+
 @CheckpointedProcessor('side-effect')
 class SideEffectProcessor implements Processor {
   private readonly effects = new FakeEventHandler(['Thing']);
@@ -479,6 +481,20 @@ describe('Subscriptions', () => {
 
     await running.waitFor(backoff.after(1) + 1);
     expect(running.projection().handledPositions()).toEqual([1]);
+  });
+
+  it("sets a processor's failing event aside after seven tries, about a minute, and handles the next vendor's", async () => {
+    const failedEvents = new InMemoryFailedEvents();
+    const running = await RunningSubscriptions.pokedByTheStore({ consumers: [SideEffectProcessor], failedEvents });
+    const processor = running.consumer(SideEffectProcessor);
+    processor.failOn('marie');
+    await running.store.append('marie', [thing()], 0);
+    await running.store.append('paul', [thing()], 0);
+
+    await running.waitFor(A_MINUTE_OF_TRIES);
+
+    expect(failedEvents.positions()).toEqual([1]);
+    expect(processor.handledStreams()).toEqual(['paul']);
   });
 
   it('drains the whole backlog in a single poll, not just one batch', async () => {
