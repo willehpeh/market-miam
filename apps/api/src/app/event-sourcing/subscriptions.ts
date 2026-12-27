@@ -9,13 +9,17 @@ import {
   checkpointMetadata,
   EventHandler,
   Events,
+  FailedEvents,
   InMemoryCheckpoint,
   Lineage,
+  Outages,
   PollingSubscription,
   Projection,
   Subscription,
+  Tries,
   UnitOfWork
 } from '@market-miam/event-sourcing';
+import { Clock } from '@market-miam/common';
 import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
@@ -29,6 +33,8 @@ import { UnknownSubscriptionError } from './unknown-subscription.error';
 // only on this factory, never on a Pool.
 export const CHECKPOINT_FACTORY = Symbol('CHECKPOINT_FACTORY');
 export type CheckpointFactory = (name: string) => Checkpoint;
+
+const TRIES_BEFORE_SETTING_ASIDE = 7;
 
 interface ConsumerShape {
   readonly name: string;
@@ -73,6 +79,9 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     // Required, not optional: every profile must state its wake policy. A module
     // that forgets fails at boot instead of silently never polling.
     private readonly schedule: PollSchedule,
+    private readonly failedEvents: FailedEvents,
+    private readonly outages: Outages,
+    private readonly clock: Clock,
     @Optional() @Inject(CHECKPOINT_FACTORY) private readonly checkpointFor: CheckpointFactory = (name) => new InMemoryCheckpoint(name),
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
@@ -157,6 +166,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         unitOfWork: this.unitOfWork,
         name,
         spanMetadata,
+        tries: kind === 'processor' ? this.triesOf(name) : Tries.unlimited(),
       });
       const shape = { name, checkpoint, subscription };
       // Sound: only @CheckpointedProjection stamps kind 'projection', and its
@@ -164,6 +174,15 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       return kind === 'projection'
         ? { ...shape, kind, handler: handler as Projection }
         : { ...shape, kind, handler };
+    });
+  }
+
+  private triesOf(processor: string): Tries {
+    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, {
+      processor,
+      failedEvents: this.failedEvents,
+      outages: this.outages,
+      clock: this.clock,
     });
   }
 

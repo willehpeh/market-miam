@@ -42,6 +42,11 @@ const oneShipEvent: Events = {
   loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
 };
 
+class StripeUnreachableError extends Error {}
+
+const outages = new Outages();
+outages.add(StripeUnreachableError);
+
 class Handler implements EventHandler {
   constructor(private readonly types: string[], public behave: () => Promise<void> = () => Promise.resolve()) {}
 
@@ -115,7 +120,7 @@ describe('Stuck-subscription health', () => {
         { provide: Events, useValue: oneShipEvent },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
-        { provide: Outages, useValue: new Outages() },
+        { provide: Outages, useValue: outages },
         { provide: Clock, useValue: new DateClock() },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],
@@ -152,10 +157,11 @@ describe('Stuck-subscription health', () => {
 
   // The page condition, matching the trigger the free tier cannot hold: a processor
   // failing more than five consecutive polls is stuck, and an external monitor polling
-  // this route is what pages.
-  it('goes unavailable once a processor is stuck', async () => {
+  // this route is what pages. Only an outage lasts that long: any other failing event is
+  // set aside on its seventh try.
+  it('goes unavailable once a processor is stuck in an outage', async () => {
     await boot();
-    app.get(Shipper).behave = () => Promise.reject(new Error('side effect boom'));
+    app.get(Shipper).behave = () => Promise.reject(new StripeUnreachableError());
 
     await failuresOf(6);
 

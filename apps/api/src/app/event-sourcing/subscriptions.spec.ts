@@ -96,7 +96,7 @@ const thing = (): DomainEvent => ({ type: 'Thing', payload: {}, version: 1 });
 
 const backoff = new RetryBackoff();
 
-const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1);
+const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1000);
 
 @CheckpointedProcessor('side-effect')
 class SideEffectProcessor implements Processor {
