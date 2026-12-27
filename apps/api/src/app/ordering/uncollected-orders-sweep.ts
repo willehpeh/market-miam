@@ -1,7 +1,7 @@
 import { Provider } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
-import { EndUncollectedOrders } from '@market-miam/ordering';
+import { EndUncollectedOrders, VendorMarketDay } from '@market-miam/ordering';
 import { Cadence } from '../cadence';
 import { Sweep } from '../sweep';
 import { Sweeps } from '../sweeps';
@@ -19,8 +19,8 @@ export const UncollectedOrdersSweep: Provider[] = [
     provide: Symbol(NAME),
     useFactory: (sweeps: Sweeps, commands: CommandGateway, ticks: Observable<unknown>) =>
       sweeps.register(new Sweep(NAME, EVERY_MINUTE_BETWEEN_THE_EXPIRIES, ticks, async () => {
-        await commands.execute(new EndUncollectedOrders());
-        return [];
+        const leftUnended = await commands.execute(new EndUncollectedOrders());
+        return leftUnended.map(({ day, failure }) => ({ subject: VendorMarketDay.from(day).id(), failure }));
       })),
     inject: [Sweeps, CommandGateway, UNCOLLECTED_ORDERS_SWEEP_TICKS],
   },
