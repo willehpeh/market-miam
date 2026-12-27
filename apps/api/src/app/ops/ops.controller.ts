@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Post, Put, UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
 import { z } from 'zod';
 import { OperatorAuthGuard } from '@market-miam/auth-nestjs';
 import { Clock } from '@market-miam/common';
@@ -56,6 +56,12 @@ export class OpsController {
   @HttpCode(HttpStatus.OK)
   async runAgain(@Param('processor') processor: string, @Param('position', ParseIntPipe) position: number): Promise<{ outcome: RunAgain }> {
     return { outcome: await this.setAside.runAgain(processor, position) };
+  }
+
+  @Delete('events-set-aside/:processor/:position')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async dismiss(@Param('processor') processor: string, @Param('position', ParseIntPipe) position: number): Promise<void> {
+    await this.setAside.dismiss(processor, position);
   }
 
   // Accepted, not created: the account opens when the processor has run (ADR 0060).
