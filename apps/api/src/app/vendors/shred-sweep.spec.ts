@@ -34,4 +34,19 @@ describe('The shred sweep', () => {
 
     await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).rejects.toThrow(KeyShreddedError);
   });
+
+  it('shreds the keys that fall due once a day, not sooner', async () => {
+    sweepTime.aMinutePasses();
+    await new Promise((resolve) => setImmediate(resolve));
+    await keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'));
+    await keys.scheduleShred(new KeyName('acme-bakery', 'legal'), new Date(fixedClock.now().value()));
+
+    sweepTime.anHourPasses();
+    await new Promise((resolve) => setImmediate(resolve));
+    await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).resolves.toBeDefined();
+
+    sweepTime.aDayPasses();
+    await new Promise((resolve) => setImmediate(resolve));
+    await expect(keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'))).rejects.toThrow(KeyShreddedError);
+  });
 });
