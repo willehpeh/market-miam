@@ -1,20 +1,6 @@
-import { Signal, signal } from '@angular/core';
-
-export interface EventSetAside {
-  processor: string;
-  position: number;
-  tries: number;
-  setAsideAt: string;
-  error: { type: string; code?: string };
-  eventType: string;
-  vendorId?: string;
-}
-
-export abstract class EventsSetAsideFacade {
-  abstract readonly events: Signal<EventSetAside[]>;
-
-  abstract load(): void;
-}
+import { signal } from '@angular/core';
+import { EventSetAside } from './events-set-aside';
+import { EventsSetAsideFacade } from './events-set-aside.facade';
 
 export class FakeEventsSetAsideFacade implements EventsSetAsideFacade {
   private readonly listed = signal<EventSetAside[]>([]);

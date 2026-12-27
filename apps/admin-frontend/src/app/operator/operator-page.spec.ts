@@ -5,7 +5,8 @@ import { FakeAccountsFacade } from '../accounts/fake.accounts.facade';
 import { FakeErasureFacade } from '../erasures/fake.erasure.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
-import { EventSetAside, FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
+import { EventSetAside } from '../events-set-aside/events-set-aside';
+import { FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
 import { OperatorPageObject } from './operator-page.page-object';
 
 const ACME = { email: 'owner@acme.test', vendorId: 'acme-bakery', subdomain: 'acme' };

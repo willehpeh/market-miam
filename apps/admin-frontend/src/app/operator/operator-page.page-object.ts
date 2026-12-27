@@ -13,7 +13,8 @@ import { AssignmentFacade } from '../assignments/assignment.facade';
 import { FakeAssignmentFacade } from '../assignments/fake.assignment.facade';
 import { AlarmsFacade } from '../alarms/alarms.facade';
 import { FakeAlarmsFacade } from '../alarms/fake.alarms.facade';
-import { EventsSetAsideFacade, FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
+import { EventsSetAsideFacade } from '../events-set-aside/events-set-aside.facade';
+import { FakeEventsSetAsideFacade } from '../events-set-aside/fake.events-set-aside.facade';
 
 // The admin page as an operator uses it: signing in and out, the accounts, the invitation,
 // assigning a vendor's subdomain and erasing a vendor (ADR 0062).
