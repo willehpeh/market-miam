@@ -33,7 +33,8 @@ erasures' too, so an order keeping a customer's money on hold, or personal data 
 - **Whole passes failing every other minute never page here**: each pass that finishes tried every order due, so
   nothing waits more than a pass or two; the `sweep pass failed` spans and the logs show it.
 - **The health check answers 503 `sweep-failing`** while a sweep is failing or silent, after `stuck` and
-  `events-set-aside`. The open route gives each sweep's name, state and counts; which order and why is an error span,
+  `events-set-aside`. The open route gives each sweep's name, state and counts, the whole passes failed in a row apart from the
+  orders or days failing at the last pass that finished and the longest of their streaks; which order and why is an error span,
   `sweep failure` or `sweep pass failed`, with the error's type and code, an order's with its vendor's day; each is
   logged too.
 - **The sweeps tell time by one scheduler**, RxJS's own in production and a virtual one in the specs, where a minute
