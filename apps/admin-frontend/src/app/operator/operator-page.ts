@@ -36,7 +36,12 @@ import { EventsSetAsideFacade } from '../events-set-aside/events-set-aside.facad
         </div>
         @if (!accounts.refused()) {
           <admin-alarm-list [alarms]="alarms.alarms()" [loading]="alarms.loading()" [loadFailed]="alarms.failed()" />
-          <admin-event-set-aside-list [events]="eventsSetAside.events()" />
+          <admin-event-set-aside-list
+            [events]="eventsSetAside.events()"
+            [acting]="eventsSetAside.acting()"
+            (runAgain)="eventsSetAside.runAgain($event)"
+            (dismiss)="eventsSetAside.dismiss($event)"
+          />
           <admin-invite-vendor-form
             [sending]="invitations.sending()"
             [refusal]="invitations.refusal()"
