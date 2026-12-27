@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { Attributes, Exception, SpanStatusCode, trace } from '@opentelemetry/api';
-import { exhaustMap, merge, SchedulerLike, Subject, switchMap, takeUntil } from 'rxjs';
+import { EMPTY, exhaustMap, merge, SchedulerLike, Subject, switchMap, takeUntil } from 'rxjs';
 import { FailureCause } from '@market-miam/event-sourcing';
 import { Cadence } from './cadence';
 import { FailureStreaks } from './failure-streaks';
@@ -22,7 +22,7 @@ export interface SweepStatus {
 
 export class Sweep {
   private readonly stopped = new Subject<void>();
-  private readonly failedPasses = new Subject<void>();
+  private readonly finishedPasses = new Subject<'done' | 'failed whole'>();
   private readonly logger: Logger;
   private readonly streaks = new FailureStreaks();
   private lastPassFinishedAt: number;
@@ -38,7 +38,9 @@ export class Sweep {
   }
 
   start(): void {
-    const retries = this.failedPasses.pipe(switchMap(() => this.cadence.retryAfterAFailedPass(this.scheduler)));
+    const retries = this.finishedPasses.pipe(
+      switchMap((pass) => (pass === 'failed whole' ? this.cadence.retryAfterAFailedPass(this.scheduler) : EMPTY)),
+    );
     merge(this.cadence.ticks(this.scheduler), retries)
       .pipe(
         exhaustMap(() => this.judgedPass()),
@@ -77,13 +79,18 @@ export class Sweep {
       failures.forEach(({ subject, cause }) =>
         this.traceError('sweep failure', cause, { 'sweep.subject': subject, 'sweep.failed_passes_in_a_row': this.streaks.of(subject) }),
       );
+      this.finished('done');
     } catch (cause) {
       this.logger.error('Sweep failed', cause);
       this.streaks.passFailed();
       this.traceError('sweep pass failed', cause, { 'sweep.failed_passes_in_a_row': this.streaks.ofWholePasses() });
-      this.failedPasses.next();
+      this.finished('failed whole');
     }
+  }
+
+  private finished(pass: 'done' | 'failed whole'): void {
     this.lastPassFinishedAt = this.scheduler.now();
+    this.finishedPasses.next(pass);
   }
 
   private traceError(name: string, cause: unknown, attributes: Attributes): void {
