@@ -14,6 +14,10 @@ export class FakeEventHandler implements EventHandler {
     this.failingStreams.add(streamId);
   }
 
+  recover(): void {
+    this.failingStreams.clear();
+  }
+
   handle(event: StoredEvent): Promise<void> {
     if (this.failingStreams.has(event.streamId)) {
       return Promise.reject(new Error(`The handler failed on ${event.streamId}`));
