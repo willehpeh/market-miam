@@ -23,12 +23,14 @@ import { LineageModule } from '../lineage/lineage.module';
 import { TracingCommandGateway } from './tracing/command-gateway';
 import { spanMetadata } from './tracing/span-metadata';
 import { TracingQueryGateway } from './tracing/query-gateway';
+import { EventsSetAside } from './events-set-aside';
+import { PERSISTED_EVENTS } from './persisted-events';
 import { Subscriptions } from './subscriptions';
 import { HealthController } from './health.controller';
 
 // The leaf adapter ApplicationEventStore wraps. One token for "whatever store the
 // profile plugs in", so the wrapping stays written once instead of once per profile.
-export const PERSISTED_EVENTS = Symbol('PERSISTED_EVENTS');
+export { PERSISTED_EVENTS } from './persisted-events';
 
 export interface PersonalDataLayer {
   imports?: ModuleMetadata['imports'];
@@ -76,8 +78,9 @@ export class EventSourcingModule {
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,
+        EventsSetAside,
       ],
-      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages],
+      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages, EventsSetAside],
     };
   }
 }

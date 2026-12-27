@@ -11,6 +11,7 @@ import { shapeOf } from '../shape-of.pipe';
 import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
 import { Invitations } from './invitations';
 import { ConflictFilter } from './conflict.filter';
+import { EventsSetAside, ListedEventSetAside } from '../event-sourcing/events-set-aside';
 
 // Shape only (ADR 0046): what an email must be is the Email value object's to say.
 const InvitationBody = z.object({ email: z.string() });
@@ -32,6 +33,7 @@ export class OpsController {
     private readonly commands: CommandGateway,
     private readonly queries: QueryGateway,
     private readonly clock: Clock,
+    private readonly setAside: EventsSetAside,
   ) {}
 
   @Get('accounts')
@@ -43,6 +45,11 @@ export class OpsController {
   @Get('alarms')
   alarms(): Promise<ListedOperatorAlarm[]> {
     return this.queries.execute(new FindOperatorAlarms());
+  }
+
+  @Get('events-set-aside')
+  eventsSetAside(): Promise<ListedEventSetAside[]> {
+    return this.setAside.listed();
   }
 
   // Accepted, not created: the account opens when the processor has run (ADR 0060).
