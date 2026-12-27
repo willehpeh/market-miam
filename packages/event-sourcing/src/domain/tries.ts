@@ -1,6 +1,15 @@
+import { Clock } from '@market-miam/common';
 import { FailedEvents } from '../ports/failed-events';
+import { FailureCause } from './failed-event';
 import { Outages } from './outages';
 import { StoredEvent } from './stored-event';
+
+interface Collaborators {
+  processor: string;
+  failedEvents: FailedEvents;
+  outages: Outages;
+  clock: Clock;
+}
 
 export abstract class Tries {
   abstract attempt(event: StoredEvent, handle: () => Promise<void>): Promise<void>;
@@ -11,8 +20,8 @@ export abstract class Tries {
     return unlimited;
   }
 
-  static upTo(limit: number, { failedEvents, outages }: { failedEvents: FailedEvents; outages: Outages }): Tries {
-    return new CountedTries(limit, failedEvents, outages);
+  static upTo(limit: number, collaborators: Collaborators): Tries {
+    return new CountedTries(limit, collaborators);
   }
 }
 
@@ -35,27 +44,22 @@ const unlimited = new UnlimitedTries();
 class CountedTries implements Tries {
   private failing = 0;
   private made = 0;
+  private cause: FailureCause = { type: 'unknown' };
 
   constructor(
     private readonly limit: number,
-    private readonly failedEvents: FailedEvents,
-    private readonly outages: Outages,
+    private readonly the: Collaborators,
   ) {}
 
   async attempt(event: StoredEvent, handle: () => Promise<void>): Promise<void> {
     try {
       await handle();
     } catch (error) {
-      if (!this.outages.include(error)) {
-        this.count(event);
+      if (!this.the.outages.include(error)) {
+        this.count(event, error);
       }
       throw error;
     }
-  }
-
-  private count(event: StoredEvent): void {
-    this.made = this.failing === event.globalPosition ? this.made + 1 : 1;
-    this.failing = event.globalPosition;
   }
 
   areSpentOn(event: StoredEvent): boolean {
@@ -63,6 +67,19 @@ class CountedTries implements Tries {
   }
 
   setAside(event: StoredEvent): Promise<void> {
-    return this.failedEvents.add(event.globalPosition);
+    return this.the.failedEvents.add({
+      processor: this.the.processor,
+      position: event.globalPosition,
+      tries: this.made,
+      setAsideAt: this.the.clock.now().value(),
+      error: this.cause,
+    });
+  }
+
+  private count(event: StoredEvent, error: unknown): void {
+    this.made = this.failing === event.globalPosition ? this.made + 1 : 1;
+    this.failing = event.globalPosition;
+    const { name, code } = Object(error) as { name?: string; code?: string };
+    this.cause = { type: name ?? 'unknown', code };
   }
 }

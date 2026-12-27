@@ -62,6 +62,7 @@ export { PollingSubscription } from './adapters/polling.subscription';
 export { Tries } from './domain/tries';
 export { Outages } from './domain/outages';
 export { FailedEvents } from './ports/failed-events';
+export type { FailedEvent, FailureCause } from './domain/failed-event';
 export { InMemoryFailedEvents } from './adapters/in-memory/in-memory.failed-events';
 export { UnitOfWork } from './ports/unit-of-work';
 export { traced } from './adapters/with-span';
