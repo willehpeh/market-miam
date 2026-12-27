@@ -20,11 +20,11 @@ const noEvents: Events = { head: () => Promise.resolve(0), loadFrom: () => Promi
 
 describe('Sweep health', () => {
   let app: INestApplication;
-  let leftUndone: LeftUndone[];
+  let pass: () => Promise<LeftUndone[]>;
 
   beforeEach(async () => {
     vi.useFakeTimers();
-    leftUndone = [];
+    pass = async () => [];
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       controllers: [HealthController],
@@ -34,7 +34,7 @@ describe('Sweep health', () => {
         Sweeps,
         {
           provide: 'ExpiresOrders',
-          useFactory: (sweeps: Sweeps) => sweeps.register(new Sweep('ExpiresOrders', EVERY_MINUTE, EVERY_MINUTE.ticks(), async () => leftUndone)),
+          useFactory: (sweeps: Sweeps) => sweeps.register(new Sweep('ExpiresOrders', EVERY_MINUTE, EVERY_MINUTE.ticks(), () => pass())),
           inject: [Sweeps],
         },
         { provide: Events, useValue: noEvents },
@@ -62,5 +62,27 @@ describe('Sweep health', () => {
     expect(response.body.sweeps).toEqual([
       { name: 'ExpiresOrders', state: 'well', failedPassesInARow: 0, leftUndone: 0, secondsSinceLastPass: 0 },
     ]);
+  });
+
+  it('goes unavailable, naming the sweep and its counts, while a sweep is failing', async () => {
+    pass = async () => [{ subject: 'order-a', failure: new Error('unreadable book') }];
+
+    await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
+
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('sweep-failing');
+    expect(response.body.sweeps).toEqual([
+      { name: 'ExpiresOrders', state: 'failing', failedPassesInARow: 5, leftUndone: 1, secondsSinceLastPass: 0 },
+    ]);
+  });
+
+  it('goes unavailable while a sweep is silent', async () => {
+    pass = () => new Promise<never>(() => undefined);
+
+    await vi.advanceTimersByTimeAsync(17 * MINUTE_MS);
+
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('sweep-failing');
+    expect(response.body.sweeps).toEqual([expect.objectContaining({ name: 'ExpiresOrders', state: 'silent' })]);
   });
 });
