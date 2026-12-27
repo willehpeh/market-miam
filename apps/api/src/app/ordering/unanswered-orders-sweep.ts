@@ -11,7 +11,7 @@ export const UnansweredOrdersSweep: Provider = {
   useFactory: (sweeps: Sweeps, commands: CommandGateway) =>
     sweeps.register(NAME, Cadence.everyMinute(), async () => {
       const notExpired = await commands.execute(new ExpireUnansweredOrders());
-      return notExpired.map(({ orderId, failure }) => ({ subject: orderId, cause: failure }));
+      return notExpired.map(({ orderId, failure }) => ({ subject: orderId.value(), cause: failure }));
     }),
   inject: [Sweeps, CommandGateway],
 };

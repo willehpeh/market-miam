@@ -1,7 +1,7 @@
 import { CommandHandler, ICommandHandler } from '@nestjs/cqrs';
 import { Clock, Instant } from '@market-miam/common';
 import { OrderBooks, OrderId, VendorMarketDay } from '../order';
-import { UnansweredOrder, UnansweredOrders } from '../unanswered-orders';
+import { UnansweredOrders } from '../unanswered-orders';
 import { ExpireUnansweredOrders } from './expire-unanswered-orders';
 import { OrderNotExpired } from './order-not-expired';
 
@@ -16,20 +16,21 @@ export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnan
   async execute(): Promise<OrderNotExpired[]> {
     const now = this.clock.now();
     const notExpired: OrderNotExpired[] = [];
-    for (const order of await this.unanswered.pastAnswerBy(now)) {
+    for (const { vendorId, marketId, date, orderId } of await this.unanswered.pastAnswerBy(now)) {
+      const day = VendorMarketDay.from({ vendorId, marketId, date });
+      const order = new OrderId(orderId);
       try {
-        await this.expire(order, now);
+        await this.expire(order, day, now);
       } catch (failure) {
-        notExpired.push({ orderId: order.orderId, failure });
+        notExpired.push({ day, orderId: order, failure });
       }
     }
     return notExpired;
   }
 
-  private async expire({ vendorId, marketId, date, orderId }: UnansweredOrder, now: Instant): Promise<void> {
-    const day = VendorMarketDay.from({ vendorId, marketId, date });
+  private async expire(orderId: OrderId, day: VendorMarketDay, now: Instant): Promise<void> {
     const book = await this.orderBooks.forDay(day);
-    book.expire(new OrderId(orderId), now);
+    book.expire(orderId, now);
     await this.orderBooks.save(book, day.vendorId());
   }
 }

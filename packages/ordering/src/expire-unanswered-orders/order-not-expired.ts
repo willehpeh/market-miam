@@ -1,1 +1,3 @@
-export type OrderNotExpired = { orderId: string; failure: unknown };
+import { OrderId, VendorMarketDay } from '../order';
+
+export type OrderNotExpired = { day: VendorMarketDay; orderId: OrderId; failure: unknown };
