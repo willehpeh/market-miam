@@ -10,7 +10,9 @@ import { accountList, AccountListing } from './account-list';
 import { shapeOf } from '../shape-of.pipe';
 import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
 import { Invitations } from './invitations';
+import type { VerifiedOperator } from '@market-miam/auth';
 import { ConflictFilter } from './conflict.filter';
+import { CurrentOperator } from './current-operator.decorator';
 import { EventNotSetAsideFilter } from './event-not-set-aside.filter';
 import { EventsSetAside, ListedEventSetAside, RunAgain } from '../event-sourcing/events-set-aside';
 
@@ -55,14 +57,22 @@ export class OpsController {
 
   @Post('events-set-aside/:processor/:position/run')
   @HttpCode(HttpStatus.OK)
-  async runAgain(@Param('processor') processor: string, @Param('position', ParseIntPipe) position: number): Promise<{ outcome: RunAgain }> {
-    return { outcome: await this.setAside.runAgain(processor, position) };
+  async runAgain(
+    @Param('processor') processor: string,
+    @Param('position', ParseIntPipe) position: number,
+    @CurrentOperator() { operatorId }: VerifiedOperator,
+  ): Promise<{ outcome: RunAgain }> {
+    return { outcome: await this.setAside.runAgain(processor, position, operatorId) };
   }
 
   @Delete('events-set-aside/:processor/:position')
   @HttpCode(HttpStatus.NO_CONTENT)
-  async dismiss(@Param('processor') processor: string, @Param('position', ParseIntPipe) position: number): Promise<void> {
-    await this.setAside.dismiss(processor, position);
+  async dismiss(
+    @Param('processor') processor: string,
+    @Param('position', ParseIntPipe) position: number,
+    @CurrentOperator() { operatorId }: VerifiedOperator,
+  ): Promise<void> {
+    await this.setAside.dismiss(processor, position, operatorId);
   }
 
   // Accepted, not created: the account opens when the processor has run (ADR 0060).
