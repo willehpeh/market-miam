@@ -1,3 +1,4 @@
+import { Clock, DateClock } from '@market-miam/common';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
@@ -14,6 +15,9 @@ import {
   Processor,
   Projection,
   StoredEvent,
+  FailedEvents,
+  InMemoryFailedEvents,
+  Outages,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
 import { Subscriptions } from './subscriptions';
@@ -110,6 +114,9 @@ describe('Stuck-subscription health', () => {
         Viewer,
         { provide: Events, useValue: oneShipEvent },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
+        { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
+        { provide: Outages, useValue: new Outages() },
+        { provide: Clock, useValue: new DateClock() },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],
     }).compile();

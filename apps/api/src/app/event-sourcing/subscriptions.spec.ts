@@ -16,6 +16,9 @@ import {
   InMemoryCheckpoint,
   InMemoryCheckpoints,
   InMemoryEventStore,
+  InMemoryFailedEvents,
+  FailedEvents,
+  Outages,
   Lineage,
   Poke,
   Processor,
@@ -31,6 +34,7 @@ import { RetryBackoff } from './retry-backoff';
 import { UnknownSubscriptionError } from './unknown-subscription.error';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
+import { Clock, DateClock } from '@market-miam/common';
 
 class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
@@ -104,8 +108,16 @@ class SideEffectProcessor implements Processor {
     return this.effects.handle(event);
   }
 
+  failOn(streamId: string): void {
+    this.effects.failOn(streamId);
+  }
+
   handled(): StoredEvent[] {
     return this.effects.handled();
+  }
+
+  handledStreams(): string[] {
+    return this.handled().map(({ streamId }) => streamId);
   }
 }
 
@@ -197,6 +209,7 @@ class RunningSubscriptions {
       logger = new FakeLogger(),
       checkpoints = new InMemoryCheckpoints(store),
       checkpointFactory = (name) => checkpoints.named(name),
+      failedEvents = new InMemoryFailedEvents(),
     }: Options & { checkpoints?: InMemoryCheckpoints },
   ): Promise<RunningSubscriptions> {
     const readCheckpoints = new SpyCheckpoints(checkpoints);
@@ -210,6 +223,9 @@ class RunningSubscriptions {
         { provide: PollSchedule, useValue: schedule({ store, readCheckpoints }) },
         { provide: Logger, useValue: logger },
         { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
+        { provide: FailedEvents, useValue: failedEvents },
+        { provide: Outages, useValue: new Outages() },
+        { provide: Clock, useValue: new DateClock() },
       ],
     }).compile();
     const app = moduleRef.createNestApplication();
@@ -283,6 +299,7 @@ interface Options {
   consumers?: Consumer[];
   logger?: FakeLogger;
   checkpointFactory?: (name: string) => Checkpoint;
+  failedEvents?: InMemoryFailedEvents;
 }
 
 describe('Subscriptions', () => {
