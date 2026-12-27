@@ -200,23 +200,13 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     await brevo.start();
   });
 
-  it('records an email Brevo refuses on its trace, with Brevo’s answer, and goes on', async () => {
+  it("fails an email Brevo refuses, naming Brevo's code", async () => {
     brevo.refuseAddress('customer@example.test');
 
-    await expect(emails.orderReceived(orderReceived())).resolves.toBeUndefined();
-    expect(exporter.getFinishedSpans().map(({ name, attributes }) => ({ name, attributes }))).toEqual([
-      {
-        name: 'email refused',
-        attributes: {
-          'order.id': 'order-id',
-          'email.kind': 'order-received',
-          'brevo.status': 400,
-          'brevo.error.code': 'invalid_parameter',
-          'brevo.error.message': expect.any(String),
-          'exception.slug': 'email-refused',
-        },
-      },
-    ]);
+    await expect(emails.orderReceived(orderReceived())).rejects.toMatchObject({
+      name: 'EmailRefusedByBrevoError',
+      code: 'invalid_parameter',
+    });
   });
 
   it('records no refusal for an email Brevo already has under its key', async () => {
