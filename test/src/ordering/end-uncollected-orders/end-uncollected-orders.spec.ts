@@ -135,9 +135,9 @@ describe('End Uncollected Orders', () => {
     await given(orderPlaced(), orderAccepted(), paymentTaken());
     tradingDays.end();
 
-    const leftUnended = await endAt('2026-11-21T13:05:00.000Z');
+    const notEnded = await endAt('2026-11-21T13:05:00.000Z');
 
-    expect(leftUnended).toEqual([
+    expect(notEnded).toEqual([
       { day: { vendorId: vendorWithAnUnreadableBook, marketId, date }, failure: expect.any(UnknownOrderError) },
     ]);
   });

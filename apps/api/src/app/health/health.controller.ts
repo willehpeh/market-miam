@@ -1,7 +1,7 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { FailedEvents } from '@market-miam/event-sourcing';
 import { Sweeps } from '../sweeps/sweeps';
-import { Subscriptions, SubscriptionStatus } from './subscriptions';
+import { Subscriptions, SubscriptionStatus } from '../event-sourcing/subscriptions';
 
 // The stuck-subscription pager without a Honeycomb trigger slot (O11Y-PLAN step 5): an
 // external uptime monitor polls this route and pages on 503. The policy the trigger's

@@ -17,8 +17,8 @@ export const UnansweredOrdersSweep: Provider[] = [
     provide: Symbol(NAME),
     useFactory: (sweeps: Sweeps, commands: CommandGateway, ticks: Observable<unknown>) =>
       sweeps.register(new Sweep(NAME, EVERY_MINUTE, ticks, async () => {
-        const leftUnexpired = await commands.execute(new ExpireUnansweredOrders());
-        return leftUnexpired.map(({ orderId, failure }) => ({ subject: orderId, failure }));
+        const notExpired = await commands.execute(new ExpireUnansweredOrders());
+        return notExpired.map(({ orderId, failure }) => ({ subject: orderId, failure }));
       })),
     inject: [Sweeps, CommandGateway, UNANSWERED_ORDERS_SWEEP_TICKS],
   },

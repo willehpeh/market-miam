@@ -3,7 +3,7 @@ import { Clock, Instant } from '@market-miam/common';
 import { OrderBooks, OrderId, VendorMarketDay } from '../order';
 import { UnansweredOrder, UnansweredOrders } from '../unanswered-orders';
 import { ExpireUnansweredOrders } from './expire-unanswered-orders';
-import { OrderLeftUnexpired } from './order-left-unexpired';
+import { OrderNotExpired } from './order-not-expired';
 
 @CommandHandler(ExpireUnansweredOrders)
 export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnansweredOrders> {
@@ -13,17 +13,17 @@ export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnan
     private readonly clock: Clock,
   ) {}
 
-  async execute(): Promise<OrderLeftUnexpired[]> {
+  async execute(): Promise<OrderNotExpired[]> {
     const now = this.clock.now();
-    const leftUnexpired: OrderLeftUnexpired[] = [];
+    const notExpired: OrderNotExpired[] = [];
     for (const order of await this.unanswered.pastAnswerBy(now)) {
       try {
         await this.expire(order, now);
       } catch (failure) {
-        leftUnexpired.push({ orderId: order.orderId, failure });
+        notExpired.push({ orderId: order.orderId, failure });
       }
     }
-    return leftUnexpired;
+    return notExpired;
   }
 
   private async expire({ vendorId, marketId, date, orderId }: UnansweredOrder, now: Instant): Promise<void> {

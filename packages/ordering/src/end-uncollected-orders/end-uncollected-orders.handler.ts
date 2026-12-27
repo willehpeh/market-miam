@@ -3,7 +3,7 @@ import { Clock, Instant } from '@market-miam/common';
 import { OrderBooks, VendorMarketDay } from '../order';
 import { TradingDays } from '../trading-days';
 import { UncollectedOrders } from '../uncollected-orders';
-import { DayLeftUnended } from './day-left-unended';
+import { DayNotEnded } from './day-not-ended';
 import { EndUncollectedOrders } from './end-uncollected-orders';
 
 @CommandHandler(EndUncollectedOrders)
@@ -15,17 +15,17 @@ export class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollect
     private readonly clock: Clock,
   ) {}
 
-  async execute(): Promise<DayLeftUnended[]> {
+  async execute(): Promise<DayNotEnded[]> {
     const now = this.clock.now();
-    const leftUnended: DayLeftUnended[] = [];
+    const notEnded: DayNotEnded[] = [];
     for (const day of await this.uncollected.days()) {
       try {
         await this.end(day, now);
       } catch (failure) {
-        leftUnended.push({ day: day.value(), failure });
+        notEnded.push({ day: day.value(), failure });
       }
     }
-    return leftUnended;
+    return notEnded;
   }
 
   private async end(day: VendorMarketDay, now: Instant): Promise<void> {

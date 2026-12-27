@@ -19,8 +19,8 @@ export const UncollectedOrdersSweep: Provider[] = [
     provide: Symbol(NAME),
     useFactory: (sweeps: Sweeps, commands: CommandGateway, ticks: Observable<unknown>) =>
       sweeps.register(new Sweep(NAME, EVERY_MINUTE_BETWEEN_THE_EXPIRIES, ticks, async () => {
-        const leftUnended = await commands.execute(new EndUncollectedOrders());
-        return leftUnended.map(({ day, failure }) => ({ subject: VendorMarketDay.from(day).id(), failure }));
+        const notEnded = await commands.execute(new EndUncollectedOrders());
+        return notEnded.map(({ day, failure }) => ({ subject: VendorMarketDay.from(day).id(), failure }));
       })),
     inject: [Sweeps, CommandGateway, UNCOLLECTED_ORDERS_SWEEP_TICKS],
   },

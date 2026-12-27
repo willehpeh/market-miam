@@ -6,12 +6,12 @@ import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { EMPTY } from 'rxjs';
 import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
-import { Cadence } from './cadence';
-import { HealthController } from '../event-sourcing/health.controller';
+import { Cadence } from '../sweeps/cadence';
+import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { LeftUndone, Sweep } from './sweep';
-import { Sweeps } from './sweeps';
+import { LeftUndone, Sweep } from '../sweeps/sweep';
+import { Sweeps } from '../sweeps/sweeps';
 
 const MINUTE_MS = 60 * 1000;
 const EVERY_MINUTE = Cadence.everyMinute();

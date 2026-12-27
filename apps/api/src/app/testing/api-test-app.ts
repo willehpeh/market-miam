@@ -38,6 +38,7 @@ import { DevelopmentAccountsModule } from '../ops/accounts/development-accounts.
 import { DevelopmentStripeModule } from '../ordering/stripe/development-stripe.module';
 import { DevelopmentBrevoModule } from '../ordering/brevo/development-brevo.module';
 import { EventSourcingModule } from '../event-sourcing/event-sourcing.module';
+import { HealthModule } from '../health/health.module';
 import { InMemoryPersistenceModule } from '../persistence/in-memory-persistence.module';
 import { globalFilters } from '../global-filters';
 import { applicationOptions } from '../application-options';
@@ -118,6 +119,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
       DevelopmentStripeModule,
       DevelopmentBrevoModule,
       EventSourcingModule.forRoot({ ...vendorPersonalDataFields, ...marketDaysPersonalDataFields }, vendorKeyScopes, [orderPersonalData]),
+      HealthModule,
       MarketDaysModule,
       VendorsModule,
       OrderingModule,
