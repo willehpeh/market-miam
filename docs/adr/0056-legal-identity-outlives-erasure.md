@@ -70,7 +70,7 @@ schedule instead:
 
 - `DataKeys.shredDue(now)` tombstones every key whose `shred_after` has come.
 - `ShredSweep` (`apps/api`) calls it on boot, then daily, from an in-process `timer`. A due key
-  dies within a day. A failed sweep logs; the next tick retries.
+  dies within a day. A failed sweep logs and tries again a minute later (ADR 0083).
 - The timer assumes the API never sleeps (Render paid plans). If it does, a Render Cron Job
   calls `shredDue` through an `apps/api` entry point, not raw SQL, so tombstone semantics stay
   in the adapters.

@@ -1,6 +1,6 @@
 # 0077. A sweep is a pair of providers, its token a Symbol
 
-Date: 2026-12-16 · Status: Accepted
+Date: 2026-12-16 · Status: Accepted, amended by ADR 0083
 
 Builds on ADR 0056 (the shred sweep), ADR 0067 (the expiries and the day's end) and ADR 0073 (the
 customer details' sweep).
@@ -30,6 +30,13 @@ replaces the first without a word, so a sweep can be lost to a name used twice.
 - A run stops at its first failure and logs it; the next tick tries again, and a tick during a run
   is dropped.
 - Each sweep's spec drives its ticks and asserts its effect, so a sweep left unregistered fails it.
+
+## Amendment (2026-12-27): ADR 0083
+
+A sweep is now one provider: a factory registers its name, its `Cadence` and its pass with `Sweeps`, which builds,
+starts and stops it. There is no ticks token: the sweeps tell time by one scheduler, virtual in the specs. A pass no
+longer stops at its first failure: the use case isolates each order or vendor's day. The `Symbol(NAME)` token and the
+in-process timer stand.
 
 ## Rejected
 

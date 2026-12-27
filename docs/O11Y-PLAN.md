@@ -51,7 +51,7 @@ Read side — `QueryGateway` span: `QueryGateway` port (`event-sourcing`) mirror
      by `subscription.name`, ~10-min window, `> 5` → page~~ — revised at build time: the free
      tier had no trigger slot, so the policy lives in `GET /health` (`health/health.controller.ts`)
      instead — 503 once a **processor** exceeds five consecutive failures, projections
-     reported in the body but never paged on, checkpoint conflicts never counted, a
+     reported in the body but never paged on (paged on too since ADR 0082), checkpoint conflicts never counted, a
      successful poll clears the count (`Subscriptions.status()`). An external uptime monitor
      polling the route is the pager. Recorded cost: changing the policy is a deploy, not a
      query edit. The trigger as struck stays creatable unchanged if a slot ever frees — the
