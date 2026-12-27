@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced, UnknownOrderError } from '@market-miam/ordering';
+import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced, UnknownOrderError, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentTaken } from '../order-events';
@@ -138,7 +138,7 @@ describe('End Uncollected Orders', () => {
     const notEnded = await endAt('2026-11-21T13:05:00.000Z');
 
     expect(notEnded).toEqual([
-      { day: { vendorId: vendorWithAnUnreadableBook, marketId, date }, failure: expect.any(UnknownOrderError) },
+      { day: VendorMarketDay.from({ vendorId: vendorWithAnUnreadableBook, marketId, date }), failure: expect.any(UnknownOrderError) },
     ]);
   });
 });
