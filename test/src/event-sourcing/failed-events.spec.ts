@@ -21,7 +21,7 @@ describe('A processor whose handler fails on an event', () => {
     handler = new FakeEventHandler(['OrderAccepted']);
     failedEvents = new InMemoryFailedEvents();
     processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, failedEvents),
+      tries: Tries.upTo(7, { failedEvents }),
     });
   });
 
