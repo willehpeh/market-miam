@@ -109,4 +109,20 @@ describe('End Uncollected Orders', () => {
 
     expect(store.newEvents()).toEqual([]);
   });
+
+  it('ends a vendor’s day when another vendor’s day, listed ahead of it, fails to end', async () => {
+    const { marketId, date } = orderPlaced().payload;
+    const vendorWithAnUnreadableBook = 'vendor-with-an-unreadable-book';
+    const anAnswerToNoOrder = orderAccepted({ orderId: 'order-never-placed' });
+    store.seedWith(['ordering-order-book', vendorWithAnUnreadableBook, marketId, date].join('/'), [anAnswerToNoOrder], { vendorId: vendorWithAnUnreadableBook });
+    await uncollected.add({ vendorId: vendorWithAnUnreadableBook, marketId, date, orderId: 'order-never-placed' });
+    await given(orderPlaced(), orderAccepted(), paymentTaken());
+    tradingDays.end();
+
+    await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ streamId: orderBookStream(), ...orderNotCollected({ notCollectedAt: '2026-11-21T13:05:00.000Z' }) }),
+    ]);
+  });
 });
