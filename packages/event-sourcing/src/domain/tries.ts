@@ -1,4 +1,5 @@
 import { FailedEvents } from '../ports/failed-events';
+import { Outages } from './outages';
 import { StoredEvent } from './stored-event';
 
 export abstract class Tries {
@@ -10,8 +11,8 @@ export abstract class Tries {
     return unlimited;
   }
 
-  static upTo(limit: number, { failedEvents }: { failedEvents: FailedEvents }): Tries {
-    return new CountedTries(limit, failedEvents);
+  static upTo(limit: number, { failedEvents, outages }: { failedEvents: FailedEvents; outages: Outages }): Tries {
+    return new CountedTries(limit, failedEvents, outages);
   }
 }
 
@@ -38,16 +39,23 @@ class CountedTries implements Tries {
   constructor(
     private readonly limit: number,
     private readonly failedEvents: FailedEvents,
+    private readonly outages: Outages,
   ) {}
 
   async attempt(event: StoredEvent, handle: () => Promise<void>): Promise<void> {
     try {
       await handle();
     } catch (error) {
-      this.made = this.failing === event.globalPosition ? this.made + 1 : 1;
-      this.failing = event.globalPosition;
+      if (!this.outages.include(error)) {
+        this.count(event);
+      }
       throw error;
     }
+  }
+
+  private count(event: StoredEvent): void {
+    this.made = this.failing === event.globalPosition ? this.made + 1 : 1;
+    this.failing = event.globalPosition;
   }
 
   areSpentOn(event: StoredEvent): boolean {

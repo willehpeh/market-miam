@@ -3,20 +3,13 @@ import {
   InMemoryCheckpoint,
   InMemoryEventStore,
   InMemoryFailedEvents,
+  Outages,
   PollingSubscription,
   Subscription,
   Tries,
 } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeEventHandler } from './fake-event-handler';
-
-class Outages {
-  private readonly kinds: unknown[] = [];
-
-  add(...kinds: unknown[]): void {
-    this.kinds.push(...kinds);
-  }
-}
 
 class PaymentsUnreachableError extends Error {}
 
@@ -32,9 +25,8 @@ describe('A processor whose handler fails on an event', () => {
     handler = new FakeEventHandler(['OrderAccepted']);
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
-    const collaborators = { failedEvents, outages };
     processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, collaborators),
+      tries: Tries.upTo(7, { failedEvents, outages }),
     });
   });
 
