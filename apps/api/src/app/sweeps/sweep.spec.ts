@@ -98,8 +98,8 @@ describe('A sweep', () => {
 
       const failedPasses = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep pass failed');
       expect(failedPasses.map(({ attributes }) => attributes)).toEqual([
-        { 'sweep.name': 'EveryMinute', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'Error', 'exception.slug': 'sweep-pass-failed' },
-        { 'sweep.name': 'EveryMinute', 'sweep.failed_passes_in_a_row': 2, 'error.type': 'Error', 'exception.slug': 'sweep-pass-failed' },
+        { 'sweep.name': 'EveryMinute', 'sweep.whole_passes_failed_in_a_row': 1, 'error.type': 'Error', 'exception.slug': 'sweep-pass-failed' },
+        { 'sweep.name': 'EveryMinute', 'sweep.whole_passes_failed_in_a_row': 2, 'error.type': 'Error', 'exception.slug': 'sweep-pass-failed' },
       ]);
       expect(failedPasses.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
     });
@@ -139,7 +139,7 @@ describe('A sweep', () => {
       sweep.start();
     };
 
-    it('is failing once the same order has failed five passes in a row', async () => {
+    it('is failing once the same order has failed five tries in a row', async () => {
       sweepFailingOn(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-a']);
 
       await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
@@ -193,16 +193,16 @@ describe('A sweep', () => {
       expect(sweep.status().state).toBe('failing');
     });
 
-    it('traces each order a pass failed on as an error, with the order, the error’s type and code, and how many passes in a row', async () => {
+    it('traces each order a pass failed on as an error, with the order, the error’s type and code, and how many tries in a row', async () => {
       sweepFailingOn(['order-a'], ['order-a', 'order-b']);
 
       await vi.advanceTimersByTimeAsync(MINUTE_MS);
 
       const failures = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep failure');
       expect(failures.map(({ attributes }) => attributes)).toEqual([
-        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
-        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 2, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
-        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-b', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.tries_failed_in_a_row': 1, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.tries_failed_in_a_row': 2, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
+        { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-b', 'sweep.tries_failed_in_a_row': 1, 'error.type': 'UnreadableBookError', 'error.code': 'book_unreadable', 'exception.slug': 'sweep-failure' },
       ]);
       expect(failures.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
     });
