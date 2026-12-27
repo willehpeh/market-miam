@@ -83,7 +83,7 @@ export class Sweep {
     } catch (cause) {
       this.streaks.passFailed();
       this.logger.error('Sweep failed', cause);
-      this.traceError('sweep pass failed', 'sweep-pass-failed', cause, { 'sweep.failed_passes_in_a_row': this.streaks.ofWholePasses() });
+      this.traceError('sweep pass failed', 'sweep-pass-failed', cause, { 'sweep.whole_passes_failed_in_a_row': this.streaks.ofWholePasses() });
       this.finished('failed whole');
     }
   }
@@ -92,7 +92,7 @@ export class Sweep {
     this.logger.error(`Sweep failed on ${subject}`, cause);
     this.traceError('sweep failure', 'sweep-failure', cause, {
       'sweep.subject': subject,
-      'sweep.failed_passes_in_a_row': this.streaks.of(subject),
+      'sweep.tries_failed_in_a_row': this.streaks.of(subject),
     });
   }
 
