@@ -39,6 +39,10 @@ export class EventsSetAside {
     }
   }
 
+  dismiss(processor: string, position: number): Promise<void> {
+    return this.failedEvents.remove(processor, position);
+  }
+
   private async triedAgain(processor: string, position: number, { type, code }: FailureCause): Promise<void> {
     const listed = (await this.failedEvents.all()).filter((entry) => entry.processor === processor && entry.position === position);
     await this.unitOfWork.transaction(async () => {
