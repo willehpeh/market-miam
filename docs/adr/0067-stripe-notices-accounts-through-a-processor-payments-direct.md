@@ -160,7 +160,9 @@ Honeycomb, split it by account.
   error span, the next minute starting again. The four processors replayed production's log from position 0, which
   held no `OrderAccepted` and no order awaiting an answer. Rejected: the market and date in full in the path; finding
   the book from the order's ID through a view; 410 for an order closed; each order expired on its own with a
-  catch-all; a dead-letter queue; seeding a new processor's checkpoint at the head of the log.
+  catch-all; a dead-letter queue; seeding a new processor's checkpoint at the head of the log. (Since ADR 0083 a
+  run no longer stops at its first failure: each order is tried on its own, the rejection above reversed once a
+  failing order could be counted and paged on.)
 - **Rejected:** capturing part of the hold, which needs an order edited on the vendor's screen and the receipt
   recomputed; finding a payment's order by looking up its Checkout Session, or from a view of our own; a code unique
   only among orders not yet collected, a rule to revisit once collection exists.

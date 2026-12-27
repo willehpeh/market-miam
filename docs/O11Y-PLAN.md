@@ -19,7 +19,7 @@ Read side — `QueryGateway` span: `QueryGateway` port (`event-sourcing`) mirror
 5. **Stuck-subscription alert** — page when a subscription (esp. a **processor**) stops making
    forward progress. A processor's failing event is set aside and alerts, and a stuck
    projection is paged on too (ADR 0082). The api's four sweeps are judged on the same
-   route, `sweep-failing` for one failing five passes in a row or silent, each order or pass
+   route, `sweep-failing` for one failing five tries in a row or silent, each order or pass
    that failed leaving a `sweep failure` or `sweep pass failed` error span (ADR 0083).
 
    **Shipped with live-mode slice 1** — decision 24 of `LIVE-MODE-PLAN.md` called the

@@ -2,9 +2,10 @@
 
 Date: 2026-12-27 · Status: Accepted
 
-Builds on ADR 0050 (the health check) and ADR 0082 (a failing event set aside); amends ADR 0077 (a sweep's providers). Covers the api's four sweeps: orders
-unanswered past their time, paid orders not collected at the day's end, customers' details erased, vendors' keys
-shredded.
+Builds on ADR 0050 (the health check) and ADR 0082 (a failing event set aside); amends ADR 0077 (a sweep's providers)
+and reverses ADR 0067's rejection of expiring each order on its own, a catch-all then hiding a failure nothing
+counted. Covers the api's four sweeps: orders unanswered past their time, paid orders not collected at the day's end,
+customers' details erased, vendors' keys shredded.
 
 ## Context
 
@@ -23,27 +24,27 @@ erasures' too, so an order keeping a customer's money on hold, or personal data 
 - **Nothing is set aside.** A failed order is tried again at the next pass. An order that never expires has no safe
   *Dismiss*: the only remedy is a fix, so a page is enough.
 - **A sweep is registered with its `Cadence`**, which holds its interval, a next pass a minute after one that failed
-  whole, whatever the interval, cancelled by any pass that finishes first, and its silence: no pass finished for the
-  interval and 15 minutes.
+  whole, whatever the interval, cancelled by any pass that ends first, and its silence: no pass ended, done or failed
+  whole, for the interval and 15 minutes.
 - **A sweep is failing after five failed tries in a row**, counted in memory, so a restart begins again. A streak
   counts tries: of the whole pass, when the list of what is due cannot be read, and of each order or day. A pass that
-  finishes is a success of the whole pass, whatever failed in it; a whole pass that fails is no try of any order.
-  Failures of different orders never add up, as conflicts with a vendor answering would. So a sweep whose passes all
-  fail pages in about five minutes, and one order failing each time it is tried pages after five tries.
-- **Whole passes failing every other minute never page here**: each pass that finishes tried every order due, so
-  nothing waits more than a pass or two; the `sweep pass failed` spans and the logs show it.
+  gets through its list is a success of the whole pass, whatever failed in it; a whole pass that fails is no try of
+  any order. Failures of different orders never add up, as conflicts with a vendor answering would. So a sweep whose
+  passes all fail pages in about five minutes, and one order failing each time it is tried pages after five tries.
+- **Whole passes failing every other minute never page here**: each pass that gets through its list tried every order
+  due, so nothing waits more than a pass or two; the `sweep pass failed` spans and the logs show it.
 - **The health check answers 503 `sweep-failing`** while a sweep is failing or silent, after `stuck` and
-  `events-set-aside`. The open route gives each sweep's name, state and counts, the whole passes failed in a row apart from the
-  orders or days failing at the last pass that finished and the longest of their streaks; which order and why is an error span,
-  `sweep failure` or `sweep pass failed`, with the error's type and code, an order's with its vendor's day; each is
-  logged too.
+  `events-set-aside`. The open route gives each sweep's name, state and counts, the whole passes failed in a row apart
+  from the orders or days failing at the last pass that got through its list and the longest of their streaks; which
+  order and why is an error span, `sweep failure` or `sweep pass failed`, with the error's type and code, an order's
+  with its vendor's day; each is logged too.
 - **The sweeps tell time by one scheduler**, RxJS's own in production and a virtual one in the specs, where a minute
   passes and every sweep due runs. No token exists for a spec to fire one sweep.
 
 ## Consequences
 
-- A sweep hung in a pass shows only by its silence: after 16 minutes for the order sweeps, an hour and a quarter for
-  the customers' details, a day and a quarter for the keys, each counted again from a restart.
+- A sweep hung in a pass shows only by its silence: after 16 minutes for the order sweeps, 75 minutes for the
+  customers' details, 24 hours and 15 minutes for the keys, each counted again from a restart.
 - The health check answers one status, so an event left set aside hides a sweep that starts failing after it, as it
   hides a second event (ADR 0082): nothing new is sent while the route already answers 503.
 - An hourly or daily sweep that answered failures, none does, would be tried again only at its interval: the retry

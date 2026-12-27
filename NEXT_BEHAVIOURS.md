@@ -140,6 +140,10 @@ No account takes live payments before the vendor's CGV page and the customers' p
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
 20. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
+21. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+    the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
+22. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+    process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
 
 ## Nice to have
 
