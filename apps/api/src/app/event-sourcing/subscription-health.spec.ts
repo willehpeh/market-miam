@@ -200,18 +200,15 @@ describe('Stuck-subscription health', () => {
     expect(response.body.status).toBe('events-set-aside');
   });
 
-  // The warn half of the asymmetry: a lagging projection means stale reads, not lost
-  // side effects — reported in the body, never paged on.
-  it('stays ok while only a projection struggles', async () => {
+  it('goes unavailable once a projection is stuck: its event is never set aside, so its view waits for a fix', async () => {
     await boot();
     app.get(Viewer).behave = () => Promise.reject(new Error('view boom'));
 
-    await failuresOf(6);
+    await failuresOf(7);
 
-    const response = await request(app.getHttpServer()).get('/health').expect(200);
-    const viewer = (response.body.subscriptions as { name: string; consecutiveFailures: number }[])
-      .find(subscription => subscription.name === 'viewer');
-    expect(viewer?.consecutiveFailures).toBeGreaterThan(5);
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('stuck');
+    expect(subscriptionNamed(response.body, 'viewer')?.consecutiveFailures).toBeGreaterThan(5);
   });
 
   it('clears the count once a poll succeeds again', async () => {
@@ -259,16 +256,15 @@ describe('Stuck-subscription health', () => {
     expect(shipper?.secondsSinceLastPoll).toBeGreaterThan(SILENCE_THRESHOLD_MS / 1000);
   });
 
-  // The same silence from a projection is stale reads, not lost side effects — the warn
-  // half of the asymmetry holds for hangs exactly as it does for failures.
-  it('stays ok while only a projection has gone silent', async () => {
+  it('goes unavailable once a projection has stopped completing polls at all', async () => {
     await boot();
     app.get(Viewer).behave = () => new Promise<void>(() => undefined);
 
     await vi.advanceTimersByTimeAsync(0);
     await vi.advanceTimersByTimeAsync(PAST_SILENCE_MS);
 
-    const response = await request(app.getHttpServer()).get('/health').expect(200);
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('stuck');
     expect(subscriptionNamed(response.body, 'viewer')?.secondsSinceLastPoll)
       .toBeGreaterThan(SILENCE_THRESHOLD_MS / 1000);
   });
