@@ -207,7 +207,8 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
 - **Polymorphism only when it is clean.** No `instanceof`, or anything equivalent, to choose behaviour: callers send
   a message without knowing which kind of object receives it, and the kind is chosen once, where the object is
   built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). A refusal
-  becomes its HTTP status through a `@Catch` filter, never a check in a guard or controller. The two exceptions left:
+  becomes its HTTP status through a `@Catch` filter, never a check in a guard or controller. The three exceptions left, each where a failure is caught:
+  `Outages` tells an outage from any other failure by its class, so a processor waits it out (ADR 0082);
   `Subscriptions` tells a checkpoint conflict from a failed poll by its class, since the conflict must throw to roll
   its transaction back (ADR 0036), the Deferred list saying when that changes; and `ConflictRetries`, beside it in the
   api's `event-sourcing/`, tells a `ConcurrencyError` from a refusal to retry the payment webhook's command (ADR 0067). Prefer composition over inheritance; a contract

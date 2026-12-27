@@ -188,8 +188,8 @@ no failures.*
 **6. Rebuild a projection.** A transport for `Subscriptions.rebuild()`. Once built, a projection's failing event can be
 set aside too (`docs/archive/DEFERRED.md`).
 
-**7. The events set aside.** A list of what a processor couldn't handle, each to run again or dismiss
-(`docs/FAILED-EVENTS-SPECS.md`, specs 19–25). Built before slice 6.
+**7. The events set aside.** *Built 2026-12-27*: the list of what a processor couldn't handle, each to run again or
+dismiss (ADR 0082).
 
 Every write records the operator's Auth0 id in the metadata of what it appends, and asks for
 confirmation where it cannot be undone.

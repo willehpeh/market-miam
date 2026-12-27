@@ -121,7 +121,7 @@ system sends nothing of its own.
 | Create the Auth0 user in the request, then append | Two writes with nothing keeping them in step; a crash between them leaves an account with no record |
 | Raise `VendorRegistered` at invitation, with the typed email | Changes what past events mean: ADR 0024's email is the one Auth0 verified at first sign-in |
 | The admin app mints the `vendorId` | The operator would choose ids, and an existing vendor's would have to be guarded against |
-| A dead-letter queue for the processor | Dead-lettering skips, and a skipped invitation is lost (`docs/archive/DEFERRED.md`); the route refuses the foreseeable failure up front |
+| A dead-letter queue for the processor | Rejected then as losing a skipped invitation; since ADR 0082 an invitation that keeps failing is set aside, listed for the operator and run again, so none is lost |
 | A reservation table of invited emails | Holds the email outside the encrypted events and needs a transaction commands do not run in, to prevent a second account Auth0 already refuses |
 | A blind index: a keyed hash of the email on the event | Still personal data after erasure, since whoever holds the key can recompute it, and the log cannot drop it |
 | A platform stream holding every invitation | Checking one email would decrypt every vendor's |

@@ -58,9 +58,9 @@ that it answers `token_expired`, so on a token error the Stripe adapter looks fo
 ID before answering that Stripe refused. Failed work is finished, not repeated. Captures, cancellations and refunds
 are v1 calls: keys last 24 hours, and a retry gets the first answer again, even an error (ADR 0068). A refused
 account creation is recorded through a command (*Step 1: the payment account*); a refused capture, cancellation or
-refund ends the attempt, recorded on its trace, the payment's fate reaching the log by its own webhook (Q5): a hold
-Stripe let expire, or the vendor released or captured by hand, and a payment already refunded or disputed, is never
-asked again.
+refund fails, and its event is set aside for the operator after seven tries (ADR 0082), the payment's fate reaching
+the log by its own webhook (Q5): for a hold Stripe let expire, or the vendor released or captured by hand, and a
+payment already refunded or disputed, the operator dismisses it.
 
 Account webhooks carry no state. Each records a notice, and a processor fetches the account before dispatching a
 command: that command's write waits on Stripe, the append lock does not (*Step 1: the payment account*; ADR 0067).
@@ -72,8 +72,8 @@ command: that command's write waits on Stripe, the append lock does not (*Step 1
 processor sends the customer their code.
 
 Q6, decided 2026-10-31: the vendor prepares as soon as they accept, without waiting for *payment taken*, which
-usually shows 5 to 10 seconds later. A refused capture is recorded on its trace; an alert on the vendor's screen
-waits on Q5. *Remis sans code* is refused for an order whose payment isn't taken: only a paid order has a code to
+usually shows 5 to 10 seconds later. A refused capture is set aside and alerts the operator (ADR 0082); an alert on
+the vendor's screen waits on Q5. *Remis sans code* is refused for an order whose payment isn't taken: only a paid order has a code to
 lose.
 
 ### R3. Stripe onboarding is prefilled from the mentions légales
@@ -189,7 +189,7 @@ changed (a processor, a command).
 - **When the account stops taking payments** (Q11, decided 2026-10-31): the storefront stays up and takes no new
   orders. Held orders are withdrawn and their holds released (2026-12-13: withdrawn, not refused, as the vendor didn't
   refuse; a payment completing after is not placed). An accepted order whose capture Stripe then refuses
-  is recorded on the capture's trace; an alert on the vendor's screen waits on Q5. The vendor sees a banner on the live screen, and a push when the
+  is set aside and alerts the operator (ADR 0082); an alert on the vendor's screen waits on Q5. The vendor sees a banner on the live screen, and a push when the
   vendor app is installed on the Home Screen: iPadOS 16.4 or later, with a web app manifest and a service worker
   the app doesn't have yet.
 - **Our legal identity and Stripe's** (Q9, decided 2026-10-31). We can't read the account's identity once the first
@@ -530,9 +530,8 @@ the brief.
   `payment_intent.canceled` with `cancellation_reason` `expired`, at its `capture_before` to the second, and nothing
   before. The expired charge still reads `succeeded`, uncaptured, so a charge's status never means paid. Then Stripe
   support: can a valid hold still be refused at capture, and what reports it? If nothing does, the processor records
-  the failure itself, an exception to R2; until then, a refused capture ends the attempt, recorded on its trace
-  with Stripe's answer, and is not tried again (decided 2026-12-14). Decided 2026-12-26, not built: it fails and is
-  set aside with an alarm (`FAILED-EVENTS-SPECS.md`, decision 13). The same message asks Q14's question, and whether an object fetched just
+  the failure itself, an exception to R2; until then, a refused capture fails, is set aside
+  after seven tries and alerts the operator, who runs it again or dismisses it (ADR 0082, 2026-12-27). The same message asks Q14's question, and whether an object fetched just
   after a thin event is sure to show that event's change (ADR 0067), and whether a connected account on the full
   Dashboard can edit a payment's metadata (*Flow*, *2, identity*). Read
   [Place a hold](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method),
