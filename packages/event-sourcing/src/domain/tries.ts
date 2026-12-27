@@ -10,7 +10,7 @@ export abstract class Tries {
     return unlimited;
   }
 
-  static upTo(limit: number, failedEvents: FailedEvents): Tries {
+  static upTo(limit: number, { failedEvents }: { failedEvents: FailedEvents }): Tries {
     return new CountedTries(limit, failedEvents);
   }
 }
