@@ -1,14 +1,9 @@
-import { FailedEvent } from '@market-miam/event-sourcing';
+import { FailedEvent, FailedEvents } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-interface ListedFailedEvents {
-  add(entry: FailedEvent): Promise<void>;
-  all(): Promise<FailedEvent[]>;
-}
-
-export function failedEventsContract(implementationName: string, createFailedEvents: () => ListedFailedEvents): void {
+export function failedEventsContract(implementationName: string, createFailedEvents: () => FailedEvents): void {
   describe(`FailedEvents contract: ${implementationName}`, () => {
-    let failedEvents: ListedFailedEvents;
+    let failedEvents: FailedEvents;
 
     beforeEach(() => {
       failedEvents = createFailedEvents();
