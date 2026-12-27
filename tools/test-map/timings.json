@@ -254,7 +254,7 @@
       "machine": "a cloud session"
     }
   ],
-  "apps/api/src/app/event-sourcing/subscription-health.spec.ts": [
+  "apps/api/src/app/health/subscription-health.spec.ts": [
     {
       "ms": 224,
       "takenAt": "2026-12-16",

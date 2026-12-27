@@ -86,7 +86,7 @@ describe('An order the expiries’ sweep cannot expire', () => {
     await health().expect(200);
   });
 
-  it('turns the health check to 503 once the same order has failed to expire five passes in a row', async () => {
+  it('turns the health check to 503 once the same order has failed to expire five tries in a row', async () => {
     for (const pass of [2, 3, 4, 5]) {
       sweepTime.aMinutePasses();
       await triesFailedInARow(pass);

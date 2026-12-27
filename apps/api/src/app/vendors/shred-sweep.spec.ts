@@ -22,7 +22,7 @@ describe('The shred sweep', () => {
     await app.close();
   });
 
-  it('sweeps again on the next tick after a sweep fails', async () => {
+  it('sweeps again a minute after a sweep fails, not a day', async () => {
     await keys.getOrCreateKeyFor(new KeyName('acme-bakery', 'legal'));
     await keys.scheduleShred(new KeyName('acme-bakery', 'legal'), new Date(fixedClock.now().value()));
 

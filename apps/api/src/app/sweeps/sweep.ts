@@ -23,10 +23,10 @@ export interface SweepStatus {
 
 export class Sweep {
   private readonly stopped = new Subject<void>();
-  private readonly finishedPasses = new Subject<'done' | 'failed whole'>();
+  private readonly endedPasses = new Subject<'done' | 'failed whole'>();
   private readonly logger: Logger;
   private readonly streaks = new FailureStreaks();
-  private lastPassFinishedAt: number;
+  private lastPassEndedAt: number;
 
   constructor(
     private readonly name: string,
@@ -35,11 +35,11 @@ export class Sweep {
     private readonly pass: () => Promise<SweepFailure[]>,
   ) {
     this.logger = new Logger(name);
-    this.lastPassFinishedAt = scheduler.now();
+    this.lastPassEndedAt = scheduler.now();
   }
 
   start(): void {
-    const retries = this.finishedPasses.pipe(
+    const retries = this.endedPasses.pipe(
       switchMap((pass) => (pass === 'failed whole' ? this.cadence.retryAfterAFailedPass(this.scheduler) : EMPTY)),
     );
     merge(this.cadence.ticks(this.scheduler), retries)
@@ -56,7 +56,7 @@ export class Sweep {
   }
 
   status(): SweepStatus {
-    const msSinceLastPass = this.scheduler.now() - this.lastPassFinishedAt;
+    const msSinceLastPass = this.scheduler.now() - this.lastPassEndedAt;
     return {
       name: this.name,
       state: this.stateAfter(msSinceLastPass),
@@ -79,12 +79,12 @@ export class Sweep {
       const failures = await this.pass();
       this.streaks.passEndedWith(failures.map(({ subject }) => subject));
       failures.forEach((failure) => this.report(failure));
-      this.finished('done');
+      this.ended('done');
     } catch (cause) {
       this.streaks.passFailed();
       this.logger.error('Sweep failed', cause);
       this.traceError('sweep pass failed', 'sweep-pass-failed', cause, { 'sweep.whole_passes_failed_in_a_row': this.streaks.ofWholePasses() });
-      this.finished('failed whole');
+      this.ended('failed whole');
     }
   }
 
@@ -96,9 +96,9 @@ export class Sweep {
     });
   }
 
-  private finished(pass: 'done' | 'failed whole'): void {
-    this.lastPassFinishedAt = this.scheduler.now();
-    this.finishedPasses.next(pass);
+  private ended(pass: 'done' | 'failed whole'): void {
+    this.lastPassEndedAt = this.scheduler.now();
+    this.endedPasses.next(pass);
   }
 
   private traceError(name: string, slug: string, cause: unknown, attributes: Attributes): void {

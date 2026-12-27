@@ -48,7 +48,7 @@ describe('The api’s sweeps', () => {
       };
     };
 
-    it('expire at boot and end the days half a minute later, so the two never meet on an order book', async () => {
+    it('expire at boot and end the days half a minute later, so the two do not start on an order book together', async () => {
       sweepTime.halfAMinutePasses();
       expect(await passesSoFar()).toMatchObject({ expiries: 1, daysEnds: 0 });
 
@@ -103,7 +103,7 @@ describe('The api’s sweeps', () => {
     expect(failures.map(({ attributes }) => attributes['sweep.subject'])).toEqual([`vendor-1/market-1/${YESTERDAY}/order-its-book-never-recorded`]);
   });
 
-  it('counts a vendor’s day not ended against the sweep of uncollected orders', async () => {
+  it('counts a vendor’s day not ended against the sweep of uncollected orders, and traces it by vendor, market and date', async () => {
     const anAnswerToNoOrder = {
       type: 'OrderAccepted',
       payload: { orderId: 'order-never-placed', marketId: 'market-1', date: YESTERDAY, paymentId: 'pi_test_1', accountId: 'acct_test_1', acceptedAt: FIXED_NOW },
@@ -116,5 +116,7 @@ describe('The api’s sweeps', () => {
     await app.get(Subscriptions).drain();
 
     expect(await sweepNamed('UncollectedOrdersSweep')).toEqual(expect.objectContaining({ subjectsFailing: 1, mostTriesFailedInARow: 1 }));
+    const failures = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep failure');
+    expect(failures.map(({ attributes }) => attributes['sweep.subject'])).toEqual([`vendor-1/market-1/${YESTERDAY}`]);
   });
 });
