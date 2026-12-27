@@ -8,8 +8,6 @@ import {
   DataEncryptionKeyStoreUnreachableError,
   Events,
   EventStore,
-  FailedEvents,
-  InMemoryFailedEvents,
   KeyScopes,
   Lineage,
   Outages,
@@ -80,7 +78,6 @@ export class EventSourcingModule {
         { provide: CommandGateway, useExisting: TracingCommandGateway },
         TracingQueryGateway,
         { provide: QueryGateway, useExisting: TracingQueryGateway },
-        { provide: FailedEvents, useClass: InMemoryFailedEvents },
         { provide: Outages, useFactory: keyStoreOutages },
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
