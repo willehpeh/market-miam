@@ -9,9 +9,15 @@ import {
   Tries,
 } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { clockAt } from '../clock-at';
 import { FakeEventHandler } from './fake-event-handler';
 
 class PaymentsUnreachableError extends Error {}
+
+class CaptureRefusedError extends Error {
+  override readonly name = 'CaptureRefusedError';
+  readonly code = 'card_declined';
+}
 
 describe('A processor whose handler fails on an event', () => {
   let store: InMemoryEventStore;
@@ -25,8 +31,9 @@ describe('A processor whose handler fails on an event', () => {
     handler = new FakeEventHandler(['OrderAccepted']);
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
+    const collaborators = { processor: 'captures-payments', failedEvents, outages, clock: clockAt('2026-12-27T09:00:00.000Z') };
     processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { failedEvents, outages }),
+      tries: Tries.upTo(7, collaborators),
     });
   });
 
@@ -82,6 +89,24 @@ describe('A processor whose handler fails on an event', () => {
     expect(handledWithoutTheList).toEqual([]);
     expect(failedEvents.positions()).toEqual([maries.globalPosition]);
     expect(handler.handled().map((event) => event.streamId)).toEqual(['paul']);
+  });
+
+  it('lists the event set aside with its processor, its position, the tries, the time and what the error was', async () => {
+    await store.append('marie', [orderAccepted()], 0);
+    handler.failOn('marie', new CaptureRefusedError('Stripe refused the card of marie@example.fr'));
+
+    await poll(processor, 7);
+
+    const [maries] = await store.load('marie');
+    expect(failedEvents.entries()).toEqual([
+      {
+        processor: 'captures-payments',
+        position: maries.globalPosition,
+        tries: 7,
+        setAsideAt: '2026-12-27T09:00:00.000Z',
+        error: { type: 'CaptureRefusedError', code: 'card_declined' },
+      },
+    ]);
   });
 });
 
