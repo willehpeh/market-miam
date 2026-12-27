@@ -22,11 +22,19 @@ export class InMemoryFailedEvents implements FailedEvents {
     return Promise.resolve();
   }
 
+  all(): Promise<FailedEvent[]> {
+    return Promise.resolve(this.entries());
+  }
+
   entries(): FailedEvent[] {
-    return [...this.listed];
+    return [...this.listed].sort(bySettingAside);
   }
 
   positions(): number[] {
     return this.listed.map(({ position }) => position);
   }
+}
+
+function bySettingAside(one: FailedEvent, other: FailedEvent): number {
+  return one.setAsideAt.localeCompare(other.setAsideAt) || one.position - other.position || one.processor.localeCompare(other.processor);
 }
