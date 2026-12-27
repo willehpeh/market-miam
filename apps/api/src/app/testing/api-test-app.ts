@@ -1,4 +1,3 @@
-import { NEVER } from 'rxjs';
 import { INestApplication } from '@nestjs/common';
 import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import { ConfigModule } from '@nestjs/config';
@@ -28,9 +27,7 @@ import { PublicStorefrontModule } from '../public-storefront/public-storefront.m
 import { QueriedStorefronts } from '../public-storefront/queried-storefronts';
 import { Storefronts } from '../public-storefront/storefronts';
 import { orderPersonalData } from '../ordering/order-personal-data';
-import { CUSTOMER_DETAILS_SWEEP_TICKS } from '../ordering/customer-details-sweep';
-import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
-import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from '../ordering/uncollected-orders-sweep';
+import { SweepTime } from './sweep-time';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { Account, Accounts } from '../ops/accounts/accounts';
 import { FakeAccounts } from './fake-accounts';
@@ -77,6 +74,7 @@ export interface ApiTestOptions {
   vendorEmails?: VendorEmails;
   operatorEmails?: OperatorEmails;
   cachesStorefronts?: boolean;
+  sweepTime?: SweepTime;
 }
 
 export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilder {
@@ -94,6 +92,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
     vendorEmails = new InMemoryVendorEmails(),
     operatorEmails = new InMemoryOperatorEmails(),
     cachesStorefronts = false,
+    sweepTime = new SweepTime(),
   } = options;
   const builder = Test.createTestingModule({
     imports: [
@@ -131,9 +130,7 @@ export function apiTestModule(options: ApiTestOptions = {}): TestingModuleBuilde
   if (polling === 'disabled') {
     builder.overrideProvider(PollSchedule).useValue(PollSchedule.never());
   }
-  builder.overrideProvider(CUSTOMER_DETAILS_SWEEP_TICKS).useValue(NEVER);
-  builder.overrideProvider(UNANSWERED_ORDERS_SWEEP_TICKS).useValue(NEVER);
-  builder.overrideProvider(UNCOLLECTED_ORDERS_SWEEP_TICKS).useValue(NEVER);
+  sweepTime.driveIn(builder);
   builder.overrideProvider(SignedUploads).useValue(signer);
   builder.overrideProvider(Accounts).useValue(new FakeAccounts(accounts));
   builder.overrideProvider(VendorAccounts).useValue(vendorAccounts);

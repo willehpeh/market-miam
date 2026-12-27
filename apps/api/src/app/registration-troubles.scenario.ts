@@ -7,7 +7,7 @@ import { FakeStripe } from './testing/fake-stripe';
 import { OperatorApi } from './testing/operator-api';
 import { PublishedVendor } from './testing/published-vendor';
 import { Production } from './testing/production';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
@@ -28,7 +28,7 @@ describe('A registration’s troubles', () => {
   let ana: VendorTakingOrders;
 
   beforeAll(async () => {
-    production = await Production.boot({ clock: new FakeClock(`${MONDAY}T09:00:00.000Z`), sweeps: new SweepsByHand() });
+    production = await Production.boot({ clock: new FakeClock(`${MONDAY}T09:00:00.000Z`), sweepTime: new SweepTime() });
     ({ app, stripe } = production);
   });
 

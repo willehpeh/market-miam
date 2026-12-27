@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Subject } from 'rxjs';
 import { InMemoryPaymentAccounts, InMemoryPayments } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
@@ -9,13 +8,13 @@ import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { TUESDAY } from '../testing/planned-tuesday';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
-import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './uncollected-orders-sweep';
+import { SweepTime } from '../testing/sweep-time';
 
 const AFTER_THE_DAYS_END = '2026-06-23T12:31:00.000Z';
 
 describe('The day’s end', () => {
   let app: INestApplication;
-  let sweepTicks: Subject<void>;
+  let sweepTime: SweepTime;
   let clock: FakeClock;
   let vendor: VendorApi;
   let payments: InMemoryPayments;
@@ -23,11 +22,11 @@ describe('The day’s end', () => {
 
   beforeEach(async () => {
     clock = new FakeClock(FIXED_NOW);
-    sweepTicks = new Subject<void>();
+    sweepTime = new SweepTime();
     payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
-      apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(UNCOLLECTED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
+      apiTestModule({ clock, payments, paymentAccounts, sweepTime }),
     );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     ({ accountId } = await new TuesdayAtBelleville(app, vendor, paymentAccounts, payments).payAnOrder());
@@ -41,7 +40,7 @@ describe('The day’s end', () => {
   it('records a paid order not collected by the day’s end as not collected on the first sweep after it', async () => {
     clock.moveTo(AFTER_THE_DAYS_END);
 
-    sweepTicks.next();
+    sweepTime.aMinutePasses();
     await app.get(Subscriptions).drain();
 
     expect(await new EventLog(app).ofType('OrderNotCollected')).toEqual([
@@ -56,7 +55,7 @@ describe('The day’s end', () => {
     await app.get(Subscriptions).drain();
     clock.moveTo(AFTER_THE_DAYS_END);
 
-    sweepTicks.next();
+    sweepTime.aMinutePasses();
     await app.get(Subscriptions).drain();
 
     expect(await new EventLog(app).ofType('OrderForfeitedByVendor')).toEqual([

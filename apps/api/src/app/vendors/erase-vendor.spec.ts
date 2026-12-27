@@ -1,13 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { Subject } from 'rxjs';
 import { CommandGateway, DataEncryptionKeyStore, EventStore, SHREDDED, KeyName, KeyShreddedError } from '@market-miam/event-sourcing';
 import { EraseVendor, InMemorySubdomainRegistry, InMemoryVendorAccounts, VendorLegalIdentityProvided } from '@market-miam/vendors';
 import { apiTestModule, bootApiTestApp, FIXED_NOW, startApp } from '../testing/api-test-app';
 import { FakeClock } from '../testing/fake-clock';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { SHRED_SWEEP_TICKS } from './shred-sweep';
+import { SweepTime } from '../testing/sweep-time';
 
 const authed = (app: INestApplication, method: 'post' | 'put' | 'get', url: string) =>
   request(app.getHttpServer())[method](url).set('Authorization', 'Bearer any-token');
@@ -91,7 +90,7 @@ describe('Erasing a vendor', () => {
 describe("The erased vendor's legal identity", () => {
   let app: INestApplication;
   let clock: FakeClock;
-  let sweepTicks: Subject<void>;
+  let sweepTime: SweepTime;
 
   const provided: VendorLegalIdentityProvided = {
     type: 'VendorLegalIdentityProvided',
@@ -125,13 +124,13 @@ describe("The erased vendor's legal identity", () => {
   // In memory, a sweep tick has shredded synchronously by the time next() returns.
   const sweepAt = (instant: string) => {
     clock.moveTo(instant);
-    sweepTicks.next();
+    sweepTime.aMinutePasses();
   };
 
   beforeEach(async () => {
     clock = new FakeClock(FIXED_NOW);
-    sweepTicks = new Subject<void>();
-    app = await startApp(apiTestModule({ clock }).overrideProvider(SHRED_SWEEP_TICKS).useValue(sweepTicks));
+    sweepTime = new SweepTime();
+    app = await startApp(apiTestModule({ clock, sweepTime }));
     await authed(app, 'post', '/vendors').expect(201);
     await app.get(EventStore).append('vendor-acme-bakery', [provided], 1, { vendorId: 'acme-bakery' });
     await erase(app);

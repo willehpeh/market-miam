@@ -6,7 +6,7 @@ import { FakeClock } from './testing/fake-clock';
 import { FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
 import { Shopper } from './testing/shopper';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
@@ -71,7 +71,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   let app: INestApplication;
   let stripe: FakeStripe;
   let clock: FakeClock;
-  const sweeps = new SweepsByHand();
+  const sweepTime = new SweepTime();
   let vendors: VendorTakingOrders[];
   let shoppers: Record<CustomerName, Shopper>;
   const codes: Partial<Record<CustomerName, string>> = {};
@@ -86,7 +86,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
 
   beforeAll(async () => {
     clock = new FakeClock(`${TUESDAY}T07:30:00.000Z`);
-    production = await Production.boot({ clock, sweeps });
+    production = await Production.boot({ clock, sweepTime });
     ({ app, stripe } = production);
     vendors = await Promise.all(stalls.map((stall) => VendorTakingOrders.onboard(app, stripe, stall)));
     shoppers = Object.fromEntries(names.map((name) => [name, new Shopper(production, name, customers[name].email, customers[name].address)])) as Record<CustomerName, Shopper>;
@@ -199,7 +199,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   it('expires the order nobody answered on the expiries’ sweep fifteen minutes later, releasing its hold', async () => {
     clock.moveTo(`${TUESDAY}T07:46:00.000Z`);
 
-    sweeps.expireUnansweredOrders();
+    sweepTime.aMinutePasses();
 
     const orders = await eventually(() => stallOf('Zoé').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Zoé'] === 'expired');
     expect(statesOf(orders)).toEqual({ Sami: 'paid', Zoé: 'expired' });
@@ -257,7 +257,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   it('records the paid order nobody collected as not collected on the day’s-end sweep after the market ends', async () => {
     clock.moveTo(`${TUESDAY}T12:05:00.000Z`);
 
-    sweeps.endUncollectedOrders();
+    sweepTime.aMinutePasses();
 
     const orders = await eventually(() => stallOf('Sami').todaysOrders(sceaux.id), (listed) => statesOf(listed)['Sami'] === 'not-collected');
     expect(statesOf(orders)).toEqual({ Sami: 'not-collected', Zoé: 'expired' });
@@ -272,7 +272,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
   it('erases the day’s customer details on the customer details’ sweep after midnight, Paris time', async () => {
     clock.moveTo(`${TUESDAY}T23:05:00.000Z`);
 
-    sweeps.eraseCustomerDetails();
+    sweepTime.anHourPasses();
 
     const placed = await eventually(
       async () => (await Promise.all(vendors.map(({ id }) => app.get(EventStore).load(`ordering-order-book/${id}/${sceaux.id}/${TUESDAY}`)))).flat().filter(({ type }) => type === 'OrderPlaced'),

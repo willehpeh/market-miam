@@ -6,7 +6,7 @@ import { eventually } from './testing/api-postgres-app';
 import { FakeClock } from './testing/fake-clock';
 import { Production } from './testing/production';
 import { Shopper } from './testing/shopper';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { VendorTakingOrders } from './testing/vendor-taking-orders';
 
 const SATURDAY = '2026-12-26';
@@ -38,13 +38,13 @@ const odile = {
   dishes: [{ itemId: 'far', name: 'Far breton', description: 'Aux pruneaux', price: 400, allergens: ['gluten', 'eggs', 'milk'] }],
 };
 
-type SweepOnTheHealthRoute = { name: string; state: string; failedPassesInARow: number; leftUndone: number };
+type SweepOnTheHealthRoute = { name: string; state: string; failedPassesInARow: number; failures: number };
 
 describe('An order the expiries’ sweep cannot expire', () => {
   let production: Production;
   let app: INestApplication;
   let clock: FakeClock;
-  let sweeps: SweepsByHand;
+  let sweepTime: SweepTime;
   let roses: VendorTakingOrders;
   let odiles: VendorTakingOrders;
 
@@ -55,8 +55,8 @@ describe('An order the expiries’ sweep cannot expire', () => {
 
   beforeAll(async () => {
     clock = new FakeClock(`${SATURDAY}T07:30:00.000Z`);
-    sweeps = new SweepsByHand();
-    production = await Production.boot({ clock, sweeps });
+    sweepTime = new SweepTime();
+    production = await Production.boot({ clock, sweepTime });
     ({ app } = production);
     roses = await VendorTakingOrders.onboard(app, production.stripe, rose);
     odiles = await VendorTakingOrders.onboard(app, production.stripe, odile);
@@ -78,31 +78,31 @@ describe('An order the expiries’ sweep cannot expire', () => {
   it('expires Hugo’s order fifteen minutes later, though the one listed ahead of it fails to expire, the health check still ok', async () => {
     clock.moveTo(`${SATURDAY}T07:46:00.000Z`);
 
-    sweeps.expireUnansweredOrders();
+    sweepTime.aMinutePasses();
 
     const orders = await eventually(() => odiles.todaysOrders(antony.id), ([order]) => order.state === 'expired');
     expect(orders).toMatchObject([{ customerName: 'Hugo', state: 'expired' }]);
-    expect(await passesFailedInARow(1)).toMatchObject({ state: 'well', leftUndone: 1 });
+    expect(await passesFailedInARow(1)).toMatchObject({ state: 'well', failures: 1 });
     await health().expect(200);
   });
 
   it('turns the health check to 503 once the same order has failed to expire five passes in a row', async () => {
     for (const pass of [2, 3, 4, 5]) {
-      sweeps.expireUnansweredOrders();
+      sweepTime.aMinutePasses();
       await passesFailedInARow(pass);
     }
 
     const { body } = await health().expect(503);
     expect(body.status).toBe('sweep-failing');
-    expect(await expiries()).toMatchObject({ state: 'failing', failedPassesInARow: 5, leftUndone: 1 });
+    expect(await expiries()).toMatchObject({ state: 'failing', failedPassesInARow: 5, failures: 1 });
   });
 
   it('answers ok again on the first pass after the list no longer holds that order', async () => {
     await app.get(UnansweredOrdersStore).remove(ORDER_NO_BOOK_RECORDED);
 
-    sweeps.expireUnansweredOrders();
+    sweepTime.aMinutePasses();
 
-    expect(await passesFailedInARow(0)).toMatchObject({ state: 'well', leftUndone: 0 });
+    expect(await passesFailedInARow(0)).toMatchObject({ state: 'well', failures: 0 });
     await health().expect(200);
   });
 });

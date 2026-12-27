@@ -84,6 +84,6 @@ const queryHandlers = [
 @Module({
   imports: [ClockModule],
   controllers: [VendorsController, LegalIdentityController],
-  providers: [...repositories, ...projections, ...processors, ...commandHandlers, ...queryHandlers, ...ShredSweep],
+  providers: [...repositories, ...projections, ...processors, ...commandHandlers, ...queryHandlers, ShredSweep],
 })
 export class VendorsModule {}

@@ -47,7 +47,7 @@ Sweep and cadence (api):
 7. An order sweep is failing when the same order (or day) failed five passes in a row; failures of different orders
    do not add up, and an order that leaves the list clears its count.
 8. A sweep is silent when no pass has finished for its interval plus 15 minutes.
-9. A failed order is an error span of its own, `sweep left undone`, with the order's ID and the error's type; a pass
+9. A failed order is an error span of its own, `sweep failure`, with the order's ID and the error's type; a pass
    that fails whole is one too, `sweep pass failed`. No span for a clean pass: two a minute for nothing.
 
 Health route (api):
