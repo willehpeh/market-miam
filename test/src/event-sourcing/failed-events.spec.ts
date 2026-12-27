@@ -66,6 +66,23 @@ describe('A processor whose handler fails on an event', () => {
     expect(failedEvents.positions()).toEqual([]);
     expect(handler.handled().map((event) => event.streamId)).toEqual(['marie']);
   });
+
+  it("stays on the failing event while the list can't be written, then sets it aside and goes on", async () => {
+    await store.append('marie', [orderAccepted()], 0);
+    await store.append('paul', [orderAccepted()], 0);
+    handler.failOn('marie');
+    failedEvents.goUnreachable();
+    await poll(processor, 7);
+    const handledWithoutTheList = handler.handled();
+
+    failedEvents.comeBack();
+    await poll(processor, 1);
+
+    const [maries] = await store.load('marie');
+    expect(handledWithoutTheList).toEqual([]);
+    expect(failedEvents.positions()).toEqual([maries.globalPosition]);
+    expect(handler.handled().map((event) => event.streamId)).toEqual(['paul']);
+  });
 });
 
 function orderAccepted(): DomainEvent {
