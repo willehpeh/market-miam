@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced } from '@market-miam/ordering';
+import { EndUncollectedOrdersHandler, InMemoryTradingDays, InMemoryUncollectedOrders, OrderBooks, OrderPlaced, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, dayReopened, orderAccepted, orderBookStream, orderCollected, orderCollectedWithoutCode, orderDisputed, orderForfeitedByVendor, orderNotCollected, orderPlaced, orderRefundedInFull, paymentTaken } from '../order-events';
@@ -123,6 +123,22 @@ describe('End Uncollected Orders', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderNotCollected({ notCollectedAt: '2026-11-21T13:05:00.000Z' }) }),
+    ]);
+  });
+
+  it('answers the vendor’s day that failed to end, with its failure, and not the one that ended', async () => {
+    const { marketId, date } = orderPlaced().payload;
+    const vendorWithAnUnreadableBook = 'vendor-with-an-unreadable-book';
+    const anAnswerToNoOrder = orderAccepted({ orderId: 'order-never-placed' });
+    store.seedWith(['ordering-order-book', vendorWithAnUnreadableBook, marketId, date].join('/'), [anAnswerToNoOrder], { vendorId: vendorWithAnUnreadableBook });
+    await uncollected.add({ vendorId: vendorWithAnUnreadableBook, marketId, date, orderId: 'order-never-placed' });
+    await given(orderPlaced(), orderAccepted(), paymentTaken());
+    tradingDays.end();
+
+    const leftUnended = await endAt('2026-11-21T13:05:00.000Z');
+
+    expect(leftUnended).toEqual([
+      { day: { vendorId: vendorWithAnUnreadableBook, marketId, date }, failure: expect.any(UnknownOrderError) },
     ]);
   });
 });
