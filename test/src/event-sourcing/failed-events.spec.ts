@@ -31,9 +31,9 @@ describe('A processor whose handler fails on an event', () => {
     handler = new FakeEventHandler(['OrderAccepted']);
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
-    const collaborators = { processor: 'captures-payments', failedEvents, outages, clock: clockAt('2026-12-27T09:00:00.000Z') };
+    const clock = clockAt('2026-12-27');
     processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, collaborators),
+      tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents, outages, clock }),
     });
   });
 

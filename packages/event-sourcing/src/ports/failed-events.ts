@@ -1,3 +1,5 @@
+import { FailedEvent } from '../domain/failed-event';
+
 export abstract class FailedEvents {
-  abstract add(position: number): Promise<void>;
+  abstract add(entry: FailedEvent): Promise<void>;
 }
