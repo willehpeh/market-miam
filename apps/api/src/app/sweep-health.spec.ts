@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { EMPTY } from 'rxjs';
-import { Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { Cadence } from './cadence';
 import { HealthController } from './event-sourcing/health.controller';
 import { PollSchedule } from './event-sourcing/poll-schedule';
@@ -16,15 +16,37 @@ import { Sweeps } from './sweeps';
 const MINUTE_MS = 60 * 1000;
 const EVERY_MINUTE = Cadence.every(MINUTE_MS);
 
-const noEvents: Events = { head: () => Promise.resolve(0), loadFrom: () => Promise.resolve([]) };
+const shipEvent: StoredEvent = { id: 'e1', type: 'Ship', payload: {}, version: 1, streamId: 'stream', streamPosition: 1, globalPosition: 1, timestamp: 0 };
+
+const oneShipEvent: Events = {
+  head: () => Promise.resolve(1),
+  loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
+};
+
+class StripeUnreachableError extends Error {}
+
+@CheckpointedProcessor('shipper')
+class Shipper implements Processor {
+  stripeIsDown = false;
+
+  eventTypes(): string[] {
+    return ['Ship'];
+  }
+
+  handle(): Promise<void> {
+    return this.stripeIsDown ? Promise.reject(new StripeUnreachableError()) : Promise.resolve();
+  }
+}
 
 describe('Sweep health', () => {
   let app: INestApplication;
   let pass: () => Promise<LeftUndone[]>;
+  let failedEvents: InMemoryFailedEvents;
 
   beforeEach(async () => {
     vi.useFakeTimers();
     pass = async () => [];
+    failedEvents = new InMemoryFailedEvents();
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       controllers: [HealthController],
@@ -32,15 +54,16 @@ describe('Sweep health', () => {
         Subscriptions,
         Lineage,
         Sweeps,
+        Shipper,
         {
           provide: 'ExpiresOrders',
           useFactory: (sweeps: Sweeps) => sweeps.register(new Sweep('ExpiresOrders', EVERY_MINUTE, EVERY_MINUTE.ticks(), () => pass())),
           inject: [Sweeps],
         },
-        { provide: Events, useValue: noEvents },
+        { provide: Events, useValue: oneShipEvent },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
-        { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
-        { provide: Outages, useValue: Outages.of() },
+        { provide: FailedEvents, useValue: failedEvents },
+        { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
         { provide: Clock, useValue: new DateClock() },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],
@@ -84,5 +107,31 @@ describe('Sweep health', () => {
     const response = await request(app.getHttpServer()).get('/health').expect(503);
     expect(response.body.status).toBe('sweep-failing');
     expect(response.body.sweeps).toEqual([expect.objectContaining({ name: 'ExpiresOrders', state: 'silent' })]);
+  });
+
+  describe('with a sweep failing', () => {
+    beforeEach(() => {
+      pass = async () => [{ subject: 'order-a', failure: new Error('unreadable book') }];
+    });
+
+    it('answers a stuck subscription first, the wider trouble', async () => {
+      app.get(Shipper).stripeIsDown = true;
+
+      await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
+
+      const response = await request(app.getHttpServer()).get('/health').expect(503);
+      expect(response.body.status).toBe('stuck');
+      expect(response.body.sweeps).toEqual([expect.objectContaining({ name: 'ExpiresOrders', state: 'failing' })]);
+    });
+
+    it('answers an event set aside first, which an operator can act on', async () => {
+      await failedEvents.add({ processor: 'shipper', position: 1, tries: 7, setAsideAt: '2026-12-27T10:00:00.000Z', error: { type: 'Error' } });
+
+      await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
+
+      const response = await request(app.getHttpServer()).get('/health').expect(503);
+      expect(response.body.status).toBe('events-set-aside');
+      expect(response.body.sweeps).toEqual([expect.objectContaining({ name: 'ExpiresOrders', state: 'failing' })]);
+    });
   });
 });
