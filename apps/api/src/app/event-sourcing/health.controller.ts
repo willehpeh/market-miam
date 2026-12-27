@@ -1,4 +1,5 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { FailedEvents } from '@market-miam/event-sourcing';
 import { Subscriptions, SubscriptionStatus } from './subscriptions';
 
 // The stuck-subscription pager without a Honeycomb trigger slot (O11Y-PLAN step 5): an
@@ -22,18 +23,24 @@ const SILENT_AFTER_SECONDS = 900;
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly subscriptions: Subscriptions) {}
+  constructor(
+    private readonly subscriptions: Subscriptions,
+    private readonly failedEvents: FailedEvents,
+  ) {}
 
   // Only a stuck processor pages — its side effects are lost until someone acts. A
   // lagging projection means stale reads and rides along in the body as the warn half.
   @Get()
-  health(): { status: string; subscriptions: unknown[] } {
+  async health(): Promise<{ status: string; subscriptions: unknown[] }> {
     const subscriptions = this.subscriptions.status();
     const stuck = subscriptions.some(
       (subscription) => subscription.kind === 'processor' && wedged(subscription),
     );
     if (stuck) {
       throw new ServiceUnavailableException({ status: 'stuck', subscriptions });
+    }
+    if ((await this.failedEvents.all()).length > 0) {
+      throw new ServiceUnavailableException({ status: 'events-set-aside', subscriptions });
     }
     return { status: 'ok', subscriptions };
   }
