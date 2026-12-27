@@ -1,7 +1,7 @@
-import { Global, Module } from '@nestjs/common';
+import { Global, Module, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Email, Url } from '@market-miam/common';
-import { QueryGateway } from '@market-miam/event-sourcing';
+import { Outages, QueryGateway } from '@market-miam/event-sourcing';
 import { CustomerEmails, OperatorEmails, VendorEmails } from '@market-miam/ordering';
 import { UpstreamStalls } from '../upstream-stalls';
 import { BrevoApi } from './brevo-api';
@@ -9,7 +9,10 @@ import { BrevoCustomerEmails } from './brevo-customer-emails';
 import { BrevoKey } from './brevo-key';
 import { BrevoOperatorEmails } from './brevo-operator-emails';
 import { BrevoOutbox } from './brevo-outbox';
+import { BrevoUnreachableError } from './brevo-unreachable.error';
 import { BrevoVendorEmails } from './brevo-vendor-emails';
+import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
+import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
 
 @Global()
 @Module({
@@ -38,4 +41,10 @@ import { BrevoVendorEmails } from './brevo-vendor-emails';
   ],
   exports: [CustomerEmails, VendorEmails, OperatorEmails],
 })
-export class BrevoModule {}
+export class BrevoModule implements OnModuleInit {
+  constructor(private readonly outages: Outages) {}
+
+  onModuleInit(): void {
+    this.outages.add(BrevoUnreachableError, KeyRefusedByBrevoError, OutOfCreditsAtBrevoError);
+  }
+}

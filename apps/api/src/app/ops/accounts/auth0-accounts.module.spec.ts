@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { VendorAccounts } from '@market-miam/vendors';
 import { FakeAuth0 } from '../../testing/fake-auth0';
+import { OutagesStandIn } from '../../testing/outages-stand-in';
 import { Accounts } from './accounts';
 import { Auth0AccountsModule } from './auth0-accounts.module';
 
@@ -34,6 +35,7 @@ describe('Auth0AccountsModule', () => {
             }),
           ],
         }),
+        OutagesStandIn,
         Auth0AccountsModule,
       ],
     }).compile();

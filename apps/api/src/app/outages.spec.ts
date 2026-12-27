@@ -15,13 +15,11 @@ import { OutOfCreditsAtBrevoError } from './ordering/brevo/out-of-credits-at-bre
 import { KeyRefusedByStripeError } from './ordering/stripe/key-refused-by-stripe.error';
 import { StripeModule } from './ordering/stripe/stripe.module';
 import { bootApiTestApp } from './testing/api-test-app';
+import { OutagesStandIn } from './testing/outages-stand-in';
 
 @Global()
-@Module({
-  providers: [Outages, { provide: QueryGateway, useValue: {} }],
-  exports: [Outages, QueryGateway],
-})
-class EventSourcingStandIn {}
+@Module({ providers: [{ provide: QueryGateway, useValue: {} }], exports: [QueryGateway] })
+class QueriesStandIn {}
 
 const configuration = {
   AUTH0_ISSUER: 'https://auth0.test/',
@@ -46,7 +44,8 @@ describe('The outages a processor waits out', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true, skipProcessEnv: true, load: [() => configuration] }),
-        EventSourcingStandIn,
+        OutagesStandIn,
+        QueriesStandIn,
         StripeModule,
         BrevoModule,
         Auth0AccountsModule,
