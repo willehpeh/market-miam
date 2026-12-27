@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Subject } from 'rxjs';
 import { InMemoryCustomerEmails, InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
@@ -9,7 +8,7 @@ import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { TUESDAY } from '../testing/planned-tuesday';
 import { customerEmail, TuesdayAtBelleville } from './tuesday-at-belleville';
-import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './uncollected-orders-sweep';
+import { SweepTime } from '../testing/sweep-time';
 
 const AFTER_THE_DAYS_END = '2026-06-23T12:31:00.000Z';
 
@@ -19,7 +18,7 @@ describe('Emailing customers', () => {
   let belleville: TuesdayAtBelleville;
   let vendor: VendorApi;
   let clock: FakeClock;
-  let sweepTicks: Subject<void>;
+  let sweepTime: SweepTime;
   let payments: InMemoryPayments;
 
   beforeEach(async () => {
@@ -27,9 +26,9 @@ describe('Emailing customers', () => {
     const paymentAccounts = new InMemoryPaymentAccounts();
     emails = new InMemoryCustomerEmails();
     clock = new FakeClock(FIXED_NOW);
-    sweepTicks = new Subject<void>();
+    sweepTime = new SweepTime();
     app = await startApp(
-      apiTestModule({ clock, payments, paymentAccounts, customerEmails: emails }).overrideProvider(UNCOLLECTED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
+      apiTestModule({ clock, payments, paymentAccounts, customerEmails: emails, sweepTime }),
     );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
@@ -75,7 +74,7 @@ describe('Emailing customers', () => {
 
   it.each([
     { kind: 'order-handed-over-without-code', after: () => vendor.handOverWithoutCode('market-1', 'order-1').expect(204) },
-    { kind: 'order-left-uncollected', after: () => { clock.moveTo(AFTER_THE_DAYS_END); sweepTicks.next(); } },
+    { kind: 'order-left-uncollected', after: () => { clock.moveTo(AFTER_THE_DAYS_END); sweepTime.aMinutePasses(); } },
   ])('emails the customer of an order paid then $kind', async ({ kind, after }) => {
     await belleville.payAnOrder();
     await app.get(Subscriptions).drain();

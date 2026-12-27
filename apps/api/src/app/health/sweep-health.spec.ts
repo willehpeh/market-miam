@@ -4,13 +4,14 @@ import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
-import { EMPTY } from 'rxjs';
+import { asyncScheduler, EMPTY } from 'rxjs';
 import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { LeftUndone, Sweep } from '../sweeps/sweep';
+import { SweepFailure } from '../sweeps/sweep';
+import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
 import { Sweeps } from '../sweeps/sweeps';
 
 const MINUTE_MS = 60 * 1000;
@@ -40,7 +41,7 @@ class Shipper implements Processor {
 
 describe('Sweep health', () => {
   let app: INestApplication;
-  let pass: () => Promise<LeftUndone[]>;
+  let pass: () => Promise<SweepFailure[]>;
   let failedEvents: InMemoryFailedEvents;
 
   beforeEach(async () => {
@@ -54,10 +55,11 @@ describe('Sweep health', () => {
         Subscriptions,
         Lineage,
         Sweeps,
+        { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
         Shipper,
         {
           provide: 'ExpiresOrders',
-          useFactory: (sweeps: Sweeps) => sweeps.register(new Sweep('ExpiresOrders', EVERY_MINUTE, EVERY_MINUTE.ticks(), () => pass())),
+          useFactory: (sweeps: Sweeps) => sweeps.register('ExpiresOrders', EVERY_MINUTE, () => pass()),
           inject: [Sweeps],
         },
         { provide: Events, useValue: oneShipEvent },
@@ -83,19 +85,19 @@ describe('Sweep health', () => {
     const response = await request(app.getHttpServer()).get('/health').expect(200);
 
     expect(response.body.sweeps).toEqual([
-      { name: 'ExpiresOrders', state: 'well', failedPassesInARow: 0, leftUndone: 0, secondsSinceLastPass: 0 },
+      { name: 'ExpiresOrders', state: 'well', failedPassesInARow: 0, failures: 0, secondsSinceLastPass: 0 },
     ]);
   });
 
   it('goes unavailable, naming the sweep and its counts, while a sweep is failing', async () => {
-    pass = async () => [{ subject: 'order-a', failure: new Error('unreadable book') }];
+    pass = async () => [{ subject: 'order-a', cause: new Error('unreadable book') }];
 
     await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
 
     const response = await request(app.getHttpServer()).get('/health').expect(503);
     expect(response.body.status).toBe('sweep-failing');
     expect(response.body.sweeps).toEqual([
-      { name: 'ExpiresOrders', state: 'failing', failedPassesInARow: 5, leftUndone: 1, secondsSinceLastPass: 0 },
+      { name: 'ExpiresOrders', state: 'failing', failedPassesInARow: 5, failures: 1, secondsSinceLastPass: 0 },
     ]);
   });
 
@@ -111,7 +113,7 @@ describe('Sweep health', () => {
 
   describe('with a sweep failing', () => {
     beforeEach(() => {
-      pass = async () => [{ subject: 'order-a', failure: new Error('unreadable book') }];
+      pass = async () => [{ subject: 'order-a', cause: new Error('unreadable book') }];
     });
 
     it('answers a stuck subscription first, the wider trouble', async () => {

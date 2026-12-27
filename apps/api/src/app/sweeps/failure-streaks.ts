@@ -6,9 +6,9 @@ export class FailureStreaks {
     this.wholePasses += 1;
   }
 
-  passLeftUndone(subjects: string[]): void {
+  passEndedWith(subjectsFailing: string[]): void {
     this.wholePasses = 0;
-    this.bySubject = new Map(subjects.map((subject) => [subject, (this.bySubject.get(subject) ?? 0) + 1]));
+    this.bySubject = new Map(subjectsFailing.map((subject) => [subject, this.of(subject) + 1]));
   }
 
   ofWholePasses(): number {
@@ -19,7 +19,7 @@ export class FailureStreaks {
     return this.bySubject.get(subject) ?? 0;
   }
 
-  subjectsLeftUndone(): number {
+  subjectsFailing(): number {
     return this.bySubject.size;
   }
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpanStatusCode } from '@opentelemetry/api';
+import { asyncScheduler } from 'rxjs';
 import { Cadence } from './cadence';
 import { registerSpanCapture } from '../testing/span-capture';
 import { Sweep } from './sweep';
@@ -24,7 +25,7 @@ describe('A sweep', () => {
   });
 
   afterEach(() => {
-    sweep.onApplicationShutdown();
+    sweep.stop();
     vi.useRealTimers();
   });
 
@@ -37,9 +38,9 @@ describe('A sweep', () => {
       }
       return [];
     };
-    sweep = new Sweep('DailySweep', DAILY, DAILY.ticks(), failingOnlyTheFirstTime);
+    sweep = new Sweep('DailySweep', DAILY, asyncScheduler, failingOnlyTheFirstTime);
 
-    sweep.onApplicationBootstrap();
+    sweep.start();
     await vi.advanceTimersByTimeAsync(MINUTE_MS);
 
     expect(passes).toBe(2);
@@ -56,8 +57,8 @@ describe('A sweep', () => {
         }
         return [];
       };
-      sweep = new Sweep('EveryMinute', EVERY_MINUTE, EVERY_MINUTE.ticks(), work);
-      sweep.onApplicationBootstrap();
+      sweep = new Sweep('EveryMinute', EVERY_MINUTE, asyncScheduler, work);
+      sweep.start();
     });
 
     it('is still well after four failed passes in a row, which a blip could cause', async () => {
@@ -93,60 +94,60 @@ describe('A sweep', () => {
     });
   });
 
-  describe('whose passes leave orders undone', () => {
-    let leftUndoneAtEachPass: string[][];
+  describe('whose passes fail on some orders', () => {
+    let failingAtEachPass: string[][];
 
-    const sweepLeavingUndone = (...atEachPass: string[][]) => {
-      leftUndoneAtEachPass = atEachPass;
-      const work = async () => (leftUndoneAtEachPass.shift() ?? []).map((subject) => ({ subject, failure: new UnreadableBookError() }));
-      sweep = new Sweep('EveryMinute', EVERY_MINUTE, EVERY_MINUTE.ticks(), work);
-      sweep.onApplicationBootstrap();
+    const sweepFailingOn = (...atEachPass: string[][]) => {
+      failingAtEachPass = atEachPass;
+      const work = async () => (failingAtEachPass.shift() ?? []).map((subject) => ({ subject, cause: new UnreadableBookError() }));
+      sweep = new Sweep('EveryMinute', EVERY_MINUTE, asyncScheduler, work);
+      sweep.start();
     };
 
-    it('is failing once the same order was left undone five passes in a row', async () => {
-      sweepLeavingUndone(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-a']);
+    it('is failing once the same order has failed five passes in a row', async () => {
+      sweepFailingOn(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-a']);
 
       await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('failing');
     });
 
-    it('is well when five passes in a row each left a different order undone, as conflicts would', async () => {
-      sweepLeavingUndone(['order-a'], ['order-b'], ['order-c'], ['order-d'], ['order-e']);
+    it('is well when five passes in a row each failed on a different order, as conflicts would', async () => {
+      sweepFailingOn(['order-a'], ['order-b'], ['order-c'], ['order-d'], ['order-e']);
 
       await vi.advanceTimersByTimeAsync(4 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('well');
     });
 
-    it('counts an order from the start again once a pass no longer leaves it undone', async () => {
-      sweepLeavingUndone(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-b'], ['order-a']);
+    it('counts an order from the start again once a pass no longer fails on it', async () => {
+      sweepFailingOn(['order-a'], ['order-a'], ['order-a'], ['order-a'], ['order-b'], ['order-a']);
 
       await vi.advanceTimersByTimeAsync(5 * MINUTE_MS);
 
       expect(sweep.status().state).toBe('well');
     });
 
-    it('traces each order left undone as an error, with the order, why, and how many passes in a row', async () => {
-      sweepLeavingUndone(['order-a'], ['order-a', 'order-b']);
+    it('traces each order a pass failed on as an error, with the order, why, and how many passes in a row', async () => {
+      sweepFailingOn(['order-a'], ['order-a', 'order-b']);
 
       await vi.advanceTimersByTimeAsync(MINUTE_MS);
 
-      const leftUndone = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep left undone');
-      expect(leftUndone.map(({ attributes }) => attributes)).toEqual([
+      const failures = exporter.getFinishedSpans().filter(({ name }) => name === 'sweep failure');
+      expect(failures.map(({ attributes }) => attributes)).toEqual([
         { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError' },
         { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-a', 'sweep.failed_passes_in_a_row': 2, 'error.type': 'UnreadableBookError' },
         { 'sweep.name': 'EveryMinute', 'sweep.subject': 'order-b', 'sweep.failed_passes_in_a_row': 1, 'error.type': 'UnreadableBookError' },
       ]);
-      expect(leftUndone.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
+      expect(failures.map(({ status }) => status.code)).toEqual([SpanStatusCode.ERROR, SpanStatusCode.ERROR, SpanStatusCode.ERROR]);
     });
   });
 
   describe('whose pass never finishes', () => {
     beforeEach(() => {
       const hanging = () => new Promise<never>(() => undefined);
-      sweep = new Sweep('DailySweep', DAILY, DAILY.ticks(), hanging);
-      sweep.onApplicationBootstrap();
+      sweep = new Sweep('DailySweep', DAILY, asyncScheduler, hanging);
+      sweep.start();
     });
 
     it('is still well a quarter of an hour past its interval, less a minute', async () => {

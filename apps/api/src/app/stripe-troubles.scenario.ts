@@ -7,7 +7,7 @@ import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
 import { Shopper } from './testing/shopper';
 import { StripeDashboard } from './testing/stripe-dashboard';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
@@ -66,7 +66,7 @@ describe('A market day’s troubles with Stripe', () => {
   const recordedOnce = (type: string, name: CustomerName) => eventually(() => recorded(type, name), (events) => events.length === 1);
 
   beforeAll(async () => {
-    production = await Production.boot({ clock: new FakeClock(`${THURSDAY}T07:30:00.000Z`), sweeps: new SweepsByHand() });
+    production = await Production.boot({ clock: new FakeClock(`${THURSDAY}T07:30:00.000Z`), sweepTime: new SweepTime() });
     ({ app, stripe } = production);
     vendor = await VendorTakingOrders.onboard(app, stripe, odile);
     dashboard = new StripeDashboard(production.stripeUrl, FAKE_STRIPE_KEY, vendor.accountId);

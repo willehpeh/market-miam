@@ -9,7 +9,7 @@ import { FakeAuth0 } from './testing/fake-auth0';
 import { FakeClock } from './testing/fake-clock';
 import { FAKE_STRIPE_KEY, FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { StripeCustomer } from './testing/stripe-customer';
 import { OperatorApi } from './testing/operator-api';
 import { VendorApi } from './testing/vendor-api';
@@ -78,7 +78,7 @@ describe("A vendor's life, from invitation to erasure", () => {
   let checkout: Response;
 
   beforeAll(async () => {
-    production = await Production.boot({ clock: new FakeClock('2026-12-16T09:00:00.000Z'), sweeps: new SweepsByHand() });
+    production = await Production.boot({ clock: new FakeClock('2026-12-16T09:00:00.000Z'), sweepTime: new SweepTime() });
     ({ app, postgres, auth0, stripe, stripeUrl } = production);
     ops = new OperatorApi(app);
     visitor = new Visitor(app);

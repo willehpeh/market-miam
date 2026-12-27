@@ -232,9 +232,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     HandOverWithoutCodeHandler,
     CancelOrderHandler,
     ExpireUnansweredOrdersHandler,
-    ...UnansweredOrdersSweep,
+    UnansweredOrdersSweep,
     EndUncollectedOrdersHandler,
-    ...UncollectedOrdersSweep,
+    UncollectedOrdersSweep,
     { provide: CapturesPayments, useFactory: (payments: Payments) => new CapturesPayments(payments), inject: [Payments] },
     { provide: ReleasesHolds, useFactory: (payments: Payments) => new ReleasesHolds(payments), inject: [Payments] },
     {
@@ -278,7 +278,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     FindPaymentAccountHandler,
     { provide: CustomerDetailsErasures, useFactory: (store: EventStore) => new CustomerDetailsErasures(store), inject: [EventStore] },
     EraseCustomerDetailsHandler,
-    ...CustomerDetailsSweep,
+    CustomerDetailsSweep,
   ],
 })
 export class OrderingModule {}
