@@ -20,7 +20,9 @@ erasures' too, so an order keeping a customer's money on hold, or personal data 
   deadline; it is held for a trigger (`NEXT_BEHAVIOURS.md`).
 - **The use case isolates, and answers what it could not do.** `ExpireUnansweredOrders` tries each order and answers
   the `OrderNotExpired`; `EndUncollectedOrders` tries each vendor's day, the order book's stream, and answers the
-  `DayNotEnded`. Loading, the trading day and the save all fail per day by nature, so a day is not split further.
+  `DayNotEnded`, each as the list gave it: the lists give plain rows, and a row is turned into its day and its order
+  inside its own try, so a row that is wrong fails alone. Loading, the trading day and the save all fail per day by
+  nature, so a day is not split further.
 - **Nothing is set aside.** A failed order is tried again at the next pass. An order that never expires has no safe
   *Dismiss*: the only remedy is a fix, so a page is enough.
 - **A sweep is registered with its `Cadence`**, which holds its interval, a next pass a minute after one that failed
