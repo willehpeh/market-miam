@@ -169,6 +169,16 @@ describe('Stuck-subscription health', () => {
     );
   });
 
+  it('goes unavailable while an event is set aside, though its processor has moved on', async () => {
+    await boot();
+    app.get(Shipper).behave = () => Promise.reject(new Error('side effect boom'));
+
+    await failuresOf(7);
+
+    const response = await request(app.getHttpServer()).get('/health').expect(503);
+    expect(response.body.status).toBe('events-set-aside');
+  });
+
   // The warn half of the asymmetry: a lagging projection means stale reads, not lost
   // side effects — reported in the body, never paged on.
   it('stays ok while only a projection struggles', async () => {
