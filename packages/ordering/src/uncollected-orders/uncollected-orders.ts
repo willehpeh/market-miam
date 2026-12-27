@@ -1,5 +1,5 @@
-import { VendorMarketDay } from '../order';
+import { VendorMarketDaySnapshot } from '../order';
 
 export abstract class UncollectedOrders {
-  abstract days(): Promise<VendorMarketDay[]>;
+  abstract days(): Promise<VendorMarketDaySnapshot[]>;
 }

@@ -32,7 +32,7 @@ describe('Uncollected orders', () => {
 
     await subscription.poll();
 
-    expect(await orders.days()).toEqual([VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' })]);
+    expect(await orders.days()).toEqual([{ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' }]);
   });
 
   it.each([
@@ -55,6 +55,6 @@ describe('Uncollected orders', () => {
 
     await subscription.poll();
 
-    expect(await orders.days()).toEqual([VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' })]);
+    expect(await orders.days()).toEqual([{ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' }]);
   });
 });

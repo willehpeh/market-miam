@@ -13,7 +13,10 @@ export const UncollectedOrdersSweep: Provider = {
   useFactory: (sweeps: Sweeps, commands: CommandGateway) =>
     sweeps.register(NAME, EVERY_MINUTE_BETWEEN_THE_EXPIRIES, async () => {
       const notEnded = await commands.execute(new EndUncollectedOrders());
-      return notEnded.map(({ day, failure }) => ({ subject: day.id(), cause: failure }));
+      return notEnded.map(({ day: { vendorId, marketId, date }, failure }) => ({
+        subject: [vendorId, marketId, date].join('/'),
+        cause: failure,
+      }));
     }),
   inject: [Sweeps, CommandGateway],
 };
