@@ -85,7 +85,7 @@ describe('Sweep health', () => {
     const response = await request(app.getHttpServer()).get('/health').expect(200);
 
     expect(response.body.sweeps).toEqual([
-      { name: 'ExpiresOrders', state: 'well', failedPassesInARow: 0, failures: 0, secondsSinceLastPass: 0 },
+      { name: 'ExpiresOrders', state: 'well', wholePassesFailedInARow: 0, subjectsFailing: 0, mostTriesFailedInARow: 0, secondsSinceLastPass: 0 },
     ]);
   });
 
@@ -97,7 +97,7 @@ describe('Sweep health', () => {
     const response = await request(app.getHttpServer()).get('/health').expect(503);
     expect(response.body.status).toBe('sweep-failing');
     expect(response.body.sweeps).toEqual([
-      { name: 'ExpiresOrders', state: 'failing', failedPassesInARow: 5, failures: 1, secondsSinceLastPass: 0 },
+      { name: 'ExpiresOrders', state: 'failing', wholePassesFailedInARow: 0, subjectsFailing: 1, mostTriesFailedInARow: 5, secondsSinceLastPass: 0 },
     ]);
   });
 
@@ -109,6 +109,22 @@ describe('Sweep health', () => {
     const response = await request(app.getHttpServer()).get('/health').expect(503);
     expect(response.body.status).toBe('sweep-failing');
     expect(response.body.sweeps).toEqual([expect.objectContaining({ name: 'ExpiresOrders', state: 'silent' })]);
+  });
+
+  it('counts whole passes that failed apart from the orders failing, which it keeps from the last pass that finished', async () => {
+    const failingOnAnOrderThenWhole = [
+      async () => [{ subject: 'order-a', cause: new Error('unreadable book') }],
+      () => Promise.reject(new Error('database unreachable')),
+      () => Promise.reject(new Error('database unreachable')),
+    ];
+    pass = () => (failingOnAnOrderThenWhole.shift() ?? (async () => []))();
+
+    await vi.advanceTimersByTimeAsync(2 * MINUTE_MS);
+
+    const response = await request(app.getHttpServer()).get('/health').expect(200);
+    expect(response.body.sweeps).toEqual([
+      { name: 'ExpiresOrders', state: 'well', wholePassesFailedInARow: 2, subjectsFailing: 1, mostTriesFailedInARow: 1, secondsSinceLastPass: 0 },
+    ]);
   });
 
   describe('with a sweep failing', () => {
