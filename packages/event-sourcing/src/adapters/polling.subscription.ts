@@ -5,6 +5,7 @@ import { EventHandler } from '../ports/event-handler';
 import { Events } from '../ports/events';
 import { StoredEvent } from '../domain/stored-event';
 import { LineageIds } from '../domain/lineage-ids';
+import { Tries } from '../domain/tries';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { SpanMetadata } from './span-metadata';
@@ -20,6 +21,7 @@ export class PollingSubscription implements Subscription {
   private readonly unitOfWork: UnitOfWork;
   private readonly name: string;
   private readonly spanMetadata: SpanMetadata;
+  private readonly tries: Tries;
 
   constructor(
     private readonly events: Events,
@@ -29,11 +31,13 @@ export class PollingSubscription implements Subscription {
       unitOfWork = UnitOfWork.none(),
       name = 'subscription',
       spanMetadata = SpanMetadata.none(),
-    }: { unitOfWork?: UnitOfWork; name?: string; spanMetadata?: SpanMetadata } = {},
+      tries = Tries.unlimited(),
+    }: { unitOfWork?: UnitOfWork; name?: string; spanMetadata?: SpanMetadata; tries?: Tries } = {},
   ) {
     this.unitOfWork = unitOfWork;
     this.name = name;
     this.spanMetadata = spanMetadata;
+    this.tries = tries;
   }
 
   // One span per polling cycle, and only one: an idle poll is two "is there anything
@@ -63,26 +67,37 @@ export class PollingSubscription implements Subscription {
       for (const event of batch) {
         if (this.handler.eventTypes().includes(event.type)) {
           await this.pass(checkpointed, read);
-          // handle + checkpoint commit atomically: a throw rolls both back, so a poison
-          // event never advances the checkpoint and replays forever (Subscriptions'
-          // backoff only slows it). Per-event dead-lettering — retry K times, then record
-          // the event and write the checkpoint past it — needs a durable attempt count,
-          // so it lands with Postgres, not in-memory.
-          // The advance is compare-and-set from the position this loop last saw
-          // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
-          // reset — moved the checkpoint since, the conflict aborts the transaction,
-          // this batch's remaining (possibly stale) events never land, and the retry
-          // re-reads the checkpoint wherever it actually is.
-          await this.unitOfWork.transaction(async () => {
-            await this.handleTraced(event);
-            await this.checkpoint.advance(read, event.globalPosition);
-          });
+          await this.handleOrSetAside(event, read);
           checkpointed = event.globalPosition;
         }
         read = event.globalPosition;
       }
       await this.pass(checkpointed, read);
     } while (batch.length === BATCH_SIZE);
+  }
+
+  // handle + checkpoint commit atomically: a throw rolls both back, so a failing event
+  // never advances the checkpoint and is tried again, until its tries are spent.
+  // The advance is compare-and-set from the position this loop last saw
+  // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
+  // reset — moved the checkpoint since, the conflict aborts the transaction,
+  // this batch's remaining (possibly stale) events never land, and the retry
+  // re-reads the checkpoint wherever it actually is.
+  private async handleOrSetAside(event: StoredEvent, read: number): Promise<void> {
+    try {
+      await this.unitOfWork.transaction(async () => {
+        await this.tries.attempt(event, () => this.handleTraced(event));
+        await this.checkpoint.advance(read, event.globalPosition);
+      });
+    } catch (error) {
+      if (!this.tries.areSpentOn(event)) {
+        throw error;
+      }
+      await this.unitOfWork.transaction(async () => {
+        await this.tries.setAside(event);
+        await this.checkpoint.advance(read, event.globalPosition);
+      });
+    }
   }
 
   private async pass(checkpointed: number, read: number): Promise<void> {

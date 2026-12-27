@@ -1,20 +1,14 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, Subscription } from '@market-miam/event-sourcing';
+import {
+  DomainEvent,
+  InMemoryCheckpoint,
+  InMemoryEventStore,
+  InMemoryFailedEvents,
+  PollingSubscription,
+  Subscription,
+  Tries,
+} from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { FakeEventHandler } from './fake-event-handler';
-
-class InMemoryFailedEvents {
-  positions(): number[] {
-    return [];
-  }
-}
-
-class Tries {
-  static upTo(...limitAndList: [number, InMemoryFailedEvents]): Tries {
-    return new Tries(limitAndList);
-  }
-
-  private constructor(readonly limitAndList: [number, InMemoryFailedEvents]) {}
-}
 
 describe('A processor whose handler fails on an event', () => {
   let store: InMemoryEventStore;
