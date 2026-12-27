@@ -15,7 +15,7 @@ export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnan
   async execute(): Promise<void> {
     const now = this.clock.now();
     for (const order of await this.unanswered.pastAnswerBy(now)) {
-      await this.expire(order, now);
+      await this.expire(order, now).catch(() => undefined);
     }
   }
 
