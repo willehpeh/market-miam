@@ -1,5 +1,12 @@
 import { Global, Module } from '@nestjs/common';
-import { DataEncryptionKeyStore, InMemoryDataEncryptionKeyStore, InMemoryEventStore, UnitOfWork } from '@market-miam/event-sourcing';
+import {
+  DataEncryptionKeyStore,
+  FailedEvents,
+  InMemoryDataEncryptionKeyStore,
+  InMemoryEventStore,
+  InMemoryFailedEvents,
+  UnitOfWork,
+} from '@market-miam/event-sourcing';
 import {
   CatalogueViews,
   CatalogueViewStore,
@@ -58,6 +65,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     { provide: DataEncryptionKeyStore, useClass: InMemoryDataEncryptionKeyStore },
     { provide: MarketDayKeyStore, useClass: InMemoryMarketDayKeyStore },
     { provide: UnitOfWork, useValue: UnitOfWork.none() },
+    { provide: FailedEvents, useClass: InMemoryFailedEvents },
     // Poke the poller on every append (no LISTEN/NOTIFY here) so read-after-write is
     // instant in dev, with a tight 1s backstop. Tests override this with
     // PollSchedule.never() and drain() directly.
@@ -109,6 +117,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
+    FailedEvents,
     VendorStorefrontViews,
     VendorStorefrontViewStore,
     VendorLegalIdentityViews,
