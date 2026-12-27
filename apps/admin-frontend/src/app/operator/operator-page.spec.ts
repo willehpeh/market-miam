@@ -434,5 +434,32 @@ describe('OperatorPage', () => {
         expect(notice).toContain(fact);
       }
     });
+
+    it('asks to run again the event whose Run again is pressed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      (await signedInWithEventsSetAside()).runAgain(NOTICE);
+
+      expect(eventsSetAside.ranAgain()).toEqual([NOTICE]);
+    });
+
+    it('asks to dismiss the event whose Dismiss is pressed', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+
+      (await signedInWithEventsSetAside()).dismiss(CAPTURE);
+
+      expect(eventsSetAside.dismissed()).toEqual([CAPTURE]);
+    });
+
+    it('lets no one press Run again or Dismiss while one of them is in flight', async () => {
+      eventsSetAside.with(CAPTURE, NOTICE);
+      eventsSetAside.answerLater();
+
+      const page = (await signedInWithEventsSetAside()).runAgain(CAPTURE);
+
+      for (const button of [page.runAgainButton(CAPTURE), page.dismissButton(CAPTURE), page.runAgainButton(NOTICE), page.dismissButton(NOTICE)]) {
+        expect(button).toBeDisabled();
+      }
+    });
   });
 });
