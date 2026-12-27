@@ -1,5 +1,5 @@
 import { Logger, OnApplicationBootstrap, OnApplicationShutdown } from '@nestjs/common';
-import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
+import { Attributes, Exception, SpanStatusCode, trace } from '@opentelemetry/api';
 import { exhaustMap, merge, Observable, Subject, switchMap, takeUntil } from 'rxjs';
 import { FailureCause } from '@market-miam/event-sourcing';
 import { Cadence } from './cadence';
@@ -73,23 +73,21 @@ export class Sweep implements OnApplicationBootstrap, OnApplicationShutdown {
     try {
       const leftUndone = await this.work();
       this.failures.passLeftUndone(leftUndone.map(({ subject }) => subject));
-      leftUndone.forEach((undone) => this.trace(undone));
-    } catch (error) {
-      this.logger.error('Sweep failed', error);
+      leftUndone.forEach(({ subject, failure }) =>
+        this.traceError('sweep left undone', failure, { 'sweep.subject': subject, 'sweep.failed_passes_in_a_row': this.failures.of(subject) }),
+      );
+    } catch (failure) {
+      this.logger.error('Sweep failed', failure);
       this.failures.passFailed();
+      this.traceError('sweep pass failed', failure, { 'sweep.failed_passes_in_a_row': this.failures.ofWholePasses() });
       this.failedPasses.next();
     }
     this.lastPassFinishedAt = Date.now();
   }
 
-  private trace({ subject, failure }: LeftUndone): void {
-    const span = tracer.startSpan('sweep left undone', {
-      attributes: {
-        'sweep.name': this.name,
-        'sweep.subject': subject,
-        'sweep.failed_passes_in_a_row': this.failures.of(subject),
-        'error.type': FailureCause.of(failure).type,
-      },
+  private traceError(name: string, failure: unknown, attributes: Attributes): void {
+    const span = tracer.startSpan(name, {
+      attributes: { 'sweep.name': this.name, ...attributes, 'error.type': FailureCause.of(failure).type },
     });
     span.recordException(failure as Exception);
     span.setStatus({ code: SpanStatusCode.ERROR });
