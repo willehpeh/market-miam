@@ -43,6 +43,9 @@ export class HealthController {
     if ((await this.failedEvents.all()).length > 0) {
       throw new ServiceUnavailableException({ status: 'events-set-aside', subscriptions, sweeps });
     }
+    if (sweeps.some(({ state }) => state !== 'well')) {
+      throw new ServiceUnavailableException({ status: 'sweep-failing', subscriptions, sweeps });
+    }
     return { status: 'ok', subscriptions, sweeps };
   }
 }
