@@ -1,9 +1,18 @@
 import { inject, Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap } from 'rxjs';
+import { catchError, exhaustMap, map, Observable, of, switchMap } from 'rxjs';
 import { LoginSuccess } from '../core/auth/auth.state';
-import { EventsSetAside } from './events-set-aside';
-import { LoadEventsSetAside, LoadEventsSetAsideFailure, LoadEventsSetAsideSuccess } from './events-set-aside.state';
+import { Action } from '@ngrx/store';
+import { EventSetAside, EventsSetAside } from './events-set-aside';
+import {
+  DismissEvent,
+  EventActedOn,
+  EventActionFailed,
+  LoadEventsSetAside,
+  LoadEventsSetAsideFailure,
+  LoadEventsSetAsideSuccess,
+  RunEventAgain,
+} from './events-set-aside.state';
 
 @Injectable()
 export class EventsSetAsideEffects {
@@ -28,4 +37,32 @@ export class EventsSetAsideEffects {
       ),
     ),
   );
+
+  runAgain$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(RunEventAgain),
+      exhaustMap(({ event }) => this.outcomeOf(this.eventsSetAside.runAgain(event), event)),
+    ),
+  );
+
+  dismiss$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DismissEvent),
+      exhaustMap(({ event }) => this.outcomeOf(this.eventsSetAside.dismiss(event), event)),
+    ),
+  );
+
+  readAgainOnceActedOn$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EventActedOn),
+      map(() => LoadEventsSetAside()),
+    ),
+  );
+
+  private outcomeOf(call: Observable<void>, event: EventSetAside): Observable<Action> {
+    return call.pipe(
+      map(() => EventActedOn()),
+      catchError(() => of(EventActionFailed({ event }))),
+    );
+  }
 }
