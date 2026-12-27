@@ -16,13 +16,13 @@ export class ExpireUnansweredOrdersHandler implements ICommandHandler<ExpireUnan
   async execute(): Promise<OrderNotExpired[]> {
     const now = this.clock.now();
     const notExpired: OrderNotExpired[] = [];
-    for (const { vendorId, marketId, date, orderId } of await this.unanswered.pastAnswerBy(now)) {
-      const day = VendorMarketDay.from({ vendorId, marketId, date });
-      const order = new OrderId(orderId);
+    for (const order of await this.unanswered.pastAnswerBy(now)) {
+      const day = VendorMarketDay.from(order);
+      const orderId = new OrderId(order.orderId);
       try {
-        await this.expire(order, day, now);
+        await this.expire(orderId, day, now);
       } catch (failure) {
-        notExpired.push({ day, orderId: order, failure });
+        notExpired.push({ order, failure });
       }
     }
     return notExpired;

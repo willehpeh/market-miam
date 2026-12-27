@@ -1,3 +1,3 @@
-import { OrderId, VendorMarketDay } from '../order';
+import { UnansweredOrder } from '../unanswered-orders';
 
-export type OrderNotExpired = { day: VendorMarketDay; orderId: OrderId; failure: unknown };
+export type OrderNotExpired = { order: UnansweredOrder; failure: unknown };
