@@ -1,0 +1,1 @@
+export const PERSISTED_EVENTS = Symbol('PERSISTED_EVENTS');
