@@ -11,17 +11,12 @@ import { HealthController } from './event-sourcing/health.controller';
 import { PollSchedule } from './event-sourcing/poll-schedule';
 import { Subscriptions } from './event-sourcing/subscriptions';
 import { LeftUndone, Sweep } from './sweep';
+import { Sweeps } from './sweeps';
 
 const MINUTE_MS = 60 * 1000;
 const EVERY_MINUTE = Cadence.every(MINUTE_MS);
 
 const noEvents: Events = { head: () => Promise.resolve(0), loadFrom: () => Promise.resolve([]) };
-
-class Sweeps {
-  register(sweep: Sweep): Sweep {
-    return sweep;
-  }
-}
 
 describe('Sweep health', () => {
   let app: INestApplication;

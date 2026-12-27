@@ -15,6 +15,10 @@ export class FailureStreaks {
     return this.bySubject.get(subject) ?? 0;
   }
 
+  subjectsLeftUndone(): number {
+    return this.bySubject.size;
+  }
+
   longest(): number {
     return Math.max(this.wholePasses, ...this.bySubject.values());
   }
