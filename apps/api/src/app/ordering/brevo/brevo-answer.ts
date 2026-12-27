@@ -1,4 +1,5 @@
 import { Attributes, trace } from '@opentelemetry/api';
+import { EmailRefusedByBrevoError } from './email-refused-by-brevo.error';
 import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
 import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
 
@@ -45,6 +46,9 @@ export class BrevoAnswers {
     if (error.code === 'not_enough_credits') {
       throw new OutOfCreditsAtBrevoError();
     }
-    return error.code === 'duplicate_parameter' ? SENT : new Refused(response.status, error);
+    if (error.code !== 'duplicate_parameter') {
+      throw new EmailRefusedByBrevoError(response.status, error.code);
+    }
+    return SENT;
   }
 }
