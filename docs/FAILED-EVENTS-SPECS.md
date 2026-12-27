@@ -82,6 +82,14 @@ other failure safe: the event is set aside, an alarm sounds, and an operator run
     keep one bad address from stopping every email, which setting aside now does; it lost in silence every refusal
     nobody had foreseen. Built with part 3. Rejected: skipping all but the outages, the next unknown one lost;
     skipping only a refused address, a rule resting on the wording of one answer.
+19. **The subscription counts its own tries**, through a `Tries` it is given: seven for a processor, unlimited for a
+    projection, chosen where `Subscriptions` builds each. The count is of the event it is on, so a restart or a second
+    instance begins again (decision 4).
+20. **A refusal is the port's error, with Stripe's or Brevo's code**: `CaptureRefusedError`, `ReleaseRefusedError`,
+    `RefundRefusedError` in Ordering, which the in-memory payments throw too, and `EmailRefusedByBrevoError`. The
+    payments contract now refuses the capture of a released hold and the release of a taken payment, checked on
+    Stripe's sandbox 2026-12-27. The `capture refused`, `release refused`, `refund refused` and `email refused` spans
+    are gone: the handler's own error span and the list say it.
 
 An entry keeps the error's type and code, never its message, which can hold an address. Both actions are traced with
 the operator who asked.
@@ -89,20 +97,8 @@ the operator who asked.
 ## Specs
 
 Specs 1 to 6 landed 2026-12-26: one vendor's Stripe account no longer stops the others, and Stripe, Brevo and Auth0
-each say by an error of their own that they can't be reached or refuse the platform key.
-
-**3. `FailedEvents`**
-
-7. An event that fails seven times is set aside, and the ones behind it are handled
-8. One that succeeds before the seventh try is not set aside
-9. During an outage nothing is set aside, however many tries: an error whose class is on `Outages`
-10. Each module's outages are on the list: Stripe's, Brevo's and Auth0's, and the key store's
-11. If the list can't be written, the processor doesn't move past the event
-12. An entry holds the processor, the event's position, the tries, the date, the error's type and code
-13. A projection's event is never set aside
-14. One contract, on the in-memory and the Postgres lists
-15. A capture, a release or a refund that Stripe refuses fails, so it is set aside and can be run again
-16. An email Brevo refuses, for its address or anything else, fails, so it is set aside in its turn
+each say by an error of their own that they can't be reached or refuse the platform key. Specs 7 to 16 are built on
+the branch: a processor sets a failing event aside after seven tries, on a list kept in Postgres.
 
 **4. The alarm**
 
@@ -125,18 +121,25 @@ Parts 3 to 5 land together: setting aside without an alarm hides the failure, an
 
 ## When it lands
 
-- A new ADR for decisions 1 to 7, 14, 16 and 17; ADR 0060's rejected dead-letter queue and ADR 0066's deferral point at
-  it.
-- ADR 0078: no refusal by Brevo is skipped (decision 18).
+- A new ADR for decisions 1 to 7, 14, 16, 17 and 19; ADR 0060's rejected dead-letter queue and ADR 0066's deferral
+  point at it.
+- ADR 0078: no refusal by Brevo is skipped (decision 18). ADR 0069: the contract refuses a capture and a release
+  (decision 20).
 - `docs/ORDERING-PLAN.md`: a refused capture, release or refund is set aside (decision 13), in the four places that
   say it is recorded on its trace; Q5 stays, for the vendor's screen.
 - `CLAUDE.md`: `Outages` as the third exception to the rule on `instanceof`.
 - `docs/EVENT-SOURCING-ARCHITECTURE.md` 7.2, `docs/O11Y-PLAN.md` item 5, `docs/ADMIN-PLAN.md` slice 7 and
   `docs/archive/DEFERRED.md`: built, no longer decided.
 - `NEXT_BEHAVIOURS.md`: the item deleted, the watchdog's and the projection's items no longer pointing here.
+- Migration `0043_failed_events.sql` runs at the api's boot.
 
 ## Open
 
+- **The key store's outage** is on the list only for development: in production the key store is the database, whose
+  outage needs no rule (decision 3). The in-memory payments' and emails' unreachable errors are on no list in
+  development, so an outage played there counts as tries.
+- **An event handled, then a checkpoint conflict, after its tries were spent while the list couldn't be written**: the
+  count is not cleared by the success. In Postgres the conflict rolls the entry back; in memory it stays.
 - **A repaired refusal's fresh answer:** Stripe keeps a v1 call's first answer for 24 hours, errors included, so *Run
   again* within a day may get the same refusal back. In the
   sandbox `account_invalid` came back without its idempotency key, so it seems not to be kept; no repaired account was
