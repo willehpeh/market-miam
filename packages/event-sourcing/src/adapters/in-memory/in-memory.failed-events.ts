@@ -21,6 +21,10 @@ export class InMemoryFailedEvents implements FailedEvents {
     return Promise.resolve();
   }
 
+  entries(): { position: number }[] {
+    return this.listed.map((position) => ({ position }));
+  }
+
   positions(): number[] {
     return [...this.listed];
   }
