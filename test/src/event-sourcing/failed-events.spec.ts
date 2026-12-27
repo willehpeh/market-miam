@@ -98,7 +98,7 @@ describe('A processor whose handler fails on an event', () => {
     await poll(processor, 7);
 
     const [maries] = await store.load('marie');
-    expect(failedEvents.entries()).toEqual([
+    expect(await failedEvents.all()).toEqual([
       {
         processor: 'captures-payments',
         position: maries.globalPosition,

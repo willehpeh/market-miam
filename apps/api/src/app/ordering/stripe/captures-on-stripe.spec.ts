@@ -27,8 +27,7 @@ describe('CapturesPayments on FakeStripe', () => {
     baseUrl = await stripe.start();
     payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
     events = new InMemoryEventStore();
-    const outages = new Outages();
-    outages.add(PaymentsUnreachableError, KeyRefusedByStripeError);
+    const outages = Outages.of(PaymentsUnreachableError, KeyRefusedByStripeError);
     captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents: new InMemoryFailedEvents(), outages, clock: new DateClock() }),
     });

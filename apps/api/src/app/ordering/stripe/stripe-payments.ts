@@ -123,7 +123,7 @@ export class StripePayments implements Payments {
 
   private async throwIfRefused(response: Response, refusal: (code?: string) => Error): Promise<void> {
     if (!response.ok) {
-      throw (await StripeRefusal.readFrom(response)).as(refusal);
+      throw (await StripeRefusal.readFrom(response)).asError(refusal);
     }
   }
 

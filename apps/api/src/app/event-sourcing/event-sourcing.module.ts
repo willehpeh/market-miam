@@ -40,12 +40,6 @@ export interface PersonalDataLayer {
 // imported persistence module provides, and expose it as both the write port
 // (EventStore) and the read port (Events). The leaves live in
 // app/persistence/{in-memory,postgres}-persistence.module.ts.
-function keyStoreOutages(): Outages {
-  const outages = new Outages();
-  outages.add(DataEncryptionKeyStoreUnreachableError);
-  return outages;
-}
-
 @Module({})
 export class EventSourcingModule {
   static forRoot(personalDataFields: PersonalDataFields = {}, keyScopes: KeyScopes = {}, layers: PersonalDataLayer[] = []): DynamicModule {
@@ -78,7 +72,7 @@ export class EventSourcingModule {
         { provide: CommandGateway, useExisting: TracingCommandGateway },
         TracingQueryGateway,
         { provide: QueryGateway, useExisting: TracingQueryGateway },
-        { provide: Outages, useFactory: keyStoreOutages },
+        { provide: Outages, useFactory: () => Outages.of(DataEncryptionKeyStoreUnreachableError) },
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,

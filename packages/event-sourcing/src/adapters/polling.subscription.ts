@@ -77,7 +77,8 @@ export class PollingSubscription implements Subscription {
   }
 
   // handle + checkpoint commit atomically: a throw rolls both back, so a failing event
-  // never advances the checkpoint and is tried again, until its tries are spent.
+  // never advances the checkpoint and is tried again, until its tries are spent. Setting
+  // it aside commits with its own advance, or the event would be neither listed nor tried.
   // The advance is compare-and-set from the position this loop last saw
   // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
   // reset — moved the checkpoint since, the conflict aborts the transaction,
