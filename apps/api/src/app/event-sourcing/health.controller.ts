@@ -1,13 +1,13 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { FailedEvents } from '@market-miam/event-sourcing';
-import { Sweeps } from '../sweeps';
+import { Sweeps } from '../sweeps/sweeps';
 import { Subscriptions, SubscriptionStatus } from './subscriptions';
 
 // The stuck-subscription pager without a Honeycomb trigger slot (O11Y-PLAN step 5): an
 // external uptime monitor polls this route and pages on 503. The policy the trigger's
 // query would have carried lives here instead — the recorded cost is that changing it
-// now takes a deploy, not a query edit. Open on purpose: it serves subscription names
-// and counts, nothing more.
+// now takes a deploy, not a query edit. Open on purpose: it serves the names and counts
+// of subscriptions and sweeps, nothing more.
 const STUCK_AFTER = 5;
 
 // Silence is the other way a subscription dies, and the count above cannot see it: a poll
@@ -32,7 +32,9 @@ export class HealthController {
 
   // A stuck processor pages: its side effects wait until someone acts. So does a stuck
   // projection, whose event is never set aside: its view is wrong for every vendor until
-  // a fix is deployed. So does an event set aside, until it is run again or dismissed.
+  // a fix is deployed. So does an event set aside, until it is run again or dismissed. So
+  // does a sweep failing or silent, which judges itself by its cadence: an order past its
+  // deadline or an erasure past its date waits until a fix is deployed.
   @Get()
   async health(): Promise<{ status: string; subscriptions: unknown[]; sweeps: unknown[] }> {
     const subscriptions = this.subscriptions.status();

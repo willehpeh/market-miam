@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpanStatusCode } from '@opentelemetry/api';
 import { Cadence } from './cadence';
-import { registerSpanCapture } from './testing/span-capture';
+import { registerSpanCapture } from '../testing/span-capture';
 import { Sweep } from './sweep';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
-const EVERY_MINUTE = Cadence.every(MINUTE_MS);
-const DAILY = Cadence.every(DAY_MS);
+const EVERY_MINUTE = Cadence.everyMinute();
+const DAILY = Cadence.daily();
 
 class UnreadableBookError extends Error {
   override readonly name = 'UnreadableBookError';

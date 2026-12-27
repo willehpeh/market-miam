@@ -19,7 +19,11 @@ export class EndUncollectedOrdersHandler implements ICommandHandler<EndUncollect
     const now = this.clock.now();
     const leftUnended: DayLeftUnended[] = [];
     for (const day of await this.uncollected.days()) {
-      await this.end(day, now).catch((failure: unknown) => leftUnended.push({ day: day.value(), failure }));
+      try {
+        await this.end(day, now);
+      } catch (failure) {
+        leftUnended.push({ day: day.value(), failure });
+      }
     }
     return leftUnended;
   }

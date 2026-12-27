@@ -4,10 +4,10 @@ import request from 'supertest';
 import { Subject } from 'rxjs';
 import { EventStore } from '@market-miam/event-sourcing';
 import { UnansweredOrdersStore, UncollectedOrdersStore } from '@market-miam/ordering';
-import { apiTestModule, FIXED_NOW, fixedClock, startApp } from './testing/api-test-app';
-import { Subscriptions } from './event-sourcing/subscriptions';
-import { UNANSWERED_ORDERS_SWEEP_TICKS } from './ordering/unanswered-orders-sweep';
-import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from './ordering/uncollected-orders-sweep';
+import { apiTestModule, FIXED_NOW, fixedClock, startApp } from '../testing/api-test-app';
+import { Subscriptions } from '../event-sourcing/subscriptions';
+import { UNANSWERED_ORDERS_SWEEP_TICKS } from '../ordering/unanswered-orders-sweep';
+import { UNCOLLECTED_ORDERS_SWEEP_TICKS } from '../ordering/uncollected-orders-sweep';
 
 describe('The api’s sweeps', () => {
   const YESTERDAY = '2026-06-22';

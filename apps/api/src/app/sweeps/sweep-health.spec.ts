@@ -7,14 +7,14 @@ import request from 'supertest';
 import { EMPTY } from 'rxjs';
 import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { Cadence } from './cadence';
-import { HealthController } from './event-sourcing/health.controller';
-import { PollSchedule } from './event-sourcing/poll-schedule';
-import { Subscriptions } from './event-sourcing/subscriptions';
+import { HealthController } from '../event-sourcing/health.controller';
+import { PollSchedule } from '../event-sourcing/poll-schedule';
+import { Subscriptions } from '../event-sourcing/subscriptions';
 import { LeftUndone, Sweep } from './sweep';
 import { Sweeps } from './sweeps';
 
 const MINUTE_MS = 60 * 1000;
-const EVERY_MINUTE = Cadence.every(MINUTE_MS);
+const EVERY_MINUTE = Cadence.everyMinute();
 
 const shipEvent: StoredEvent = { id: 'e1', type: 'Ship', payload: {}, version: 1, streamId: 'stream', streamPosition: 1, globalPosition: 1, timestamp: 0 };
 

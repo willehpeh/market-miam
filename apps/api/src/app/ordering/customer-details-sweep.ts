@@ -2,16 +2,14 @@ import { Provider } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { EraseCustomerDetails } from '@market-miam/ordering';
-import { Cadence } from '../cadence';
-import { Sweep } from '../sweep';
-import { Sweeps } from '../sweeps';
+import { Cadence } from '../sweeps/cadence';
+import { Sweep } from '../sweeps/sweep';
+import { Sweeps } from '../sweeps/sweeps';
 
 export const CUSTOMER_DETAILS_SWEEP_TICKS = 'CUSTOMER_DETAILS_SWEEP_TICKS';
 
 const NAME = 'CustomerDetailsSweep';
-const HOUR_MS = 60 * 60 * 1000;
-
-const HOURLY = Cadence.every(HOUR_MS);
+const HOURLY = Cadence.hourly();
 
 export const CustomerDetailsSweep: Provider[] = [
   { provide: CUSTOMER_DETAILS_SWEEP_TICKS, useFactory: () => HOURLY.ticks() },

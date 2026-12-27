@@ -25,7 +25,7 @@ import { spanMetadata } from './tracing/span-metadata';
 import { TracingQueryGateway } from './tracing/query-gateway';
 import { EventsSetAside } from './events-set-aside';
 import { PERSISTED_EVENTS } from './persisted-events';
-import { Sweeps } from '../sweeps';
+import { SweepsModule } from '../sweeps/sweeps.module';
 import { Subscriptions } from './subscriptions';
 import { HealthController } from './health.controller';
 
@@ -50,7 +50,7 @@ export class EventSourcingModule {
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, ...layers.flatMap((layer) => layer.imports ?? [])],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, SweepsModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       controllers: [HealthController],
       providers: [
         ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
@@ -79,10 +79,9 @@ export class EventSourcingModule {
         // PollSchedule comes from the persistence profile — the wake policy is
         // inseparable from where the pokes come from.
         Subscriptions,
-        Sweeps,
         EventsSetAside,
       ],
-      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Sweeps, Outages, EventsSetAside],
+      exports: [EventStore, Events, VendorScopedEvents, CommandGateway, QueryGateway, Subscriptions, Outages, EventsSetAside],
     };
   }
 }
