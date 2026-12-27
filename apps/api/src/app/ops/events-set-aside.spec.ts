@@ -3,10 +3,20 @@ import { INestApplication } from '@nestjs/common';
 import { InMemoryVendorAccounts } from '@market-miam/vendors';
 import { Subscriptions } from '../event-sourcing/subscriptions';
 import { bootApiTestApp, FIXED_NOW, fixedClock } from '../testing/api-test-app';
+import { testOperator } from '../testing/fake-operator-token-verifier';
 import { OperatorApi } from '../testing/operator-api';
+import { registerSpanCapture } from '../testing/span-capture';
 import { VendorOnRecord } from '../testing/vendor-on-record';
 
 const OPENS_ACCOUNTS = 'opens-vendor-accounts';
+
+const exporter = registerSpanCapture();
+
+const spansNamed = (name: string) =>
+  exporter
+    .getFinishedSpans()
+    .filter((span) => span.name === name)
+    .map(({ attributes }) => attributes);
 
 describe("The operator's events set aside", () => {
   let app: INestApplication;
@@ -14,6 +24,7 @@ describe("The operator's events set aside", () => {
   let vendorAccounts: InMemoryVendorAccounts;
 
   beforeEach(async () => {
+    exporter.reset();
     vendorAccounts = new InMemoryVendorAccounts();
     app = await bootApiTestApp({ clock: fixedClock, vendorAccounts });
     ops = new OperatorApi(app);
@@ -98,5 +109,26 @@ describe("The operator's events set aside", () => {
     await ops.dismiss(OPENS_ACCOUNTS, position).expect(204);
 
     await ops.dismiss(OPENS_ACCOUNTS, position).expect(404);
+  });
+
+  it('traces a run again with the operator who asked for it, and how it ended', async () => {
+    const { position } = await anInvitationSetAside();
+    vendorAccounts.comeBack();
+
+    await ops.runAgain(OPENS_ACCOUNTS, position).expect(200);
+
+    expect(spansNamed('event set aside run again')).toEqual([
+      { 'processor.name': OPENS_ACCOUNTS, 'event.position': position, 'operator.id': testOperator.operatorId, 'run.outcome': 'handled' },
+    ]);
+  });
+
+  it('traces a dismissal with the operator who asked for it', async () => {
+    const { position } = await anInvitationSetAside();
+
+    await ops.dismiss(OPENS_ACCOUNTS, position).expect(204);
+
+    expect(spansNamed('event set aside dismissed')).toEqual([
+      { 'processor.name': OPENS_ACCOUNTS, 'event.position': position, 'operator.id': testOperator.operatorId },
+    ]);
   });
 });
