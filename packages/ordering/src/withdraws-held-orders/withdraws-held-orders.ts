@@ -1,12 +1,12 @@
 import { Instant } from '@market-miam/common';
-import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
 import { PaymentAccountDisabled } from '../merchant/events';
 import { OrderBooks, OrderId, VendorMarketDay } from '../order';
 import { UnansweredOrder, UnansweredOrders } from '../unanswered-orders';
 
 @CheckpointedProcessor('withdraws-held-orders')
-export class WithdrawsHeldOrders implements Processor {
+export class WithdrawsHeldOrders implements UnconvertedProcessor {
   constructor(
     private readonly unanswered: UnansweredOrders,
     private readonly orderBooks: OrderBooks,

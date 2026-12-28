@@ -1,12 +1,12 @@
 import { Clock, Instant } from '@market-miam/common';
-import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
 import { VendorAppAddresses } from '../continue-onboarding';
 import { Amount, OrderId, OrderPlaced, Receipt, marketDayFrom } from '../order';
 import { OrderToAnswer, VendorEmails } from '../vendor-emails';
 
 @CheckpointedProcessor('emails-vendors')
-export class EmailsVendors implements Processor {
+export class EmailsVendors implements UnconvertedProcessor {
   constructor(
     private readonly emails: VendorEmails,
     private readonly clock: Clock,

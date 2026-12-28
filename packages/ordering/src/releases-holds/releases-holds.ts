@@ -1,10 +1,10 @@
-import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { OrderCancelled, OrderExpired, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 
 @CheckpointedProcessor('releases-holds')
-export class ReleasesHolds implements Processor {
+export class ReleasesHolds implements UnconvertedProcessor {
   constructor(private readonly payments: Payments) {}
 
   async handle({

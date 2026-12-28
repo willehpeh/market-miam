@@ -1,11 +1,11 @@
 import { Clock } from '@market-miam/common';
-import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, CommandGateway, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { ObservePaymentAccount } from '../observe-payment-account';
 import { PaymentAccountUpdateDetected } from '../payment-account-notices';
 import { PaymentAccount, PaymentAccountId, PaymentAccounts } from '../payment-accounts';
 
 @CheckpointedProcessor('checks-payment-accounts')
-export class ChecksPaymentAccounts implements Processor {
+export class ChecksPaymentAccounts implements UnconvertedProcessor {
   constructor(
     private readonly accounts: PaymentAccounts,
     private readonly commands: CommandGateway,

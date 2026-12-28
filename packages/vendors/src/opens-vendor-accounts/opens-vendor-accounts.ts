@@ -1,5 +1,5 @@
 import { Clock } from '@market-miam/common';
-import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, CommandGateway, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId } from '@market-miam/shared-kernel';
 import { EraseVendor } from '../erase-vendor';
 import { RecordVendorAccountOpened } from '../record-vendor-account-opened';
@@ -8,7 +8,7 @@ import { VendorInvited } from '../vendor/events';
 import { VendorAccounts } from '../vendor-accounts';
 
 @CheckpointedProcessor('opens-vendor-accounts')
-export class OpensVendorAccounts implements Processor {
+export class OpensVendorAccounts implements UnconvertedProcessor {
   constructor(
     private readonly vendors: Vendors,
     private readonly accounts: VendorAccounts,

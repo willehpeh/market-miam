@@ -1,18 +1,22 @@
+import type { Command } from '@nestjs/cqrs';
 import { Checkpoint } from '../ports/checkpoint';
+import { CommandGateway } from '../ports/command-gateway';
 import { Events } from '../ports/events';
 import { FailedEvents } from '../ports/failed-events';
-import { Processor } from '../domain/processor';
+import { Processor, UnconvertedProcessor } from '../domain/processor';
 import { StoredEvent } from '../domain/stored-event';
 import { Tries } from '../domain/tries';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { AdvanceCheckpoint, EventStoreCursor } from './event-store-cursor';
+import { HandlingProcessor } from './handling-processor';
 import { SpanMetadata } from './span-metadata';
 import { SubscriptionTracing } from './subscription-tracing';
 
 interface Options {
   tries: Tries;
   failedEvents: FailedEvents;
+  commands?: CommandGateway;
   unitOfWork?: UnitOfWork;
   name?: string;
   spanMetadata?: SpanMetadata;
@@ -20,6 +24,8 @@ interface Options {
 
 export class ProcessorSubscription implements Subscription {
   private readonly cursor: EventStoreCursor;
+  private readonly processor: Processor;
+  private readonly commands: CommandGateway;
   private readonly tries: Tries;
   private readonly failedEvents: FailedEvents;
   private readonly unitOfWork: UnitOfWork;
@@ -27,11 +33,13 @@ export class ProcessorSubscription implements Subscription {
 
   constructor(
     events: Events,
-    private readonly processor: Processor,
+    processor: Processor | UnconvertedProcessor,
     checkpoint: Checkpoint,
-    { tries, failedEvents, unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
+    { tries, failedEvents, commands = noCommands, unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
+    this.processor = HandlingProcessor.from(processor);
+    this.commands = commands;
     this.tries = tries;
     this.failedEvents = failedEvents;
     this.unitOfWork = unitOfWork;
@@ -40,17 +48,21 @@ export class ProcessorSubscription implements Subscription {
 
   poll(): Promise<void> {
     return this.tracing.poll(this.cursor, () =>
-      this.cursor.deliverEach(this.processor.eventTypes(), (event, advance) => this.handleOrSetAside(event, advance)),
+      this.cursor.deliverEach(this.processor.eventTypes(), (event, advance) => this.processOrSetAside(event, advance)),
     );
   }
 
   async handleAgain(event: StoredEvent): Promise<void> {
-    await this.processor.handle(event);
+    const commands = await this.processor.process(event);
+    await this.unitOfWork.transaction(() => this.send(commands));
   }
 
-  private async handleOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
+  private async processOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
+    let commands: Command<unknown>[] = [];
     try {
-      await this.tracing.handling(event, () => this.processor.handle(event));
+      await this.tracing.handling(event, async () => {
+        commands = await this.processor.process(event);
+      });
     } catch (failure) {
       const spent = this.tries.spentBy(event, failure);
       if (!spent) {
@@ -61,6 +73,19 @@ export class ProcessorSubscription implements Subscription {
         await advance();
       });
     }
-    await this.unitOfWork.transaction(() => advance());
+    await this.unitOfWork.transaction(async () => {
+      await advance();
+      await this.send(commands);
+    });
+  }
+
+  private async send(commands: Command<unknown>[]): Promise<void> {
+    for (const command of commands) {
+      await this.commands.execute(command);
+    }
   }
 }
+
+const noCommands: CommandGateway = {
+  execute: (command) => Promise.reject(new Error(`No command gateway to send ${command.constructor.name}`)),
+};

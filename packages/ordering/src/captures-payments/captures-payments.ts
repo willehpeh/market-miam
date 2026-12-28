@@ -1,10 +1,10 @@
-import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { OrderAccepted, PaymentId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 
 @CheckpointedProcessor('captures-payments')
-export class CapturesPayments implements Processor {
+export class CapturesPayments implements UnconvertedProcessor {
   constructor(private readonly payments: Payments) {}
 
   async handle({ payload: { accountId, paymentId } }: StoredEvent<OrderAccepted>): Promise<void> {

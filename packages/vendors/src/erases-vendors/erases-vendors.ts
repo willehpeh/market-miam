@@ -1,4 +1,4 @@
-import { CheckpointedProcessor, DataEncryptionKeyStore, KeyName, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, DataEncryptionKeyStore, KeyName, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorErased } from '../vendor/events';
 import { vendorKeyScopes } from '../vendor/vendor-personal-data-fields';
 import { SubdomainRegistry } from '../subdomain-registry';
@@ -12,7 +12,7 @@ const LEGAL_IDENTITY_RETENTION_YEARS = 5;
 // so the public storefront 404s. Every step is safe to repeat, so a retried poll redoes
 // nothing harmful. Deleting the Auth0 user stays a manual operator step.
 @CheckpointedProcessor('erases-vendors')
-export class ErasesVendors implements Processor {
+export class ErasesVendors implements UnconvertedProcessor {
   constructor(
     private readonly keys: DataEncryptionKeyStore,
     private readonly subdomains: SubdomainRegistry,

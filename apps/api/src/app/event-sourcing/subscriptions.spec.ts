@@ -21,7 +21,7 @@ import {
   Outages,
   Lineage,
   Poke,
-  Processor,
+  UnconvertedProcessor,
   Progress,
   Projection,
   StoredEvent,
@@ -103,7 +103,7 @@ const backoff = new RetryBackoff();
 const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1000);
 
 @CheckpointedProcessor('side-effect')
-class SideEffectProcessor implements Processor {
+class SideEffectProcessor implements UnconvertedProcessor {
   private readonly effects = new FakeEventHandler(['Thing']);
 
   eventTypes(): string[] {
