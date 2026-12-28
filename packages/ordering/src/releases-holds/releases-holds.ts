@@ -1,16 +1,18 @@
-import { CheckpointedProcessor, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
+import { Command } from '@nestjs/cqrs';
+import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { OrderCancelled, OrderExpired, OrderNotPlaced, OrderRefused, OrderRefusedByClosing, OrderWithdrawn, PaymentId } from '../order';
 import { PaymentAccountId } from '../payment-accounts';
 import { Payments } from '../payments';
 
 @CheckpointedProcessor('releases-holds')
-export class ReleasesHolds implements UnconvertedProcessor {
+export class ReleasesHolds implements Processor {
   constructor(private readonly payments: Payments) {}
 
-  async handle({
+  async process({
     payload: { accountId, paymentId },
-  }: StoredEvent<OrderNotPlaced | OrderRefused | OrderRefusedByClosing | OrderCancelled | OrderExpired | OrderWithdrawn>): Promise<void> {
+  }: StoredEvent<OrderNotPlaced | OrderRefused | OrderRefusedByClosing | OrderCancelled | OrderExpired | OrderWithdrawn>): Promise<Command<unknown>[]> {
     await this.payments.release(new PaymentAccountId(accountId), new PaymentId(paymentId));
+    return [];
   }
 
   eventTypes(): string[] {
