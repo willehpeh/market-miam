@@ -40,23 +40,24 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
     const client = await this.connection();
     try {
       const result = await client.query<R>(text, params);
-      client.release();
+      this.release(client);
       return result;
     } catch (failure) {
-      client.release(failure as Error);
+      this.release(client, failure as Error);
       throw failure;
     }
   }
 
-  private connection(): Promise<PoolClient> {
-    return this.pool.connect().catch((cause: unknown) => {
+  private async connection(): Promise<PoolClient> {
+    const client = await this.pool.connect().catch((cause: unknown) => {
       throw new DatabaseUnreachableError(cause);
     });
+    client.on('error', leaveItToTheNextQuery);
+    return client;
   }
 
   private async ownTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.connection();
-    client.on('error', leaveItToTheNextQuery);
     try {
       await client.query('BEGIN');
       const result = await this.active.run(client, () => fn(client));
