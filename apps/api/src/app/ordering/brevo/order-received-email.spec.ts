@@ -11,6 +11,7 @@ const received = (overrides: Partial<OrderReceivedSnapshot> = {}): OrderReceived
   date: '2026-11-21',
   answerBy: '2026-11-21T11:52:00.000Z',
   statusPage: STATUS_PAGE,
+  privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
   ...overrides,
 });
 

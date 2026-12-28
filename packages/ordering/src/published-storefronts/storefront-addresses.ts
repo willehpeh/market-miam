@@ -14,6 +14,10 @@ export class StorefrontAddresses {
     return this.pageAt(subdomain, '/panier');
   }
 
+  privacyPolicyAt(subdomain: Subdomain): Url {
+    return this.pageAt(subdomain, '/confidentialite');
+  }
+
   orderPageAt(subdomain: Subdomain, marketDay: VendorMarketDay, orderId: OrderId): Url {
     const { marketId, date } = marketDay.value();
     return this.pageAt(subdomain, `/commande/${marketId}/${date}/${orderId.value()}`);

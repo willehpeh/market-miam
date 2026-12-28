@@ -10,6 +10,7 @@ const handedOver = (): OrderEmailSnapshot => ({
   stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
   date: '2026-11-21',
   statusPage: STATUS_PAGE,
+  privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
 });
 
 describe('The order handed over without its code email', () => {

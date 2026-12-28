@@ -43,6 +43,7 @@ describe('Emails Customers', () => {
       date: '2026-11-21',
       answerBy: '2026-11-21T11:57:00.000Z',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     }]);
   });
 
@@ -52,8 +53,7 @@ describe('Emails Customers', () => {
 
     await subscription.poll();
 
-    const sent = emails.sent() as { privacyPolicy?: string }[];
-    expect(sent.map(({ privacyPolicy }) => privacyPolicy)).toEqual([`https://${subdomain}.marketmiam.test/confidentialite`]);
+    expect(emails.sent().map(({ privacyPolicy }) => privacyPolicy)).toEqual([`https://${subdomain}.marketmiam.test/confidentialite`]);
   });
 
   it('gives no reply address for a stall with none', async () => {
@@ -93,6 +93,7 @@ describe('Emails Customers', () => {
       date: '2026-11-21',
       reason: 'refused',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     });
   });
 
@@ -122,6 +123,7 @@ describe('Emails Customers', () => {
       date: '2026-11-21',
       reason: 'not-placed',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     }]);
   });
 
@@ -163,6 +165,7 @@ describe('Emails Customers', () => {
       date: '2026-11-21',
       code: '654321',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     });
   });
 
@@ -187,6 +190,7 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     }]);
   });
 
@@ -218,6 +222,7 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
       seller: { legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012', vatNumber: 'FR12123456789' },
       receipt: {
         number: 3,
@@ -274,6 +279,7 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     }]);
   });
 
@@ -300,6 +306,7 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
       refundId: 're_full',
       amount: 1850,
     }]);
@@ -316,6 +323,7 @@ describe('Emails Customers', () => {
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
+      privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
       refundId: 're_part',
       amount: 450,
     }]);
