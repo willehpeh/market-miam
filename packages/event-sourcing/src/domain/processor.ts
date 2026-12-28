@@ -1,10 +1,8 @@
 import type { Command } from '@nestjs/cqrs';
-import { EventHandler } from '../ports/event-handler';
 import { StoredEvent } from './stored-event';
+import { Subscriber } from './subscriber';
 
-export interface Processor {
-  eventTypes(): string[];
-
+export interface Processor extends Subscriber {
   /**
    * Runs outside any transaction, and may run more than once for the same event:
    * every call it makes must be safe to repeat. The commands it answers are sent
@@ -12,5 +10,3 @@ export interface Processor {
    */
   process(event: StoredEvent): Promise<Command<unknown>[]>;
 }
-
-export type UnconvertedProcessor = EventHandler;

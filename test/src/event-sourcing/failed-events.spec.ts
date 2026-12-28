@@ -17,6 +17,7 @@ import {
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clockAt } from '../clock-at';
 import { FakeCommandGateway } from '../fake-command-gateway';
+import { answeringNoCommands } from '../processor-subscription';
 import { FakeEventHandler } from './fake-event-handler';
 
 class PaymentsUnreachableError extends Error {}
@@ -39,7 +40,7 @@ describe('A processor whose handler fails on an event', () => {
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
     const clock = clockAt('2026-12-27');
-    processor = new ProcessorSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
+    processor = new ProcessorSubscription(store, answeringNoCommands(handler), new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock }),
       failedEvents,
     });

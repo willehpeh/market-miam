@@ -21,11 +21,12 @@ import {
   Outages,
   Lineage,
   Poke,
-  UnconvertedProcessor,
+  Processor,
   Progress,
   Projection,
   StoredEvent,
   CommandGateway,
+  Subscriber,
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
@@ -105,15 +106,16 @@ const backoff = new RetryBackoff();
 const A_MINUTE_OF_TRIES = [1, 2, 3, 4, 5, 6].reduce((waited, retry) => waited + backoff.after(retry), 1000);
 
 @CheckpointedProcessor('side-effect')
-class SideEffectProcessor implements UnconvertedProcessor {
+class SideEffectProcessor implements Processor {
   private readonly effects = new FakeEventHandler(['Thing']);
 
   eventTypes(): string[] {
     return this.effects.eventTypes();
   }
 
-  handle(event: StoredEvent): Promise<void> {
-    return this.effects.handle(event);
+  async process(event: StoredEvent): Promise<never[]> {
+    await this.effects.handle(event);
+    return [];
   }
 
   failOn(streamId: string): void {
@@ -166,7 +168,7 @@ class SpyCheckpoints implements Checkpoints {
   }
 }
 
-type Consumer = Type<EventHandler>;
+type Consumer = Type<Subscriber>;
 
 class RunningSubscriptions {
   private appended = 0;

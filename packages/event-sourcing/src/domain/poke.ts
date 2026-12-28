@@ -1,11 +1,11 @@
-import { EventHandler } from '../ports/event-handler';
+import { Subscriber } from './subscriber';
 import { Progress } from './progress';
 
-type Concerns = (subscription: string, handler: EventHandler) => boolean;
+type Concerns = (subscription: string, subscriber: Subscriber) => boolean;
 
 export class Poke {
   static forType(eventType: string): Poke {
-    return new Poke((_, handler) => handler.eventTypes().includes(eventType));
+    return new Poke((_, subscriber) => subscriber.eventTypes().includes(eventType));
   }
 
   static forEveryone(): Poke {
@@ -18,7 +18,7 @@ export class Poke {
 
   private constructor(private readonly concerns: Concerns) {}
 
-  wakes(subscription: string, handler: EventHandler): boolean {
-    return this.concerns(subscription, handler);
+  wakes(subscription: string, subscriber: Subscriber): boolean {
+    return this.concerns(subscription, subscriber);
   }
 }

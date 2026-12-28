@@ -4,14 +4,13 @@ import { CommandGateway } from '../ports/command-gateway';
 import { Events } from '../ports/events';
 import { FailedEvents } from '../ports/failed-events';
 import { LineageIds } from '../domain/lineage-ids';
-import { Processor, UnconvertedProcessor } from '../domain/processor';
+import { Processor } from '../domain/processor';
 import { StoredEvent } from '../domain/stored-event';
 import { Tries } from '../domain/tries';
 import { Lineage } from '../ports/lineage';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { AdvanceCheckpoint, EventStoreCursor } from './event-store-cursor';
-import { HandlingProcessor } from './handling-processor';
 import { SpanMetadata } from './span-metadata';
 import { SubscriptionTracing } from './subscription-tracing';
 
@@ -27,7 +26,6 @@ interface Options {
 
 export class ProcessorSubscription implements Subscription {
   private readonly cursor: EventStoreCursor;
-  private readonly processor: Processor;
   private readonly commands: CommandGateway;
   private readonly lineage: Lineage;
   private readonly tries: Tries;
@@ -37,12 +35,11 @@ export class ProcessorSubscription implements Subscription {
 
   constructor(
     events: Events,
-    processor: Processor | UnconvertedProcessor,
+    private readonly processor: Processor,
     checkpoint: Checkpoint,
     { tries, failedEvents, commands = noCommands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
-    this.processor = HandlingProcessor.from(processor);
     this.commands = commands;
     this.lineage = lineage;
     this.tries = tries;

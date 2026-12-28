@@ -8,18 +8,17 @@ import {
   CheckpointKind,
   CommandGateway,
   checkpointMetadata,
-  EventHandler,
   Events,
   FailedEvents,
   InMemoryCheckpoint,
   Lineage,
   Outages,
   Processor,
-  UnconvertedProcessor,
   ProcessorSubscription,
   Projection,
   ProjectionSubscription,
   StoredEvent,
+  Subscriber,
   Subscription,
   Tries,
   UnitOfWork
@@ -43,7 +42,7 @@ const TRIES_BEFORE_SETTING_ASIDE = 7;
 interface Consumer {
   readonly name: string;
   readonly kind: CheckpointKind;
-  readonly handler: EventHandler;
+  readonly subscriber: Subscriber;
   readonly subscription: Subscription;
 }
 
@@ -155,14 +154,14 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private buildConsumers(): Consumer[] {
-    return this.handlers().map(({ handler, name, kind }): Consumer => {
+    return this.checkpointed().map(({ subscriber, name, kind }): Consumer => {
       if (this.projections.has(name) || this.processors.has(name)) {
         throw new DuplicateCheckpointError(name);
       }
-      // Sound: only @CheckpointedProjection stamps kind 'projection', and its
-      // signature only accepts classes implementing Projection.
-      const subscription = kind === 'projection' ? this.projection(name, handler as Projection) : this.processor(name, handler);
-      return { name, kind, handler, subscription };
+      // Sound: each @Checkpointed* decorator stamps its own kind, and its signature
+      // only accepts classes implementing that kind's interface.
+      const subscription = kind === 'projection' ? this.projection(name, subscriber as Projection) : this.processor(name, subscriber as Processor);
+      return { name, kind, subscriber, subscription };
     });
   }
 
@@ -176,7 +175,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return subscription;
   }
 
-  private processor(name: string, processor: Processor | UnconvertedProcessor): ProcessorSubscription {
+  private processor(name: string, processor: Processor): ProcessorSubscription {
     const subscription = new ProcessorSubscription(this.events, processor, this.checkpointFor(name), {
       commands: this.commands,
       lineage: this.lineage,
@@ -194,7 +193,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, { processor, outages: this.outages, clock: this.clock });
   }
 
-  private handlers(): { handler: EventHandler; name: string; kind: CheckpointKind }[] {
+  private checkpointed(): { subscriber: Subscriber; name: string; kind: CheckpointKind }[] {
     return this.discovery.getProviders().flatMap((wrapper) => {
       const instance: unknown = wrapper.instance;
       if (typeof instance !== 'object' || instance === null) {
@@ -205,8 +204,8 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         return [];
       }
       // Sound: only the @Checkpointed* decorators stamp metadata, and their
-      // signatures only accept EventHandler classes.
-      return [{ handler: instance as EventHandler, ...metadata }];
+      // signatures only accept Projection and Processor classes.
+      return [{ subscriber: instance as Subscriber, ...metadata }];
     });
   }
 
@@ -223,7 +222,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return (consumer: Consumer) => defer(() => {
       const pollEnded = new Subject<void>();
       return this.schedule.pokes().pipe(
-        filter((poke) => poke.wakes(consumer.name, consumer.handler)),
+        filter((poke) => poke.wakes(consumer.name, consumer.subscriber)),
         throttle(() => pollEnded, { leading: true, trailing: true }),
         concatMap(() =>
           consumer.subscription
