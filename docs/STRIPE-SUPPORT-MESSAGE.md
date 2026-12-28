@@ -2,7 +2,7 @@
 
 The follow-up to paste into the support thread opened on 2026-12-28, whose automated reply answered three of five
 questions from Stripe's docs (`docs/ORDERING-PLAN.md`, *Open*, Q5; *Connect setup*; ADR 0067). It asks a person the two
-the docs leave open. Delete this file once Stripe has answered and the plan holds the answers.
+the docs leave open; its question 1 was answered the same day (plan, Q5), its question 2 was not. Delete this file once Stripe has answered and the plan holds the answers.
 
 ```
 Thank you, that was very helpful, and questions 2, 3 and 5 are now settled.
