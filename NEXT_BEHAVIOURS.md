@@ -109,40 +109,38 @@ No account takes live payments before the vendor's CGV page and the customers' p
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-12. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
-    *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-13. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+12. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-14. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+13. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-15. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+14. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-16. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+15. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-17. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+16. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-18. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+17. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-19. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+18. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-20. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+19. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-21. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+20. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-22. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe replays a 500 for
+21. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe replays a 500 for
     the same idempotency key for 24 hours, and a 5xx is waited out as an outage with that key, every vendor behind it
     (found 2026-12-28, from Stripe's documentation, not reproduced). To check on the sandbox, then decide
-23. a payment account's creation answered 409, or retried after a timeout while Stripe still creates it, recorded as a
+22. a payment account's creation answered 409, or retried after a timeout while Stripe still creates it, recorded as a
     registration failed, the account left without an owner (found 2026-12-28, read from `StripePaymentAccounts`;
     whether v2 answers 409 there is unverified)
-24. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+23. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-25. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+24. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
