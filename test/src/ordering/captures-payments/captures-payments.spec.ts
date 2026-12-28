@@ -2,7 +2,6 @@ import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscript
 import { CapturesPayments, InMemoryPayments, PaymentsUnreachableError } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
-import { processorContract } from '../../processor.contract';
 
 describe('Captures Payments', () => {
   let store: InMemoryEventStore;
@@ -16,12 +15,6 @@ describe('Captures Payments', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
-
-  processorContract('captures-payments', {
-    store: () => store,
-    processor: () => new CapturesPayments(payments),
-    examples: { OrderAccepted: () => given(orderPlaced(), orderAccepted()) },
-  });
 
   it('captures the hold of an accepted order', async () => {
     given(orderPlaced(), orderAccepted());

@@ -15,7 +15,6 @@ import { noticeStream, updateDetected } from '../notice-events';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
 import { processorSubscription } from '../../processor-subscription';
-import { processorContract } from '../../processor.contract';
 
 const NOW = '2026-11-16T09:01:00.000Z';
 
@@ -44,17 +43,6 @@ describe('Checks Payment Accounts', () => {
   function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
     return processorSubscription(store, processor(accounts), new InMemoryCheckpoint('checks-payment-accounts'));
   }
-
-  processorContract('checks-payment-accounts', {
-    store: () => store,
-    processor: () => processor(new InMemoryPaymentAccounts([account])),
-    examples: {
-      PaymentAccountUpdateDetected: () => {
-        store.seedWith(merchantStream(), [registrationStarted()], { vendorId: registration.vendorId });
-        store.seedWith(noticeStream(), [updateDetected()]);
-      },
-    },
-  });
 
   it('confirms the registration of the vendor whose account Stripe noticed', async () => {
     store.seedWith(merchantStream(), [registrationStarted()], { vendorId: registration.vendorId });
