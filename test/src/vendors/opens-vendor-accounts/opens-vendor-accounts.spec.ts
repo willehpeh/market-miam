@@ -55,11 +55,9 @@ describe('Opens Vendor Accounts', () => {
   }
 
   async function process(using: VendorAccounts = accounts): Promise<void> {
-    await processorSubscription(
-      store,
-      new OpensVendorAccounts(vendors(), using, commands(), clockAt('2026-11-11', NOW)),
-      new InMemoryCheckpoint('opens-vendor-accounts'),
-    ).poll();
+    await processorSubscription(store, new OpensVendorAccounts(vendors(), using, clockAt('2026-11-11', NOW)), new InMemoryCheckpoint('opens-vendor-accounts'), {
+      commands: commands(),
+    }).poll();
   }
 
   it('opens an account for an invited vendor', async () => {

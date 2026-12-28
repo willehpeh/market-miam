@@ -1,4 +1,5 @@
-import { CheckpointedProcessor, DataEncryptionKeyStore, KeyName, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
+import { Command } from '@nestjs/cqrs';
+import { CheckpointedProcessor, DataEncryptionKeyStore, KeyName, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorErased } from '../vendor/events';
 import { vendorKeyScopes } from '../vendor/vendor-personal-data-fields';
 import { SubdomainRegistry } from '../subdomain-registry';
@@ -12,17 +13,18 @@ const LEGAL_IDENTITY_RETENTION_YEARS = 5;
 // so the public storefront 404s. Every step is safe to repeat, so a retried poll redoes
 // nothing harmful. Deleting the Auth0 user stays a manual operator step.
 @CheckpointedProcessor('erases-vendors')
-export class ErasesVendors implements UnconvertedProcessor {
+export class ErasesVendors implements Processor {
   constructor(
     private readonly keys: DataEncryptionKeyStore,
     private readonly subdomains: SubdomainRegistry,
   ) {}
 
-  async handle(event: StoredEvent<VendorErased>): Promise<void> {
+  async process(event: StoredEvent<VendorErased>): Promise<Command<unknown>[]> {
     const { vendorId, erasedAt } = event.payload;
     await this.keys.shred(new KeyName(vendorId));
     await this.keys.scheduleShred(new KeyName(vendorId, vendorKeyScopes['VendorLegalIdentityProvided']), endOfLegalRetention(erasedAt));
     await this.subdomains.removeFor(vendorId);
+    return [];
   }
 
   eventTypes(): string[] {
