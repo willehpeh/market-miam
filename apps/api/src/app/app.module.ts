@@ -21,6 +21,7 @@ import { Auth0AccountsModule } from './ops/accounts/auth0-accounts.module';
 import { globalFilters } from './global-filters';
 import { tokenVerifierFor } from './token-verifier.factory';
 import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
+import { HealthModule } from './health/health.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { operatorTokenVerifierFor } from './operator-token-verifier.factory';
       inject: [ConfigService],
       useFactory: operatorTokenVerifierFor,
     }),
+    HealthModule,
     process.env.NODE_ENV === 'development'
       // Development runs entirely in memory so local dev needs no running postgres.
       // Only the exact value `development` opts out of postgres;

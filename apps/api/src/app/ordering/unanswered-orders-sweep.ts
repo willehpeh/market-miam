@@ -1,20 +1,20 @@
 import { Provider } from '@nestjs/common';
-import { Observable, timer } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { ExpireUnansweredOrders } from '@market-miam/ordering';
-import { Sweep } from '../sweep';
-
-export const UNANSWERED_ORDERS_SWEEP_TICKS = 'UNANSWERED_ORDERS_SWEEP_TICKS';
+import { Cadence } from '../sweeps/cadence';
+import { Sweeps } from '../sweeps/sweeps';
 
 const NAME = 'UnansweredOrdersSweep';
-const MINUTE_MS = 60 * 1000;
 
-export const UnansweredOrdersSweep: Provider[] = [
-  { provide: UNANSWERED_ORDERS_SWEEP_TICKS, useFactory: () => timer(0, MINUTE_MS) },
-  {
-    provide: Symbol(NAME),
-    useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => commands.execute(new ExpireUnansweredOrders())),
-    inject: [CommandGateway, UNANSWERED_ORDERS_SWEEP_TICKS],
-  },
-];
+export const UnansweredOrdersSweep: Provider = {
+  provide: Symbol(NAME),
+  useFactory: (sweeps: Sweeps, commands: CommandGateway) =>
+    sweeps.register(NAME, Cadence.everyMinute(), async () => {
+      const notExpired = await commands.execute(new ExpireUnansweredOrders());
+      return notExpired.map(({ order: { vendorId, marketId, date, orderId }, failure }) => ({
+        subject: [vendorId, marketId, date, orderId].join('/'),
+        cause: failure,
+      }));
+    }),
+  inject: [Sweeps, CommandGateway],
+};

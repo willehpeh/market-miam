@@ -25,8 +25,8 @@ import { spanMetadata } from './tracing/span-metadata';
 import { TracingQueryGateway } from './tracing/query-gateway';
 import { EventsSetAside } from './events-set-aside';
 import { PERSISTED_EVENTS } from './persisted-events';
+import { SweepsModule } from '../sweeps/sweeps.module';
 import { Subscriptions } from './subscriptions';
-import { HealthController } from './health.controller';
 
 // The leaf adapter ApplicationEventStore wraps. One token for "whatever store the
 // profile plugs in", so the wrapping stays written once instead of once per profile.
@@ -49,8 +49,7 @@ export class EventSourcingModule {
     return {
       module: EventSourcingModule,
       global: true,
-      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, ...layers.flatMap((layer) => layer.imports ?? [])],
-      controllers: [HealthController],
+      imports: [CqrsModule, DiscoveryModule, LineageModule, ClockModule, SweepsModule, ...layers.flatMap((layer) => layer.imports ?? [])],
       providers: [
         ...layers.map((layer, index) => ({ provide: layerTokens[index], useFactory: layer.useFactory, inject: layer.inject })),
         {

@@ -3,7 +3,7 @@ import { eventually } from '../../apps/api/src/app/testing/api-postgres-app';
 import { FakeClock } from '../../apps/api/src/app/testing/fake-clock';
 import { Production } from '../../apps/api/src/app/testing/production';
 import { Shopper } from '../../apps/api/src/app/testing/shopper';
-import { SweepsByHand } from '../../apps/api/src/app/testing/sweeps-by-hand';
+import { SweepTime } from '../../apps/api/src/app/testing/sweep-time';
 import { ListedOrder, VendorTakingOrders } from '../../apps/api/src/app/testing/vendor-taking-orders';
 import { Visitor } from '../../apps/api/src/app/testing/visitor';
 import { Subscriptions } from '../../apps/api/src/app/event-sourcing/subscriptions';
@@ -59,7 +59,7 @@ describe(`${ORDERS} orders at three stalls, one every ${EVERY_MS} ms, each accep
   let vendors: VendorTakingOrders[];
 
   beforeAll(async () => {
-    production = await Production.boot({ clock: new FakeClock(`${TUESDAY}T07:30:00.000Z`), sweeps: new SweepsByHand() });
+    production = await Production.boot({ clock: new FakeClock(`${TUESDAY}T07:30:00.000Z`), sweepTime: new SweepTime() });
     vendors = await Promise.all(stalls.map((stall) => VendorTakingOrders.onboard(production.app, production.stripe, stall)));
     await Promise.all(vendors.map(({ api }, stall) => api.setMenu(sceaux.id, TUESDAY, stalls[stall].dishes.map(({ itemId }) => itemId)).expect(200)));
     await Promise.all(

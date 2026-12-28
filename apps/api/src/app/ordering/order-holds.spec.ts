@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { Subject } from 'rxjs';
 import { InMemoryPaymentAccounts, InMemoryPayments, PaymentAccountId, PaymentId } from '@market-miam/ordering';
 import { apiTestModule, FIXED_NOW, startApp, testVendor } from '../testing/api-test-app';
 import { EventLog } from '../testing/event-log';
@@ -8,9 +7,9 @@ import { FakeClock } from '../testing/fake-clock';
 import { StripeEvents } from '../testing/stripe-events';
 import { VendorApi } from '../testing/vendor-api';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { UNANSWERED_ORDERS_SWEEP_TICKS } from './unanswered-orders-sweep';
 import { TuesdayAtBelleville } from './tuesday-at-belleville';
 import { TUESDAY } from '../testing/planned-tuesday';
+import { SweepTime } from '../testing/sweep-time';
 
 describe('What becomes of an order’s hold', () => {
   let app: INestApplication;
@@ -19,16 +18,16 @@ describe('What becomes of an order’s hold', () => {
   let payments: InMemoryPayments;
   let paymentAccounts: InMemoryPaymentAccounts;
   let accountId: string;
-  let sweepTicks: Subject<void>;
+  let sweepTime: SweepTime;
   let clock: FakeClock;
 
   beforeEach(async () => {
     clock = new FakeClock(FIXED_NOW);
-    sweepTicks = new Subject<void>();
+    sweepTime = new SweepTime();
     payments = new InMemoryPayments();
     paymentAccounts = new InMemoryPaymentAccounts();
     app = await startApp(
-      apiTestModule({ clock, payments, paymentAccounts }).overrideProvider(UNANSWERED_ORDERS_SWEEP_TICKS).useValue(sweepTicks),
+      apiTestModule({ clock, payments, paymentAccounts, sweepTime }),
     );
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
     belleville = new TuesdayAtBelleville(app, vendor, paymentAccounts, payments);
@@ -89,7 +88,7 @@ describe('What becomes of an order’s hold', () => {
     await app.get(Subscriptions).drain();
     clock.moveTo('2026-06-23T09:16:00.000Z');
 
-    sweepTicks.next();
+    sweepTime.aMinutePasses();
     await app.get(Subscriptions).drain();
 
     expect(await new EventLog(app).ofType('OrderExpired')).toEqual([

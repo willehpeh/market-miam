@@ -9,7 +9,7 @@ import { QueriedStorefronts } from '../public-storefront/queried-storefronts';
 import { Storefronts } from '../public-storefront/storefronts';
 import { FakeOperatorTokenVerifier } from './fake-operator-token-verifier';
 import { FakeTokenVerifier } from './fake-token-verifier';
-import { SweepsByHand } from './sweeps-by-hand';
+import { SweepTime } from './sweep-time';
 import { PostgresHarness, startPostgres } from '@market-miam/testing';
 import { FakeAuth0 } from './fake-auth0';
 import { FAKE_BREVO_KEY, FakeBrevo } from './fake-brevo';
@@ -17,11 +17,11 @@ import { FAKE_STRIPE_KEY, FakeStripe } from './fake-stripe';
 import { StripeDelivery } from './stripe-delivery';
 import { PAYMENTS_EVENT_DESTINATION, STRIPE_ACCOUNTS_SIGNING_SECRET, STRIPE_PAYMENTS_SIGNING_SECRET } from './stripe-events';
 
-export type FakedTime = { clock: Clock; sweeps: SweepsByHand };
+export type FakedTime = { clock: Clock; sweepTime: SweepTime };
 
 // The api as production assembles it, AppModule whole, on Postgres. Faked at its edges only:
 // who signs in, vendor or operator; Auth0's Management API, as `auth0`; Cloudinary, which the
-// api only signs for; Stripe, as `stripe`; Brevo, as `brevo`; time, as the clock, and the sweeps' timers. Configuration
+// api only signs for; Stripe, as `stripe`; Brevo, as `brevo`; time, as the clock, and the sweeps' time. Configuration
 // arrives as production's does, through the environment. Its storefronts are not cached: the clock stands still
 // between a scenario's steps, and a read retried until it agrees would never see past the cache.
 export class Production {
@@ -55,7 +55,7 @@ export class Production {
   }
 }
 
-async function assemble(connectionString: string, auth0Issuer: string, stripeUrl: string, brevoUrl: string, { clock, sweeps }: FakedTime): Promise<INestApplication> {
+async function assemble(connectionString: string, auth0Issuer: string, stripeUrl: string, brevoUrl: string, { clock, sweepTime }: FakedTime): Promise<INestApplication> {
   Object.assign(process.env, {
     DATABASE_CONNECTION_STRING: connectionString,
     // Fixed, not random, as in bootPostgresApp: a re-run must unwrap the keys it left.
@@ -80,7 +80,7 @@ async function assemble(connectionString: string, auth0Issuer: string, stripeUrl
   });
   // Imported once the environment is set: the module reads it as it loads.
   const { AppModule } = await import('../app.module');
-  const moduleRef = await sweeps
+  const moduleRef = await sweepTime
     .driveIn(Test.createTestingModule({ imports: [AppModule] }))
     .overrideProvider(TokenVerifier)
     .useValue(new FakeTokenVerifier())

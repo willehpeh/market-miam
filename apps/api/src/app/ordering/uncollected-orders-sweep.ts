@@ -1,21 +1,22 @@
 import { Provider } from '@nestjs/common';
-import { Observable, timer } from 'rxjs';
 import { CommandGateway } from '@market-miam/event-sourcing';
 import { EndUncollectedOrders } from '@market-miam/ordering';
-import { Sweep } from '../sweep';
-
-export const UNCOLLECTED_ORDERS_SWEEP_TICKS = 'UNCOLLECTED_ORDERS_SWEEP_TICKS';
+import { Cadence } from '../sweeps/cadence';
+import { Sweeps } from '../sweeps/sweeps';
 
 const NAME = 'UncollectedOrdersSweep';
-const MINUTE_MS = 60 * 1000;
-const STAGGERED_FROM_THE_EXPIRIES_MS = MINUTE_MS / 2;
+const HALF_A_MINUTE_MS = 30 * 1000;
+const EVERY_MINUTE_BETWEEN_THE_EXPIRIES = Cadence.everyMinute().startingAfter(HALF_A_MINUTE_MS);
 
-export const UncollectedOrdersSweep: Provider[] = [
-  { provide: UNCOLLECTED_ORDERS_SWEEP_TICKS, useFactory: () => timer(STAGGERED_FROM_THE_EXPIRIES_MS, MINUTE_MS) },
-  {
-    provide: Symbol(NAME),
-    useFactory: (commands: CommandGateway, ticks: Observable<unknown>) =>
-      new Sweep(NAME, ticks, () => commands.execute(new EndUncollectedOrders())),
-    inject: [CommandGateway, UNCOLLECTED_ORDERS_SWEEP_TICKS],
-  },
-];
+export const UncollectedOrdersSweep: Provider = {
+  provide: Symbol(NAME),
+  useFactory: (sweeps: Sweeps, commands: CommandGateway) =>
+    sweeps.register(NAME, EVERY_MINUTE_BETWEEN_THE_EXPIRIES, async () => {
+      const notEnded = await commands.execute(new EndUncollectedOrders());
+      return notEnded.map(({ day: { vendorId, marketId, date }, failure }) => ({
+        subject: [vendorId, marketId, date].join('/'),
+        cause: failure,
+      }));
+    }),
+  inject: [Sweeps, CommandGateway],
+};

@@ -4,7 +4,7 @@ import { INestApplication, Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
-import { EMPTY } from 'rxjs';
+import { asyncScheduler, EMPTY } from 'rxjs';
 import {
   Checkpoint,
   CheckpointConflictError,
@@ -22,9 +22,11 @@ import {
   Outages,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
-import { CHECKPOINT_FACTORY, Subscriptions } from './subscriptions';
-import { PollSchedule } from './poll-schedule';
+import { CHECKPOINT_FACTORY, Subscriptions } from '../event-sourcing/subscriptions';
+import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { HealthController } from './health.controller';
+import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
+import { Sweeps } from '../sweeps/sweeps';
 
 const exporter = registerSpanCapture();
 
@@ -131,6 +133,8 @@ describe('Stuck-subscription health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
+        Sweeps,
+        { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
         Lineage,
         Shipper,
         Viewer,
@@ -170,6 +174,7 @@ describe('Stuck-subscription health', () => {
         { name: 'shipper', kind: 'processor', consecutiveFailures: 0, secondsSinceLastPoll: 0 },
         { name: 'viewer', kind: 'projection', consecutiveFailures: 0, secondsSinceLastPoll: 0 },
       ],
+      sweeps: [],
     });
   });
 

@@ -7,7 +7,7 @@ import { FakeStripe } from './testing/fake-stripe';
 import { OperatorApi } from './testing/operator-api';
 import { Production } from './testing/production';
 import { Shopper } from './testing/shopper';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 
 const SATURDAY = '2026-12-26';
@@ -63,7 +63,7 @@ describe('One vendor’s failing event at a market', () => {
   }
 
   beforeAll(async () => {
-    production = await Production.boot({ clock: new FakeClock(`${SATURDAY}T07:30:00.000Z`), sweeps: new SweepsByHand() });
+    production = await Production.boot({ clock: new FakeClock(`${SATURDAY}T07:30:00.000Z`), sweepTime: new SweepTime() });
     ({ app, stripe } = production);
     ops = new OperatorApi(app);
     roses = await VendorTakingOrders.onboard(app, stripe, rose);

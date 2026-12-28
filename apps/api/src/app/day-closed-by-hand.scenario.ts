@@ -6,7 +6,7 @@ import { FakeClock } from './testing/fake-clock';
 import { FakeStripe } from './testing/fake-stripe';
 import { Production } from './testing/production';
 import { Shopper } from './testing/shopper';
-import { SweepsByHand } from './testing/sweeps-by-hand';
+import { SweepTime } from './testing/sweep-time';
 import { ListedOrder, VendorTakingOrders } from './testing/vendor-taking-orders';
 import { Visitor } from './testing/visitor';
 
@@ -27,7 +27,7 @@ describe('A day its vendor closed by hand', () => {
   let stripe: FakeStripe;
   let app: INestApplication;
   let clock: FakeClock;
-  const sweeps = new SweepsByHand();
+  const sweepTime = new SweepTime();
   let vendor: VendorTakingOrders;
   let lea: Shopper;
   let hugo: Shopper;
@@ -42,7 +42,7 @@ describe('A day its vendor closed by hand', () => {
 
   beforeAll(async () => {
     clock = new FakeClock(`${SATURDAY}T08:30:00.000Z`);
-    production = await Production.boot({ clock, sweeps });
+    production = await Production.boot({ clock, sweepTime });
     ({ app, stripe } = production);
     lea = new Shopper(production, 'Léa', 'lea@example.test', '203.0.113.1');
     hugo = new Shopper(production, 'Hugo', 'hugo@example.test', '203.0.113.2');
@@ -100,7 +100,7 @@ describe('A day its vendor closed by hand', () => {
   it('forfeits the paid order nobody collected at the day’s end, refunding its payment', async () => {
     clock.moveTo(`${SATURDAY}T12:35:00.000Z`);
 
-    sweeps.endUncollectedOrders();
+    sweepTime.aMinutePasses();
 
     expect(statesOf(await eventually(listed, (orders) => statesOf(orders)['Léa'] === 'forfeited'))).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
     const refund = await eventually(
