@@ -33,7 +33,8 @@ describe('A processor whose handler fails on an event', () => {
     outages = new Outages();
     const clock = clockAt('2026-12-27');
     processor = new ProcessorSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents, outages, clock }),
+      tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock }),
+      failedEvents,
     });
   });
 

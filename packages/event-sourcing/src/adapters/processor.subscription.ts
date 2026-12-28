@@ -1,5 +1,6 @@
 import { Checkpoint } from '../ports/checkpoint';
 import { Events } from '../ports/events';
+import { FailedEvents } from '../ports/failed-events';
 import { Processor } from '../domain/processor';
 import { StoredEvent } from '../domain/stored-event';
 import { Tries } from '../domain/tries';
@@ -11,6 +12,7 @@ import { SubscriptionTracing } from './subscription-tracing';
 
 interface Options {
   tries: Tries;
+  failedEvents: FailedEvents;
   unitOfWork?: UnitOfWork;
   name?: string;
   spanMetadata?: SpanMetadata;
@@ -19,6 +21,7 @@ interface Options {
 export class ProcessorSubscription implements Subscription {
   private readonly cursor: EventStoreCursor;
   private readonly tries: Tries;
+  private readonly failedEvents: FailedEvents;
   private readonly unitOfWork: UnitOfWork;
   private readonly tracing: SubscriptionTracing;
 
@@ -26,10 +29,11 @@ export class ProcessorSubscription implements Subscription {
     events: Events,
     private readonly processor: Processor,
     checkpoint: Checkpoint,
-    { tries, unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
+    { tries, failedEvents, unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
     this.tries = tries;
+    this.failedEvents = failedEvents;
     this.unitOfWork = unitOfWork;
     this.tracing = new SubscriptionTracing(name, spanMetadata);
   }
@@ -46,16 +50,17 @@ export class ProcessorSubscription implements Subscription {
 
   private async handleOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
     try {
-      await this.tries.attempt(event, () => this.tracing.handling(event, () => this.processor.handle(event)));
-      await this.unitOfWork.transaction(() => advance());
-    } catch (error) {
-      if (!this.tries.areSpentOn(event)) {
-        throw error;
+      await this.tracing.handling(event, () => this.processor.handle(event));
+    } catch (failure) {
+      const spent = this.tries.spentBy(event, failure);
+      if (!spent) {
+        throw failure;
       }
-      await this.unitOfWork.transaction(async () => {
-        await this.tries.setAside(event);
+      return this.unitOfWork.transaction(async () => {
+        await this.failedEvents.add(spent);
         await advance();
       });
     }
+    await this.unitOfWork.transaction(() => advance());
   }
 }

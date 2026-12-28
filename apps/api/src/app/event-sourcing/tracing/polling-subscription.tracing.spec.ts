@@ -49,7 +49,7 @@ class StubHandler implements EventHandler {
 }
 
 const sevenTries = () =>
-  Tries.upTo(7, { processor: 'catalogue', failedEvents: new InMemoryFailedEvents(), outages: Outages.of(), clock: new DateClock() });
+  Tries.upTo(7, { processor: 'catalogue', outages: Outages.of(), clock: new DateClock() });
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   return {
@@ -70,6 +70,7 @@ function subscription(events: Events, handler: EventHandler = new StubHandler())
     name: 'catalogue',
     spanMetadata,
     tries: sevenTries(),
+    failedEvents: new InMemoryFailedEvents(),
   });
 }
 
@@ -174,7 +175,7 @@ describe('ProcessorSubscription handler tracing', () => {
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
       new StubHandler(),
       new InMemoryCheckpoint('sub-1'),
-      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries() },
+      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries(), failedEvents: new InMemoryFailedEvents() },
     );
 
     await handled.poll();
