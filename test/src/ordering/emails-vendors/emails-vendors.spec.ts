@@ -3,6 +3,7 @@ import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscript
 import { EmailsVendors, InMemoryVendorEmails, VendorAppAddresses } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Emails Vendors', () => {
   let now: string;
@@ -19,6 +20,12 @@ describe('Emails Vendors', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('emails-vendors', {
+    store: () => store,
+    processor: () => new EmailsVendors(emails, new StubClock(() => new Instant(now)), new VendorAppAddresses('https://vendor.marketmiam.test')),
+    examples: { OrderPlaced: () => given(orderPlaced()) },
+  });
 
   it('emails the vendor of an order placed that it is to answer: its number, its total and the time to answer by', async () => {
     given(orderPlaced({

@@ -3,6 +3,7 @@ import { InMemoryPayments, PaymentsUnreachableError, RefundsPaymentsCapturedByHa
 import { orderBookStream, orderPlaced, paymentCapturedByHand } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Refunds Payments Captured By Hand', () => {
   let store: InMemoryEventStore;
@@ -21,6 +22,12 @@ describe('Refunds Payments Captured By Hand', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('refunds-payments-captured-by-hand', {
+    store: () => store,
+    processor: () => new RefundsPaymentsCapturedByHand(payments),
+    examples: { PaymentCapturedByHand: () => given(orderPlaced(), paymentCapturedByHand()) },
+  });
 
   it('refunds a payment captured by hand', async () => {
     given(orderPlaced(), paymentCapturedByHand());

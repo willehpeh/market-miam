@@ -3,6 +3,7 @@ import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscript
 import { EmailsOperator, InMemoryOperatorEmails, OperatorEmailsUnreachableError } from '@market-miam/ordering';
 import { orderBookStream, paymentCapturedByHand, wrongCodeAlarmTripped } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Emails Operator', () => {
   let now: string;
@@ -18,6 +19,15 @@ describe('Emails Operator', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('emails-operator', {
+    store: () => store,
+    processor: () => new EmailsOperator(emails, new StubClock(() => new Instant(now))),
+    examples: {
+      WrongCodeAlarmTripped: () => given(wrongCodeAlarmTripped()),
+      PaymentCapturedByHand: () => given(paymentCapturedByHand()),
+    },
+  });
 
   it('emails the operator of a wrong-code alarm tripped: the vendor, the market, its date and when', async () => {
     given(wrongCodeAlarmTripped({ trippedAt: '2026-11-21T11:50:00.000Z' }));

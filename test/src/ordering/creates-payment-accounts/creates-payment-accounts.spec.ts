@@ -23,6 +23,7 @@ import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 const NOW = '2026-11-16T09:00:05.000Z';
@@ -51,24 +52,30 @@ describe('Creates Payment Accounts', () => {
     await new StartPaymentAccountRegistrationHandler(merchants, storefronts).execute(registration);
   }
 
-  function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
+  function processor(accounts: PaymentAccounts): CreatesPaymentAccounts {
     const commands = new FakeCommandGateway().handling(
       FailPaymentAccountRegistration,
       new FailPaymentAccountRegistrationHandler(merchants),
     );
-    return processorSubscription(
-      store,
-      new CreatesPaymentAccounts(
-        new InMemoryPaymentAccountRequests(
-          storefronts,
-          new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
-          accounts,
-          new RegistrationFailures(commands, clockAt('2026-11-16', NOW)),
-        ),
+    return new CreatesPaymentAccounts(
+      new InMemoryPaymentAccountRequests(
+        storefronts,
+        new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
+        accounts,
+        new RegistrationFailures(commands, clockAt('2026-11-16', NOW)),
       ),
-      new InMemoryCheckpoint('creates-payment-accounts'),
     );
   }
+
+  function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
+    return processorSubscription(store, processor(accounts), new InMemoryCheckpoint('creates-payment-accounts'));
+  }
+
+  processorContract('creates-payment-accounts', {
+    store: () => store,
+    processor: () => processor(new InMemoryPaymentAccounts()),
+    examples: { PaymentAccountRegistrationStarted: () => start() },
+  });
 
   it('creates the payment account for a started registration', async () => {
     const accounts = new InMemoryPaymentAccounts();
