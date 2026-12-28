@@ -176,6 +176,12 @@ describe('ProcessorSubscription handler tracing', () => {
     });
   });
 
+  it('names its subscription on the handle span, so a reading by event type can tell one consumer from another', async () => {
+    await deliver(storedEvent());
+
+    expect(handleSpan()?.attributes['subscription.name']).toBe('catalogue');
+  });
+
   it('lifts the metadata keys it is given onto the span, under the names it is given', async () => {
     const handled = new ProcessorSubscription(
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
