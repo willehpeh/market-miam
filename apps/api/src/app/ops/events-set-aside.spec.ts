@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
-import { InMemoryVendorAccounts } from '@market-miam/vendors';
+import { InMemoryUnitOfWork, UnitOfWork } from '@market-miam/event-sourcing';
+import { AccountOpening, Erasure, InMemoryVendorAccounts, Invitation, VendorAccounts } from '@market-miam/vendors';
 import { Subscriptions } from '../event-sourcing/subscriptions';
-import { bootApiTestApp, FIXED_NOW, fixedClock } from '../testing/api-test-app';
+import { apiTestModule, FIXED_NOW, fixedClock, startApp } from '../testing/api-test-app';
 import { testOperator } from '../testing/fake-operator-token-verifier';
 import { OperatorApi } from '../testing/operator-api';
 import { registerSpanCapture } from '../testing/span-capture';
@@ -18,15 +19,44 @@ const spansNamed = (name: string) =>
     .filter((span) => span.name === name)
     .map(({ attributes }) => attributes);
 
+class SpyVendorAccounts implements VendorAccounts {
+  private readonly transactionsOpenAtEachOpening: boolean[] = [];
+
+  constructor(
+    private readonly accounts: InMemoryVendorAccounts,
+    private readonly unitOfWork: InMemoryUnitOfWork,
+  ) {}
+
+  openFor(invitation: Invitation): Promise<AccountOpening> {
+    this.transactionsOpenAtEachOpening.push(this.unitOfWork.isOpen());
+    return this.accounts.openFor(invitation);
+  }
+
+  closeFor(erasure: Erasure): Promise<void> {
+    return this.accounts.closeFor(erasure);
+  }
+
+  openedInATransaction(): boolean[] {
+    return this.transactionsOpenAtEachOpening;
+  }
+}
+
 describe("The operator's events set aside", () => {
   let app: INestApplication;
   let ops: OperatorApi;
   let vendorAccounts: InMemoryVendorAccounts;
+  let accountOpenings: SpyVendorAccounts;
 
   beforeEach(async () => {
     exporter.reset();
     vendorAccounts = new InMemoryVendorAccounts();
-    app = await bootApiTestApp({ clock: fixedClock, vendorAccounts });
+    const unitOfWork = new InMemoryUnitOfWork();
+    accountOpenings = new SpyVendorAccounts(vendorAccounts, unitOfWork);
+    app = await startApp(
+      apiTestModule({ clock: fixedClock })
+        .overrideProvider(UnitOfWork).useValue(unitOfWork)
+        .overrideProvider(VendorAccounts).useValue(accountOpenings),
+    );
     ops = new OperatorApi(app);
   });
 
@@ -62,6 +92,15 @@ describe("The operator's events set aside", () => {
         vendorId: marie.id,
       },
     ]);
+  });
+
+  it('runs an event again with no transaction open while its handler calls the outside service, as a poll does', async () => {
+    const { position } = await anInvitationSetAside();
+    vendorAccounts.comeBack();
+
+    await ops.runAgain(OPENS_ACCOUNTS, position).expect(200, { outcome: 'handled' });
+
+    expect(accountOpenings.openedInATransaction().at(-1)).toBe(false);
   });
 
   it('runs an event again once its cause is repaired, and takes it off the list', async () => {
