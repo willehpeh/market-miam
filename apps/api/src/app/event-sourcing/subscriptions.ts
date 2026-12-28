@@ -23,7 +23,6 @@ import {
   UnitOfWork
 } from '@market-miam/event-sourcing';
 import { Clock } from '@market-miam/common';
-import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
@@ -175,7 +174,8 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private processor(name: string, processor: UnconvertedProcessor): ProcessorSubscription {
-    const subscription = new ProcessorSubscription(this.events, new ContinuedLineageHandler(processor, this.lineage), this.checkpointFor(name), {
+    const subscription = new ProcessorSubscription(this.events, processor, this.checkpointFor(name), {
+      lineage: this.lineage,
       unitOfWork: this.unitOfWork,
       name,
       spanMetadata,
