@@ -80,6 +80,15 @@ describe('Bilan', () => {
     expect(screen.getByRole('heading', { name: 'Bilan' })).toBeInTheDocument();
   });
 
+  it('says above the dishes what the vendor is asked to do with them', async () => {
+    await renderBilan((marketDays, catalogue) => {
+      marketDays.showing(day({ phase: 'past', itemIds: ['item-1'] }));
+      catalogue.with(...carte);
+    });
+
+    expect(screen.getByRole('list')).toHaveAccessibleDescription();
+  });
+
   // The live screen's own slot, read by a second screen (decision 70): one lazy-loaded
   // route, and no new data path for it to bring.
   it('asks for the one day it is judging', async () => {
