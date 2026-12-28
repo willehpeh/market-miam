@@ -28,6 +28,11 @@ Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, urgent item 5). Gr
    what can poll and reports health, projections and processors held apart. `Tries.unlimited()` goes, and `Tries`
    is one class. Rejected: a strategy given to one subscription, the kinds still mixed behind it; an option.
 7. **`process` and `Recording` were considered and dropped** with decision 2; `handle` stays the method of both.
+9. **`Tries` is told of a failure and answers the entry to set aside, or nothing.** It counts and decides; the
+   subscription owns the list of failed events and the transaction. Rejected: the subscription asking whether the
+   tries are spent, then ordering the event set aside.
+10. **The spec on Postgres that pinned a processor's write rolling back with its checkpoint is rewritten**, a reversal
+    of a pinned behaviour under decision 2, not a repair.
 8. ***Run again* follows the same rule**: the handler outside the transaction, then the entry taken off the list.
 
 ## Order
@@ -58,7 +63,8 @@ Api:
 
 8. *Run again* runs the handler outside the transaction, then takes the entry off the list; a failure keeps the
    entry with one more try, as today.
-9. On Postgres, a capture slow to answer holds no connection: requests are served while it waits.
+9. On Postgres, a processor's handler that waits on an outside service holds no connection of the pool: a container
+   spec counting the pool's busy connections while it waits (decided 2026-12-28, over a scenario timing requests).
 
 At landing: an ADR (0084), ADR 0036 and 0082 amended, `docs/EVENT-SOURCING-ARCHITECTURE.md`, CLAUDE.md's rule that a
 processor is safe to repeat.
