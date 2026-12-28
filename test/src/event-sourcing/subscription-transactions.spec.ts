@@ -193,7 +193,7 @@ describe('What runs inside a database transaction when an event is handled', () 
       commands,
     });
 
-    await subscription.handleAgain(setAside);
+    await subscription.runAgain(setAside);
 
     expect(transactionOpenDuringTheCall).toBe(false);
     expect(transactionOpenForTheCommand).toBe(true);
