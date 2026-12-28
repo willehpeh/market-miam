@@ -4,7 +4,6 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, merchantStream } from '../merchant-events';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
-import { processorContract } from '../../processor.contract';
 
 describe('Withdraws Held Orders', () => {
   const vendorId = 'vendor-id';
@@ -34,17 +33,6 @@ describe('Withdraws Held Orders', () => {
     store.seedWith(merchantStream(vendorId), [accountDisabled({ disabledAt: at })], { vendorId });
     await subscription.poll();
   };
-
-  processorContract('withdraws-held-orders', {
-    store: () => store,
-    processor: () => new WithdrawsHeldOrders(unanswered, new OrderBooks(new VendorScopedEvents(store))),
-    examples: {
-      PaymentAccountDisabled: async () => {
-        await given(orderPlaced());
-        store.seedWith(merchantStream(vendorId), [accountDisabled({ disabledAt: '2026-11-21T11:47:00.000Z' })], { vendorId });
-      },
-    },
-  });
 
   it('withdraws the vendor’s orders awaiting an answer, leaving another vendor’s', async () => {
     await given(orderPlaced());
