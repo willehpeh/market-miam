@@ -28,15 +28,10 @@ describe('Closes Vendor Accounts', () => {
     store.seedWith(vendorStream(), [vendorRegistered(), vendorErased('vendor-id', '2026-11-14T09:00:00.000Z')], { vendorId: 'vendor-id' });
 
   async function process(): Promise<void> {
-    await processorSubscription(
-      store,
-      new ClosesVendorAccounts(
-        accounts,
-        new FakeCommandGateway().handling(RecordVendorAccountClosed, new RecordVendorAccountClosedHandler(vendors())),
-        clockAt('2026-11-14', NOW),
-      ),
-      new InMemoryCheckpoint('closes-vendor-accounts'),
-    ).poll();
+    const commands = new FakeCommandGateway().handling(RecordVendorAccountClosed, new RecordVendorAccountClosedHandler(vendors()));
+    await processorSubscription(store, new ClosesVendorAccounts(accounts, clockAt('2026-11-14', NOW)), new InMemoryCheckpoint('closes-vendor-accounts'), {
+      commands,
+    }).poll();
   }
 
   it("closes an erased vendor's account", async () => {

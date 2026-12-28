@@ -50,15 +50,13 @@ const processors = [
   },
   {
     provide: OpensVendorAccounts,
-    useFactory: (vendors: Vendors, accounts: VendorAccounts, gateway: CommandGateway, appClock: Clock) =>
-      new OpensVendorAccounts(vendors, accounts, gateway, appClock),
-    inject: [Vendors, VendorAccounts, CommandGateway, Clock],
+    useFactory: (vendors: Vendors, accounts: VendorAccounts, appClock: Clock) => new OpensVendorAccounts(vendors, accounts, appClock),
+    inject: [Vendors, VendorAccounts, Clock],
   },
   {
     provide: ClosesVendorAccounts,
-    useFactory: (accounts: VendorAccounts, gateway: CommandGateway, appClock: Clock) =>
-      new ClosesVendorAccounts(accounts, gateway, appClock),
-    inject: [VendorAccounts, CommandGateway, Clock],
+    useFactory: (accounts: VendorAccounts, appClock: Clock) => new ClosesVendorAccounts(accounts, appClock),
+    inject: [VendorAccounts, Clock],
   },
 ];
 
