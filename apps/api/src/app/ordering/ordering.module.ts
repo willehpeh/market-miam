@@ -79,6 +79,7 @@ import {
   UncollectedOrdersStore,
   VendorAppAddresses,
   VendorEmails,
+  WithdrawHeldOrdersHandler,
   WithdrawsHeldOrders,
   ForwardsMarketDayClosures,
 } from '@market-miam/ordering';
@@ -243,9 +244,10 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     { provide: RefundsForfeitedOrders, useFactory: (payments: Payments) => new RefundsForfeitedOrders(payments), inject: [Payments] },
     ForwardsMarketDayClosures,
+    WithdrawsHeldOrders,
     {
-      provide: WithdrawsHeldOrders,
-      useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawsHeldOrders(unanswered, orderBooks),
+      provide: WithdrawHeldOrdersHandler,
+      useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawHeldOrdersHandler(unanswered, orderBooks),
       inject: [UnansweredOrders, OrderBooks],
     },
     {
