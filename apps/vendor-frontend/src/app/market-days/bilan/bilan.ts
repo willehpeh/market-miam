@@ -34,24 +34,22 @@ const CHOICES: { outcome: ItemOutcome; label: string }[] = [
         <p class="mt-3 text-sm text-ink-soft">{{ marketDay.marketName() }}</p>
 
         @if (marketDay.canBeJudged()) {
-          <!-- Decision 64: one word. The three answers already say what is being asked,
-               and a question above them states at day scale what the control answers at
-               dish scale. -->
-          <h2 class="mt-6 text-sm font-bold uppercase tracking-wide text-muted">Bilan</h2>
+          <h2 class="mt-6 text-lg font-bold text-ink">Bilan</h2>
+          <p id="bilan-ask" class="mt-1 text-sm text-ink-soft">Notez comment chaque plat s'est vendu.</p>
 
           <!-- Decision 68: a flat list in catalogue order, no épuisés split and no
                reordering as answers land — a list that rearranges itself under the thumb
                that just answered it is worse than one that does not. Native radios, so
                arrow-within-row and Tab-between-rows come for nothing. -->
-          <ul class="mt-3 space-y-3">
+          <ul class="mt-4 space-y-5" aria-describedby="bilan-ask">
             @for (row of rows(); track row.itemId) {
               <li>
                 <fieldset>
-                  <legend class="font-bold text-ink">{{ row.name }}</legend>
+                  <legend class="text-base font-bold text-ink">{{ row.name }}</legend>
                   <div class="mt-1 flex gap-1.5">
                     @for (choice of choices; track choice.outcome) {
                       <label
-                        class="flex flex-1 items-center justify-center rounded-field p-2 text-center text-xs font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
+                        class="flex min-h-11 flex-1 items-center justify-center rounded-field px-2 py-3 text-center text-sm font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand"
                         [class]="
                           row.outcome === choice.outcome
                             ? 'bg-brand text-white'
