@@ -41,27 +41,68 @@ the loser of the checkpoint's compare-and-set has its writes rolled back.
 4. **An email is not sent twice on a repeat**: each carries an idempotency key at Brevo (ADR 0078).
 5. ***Run again* makes its call with no transaction**; under decision 1 its writes commit with the entry's removal.
 
-## Open, to grill before building
+## Settled by grilling, 2026-12-28
 
-- **What a processor answers.** Discussed, never settled: a list of commands; or a small object in two forms,
-  commands by default and arbitrary work for the two processors that write without a command (`erases-vendors`: key
-  store and subdomain registry; `withdraws-held-orders`: saves order books itself). A command for the withdrawals
-  was the recommendation; `erases-vendors`' writes are repeatable by nature and could stay outside.
-- **The method's name.** `process(event)` was agreed while a list of commands was the design; `handle` stays the
-  projection's.
-- **The processor contract's fate.** With writes fenced it proves little: keep it for the calls, shrink it, or
-  delete it with its tools' test.
-- **Database connection failures and tries.** A handler's own read now takes a connection outside any transaction;
-  a pool timeout there counts as a try, and seven would set a healthy event aside. Add them to `Outages`, or say why
-  not.
+6. **A processor answers a list of commands**: `process(event): Promise<Command[]>`, empty for one that only calls.
+   Its subscription sends them and advances the checkpoint in one transaction. A failure in the commands counts as a
+   try; a checkpoint lost to another instance does not, told apart by where it happens, not by a class. The event's
+   lineage and the handling span cover both phases, so the lineage wrapper's work moves into the processor's
+   subscription. Rejected: answering a function to run at commit, opaque, a call could hide in it; a command gateway
+   that defers while a processor handles, the code saying "execute" and not executing.
+7. **The method is `process`**; a projection keeps `handle`. `Processor` no longer extends `EventHandler`, so a
+   processor cannot be passed where a plain handler is expected and lose its commands. The three processors using
+   the `EventHandlers` helper need its like answering commands. Rejected: `handle` with a new return type; `react`;
+   `commandsFor`, which hides the calls.
+8. **The processor contract and its tools' test are deleted.** Writes are fenced, so "processed twice, nothing new"
+   protects nothing. Repeated calls are proved where the keys are made: the payments contract's three "again" rows
+   (run on Stripe's sandbox), Brevo's adapter specs, the vendor accounts' contract. The JSDoc on `process` says its
+   calls may be made more than once and what it answers is committed once.
+9. **"No connection from the pool" is an outage.** `PostgresUnitOfWork` throws `DatabaseUnreachableError` at its two
+   entry points; the Postgres persistence module adds it to `Outages`. As on `main`, where the connection was taken
+   before the handler. A query failing once running stays an ordinary failure. Rejected: letting it spend tries.
+10. **`withdraws-held-orders` answers a new command, `WithdrawHeldOrders`. `erases-vendors` answers nothing**: its
+    key writes were never in a transaction, and its subdomain removal moves beside them, safe to repeat since an
+    erased vendor never registers again. `checks-payment-accounts`' reading answers what its callback answers;
+    `creates-payment-accounts`' request answers the failure command, `RegistrationFailures` building it.
+11. **The calls stay unfenced, as on `main`**: a stalled instance can still make its call late, for example open an
+    Auth0 account for a vendor erased meanwhile. Not fixed here; to the backlog with ADR 0084.
 
-## Specs still owed, whatever the answers
+## Specs, proposed 2026-12-28, awaiting the owner's agreement
 
-- The stale write, as a red: two subscriptions on one checkpoint, the slower one's write refused when the other has
-  moved on. On Postgres too (`transactional-processor.container.spec.ts`, whose rewrite on the branch pins the
-  opposite and goes back).
-- Setting an event aside with its advance in one transaction: no test pins it (a review mutation survived).
-- A checkpoint conflict after a successful call: the poll yields and nothing is written.
+The in-memory event store has no transactions, so a rollback is shown only on Postgres; the use-case specs show
+where things run.
+
+Subscription (`test`):
+
+1. `process` runs with no transaction open (exists for `handle`; carried over).
+2. The commands a processor answers are sent inside the transaction that advances its checkpoint.
+3. A command that fails at the commit counts as a try, and the event is set aside on the seventh.
+4. A checkpoint lost to another instance at the commit is not a try, however many times, and sets nothing aside.
+5. An event set aside is written with its advance, in one transaction (no test pins it today).
+6. The commands a processor answers continue its event's lineage.
+
+On Postgres (container):
+
+7. The stale write, the first red: a processor's command is rolled back when another instance has moved its
+   checkpoint, though its call was made.
+8. A commit that succeeds records the command's events and the advance together
+   (`transactional-processor.container.spec.ts` goes back to this).
+9. A handler waiting on an outside service holds no connection (exists).
+10. The unit of work throws `DatabaseUnreachableError` when the pool gives no connection.
+
+Processors:
+
+11. `WithdrawHeldOrders`, with its use-case spec; the processor answers it.
+12. Each of the fifteen converted to `process`, their existing specs the guard.
+
+Api:
+
+13. The Postgres profile's outages include `DatabaseUnreachableError`.
+14. *Run again* makes the call with no transaction, then sends the commands and takes the entry off in one.
+
+Order: delete the contract and its tools' test; spec 7 red; the subscription's new path with a temporary adapter so
+the fifteen are converted one at a time under a green bar, the adapter deleted after the last; specs 3 to 6, 10, 13,
+14; a wide refactor; ADR 0084 rewritten.
 
 ## To undo or rewrite on the branch
 
