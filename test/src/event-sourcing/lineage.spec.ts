@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { DateClock } from '@market-miam/common';
 import {
   ApplicationEventStore,
-  CheckpointedProcessor,
   InMemoryCheckpoint,
   InMemoryEventStore,
   InMemoryFailedEvents,
@@ -11,10 +10,10 @@ import {
   LineageDispatcher,
   LineageNotOpenError,
   Outages,
-  Processor,
   ProcessorSubscription,
   Tries,
 } from '@market-miam/event-sourcing';
+import { FakeProcessor } from './fake-processor';
 import { FakeCommandGateway } from '../fake-command-gateway';
 
 describe('Lineage propagation', () => {
@@ -48,17 +47,6 @@ describe('Lineage propagation', () => {
 
 class RecordCapture extends Command<void> {}
 
-@CheckpointedProcessor('captures-payments')
-class FakeProcessor implements Processor {
-  eventTypes(): string[] {
-    return ['OrderAccepted'];
-  }
-
-  process(): Promise<Command<unknown>[]> {
-    return Promise.resolve([new RecordCapture()]);
-  }
-}
-
 describe('The lineage of what a processor’s command records', () => {
   const accepted = { type: 'OrderAccepted', payload: {}, version: 1 };
   const captured = { type: 'PaymentCaptured', payload: {}, version: 1 };
@@ -71,7 +59,7 @@ describe('The lineage of what a processor’s command records', () => {
     const commands = new FakeCommandGateway().handling(RecordCapture, {
       execute: () => recording.append('payments', [captured], captures++, { vendorId: 'marie' }),
     });
-    const subscription = new ProcessorSubscription(store, new FakeProcessor(), new InMemoryCheckpoint('captures-payments'), {
+    const subscription = new ProcessorSubscription(store, new FakeProcessor(['OrderAccepted'], () => [new RecordCapture()]), new InMemoryCheckpoint('captures-payments'), {
       name: 'captures-payments',
       tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() }),
       failedEvents: new InMemoryFailedEvents(),

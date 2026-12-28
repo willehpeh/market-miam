@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DateClock } from '@market-miam/common';
 import {
   Checkpoint,
-  CheckpointedProcessor,
   DomainEvent,
   FailedEvent,
   FailedEvents,
@@ -12,11 +11,11 @@ import {
   InMemoryFailedEvents,
   InMemoryUnitOfWork,
   Outages,
-  Processor,
   ProcessorSubscription,
   ProjectionSubscription,
   Tries,
 } from '@market-miam/event-sourcing';
+import { FakeProcessor } from './fake-processor';
 import { FakeCommandGateway } from '../fake-command-gateway';
 import { processorSubscription } from '../processor-subscription';
 
@@ -24,19 +23,8 @@ const orderAccepted = (): DomainEvent => ({ type: 'OrderAccepted', payload: {}, 
 
 class RecordCapture extends Command<void> {}
 
-@CheckpointedProcessor('captures-payments')
-class FakeProcessor implements Processor {
-  constructor(private readonly callOutsideService: () => Promise<void>) {}
-
-  eventTypes(): string[] {
-    return ['OrderAccepted'];
-  }
-
-  async process(): Promise<Command<unknown>[]> {
-    await this.callOutsideService();
-    return [new RecordCapture()];
-  }
-}
+const recordsACapture = (callOutsideService: () => Promise<void> = () => Promise.resolve()): FakeProcessor =>
+  new FakeProcessor(['OrderAccepted'], () => [new RecordCapture()], callOutsideService);
 
 class SpyCheckpoint implements Checkpoint {
   private readonly inner = new InMemoryCheckpoint('captures-payments');
@@ -122,7 +110,7 @@ describe('What runs inside a database transaction when an event is handled', () 
 
   it('a processor calls an outside service with no transaction open, so a slow service keeps no database connection busy', async () => {
     let transactionOpenDuringTheCall: boolean | undefined;
-    const processor = new FakeProcessor(async () => {
+    const processor = recordsACapture(async () => {
       transactionOpenDuringTheCall = unitOfWork.isOpen();
     });
     const commands = new FakeCommandGateway().handling(RecordCapture, { execute: () => Promise.resolve() });
@@ -141,7 +129,7 @@ describe('What runs inside a database transaction when an event is handled', () 
     });
     const checkpoint = new SpyCheckpoint(unitOfWork);
 
-    await processorSubscription(store, new FakeProcessor(() => Promise.resolve()), checkpoint, { unitOfWork, commands }).poll();
+    await processorSubscription(store, recordsACapture(), checkpoint, { unitOfWork, commands }).poll();
 
     expect(transactionOpenForTheCommand).toBe(true);
     expect(checkpoint.advancedInATransaction()).toEqual([true]);
@@ -150,7 +138,7 @@ describe('What runs inside a database transaction when an event is handled', () 
 
   it('a processor’s position stays where it was when its call fails, so the event is tried again', async () => {
     const checkpoint = new InMemoryCheckpoint('captures-payments');
-    const failing = new FakeProcessor(() => Promise.reject(new Error('Stripe refused')));
+    const failing = recordsACapture(() => Promise.reject(new Error('Stripe refused')));
 
     await processorSubscription(store, failing, checkpoint, { unitOfWork }).poll().catch(() => undefined);
 
@@ -160,7 +148,7 @@ describe('What runs inside a database transaction when an event is handled', () 
   it('an event set aside is written to the list and the processor’s new position saved in one transaction', async () => {
     const failedEvents = new SpyFailedEvents(unitOfWork);
     const checkpoint = new SpyCheckpoint(unitOfWork);
-    const failing = new FakeProcessor(() => Promise.reject(new Error('Stripe refused')));
+    const failing = recordsACapture(() => Promise.reject(new Error('Stripe refused')));
     const setAsideOnTheFirstFailure = Tries.upTo(1, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() });
 
     await new ProcessorSubscription(store, failing, checkpoint, { tries: setAsideOnTheFirstFailure, failedEvents, commands: new FakeCommandGateway(), unitOfWork }).poll();
@@ -173,7 +161,7 @@ describe('What runs inside a database transaction when an event is handled', () 
   it('an event set aside and run again has its commands sent and its entry taken off the list in one transaction, after its call', async () => {
     let transactionOpenDuringTheCall: boolean | undefined;
     let transactionOpenForTheCommand: boolean | undefined;
-    const processor = new FakeProcessor(async () => {
+    const processor = recordsACapture(async () => {
       transactionOpenDuringTheCall = unitOfWork.isOpen();
     });
     const commands = new FakeCommandGateway().handling(RecordCapture, {
