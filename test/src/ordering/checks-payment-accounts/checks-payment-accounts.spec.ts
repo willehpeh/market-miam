@@ -35,13 +35,9 @@ describe('Checks Payment Accounts', () => {
     merchants = new Merchants(new VendorScopedEvents(store));
   });
 
-  function processor(accounts: PaymentAccounts): ChecksPaymentAccounts {
-    const commands = new FakeCommandGateway().handling(ObservePaymentAccount, new ObservePaymentAccountHandler(merchants));
-    return new ChecksPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW));
-  }
-
   function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
-    return processorSubscription(store, processor(accounts), new InMemoryCheckpoint('checks-payment-accounts'));
+    const commands = new FakeCommandGateway().handling(ObservePaymentAccount, new ObservePaymentAccountHandler(merchants));
+    return processorSubscription(store, new ChecksPaymentAccounts(accounts, clockAt('2026-11-16', NOW)), new InMemoryCheckpoint('checks-payment-accounts'), { commands });
   }
 
   it('confirms the registration of the vendor whose account Stripe noticed', async () => {

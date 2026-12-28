@@ -1,36 +1,35 @@
+import { Command } from '@nestjs/cqrs';
 import { Instant, LocalDate, LocalDateTime, LocalTime } from '@market-miam/common';
-import { CheckpointedProcessor, CommandGateway, EventHandlers, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days-published-language';
 import { VendorMarketDay } from '../order';
 import { RecordDayClosedByHand } from '../record-day-closed-by-hand';
 import { RecordDayReopened } from '../record-day-reopened';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 
+type Forwarded = MarketDayClosed | MarketDayReopened;
+
+const RECORDING = {
+  MarketDayClosed: RecordDayClosedByHand,
+  MarketDayReopened: RecordDayReopened,
+};
+
 @CheckpointedProcessor('forwards-market-day-closures')
-export class ForwardsMarketDayClosures implements UnconvertedProcessor {
-  private readonly handlers = new EventHandlers<MarketDayClosed | MarketDayReopened>({
-    MarketDayClosed: (event) =>
-      this.commands.execute(new RecordDayClosedByHand(this.dayOf(event), this.instantOf(event))),
-    MarketDayReopened: (event) =>
-      this.commands.execute(new RecordDayReopened(this.dayOf(event), this.instantOf(event))),
-  });
-
-  constructor(private readonly commands: CommandGateway) {}
-
-  handle(event: StoredEvent): Promise<void> {
-    return this.handlers.handle(event);
+export class ForwardsMarketDayClosures implements Processor {
+  process(event: StoredEvent<Forwarded>): Promise<Command<unknown>[]> {
+    return Promise.resolve([new RECORDING[event.type](this.dayOf(event), this.instantOf(event))]);
   }
 
   eventTypes(): string[] {
-    return this.handlers.eventTypes();
+    return Object.keys(RECORDING);
   }
 
-  private dayOf(event: StoredEvent<MarketDayClosed | MarketDayReopened>): VendorMarketDay {
+  private dayOf(event: StoredEvent<Forwarded>): VendorMarketDay {
     const { marketId, date } = event.payload;
     return VendorMarketDay.from({ vendorId: vendorIdFrom(event), marketId, date });
   }
 
-  private instantOf({ payload: { date, time } }: StoredEvent<MarketDayClosed | MarketDayReopened>): Instant {
+  private instantOf({ payload: { date, time } }: StoredEvent<Forwarded>): Instant {
     return Instant.fromParis(new LocalDateTime(new LocalDate(date), new LocalTime(time)));
   }
 }
