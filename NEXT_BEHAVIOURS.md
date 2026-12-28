@@ -146,6 +146,12 @@ No account takes live payments before the vendor's CGV page and the customers' p
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
+26. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+    2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
+    by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
+    are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
+    crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
+    events, covers only the api and can lose a crash's last lines
 
 ## Nice to have
 
