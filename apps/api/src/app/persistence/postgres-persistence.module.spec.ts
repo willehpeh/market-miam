@@ -5,8 +5,10 @@ import { Pool } from 'pg';
 import { describe, expect, it } from 'vitest';
 import {
   Checkpoints,
+  DatabaseUnreachableError,
   EventStore,
   FailedEvents,
+  Outages,
   PostgresCheckpoints,
   PostgresFailedEvents,
   PostgresUnitOfWork,
@@ -82,6 +84,12 @@ describe('PostgresPersistenceModule', () => {
         VendorsModule,
       ],
     }).compile();
+
+  it('counts a database with no connection to give as an outage, which a processor waits out without spending its tries', async () => {
+    const app = await compile();
+
+    expect(app.get(Outages).include(new DatabaseUnreachableError(new Error('timeout exceeded when trying to connect')))).toBe(true);
+  });
 
   it('answers every port with a postgres adapter', async () => {
     const app = await compile();

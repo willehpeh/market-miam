@@ -1,3 +1,4 @@
+import { Command } from '@nestjs/cqrs';
 import { Clock, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, EventHandlers, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
@@ -24,8 +25,9 @@ export class EmailsOperator implements Processor {
     private readonly clock: Clock,
   ) {}
 
-  async handle(event: StoredEvent<Alarming>): Promise<void> {
+  async process(event: StoredEvent<Alarming>): Promise<Command<unknown>[]> {
     await this.handlers.handle(event);
+    return [];
   }
 
   eventTypes(): string[] {

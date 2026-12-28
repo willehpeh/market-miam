@@ -1,15 +1,21 @@
+import { Command } from '@nestjs/cqrs';
 import {
+  CheckpointConflictError,
   DomainEvent,
   InMemoryCheckpoint,
   InMemoryEventStore,
   InMemoryFailedEvents,
   Outages,
-  PollingSubscription,
+  ProcessorSubscription,
   Subscription,
   Tries,
 } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clockAt } from '../clock-at';
+import { FakeCommandGateway } from '../fake-command-gateway';
+import { answeringNoCommands } from '../processor-subscription';
+import { StubCheckpoint } from './stub-checkpoint';
+import { FakeProcessor } from './fake-processor';
 import { FakeEventHandler } from './fake-event-handler';
 
 class PaymentsUnreachableError extends Error {}
@@ -24,7 +30,7 @@ describe('A processor whose handler fails on an event', () => {
   let handler: FakeEventHandler;
   let failedEvents: InMemoryFailedEvents;
   let outages: Outages;
-  let processor: Subscription;
+  let processor: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -32,8 +38,11 @@ describe('A processor whose handler fails on an event', () => {
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
     const clock = clockAt('2026-12-27');
-    processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents, outages, clock }),
+    processor = new ProcessorSubscription(store, answeringNoCommands(handler), new InMemoryCheckpoint('captures-payments'), {
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages, clock }),
+      failedEvents,
+      commands: new FakeCommandGateway(),
     });
   });
 
@@ -91,6 +100,19 @@ describe('A processor whose handler fails on an event', () => {
     expect(handler.handled().map((event) => event.streamId)).toEqual(['paul']);
   });
 
+  it('takes an event it set aside off the list once that event is run again and succeeds', async () => {
+    await store.append('marie', [orderAccepted()], 0);
+    handler.failOn('marie');
+    await poll(processor, 7);
+    const [maries] = await store.load('marie');
+
+    handler.recover();
+    await processor.runAgain(maries);
+
+    expect(failedEvents.positions()).toEqual([]);
+    expect(handler.handled().map((event) => event.streamId)).toEqual(['marie']);
+  });
+
   it('lists the event set aside with its processor, its position, the tries, the time and what the error was', async () => {
     await store.append('marie', [orderAccepted()], 0);
     handler.failOn('marie', new CaptureRefusedError('Stripe refused the card of marie@example.fr'));
@@ -107,6 +129,58 @@ describe('A processor whose handler fails on an event', () => {
         error: { type: 'CaptureRefusedError', code: 'card_declined' },
       },
     ]);
+  });
+});
+
+class RecordCapture extends Command<void> {
+  constructor(readonly vendor: string) {
+    super();
+  }
+}
+
+const recordsCaptures = (): FakeProcessor => new FakeProcessor(['OrderAccepted'], (event) => [new RecordCapture(event.streamId)]);
+
+describe('A processor whose command fails for an event', () => {
+  it("sets aside an event whose command fails seven times, and sends the next vendor's command", async () => {
+    const store = new InMemoryEventStore();
+    const failedEvents = new InMemoryFailedEvents();
+    const capturesRecorded: string[] = [];
+    const commands = new FakeCommandGateway().handling(RecordCapture, {
+      execute: ({ vendor }) => (vendor === 'marie' ? Promise.reject(new CaptureRefusedError()) : Promise.resolve(void capturesRecorded.push(vendor))),
+    });
+    const processor = new ProcessorSubscription(store, recordsCaptures(), new InMemoryCheckpoint('captures-payments'), {
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages: new Outages(), clock: clockAt('2026-12-27') }),
+      failedEvents,
+      commands,
+    });
+    await store.append('marie', [orderAccepted()], 0);
+    await store.append('paul', [orderAccepted()], 0);
+
+    await poll(processor, 7);
+
+    const [maries] = await store.load('marie');
+    expect(failedEvents.positions()).toEqual([maries.globalPosition]);
+    expect(capturesRecorded).toEqual(['paul']);
+  });
+});
+
+describe('A processor that finds another api instance has already handled its event', () => {
+  it('counts no failed try and sets nothing aside, however many times it happens', async () => {
+    const store = new InMemoryEventStore();
+    const failedEvents = new InMemoryFailedEvents();
+    const commands = new FakeCommandGateway().handling(RecordCapture, { execute: () => Promise.resolve() });
+    const alwaysSecond = new ProcessorSubscription(store, recordsCaptures(), new StubCheckpoint((from) => new CheckpointConflictError('captures-payments', from)), {
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages: new Outages(), clock: clockAt('2026-12-27') }),
+      failedEvents,
+      commands,
+    });
+    await store.append('marie', [orderAccepted()], 0);
+
+    await poll(alwaysSecond, 8);
+
+    expect(failedEvents.positions()).toEqual([]);
   });
 });
 

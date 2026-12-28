@@ -1,16 +1,23 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DateClock } from '@market-miam/common';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
-  EventHandler,
+  CheckpointConflictError,
+  CheckpointedProcessor,
   Events,
   InMemoryCheckpoint,
-  PollingSubscription,
+  InMemoryFailedEvents,
+  Outages,
+  Processor,
+  ProcessorSubscription,
   SpanMetadata,
   StoredEvent,
+  Tries,
 } from '@market-miam/event-sourcing';
 
 import { registerSpanCapture } from '../../testing/span-capture';
 import { spanMetadata } from './span-metadata';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 const exporter = registerSpanCapture();
 const tracer = trace.getTracer('test');
@@ -31,17 +38,23 @@ class StubEvents implements Events {
   }
 }
 
-class StubHandler implements EventHandler {
+@CheckpointedProcessor('catalogue')
+class StubProcessor implements Processor {
   constructor(private readonly behaviour: () => Promise<void> = () => Promise.resolve()) {}
 
   eventTypes(): string[] {
     return ['TestEvent'];
   }
 
-  handle(): Promise<void> {
-    return this.behaviour();
+  async process(): Promise<never[]> {
+    await this.behaviour();
+    return [];
   }
+
 }
+
+const sevenTries = () =>
+  Tries.upTo(7, { outages: Outages.of(), clock: new DateClock() });
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   return {
@@ -57,14 +70,17 @@ function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   };
 }
 
-function subscription(events: Events, handler: EventHandler = new StubHandler()) {
-  return new PollingSubscription(events, handler, new InMemoryCheckpoint('sub-1'), {
+function subscription(events: Events, processor: Processor = new StubProcessor()) {
+  return new ProcessorSubscription(events, processor, new InMemoryCheckpoint('sub-1'), {
     name: 'catalogue',
     spanMetadata,
+    tries: sevenTries(),
+    failedEvents: new InMemoryFailedEvents(),
+    commands: new StubCommandGateway(),
   });
 }
 
-function deliver(event: StoredEvent, handler?: EventHandler) {
+function deliver(event: StoredEvent, handler?: Processor) {
   return subscription(new StubEvents(() => Promise.resolve([event])), handler).poll();
 }
 
@@ -80,7 +96,7 @@ function handleSpan() {
   return exporter.getFinishedSpans().find((span) => span.name === 'event-handler handle');
 }
 
-describe('PollingSubscription cycle tracing', () => {
+describe('ProcessorSubscription cycle tracing', () => {
   beforeEach(() => exporter.reset());
 
   it('polls on its own trace, named for the subscription and gauged for lag', async () => {
@@ -135,7 +151,7 @@ describe('PollingSubscription cycle tracing', () => {
   });
 });
 
-describe('PollingSubscription handler tracing', () => {
+describe('ProcessorSubscription handler tracing', () => {
   beforeEach(() => exporter.reset());
 
   it('handles the event on a new trace, linked back to the producer, with blind attributes', async () => {
@@ -161,11 +177,11 @@ describe('PollingSubscription handler tracing', () => {
   });
 
   it('lifts the metadata keys it is given onto the span, under the names it is given', async () => {
-    const handled = new PollingSubscription(
+    const handled = new ProcessorSubscription(
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
-      new StubHandler(),
+      new StubProcessor(),
       new InMemoryCheckpoint('sub-1'),
-      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }) },
+      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries(), failedEvents: new InMemoryFailedEvents(), commands: new StubCommandGateway() },
     );
 
     await handled.poll();
@@ -196,7 +212,7 @@ describe('PollingSubscription handler tracing', () => {
   });
 
   it('records the exception and rethrows when the inner handler fails', async () => {
-    const failing = new StubHandler(() => Promise.reject(new Error('projection boom')));
+    const failing = new StubProcessor(() => Promise.reject(new Error('projection boom')));
 
     await expect(deliver(storedEvent(), failing)).rejects.toThrow('projection boom');
 
@@ -204,5 +220,24 @@ describe('PollingSubscription handler tracing', () => {
     expect(span?.status.code).toBe(SpanStatusCode.ERROR);
     expect(span?.attributes['exception.slug']).toBe('event-handler-failed');
     expect(span?.events.map((event) => event.name)).toContain('exception');
+  });
+
+  it('marks no failure on the handle span when another api instance handled the event first', async () => {
+    const takenByAnotherInstance = {
+      read: () => Promise.resolve(0),
+      advance: (from: number) => Promise.reject(new CheckpointConflictError('catalogue', from)),
+      reset: () => Promise.resolve(),
+    };
+    const second = new ProcessorSubscription(new StubEvents(() => Promise.resolve([storedEvent()])), new StubProcessor(), takenByAnotherInstance, {
+      name: 'catalogue',
+      spanMetadata,
+      tries: sevenTries(),
+      failedEvents: new InMemoryFailedEvents(),
+      commands: new StubCommandGateway(),
+    });
+
+    await expect(second.poll()).rejects.toThrow(CheckpointConflictError);
+
+    expect(handleSpan()?.status.code).not.toBe(SpanStatusCode.ERROR);
   });
 });

@@ -10,8 +10,8 @@ const checkpoints = new WeakMap<object, CheckpointMetadata>();
 // Marks an event handler for discovery by Subscriptions, carrying its
 // durable checkpoint name — the subscription's resume key. Keep it stable:
 // renaming orphans the old checkpoint and replays the handler from zero. The
-// kind tells Subscriptions how to drive it: a processor dispatches commands, so it
-// needs the continuation lineage wrapping and is not replay-safe.
+// kind tells Subscriptions how to drive it: a processor answers commands and calls
+// outside services, so it is not replay-safe.
 //
 // The constrained signatures are load-bearing: only a class whose instances
 // satisfy the kind's interface can carry the decorator, so metadata presence

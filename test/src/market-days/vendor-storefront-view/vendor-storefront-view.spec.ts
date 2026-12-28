@@ -2,7 +2,7 @@ import {
   DomainEvent,
   InMemoryCheckpoint,
   InMemoryEventStore,
-  PollingSubscription,
+  ProjectionSubscription,
 } from '@market-miam/event-sourcing';
 import { InMemoryVendorStorefrontViews, VendorStorefrontViewProjection } from '@market-miam/market-days';
 import { TestEditStorefrontInformation } from '../edit-storefront-information/test-data';
@@ -22,13 +22,13 @@ describe('VendorStorefrontView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryVendorStorefrontViews;
   let projection: VendorStorefrontViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryVendorStorefrontViews();
     projection = new VendorStorefrontViewProjection(views);
-    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('vendor-storefront-view'));
+    subscription = new ProjectionSubscription(store, projection, new InMemoryCheckpoint('vendor-storefront-view'));
   });
 
   // What vendor-id's storefront already holds.

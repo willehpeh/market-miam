@@ -478,11 +478,11 @@ export class FakeStripe {
     }
     const captured = /^\/v1\/payment_intents\/([^/]+)\/capture$/.exec(url.pathname)?.[1];
     if (req.method === 'POST' && captured) {
-      return this.capture(captured, req.headers['stripe-account'], res);
+      return this.capture(captured, req.headers['stripe-account'], req.headers['idempotency-key'], res);
     }
     const cancelled = /^\/v1\/payment_intents\/([^/]+)\/cancel$/.exec(url.pathname)?.[1];
     if (req.method === 'POST' && cancelled) {
-      return this.cancel(cancelled, req.headers['stripe-account'], res);
+      return this.cancel(cancelled, req.headers['stripe-account'], req.headers['idempotency-key'], res);
     }
     if (req.method === 'POST' && url.pathname === '/v1/refunds') {
       return this.refund(new URLSearchParams(await bodyOf(req)), req.headers['idempotency-key'], req.headers['stripe-account'], res);
@@ -580,7 +580,10 @@ export class FakeStripe {
     this.raiseOnAccount('v1.checkout.session.completed', page.account, { id: pageId, type: 'checkout.session', url: `/v1/checkout/sessions/${pageId}` });
   }
 
-  private capture(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
+  private capture(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
+    if (this.replays(key, res)) {
+      return;
+    }
     const page = this.pageWithPayment(paymentId, account);
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
@@ -596,7 +599,7 @@ export class FakeStripe {
       });
     }
     page.paymentStatus = 'succeeded';
-    send(res, 200, this.paymentAsReturned(page));
+    this.sendToReplay(key, res, this.paymentAsReturned(page));
     this.raiseOnAccount('v1.payment_intent.succeeded', page.account, this.paymentObject(paymentId));
     if (page.customer?.token === DISPUTE_CARD) {
       this.disputeOn(page, paymentId);
@@ -663,7 +666,10 @@ export class FakeStripe {
     return { id: refund.id, object: 'refund', amount: refund.amount, currency: 'eur', payment_intent: refund.paymentIntent, status: refund.status };
   }
 
-  private cancel(paymentId: string, account: string | string[] | undefined, res: ServerResponse): void {
+  private cancel(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
+    if (this.replays(key, res)) {
+      return;
+    }
     const page = this.pageWithPayment(paymentId, account);
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
@@ -679,8 +685,23 @@ export class FakeStripe {
       });
     }
     page.paymentStatus = 'canceled';
-    send(res, 200, this.paymentAsReturned(page));
+    this.sendToReplay(key, res, this.paymentAsReturned(page));
     this.raiseOnAccount('v1.payment_intent.canceled', page.account, this.paymentObject(paymentId));
+  }
+
+  private replays(key: string | string[] | undefined, res: ServerResponse): boolean {
+    const replied = typeof key === 'string' ? this.replies.get(key) : undefined;
+    if (replied) {
+      send(res, replied.status, replied.body);
+    }
+    return replied !== undefined;
+  }
+
+  private sendToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
+    if (typeof key === 'string') {
+      this.replies.set(key, { status: 200, body });
+    }
+    send(res, 200, body);
   }
 
   private raiseOnPlatform(type: string, object: FakeNotice['object']): void {

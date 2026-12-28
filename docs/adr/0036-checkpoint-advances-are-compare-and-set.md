@@ -89,3 +89,9 @@ Rejected:
 - Rebuild deliberately leaves the background poller running; post-reset polls
   contend benignly through the same CAS. If contention noise ever matters,
   pause the poker stream — but correctness no longer depends on it.
+
+## Amendment (2026-12-28): ADR 0084
+
+The fencing holds for both kinds. A projection's handler commits with the advance. A processor's outside calls run
+before, with no transaction, and are not fenced; the commands it answers are sent in the transaction of the advance,
+so a conflict rolls back everything they recorded.

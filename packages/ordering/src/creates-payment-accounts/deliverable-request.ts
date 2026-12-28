@@ -1,19 +1,20 @@
-import { Url } from '@market-miam/common';
+import { Command } from '@nestjs/cqrs';
+import { Clock, Url } from '@market-miam/common';
+import { FailPaymentAccountRegistration } from '../fail-payment-account-registration';
 import { PaymentAccounts, StartedRegistration } from '../payment-accounts';
 import { PaymentAccountRequest } from './payment-account-request';
-import { RegistrationFailures } from './registration-failures';
 
 export class DeliverableRequest implements PaymentAccountRequest {
   constructor(
     private readonly started: StartedRegistration,
     private readonly storefrontHome: Url,
     private readonly accounts: PaymentAccounts,
-    private readonly failures: RegistrationFailures,
+    private readonly clock: Clock,
   ) {}
 
-  async send(): Promise<void> {
-    if ((await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome })) === 'refused') {
-      await this.failures.record(this.started);
-    }
+  async deliver(): Promise<Command<unknown>[]> {
+    const { vendorId, registrationId } = this.started;
+    const outcome = await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome });
+    return outcome === 'refused' ? [new FailPaymentAccountRegistration(vendorId, registrationId.value(), this.clock.now().value())] : [];
   }
 }

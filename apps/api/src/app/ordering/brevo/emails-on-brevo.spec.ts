@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DateClock, Email, Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, PollingSubscription, Tries } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, ProcessorSubscription, Tries } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemorySellers, InMemoryStalls, OrderBooks, OrderPlaced, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FAKE_BREVO_KEY, FakeBrevo } from '../../testing/fake-brevo';
@@ -11,11 +11,12 @@ import { BrevoOutbox } from './brevo-outbox';
 import { BrevoUnreachableError } from './brevo-unreachable.error';
 import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
 import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 describe('EmailsCustomers on FakeBrevo', () => {
   let brevo: FakeBrevo;
   let events: InMemoryEventStore;
-  let emails: PollingSubscription;
+  let emails: ProcessorSubscription;
   let failedEvents: InMemoryFailedEvents;
 
   beforeEach(async () => {
@@ -33,8 +34,11 @@ describe('EmailsCustomers on FakeBrevo', () => {
     );
     failedEvents = new InMemoryFailedEvents();
     const outages = Outages.of(BrevoUnreachableError, KeyRefusedByBrevoError, OutOfCreditsAtBrevoError);
-    emails = new PollingSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'), {
-      tries: Tries.upTo(7, { processor: 'emails-customers', failedEvents, outages, clock: new DateClock() }),
+    emails = new ProcessorSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'), {
+      name: 'emails-customers',
+      tries: Tries.upTo(7, { outages, clock: new DateClock() }),
+      failedEvents,
+      commands: new StubCommandGateway(),
     });
   });
 

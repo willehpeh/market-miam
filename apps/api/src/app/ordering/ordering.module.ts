@@ -59,7 +59,6 @@ import {
   RefundsForfeitedOrders,
   RefundsPaymentsCapturedByHand,
   RefuseOrderHandler,
-  RegistrationFailures,
   ReleasesHolds,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
@@ -79,6 +78,7 @@ import {
   UncollectedOrdersStore,
   VendorAppAddresses,
   VendorEmails,
+  WithdrawHeldOrdersHandler,
   WithdrawsHeldOrders,
   ForwardsMarketDayClosures,
 } from '@market-miam/ordering';
@@ -182,9 +182,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     {
       provide: PaymentAccountRequests,
-      useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new UpstreamPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(commands, clock)),
-      inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, CommandGateway, Clock],
+      useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, clock: Clock) =>
+        new UpstreamPaymentAccountRequests(queries, addresses, accounts, clock),
+      inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, Clock],
     },
     {
       provide: CreatesPaymentAccounts,
@@ -193,9 +193,8 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     {
       provide: ChecksPaymentAccounts,
-      useFactory: (accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new ChecksPaymentAccounts(accounts, commands, clock),
-      inject: [PaymentAccounts, CommandGateway, Clock],
+      useFactory: (accounts: PaymentAccounts, clock: Clock) => new ChecksPaymentAccounts(accounts, clock),
+      inject: [PaymentAccounts, Clock],
     },
     StartPaymentAccountRegistrationHandler,
     FailPaymentAccountRegistrationHandler,
@@ -243,10 +242,11 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [Payments],
     },
     { provide: RefundsForfeitedOrders, useFactory: (payments: Payments) => new RefundsForfeitedOrders(payments), inject: [Payments] },
-    { provide: ForwardsMarketDayClosures, useFactory: (commands: CommandGateway) => new ForwardsMarketDayClosures(commands), inject: [CommandGateway] },
+    ForwardsMarketDayClosures,
+    WithdrawsHeldOrders,
     {
-      provide: WithdrawsHeldOrders,
-      useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawsHeldOrders(unanswered, orderBooks),
+      provide: WithdrawHeldOrdersHandler,
+      useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawHeldOrdersHandler(unanswered, orderBooks),
       inject: [UnansweredOrders, OrderBooks],
     },
     {

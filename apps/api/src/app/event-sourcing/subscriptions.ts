@@ -6,22 +6,24 @@ import {
   Checkpoint,
   CheckpointConflictError,
   CheckpointKind,
+  CommandGateway,
   checkpointMetadata,
-  EventHandler,
   Events,
   FailedEvents,
   InMemoryCheckpoint,
   Lineage,
   Outages,
-  PollingSubscription,
+  Processor,
+  ProcessorSubscription,
   Projection,
+  ProjectionSubscription,
   StoredEvent,
+  Subscriber,
   Subscription,
   Tries,
   UnitOfWork
 } from '@market-miam/event-sourcing';
 import { Clock } from '@market-miam/common';
-import { ContinuedLineageHandler } from '../lineage/continued-lineage.handler';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
@@ -37,20 +39,12 @@ export type CheckpointFactory = (name: string) => Checkpoint;
 
 const TRIES_BEFORE_SETTING_ASIDE = 7;
 
-interface ConsumerShape {
+interface Consumer {
   readonly name: string;
-  readonly driven: EventHandler;
-  readonly checkpoint: Checkpoint;
+  readonly kind: CheckpointKind;
+  readonly subscriber: Subscriber;
   readonly subscription: Subscription;
 }
-
-// The kind discriminates what rebuild may do: only a projection carries reset().
-// Narrowed once, in buildConsumers, where the decorator metadata is read — the
-// guarantee that a @CheckpointedProjection class implements Projection is the
-// decorator's constrained signature, checked by the compiler at every use site.
-type CheckpointedConsumer =
-  | (ConsumerShape & { readonly kind: 'projection'; readonly handler: Projection })
-  | (ConsumerShape & { readonly kind: 'processor'; readonly handler: EventHandler });
 
 export interface SubscriptionStatus {
   name: string;
@@ -63,7 +57,9 @@ export interface SubscriptionStatus {
 export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutdown {
   private readonly stopped = new Subject<void>();
   private readonly backoff = new RetryBackoff();
-  private consumers: CheckpointedConsumer[] = [];
+  private consumers: Consumer[] = [];
+  private readonly projections = new Map<string, ProjectionSubscription>();
+  private readonly processors = new Map<string, ProcessorSubscription>();
   // Consecutive real failures per consumer, kept by the background poller — what the
   // health route reads. Conflicts never count; a successful poll clears the entry.
   private readonly failures = new Map<string, number>();
@@ -84,6 +80,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     private readonly failedEvents: FailedEvents,
     private readonly outages: Outages,
     private readonly clock: Clock,
+    private readonly commands: CommandGateway,
     @Optional() @Inject(CHECKPOINT_FACTORY) private readonly checkpointFor: CheckpointFactory = (name) => new InMemoryCheckpoint(name),
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
@@ -140,63 +137,63 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   // events. Concurrent polls after the reset just contend per event via the same
   // CAS; each event's effects commit exactly once.
   async rebuild(name: string): Promise<void> {
-    const consumer = this.consumers.find((candidate) => candidate.name === name);
-    if (!consumer) {
-      throw new UnknownSubscriptionError(name);
+    const projection = this.projections.get(name);
+    if (!projection) {
+      throw this.processors.has(name) ? new ProcessorNotReplayableError(name) : new UnknownSubscriptionError(name);
     }
-    if (consumer.kind !== 'projection') {
-      throw new ProcessorNotReplayableError(name);
-    }
-    await this.unitOfWork.transaction(async () => {
-      await consumer.handler.reset();
-      await consumer.checkpoint.reset();
-    });
-    await this.pollDirectly(consumer);
+    await projection.reset();
+    await this.pollDirectly({ name, subscription: projection });
   }
 
-  async handleAgain(name: string, event: StoredEvent): Promise<void> {
-    const consumer = this.consumers.find((candidate) => candidate.name === name);
-    if (!consumer) {
+  async runAgain(name: string, event: StoredEvent): Promise<void> {
+    const processor = this.processors.get(name);
+    if (!processor) {
       throw new UnknownSubscriptionError(name);
     }
-    await consumer.driven.handle(event);
+    await processor.runAgain(event);
   }
 
-  private buildConsumers(): CheckpointedConsumer[] {
-    const checkpoints = new Set<string>();
-    return this.handlers().map(({ handler, name, kind }): CheckpointedConsumer => {
-      if (checkpoints.has(name)) {
+  private buildConsumers(): Consumer[] {
+    return this.checkpointed().map(({ subscriber, name, kind }): Consumer => {
+      if (this.projections.has(name) || this.processors.has(name)) {
         throw new DuplicateCheckpointError(name);
       }
-      checkpoints.add(name);
-      const checkpoint = this.checkpointFor(name);
-      const driven =
-        kind === 'processor' ? new ContinuedLineageHandler(handler, this.lineage) : handler;
-      const subscription = new PollingSubscription(this.events, driven, checkpoint, {
-        unitOfWork: this.unitOfWork,
-        name,
-        spanMetadata,
-        tries: kind === 'processor' ? this.triesOf(name) : Tries.unlimited(),
-      });
-      const shape = { name, driven, checkpoint, subscription };
-      // Sound: only @CheckpointedProjection stamps kind 'projection', and its
-      // signature only accepts classes implementing Projection.
-      return kind === 'projection'
-        ? { ...shape, kind, handler: handler as Projection }
-        : { ...shape, kind, handler };
+      // Sound: each @Checkpointed* decorator stamps its own kind, and its signature
+      // only accepts classes implementing that kind's interface.
+      const subscription = kind === 'projection' ? this.projection(name, subscriber as Projection) : this.processor(name, subscriber as Processor);
+      return { name, kind, subscriber, subscription };
     });
   }
 
-  private triesOf(processor: string): Tries {
-    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, {
-      processor,
+  private projection(name: string, projection: Projection): ProjectionSubscription {
+    const subscription = new ProjectionSubscription(this.events, projection, this.checkpointFor(name), {
+      unitOfWork: this.unitOfWork,
+      name,
+      spanMetadata,
+    });
+    this.projections.set(name, subscription);
+    return subscription;
+  }
+
+  private processor(name: string, processor: Processor): ProcessorSubscription {
+    const subscription = new ProcessorSubscription(this.events, processor, this.checkpointFor(name), {
+      commands: this.commands,
+      lineage: this.lineage,
+      unitOfWork: this.unitOfWork,
+      name,
+      spanMetadata,
+      tries: this.tries(),
       failedEvents: this.failedEvents,
-      outages: this.outages,
-      clock: this.clock,
     });
+    this.processors.set(name, subscription);
+    return subscription;
   }
 
-  private handlers(): { handler: EventHandler; name: string; kind: CheckpointKind }[] {
+  private tries(): Tries {
+    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, { outages: this.outages, clock: this.clock });
+  }
+
+  private checkpointed(): { subscriber: Subscriber; name: string; kind: CheckpointKind }[] {
     return this.discovery.getProviders().flatMap((wrapper) => {
       const instance: unknown = wrapper.instance;
       if (typeof instance !== 'object' || instance === null) {
@@ -207,8 +204,8 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
         return [];
       }
       // Sound: only the @Checkpointed* decorators stamp metadata, and their
-      // signatures only accept EventHandler classes.
-      return [{ handler: instance as EventHandler, ...metadata }];
+      // signatures only accept Projection and Processor classes.
+      return [{ subscriber: instance as Subscriber, ...metadata }];
     });
   }
 
@@ -222,10 +219,10 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private wakeSubscription() {
-    return (consumer: CheckpointedConsumer) => defer(() => {
+    return (consumer: Consumer) => defer(() => {
       const pollEnded = new Subject<void>();
       return this.schedule.pokes().pipe(
-        filter((poke) => poke.wakes(consumer.name, consumer.handler)),
+        filter((poke) => poke.wakes(consumer.name, consumer.subscriber)),
         throttle(() => pollEnded, { leading: true, trailing: true }),
         concatMap(() =>
           consumer.subscription
@@ -266,7 +263,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   // for directly — drain(), rebuild() — treats it as done. It means a concurrent poll
   // owns the position and is draining the same backlog: whichever poll wins each event's
   // CAS carries the drain to the end, and the loser has nothing left to do (ADR 0036).
-  private pollDirectly(consumer: CheckpointedConsumer): Promise<void> {
+  private pollDirectly(consumer: Pick<Consumer, 'name' | 'subscription'>): Promise<void> {
     return consumer.subscription
       .poll()
       .catch((error: unknown) => {
@@ -281,7 +278,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   // retryCount is consecutive-failure depth). It feeds both alert transports: the wide
   // error span Honeycomb can query — and trigger on, should a slot free up — and the
   // in-memory count the health route serves to whatever pages instead.
-  private pollFailed(consumer: CheckpointedConsumer, retryCount: number, error: unknown): void {
+  private pollFailed(consumer: Consumer, retryCount: number, error: unknown): void {
     this.failures.set(consumer.name, retryCount);
     const span = trace.getTracer('subscriptions').startSpan('subscription poll failed', {
       attributes: {

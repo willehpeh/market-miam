@@ -1,3 +1,4 @@
+import { Command } from '@nestjs/cqrs';
 import { Email, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
@@ -30,6 +31,8 @@ import { Stalls } from '../stalls';
 
 type OrderEnding = OrderRefused | OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
 
+type Emailed = OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded;
+
 const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
   OrderRefused: 'refused',
   OrderRefusedByClosing: 'closed',
@@ -49,7 +52,16 @@ export class EmailsCustomers implements Processor {
     private readonly sellers: Sellers,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded>): Promise<void> {
+  async process(event: StoredEvent<Emailed>): Promise<Command<unknown>[]> {
+    await this.emailAbout(event);
+    return [];
+  }
+
+  eventTypes(): string[] {
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollected', 'OrderCollectedWithoutCode', 'OrderNotCollected', 'PaymentRefunded'];
+  }
+
+  private async emailAbout(event: StoredEvent<Emailed>): Promise<void> {
     const day = marketDayFrom(event.payload, vendorIdFrom(event));
     const orderId = new OrderId(event.payload.orderId);
     switch (event.type) {
@@ -81,10 +93,6 @@ export class EmailsCustomers implements Processor {
       case 'PaymentRefunded':
         return this.paymentRefunded(day, orderId, event.payload);
     }
-  }
-
-  eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollected', 'OrderCollectedWithoutCode', 'OrderNotCollected', 'PaymentRefunded'];
   }
 
   private async orderPaid(day: VendorMarketDay, orderId: OrderId, payload: PaymentTaken['payload']): Promise<void> {

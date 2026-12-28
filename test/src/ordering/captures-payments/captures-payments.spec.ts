@@ -1,16 +1,17 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { CapturesPayments, InMemoryPayments, PaymentsUnreachableError } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderPlaced } from '../order-events';
+import { processorSubscription } from '../../processor-subscription';
 
 describe('Captures Payments', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
-    subscription = new PollingSubscription(store, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
+    subscription = processorSubscription(store, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });

@@ -1,11 +1,20 @@
+import { Command } from '@nestjs/cqrs';
 import { describe, expect, it } from 'vitest';
+import { DateClock } from '@market-miam/common';
 import {
   ApplicationEventStore,
+  InMemoryCheckpoint,
   InMemoryEventStore,
+  InMemoryFailedEvents,
   Lineage,
   LineageDispatcher,
   LineageNotOpenError,
+  Outages,
+  ProcessorSubscription,
+  Tries,
 } from '@market-miam/event-sourcing';
+import { FakeProcessor } from './fake-processor';
+import { FakeCommandGateway } from '../fake-command-gateway';
 
 describe('Lineage propagation', () => {
   it('stamps one root id as both correlationId and causationId onto events appended during a root dispatch', async () => {
@@ -33,6 +42,53 @@ describe('Lineage propagation', () => {
 
   it('refuses to continue for an operator when no lineage is open, rather than run without its ids', () => {
     expect(() => new Lineage().runForOperator('operator-1', () => 'ran')).toThrow(LineageNotOpenError);
+  });
+});
+
+class RecordCapture extends Command<void> {}
+
+describe('The lineage of what a processor’s command records', () => {
+  const accepted = { type: 'OrderAccepted', payload: {}, version: 1 };
+  const captured = { type: 'PaymentCaptured', payload: {}, version: 1 };
+
+  async function capturing() {
+    const store = new InMemoryEventStore();
+    const lineage = new Lineage();
+    const recording = new ApplicationEventStore(store, lineage);
+    let captures = 0;
+    const commands = new FakeCommandGateway().handling(RecordCapture, {
+      execute: () => recording.append('payments', [captured], captures++, { vendorId: 'marie' }),
+    });
+    const subscription = new ProcessorSubscription(store, new FakeProcessor(['OrderAccepted'], () => [new RecordCapture()]), new InMemoryCheckpoint('captures-payments'), {
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages: new Outages(), clock: new DateClock() }),
+      failedEvents: new InMemoryFailedEvents(),
+      commands,
+      lineage,
+    });
+    await store.append('orders', [accepted], 0, { vendorId: 'marie', correlationId: 'the-customer’s-request', causationId: 'the-customer’s-request' });
+    const [order] = await store.load('orders');
+    return { store, subscription, order };
+  }
+
+  it('keeps the correlation of the event the processor handled, and names that event as the cause', async () => {
+    const { store, subscription, order } = await capturing();
+
+    await subscription.poll();
+
+    expect((await store.load('payments')).map(({ metadata }) => metadata)).toEqual([
+      { vendorId: 'marie', correlationId: 'the-customer’s-request', causationId: order.id },
+    ]);
+  });
+
+  it('does the same when an event set aside is run again', async () => {
+    const { store, subscription, order } = await capturing();
+
+    await subscription.runAgain(order);
+
+    expect((await store.load('payments')).map(({ metadata }) => metadata)).toEqual([
+      { vendorId: 'marie', correlationId: 'the-customer’s-request', causationId: order.id },
+    ]);
   });
 });
 

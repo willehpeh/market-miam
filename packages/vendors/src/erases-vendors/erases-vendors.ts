@@ -1,3 +1,4 @@
+import { Command } from '@nestjs/cqrs';
 import { CheckpointedProcessor, DataEncryptionKeyStore, KeyName, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorErased } from '../vendor/events';
 import { vendorKeyScopes } from '../vendor/vendor-personal-data-fields';
@@ -18,11 +19,12 @@ export class ErasesVendors implements Processor {
     private readonly subdomains: SubdomainRegistry,
   ) {}
 
-  async handle(event: StoredEvent<VendorErased>): Promise<void> {
+  async process(event: StoredEvent<VendorErased>): Promise<Command<unknown>[]> {
     const { vendorId, erasedAt } = event.payload;
     await this.keys.shred(new KeyName(vendorId));
     await this.keys.scheduleShred(new KeyName(vendorId, vendorKeyScopes['VendorLegalIdentityProvided']), endOfLegalRetention(erasedAt));
     await this.subdomains.removeFor(vendorId);
+    return [];
   }
 
   eventTypes(): string[] {

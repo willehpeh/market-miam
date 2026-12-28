@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import {
   AccountToken,
   CreatesPaymentAccounts,
@@ -12,7 +12,6 @@ import {
   PaymentAccounts,
   PaymentAccountsUnreachableError,
   Registration,
-  RegistrationFailures,
   RegistrationId,
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
@@ -22,6 +21,7 @@ import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
+import { processorSubscription } from '../../processor-subscription';
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 const NOW = '2026-11-16T09:00:05.000Z';
@@ -50,23 +50,15 @@ describe('Creates Payment Accounts', () => {
     await new StartPaymentAccountRegistrationHandler(merchants, storefronts).execute(registration);
   }
 
-  function subscribe(accounts: PaymentAccounts): PollingSubscription {
-    const commands = new FakeCommandGateway().handling(
-      FailPaymentAccountRegistration,
-      new FailPaymentAccountRegistrationHandler(merchants),
+  function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
+    const commands = new FakeCommandGateway().handling(FailPaymentAccountRegistration, new FailPaymentAccountRegistrationHandler(merchants));
+    const requests = new InMemoryPaymentAccountRequests(
+      storefronts,
+      new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
+      accounts,
+      clockAt('2026-11-16', NOW),
     );
-    return new PollingSubscription(
-      store,
-      new CreatesPaymentAccounts(
-        new InMemoryPaymentAccountRequests(
-          storefronts,
-          new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
-          accounts,
-          new RegistrationFailures(commands, clockAt('2026-11-16', NOW)),
-        ),
-      ),
-      new InMemoryCheckpoint('creates-payment-accounts'),
-    );
+    return processorSubscription(store, new CreatesPaymentAccounts(requests), new InMemoryCheckpoint('creates-payment-accounts'), { commands });
   }
 
   it('creates the payment account for a started registration', async () => {

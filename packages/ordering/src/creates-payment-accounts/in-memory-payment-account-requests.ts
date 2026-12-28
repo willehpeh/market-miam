@@ -1,10 +1,10 @@
+import { Clock } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import { PaymentAccounts } from '../payment-accounts';
 import { InMemoryPublishedStorefronts, StorefrontAddresses } from '../published-storefronts';
 import { DeliverableRequest } from './deliverable-request';
 import { PaymentAccountRequest } from './payment-account-request';
 import { PaymentAccountRequests } from './payment-account-requests';
-import { RegistrationFailures } from './registration-failures';
 import { StartedRegistration } from '../payment-accounts';
 import { UndeliverableRequest } from './undeliverable-request';
 
@@ -13,13 +13,13 @@ export class InMemoryPaymentAccountRequests implements PaymentAccountRequests {
     private readonly storefronts: InMemoryPublishedStorefronts,
     private readonly addresses: StorefrontAddresses,
     private readonly accounts: PaymentAccounts,
-    private readonly failures: RegistrationFailures,
+    private readonly clock: Clock,
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
     const subdomain = this.storefronts.subdomainOf(new VendorId(started.vendorId));
     return subdomain === undefined
-      ? new UndeliverableRequest(started, this.failures)
-      : new DeliverableRequest(started, this.addresses.home(subdomain), this.accounts, this.failures);
+      ? new UndeliverableRequest(started, this.clock)
+      : new DeliverableRequest(started, this.addresses.home(subdomain), this.accounts, this.clock);
   }
 }

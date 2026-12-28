@@ -63,8 +63,8 @@ describe('@CheckpointedProcessor', () => {
         return [];
       }
 
-      handle(): Promise<void> {
-        return Promise.resolve();
+      process(): Promise<never[]> {
+        return Promise.resolve([]);
       }
     }
 

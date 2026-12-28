@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   AccountOpening,
   EraseVendor,
@@ -16,6 +16,7 @@ import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { TestInviteVendor } from '../invite-vendor/test-data';
 import { vendorAccountOpened, vendorErased, vendorInvited, vendorStream } from '../vendor-events';
+import { processorSubscription } from '../../processor-subscription';
 
 const NOW = '2026-11-11T09:00:05.000Z';
 
@@ -54,11 +55,9 @@ describe('Opens Vendor Accounts', () => {
   }
 
   async function process(using: VendorAccounts = accounts): Promise<void> {
-    await new PollingSubscription(
-      store,
-      new OpensVendorAccounts(vendors(), using, commands(), clockAt('2026-11-11', NOW)),
-      new InMemoryCheckpoint('opens-vendor-accounts'),
-    ).poll();
+    await processorSubscription(store, new OpensVendorAccounts(vendors(), using, clockAt('2026-11-11', NOW)), new InMemoryCheckpoint('opens-vendor-accounts'), {
+      commands: commands(),
+    }).poll();
   }
 
   it('opens an account for an invited vendor', async () => {

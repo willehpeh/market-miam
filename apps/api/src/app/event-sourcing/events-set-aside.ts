@@ -31,7 +31,7 @@ export class EventsSetAside {
 
   async runAgain(processor: string, position: number, operatorId: string): Promise<RunAgain> {
     const entry = await this.entryFor(processor, position);
-    const outcome = await this.handledAgain(entry);
+    const outcome = await this.ranAgain(entry);
     this.trace('event set aside run again', entry, operatorId, { 'run.outcome': outcome });
     return outcome;
   }
@@ -42,14 +42,11 @@ export class EventsSetAside {
     this.trace('event set aside dismissed', entry, operatorId);
   }
 
-  private async handledAgain(entry: FailedEvent): Promise<RunAgain> {
+  private async ranAgain(entry: FailedEvent): Promise<RunAgain> {
     const { processor, position } = entry;
     const [event] = await this.eventsDecrypted.loadFrom(position - 1, 1);
     try {
-      await this.unitOfWork.transaction(async () => {
-        await this.subscriptions.handleAgain(processor, event);
-        await this.failedEvents.remove(processor, position);
-      });
+      await this.subscriptions.runAgain(processor, event);
       return 'handled';
     } catch (failure) {
       await this.keep(entry, FailureCause.of(failure));

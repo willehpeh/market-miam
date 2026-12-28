@@ -1,7 +1,7 @@
 import {
   InMemoryCheckpoint,
   InMemoryEventStore,
-  PollingSubscription,
+  ProcessorSubscription,
 } from '@market-miam/event-sourcing';
 import {
   OpenStorefront,
@@ -13,20 +13,17 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { storefrontOpened, storefrontStream } from '../storefront-events';
 import { vendorRegistered, vendorStream } from '../../vendors/vendor-events';
+import { processorSubscription } from '../../processor-subscription';
 
 describe('Opens Storefronts', () => {
   let store: InMemoryEventStore;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     const commands = new FakeCommandGateway()
       .handling(OpenStorefront, new OpenStorefrontHandler(new Storefronts(new VendorScopedEvents(store))));
-    subscription = new PollingSubscription(
-      store,
-      new OpensStorefronts(commands),
-      new InMemoryCheckpoint('storefront-opener'),
-    );
+    subscription = processorSubscription(store, new OpensStorefronts(), new InMemoryCheckpoint('storefront-opener'), { commands });
   });
 
   it('opens a storefront for a vendor that has registered', async () => {

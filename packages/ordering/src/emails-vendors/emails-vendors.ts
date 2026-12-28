@@ -1,3 +1,4 @@
+import { Command } from '@nestjs/cqrs';
 import { Clock, Instant } from '@market-miam/common';
 import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
@@ -13,23 +14,23 @@ export class EmailsVendors implements Processor {
     private readonly addresses: VendorAppAddresses,
   ) {}
 
-  async handle(event: StoredEvent<OrderPlaced>): Promise<void> {
+  async process(event: StoredEvent<OrderPlaced>): Promise<Command<unknown>[]> {
     const placed = event.payload;
     const vendorId = vendorIdFrom(event);
     const answerBy = new Instant(placed.answerBy);
-    if (answerBy.isBefore(this.clock.now())) {
-      return;
+    if (!answerBy.isBefore(this.clock.now())) {
+      await this.emails.orderToAnswer(
+        new OrderToAnswer(
+          new VendorId(vendorId),
+          new OrderId(placed.orderId),
+          placed.number,
+          new Amount(new Receipt(placed).total),
+          answerBy,
+          this.addresses.liveScreenOn(marketDayFrom(placed, vendorId)),
+        ),
+      );
     }
-    await this.emails.orderToAnswer(
-      new OrderToAnswer(
-        new VendorId(vendorId),
-        new OrderId(placed.orderId),
-        placed.number,
-        new Amount(new Receipt(placed).total),
-        answerBy,
-        this.addresses.liveScreenOn(marketDayFrom(placed, vendorId)),
-      ),
-    );
+    return [];
   }
 
   eventTypes(): string[] {

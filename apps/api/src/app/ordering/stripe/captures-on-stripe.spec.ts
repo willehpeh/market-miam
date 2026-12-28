@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DateClock, Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, PollingSubscription, Tries } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, InMemoryFailedEvents, Outages, ProcessorSubscription, Tries } from '@market-miam/event-sourcing';
 import { CapturesPayments, OrderAccepted, PaymentAccountId, PaymentsUnreachableError } from '@market-miam/ordering';
 import { aCheckout } from '@market-miam/testing';
 import { FakeStripe } from '../../testing/fake-stripe';
@@ -9,6 +9,7 @@ import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 type HeldPayment = { accountId: string; paymentId: string };
 
@@ -20,7 +21,7 @@ describe('CapturesPayments on FakeStripe', () => {
   let baseUrl: string;
   let payments: StripePayments;
   let events: InMemoryEventStore;
-  let captures: PollingSubscription;
+  let captures: ProcessorSubscription;
 
   beforeEach(async () => {
     stripe = new FakeStripe();
@@ -28,8 +29,11 @@ describe('CapturesPayments on FakeStripe', () => {
     payments = new StripePayments(new StripeApi(new Url(baseUrl), new SecretKey('sk_test_fake'), () => new PaymentsUnreachableError()));
     events = new InMemoryEventStore();
     const outages = Outages.of(PaymentsUnreachableError, KeyRefusedByStripeError);
-    captures = new PollingSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents: new InMemoryFailedEvents(), outages, clock: new DateClock() }),
+    captures = new ProcessorSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages, clock: new DateClock() }),
+      failedEvents: new InMemoryFailedEvents(),
+      commands: new StubCommandGateway(),
     });
   });
 

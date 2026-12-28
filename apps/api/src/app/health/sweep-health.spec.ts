@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { asyncScheduler, EMPTY } from 'rxjs';
-import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -13,6 +13,7 @@ import { Subscriptions } from '../event-sourcing/subscriptions';
 import { SweepFailure } from '../sweeps/sweep';
 import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
 import { Sweeps } from '../sweeps/sweeps';
+import { StubCommandGateway } from '../testing/stub-command-gateway';
 
 const MINUTE_MS = 60 * 1000;
 const EVERY_MINUTE = Cadence.everyMinute();
@@ -34,8 +35,8 @@ class Shipper implements Processor {
     return ['Ship'];
   }
 
-  handle(): Promise<void> {
-    return this.stripeIsDown ? Promise.reject(new StripeUnreachableError()) : Promise.resolve();
+  process(): Promise<never[]> {
+    return this.stripeIsDown ? Promise.reject(new StripeUnreachableError()) : Promise.resolve([]);
   }
 }
 
@@ -66,6 +67,7 @@ describe('Sweep health', () => {
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
+        { provide: CommandGateway, useValue: new StubCommandGateway() },
         { provide: Clock, useValue: new DateClock() },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],

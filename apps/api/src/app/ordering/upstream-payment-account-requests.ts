@@ -1,3 +1,4 @@
+import { Clock } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { HasPublishedStorefront } from '@market-miam/market-days';
 import { FindSubdomainOfVendor } from '@market-miam/vendors';
@@ -6,7 +7,6 @@ import {
   PaymentAccountRequest,
   PaymentAccountRequests,
   PaymentAccounts,
-  RegistrationFailures,
   StartedRegistration,
   StorefrontAddresses,
   Subdomain,
@@ -18,14 +18,14 @@ export class UpstreamPaymentAccountRequests implements PaymentAccountRequests {
     private readonly queries: QueryGateway,
     private readonly addresses: StorefrontAddresses,
     private readonly accounts: PaymentAccounts,
-    private readonly failures: RegistrationFailures,
+    private readonly clock: Clock,
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
     const subdomain = await this.publishedSubdomainOf(started.vendorId);
     return subdomain === undefined
-      ? new UndeliverableRequest(started, this.failures)
-      : new DeliverableRequest(started, this.addresses.home(new Subdomain(subdomain)), this.accounts, this.failures);
+      ? new UndeliverableRequest(started, this.clock)
+      : new DeliverableRequest(started, this.addresses.home(new Subdomain(subdomain)), this.accounts, this.clock);
   }
 
   private async publishedSubdomainOf(vendorId: string): Promise<string | undefined> {

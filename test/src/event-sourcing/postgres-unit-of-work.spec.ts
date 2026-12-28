@@ -1,13 +1,13 @@
 import { EventEmitter } from 'node:events';
 import { describe, expect, it } from 'vitest';
 import type { Pool, PoolClient, QueryResult } from 'pg';
-import { PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/event-sourcing';
+import { DatabaseUnreachableError, PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/event-sourcing';
 
 // A pg Pool faked at the wire: every statement lands in `statements`, and COMMIT's
 // command tag is scriptable — Postgres resolves COMMIT on an aborted transaction
 // successfully with a ROLLBACK tag, which no real driver call can be forced into
 // deterministically from a fast test.
-function fakePool(commitTag = 'COMMIT') {
+function fakePool(commitTag = 'COMMIT', connecting: () => Promise<void> = () => Promise.resolve()) {
   const statements: string[] = [];
   let released = 0;
   let connections = 0;
@@ -22,18 +22,34 @@ function fakePool(commitTag = 'COMMIT') {
     },
   }) as unknown as PoolClient;
   const pool = {
-    connect: () => {
+    connect: async () => {
+      await connecting();
       connections++;
-      return Promise.resolve(client);
-    },
-    // Pool-level statements are tagged so a test can tell routing-to-the-pool
-    // apart from routing-to-a-transaction's-client.
-    query: (text: string) => {
-      statements.push(`pool:${text}`);
-      return Promise.resolve({ command: text, rows: [] } as unknown as QueryResult);
+      return client;
     },
   } as unknown as Pool;
   return { pool, client, statements, releasedTimes: () => released, connections: () => connections };
+}
+
+function poolWhoseConnectionIsLostMidQuery() {
+  const lost = new Error('Connection terminated unexpectedly');
+  const errorsNobodyListenedFor: Error[] = [];
+  const releasedWith: unknown[] = [];
+  const client = Object.assign(new EventEmitter(), {
+    query: () => {
+      if (client.listenerCount('error') === 0) {
+        errorsNobodyListenedFor.push(lost);
+      } else {
+        client.emit('error', lost);
+      }
+      return Promise.reject(lost);
+    },
+    release: (broken?: unknown) => {
+      releasedWith.push(broken);
+    },
+  });
+  const pool = { connect: () => Promise.resolve(client) } as unknown as Pool;
+  return { pool, client, lost, errorsNobodyListenedFor, releasedWith };
 }
 
 describe('PostgresUnitOfWork', () => {
@@ -132,16 +148,19 @@ describe('PostgresUnitOfWork', () => {
     expect(statements).toEqual(['BEGIN', 'WORK', 'ROLLBACK']);
   });
 
-  it('query() routes to the pool outside a transaction and to its client inside one', async () => {
-    const { pool, statements } = fakePool();
+  it('a query outside a transaction takes a connection of its own and gives it back; inside one, it runs on the transaction’s', async () => {
+    const { pool, statements, connections, releasedTimes } = fakePool();
     const uow = new PostgresUnitOfWork(pool);
 
     await uow.query('OUTSIDE');
+    const takenAndGivenBackOutside = [connections(), releasedTimes()];
     await uow.transaction(async () => {
       await uow.query('INSIDE');
     });
 
-    expect(statements).toEqual(['pool:OUTSIDE', 'BEGIN', 'INSIDE', 'COMMIT']);
+    expect(takenAndGivenBackOutside).toEqual([1, 1]);
+    expect(statements).toEqual(['OUTSIDE', 'BEGIN', 'INSIDE', 'COMMIT']);
+    expect([connections(), releasedTimes()]).toEqual([2, 2]);
   });
 
   it('rolls back an owned onOneConnection when the work throws', async () => {
@@ -155,5 +174,40 @@ describe('PostgresUnitOfWork', () => {
 
     expect(statements).toEqual(['BEGIN', 'ROLLBACK']);
     expect(releasedTimes()).toBe(1);
+  });
+
+  describe('when the pool has no connection to give', () => {
+    const noConnectionToGive = () => Promise.reject(new Error('timeout exceeded when trying to connect'));
+
+    it('says the database is unreachable to work that asked for a transaction', async () => {
+      const { pool } = fakePool('COMMIT', noConnectionToGive);
+
+      await expect(new PostgresUnitOfWork(pool).transaction(async () => 'done')).rejects.toThrow(DatabaseUnreachableError);
+    });
+
+    it('says the database is unreachable to a query made outside a transaction', async () => {
+      const { pool } = fakePool('COMMIT', noConnectionToGive);
+
+      await expect(new PostgresUnitOfWork(pool).query('SELECT 1')).rejects.toThrow(DatabaseUnreachableError);
+    });
+  });
+
+  describe('when the connection is lost while a query runs outside a transaction', () => {
+    it('fails that query only: the connection’s error is listened for, where an error nobody listens for stops the process', async () => {
+      const { pool, client, lost, errorsNobodyListenedFor } = poolWhoseConnectionIsLostMidQuery();
+
+      await expect(new PostgresUnitOfWork(pool).query('SELECT 1')).rejects.toThrow(lost);
+
+      expect(errorsNobodyListenedFor).toEqual([]);
+      expect(client.listenerCount('error')).toBe(0);
+    });
+
+    it('gives the connection back as broken, so the pool discards it', async () => {
+      const { pool, lost, releasedWith } = poolWhoseConnectionIsLostMidQuery();
+
+      await new PostgresUnitOfWork(pool).query('SELECT 1').catch(() => undefined);
+
+      expect(releasedWith).toEqual([lost]);
+    });
   });
 });

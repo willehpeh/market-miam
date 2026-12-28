@@ -63,3 +63,10 @@ that failed. Running an event again automatically, a Saturday's hold captured on
 marking the entry for the processor to run, a third state; seven tries on *Run again*, the events behind it waiting
 again. The vendor's ID copied into the entry, a second place to erase. Both kinds, projections too, with a *Rebuild*
 button now.
+
+## Amendment (2026-12-28): ADR 0084
+
+`Tries` is told of a failure and answers the entry to set aside, or nothing; the processor's subscription writes it with
+its advance. A projection's subscription has no tries. A failed command is a try like a failed call; a refused advance
+is not. *Run again* makes the calls with no transaction, then sends the commands and takes the entry off the list in
+one. `DatabaseUnreachableError`, the pool giving no connection, is an outage on the Postgres profile.

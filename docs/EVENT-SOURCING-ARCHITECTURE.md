@@ -35,7 +35,7 @@ flowchart TB
 
     subgraph read["Read path — asynchronous"]
         LOG --> EV["Events.loadFrom"]
-        EV --> SUB["PollingSubscription"]
+        EV --> SUB["Projection / Processor subscription"]
         SUB --> PROJ["Projection"]
         SUB --> PROC["Processor"]
         PROJ --> VS[("read model")]
@@ -64,7 +64,7 @@ interface is erased at runtime and cannot be a Nest injection token.
 
 Composition comes in three named forms: **seams where composition varies** (the
 leaf store behind `PERSISTED_EVENTS`, the shredder as a separate object for its
-isolated crypto tests, `ContinuedLineageHandler` applied per handler kind —
+isolated crypto tests —
 unconditional concerns like tracing and lineage stamping are inlined instead,
 ADR 0044), **template method** (a base with exactly one hole: `Aggregate.apply`,
 `VendorScopedRepository`), and **runtime metadata**
@@ -174,8 +174,8 @@ its absence):
 | Key | Written by | Used by |
 |---|---|---|
 | `vendorId` | `VendorScopedEvents` | shredding subject, `vendorIdFrom`, `vendor.id` attribute |
-| `correlationId` / `causationId` | `ApplicationEventStore`, through `LineageIds.stampedOn` | `LineageIds.carriedBy`: `ContinuedLineageHandler`, handler spans |
-| `traceparent` | `ApplicationEventStore` | handler span link (`PollingSubscription`) |
+| `correlationId` / `causationId` | `ApplicationEventStore`, through `LineageIds.stampedOn` | `LineageIds.carriedBy`: `ProcessorSubscription`, handler spans |
+| `traceparent` | `ApplicationEventStore` | handler span link (`SubscriptionTracing`) |
 
 ---
 
@@ -200,8 +200,9 @@ Three things look like projections and aren't:
 
 ## 6. Handlers
 
-`EventHandler` (`handle`, `eventTypes`) is the base contract; `Projection` adds
-`reset()`; `Processor` is an alias. A projection implements `Projection` and
+`EventHandler` (`handle`, `eventTypes`) is a projection's base contract; `Projection` adds
+`reset()`. A `Processor` is its own contract (`process`, `eventTypes`): it makes its outside calls and
+answers the commands to send, through which alone it writes (ADR 0084; `erases-vendors` is the exception). A projection implements `Projection` and
 holds its dispatch in an `EventHandlers<E>`, built from a map of one handler per
 event type, to which it hands `eventTypes()` and `handle()`:
 
@@ -222,9 +223,7 @@ narrowing), so projections read `event.payload` fully typed — no casts.
 subscription's filter cannot drift from the dispatch table. `handle()` widens
 the selected handler back to the plain envelope (in `EventHandlers`) — which map entry
 a runtime event selects is a fact the compiler cannot check — safe only because
-`PollingSubscription` filters on `eventTypes()` first. That is a
-**collaboration invariant**: any handler wrapper (`ContinuedLineageHandler` is
-the one that exists) must forward `eventTypes()` faithfully, not just `handle()`.
+`EventStoreCursor` filters on `eventTypes()` first.
 
 Consumer kind is runtime metadata, not type: `@CheckpointedProjection('name')` /
 `@CheckpointedProcessor('name')` populate a `WeakMap`. The checkpoint name is
@@ -244,44 +243,46 @@ rejects duplicate names at bootstrap.
 
 ```mermaid
 flowchart TB
-    PS["PollingSubscription<br/>poll span + lag gauge, batch loop, type filter,<br/>checkpoint, handler span + producer link"]
-    CLH["ContinuedLineageHandler<br/><i>processors only</i>"]
+    PS["ProjectionSubscription or ProcessorSubscription<br/>over an EventStoreCursor: batch loop, type filter, checkpoint;<br/>SubscriptionTracing: poll span + lag gauge, handler span + producer link"]
     H["the Projection / Processor"]
+    C["CommandGateway<br/><i>processors only: the commands answered</i>"]
 
-    PS --> CLH
-    CLH --> H
-    PS -.->|"projections skip CLH"| H
+    PS --> H
+    PS -.-> C
 ```
 
-`PollingSubscription` owns both spans of the cycle — the suppressed poll span
+A projection and a processor share only the reading of the log from a checkpoint,
+an `EventStoreCursor`; each has its own subscription over one (ADR 0084).
+`SubscriptionTracing` owns both spans of the cycle — the suppressed poll span
 and the per-event handler span that lifts the suppression — so the pairing that
 was once a cross-class collaboration is two visible lines in one file
-(ADR 0044). `ContinuedLineageHandler` stays a wrapper because it is the one
-genuinely conditional layer, chosen per handler kind at discovery time.
+(ADR 0044). The processor's subscription continues the event's lineage itself,
+around the calls and the commands it then sends.
 
 ### 7.2 The poll cycle
 
 `poll()` loops while batches are full (100): read checkpoint → `loadFrom` →
-for each event whose type matches, inside one `unitOfWork.transaction`: handle
-then `checkpoint.advance(from, to)`. Handle and advance commit
-**atomically** — a throw rolls both back, so a failing event is tried again. A processor
-sets it aside on its seventh try, unless the failure is an outage, and goes on; a
-projection never does (ADR 0082). A run of events whose type
+for each event whose type matches, handle then `checkpoint.advance(from, to)`.
+A **projection** does both inside one `unitOfWork.transaction`: they commit
+**atomically**, a throw rolls both back, and the failing event is tried again
+until a fix is deployed. A **processor** makes its outside calls with no
+transaction, so a call holds no connection; its subscription then sends the
+commands it answered and advances, in one transaction (ADR 0084). It sets a
+failing event aside on its seventh try, unless the failure is an outage, and
+goes on (ADR 0082). A run of events whose type
 does not match is passed in one advance, up to the last one read (ADR 0015,
 amended 2026-12-24).
 
 The advance is **compare-and-set** (ADR 0036): a mismatch throws
-`CheckpointConflictError`, aborting the transaction, effects and all. The
-checkpoint is a fencing token — a stale writer (deploy overlap, poll in flight
-across a rebuild reset) can neither land effects nor move the position. A
-conflict is a yield, not a failure: the retry re-reads and continues.
+`CheckpointConflictError`. That aborts the transaction, effects
+and all: the checkpoint is a fencing token, and a stale writer (deploy overlap,
+poll in flight across a rebuild reset) can neither land effects nor move the
+position. A conflict is a yield, not a failure: the retry re-reads and continues.
 
-For a **processor** the unit is wider than it looks: its dispatched command's
-appends join the ambient transaction (ADR 0035), so command effects and the
-checkpoint commit together. Exactly-once holds for side effects that are writes
-to this database; anything leaving it is at-least-once and must tolerate
-redelivery (ADR 0036 records the idempotency-key rule for the first one — none
-exists yet).
+For a **processor** the fence covers what its commands record, not its calls:
+those ran before the transaction and are at-least-once, repeated whenever two
+instances handle one event, as at each deploy. So every call carries an
+idempotency key or is safe to repeat (ADR 0084).
 
 ### 7.3 Schedule and failure
 
@@ -395,7 +396,7 @@ absent without an SDK — and the consumer side deliberately breaks the trace
 (new root per handled event) exactly where lineage must survive (ADR 0044).
 `LineageMiddleware` mints `correlationId = causationId = uuid` per dispatch;
 `ApplicationEventStore` stamps the ambient ids into append metadata;
-`ContinuedLineageHandler` wraps **processors only** (projections dispatch
+`ProcessorSubscription` continues the lineage for **processors only** (projections dispatch
 nothing), setting `correlationId` from the consumed event's metadata and
 `causationId = event.id` — so a processor's dispatched commands append with the
 originating request's correlation id.
@@ -487,8 +488,8 @@ patch `@nestjs`, `express`, `http`, `pg`. Exporter: `OTLPTraceExporter`
 | `<QueryName>` | `TracingQueryGateway` | child of request | `query.name` |
 | `event-store append` | `ApplicationEventStore` | child of dispatch | `event.type`, `event.count`, `stream_id`, `vendor.id` |
 | `event-store load` | `ApplicationEventStore` | active | `stream_id`, `event.count` |
-| `subscription poll` | `PollingSubscription` | **root** | `subscription.name`, `subscription.lag` |
-| `event-handler handle` | `PollingSubscription` | **root + link to producer** | `event.type`, `processing.lag_ms`, `vendor.id`, `app.correlation_id`, `app.causation_id` |
+| `subscription poll` | `SubscriptionTracing` | **root** | `subscription.name`, `subscription.lag` |
+| `event-handler handle` | `SubscriptionTracing` | **root + link to producer** | `event.type`, `processing.lag_ms`, `vendor.id`, `app.correlation_id`, `app.causation_id` |
 | `pg-listen <state>` | `TracingPostgresNotifications` | marker | `listen.state`, `reconnect.attempt`, `error.message` |
 
 Everything else comes from auto-instrumentation. Failure enrichment is one
@@ -507,7 +508,7 @@ command contents — pinned by an exact-match attribute assertion in
 The write path is one trace. `ApplicationEventStore` serialises its own span
 context as `00-<traceId>-<spanId>-<flags>` into metadata — skipped when the
 context is invalid (no SDK registered → no-op tracer → all-zero ids), so a
-garbage traceparent never reaches the log. `PollingSubscription` starts a
+garbage traceparent never reaches the log. `SubscriptionTracing` starts a
 **new root** trace per consumed event with a *link* back (strict-regex parse;
 malformed/absent/all-zero → no link, so replay never resurrects a dead trace). Links, not
 parents, keep traces bounded under processor→command fan-out.
@@ -517,7 +518,7 @@ parents, keep traces bounded under processor→command fan-out.
 ### 10.4 The suppression dance
 
 Idle polls' auto-instrumented pg/dns/tcp spans outnumbered real spans ~1000:1.
-`PollingSubscription.poll()` runs the whole poll under `suppressTracing` and
+A subscription's `poll()` runs the whole poll under `suppressTracing` and
 lifts the suppression exactly when an event is actually handled — both halves
 of the pairing live in that one class. Detail is dropped when nothing
 happened, restored when there is work.

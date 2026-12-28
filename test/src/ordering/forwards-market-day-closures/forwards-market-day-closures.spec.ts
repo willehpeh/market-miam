@@ -1,9 +1,10 @@
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { MarketDayClosed, MarketDayReopened } from '@market-miam/market-days-published-language';
 import { ForwardsMarketDayClosures, OrderBooks, RecordDayClosedByHand, RecordDayClosedByHandHandler, RecordDayReopened, RecordDayReopenedHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { dayClosedByHand, dayReopened, orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
+import { processorSubscription } from '../../processor-subscription';
 
 const marketDayStream = ['market-day', 'vendor-id', 'market-id', '2026-11-21'].join('/');
 
@@ -15,7 +16,7 @@ const marketDayReopened = (time: string): MarketDayReopened =>
 
 describe('Forwards market day closures', () => {
   let store: InMemoryEventStore;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -23,11 +24,7 @@ describe('Forwards market day closures', () => {
     const commands = new FakeCommandGateway()
       .handling(RecordDayClosedByHand, new RecordDayClosedByHandHandler(orderBooks))
       .handling(RecordDayReopened, new RecordDayReopenedHandler(orderBooks));
-    subscription = new PollingSubscription(
-      store,
-      new ForwardsMarketDayClosures(commands),
-      new InMemoryCheckpoint('forwards-market-day-closures'),
-    );
+    subscription = processorSubscription(store, new ForwardsMarketDayClosures(), new InMemoryCheckpoint('forwards-market-day-closures'), { commands });
   });
 
   it('a market day its vendor closes refuses that day’s orders awaiting an answer, at the close’s local time read in Paris', async () => {
