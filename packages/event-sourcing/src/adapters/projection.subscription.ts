@@ -29,6 +29,13 @@ export class ProjectionSubscription implements Subscription {
     this.tracing = new SubscriptionTracing(name, spanMetadata);
   }
 
+  reset(): Promise<void> {
+    return this.unitOfWork.transaction(async () => {
+      await this.projection.reset();
+      await this.reader.backToTheStart();
+    });
+  }
+
   // handle + checkpoint commit atomically: a throw rolls both back, so a failing event
   // never advances the checkpoint and is tried again until a fix is deployed.
   poll(): Promise<void> {

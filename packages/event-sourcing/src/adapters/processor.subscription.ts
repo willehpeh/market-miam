@@ -40,6 +40,10 @@ export class ProcessorSubscription implements Subscription {
     );
   }
 
+  async handleAgain(event: StoredEvent): Promise<void> {
+    await this.processor.handle(event);
+  }
+
   // handle + checkpoint commit atomically: a throw rolls both back, so a failing event
   // never advances the checkpoint and is tried again, until its tries are spent. Setting
   // it aside commits with its own advance, or the event would be neither listed nor tried.
