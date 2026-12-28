@@ -1,6 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { Pool, PoolClient, QueryResult, QueryResultRow } from 'pg';
 import { UnitOfWork } from '../../ports/unit-of-work';
+import { DatabaseUnreachableError } from './database-unreachable.error';
 import { Queryable } from './queryable';
 import { UnitOfWorkRolledBackError } from './unit-of-work-rolled-back.error';
 
@@ -9,7 +10,7 @@ const leaveItToTheNextQuery = () => undefined;
 // A UnitOfWork backed by a real pg transaction, and the Queryable the pg adapters
 // run through. transaction() opens BEGIN/COMMIT on a pooled client stashed in
 // AsyncLocalStorage; query() routes to that client while inside a transaction, else
-// the pool. One shared instance = one ambient transaction across every adapter that
+// to a connection of its own. One shared instance = one ambient transaction across every adapter that
 // enlists through it.
 export class PostgresUnitOfWork implements UnitOfWork, Queryable {
   private readonly active = new AsyncLocalStorage<PoolClient>();
@@ -31,11 +32,30 @@ export class PostgresUnitOfWork implements UnitOfWork, Queryable {
   }
 
   query<R extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]): Promise<QueryResult<R>> {
-    return (this.active.getStore() ?? this.pool).query<R>(text, params);
+    const ambient = this.active.getStore();
+    return ambient ? ambient.query<R>(text, params) : this.onItsOwnConnection<R>(text, params);
+  }
+
+  private async onItsOwnConnection<R extends QueryResultRow>(text: string, params?: unknown[]): Promise<QueryResult<R>> {
+    const client = await this.connection();
+    try {
+      const result = await client.query<R>(text, params);
+      client.release();
+      return result;
+    } catch (failure) {
+      client.release(failure as Error);
+      throw failure;
+    }
+  }
+
+  private connection(): Promise<PoolClient> {
+    return this.pool.connect().catch((cause: unknown) => {
+      throw new DatabaseUnreachableError(cause);
+    });
   }
 
   private async ownTransaction<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
-    const client = await this.pool.connect();
+    const client = await this.connection();
     client.on('error', leaveItToTheNextQuery);
     try {
       await client.query('BEGIN');
