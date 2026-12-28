@@ -182,15 +182,15 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       unitOfWork: this.unitOfWork,
       name,
       spanMetadata,
-      tries: this.triesOf(name),
+      tries: this.tries(),
       failedEvents: this.failedEvents,
     });
     this.processors.set(name, subscription);
     return subscription;
   }
 
-  private triesOf(processor: string): Tries {
-    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, { processor, outages: this.outages, clock: this.clock });
+  private tries(): Tries {
+    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, { outages: this.outages, clock: this.clock });
   }
 
   private checkpointed(): { subscriber: Subscriber; name: string; kind: CheckpointKind }[] {

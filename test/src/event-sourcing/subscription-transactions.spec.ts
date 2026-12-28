@@ -149,9 +149,9 @@ describe('What runs inside a database transaction when an event is handled', () 
     const failedEvents = new SpyFailedEvents(unitOfWork);
     const checkpoint = new SpyCheckpoint(unitOfWork);
     const failing = recordsACapture(() => Promise.reject(new Error('Stripe refused')));
-    const setAsideOnTheFirstFailure = Tries.upTo(1, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() });
+    const setAsideOnTheFirstFailure = Tries.upTo(1, { outages: new Outages(), clock: new DateClock() });
 
-    await new ProcessorSubscription(store, failing, checkpoint, { tries: setAsideOnTheFirstFailure, failedEvents, commands: new FakeCommandGateway(), unitOfWork }).poll();
+    await new ProcessorSubscription(store, failing, checkpoint, { name: 'captures-payments', tries: setAsideOnTheFirstFailure, failedEvents, commands: new FakeCommandGateway(), unitOfWork }).poll();
 
     expect(failedEvents.addedInATransaction()).toEqual([true]);
     expect(checkpoint.advancedInATransaction()).toEqual([true]);
@@ -172,7 +172,7 @@ describe('What runs inside a database transaction when an event is handled', () 
     const failedEvents = new SpyFailedEvents(unitOfWork);
     const [setAside] = await store.loadFrom(0, 1);
     await failedEvents.add({ processor: 'captures-payments', position: setAside.globalPosition, tries: 7, setAsideAt: '2026-12-28T09:00:00.000Z', error: { type: 'Error' } });
-    const tries = Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() });
+    const tries = Tries.upTo(7, { outages: new Outages(), clock: new DateClock() });
     const subscription = new ProcessorSubscription(store, processor, new InMemoryCheckpoint('captures-payments'), {
       name: 'captures-payments',
       tries,

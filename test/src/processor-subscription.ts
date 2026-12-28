@@ -6,7 +6,8 @@ export const processorSubscription = (events: Events, processor: Processor, chec
   new ProcessorSubscription(events, processor, checkpoint, {
     unitOfWork,
     commands,
-    tries: Tries.upTo(7, { processor: 'processor-under-test', outages: Outages.of(), clock: new DateClock() }),
+    name: 'processor-under-test',
+      tries: Tries.upTo(7, { outages: Outages.of(), clock: new DateClock() }),
     failedEvents: new InMemoryFailedEvents(),
   });
 
