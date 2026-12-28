@@ -14,6 +14,7 @@ import { FakeCommandGateway } from '../../fake-command-gateway';
 import { storefrontOpened, storefrontStream } from '../storefront-events';
 import { vendorRegistered, vendorStream } from '../../vendors/vendor-events';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Opens Storefronts', () => {
   let store: InMemoryEventStore;
@@ -28,6 +29,15 @@ describe('Opens Storefronts', () => {
       new OpensStorefronts(commands),
       new InMemoryCheckpoint('storefront-opener'),
     );
+  });
+
+  processorContract('opens-storefronts', {
+    store: () => store,
+    processor: () =>
+      new OpensStorefronts(
+        new FakeCommandGateway().handling(OpenStorefront, new OpenStorefrontHandler(new Storefronts(new VendorScopedEvents(store)))),
+      ),
+    examples: { VendorRegistered: () => store.seedWith(vendorStream(), [vendorRegistered()], { vendorId: 'vendor-id' }) },
   });
 
   it('opens a storefront for a vendor that has registered', async () => {

@@ -2,6 +2,7 @@ import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscript
 import { InMemoryPayments, PaymentsUnreachableError, ReleasesHolds } from '@market-miam/ordering';
 import { dayClosedByHand, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Releases Holds', () => {
   let store: InMemoryEventStore;
@@ -15,6 +16,19 @@ describe('Releases Holds', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('releases-holds', {
+    store: () => store,
+    processor: () => new ReleasesHolds(payments),
+    examples: {
+      OrderNotPlaced: () => given(orderNotPlaced()),
+      OrderRefused: () => given(orderPlaced(), orderRefused()),
+      OrderRefusedByClosing: () => given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing()),
+      OrderCancelled: () => given(orderPlaced(), orderCancelled()),
+      OrderExpired: () => given(orderPlaced(), orderExpired()),
+      OrderWithdrawn: () => given(orderPlaced(), orderWithdrawn()),
+    },
+  });
 
   it('releases the hold of a refused order', async () => {
     given(orderPlaced(), orderRefused());

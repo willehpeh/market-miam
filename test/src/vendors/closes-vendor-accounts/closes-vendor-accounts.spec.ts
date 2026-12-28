@@ -11,6 +11,7 @@ import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { vendorAccountClosed, vendorErased, vendorRegistered, vendorStream } from '../vendor-events';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 const NOW = '2026-11-14T09:00:05.000Z';
 
@@ -38,6 +39,17 @@ describe('Closes Vendor Accounts', () => {
       new InMemoryCheckpoint('closes-vendor-accounts'),
     ).poll();
   }
+
+  processorContract('closes-vendor-accounts', {
+    store: () => store,
+    processor: () =>
+      new ClosesVendorAccounts(
+        new InMemoryVendorAccounts([{ email: 'vendor@domain.com', vendorId: 'vendor-id' }]),
+        new FakeCommandGateway().handling(RecordVendorAccountClosed, new RecordVendorAccountClosedHandler(vendors())),
+        clockAt('2026-11-14', NOW),
+      ),
+    examples: { VendorErased: () => erased() },
+  });
 
   it("closes an erased vendor's account", async () => {
     accounts = new InMemoryVendorAccounts([{ email: 'vendor@domain.com', vendorId: 'vendor-id' }]);

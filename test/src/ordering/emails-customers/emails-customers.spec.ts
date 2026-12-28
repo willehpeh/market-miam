@@ -1,7 +1,8 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { processorContract } from '../../processor.contract';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Emails Customers', () => {
@@ -30,6 +31,26 @@ describe('Emails Customers', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('emails-customers', {
+    store: () => store,
+    processor: () => emailsCustomers,
+    examples: {
+      OrderPlaced: () => given(orderPlaced()),
+      OrderNotPlaced: () => given(orderNotPlaced()),
+      OrderRefused: () => given(orderPlaced(), orderRefused()),
+      OrderRefusedByClosing: () => given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing()),
+      OrderExpired: () => given(orderPlaced(), orderExpired()),
+      OrderCancelled: () => given(orderPlaced(), orderCancelled()),
+      OrderWithdrawn: () => given(orderPlaced(), orderWithdrawn()),
+      OrderReleased: () => given(orderPlaced(), orderReleased()),
+      PaymentTaken: () => given(orderPlaced(), orderAccepted(), paymentTaken()),
+      OrderCollected: () => given(orderPlaced(), orderAccepted(), paymentTaken(), orderCollected()),
+      OrderCollectedWithoutCode: () => given(orderPlaced(), orderAccepted(), paymentTaken(), orderCollectedWithoutCode()),
+      OrderNotCollected: () => given(orderPlaced(), orderAccepted(), paymentTaken(), orderNotCollected()),
+      PaymentRefunded: () => given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_part', amount: 450 })),
+    },
+  });
 
   it('tells the customer of an order placed that the stall received it, and where to follow it', async () => {
     given(orderPlaced());

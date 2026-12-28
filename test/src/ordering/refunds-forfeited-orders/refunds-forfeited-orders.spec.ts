@@ -3,6 +3,7 @@ import { InMemoryPayments, RefundsForfeitedOrders } from '@market-miam/ordering'
 import { orderAccepted, orderBookStream, orderForfeitedByVendor, orderPlaced, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Refunds Forfeited Orders', () => {
   let store: InMemoryEventStore;
@@ -17,6 +18,12 @@ describe('Refunds Forfeited Orders', () => {
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
+
+  processorContract('refunds-forfeited-orders', {
+    store: () => store,
+    processor: () => new RefundsForfeitedOrders(payments),
+    examples: { OrderForfeitedByVendor: () => given(orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor()) },
+  });
 
   it('refunds the payment of an order forfeited by the vendor', async () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), orderForfeitedByVendor());

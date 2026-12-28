@@ -8,6 +8,7 @@ import {
 } from '@market-miam/vendors';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { processorSubscription } from '../../processor-subscription';
+import { processorContract } from '../../processor.contract';
 
 describe('Erases Vendors', () => {
   let store: InMemoryEventStore;
@@ -39,6 +40,14 @@ describe('Erases Vendors', () => {
       .execute(new EraseVendor('vendor-id', '2026-10-04T09:00:00.000Z'));
     await subscription.poll();
   }
+
+  processorContract('erases-vendors', {
+    store: () => store,
+    processor: () => new ErasesVendors(keys, subdomains),
+    examples: {
+      VendorErased: () => new EraseVendorHandler(new Vendors(new VendorScopedEvents(store))).execute(new EraseVendor('vendor-id', '2026-10-04T09:00:00.000Z')),
+    },
+  });
 
   it("shreds the erased vendor's key", async () => {
     await erase();
