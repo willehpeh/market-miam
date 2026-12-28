@@ -37,6 +37,10 @@ export class LogReader {
     } while (batch.length === BATCH_SIZE);
   }
 
+  backToTheStart(): Promise<void> {
+    return this.checkpoint.reset();
+  }
+
   // Checkpoint before head: both only advance, so reading the consumer's
   // position first cannot make it look ahead of a log read later.
   async lag(): Promise<number> {
