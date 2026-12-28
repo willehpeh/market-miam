@@ -5,7 +5,7 @@ import { StoredEvent } from '../domain/stored-event';
 import { Tries } from '../domain/tries';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
-import { AdvanceCheckpoint, LogReader } from './log-reader';
+import { AdvanceCheckpoint, EventStoreCursor } from './event-store-cursor';
 import { SpanMetadata } from './span-metadata';
 import { SubscriptionTracing } from './subscription-tracing';
 
@@ -17,7 +17,7 @@ interface Options {
 }
 
 export class ProcessorSubscription implements Subscription {
-  private readonly reader: LogReader;
+  private readonly cursor: EventStoreCursor;
   private readonly tries: Tries;
   private readonly unitOfWork: UnitOfWork;
   private readonly tracing: SubscriptionTracing;
@@ -28,15 +28,15 @@ export class ProcessorSubscription implements Subscription {
     checkpoint: Checkpoint,
     { tries, unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
-    this.reader = new LogReader(events, checkpoint);
+    this.cursor = new EventStoreCursor(events, checkpoint);
     this.tries = tries;
     this.unitOfWork = unitOfWork;
     this.tracing = new SubscriptionTracing(name, spanMetadata);
   }
 
   poll(): Promise<void> {
-    return this.tracing.poll(this.reader, () =>
-      this.reader.deliverEach(this.processor.eventTypes(), (event, advance) => this.handleOrSetAside(event, advance)),
+    return this.tracing.poll(this.cursor, () =>
+      this.cursor.deliverEach(this.processor.eventTypes(), (event, advance) => this.handleOrSetAside(event, advance)),
     );
   }
 

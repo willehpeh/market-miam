@@ -2,7 +2,7 @@ import { context, Span, trace } from '@opentelemetry/api';
 import { suppressTracing, unsuppressTracing } from '@opentelemetry/core';
 import { LineageIds } from '../domain/lineage-ids';
 import { StoredEvent } from '../domain/stored-event';
-import { LogReader } from './log-reader';
+import { EventStoreCursor } from './event-store-cursor';
 import { SpanMetadata } from './span-metadata';
 import { Traceparent } from './traceparent';
 import { traced } from './with-span';
@@ -21,14 +21,14 @@ export class SubscriptionTracing {
   // span in production ~1000:1, each its own root trace because the poller runs outside
   // any request context. Suppression is context-wide; handling lifts it again the
   // moment a real event is found — the detail is only dropped when nothing happened.
-  poll(reader: LogReader, deliveries: () => Promise<void>): Promise<void> {
+  poll(cursor: EventStoreCursor, deliveries: () => Promise<void>): Promise<void> {
     return traced(subscriptionTracer, 'subscription poll', 'subscription-poll-failed', { root: true }, (span) => {
       span.setAttribute('subscription.name', this.name);
       return context.with(suppressTracing(context.active()), async () => {
         // Before the poll, not after: the deliveries empty the backlog before they
         // return, so reading afterwards would always gauge zero and measure
         // nothing.
-        await this.gauge(span, reader);
+        await this.gauge(span, cursor);
         return deliveries();
       });
     });
@@ -59,9 +59,9 @@ export class SubscriptionTracing {
     );
   }
 
-  private async gauge(span: Span, reader: LogReader): Promise<void> {
+  private async gauge(span: Span, cursor: EventStoreCursor): Promise<void> {
     try {
-      span.setAttribute('subscription.lag', await reader.lag());
+      span.setAttribute('subscription.lag', await cursor.lag());
     } catch {
       // A measurement that takes down the thing it measures is worse than no
       // measurement — losing the gauge for a cycle is the cheaper failure.
