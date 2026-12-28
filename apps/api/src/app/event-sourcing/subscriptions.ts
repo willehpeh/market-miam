@@ -180,18 +180,14 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       name,
       spanMetadata,
       tries: this.triesOf(name),
+      failedEvents: this.failedEvents,
     });
     this.processors.set(name, subscription);
     return subscription;
   }
 
   private triesOf(processor: string): Tries {
-    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, {
-      processor,
-      failedEvents: this.failedEvents,
-      outages: this.outages,
-      clock: this.clock,
-    });
+    return Tries.upTo(TRIES_BEFORE_SETTING_ASIDE, { processor, outages: this.outages, clock: this.clock });
   }
 
   private handlers(): { handler: EventHandler; name: string; kind: CheckpointKind }[] {
