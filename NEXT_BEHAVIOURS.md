@@ -50,7 +50,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    guards, to be pinned by a test each. `Processor` becomes its own interface, its `handle` saying so in JSDoc, an
    exception to the rule on comments; *Run again* follows the same rule. Rejected: a pool of the subscriptions' own;
    a kind declared per processor; a processor answering its commands or a `Recording` for the subscription to commit,
-   exactly-once for writes that never needed it; an outbox
+   exactly-once for writes that never needed it; an outbox. Decisions and specs:
+   `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md`
 
 **Last, just before the swap**
 
