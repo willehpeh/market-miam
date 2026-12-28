@@ -17,6 +17,7 @@ import {
 
 import { registerSpanCapture } from '../../testing/span-capture';
 import { spanMetadata } from './span-metadata';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 const exporter = registerSpanCapture();
 const tracer = trace.getTracer('test');
@@ -54,7 +55,6 @@ class StubProcessor implements Processor {
 
 const sevenTries = () =>
   Tries.upTo(7, { outages: Outages.of(), clock: new DateClock() });
-import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   return {

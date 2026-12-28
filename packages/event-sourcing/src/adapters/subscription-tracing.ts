@@ -38,7 +38,7 @@ export class SubscriptionTracing {
   // handling an event would be as invisible as finding nothing to handle. The span
   // is a new root linked (not parented) to the producer — the async consumer is
   // deliberately its own trace.
-  handling(event: StoredEvent, handle: () => void | Promise<void>): Promise<void> {
+  handling<T>(event: StoredEvent, handle: () => T | Promise<T>): Promise<T> {
     return traced(
       handlerTracer,
       'event-handler handle',

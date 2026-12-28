@@ -2,7 +2,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Command } from '@nestjs/cqrs';
 import { Pool } from 'pg';
 import {
-  Checkpoint,
   CheckpointConflictError,
   CommandGateway,
   DomainEvent,
@@ -12,6 +11,7 @@ import {
   PostgresUnitOfWork,
 } from '@market-miam/event-sourcing';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
+import { StubCheckpoint } from '../../event-sourcing/stub-checkpoint';
 import { FakeProcessor } from '../../event-sourcing/fake-processor';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { processorSubscription } from '../../processor-subscription';
@@ -54,18 +54,6 @@ const openingStorefronts = (events: PostgresEventStore): CommandGateway =>
     })
     .handling(FailToRecord, { execute: () => Promise.reject(new Error('the command failed')) });
 
-class StubCheckpoint implements Checkpoint {
-  read(): Promise<number> {
-    return Promise.resolve(0);
-  }
-  advance(): Promise<void> {
-    return Promise.reject(new Error('checkpoint advance failed'));
-  }
-  reset(): Promise<void> {
-    return Promise.reject(new Error('checkpoint reset failed'));
-  }
-}
-
 describe('What a processor’s commands record, and its position in the event log, on Postgres', () => {
   it('saves what a command recorded and the processor’s new position together', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
@@ -84,7 +72,7 @@ describe('What a processor’s commands record, and its position in the event lo
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    await expect(processorSubscription(events, opensAStorefront(), new StubCheckpoint(), { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow();
+    await expect(processorSubscription(events, opensAStorefront(), new StubCheckpoint(() => new Error('checkpoint advance failed')), { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow();
     expect(await events.load('storefront-v1')).toEqual([]);
 
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');

@@ -202,7 +202,7 @@ Three things look like projections and aren't:
 
 `EventHandler` (`handle`, `eventTypes`) is a projection's base contract; `Projection` adds
 `reset()`. A `Processor` is its own contract (`process`, `eventTypes`): it makes its outside calls and
-answers the commands to send, writing nothing itself (ADR 0084). A projection implements `Projection` and
+answers the commands to send, through which alone it writes (ADR 0084; `erases-vendors` is the exception). A projection implements `Projection` and
 holds its dispatch in an `EventHandlers<E>`, built from a map of one handler per
 event type, to which it hands `eventTypes()` and `handle()`:
 
@@ -223,9 +223,7 @@ narrowing), so projections read `event.payload` fully typed — no casts.
 subscription's filter cannot drift from the dispatch table. `handle()` widens
 the selected handler back to the plain envelope (in `EventHandlers`) — which map entry
 a runtime event selects is a fact the compiler cannot check — safe only because
-`EventStoreCursor` filters on `eventTypes()` first. That is a
-**collaboration invariant**: any handler wrapper must forward `eventTypes()`
-faithfully, not just `handle()`.
+`EventStoreCursor` filters on `eventTypes()` first.
 
 Consumer kind is runtime metadata, not type: `@CheckpointedProjection('name')` /
 `@CheckpointedProcessor('name')` populate a `WeakMap`. The checkpoint name is

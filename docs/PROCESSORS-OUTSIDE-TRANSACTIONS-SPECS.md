@@ -25,6 +25,18 @@ processor contract and its tools' test deleted, the documents rewritten. Left: t
 - **The Postgres module adds the outage where it is built**, not at its start, so its graph spec needs no database.
 - **`Subscriber`** (`eventTypes()`) is what the registry and a poke know of a projection or a processor.
 
+## Fixed after the second review, 2026-12-28
+
+- **A lone query's connection has its error listened for.** Without it, a connection lost mid-query stopped the api:
+  reproduced by the review on Postgres, and checked there again after the fix.
+- **One name per processor**: `Tries` no longer holds it, and the subscription's is required, so an event is set
+  aside and taken off the list under the same name.
+- **Pins added**: the broken connection given back as broken; the lineage of a processor's commands, on a poll and on
+  a run again (`test`, `lineage.spec.ts`); the registry handing over its unit of work; a later command's failure
+  undoing an earlier command's writes, on Postgres; the concurrent spec recording in a stream per instance, so that
+  only the checkpoint decides.
+- **Left open, to the backlog (item 25)**: any failed advance is treated as another instance's, not only a conflict.
+
 ## Why the first design is not landed
 
 It accepted that a processor's writes may happen twice, on the belief that every repeat is harmless because the

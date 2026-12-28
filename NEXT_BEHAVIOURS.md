@@ -150,6 +150,10 @@ No account takes live payments before the vendor's CGV page and the customers' p
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
+25. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+    on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
+    span and the health route do report it. Telling a conflict from another failure there needs either the error's
+    class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
 
 ## Nice to have
 
