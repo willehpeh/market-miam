@@ -4,16 +4,15 @@ import { Pool } from 'pg';
 import {
   Checkpoint,
   CheckpointConflictError,
-  CheckpointedProcessor,
   CommandGateway,
   DomainEvent,
-  Processor,
   ProcessorSubscription,
   PostgresCheckpoint,
   PostgresEventStore,
   PostgresUnitOfWork,
 } from '@market-miam/event-sourcing';
 import { PostgresHarness, startPostgres } from '../../event-sourcing/postgres/testcontainer';
+import { FakeProcessor } from '../../event-sourcing/fake-processor';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { processorSubscription } from '../../processor-subscription';
 
@@ -34,29 +33,26 @@ beforeEach(async () => {
 const registered: DomainEvent = { type: 'VendorRegistered', payload: { vendorId: 'v1' }, version: 1 };
 const opened: DomainEvent = { type: 'StorefrontOpened', payload: { vendorId: 'v1' }, version: 1 };
 
-class OpenStorefront extends Command<void> {}
-
-@CheckpointedProcessor('opens-storefronts')
-class FakeProcessor implements Processor {
-  constructor(private readonly callOutsideService: () => Promise<void> = () => Promise.resolve()) {}
-
-  async process(): Promise<Command<unknown>[]> {
-    await this.callOutsideService();
-    return [new OpenStorefront()];
-  }
-
-  eventTypes(): string[] {
-    return ['VendorRegistered'];
+class OpenStorefront extends Command<void> {
+  constructor(readonly stream = 'storefront-v1') {
+    super();
   }
 }
 
+class FailToRecord extends Command<void> {}
+
+const opensAStorefront = (callOutsideService?: () => Promise<void>): FakeProcessor =>
+  new FakeProcessor(['VendorRegistered'], () => [new OpenStorefront()], callOutsideService);
+
 const openingStorefronts = (events: PostgresEventStore): CommandGateway =>
-  new FakeCommandGateway().handling(OpenStorefront, {
-    execute: async () => {
-      const current = await events.load('storefront-v1');
-      await events.append('storefront-v1', [opened], current.length, { vendorId: 'v1' });
-    },
-  });
+  new FakeCommandGateway()
+    .handling(OpenStorefront, {
+      execute: async ({ stream }) => {
+        const current = await events.load(stream);
+        await events.append(stream, [opened], current.length, { vendorId: 'v1' });
+      },
+    })
+    .handling(FailToRecord, { execute: () => Promise.reject(new Error('the command failed')) });
 
 class StubCheckpoint implements Checkpoint {
   read(): Promise<number> {
@@ -77,7 +73,7 @@ describe('What a processor’s commands record, and its position in the event lo
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
+    await processorSubscription(events, opensAStorefront(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
     expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -88,11 +84,11 @@ describe('What a processor’s commands record, and its position in the event lo
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    await expect(processorSubscription(events, new FakeProcessor(), new StubCheckpoint(), { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow();
+    await expect(processorSubscription(events, opensAStorefront(), new StubCheckpoint(), { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow();
     expect(await events.load('storefront-v1')).toEqual([]);
 
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
-    await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
+    await processorSubscription(events, opensAStorefront(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
     expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -104,7 +100,7 @@ describe('What a processor’s commands record, and its position in the event lo
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
     const calls: string[] = [];
     const instance = (callOutsideService: () => Promise<void>): ProcessorSubscription =>
-      processorSubscription(events, new FakeProcessor(callOutsideService), new PostgresCheckpoint(uow, 'opens-storefronts'), { unitOfWork: uow, commands: openingStorefronts(events) });
+      processorSubscription(events, opensAStorefront(callOutsideService), new PostgresCheckpoint(uow, 'opens-storefronts'), { unitOfWork: uow, commands: openingStorefronts(events) });
     const anotherInstance = instance(async () => {
       calls.push('another instance');
     });
@@ -119,31 +115,47 @@ describe('What a processor’s commands record, and its position in the event lo
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
   });
 
-  it('records a command once when two api instances handle the same event at the same moment', async () => {
+  it('keeps what one api instance recorded, and nothing of the other, when two handle the same event at the same moment', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
     let bothAreCalling: () => void = () => undefined;
     const theOtherIsCallingToo = new Promise<void>((resolve) => (bothAreCalling = resolve));
     let calling = 0;
-    const instance = (): ProcessorSubscription =>
+    const callOutsideService = async (): Promise<void> => {
+      calling += 1;
+      if (calling === 2) {
+        bothAreCalling();
+      }
+      await theOtherIsCallingToo;
+    };
+    const instanceRecordingIn = (stream: string): ProcessorSubscription =>
       processorSubscription(
         events,
-        new FakeProcessor(async () => {
-          calling += 1;
-          if (calling === 2) {
-            bothAreCalling();
-          }
-          await theOtherIsCallingToo;
-        }),
+        new FakeProcessor(['VendorRegistered'], () => [new OpenStorefront(stream)], callOutsideService),
         new PostgresCheckpoint(uow, 'opens-storefronts'),
         { unitOfWork: uow, commands: openingStorefronts(events) },
       );
 
-    const outcomes = await Promise.allSettled([instance().poll(), instance().poll()]);
+    const outcomes = await Promise.allSettled([instanceRecordingIn('one-instance').poll(), instanceRecordingIn('the-other-instance').poll()]);
 
     expect(outcomes.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
-    expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
+    expect([...(await events.load('one-instance')), ...(await events.load('the-other-instance'))].map((e) => e.type)).toEqual(['StorefrontOpened']);
+  });
+
+  it('keeps nothing an earlier command recorded when a later command of the same event fails', async () => {
+    const uow = new PostgresUnitOfWork(pg.pool);
+    const events = new PostgresEventStore(pg.pool, uow);
+    const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
+    await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
+    const opensThenFails = new FakeProcessor(['VendorRegistered'], () => [new OpenStorefront(), new FailToRecord()]);
+
+    await expect(processorSubscription(events, opensThenFails, checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow(
+      'the command failed',
+    );
+
+    expect(await events.load('storefront-v1')).toEqual([]);
+    expect(await checkpoint.read()).toBe(0);
   });
 
   it('needs no second connection: a processor polls to completion on a max-1 pool', async () => {
@@ -154,7 +166,7 @@ describe('What a processor’s commands record, and its position in the event lo
       const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
       await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-      await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
+      await processorSubscription(events, opensAStorefront(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
       expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
       expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -170,7 +182,7 @@ describe('What a processor’s commands record, and its position in the event lo
       const events = new PostgresEventStore(pool, uow);
       await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
       let connectionsBusyWhileWaiting: number | undefined;
-      const waitingOnAnOutsideService = new FakeProcessor(async () => {
+      const waitingOnAnOutsideService = opensAStorefront(async () => {
         await new Promise((resolve) => setTimeout(resolve, 20));
         connectionsBusyWhileWaiting = pool.totalCount - pool.idleCount;
       });
