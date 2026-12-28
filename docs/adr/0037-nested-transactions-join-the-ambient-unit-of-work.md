@@ -94,3 +94,8 @@ Rejected:
 - `rebuild()`'s reset and a hypothetical future caller wrapping it both keep
   the ADR 0036 fencing semantics: joining does not change which transaction
   the CAS conflict aborts.
+
+## Amendment (2026-12-28): ADR 0084
+
+A processor's commands no longer join a transaction of its subscription: there is none around its handler. Each commits
+by itself, and the checkpoint moves after.
