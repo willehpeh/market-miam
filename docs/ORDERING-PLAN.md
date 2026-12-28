@@ -93,11 +93,11 @@ The live client fills in their mentions légales first.
 French platforms must use account tokens. The vendor app sends the prefill from the vendor's browser straight to
 Stripe's API with the publishable key, and only the single-use token reaches our API; the account is created from it.
 Stripe.js is left out: it makes only v1 tokens, which a v2 account refuses (found and decided 2026-12-12). The token carries no acceptance of Stripe's terms: Stripe collects the requirements on our setup, so it
-refuses an acceptance made on the vendor's behalf (`tos_acceptance_on_behalf_not_allowed`, found running Q14), and
+refuses an acceptance made on the vendor's behalf (`tos_acceptance_on_behalf_not_allowed`, found in the sandbox 2026-11-15), and
 the vendor accepts them on Stripe's onboarding page. The account itself is created with the storefront's home as its
 business URL, so Stripe checks the storefront rather than a site the vendor might type, one product description for
 every vendor and the activity code 5811 (caterers), none of them personal data; the support phone is left to
-Stripe's form (decided 2026-12-13); whether Stripe's live review takes a storefront on Market Miam's domain as the business URL, as the sandbox does, is unverified. The token carries the mentions légales' address in parts, a company's as its business address and an individual's as their own, so Stripe asks for none of it (found in the sandbox 2026-12-13), and the Connect Stripe screen names it, with the storefront's link, among what we send. Sending the prefill to Stripe is a line for the vendor-space
+Stripe's form (decided 2026-12-13); whether Stripe's live review takes a storefront on Market Miam's domain as the business URL, as the sandbox does, is unverified: Stripe support's automated reply (2026-12-28) finds the rules to be about the page, not who owns its domain, one page per business, open without a password, showing the business's name, what it sells, its contact details and its refund terms, and gives no guarantee; asked of a person in the same thread, unanswered. The token carries the mentions légales' address in parts, a company's as its business address and an individual's as their own, so Stripe asks for none of it (found in the sandbox 2026-12-13), and the Connect Stripe screen names it, with the storefront's link, among what we send. Sending the prefill to Stripe is a line for the vendor-space
 privacy policy (brief C2). Read
 [Account tokens](https://docs.stripe.com/connect/account-tokens).
 
@@ -113,8 +113,7 @@ légales, publish, Stripe. The live client connects Stripe like any vendor.
 ## Flow
 
 Event-stormed with Stripe Connect first, the timeline agreed as a first pass on 2026-10-24. Step 1, vendor
-onboarding, is decided down to the payment account's events (Q1, 2026-10-31), save the lawyer's Q10 and Stripe
-support's answer on the preview our Connect setup needs (Q14); its build went into ADRs 0066 to 0069 on
+onboarding, is decided down to the payment account's events (Q1, 2026-10-31), save the lawyer's Q10; its build went into ADRs 0066 to 0069 on
 2026-11-15: the context and its contract with Market Days, Stripe's notices, the payment account, and how the
 Stripe adapter is tested. Steps 2 to 6 were stormed at sticky-note level on 2026-10-31, and added to while building.
 
@@ -122,7 +121,7 @@ Events in italics; *whenever X, then Y* is a policy; Stripe's outcomes are recor
 
 | Step | Who | What happens | Stripe's part | Rules, questions |
 |---|---|---|---|---|
-| 1 | Vendor, once | The vendor connects Stripe: *Stripe account connected and able to take payments* (*Step 1: the payment account*, below) | Account onboarding · account status updates | R3, R4, Q10, Q14 |
+| 1 | Vendor, once | The vendor connects Stripe: *Stripe account connected and able to take payments* (*Step 1: the payment account*, below) | Account onboarding · account status updates | R3, R4, Q10 |
 | 2 | Customer · vendor | The customer picks dishes on the storefront and goes to Stripe Checkout: the card is **authorised, not charged**, and *order placed*, card held, comes from Stripe's webhook. Whenever an order arrives for a sold-out dish, or for a closed or ended day, refuse it. The order appears on the vendor's live screen: number, dishes, status, **never the code**. *Online orders paused*, for a set time or until *resumed*, held in Market Days | Checkout | R1 |
 | 3a | Vendor | *Order accepted* → the hold captured → *payment taken*, from Stripe's webhook. Whenever the payment is taken, send the customer their code, to them only: status page and email (*R2 on capture*) | Capture the hold | R2, Q5 |
 | 3b | Vendor · customer · clock | *Order refused*, *cancelled by the customer*, or *no answer within 15 minutes*, capped at the day's end time: the hold is cancelled, nothing charged, the customer emailed; *hold released*, from Stripe's webhook. Whenever the payment account is disabled, refuse its held orders | Cancel the hold | R1, R2, R4 |
@@ -246,7 +245,7 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
 | Direct charges | The vendor is merchant of record. Stripe's August 2026 block on direct charges covers legacy Express and Custom accounts only |
 | Stripe collects fees | The vendor pays every Stripe fee on their payments: 1.5% + 0.25 € per standard EEA card, 2.8% + 0.25 € premium, 20 € per dispute, Radar, 3D Secure. Market Miam pays no Connect fees |
 | Stripe covers losses | Market Miam carries no loss. We can't pause a vendor's payments or payouts, or debit them |
-| Express Dashboard | Decided 2026-10-30. Our branding and a simpler screen than Stripe's full Dashboard. With Stripe covering losses it is in public preview: account creation, and only that call, sends `Stripe-Version: 2026-10-28.preview` (Q14). Vendors reach it through a single-use login link from our app, then a code Stripe texts or emails them. We set Radar rules from our dashboard, and both of us see what Radar blocked |
+| Express Dashboard | Decided 2026-10-30. Our branding and a simpler screen than Stripe's full Dashboard. With Stripe covering losses it reached general release in `2026-11-18.endive` (Stripe support's automated reply, 2026-12-28; the sandbox creates such an account on that version, tried the same day); account creation, and only that call, still sends `Stripe-Version: 2026-10-28.preview`, until the adapter moves to the release. Vendors reach it through a single-use login link from our app, then a code Stripe texts or emails them. We set Radar rules from our dashboard, and both of us see what Radar blocked |
 | Payouts | First payout 7 to 14 days after the first payment, then 3 business days after each capture. Tell vendors before their first market with ordering |
 
 - Fees and losses are set when the account is created and can't change. A vendor's existing Stripe account can't
@@ -257,17 +256,16 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
   [Fee behaviour](https://docs.stripe.com/connect/direct-charges-fee-payer-behavior),
   [Pricing](https://stripe.com/fr/pricing), [Connect pricing](https://stripe.com/fr/connect/pricing),
   [Payouts](https://docs.stripe.com/payouts).
-- **Sandbox, 2026-11-15**, from our French platform's sandbox, each account created from an account token (Q14).
+- **Sandbox, 2026-11-15**, from our French platform's sandbox, each account created from an account token.
   The general release, `2026-10-28.endive`, refuses Express with Stripe collecting fees and covering losses, with
   `account_controller_unsupported_configuration`, which Stripe's reference ties to the preview being off;
   `2026-10-28.preview` accepts it. The general release reads the account back and makes its onboarding link, so
   only the create call needs the preview. The full Dashboard with Stripe collecting fees and covering losses is
   accepted on the general release. An account's dashboard can't change once set, so every account keeps the setup
   it was created with.
-- **We build on Express** (decided 2026-11-15). If Stripe ends the preview, new accounts start on the full
-  Dashboard, one value in the adapter, and *Open my Stripe* becomes a link to Stripe's Dashboard, which has no
-  login links. What becomes of accounts already on Express goes to Stripe support (Q14) before the live client's
-  first live account; if the answer is unclear, that account starts on the full Dashboard. Read
+- **We build on Express** (decided 2026-11-15). The setup left its preview for general release in
+  `2026-11-18.endive`, so nothing suggests accounts already on Express change, and the live client's account starts on
+  Express (2026-12-28). Read
   [Release phases](https://docs.stripe.com/release-phases).
 
 ## Engineering
@@ -528,27 +526,22 @@ the brief.
   and sends no event; cancelling the hold sent `payment_intent.canceled` alone (2026-11-15). A hold left 7 days sends
   both expiry events, read 2026-11-22: each of the two placed on 2026-11-15 sent `charge.expired`, then
   `payment_intent.canceled` with `cancellation_reason` `expired`, at its `capture_before` to the second, and nothing
-  before. The expired charge still reads `succeeded`, uncaptured, so a charge's status never means paid. Then Stripe
-  support: can a valid hold still be refused at capture, and what reports it? If nothing does, the processor records
-  the failure itself, an exception to R2; until then, a refused capture fails, is set aside
-  after seven tries and alerts the operator, who runs it again or dismisses it (ADR 0082, 2026-12-27). The same message asks Q14's question, and whether an object fetched just
-  after a thin event is sure to show that event's change (ADR 0067), and whether a connected account on the full
-  Dashboard can edit a payment's metadata (*Flow*, *2, identity*). Read
+  before. The expired charge still reads `succeeded`, uncaptured, so a charge's status never means paid. Stripe
+  support's automated reply (2026-12-28), from the docs alone: no page describes a plain capture, within the
+  authorised amount, refused on a hold that is still valid; a capture asking for more is a new authorisation the
+  issuer can decline with `card_declined`; either way the call's error is the only signal, with no event, and
+  `charge.captured` is sent for a capture that succeeds only. Asked of a person in the same thread, unanswered: can a
+  valid hold still be refused at capture, and for which reasons? If it can, the processor records the failure itself,
+  an exception to R2; until then, a refused capture fails, is set aside after seven tries and alerts the operator, who
+  runs it again or dismisses it (ADR 0082, 2026-12-27). A connected account on the full Dashboard can edit a payment's
+  metadata by API with its own key, the payment being its own object; whether the Dashboard's screen offers it is not
+  documented (same reply; *Flow*, *2, identity*). Read
   [Place a hold](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method),
   [Event types](https://docs.stripe.com/api/events/types), [Testing](https://docs.stripe.com/testing).
 - **Q7** (*Decide*; step 4). Code attempts before a lockout, and how long the lockout lasts.
 - **Q10** (*Lawyer*; step 1, brief B3). DAC7: is Market Miam a platform when each storefront is one vendor's own
   shop? If yes, an EI's date of birth and tax number are owed, and asking for them before the Stripe account is
   created lets R3 prefill them.
-- **Q14** (*Check*; step 1). What becomes of accounts on the Express Dashboard with Stripe covering losses if Stripe
-  changes or ends that preview, and is it headed for general release? The sandbox answered the rest on 2026-11-15:
-  only `2026-10-28.preview` creates such an account, and its dashboard can't change afterwards (*Connect setup*).
-  Ask Stripe support in the same message as Q5's question. Needed before the live client's first live account; if
-  the answer is unclear, that account starts on the full Dashboard. The sandbox refuses a hold on an account whose
-  card payments aren't active yet, as R4 does; our own fake tests the gate all the same. Read
-  [Risk and liability](https://docs.stripe.com/connect/risk-management),
-  [Release phases](https://docs.stripe.com/release-phases),
-  [Capabilities](https://docs.stripe.com/connect/account-capabilities?accounts-namespace=v2).
 
 ## Order of work
 

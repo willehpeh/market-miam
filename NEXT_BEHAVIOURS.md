@@ -32,10 +32,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
-3. Stripe — one support message, written and ready to paste (`docs/STRIPE-SUPPORT-MESSAGE.md`), five questions: a
-   valid hold refused at capture (Q5); an object fetched just after a thin event (ADR 0067); Express accounts if
-   their preview ends, before the first live account (Q14); the live review taking a storefront on Market Miam's
-   domain as the business URL (plan, R3); a vendor on the full Dashboard editing a payment's metadata (plan, Q5)
+3. Stripe — a person's answer to two questions the automated reply of 2026-12-28 left to the docs' silence, asked in
+   the same thread (`docs/STRIPE-SUPPORT-MESSAGE.md`): a valid hold refused at capture (Q5); the live review taking a
+   storefront on Market Miam's domain as the business URL (plan, R3). Neither blocks the swap: a refused capture is
+   already set aside and alerts the operator, and the live client's own onboarding tests the URL
 4. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
    from the vendor app (plan, R4)
@@ -62,11 +62,15 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     stale hash in words of its own — when the lawyer answers A1
 11. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-12. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+12. account creation moved from `2026-10-28.preview` to the general release that takes the Express setup,
+    `2026-11-18.endive`, before the first live account: the sandbox contract passes on it (tried 2026-12-28, not
+    committed); `FakeStripe` refuses any version but the preview, so its rule changes first; whether the preview
+    version works on a live account was never checked
+13. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
     the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
     connections from outside its allowlist
-13. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+14. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
@@ -281,7 +285,7 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 * a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe answers
   Q5, since the sandbox can't refuse one
 * today's absence closing the day for orders, or refused for closing it — when a screen can declare one
-* a checkout without our order ID going quiet and logged — if Q14 moves vendors to the full Dashboard
+* a checkout without our order ID going quiet and logged — if vendors ever move to the full Dashboard
 * which of closed and ended wins — while only the customer's message differs
 * the day's totals by VAT rate, with the monthly and annual closings and the publisher's attestation (Legal → Cash
   register) — when the first VAT-registered vendor takes orders, the accountant having answered K6 and K8; the live
