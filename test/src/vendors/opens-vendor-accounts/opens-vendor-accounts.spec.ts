@@ -16,6 +16,7 @@ import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { TestInviteVendor } from '../invite-vendor/test-data';
 import { vendorAccountOpened, vendorErased, vendorInvited, vendorStream } from '../vendor-events';
+import { processorContract } from '../../processor.contract';
 import { processorSubscription } from '../../processor-subscription';
 
 const NOW = '2026-11-11T09:00:05.000Z';
@@ -61,6 +62,12 @@ describe('Opens Vendor Accounts', () => {
       new InMemoryCheckpoint('opens-vendor-accounts'),
     ).poll();
   }
+
+  processorContract('opens-vendor-accounts', {
+    store: () => store,
+    processor: () => new OpensVendorAccounts(vendors(), accounts, commands(), clockAt('2026-11-11', NOW)),
+    examples: { VendorInvited: () => given(TestInviteVendor.valid()) },
+  });
 
   it('opens an account for an invited vendor', async () => {
     const invitation = TestInviteVendor.valid();
