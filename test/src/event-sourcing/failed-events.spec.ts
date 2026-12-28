@@ -1,15 +1,20 @@
+import { Command } from '@nestjs/cqrs';
 import {
+  CheckpointedProcessor,
   DomainEvent,
   InMemoryCheckpoint,
   InMemoryEventStore,
   InMemoryFailedEvents,
   Outages,
+  Processor,
   ProcessorSubscription,
+  StoredEvent,
   Subscription,
   Tries,
 } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { clockAt } from '../clock-at';
+import { FakeCommandGateway } from '../fake-command-gateway';
 import { FakeEventHandler } from './fake-event-handler';
 
 class PaymentsUnreachableError extends Error {}
@@ -108,6 +113,47 @@ describe('A processor whose handler fails on an event', () => {
         error: { type: 'CaptureRefusedError', code: 'card_declined' },
       },
     ]);
+  });
+});
+
+class RecordCapture extends Command<void> {
+  constructor(readonly customer: string) {
+    super();
+  }
+}
+
+@CheckpointedProcessor('captures-payments')
+class FakeProcessor implements Processor {
+  eventTypes(): string[] {
+    return ['OrderAccepted'];
+  }
+
+  process(event: StoredEvent): Promise<Command<unknown>[]> {
+    return Promise.resolve([new RecordCapture(event.streamId)]);
+  }
+}
+
+describe('A processor whose command fails for an event', () => {
+  it("sets aside an event whose command fails seven times, and sends the next vendor's command", async () => {
+    const store = new InMemoryEventStore();
+    const failedEvents = new InMemoryFailedEvents();
+    const capturesRecorded: string[] = [];
+    const commands = new FakeCommandGateway().handling(RecordCapture, {
+      execute: ({ customer }) => (customer === 'marie' ? Promise.reject(new CaptureRefusedError()) : Promise.resolve(void capturesRecorded.push(customer))),
+    });
+    const processor = new ProcessorSubscription(store, new FakeProcessor(), new InMemoryCheckpoint('captures-payments'), {
+      tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: clockAt('2026-12-27') }),
+      failedEvents,
+      commands,
+    });
+    await store.append('marie', [orderAccepted()], 0);
+    await store.append('paul', [orderAccepted()], 0);
+
+    await poll(processor, 7);
+
+    const [maries] = await store.load('marie');
+    expect(failedEvents.positions()).toEqual([maries.globalPosition]);
+    expect(capturesRecorded).toEqual(['paul']);
   });
 });
 
