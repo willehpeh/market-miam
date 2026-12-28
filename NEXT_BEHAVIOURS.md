@@ -57,7 +57,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
 9. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-10. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+10. the customers' privacy policy on the storefront, built provisional now (`docs/CUSTOMER-PRIVACY-POLICY-SPECS.md`), final once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
 11. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
