@@ -19,6 +19,8 @@ import { RefundMadeEmail } from './refund-made-email';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
+const PRIVACY_POLICY = 'https://chez-marie.marketmiam.test/confidentialite';
+
 const CHEZ_MARIE = new Stall('Chez Marie', 'Marché de Belleville', new Subdomain('chez-marie'), new Email('contact@chezmarie.test'));
 
 const BELLEVILLE = VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'belleville', date: '2026-11-21' });
@@ -30,7 +32,7 @@ const orderEmail = (orderId = 'order-id', stall = CHEZ_MARIE): OrderEmail =>
     stall,
     BELLEVILLE,
     new Url(`https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/${orderId}`),
-    new Url('https://chez-marie.marketmiam.test/confidentialite'),
+    new Url(PRIVACY_POLICY),
   );
 
 const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
@@ -170,6 +172,23 @@ describe('BrevoCustomerEmails on FakeBrevo', () => {
     await send(emails, 're_second');
 
     expect(brevo.sent()).toHaveLength(2);
+  });
+
+  it.each([
+    { kind: 'order-received', send: (emails: BrevoCustomerEmails) => emails.orderReceived(orderReceived()) },
+    { kind: 'order-ended', send: (emails: BrevoCustomerEmails) => emails.orderEnded(orderEnded()) },
+    { kind: 'order-paid', send: (emails: BrevoCustomerEmails) => emails.orderPaid(orderPaid()) },
+    { kind: 'order-handed-over-without-code', send: (emails: BrevoCustomerEmails) => emails.orderHandedOverWithoutCode(new OrderHandedOverWithoutCode(orderEmail())) },
+    { kind: 'order-left-uncollected', send: (emails: BrevoCustomerEmails) => emails.orderLeftUncollected(new OrderLeftUncollected(orderEmail())) },
+    { kind: 'order-refunded', send: (emails: BrevoCustomerEmails) => emails.orderRefunded(orderRefunded()) },
+    { kind: 'refund-made', send: (emails: BrevoCustomerEmails) => emails.refundMade(refundMade()) },
+    { kind: 'receipt-issued', send: (emails: BrevoCustomerEmails) => emails.receiptIssued(receiptIssued()) },
+  ])("leads the customer from the $kind email to the stall's privacy policy, as a link and in plain text", async ({ send }) => {
+    await send(emails);
+
+    const [{ textContent, htmlContent }] = brevo.sent();
+    expect(textContent).toContain(PRIVACY_POLICY);
+    expect(htmlContent).toContain(`href="${PRIVACY_POLICY}"`);
   });
 
   it('gives no reply address for a stall with none', async () => {
