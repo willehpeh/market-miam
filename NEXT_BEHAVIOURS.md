@@ -32,9 +32,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
-3. Stripe — one support message, ready to send (plan, *Open*): a valid hold refused at capture (Q5); an object fetched
-   just after a thin event (ADR 0067); Express accounts if their preview ends, before the first live account (Q14);
-   the live review taking a storefront on Market Miam's domain as the business URL (plan, R3)
+3. Stripe — one support message, written and ready to paste (`docs/STRIPE-SUPPORT-MESSAGE.md`), five questions: a
+   valid hold refused at capture (Q5); an object fetched just after a thin event (ADR 0067); Express accounts if
+   their preview ends, before the first live account (Q14); the live review taking a storefront on Market Miam's
+   domain as the business URL (plan, R3); a vendor on the full Dashboard editing a payment's metadata (plan, Q5)
 4. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
    from the vendor app (plan, R4)
