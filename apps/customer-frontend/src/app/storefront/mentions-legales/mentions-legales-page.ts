@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { NotFound } from '../../core/not-found';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
@@ -16,11 +17,11 @@ const RENDER = {
   telephone: '+1 415 319 8186',
 };
 
-// The éditeur block (LCEN art. 6-III-1 and 19), then policy B (docs/MENTIONS-LEGALES-PLAN.md).
+// The éditeur block (LCEN art. 6-III-1 and 19).
 @Component({
   selector: 'app-mentions-legales-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader, NotFound],
+  imports: [BackToStorefrontHeader, NotFound, RouterLink],
   template: `
     @if (storefront(); as storefront) {
       @if (storefront.editeur; as editeur) {
@@ -66,76 +67,10 @@ const RENDER = {
             {{ render.telephone }}.
           </p>
 
-          <h1 class="second text-2xl font-bold tracking-tight text-ink">Confidentialité</h1>
-
-          <h2>Qui fait quoi</h2>
+          <h2>Confidentialité</h2>
           <p>
-            Cette vitrine est éditée par {{ editeur.legalName }}, qui en rédige le contenu. Elle fonctionne sur Market
-            Miam, qui l'héberge et traite les quelques données techniques décrites ci-dessous. Responsable de ce
-            traitement : William Alexander (Market Miam), 95 avenue de Verdun, 93230 Romainville,
-            <a href="mailto:contact@marketmiam.fr">contact&#64;marketmiam.fr</a>.
-          </p>
-
-          <h2>Ce que nous collectons</h2>
-          <p>
-            Rien de ce que vous tapez, puisque la vitrine ne contient ni compte, ni formulaire, ni commande en ligne.
-            Afficher la page suffit cependant à transmettre votre adresse IP et les informations habituelles de votre
-            navigateur :
-          </p>
-          <div class="overflow-x-auto">
-            <table>
-              <thead>
-                <tr><th>Prestataire</th><th>Pourquoi</th><th>Où</th></tr>
-              </thead>
-              <tbody>
-                <tr><td>Render Services, Inc. (États-Unis)</td><td>Afficher la page</td><td>Serveurs à Francfort (UE) ; société américaine</td></tr>
-                <tr><td>Cloudinary Inc. (États-Unis)</td><td>Afficher les photos</td><td>États-Unis</td></tr>
-                <tr>
-                  <td>Hound Technology, Inc. — Honeycomb (États-Unis)</td>
-                  <td>Diagnostiquer les pannes, quand la page s'actualise d'elle-même pendant un marché</td>
-                  <td>États-Unis</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Ces données servent uniquement à vous envoyer la page, à la protéger contre les abus et à diagnostiquer les
-            pannes. Base légale : intérêt légitime. Elles sont conservées 7 jours chez Render, 60 jours chez Honeycomb, et
-            jusqu'à un an chez Cloudinary (90 jours en ligne, puis en archive), et leur transfert hors de l'UE est encadré
-            par le Data Privacy Framework UE–États-Unis, et à défaut par les clauses contractuelles types de la Commission
-            européenne.
-          </p>
-          <p>
-            Une copie de ces garanties est disponible sur demande à
-            <a href="mailto:contact@marketmiam.fr">contact&#64;marketmiam.fr</a>.
-          </p>
-          <p>
-            Les polices de caractères et les icônes sont servies par le site lui-même : aucun autre service tiers n'est
-            contacté.
-          </p>
-
-          <h2>Cookies</h2>
-          <p>Aucun. Il n'y a pas de mesure d'audience, pas de publicité, et donc pas de bandeau de consentement.</p>
-          <p>
-            Votre panier est gardé par votre navigateur, dans l'onglet ouvert (stockage de session), pour que vous le
-            retrouviez d'une page à l'autre et au retour du paiement. Il ne contient que les plats choisis et leurs
-            quantités, ne quitte votre navigateur que lorsque vous commandez, et disparaît à la fermeture de l'onglet.
-            Nécessaire au panier, ce stockage ne demande pas de consentement.
-          </p>
-
-          <h2>Si vous appelez le traiteur</h2>
-          <p>
-            Le numéro affiché est celui de {{ editeur.legalName }}. Ce que vous échangez par téléphone, commande
-            comprise, relève de {{ editeur.legalName }} et non de Market Miam.
-          </p>
-
-          <h2>Vos droits</h2>
-          <p>
-            Accès, rectification, effacement, limitation, opposition : écrivez à
-            <a href="mailto:contact@marketmiam.fr">contact&#64;marketmiam.fr</a>, réponse sous un mois. Comme nous ne
-            connaissons de vous qu'une adresse IP, nous aurons sans doute besoin de la date et de l'heure de votre
-            visite pour vous retrouver. Réclamation possible auprès de la CNIL
-            (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).
+            Ce que deviennent vos données quand vous consultez cette vitrine ou y commandez :
+            <a routerLink="/confidentialite" queryParamsHandling="preserve">politique de confidentialité</a>.
           </p>
         </div>
 
@@ -146,11 +81,7 @@ const RENDER = {
   `,
   styles: `
     .legal h2 { margin-top: 1.5rem; font-weight: 700; color: var(--color-ink); }
-    .legal h1.second { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--color-line); }
     .legal a { color: var(--color-brand); }
-    .legal table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
-    .legal th, .legal td { text-align: left; vertical-align: top; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--color-line); }
-    .legal th { color: var(--color-ink); }
   `,
 })
 export class MentionsLegalesPage {
