@@ -58,6 +58,7 @@ export { CheckpointConflictError } from './domain/checkpoint-conflict.error';
 export { LineageNotOpenError } from './domain/lineage-not-open.error';
 export { InMemoryCheckpoint } from './adapters/in-memory/in-memory.checkpoint';
 export { InMemoryCheckpoints } from './adapters/in-memory/in-memory.checkpoints';
+export { InMemoryUnitOfWork } from './adapters/in-memory/in-memory.unit-of-work';
 export { ProcessorSubscription } from './adapters/processor.subscription';
 export { ProjectionSubscription } from './adapters/projection.subscription';
 export { Tries } from './domain/tries';
