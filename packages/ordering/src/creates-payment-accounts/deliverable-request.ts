@@ -1,3 +1,4 @@
+import { Command } from '@nestjs/cqrs';
 import { Url } from '@market-miam/common';
 import { PaymentAccounts, StartedRegistration } from '../payment-accounts';
 import { PaymentAccountRequest } from './payment-account-request';
@@ -11,9 +12,8 @@ export class DeliverableRequest implements PaymentAccountRequest {
     private readonly failures: RegistrationFailures,
   ) {}
 
-  async send(): Promise<void> {
-    if ((await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome })) === 'refused') {
-      await this.failures.record(this.started);
-    }
+  async send(): Promise<Command<unknown>[]> {
+    const outcome = await this.accounts.createFor({ ...this.started, businessUrl: this.storefrontHome });
+    return outcome === 'refused' ? [this.failures.failureOf(this.started)] : [];
   }
 }

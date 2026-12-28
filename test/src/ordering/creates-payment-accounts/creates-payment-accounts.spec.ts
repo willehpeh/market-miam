@@ -51,23 +51,15 @@ describe('Creates Payment Accounts', () => {
     await new StartPaymentAccountRegistrationHandler(merchants, storefronts).execute(registration);
   }
 
-  function processor(accounts: PaymentAccounts): CreatesPaymentAccounts {
-    const commands = new FakeCommandGateway().handling(
-      FailPaymentAccountRegistration,
-      new FailPaymentAccountRegistrationHandler(merchants),
-    );
-    return new CreatesPaymentAccounts(
-      new InMemoryPaymentAccountRequests(
-        storefronts,
-        new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
-        accounts,
-        new RegistrationFailures(commands, clockAt('2026-11-16', NOW)),
-      ),
-    );
-  }
-
   function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
-    return processorSubscription(store, processor(accounts), new InMemoryCheckpoint('creates-payment-accounts'));
+    const commands = new FakeCommandGateway().handling(FailPaymentAccountRegistration, new FailPaymentAccountRegistrationHandler(merchants));
+    const requests = new InMemoryPaymentAccountRequests(
+      storefronts,
+      new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
+      accounts,
+      new RegistrationFailures(clockAt('2026-11-16', NOW)),
+    );
+    return processorSubscription(store, new CreatesPaymentAccounts(requests), new InMemoryCheckpoint('creates-payment-accounts'), { commands });
   }
 
   it('creates the payment account for a started registration', async () => {
