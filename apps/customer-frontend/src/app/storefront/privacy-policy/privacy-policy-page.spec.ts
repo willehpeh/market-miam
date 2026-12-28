@@ -1,4 +1,3 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FakePageStatus } from '../../core/fake.page-status';
@@ -7,9 +6,7 @@ import { Editeur } from '../customer-storefront';
 import { FakeStorefrontFacade } from '../fake.storefront.facade';
 import { StorefrontFacade } from '../storefront.facade';
 import { StorefrontViewModel } from '../storefront-view-model';
-
-@Component({ selector: 'app-privacy-policy-page', changeDetection: ChangeDetectionStrategy.OnPush, template: '' })
-class PrivacyPolicyPage {}
+import { PrivacyPolicyPage } from './privacy-policy-page';
 
 const MARIE: Editeur = {
   legalName: 'Marie Dupont',
