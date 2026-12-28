@@ -141,6 +141,9 @@ type AccountLinkRequest = {
   use_case: { type: 'account_onboarding'; account_onboarding: { return_url: string; refresh_url?: string } };
 };
 
+const EXPRESS_PREVIEW = '2026-10-28.preview';
+const EXPRESS_RELEASE = '2026-11-18.endive';
+
 export class FakeStripe {
   readonly accounts: FakeStripeAccount[] = [];
   private readonly pages = new Map<string, FakePage>();
@@ -160,6 +163,7 @@ export class FakeStripe {
   private keyLacksPermission = false;
   private delayMs = 0;
   private tokensExpired = false;
+  private previewEnded = false;
   private readonly expiredTokens = new Set<string>();
   private readonly accountsWithoutAccess = new Set<string>();
   private delivery?: StripeDelivery;
@@ -243,6 +247,10 @@ export class FakeStripe {
 
   comeBack(): void {
     this.everyCallAnswered = undefined;
+  }
+
+  endThePreview(): void {
+    this.previewEnded = true;
   }
 
   expireTokens(): void {
@@ -398,8 +406,12 @@ export class FakeStripe {
       if (replied) {
         return send(res, replied.status, replied.body);
       }
-      if (req.headers['stripe-version'] !== '2026-10-28.preview') {
-        return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is in preview.' } });
+      const version = String(req.headers['stripe-version']);
+      if (this.previewEnded && version === EXPRESS_PREVIEW) {
+        return send(res, 400, { error: { message: `Invalid Stripe API version: ${version}.` } });
+      }
+      if (version !== EXPRESS_PREVIEW && version !== EXPRESS_RELEASE) {
+        return send(res, 400, { error: { code: 'account_controller_unsupported_configuration', message: 'The Express Dashboard with Stripe collecting fees and covering losses is released from 2026-11-18.endive.' } });
       }
       const { account_token, metadata, defaults, configuration } = JSON.parse(await bodyOf(req)) as AccountCreation;
       if (this.expiredTokens.has(account_token)) {
