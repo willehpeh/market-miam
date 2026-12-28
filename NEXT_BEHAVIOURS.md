@@ -10,10 +10,10 @@ leaves a short note for the next session, deleted once read.
 
 ## Where we stand
 
-As of 2026-12-27. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
+As of 2026-12-28. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
 urgent blocks it, or loses money or data once it happens. An item is cited by its name, since numbers move.
 
-* next: the messages below sent, and *Outside calls no longer able to starve the api's connections* built
+* next: the messages below sent, and *Outside calls no longer holding a database connection* built
   (`docs/ORDERING-PLAN.md`, ADRs 0066–0083)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (*the swap to live keys*); assigning a subdomain is live once `api` and `admin-frontend`
@@ -42,9 +42,12 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. Outside calls no longer able to starve the api's connections: eleven processors call Stripe, Brevo or Auth0 inside
-   their transaction, on a pool of ten (found 2026-12-26, read from the code). Proposed: a pool of the subscriptions'
-   own
+5. Outside calls no longer holding a database connection: eleven processors call Stripe, Brevo or Auth0 inside their
+   transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
+   from the code). Seven only call and write nothing (the capture, the release, the two refunds, the three emails):
+   their handler runs outside the transaction, which then only moves the checkpoint. No rollback could undo the call,
+   so a failure repeats it as today. Replaces a pool of the subscriptions' own, which this makes needless (decided
+   2026-12-28)
 
 **Last, just before the swap**
 
@@ -91,11 +94,10 @@ No account takes live payments before the vendor's CGV page and the customers' p
    event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
 4. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
    until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-5. outside calls made before the transaction, not inside it: eleven processors call Stripe, Brevo or Auth0 while
-   `PollingSubscription` keeps their transaction open and a connection taken, though no rollback can undo the call.
-   Each split in two, the call first, then a short transaction for its result and the checkpoint; a failure between
-   the two repeats the call, as today, so each needs its idempotency key (found 2026-12-26). After the subscriptions'
-   own pool
+5. the four processors that call an outside service and then send a command (opening and closing vendor accounts,
+   creating and checking payment accounts): the call first, then one short transaction for the command and the
+   checkpoint, so each handler in two parts; a failure between the two repeats the call, so each needs its
+   idempotency key (found 2026-12-26). After *Outside calls no longer holding a database connection*
 6. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
    emails an order, and the collection codes past it come late or never. Starter's 5,000 a month is about 1,250 orders
    with no daily limit (Brevo's help pages, 2026-12-26). Before a second vendor, or a day likely to pass 50 orders
