@@ -1,15 +1,17 @@
 import { Command } from '@nestjs/cqrs';
+import { Clock } from '@market-miam/common';
+import { FailPaymentAccountRegistration } from '../fail-payment-account-registration';
 import { PaymentAccountRequest } from './payment-account-request';
-import { RegistrationFailures } from './registration-failures';
 import { StartedRegistration } from '../payment-accounts';
 
 export class UndeliverableRequest implements PaymentAccountRequest {
   constructor(
     private readonly started: StartedRegistration,
-    private readonly failures: RegistrationFailures,
+    private readonly clock: Clock,
   ) {}
 
-  send(): Promise<Command<unknown>[]> {
-    return Promise.resolve([this.failures.failureOf(this.started)]);
+  deliver(): Promise<Command<unknown>[]> {
+    const { vendorId, registrationId } = this.started;
+    return Promise.resolve([new FailPaymentAccountRegistration(vendorId, registrationId.value(), this.clock.now().value())]);
   }
 }
