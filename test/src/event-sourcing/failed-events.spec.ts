@@ -1,5 +1,7 @@
 import { Command } from '@nestjs/cqrs';
 import {
+  Checkpoint,
+  CheckpointConflictError,
   CheckpointedProcessor,
   DomainEvent,
   InMemoryCheckpoint,
@@ -133,6 +135,20 @@ class FakeProcessor implements Processor {
   }
 }
 
+class StubCheckpoint implements Checkpoint {
+  read(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
+  advance(from: number): Promise<void> {
+    return Promise.reject(new CheckpointConflictError('captures-payments', from));
+  }
+
+  reset(): Promise<void> {
+    return Promise.resolve();
+  }
+}
+
 describe('A processor whose command fails for an event', () => {
   it("sets aside an event whose command fails seven times, and sends the next vendor's command", async () => {
     const store = new InMemoryEventStore();
@@ -154,6 +170,24 @@ describe('A processor whose command fails for an event', () => {
     const [maries] = await store.load('marie');
     expect(failedEvents.positions()).toEqual([maries.globalPosition]);
     expect(capturesRecorded).toEqual(['paul']);
+  });
+});
+
+describe('A processor that finds another api instance has already handled its event', () => {
+  it('counts no failed try and sets nothing aside, however many times it happens', async () => {
+    const store = new InMemoryEventStore();
+    const failedEvents = new InMemoryFailedEvents();
+    const commands = new FakeCommandGateway().handling(RecordCapture, { execute: () => Promise.resolve() });
+    const alwaysSecond = new ProcessorSubscription(store, new FakeProcessor(), new StubCheckpoint(), {
+      tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: clockAt('2026-12-27') }),
+      failedEvents,
+      commands,
+    });
+    await store.append('marie', [orderAccepted()], 0);
+
+    await poll(alwaysSecond, 8);
+
+    expect(failedEvents.positions()).toEqual([]);
   });
 });
 
