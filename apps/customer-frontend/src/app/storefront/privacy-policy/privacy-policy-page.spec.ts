@@ -67,4 +67,17 @@ describe('PrivacyPolicyPage', () => {
     expect(page.textContent).toContain(vendor.legalName);
     expect(addressesToWriteTo(page)).toEqual(expect.arrayContaining([`mailto:${vendor.contactEmail}`, 'mailto:contact@marketmiam.fr']));
   });
+
+  it('answers the page as not found while the vendor has given no legal identity, there being no one to name', () => {
+    const page = render(published('Chez Marie', null));
+
+    expect(status.saidNotFound()).toBe(true);
+    expect(page.querySelector('article')).toBeNull();
+  });
+
+  it('answers the page as found once the vendor has given their legal identity', () => {
+    render(published('Chez Marie', MARIE));
+
+    expect(status.saidNotFound()).toBe(false);
+  });
 });
