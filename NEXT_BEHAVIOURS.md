@@ -57,18 +57,15 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-10. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
-    article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
-    database
-11. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+10. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-12. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+11. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-13. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+12. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
     the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
     connections from outside its allowlist
-14. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+13. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
@@ -151,6 +148,29 @@ No account takes live payments before the vendor's CGV page and the customers' p
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
+
+26. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+    2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
+    - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
+      back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
+    - the record outside the database is Auth0: an erasure deletes the vendor's user there and a restore does not
+      bring it back. Rejected: a register by hand, a record written by the api, Honeycomb's traces
+    - built, not a procedure by hand: a section on the admin dashboard, *Vendors with no Auth0 account*, always shown
+      and saying so when empty, each row the vendor's ID, its subdomain if any, and *Erase*. Never an automatic
+      erasure: a wrong answer from Auth0 would erase every vendor
+    - listed: every vendor whose account the log says was opened, not erased, with no Auth0 account, from a new view
+      of vendor IDs. Rejected: only vendors holding a subdomain, which misses one erased before it had a storefront
+    - Auth0 not answering: the section says it could not be read and shows no rows
+    - a short `docs/RESTORE-PROCEDURE.md` for the erasures only, naming what it leaves out: orders and payments made
+      after the restore point that Stripe holds and the log does not, and Cloudinary's photos, a backlog item then
+    - specs proposed: in `test`, of two vendors with an opened account the one with no account at the provider is
+      listed; an erased vendor is not; an invited one whose account is not opened is not; a listed vendor comes with
+      its subdomain; the provider not answering fails the read. The vendor accounts' contract gains "which vendors
+      hold an account", on the fake and on Auth0's adapter, past one page of users. The view's store, in memory and on
+      Postgres, rebuilt. The api: the operator's route, refused to others; Auth0 unreachable answered as the account
+      list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
+      section always shown; a row and its *Erase*; the unreadable state
+    - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
 
 ## Nice to have
 
