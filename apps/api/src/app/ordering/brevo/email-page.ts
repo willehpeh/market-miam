@@ -51,16 +51,29 @@ export class CodeBlock implements EmailBlock {
   }
 }
 
+export class PrivacyFootnote implements EmailBlock {
+  constructor(private readonly policy: string) {}
+
+  text(): string {
+    return `Ce que deviennent vos données : ${this.policy}`;
+  }
+
+  html(): string {
+    return SafeHtml.of`<tr><td style="font-size:14px;line-height:1.5;color:#6b625b;padding-top:12px;">Ce que deviennent vos données : <a href="${this.policy}" style="color:#6b625b;">politique de confidentialité</a></td></tr>`;
+  }
+}
+
 export class EmailPage {
   constructor(
     private readonly title: string,
     private readonly blocks: EmailBlock[],
     private readonly action: string,
     private readonly link: string,
+    private readonly footnotes: EmailBlock[] = [],
   ) {}
 
   text(): string {
-    return [...this.blocks.map((block) => block.text()), '', `${this.action} : ${this.link}`].join('\n');
+    return [...this.blocks.map((block) => block.text()), '', `${this.action} : ${this.link}`, ...this.footnotes.map((footnote) => footnote.text())].join('\n');
   }
 
   html(): string {
@@ -78,9 +91,16 @@ export class EmailPage {
   }
 
   private bottom(): string {
+    return [this.actionRows(), ...this.footnotes.map((footnote) => footnote.html()), this.end()].join('\n');
+  }
+
+  private actionRows(): string {
     return SafeHtml.of`<tr><td style="padding-top:12px;"><a href="${this.link}" style="display:inline-block;background:#c0562f;color:#ffffff;text-decoration:none;font-size:17px;font-weight:bold;padding:14px 24px;border-radius:999px;">${this.action}</a></td></tr>
-<tr><td style="font-size:14px;line-height:1.5;color:#6b625b;padding-top:24px;">Ou ouvrez ce lien : ${this.link}</td></tr>
-</table>
+<tr><td style="font-size:14px;line-height:1.5;color:#6b625b;padding-top:24px;">Ou ouvrez ce lien : ${this.link}</td></tr>`;
+  }
+
+  private end(): string {
+    return `</table>
 </td></tr>
 </table>
 </body>

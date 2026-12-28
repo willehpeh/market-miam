@@ -1,7 +1,7 @@
 import { OrderEmailSnapshot } from '@market-miam/ordering';
 import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
-import { EmailPage, Paragraph } from './email-page';
+import { EmailPage, Paragraph, PrivacyFootnote } from './email-page';
 
 export class OrderLeftUncollectedEmail implements EmailWords {
   private readonly page: EmailPage;
@@ -16,6 +16,7 @@ export class OrderLeftUncollectedEmail implements EmailWords {
       ],
       'Voir ma commande',
       statusPage,
+      [new PrivacyFootnote(leftUncollected.privacyPolicy)],
     );
   }
 

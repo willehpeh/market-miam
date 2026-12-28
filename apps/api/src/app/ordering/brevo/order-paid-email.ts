@@ -1,7 +1,7 @@
 import { OrderPaidSnapshot } from '@market-miam/ordering';
 import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
-import { CodeBlock, EmailPage, Paragraph } from './email-page';
+import { CodeBlock, EmailPage, Paragraph, PrivacyFootnote } from './email-page';
 
 export class OrderPaidEmail implements EmailWords {
   private readonly page: EmailPage;
@@ -17,6 +17,7 @@ export class OrderPaidEmail implements EmailWords {
       ],
       'Voir ma commande',
       statusPage,
+      [new PrivacyFootnote(paid.privacyPolicy)],
     );
   }
 
