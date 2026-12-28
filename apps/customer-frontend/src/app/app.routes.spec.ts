@@ -187,6 +187,14 @@ describe('storefront routes', () => {
     expect(metaContent('name="robots"')).toBe('noindex');
   });
 
+  it("shows the vendor's privacy policy at /confidentialite, kept out of search engines", async () => {
+    await start({ ...ACME, editeur: ACME_EDITEUR });
+    const page = await navigateTo('/confidentialite');
+
+    expect(page.querySelector('article')).toHaveTextContent('Acme SARL');
+    expect(metaContent('name="robots"')).toBe('noindex');
+  });
+
   it('says its share previews are in French', async () => {
     await start();
     await navigateTo('/');
