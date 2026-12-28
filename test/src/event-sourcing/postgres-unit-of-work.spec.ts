@@ -31,6 +31,27 @@ function fakePool(commitTag = 'COMMIT', connecting: () => Promise<void> = () => 
   return { pool, client, statements, releasedTimes: () => released, connections: () => connections };
 }
 
+function poolWhoseConnectionIsLostMidQuery() {
+  const lost = new Error('Connection terminated unexpectedly');
+  const errorsNobodyListenedFor: Error[] = [];
+  const releasedWith: unknown[] = [];
+  const client = Object.assign(new EventEmitter(), {
+    query: () => {
+      if (client.listenerCount('error') === 0) {
+        errorsNobodyListenedFor.push(lost);
+      } else {
+        client.emit('error', lost);
+      }
+      return Promise.reject(lost);
+    },
+    release: (broken?: unknown) => {
+      releasedWith.push(broken);
+    },
+  });
+  const pool = { connect: () => Promise.resolve(client) } as unknown as Pool;
+  return { pool, client, lost, errorsNobodyListenedFor, releasedWith };
+}
+
 describe('PostgresUnitOfWork', () => {
   it('commits the work and returns its result', async () => {
     const { pool, statements } = fakePool();
@@ -168,6 +189,25 @@ describe('PostgresUnitOfWork', () => {
       const { pool } = fakePool('COMMIT', noConnectionToGive);
 
       await expect(new PostgresUnitOfWork(pool).query('SELECT 1')).rejects.toThrow(DatabaseUnreachableError);
+    });
+  });
+
+  describe('when the connection is lost while a query runs outside a transaction', () => {
+    it('fails that query only: the connection’s error is listened for, where an error nobody listens for stops the process', async () => {
+      const { pool, client, lost, errorsNobodyListenedFor } = poolWhoseConnectionIsLostMidQuery();
+
+      await expect(new PostgresUnitOfWork(pool).query('SELECT 1')).rejects.toThrow(lost);
+
+      expect(errorsNobodyListenedFor).toEqual([]);
+      expect(client.listenerCount('error')).toBe(0);
+    });
+
+    it('gives the connection back as broken, so the pool discards it', async () => {
+      const { pool, lost, releasedWith } = poolWhoseConnectionIsLostMidQuery();
+
+      await new PostgresUnitOfWork(pool).query('SELECT 1').catch(() => undefined);
+
+      expect(releasedWith).toEqual([lost]);
     });
   });
 });
