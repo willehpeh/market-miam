@@ -65,6 +65,7 @@ class SpyCheckpoint implements Checkpoint {
 class SpyFailedEvents implements FailedEvents {
   private readonly inner = new InMemoryFailedEvents();
   private readonly transactionOpenAtEachAdd: boolean[] = [];
+  private readonly transactionOpenAtEachRemoval: boolean[] = [];
 
   constructor(private readonly unitOfWork: InMemoryUnitOfWork) {}
 
@@ -78,7 +79,12 @@ class SpyFailedEvents implements FailedEvents {
   }
 
   remove(processor: string, position: number): Promise<void> {
+    this.transactionOpenAtEachRemoval.push(this.unitOfWork.isOpen());
     return this.inner.remove(processor, position);
+  }
+
+  removedInATransaction(): boolean[] {
+    return this.transactionOpenAtEachRemoval;
   }
 
   addedInATransaction(): boolean[] {
@@ -162,5 +168,37 @@ describe('What runs inside a database transaction when an event is handled', () 
     expect(failedEvents.addedInATransaction()).toEqual([true]);
     expect(checkpoint.advancedInATransaction()).toEqual([true]);
     expect(unitOfWork.transactionsOpened()).toBe(1);
+  });
+
+  it('an event set aside and run again has its commands sent and its entry taken off the list in one transaction, after its call', async () => {
+    let transactionOpenDuringTheCall: boolean | undefined;
+    let transactionOpenForTheCommand: boolean | undefined;
+    const processor = new FakeProcessor(async () => {
+      transactionOpenDuringTheCall = unitOfWork.isOpen();
+    });
+    const commands = new FakeCommandGateway().handling(RecordCapture, {
+      execute: async () => {
+        transactionOpenForTheCommand = unitOfWork.isOpen();
+      },
+    });
+    const failedEvents = new SpyFailedEvents(unitOfWork);
+    const [setAside] = await store.loadFrom(0, 1);
+    await failedEvents.add({ processor: 'captures-payments', position: setAside.globalPosition, tries: 7, setAsideAt: '2026-12-28T09:00:00.000Z', error: { type: 'Error' } });
+    const tries = Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() });
+    const subscription = new ProcessorSubscription(store, processor, new InMemoryCheckpoint('captures-payments'), {
+      name: 'captures-payments',
+      tries,
+      failedEvents,
+      unitOfWork,
+      commands,
+    });
+
+    await subscription.handleAgain(setAside);
+
+    expect(transactionOpenDuringTheCall).toBe(false);
+    expect(transactionOpenForTheCommand).toBe(true);
+    expect(failedEvents.removedInATransaction()).toEqual([true]);
+    expect(unitOfWork.transactionsOpened()).toBe(1);
+    expect(await failedEvents.all()).toEqual([]);
   });
 });
