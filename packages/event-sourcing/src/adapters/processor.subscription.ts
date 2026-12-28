@@ -19,7 +19,7 @@ interface Options {
   commands: CommandGateway;
   lineage?: Lineage;
   unitOfWork?: UnitOfWork;
-  name?: string;
+  name: string;
   spanMetadata?: SpanMetadata;
 }
 
@@ -37,7 +37,7 @@ export class ProcessorSubscription implements Subscription {
     events: Events,
     private readonly processor: Processor,
     checkpoint: Checkpoint,
-    { tries, failedEvents, commands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
+    { tries, failedEvents, commands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name, spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
     this.name = name;
@@ -84,7 +84,7 @@ export class ProcessorSubscription implements Subscription {
         throw failure;
       }
       return this.unitOfWork.transaction(async () => {
-        await this.failedEvents.add(spent);
+        await this.failedEvents.add({ processor: this.name, ...spent });
         await advance();
       });
     }

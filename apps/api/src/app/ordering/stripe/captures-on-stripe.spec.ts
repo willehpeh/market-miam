@@ -30,7 +30,8 @@ describe('CapturesPayments on FakeStripe', () => {
     events = new InMemoryEventStore();
     const outages = Outages.of(PaymentsUnreachableError, KeyRefusedByStripeError);
     captures = new ProcessorSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock: new DateClock() }),
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages, clock: new DateClock() }),
       failedEvents: new InMemoryFailedEvents(),
       commands: new StubCommandGateway(),
     });

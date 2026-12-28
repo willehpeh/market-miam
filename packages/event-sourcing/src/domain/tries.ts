@@ -4,14 +4,14 @@ import { FailureCause } from './failure-cause';
 import { Outages } from './outages';
 import { StoredEvent } from './stored-event';
 
+export type SpentTries = Omit<FailedEvent, 'processor'>;
+
 interface Collaborators {
-  processor: string;
   outages: Outages;
   clock: Clock;
 }
 
 export class Tries {
-  private readonly processor: string;
   private readonly outages: Outages;
   private readonly clock: Clock;
   private failingPosition = 0;
@@ -23,14 +23,13 @@ export class Tries {
 
   private constructor(
     private readonly limit: number,
-    { processor, outages, clock }: Collaborators,
+    { outages, clock }: Collaborators,
   ) {
-    this.processor = processor;
     this.outages = outages;
     this.clock = clock;
   }
 
-  spentBy(event: StoredEvent, failure: unknown): FailedEvent | undefined {
+  spentBy(event: StoredEvent, failure: unknown): SpentTries | undefined {
     if (this.outages.include(failure)) {
       return undefined;
     }
@@ -39,9 +38,8 @@ export class Tries {
     return this.made < this.limit ? undefined : this.setAside(event, FailureCause.of(failure));
   }
 
-  private setAside(event: StoredEvent, { type, code }: FailureCause): FailedEvent {
+  private setAside(event: StoredEvent, { type, code }: FailureCause): SpentTries {
     return {
-      processor: this.processor,
       position: event.globalPosition,
       tries: this.made,
       setAsideAt: this.clock.now().value(),

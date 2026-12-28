@@ -53,7 +53,7 @@ class StubProcessor implements Processor {
 }
 
 const sevenTries = () =>
-  Tries.upTo(7, { processor: 'catalogue', outages: Outages.of(), clock: new DateClock() });
+  Tries.upTo(7, { outages: Outages.of(), clock: new DateClock() });
 import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {

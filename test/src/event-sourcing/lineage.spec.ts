@@ -61,7 +61,7 @@ describe('The lineage of what a processor’s command records', () => {
     });
     const subscription = new ProcessorSubscription(store, new FakeProcessor(['OrderAccepted'], () => [new RecordCapture()]), new InMemoryCheckpoint('captures-payments'), {
       name: 'captures-payments',
-      tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() }),
+      tries: Tries.upTo(7, { outages: new Outages(), clock: new DateClock() }),
       failedEvents: new InMemoryFailedEvents(),
       commands,
       lineage,

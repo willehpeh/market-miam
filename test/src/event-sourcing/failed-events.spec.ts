@@ -39,7 +39,8 @@ describe('A processor whose handler fails on an event', () => {
     outages = new Outages();
     const clock = clockAt('2026-12-27');
     processor = new ProcessorSubscription(store, answeringNoCommands(handler), new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock }),
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages, clock }),
       failedEvents,
       commands: new FakeCommandGateway(),
     });
@@ -162,7 +163,8 @@ describe('A processor whose command fails for an event', () => {
       execute: ({ vendor }) => (vendor === 'marie' ? Promise.reject(new CaptureRefusedError()) : Promise.resolve(void capturesRecorded.push(vendor))),
     });
     const processor = new ProcessorSubscription(store, recordsCaptures(), new InMemoryCheckpoint('captures-payments'), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: clockAt('2026-12-27') }),
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages: new Outages(), clock: clockAt('2026-12-27') }),
       failedEvents,
       commands,
     });
@@ -183,7 +185,8 @@ describe('A processor that finds another api instance has already handled its ev
     const failedEvents = new InMemoryFailedEvents();
     const commands = new FakeCommandGateway().handling(RecordCapture, { execute: () => Promise.resolve() });
     const alwaysSecond = new ProcessorSubscription(store, recordsCaptures(), new StubCheckpoint(), {
-      tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: clockAt('2026-12-27') }),
+      name: 'captures-payments',
+      tries: Tries.upTo(7, { outages: new Outages(), clock: clockAt('2026-12-27') }),
       failedEvents,
       commands,
     });
