@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { INestApplication, Logger, Type } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
+import { Command } from '@nestjs/cqrs';
 import { EMPTY, Observable, Subject } from 'rxjs';
 import {
   Checkpoint,
@@ -17,6 +18,7 @@ import {
   InMemoryCheckpoints,
   InMemoryEventStore,
   InMemoryFailedEvents,
+  InMemoryUnitOfWork,
   FailedEvents,
   Outages,
   Lineage,
@@ -27,6 +29,7 @@ import {
   StoredEvent,
   CommandGateway,
   Subscriber,
+  UnitOfWork,
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
@@ -168,6 +171,19 @@ class SpyCheckpoints implements Checkpoints {
   }
 }
 
+class NoteThing extends Command<void> {}
+
+@CheckpointedProcessor('notes-things')
+class NotesThings implements Processor {
+  eventTypes(): string[] {
+    return ['Thing'];
+  }
+
+  process(): Promise<Command<unknown>[]> {
+    return Promise.resolve([new NoteThing()]);
+  }
+}
+
 type Consumer = Type<Subscriber>;
 
 class RunningSubscriptions {
@@ -220,6 +236,8 @@ class RunningSubscriptions {
       checkpoints = new InMemoryCheckpoints(store),
       checkpointFactory = (name) => checkpoints.named(name),
       failedEvents = new InMemoryFailedEvents(),
+      unitOfWork = UnitOfWork.none(),
+      commands = new StubCommandGateway(),
     }: Options & { checkpoints?: InMemoryCheckpoints },
   ): Promise<RunningSubscriptions> {
     const readCheckpoints = new SpyCheckpoints(checkpoints);
@@ -235,7 +253,8 @@ class RunningSubscriptions {
         { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: new Outages() },
-        { provide: CommandGateway, useValue: new StubCommandGateway() },
+        { provide: CommandGateway, useValue: commands },
+        { provide: UnitOfWork, useValue: unitOfWork },
         { provide: Clock, useValue: new DateClock() },
       ],
     }).compile();
@@ -311,6 +330,8 @@ interface Options {
   logger?: FakeLogger;
   checkpointFactory?: (name: string) => Checkpoint;
   failedEvents?: InMemoryFailedEvents;
+  unitOfWork?: UnitOfWork;
+  commands?: CommandGateway;
 }
 
 describe('Subscriptions', () => {
@@ -490,6 +511,19 @@ describe('Subscriptions', () => {
 
     await running.waitFor(backoff.after(1) + 1);
     expect(running.projection().handledPositions()).toEqual([1]);
+  });
+
+  it("sends a processor's commands inside a transaction of the application's unit of work", async () => {
+    const unitOfWork = new InMemoryUnitOfWork();
+    const transactionOpenForEachCommand: boolean[] = [];
+    const commands: CommandGateway = {
+      execute: () => Promise.resolve(void transactionOpenForEachCommand.push(unitOfWork.isOpen())) as Promise<never>,
+    };
+    const running = await RunningSubscriptions.pokedByTheStore({ consumers: [NotesThings], unitOfWork, commands });
+
+    await running.append(thing());
+
+    expect(transactionOpenForEachCommand).toEqual([true]);
   });
 
   it("sets a processor's failing event aside after seven tries, about a minute, and handles the next vendor's", async () => {
