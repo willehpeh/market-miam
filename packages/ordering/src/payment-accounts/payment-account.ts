@@ -30,7 +30,7 @@ export class PaymentAccount implements PaymentAccountReading {
     return this.account;
   }
 
-  observedBy(observe: (account: PaymentAccount) => Promise<void>): Promise<void> {
+  observedBy<T>(observe: (account: PaymentAccount) => T[]): T[] {
     return observe(this);
   }
 

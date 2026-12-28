@@ -24,11 +24,7 @@ describe('Forwards market day closures', () => {
     const commands = new FakeCommandGateway()
       .handling(RecordDayClosedByHand, new RecordDayClosedByHandHandler(orderBooks))
       .handling(RecordDayReopened, new RecordDayReopenedHandler(orderBooks));
-    subscription = processorSubscription(
-      store,
-      new ForwardsMarketDayClosures(commands),
-      new InMemoryCheckpoint('forwards-market-day-closures'),
-    );
+    subscription = processorSubscription(store, new ForwardsMarketDayClosures(), new InMemoryCheckpoint('forwards-market-day-closures'), { commands });
   });
 
   it('a market day its vendor closes refuses that day’s orders awaiting an answer, at the close’s local time read in Paris', async () => {

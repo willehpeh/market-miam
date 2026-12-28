@@ -193,9 +193,8 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     {
       provide: ChecksPaymentAccounts,
-      useFactory: (accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new ChecksPaymentAccounts(accounts, commands, clock),
-      inject: [PaymentAccounts, CommandGateway, Clock],
+      useFactory: (accounts: PaymentAccounts, clock: Clock) => new ChecksPaymentAccounts(accounts, clock),
+      inject: [PaymentAccounts, Clock],
     },
     StartPaymentAccountRegistrationHandler,
     FailPaymentAccountRegistrationHandler,
@@ -243,7 +242,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
       inject: [Payments],
     },
     { provide: RefundsForfeitedOrders, useFactory: (payments: Payments) => new RefundsForfeitedOrders(payments), inject: [Payments] },
-    { provide: ForwardsMarketDayClosures, useFactory: (commands: CommandGateway) => new ForwardsMarketDayClosures(commands), inject: [CommandGateway] },
+    ForwardsMarketDayClosures,
     {
       provide: WithdrawsHeldOrders,
       useFactory: (unanswered: UnansweredOrders, orderBooks: OrderBooks) => new WithdrawsHeldOrders(unanswered, orderBooks),
