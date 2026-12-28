@@ -105,12 +105,12 @@ describe('MentionsLegalesPage', () => {
     expect(text(page)).toContain('Render Services, Inc.');
   });
 
-  it("carries the visitors' privacy policy, naming the vendor in it", () => {
+  it("leads to the privacy policy for what becomes of visitors' and customers' data, and says none of it itself", () => {
     const page = render(published(COMPANY));
 
-    expect(text(page)).toContain('Cette vitrine est éditée par Chez Marie SARL, qui en rédige le contenu.');
-    expect(text(page)).toContain('Le numéro affiché est celui de Chez Marie SARL.');
-    expect(text(page)).not.toContain('{traiteur}');
+    expect(page.querySelector('a[href="/confidentialite"]')).not.toBeNull();
+    expect(page.querySelector('table')).toBeNull();
+    expect(page.querySelectorAll('h1')).toHaveLength(1);
   });
 
   // An éditeur block with nothing in it would be a page that claims to comply and doesn't.
