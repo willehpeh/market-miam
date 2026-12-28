@@ -41,6 +41,8 @@ import { RouterLink } from '@angular/router';
         @if (mentionsLegales()) {
           ·
           <a class="text-brand" routerLink="/mentions-legales" queryParamsHandling="preserve">Mentions légales</a>
+          ·
+          <a class="text-brand" routerLink="/confidentialite" queryParamsHandling="preserve">Confidentialité</a>
         }
       </p>
     </footer>
