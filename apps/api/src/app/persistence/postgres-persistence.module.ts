@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { Client, Pool } from 'pg';
 import {
   Checkpoints,
+  DatabaseUnreachableError,
+  Outages,
   DataEncryptionKeyStore,
   FailedEvents,
   PostgresCheckpoint,
@@ -287,7 +289,12 @@ const views = [
   ],
 })
 export class PostgresPersistenceModule implements OnApplicationShutdown {
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    outages: Outages,
+  ) {
+    outages.add(DatabaseUnreachableError);
+  }
 
   async onApplicationShutdown(): Promise<void> {
     await this.pool.end();
