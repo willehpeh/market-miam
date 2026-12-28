@@ -94,4 +94,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0081](0081-a-days-menu-records-the-variants-it-leaves-off.md) | A day's menu records the variants it leaves off | 2026-12-23 |
 | [0082](0082-a-processor-sets-a-failing-event-aside-an-outage-waits.md) | A processor sets a failing event aside; an outage waits | 2026-12-27 |
 | [0083](0083-a-sweep-isolates-each-order-and-is-judged-on-the-health-route.md) | A sweep isolates each order and is judged on the health route | 2026-12-27 |
-| [0084](0084-a-processors-handler-runs-outside-any-transaction-and-is-safe-to-repeat.md) | A processor's handler runs outside any transaction, and is safe to repeat | 2026-12-28 |
+| [0084](0084-a-processors-handler-runs-outside-any-transaction-and-is-safe-to-repeat.md) | Draft, not landed: a processor's handler runs outside any transaction | 2026-12-28 |

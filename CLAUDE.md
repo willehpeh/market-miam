@@ -222,9 +222,6 @@ The owner builds test-first with an agent, one step at a time, and reviews each 
   store by a contract run against both (`operator.contract.ts`, `basket.contract.ts`), the fake changes what it holds
   after a command, as the store's reducers do, and the page spec asserts what the vendor sees rather than the command
   sent: a working fake copies its reducer, so the contract is what keeps it honest.
-- **A processor's handler is safe to repeat.** It runs outside any transaction and again at each deploy overlap
-  (ADR 0084): its commands meet aggregates that ignore a repeat, its calls carry idempotency keys, and its spec runs
-  `processorContract` with an example of every event type it handles, which a tools' test requires.
 - **Polymorphism only when it is clean.** No `instanceof`, or anything equivalent, to choose behaviour: callers send
   a message without knowing which kind of object receives it, and the kind is chosen once, where the object is
   built (lint forbids `instanceof`, `typeof` checks and type predicates in Ordering and Market Days). A refusal

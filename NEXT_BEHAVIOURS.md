@@ -44,13 +44,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 5. Outside calls no longer holding a database connection: eleven processors call Stripe, Brevo or Auth0 inside their
    transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
-   from the code). Decided 2026-12-28: the subscription runs a processor's handler with no transaction, then moves the
-   checkpoint in a short one; projections stay as they are. A write may then happen twice when the api stops between
-   the two, so every processor's handler must be safe to repeat: all eight that write are, by their aggregates'
-   guards, to be pinned by a test each. `Processor` becomes its own interface, its `handle` saying so in JSDoc, an
-   exception to the rule on comments; *Run again* follows the same rule. Rejected: a pool of the subscriptions' own;
-   a kind declared per processor; a processor answering its commands or a `Recording` for the subscription to commit,
-   exactly-once for writes that never needed it; an outbox. Decisions and specs:
+   from the code). Decided 2026-12-28: a processor's calls run with no transaction and its writes commit with its
+   checkpoint, so the checkpoint still fences them. A first design, accepting repeated writes, is built on the branch
+   and not landed: a review showed a stale repeat at a deploy can undo a reopening or disable an account. What a
+   processor answers is still to grill. Decisions, what is built and what is owed:
    `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md`
 
 **Last, just before the swap**
@@ -146,6 +143,12 @@ No account takes live payments before the vendor's CGV page and the customers' p
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
 21. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
+22. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe replays a 500 for
+    the same idempotency key for 24 hours, and a 5xx is waited out as an outage with that key, every vendor behind it
+    (found 2026-12-28, from Stripe's documentation, not reproduced). To check on the sandbox, then decide
+23. a payment account's creation answered 409, or retried after a timeout while Stripe still creates it, recorded as a
+    registration failed, the account left without an owner (found 2026-12-28, read from `StripePaymentAccounts`;
+    whether v2 answers 409 there is unverified)
 
 ## Nice to have
 
