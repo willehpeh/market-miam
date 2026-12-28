@@ -123,6 +123,28 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
     });
 
+    it('keeps a payment taken when captured again, without throwing, as a processor repeating its event does', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await payments.capture(accountId, order.paymentId);
+
+      await payments.capture(accountId, order.paymentId);
+
+      expect(await payments.amountTaken(accountId, order.paymentId)).toStrictEqual(new Amount(3150));
+    });
+
+    it('keeps a hold released when released again, without throwing', async () => {
+      const { payments, accountId, customer } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await payments.release(accountId, order.paymentId);
+
+      await payments.release(accountId, order.paymentId);
+
+      await expect(payments.amountTaken(accountId, order.paymentId)).rejects.toThrow(PaymentNotTakenError);
+    });
+
     it('reads a refund issued as refunded, for the payment’s whole amount', async () => {
       const { payments, accountId, customer, refundOf } = await create();
       const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
