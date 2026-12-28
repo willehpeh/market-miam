@@ -11,6 +11,7 @@ import { BrevoOutbox } from './brevo-outbox';
 import { BrevoUnreachableError } from './brevo-unreachable.error';
 import { KeyRefusedByBrevoError } from './key-refused-by-brevo.error';
 import { OutOfCreditsAtBrevoError } from './out-of-credits-at-brevo.error';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 describe('EmailsCustomers on FakeBrevo', () => {
   let brevo: FakeBrevo;
@@ -36,6 +37,7 @@ describe('EmailsCustomers on FakeBrevo', () => {
     emails = new ProcessorSubscription(events, emailsCustomers, new InMemoryCheckpoint('emails-customers'), {
       tries: Tries.upTo(7, { processor: 'emails-customers', outages, clock: new DateClock() }),
       failedEvents,
+      commands: new StubCommandGateway(),
     });
   });
 

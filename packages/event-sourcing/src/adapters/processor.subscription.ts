@@ -16,7 +16,7 @@ import { SubscriptionTracing } from './subscription-tracing';
 interface Options {
   tries: Tries;
   failedEvents: FailedEvents;
-  commands?: CommandGateway;
+  commands: CommandGateway;
   lineage?: Lineage;
   unitOfWork?: UnitOfWork;
   name?: string;
@@ -37,7 +37,7 @@ export class ProcessorSubscription implements Subscription {
     events: Events,
     private readonly processor: Processor,
     checkpoint: Checkpoint,
-    { tries, failedEvents, commands = noCommands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
+    { tries, failedEvents, commands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
     this.name = name;
@@ -103,7 +103,3 @@ export class ProcessorSubscription implements Subscription {
     });
   }
 }
-
-const noCommands: CommandGateway = {
-  execute: (command) => Promise.reject(new Error(`No command gateway to send ${command.constructor.name}`)),
-};

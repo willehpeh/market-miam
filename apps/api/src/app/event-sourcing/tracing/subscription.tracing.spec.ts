@@ -54,6 +54,7 @@ class StubProcessor implements Processor {
 
 const sevenTries = () =>
   Tries.upTo(7, { processor: 'catalogue', outages: Outages.of(), clock: new DateClock() });
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   return {
@@ -75,6 +76,7 @@ function subscription(events: Events, processor: Processor = new StubProcessor()
     spanMetadata,
     tries: sevenTries(),
     failedEvents: new InMemoryFailedEvents(),
+    commands: new StubCommandGateway(),
   });
 }
 
@@ -179,7 +181,7 @@ describe('ProcessorSubscription handler tracing', () => {
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
       new StubProcessor(),
       new InMemoryCheckpoint('sub-1'),
-      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries(), failedEvents: new InMemoryFailedEvents() },
+      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries(), failedEvents: new InMemoryFailedEvents(), commands: new StubCommandGateway() },
     );
 
     await handled.poll();
@@ -231,6 +233,7 @@ describe('ProcessorSubscription handler tracing', () => {
       spanMetadata,
       tries: sevenTries(),
       failedEvents: new InMemoryFailedEvents(),
+      commands: new StubCommandGateway(),
     });
 
     await expect(second.poll()).rejects.toThrow(CheckpointConflictError);

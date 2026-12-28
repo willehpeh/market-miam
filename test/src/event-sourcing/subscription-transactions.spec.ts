@@ -163,7 +163,7 @@ describe('What runs inside a database transaction when an event is handled', () 
     const failing = new FakeProcessor(() => Promise.reject(new Error('Stripe refused')));
     const setAsideOnTheFirstFailure = Tries.upTo(1, { processor: 'captures-payments', outages: new Outages(), clock: new DateClock() });
 
-    await new ProcessorSubscription(store, failing, checkpoint, { tries: setAsideOnTheFirstFailure, failedEvents, unitOfWork }).poll();
+    await new ProcessorSubscription(store, failing, checkpoint, { tries: setAsideOnTheFirstFailure, failedEvents, commands: new FakeCommandGateway(), unitOfWork }).poll();
 
     expect(failedEvents.addedInATransaction()).toEqual([true]);
     expect(checkpoint.advancedInATransaction()).toEqual([true]);
