@@ -1,6 +1,6 @@
 import { RefundEmailSnapshot } from '@market-miam/ordering';
 import { EmailWords } from './brevo-email';
-import { EmailPage } from './email-page';
+import { EmailPage, PrivacyFootnote } from './email-page';
 import { Euros } from './euros';
 import { RefundParagraphs } from './refund-paragraphs';
 
@@ -10,7 +10,7 @@ export class RefundMadeEmail implements EmailWords {
 
   constructor(private readonly made: RefundEmailSnapshot) {
     this.title = `Remboursement de ${new Euros(made.amount).value()}`;
-    this.page = new EmailPage(this.title, new RefundParagraphs(made).blocks(), 'Voir ma commande', made.statusPage);
+    this.page = new EmailPage(this.title, new RefundParagraphs(made).blocks(), 'Voir ma commande', made.statusPage, [new PrivacyFootnote(made.privacyPolicy)]);
   }
 
   subject(): string {

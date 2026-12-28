@@ -1,7 +1,7 @@
 import { OrderEndedSnapshot } from '@market-miam/ordering';
 import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
-import { EmailPage, Paragraph } from './email-page';
+import { EmailPage, Paragraph, PrivacyFootnote } from './email-page';
 
 const HOLD_FREED = "Votre carte n'est pas débitée : la somme réservée est libérée.";
 
@@ -9,7 +9,7 @@ export class OrderEndedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly ended: OrderEndedSnapshot) {
-    this.page = new EmailPage(this.title(), [new Paragraph(this.endedLine()), new Paragraph(HOLD_FREED)], ended.reason === 'released' ? 'Voir ma commande' : 'Voir ma demande', ended.statusPage);
+    this.page = new EmailPage(this.title(), [new Paragraph(this.endedLine()), new Paragraph(HOLD_FREED)], ended.reason === 'released' ? 'Voir ma commande' : 'Voir ma demande', ended.statusPage, [new PrivacyFootnote(ended.privacyPolicy)]);
   }
 
   subject(): string {
