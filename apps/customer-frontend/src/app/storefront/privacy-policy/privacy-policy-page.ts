@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NotFound } from '../../core/not-found';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 
 @Component({
   selector: 'app-privacy-policy-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BackToStorefrontHeader],
+  imports: [BackToStorefrontHeader, NotFound],
   template: `
     @if (storefront(); as storefront) {
       @if (storefront.editeur; as vendor) {
@@ -263,6 +264,8 @@ import { StorefrontFacade } from '../storefront.facade';
             chaque version de cette page y est conservée, et chacune de ses affirmations peut y être vérifiée.
           </p>
         </article>
+      } @else {
+        <app-not-found>Page introuvable</app-not-found>
       }
     }
   `,
