@@ -242,6 +242,17 @@ describe('BasketSheet', () => {
     expect(page.termsBox()).not.toBeChecked();
   });
 
+  it('leads to the privacy policy from what describes the name field, with no box to tick but the CGV', async () => {
+    const basket = basketFor(CHEZ_MARIE);
+    basket.add({ itemId: 'bourguignon', quantity: 1 });
+    const page = await open(CHEZ_MARIE, basket);
+
+    const description = document.getElementById(page.nameField().getAttribute('aria-describedby') ?? '');
+
+    expect(description?.querySelector('a')).toHaveAttribute('href', '/confidentialite');
+    expect(screen.getAllByRole('checkbox')).toEqual([page.termsBox()]);
+  });
+
   it('lets no more than 50 characters be typed for the name', async () => {
     const basket = basketFor(CHEZ_MARIE);
     basket.add({ itemId: 'bourguignon', quantity: 1 });
