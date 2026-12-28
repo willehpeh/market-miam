@@ -1,8 +1,32 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, InMemoryUnitOfWork, ProjectionSubscription } from '@market-miam/event-sourcing';
+import { Checkpoint, DomainEvent, InMemoryCheckpoint, InMemoryEventStore, InMemoryUnitOfWork, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { processorSubscription } from '../processor-subscription';
 
 const orderAccepted = (): DomainEvent => ({ type: 'OrderAccepted', payload: {}, version: 1 });
+
+class SpyCheckpoint implements Checkpoint {
+  private readonly inner = new InMemoryCheckpoint('captures-payments');
+  private readonly transactionsOpenAtEachAdvance: boolean[] = [];
+
+  constructor(private readonly unitOfWork: InMemoryUnitOfWork) {}
+
+  read(): Promise<number> {
+    return this.inner.read();
+  }
+
+  advance(from: number, to: number): Promise<void> {
+    this.transactionsOpenAtEachAdvance.push(this.unitOfWork.isOpen());
+    return this.inner.advance(from, to);
+  }
+
+  reset(): Promise<void> {
+    return this.inner.reset();
+  }
+
+  advancedInATransaction(): boolean[] {
+    return this.transactionsOpenAtEachAdvance;
+  }
+}
 
 describe('What a subscription keeps open while its handler runs', () => {
   let store: InMemoryEventStore;
@@ -34,5 +58,23 @@ describe('What a subscription keeps open while its handler runs', () => {
     await new ProjectionSubscription(store, handler, new InMemoryCheckpoint('order-list'), { unitOfWork }).poll();
 
     expect(transactionOpenWhileHandling).toBe(true);
+  });
+
+  it('a processor’s checkpoint moves after its handler, in a transaction of its own', async () => {
+    const checkpoint = new SpyCheckpoint(unitOfWork);
+
+    await processorSubscription(store, handler, checkpoint, unitOfWork).poll();
+
+    expect(transactionOpenWhileHandling).toBe(false);
+    expect(checkpoint.advancedInATransaction()).toEqual([true]);
+  });
+
+  it('a processor’s checkpoint stays where it was when its handler fails, so the event is handled again', async () => {
+    const checkpoint = new InMemoryCheckpoint('captures-payments');
+    const failing = { eventTypes: () => ['OrderAccepted'], handle: () => Promise.reject(new Error('Stripe refused')) };
+
+    await processorSubscription(store, failing, checkpoint, unitOfWork).poll().catch(() => undefined);
+
+    expect(await checkpoint.read()).toBe(0);
   });
 });
