@@ -64,9 +64,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     stale hash in words of its own — when the lawyer answers A1
 12. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-13. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
-    shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
-    (`docs/STRUCTURE-REVIEW.md`)
+13. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+    (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
+    the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
+    connections from outside its allowlist
 14. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 

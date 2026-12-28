@@ -3,10 +3,18 @@
 A review of the commands, queries and events of both contexts, asked as: what would a wiped production database
 allow? Apart from *Decided*, it is recommended, not decided.
 
+## Decided: no wipe (the owner, 2026-12-28)
+
+Production's log is not wiped before the first live order. The list under *Given up for a wipe* is tidiness, none a
+wrong behaviour, each carried by a small tolerant read; a wipe would change event shapes and stream names in both
+contexts just before live payments, and need Auth0, Stripe's sandbox, Cloudinary and the live client set up again by
+hand. The one reason that would have counted, test orders in a real vendor's books, does not hold: the test orders
+of 2026-12-28 ran on a demo vendor. Any item below that comes to matter gets an upcaster then.
+
 ## What production holds (the owner, 2026-12-19)
 
-- No Ordering event, and no `OnlineOrdersPaused` or `OnlineOrdersResumed`. Not checked by a query from a session.
-- So every Ordering event type, payload and stream name can change with no upcaster, until live keys (`NEXT_BEHAVIOURS.md`, *the swap to live keys*).
+- On 2026-12-19, no Ordering event, and no `OnlineOrdersPaused` or `OnlineOrdersResumed`. Not checked by a query from a session.
+- Since 2026-12-28 it holds Ordering events, from an order cycle on a demo vendor: an Ordering event type, payload or stream name now changes with an upcaster.
 - A wipe would also need Auth0's users, Stripe's sandbox accounts, Cloudinary's folders and the live client's
   `vendorId` handled by hand: the client re-invited, or its ID re-seeded.
 
@@ -27,7 +35,7 @@ allow? Apart from *Decided*, it is recommended, not decided.
    - A trigger to look again: a third rule over the running day that both contexts must read, or the close by hand
      gaining a second consumer.
 
-## Needing a wipe, or an upcaster
+## Given up for a wipe; an upcaster if one comes to matter
 
 - `vendorId` in the payload of `Vendor`'s events and `StorefrontOpened`, against ADR 0014.
 - Market Days' local `date` and `time` strings, where Ordering records instants (ADR 0072).
