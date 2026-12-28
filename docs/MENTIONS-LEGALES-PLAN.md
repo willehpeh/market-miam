@@ -139,8 +139,8 @@ Each slice is reviewable and committable alone. Deploying is gated by the rollou
   storefront parent, so it reads the same feed fetch. The éditeur block comes from the API's `editeur`:
   legal name, a société's form, capital and RCS, address, SIRET, the TVA number or `TVA non applicable,
   art. 293 B du CGI`, contact, directeur de la publication, and the médiateur when there is one. Then
-  the hébergeur: Market Miam, hosted by Render. Then policy B, checked word for word against the doc,
-  with the vendor's legal name for `{traiteur}`. Own canonical URL.
+  the hébergeur: Market Miam, hosted by Render. Then a link to the storefront's privacy policy, which took policy B's
+  place on 2026-12-28 at `/confidentialite` (`PRIVACY-PLAN.md`). Own canonical URL.
 - **While `editeur` is `null`** the route renders "Page introuvable", never an empty block.
 - **Footer link, stopgap:** `StorefrontFooter` links the page only when `editeur` is set
   (`mentionsLegales` input, marked `ponytail:`). **Retire it once the live client has provided their

@@ -283,7 +283,7 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
 
 | Encrypted under day key | In clear |
 |---|---|
-| Email (from Checkout; no name, no phone) | Order number, dishes, amounts, times, status, Stripe IDs |
+| Email (from Checkout; no phone) and the first name the customer may type in the basket | Order number, dishes, amounts, times, status, Stripe IDs |
 | Collection code | |
 
 - Code: checked server-side; never in vendor read model or API; unique across the day's book, paid or collected; a code matching no paid order recorded, never capped, the api answering at most 20 attempts a minute per vendor (2026-12-13).

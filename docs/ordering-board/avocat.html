@@ -20,7 +20,7 @@
       sont en ligne à la date indiquée, avec un lien vers la version en ligne. Aucun texte de Market Miam n'a encore été relu par un avocat, y compris
       ceux qui sont déjà en ligne : la question E1 porte sur eux.
     </p>
-    <p class="meta">Mis à jour le 24 décembre 2026 · 21 questions · William Alexander, <a href="mailto:contact@marketmiam.fr">contact@marketmiam.fr</a></p>
+    <p class="meta">Mis à jour le 28 décembre 2026 · 21 questions · William Alexander, <a href="mailto:contact@marketmiam.fr">contact@marketmiam.fr</a></p>
   </header>
 
   <section aria-labelledby="sommaire">
@@ -71,8 +71,9 @@
       <ul>
         <li><strong>Paiement :</strong> Stripe Connect. Chaque traiteur a son propre compte Stripe ; il est le vendeur,
           et le client paie sur son compte. Market Miam ne détient jamais les fonds.</li>
-        <li><strong>Données du client :</strong> son adresse mail, saisie sur la page de paiement Stripe. Ni nom, ni
-          téléphone, ni compte client.</li>
+        <li><strong>Données du client :</strong> son adresse mail, saisie sur la page de paiement Stripe, et son
+          prénom s'il le donne dans le panier, pour être reconnu au stand. Ni nom de famille, ni téléphone, ni compte
+          client.</li>
         <li><strong>Limites :</strong> 119,99 € au plus par commande ; retrait au stand uniquement, sans livraison ;
           commande le jour même, sans réservation à l'avance.</li>
       </ul>
@@ -223,22 +224,31 @@
 
     <article class="brief" id="c1">
       <div class="brief-head"><span class="brief-id">C1</span><h3>La politique de confidentialité des vitrines, à réécrire pour les commandes</h3></div>
-      <p>La politique des vitrines dit aujourd'hui : « Rien de ce que vous
-        tapez, puisque la vitrine ne contient ni compte, ni formulaire, ni commande en ligne. » Avec la commande en
-        ligne s'ajoutent :</p>
+      <p>Jusqu'au 28 décembre 2026, la politique des vitrines disait : « Rien de ce que vous tapez, puisque la vitrine
+        ne contient ni compte, ni formulaire, ni commande en ligne. » Une politique propre aux vitrines, provisoire, la
+        remplace (<a href="#annexe-1">annexe 1</a>). Avec la commande en ligne s'ajoutent :</p>
       <ul>
-        <li>l'adresse mail du client, le contenu et le montant de sa commande, son code de retrait ;</li>
-        <li>deux destinataires : Stripe pour le paiement, et Brevo pour l'envoi des mails ;</li>
-        <li>une conservation en deux temps : le mail et le code sont rendus illisibles à la fin du marché, mais
-          subsistent dans les sauvegardes jusqu'à leur expiration, et l'adresse mail 30 jours dans les journaux du
-          prestataire d'envoi ; la commande et les identifiants Stripe restent, sous une forme
-          pseudonyme et non anonyme.</li>
+        <li>le prénom du client, s'il le donne, son adresse mail, le contenu et le montant de sa commande, son code de
+          retrait ;</li>
+        <li>des destinataires : le traiteur, qui voit le prénom et la commande ; Stripe pour le paiement, qui reçoit
+          aussi le prénom, joint au paiement ; Brevo pour l'envoi des mails ;</li>
+        <li>une conservation en deux temps : le prénom, le mail et le code sont rendus illisibles à minuit le jour du
+          marché, mais subsistent dans les sauvegardes jusqu'à leur expiration, et l'adresse mail 30 jours dans les
+          journaux du prestataire d'envoi ; la commande et les identifiants Stripe restent, sous une forme pseudonyme
+          et non anonyme, que la politique annonce conservée dix ans comme pièce comptable.</li>
       </ul>
-      <p class="ask">Qui est responsable du traitement des données de commande : le traiteur, Market Miam, ou les deux ?
-        Si Market Miam agit pour le compte du traiteur, faut-il un contrat de sous-traitance (art. 28 RGPD) annexé aux
-        conditions des traiteurs ? Quel est le rôle de Stripe ? Comment décrire la conservation sans promettre plus que
-        ce que font les sauvegardes et les prestataires ?</p>
-      <p class="see">À relire : <a href="#annexe-1">annexe 1</a>, la politique actuelle.</p>
+      <p>La politique provisoire retient la lecture suivante : le traiteur et Market Miam sont chacun responsables de
+        leur part, le traiteur de la vente, Market Miam du service de commande, avec Market Miam pour seul contact.
+        Elle n'est pas acceptée par une case à cocher : la commande repose sur le contrat, non sur le consentement.
+        Les demandes sont traitées à la main sous un mois ; le client y est reconnu par le lien de suivi de sa
+        commande, sans pièce d'identité.</p>
+      <p class="ask">Cette répartition des responsabilités tient-elle, ou le traiteur est-il seul responsable, Market
+        Miam agissant pour son compte, auquel cas faut-il un contrat de sous-traitance (art. 28 RGPD) annexé aux
+        conditions des traiteurs ? Ou sont-ils responsables conjoints (art. 26) ? Quel est le rôle de Stripe ? Les
+        dix ans annoncés pour la commande sont-ils la bonne durée, et le bon fondement ? Reconnaître le client par son
+        lien de suivi suffit-il ? Comment décrire la conservation sans promettre plus que ce que font les sauvegardes
+        et les prestataires ?</p>
+      <p class="see">À relire : <a href="#annexe-1">annexe 1</a>, la politique provisoire.</p>
     </article>
 
     <article class="brief" id="c2">
@@ -391,45 +401,253 @@
 
     <details class="copy" id="annexe-1">
       <summary>Annexe 1 · Politique de confidentialité des vitrines</summary>
-      <p class="copy-meta">Copie du 24 octobre 2026 · En ligne sur chaque vitrine, page
-        <code>/mentions-legales</code>, sous les mentions légales</p>
+      <p class="copy-meta">Copie du 28 décembre 2026 · En ligne sur chaque vitrine, page
+        <code>/confidentialite</code>, à titre provisoire. Elle remplace la section « Confidentialité » des mentions
+        légales, qui y renvoie désormais.</p>
       <div class="copy-body">
-        <h4>Confidentialité</h4>
-        <h5>Qui fait quoi</h5>
-        <p>Cette vitrine est éditée par <span class="placeholder">[dénomination du traiteur]</span>, qui en rédige le
-          contenu. Elle fonctionne sur Market Miam, qui l'héberge et traite les quelques données techniques décrites
-          ci-dessous. Responsable de ce traitement : William Alexander (Market Miam), 95 avenue de Verdun, 93230
-          Romainville, contact@marketmiam.fr.</p>
-        <h5>Ce que nous collectons</h5>
-        <p><span class="highlight">Rien de ce que vous tapez, puisque la vitrine ne contient ni compte, ni formulaire, ni
-          commande en ligne.</span> Afficher la page suffit cependant à transmettre votre adresse IP et les informations
-          habituelles de votre navigateur :</p>
+        <h4>Politique de confidentialité</h4>
+        <p>Version du 28 décembre 2026. Texte provisoire, en attente de relecture juridique.</p>
+        <p>
+        Cette page dit ce que deviennent vos données quand vous consultez la vitrine de <span class="placeholder">[nom de la vitrine]</span> et quand vous y
+        commandez.
+        </p>
+
+        <h5>Qui est responsable de quoi</h5>
+        <p>
+        <strong><span class="placeholder">[dénomination du traiteur]</span></strong>, <span class="placeholder">[adresse du traiteur]</span>,
+        <span class="placeholder">[mail de contact du traiteur]</span> (« le traiteur »), vous vend ses
+        plats. Le traiteur est responsable de ce qui relève de la vente : votre commande, son paiement, encaissé sur
+        son propre compte Stripe, et sa comptabilité.
+        </p>
+        <p>
+        <strong>Market Miam</strong> — William Alexander, entrepreneur individuel, 95 avenue de
+        Verdun, 93230 Romainville, contact@marketmiam.fr — édite et
+        héberge cette vitrine et fournit le service de commande. Market Miam est responsable de ce que ce service
+        traite : votre prénom, votre adresse mail, votre code de retrait, les mails qui vous sont envoyés et les
+        données techniques.
+        </p>
+        <p>
+        Un seul contact suffit pour toute question ou demande :
+        contact@marketmiam.fr. Market Miam transmet au traiteur ce qui
+        le concerne.
+        </p>
+
+        <h5>Si vous consultez seulement la vitrine</h5>
+        <p>
+        Rien de ce que vous tapez n'est collecté. Afficher la page suffit cependant à transmettre votre adresse IP et
+        les informations habituelles de votre navigateur aux prestataires techniques listés plus bas. Ces données
+        servent uniquement à vous envoyer la page, à la protéger contre les abus et à diagnostiquer les pannes. Base
+        légale : intérêt légitime.
+        </p>
+
+        <h5>Si vous commandez</h5>
         <table>
-          <thead><tr><th>Prestataire</th><th>Pourquoi</th><th>Où</th></tr></thead>
-          <tbody>
-            <tr><td>Render Services, Inc. (États-Unis)</td><td>Afficher la page</td><td>Serveurs à Francfort (UE) ; société américaine</td></tr>
-            <tr><td>Cloudinary Inc. (États-Unis)</td><td>Afficher les photos</td><td>États-Unis</td></tr>
-            <tr><td>Hound Technology, Inc. — Honeycomb (États-Unis)</td><td>Diagnostiquer les pannes, quand la page s'actualise d'elle-même pendant un marché</td><td>États-Unis</td></tr>
-          </tbody>
+        <thead>
+        <tr><th>Donnée</th><th>D'où elle vient</th><th>À quoi elle sert</th><th>Base légale</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>Votre prénom, si vous le donnez</td>
+        <td>Vous le tapez dans le panier</td>
+        <td>Pour que le traiteur vous reconnaisse au stand</td>
+        <td>Exécution de votre commande</td>
+        </tr>
+        <tr>
+        <td>Votre adresse mail</td>
+        <td>Vous la tapez sur la page de paiement de Stripe</td>
+        <td>Vous envoyer le suivi de votre commande, votre code de retrait, votre reçu et, s'il y a lieu, l'avis d'un remboursement</td>
+        <td>Exécution de votre commande</td>
+        </tr>
+        <tr>
+        <td>Votre commande : plats, quantités, montants, marché, date et heures</td>
+        <td>Votre panier, puis les étapes de la commande</td>
+        <td>La préparer, l'encaisser, la rembourser s'il le faut ; tenir les comptes du traiteur</td>
+        <td>Exécution de votre commande, puis obligation légale de conserver les pièces comptables</td>
+        </tr>
+        <tr>
+        <td>Votre code de retrait</td>
+        <td>Créé quand le paiement est encaissé</td>
+        <td>Montrer au stand que la commande est la vôtre</td>
+        <td>Exécution de votre commande</td>
+        </tr>
+        <tr>
+        <td>Les identifiants du paiement chez Stripe</td>
+        <td>Stripe</td>
+        <td>Relier un paiement, un remboursement ou une contestation à sa commande</td>
+        <td>Exécution de votre commande, puis obligation légale</td>
+        </tr>
+        <tr>
+        <td>Données techniques : adresse IP, navigateur, date et heure des requêtes</td>
+        <td>Votre navigateur</td>
+        <td>Afficher les pages, les protéger contre les abus, diagnostiquer les pannes</td>
+        <td>Intérêt légitime</td>
+        </tr>
+        </tbody>
         </table>
-        <p>Ces données servent uniquement à vous envoyer la page, à la protéger contre les abus et à diagnostiquer les
-          pannes. Base légale : intérêt légitime. Elles sont conservées 7 jours chez Render, 60 jours chez Honeycomb, et
-          jusqu'à un an chez Cloudinary (90 jours en ligne, puis en archive), et leur transfert hors de l'UE est encadré
-          par le Data Privacy Framework UE–États-Unis, et à défaut par les clauses contractuelles types de la Commission
-          européenne.</p>
-        <p>Une copie de ces garanties est disponible sur demande à contact@marketmiam.fr.</p>
-        <p>Les polices de caractères et les icônes sont servies par le site lui-même : aucun autre service tiers n'est
-          contacté.</p>
-        <h5>Cookies</h5>
-        <p>Aucun. Il n'y a pas de mesure d'audience, pas de publicité, et donc pas de bandeau de consentement.</p>
+        <p>
+        Votre adresse mail est nécessaire pour commander : sans elle, ni suivi, ni code de retrait. Votre prénom est
+        facultatif. Aucun compte n'est créé, et ni votre nom de famille, ni votre téléphone, ni votre adresse postale
+        ne vous sont demandés par la vitrine.
+        </p>
+        <p>
+        Les informations de votre carte bancaire sont saisies sur la page de Stripe et n'arrivent jamais chez Market
+        Miam ni chez le traiteur : aucun des deux ne voit son numéro.
+        </p>
+        <p>Vos données ne sont ni vendues, ni utilisées pour de la publicité ou de la prospection.</p>
+
+        <h5>Qui reçoit vos données</h5>
+        <p>
+        <strong>Le traiteur</strong> voit votre prénom et votre commande, pour la préparer et vous
+        la remettre. Market Miam ne lui transmet pas votre adresse mail ; son espace Stripe, où figurent ses
+        paiements, peut la lui montrer.
+        </p>
+        <p>Ces prestataires interviennent :</p>
+        <table>
+        <thead>
+        <tr><th>Prestataire</th><th>Rôle et données reçues</th><th>Où</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>Stripe Payments Europe, Limited (Irlande) et les sociétés de son groupe</td>
+        <td>Paiement par carte, sur le compte du traiteur ; reçoit votre adresse mail, les informations de votre carte, le montant et, joint au paiement, votre prénom</td>
+        <td>UE et États-Unis</td>
+        </tr>
+        <tr>
+        <td>Sendinblue SAS — Brevo (France)</td>
+        <td>Envoi des mails de commande ; reçoit votre adresse mail et le contenu de ces mails, dont votre code de retrait</td>
+        <td>UE</td>
+        </tr>
+        <tr>
+        <td>Render Services, Inc. (États-Unis)</td>
+        <td>Hébergement du service et de sa base de données ; toutes les données de la commande y sont enregistrées</td>
+        <td>Serveurs à Francfort (UE) ; société américaine</td>
+        </tr>
+        <tr>
+        <td>Hound Technology, Inc. — Honeycomb (États-Unis)</td>
+        <td>Supervision technique ; reçoit des données techniques et l'identifiant de la commande, ni votre prénom ni votre adresse mail</td>
+        <td>États-Unis</td>
+        </tr>
+        <tr>
+        <td>Cloudinary Inc. (États-Unis)</td>
+        <td>Affichage des photos ; reçoit votre adresse IP et les informations de votre navigateur</td>
+        <td>États-Unis</td>
+        </tr>
+        </tbody>
+        </table>
+        <p>
+        Stripe encaisse le paiement pour le compte du traiteur. Stripe traite aussi vos données pour son propre
+        compte, notamment pour lutter contre la fraude et respecter ses obligations légales, comme le décrit sa
+        politique de confidentialité :
+        stripe.com/fr/privacy. La banque
+        qui a émis votre carte reçoit elle aussi ce que le paiement exige.
+        </p>
+        <p>Les polices de caractères et les icônes sont servies par la vitrine elle-même : aucun autre service tiers n'est contacté.</p>
+
+        <h5>Paiement et lutte contre la fraude</h5>
+        <p>
+        Stripe évalue chaque paiement de façon automatique et peut le refuser sans intervention humaine. Votre banque
+        peut aussi demander une authentification ou refuser le paiement. Ni Market Miam ni le traiteur ne prennent
+        cette décision. Si un paiement est refusé à tort, vous pouvez demander à Stripe un examen par une personne,
+        selon sa politique de confidentialité, ou écrire à
+        contact@marketmiam.fr.
+        </p>
+
+        <h5>Combien de temps</h5>
+        <table>
+        <thead>
+        <tr><th>Donnée</th><th>Durée</th></tr>
+        </thead>
+        <tbody>
+        <tr>
+        <td>Votre prénom, votre adresse mail et votre code de retrait, dans le service</td>
+        <td>Rendus définitivement illisibles à minuit, heure de Paris, le jour du marché, que la commande ait abouti ou non</td>
+        </tr>
+        <tr>
+        <td>Les mêmes, dans les sauvegardes de la base de données</td>
+        <td>Jusqu'à 7 jours de plus, le temps que les sauvegardes expirent</td>
+        </tr>
+        <tr>
+        <td>Votre adresse mail, dans les journaux d'envoi de Brevo</td>
+        <td>30 jours</td>
+        </tr>
+        <tr>
+        <td>La commande elle-même : plats, montants, heures et identifiants du paiement, sans prénom ni adresse mail</td>
+        <td>10 ans, durée de conservation des pièces comptables (article L123-22 du code de commerce)</td>
+        </tr>
+        <tr>
+        <td>Ce que Stripe détient : votre adresse mail, le paiement, votre prénom</td>
+        <td>Les durées que Stripe fixe pour respecter ses propres obligations ; Market Miam ne peut pas les y effacer</td>
+        </tr>
+        <tr>
+        <td>Données techniques</td>
+        <td>7 jours chez Render, 60 jours chez Honeycomb, jusqu'à un an chez Cloudinary (90 jours en ligne, puis en archive)</td>
+        </tr>
+        </tbody>
+        </table>
+        <p>
+        Après minuit, la commande conservée ne porte plus rien qui vous nomme. Elle reste toutefois reliée à un
+        paiement chez Stripe, qui, lui, vous connaît : elle n'est donc pas anonyme. Les mails que vous avez reçus
+        restent dans votre boîte tant que vous les y laissez.
+        </p>
+
+        <h5>Hors de l'Union européenne</h5>
+        <p>
+        Render, Honeycomb, Cloudinary et le groupe Stripe sont des sociétés américaines ou transfèrent des données aux
+        États-Unis. Ces transferts sont encadrés par le Data Privacy Framework UE–États-Unis, et à défaut par les
+        clauses contractuelles types de la Commission européenne. Une copie de ces garanties est disponible sur
+        demande à contact@marketmiam.fr.
+        </p>
+
+        <h5>Dans votre navigateur</h5>
+        <p>
+        La vitrine ne dépose aucun cookie. Il n'y a pas de mesure d'audience, pas de publicité, et donc pas de bandeau
+        de consentement.
+        </p>
+        <p>
+        Votre panier est gardé par votre navigateur, dans l'onglet ouvert (stockage de session), pour que vous le
+        retrouviez d'une page à l'autre et au retour du paiement. Il ne contient que les plats choisis et leurs
+        quantités, ne quitte votre navigateur que lorsque vous commandez, et disparaît à la fermeture de l'onglet.
+        Nécessaire au panier, ce stockage ne demande pas de consentement.
+        </p>
+        <p>
+        La page de paiement est celle de Stripe, sur son propre site : Stripe y dépose ses propres cookies,
+        nécessaires au paiement et à la lutte contre la fraude.
+        </p>
+
         <h5>Si vous appelez le traiteur</h5>
-        <p>Le numéro affiché est celui de <span class="placeholder">[dénomination du traiteur]</span>. Ce que vous
-          échangez par téléphone, commande comprise, relève de <span class="placeholder">[dénomination du traiteur]</span>
-          et non de Market Miam.</p>
+        <p>
+        Le numéro affiché est celui de <span class="placeholder">[dénomination du traiteur]</span>. Ce que vous échangez par téléphone, commande comprise,
+        relève de <span class="placeholder">[dénomination du traiteur]</span> et non de Market Miam.
+        </p>
+
         <h5>Vos droits</h5>
-        <p>Accès, rectification, effacement, limitation, opposition : écrivez à contact@marketmiam.fr, réponse sous un
-          mois. Comme nous ne connaissons de vous qu'une adresse IP, nous aurons sans doute besoin de la date et de
-          l'heure de votre visite pour vous retrouver. Réclamation possible auprès de la CNIL (cnil.fr).</p>
+        <p>
+        Vous pouvez accéder à vos données, les faire rectifier ou effacer, en demander une copie réutilisable, vous
+        opposer à leur traitement ou le faire limiter. Écrivez à
+        contact@marketmiam.fr : la réponse arrive sous un mois.
+        </p>
+        <p>
+        Pour une commande, joignez le lien de suivi reçu par mail : il suffit à vous reconnaître, et aucune pièce
+        d'identité ne vous sera demandée. Pour une simple visite, Market Miam ne connaît de vous qu'une adresse IP
+        et aura sans doute besoin de la date et de l'heure de votre visite.
+        </p>
+        <p>
+        Ce que cela permet en pratique : le jour du marché, vos coordonnées peuvent encore être retrouvées et vous
+        être communiquées ; elles sont de toute façon effacées à minuit, sans que vous ayez à le demander. À partir
+        de minuit, elles sont illisibles pour tout le monde, Market Miam compris : il ne reste alors rien à vous
+        communiquer ni à effacer, hormis la commande, qui ne vous nomme plus et que la loi impose de conserver. Pour ce que Stripe détient, adressez-vous à Stripe ou au traiteur, dont les coordonnées
+        figurent en haut de cette page.
+        </p>
+        <p>
+        Vous pouvez aussi saisir la CNIL (cnil.fr).
+        </p>
+
+        <h5>Si cette page change</h5>
+        <p>
+        Sa date figure en tête. Le code de Market Miam est public
+        (github.com/willehpeh/market-miam) :
+        chaque version de cette page y est conservée, et chacune de ses affirmations peut y être vérifiée.
+        </p>
       </div>
     </details>
 

@@ -57,8 +57,11 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
 9. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-10. the customers' privacy policy on the storefront, built provisional now (`docs/CUSTOMER-PRIVACY-POLICY-SPECS.md`), final once the lawyer has answered: the basket's sentence then moves from
-    the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
+10. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
+    storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
+    responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
+    as accounting records; a requester known by their order's link. To check in the sandbox: whether a vendor's
+    Express Dashboard shows a payment's email, which the policy says it may
 11. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
     the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
@@ -281,6 +284,8 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   *Autoriser les notifications* (frames 17, 18), then a disabled payment account and a payment captured by hand — when
   the pilot shows orders expiring unanswered; grilled, slice B of `docs/VENDOR-NOTICES-SPECS.md` (decided 2026-12-21)
 * a day's key living until midnight after the market ends — when a market may end after midnight
+* Stripe's identifiers cut from an order ten years after it, as the customers' privacy policy announces — before the
+  first order turns ten, or sooner if the lawyer shortens the period
 * today's absence closing the day for orders, or refused for closing it — when a screen can declare one
 * a checkout without our order ID going quiet and logged — if vendors ever move to the full Dashboard
 * which of closed and ended wins — while only the customer's message differs
