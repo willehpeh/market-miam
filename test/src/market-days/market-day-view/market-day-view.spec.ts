@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryMarketDayViews, MarketDayView, MarketDayViewProjection } from '@market-miam/market-days';
 import { SATURDAY, TODAY } from '../set-market-day-menu/test-data';
 import { marketDayHarness } from '../market-day-harness';
@@ -7,7 +7,7 @@ import { available, bilanRecorded, closed, menuSet, menuSetLeavingOff, reopened,
 describe('MarketDayView', () => {
   let views: InMemoryMarketDayViews;
   let projection: MarketDayViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
   let given: (date: string, ...history: DomainEvent[]) => void;
 
   beforeEach(() => {
@@ -15,7 +15,7 @@ describe('MarketDayView', () => {
     ({ given } = harness);
     views = new InMemoryMarketDayViews();
     projection = new MarketDayViewProjection(views);
-    subscription = new PollingSubscription(harness.store, projection, new InMemoryCheckpoint('market-day-view'));
+    subscription = new ProjectionSubscription(harness.store, projection, new InMemoryCheckpoint('market-day-view'));
   });
 
   const menuOnSaturday = () => views.menusFor('vendor-1', SATURDAY, SATURDAY);

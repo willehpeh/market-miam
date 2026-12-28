@@ -1,0 +1,71 @@
+import { context, Span, trace } from '@opentelemetry/api';
+import { suppressTracing, unsuppressTracing } from '@opentelemetry/core';
+import { LineageIds } from '../domain/lineage-ids';
+import { StoredEvent } from '../domain/stored-event';
+import { LogReader } from './log-reader';
+import { SpanMetadata } from './span-metadata';
+import { Traceparent } from './traceparent';
+import { traced } from './with-span';
+
+const subscriptionTracer = trace.getTracer('subscription');
+const handlerTracer = trace.getTracer('event-handler');
+
+export class SubscriptionTracing {
+  constructor(
+    private readonly name: string,
+    private readonly spanMetadata: SpanMetadata,
+  ) {}
+
+  // One span per polling cycle, and only one: an idle poll is two "is there anything
+  // new?" queries whose auto-instrumented spans (pg, dns, tcp) outnumbered every other
+  // span in production ~1000:1, each its own root trace because the poller runs outside
+  // any request context. Suppression is context-wide; handling lifts it again the
+  // moment a real event is found — the detail is only dropped when nothing happened.
+  poll(reader: LogReader, deliveries: () => Promise<void>): Promise<void> {
+    return traced(subscriptionTracer, 'subscription poll', 'subscription-poll-failed', { root: true }, (span) => {
+      span.setAttribute('subscription.name', this.name);
+      return context.with(suppressTracing(context.active()), async () => {
+        // Before the poll, not after: the deliveries empty the backlog before they
+        // return, so reading afterwards would always gauge zero and measure
+        // nothing.
+        await this.gauge(span, reader);
+        return deliveries();
+      });
+    });
+  }
+
+  // Real work is the exception to the poll-cycle suppression: lift it here, or
+  // handling an event would be as invisible as finding nothing to handle. The span
+  // is a new root linked (not parented) to the producer — the async consumer is
+  // deliberately its own trace.
+  handling(event: StoredEvent, handle: () => void | Promise<void>): Promise<void> {
+    return traced(
+      handlerTracer,
+      'event-handler handle',
+      'event-handler-failed',
+      { root: true, links: Traceparent.carriedBy(event).links() },
+      unsuppressTracing(context.active()),
+      async (span) => {
+        span.setAttributes({
+          'event.type': event.type,
+          'processing.lag_ms': Date.now() - event.timestamp,
+          ...this.spanMetadata.attributesFrom(event.metadata),
+          // The same names the dispatch spans carry, so one correlation-id
+          // query follows a request across the commit boundary.
+          ...LineageIds.spanAttributesCarriedBy(event),
+        });
+        return handle();
+      },
+    );
+  }
+
+  private async gauge(span: Span, reader: LogReader): Promise<void> {
+    try {
+      span.setAttribute('subscription.lag', await reader.lag());
+    } catch {
+      // A measurement that takes down the thing it measures is worse than no
+      // measurement — losing the gauge for a cycle is the cheaper failure.
+      span.setAttribute('subscription.lag_unavailable', true);
+    }
+  }
+}

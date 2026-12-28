@@ -3,7 +3,7 @@ import {
   DomainEvent,
   InMemoryCheckpoint,
   InMemoryEventStore,
-  PollingSubscription,
+  ProjectionSubscription,
 } from '@market-miam/event-sourcing';
 import { TestAddItemToCatalogue } from '../add-item-to-catalogue/test-data';
 import { catalogueStream, itemAdded, itemPhotoChanged, itemRetired, itemRevised, vatRatesSet } from '../catalogue-events';
@@ -13,13 +13,13 @@ describe('CatalogueView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryCatalogueViews;
   let projection: CatalogueViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryCatalogueViews();
     projection = new CatalogueViewProjection(views);
-    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('catalogue-view'));
+    subscription = new ProjectionSubscription(store, projection, new InMemoryCheckpoint('catalogue-view'));
   });
 
   // What vendor-id's catalogue already holds.

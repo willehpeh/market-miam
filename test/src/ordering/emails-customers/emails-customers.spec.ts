@@ -1,14 +1,15 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription, SHREDDED } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { processorSubscription } from '../../processor-subscription';
 
 describe('Emails Customers', () => {
   let store: InMemoryEventStore;
   let emails: InMemoryCustomerEmails;
   let stalls: InMemoryStalls;
   let sellers: InMemorySellers;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
   let emailsCustomers: EmailsCustomers;
 
   beforeEach(() => {
@@ -25,7 +26,7 @@ describe('Emails Customers', () => {
       replyTo: 'contact@chezmarie.test',
     });
     emailsCustomers = new EmailsCustomers(emails, stalls, new StorefrontAddresses('https://{subdomain}.marketmiam.test'), new OrderBooks(new VendorScopedEvents(store)), sellers);
-    subscription = new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
+    subscription = processorSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
@@ -65,7 +66,7 @@ describe('Emails Customers', () => {
     given(orderPlaced());
 
     await subscription.poll();
-    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+    await processorSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent()).toHaveLength(1);
   });
@@ -135,7 +136,7 @@ describe('Emails Customers', () => {
     given(orderPlaced(), orderRefused());
 
     await subscription.poll();
-    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+    await processorSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent()).toHaveLength(2);
   });
@@ -338,7 +339,7 @@ describe('Emails Customers', () => {
     given(orderPlaced(), orderAccepted(), paymentTaken(), paymentRefunded({ refundId: 're_first', amount: 450 }), paymentRefunded({ refundId: 're_second', amount: 300 }));
 
     await subscription.poll();
-    await new PollingSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
+    await processorSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
 
     expect(emails.sent('refund-made')).toEqual([expect.objectContaining({ refundId: 're_first' }), expect.objectContaining({ refundId: 're_second' })]);
   });

@@ -2,7 +2,7 @@ import {
   DomainEvent,
   InMemoryCheckpoint,
   InMemoryEventStore,
-  PollingSubscription,
+  ProjectionSubscription,
 } from '@market-miam/event-sourcing';
 import { InMemoryVendorLegalIdentityViews, VendorLegalIdentityViewProjection } from '@market-miam/vendors';
 import { legalIdentityProvided, vendorErased, vendorRegistered, vendorStream } from '../vendor-events';
@@ -11,7 +11,7 @@ describe('VendorLegalIdentityView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryVendorLegalIdentityViews;
   let projection: VendorLegalIdentityViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   // What vendor-id's stream already holds. The identities are seeded as the command records
   // them, SIREN and VAT number already derived from the SIRET.
@@ -22,7 +22,7 @@ describe('VendorLegalIdentityView', () => {
     store = new InMemoryEventStore();
     views = new InMemoryVendorLegalIdentityViews();
     projection = new VendorLegalIdentityViewProjection(views);
-    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('vendor-legal-identity-view'));
+    subscription = new ProjectionSubscription(store, projection, new InMemoryCheckpoint('vendor-legal-identity-view'));
     given(vendorRegistered('vendor-id', { registeredAt: '2026-09-01T08:00:00.000Z', email: 'marie@example.fr' }));
   });
 

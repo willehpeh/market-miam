@@ -1,13 +1,13 @@
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 import {
-  PollingSubscription,
-  PostgresCheckpoint,
+    PostgresCheckpoint,
   PostgresCheckpoints,
   PostgresEventStore,
 } from '@market-miam/event-sourcing';
 import { checkpointContract } from '../checkpoint.contract';
 import { checkpointsContract } from '../checkpoints.contract';
 import { subscriptionContract } from '../subscription.contract';
+import { processorSubscription } from '../../processor-subscription';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
 let pg: PostgresHarness;
@@ -32,11 +32,11 @@ checkpointsContract('PostgresCheckpoints', () => ({
   checkpoints: new PostgresCheckpoints(pg.pool),
 }));
 
-subscriptionContract('PollingSubscription over Postgres', () => {
+subscriptionContract('ProcessorSubscription over Postgres', () => {
   const store = new PostgresEventStore(pg.pool);
   return {
     writer: store,
     checkpoint: new PostgresCheckpoint(pg.pool, 'sub-1'),
-    subscribeWith: (handler, checkpoint) => new PollingSubscription(store, handler, checkpoint),
+    subscribeWith: (handler, checkpoint) => processorSubscription(store, handler, checkpoint),
   };
 });

@@ -1,18 +1,19 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { InMemoryPayments, RefundsForfeitedOrders } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderForfeitedByVendor, orderPlaced, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
+import { processorSubscription } from '../../processor-subscription';
 
 describe('Refunds Forfeited Orders', () => {
   let store: InMemoryEventStore;
   let payments: InMemoryPayments;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
-    subscription = new PollingSubscription(store, new RefundsForfeitedOrders(payments), new InMemoryCheckpoint('refunds-forfeited-orders'));
+    subscription = processorSubscription(store, new RefundsForfeitedOrders(payments), new InMemoryCheckpoint('refunds-forfeited-orders'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });

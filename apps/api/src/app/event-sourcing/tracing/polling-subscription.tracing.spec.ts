@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { DateClock } from '@market-miam/common';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   EventHandler,
   Events,
   InMemoryCheckpoint,
-  PollingSubscription,
+  InMemoryFailedEvents,
+  Outages,
+  ProcessorSubscription,
   SpanMetadata,
   StoredEvent,
+  Tries,
 } from '@market-miam/event-sourcing';
 
 import { registerSpanCapture } from '../../testing/span-capture';
@@ -41,7 +45,11 @@ class StubHandler implements EventHandler {
   handle(): Promise<void> {
     return this.behaviour();
   }
+
 }
+
+const sevenTries = () =>
+  Tries.upTo(7, { processor: 'catalogue', failedEvents: new InMemoryFailedEvents(), outages: Outages.of(), clock: new DateClock() });
 
 function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   return {
@@ -58,9 +66,10 @@ function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
 }
 
 function subscription(events: Events, handler: EventHandler = new StubHandler()) {
-  return new PollingSubscription(events, handler, new InMemoryCheckpoint('sub-1'), {
+  return new ProcessorSubscription(events, handler, new InMemoryCheckpoint('sub-1'), {
     name: 'catalogue',
     spanMetadata,
+    tries: sevenTries(),
   });
 }
 
@@ -80,7 +89,7 @@ function handleSpan() {
   return exporter.getFinishedSpans().find((span) => span.name === 'event-handler handle');
 }
 
-describe('PollingSubscription cycle tracing', () => {
+describe('ProcessorSubscription cycle tracing', () => {
   beforeEach(() => exporter.reset());
 
   it('polls on its own trace, named for the subscription and gauged for lag', async () => {
@@ -135,7 +144,7 @@ describe('PollingSubscription cycle tracing', () => {
   });
 });
 
-describe('PollingSubscription handler tracing', () => {
+describe('ProcessorSubscription handler tracing', () => {
   beforeEach(() => exporter.reset());
 
   it('handles the event on a new trace, linked back to the producer, with blind attributes', async () => {
@@ -161,11 +170,11 @@ describe('PollingSubscription handler tracing', () => {
   });
 
   it('lifts the metadata keys it is given onto the span, under the names it is given', async () => {
-    const handled = new PollingSubscription(
+    const handled = new ProcessorSubscription(
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
       new StubHandler(),
       new InMemoryCheckpoint('sub-1'),
-      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }) },
+      { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries() },
     );
 
     await handled.poll();

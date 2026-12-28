@@ -1,5 +1,5 @@
 import { InMemoryMarketScheduleViews, MarketScheduleViewProjection } from '@market-miam/market-days';
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { TestRegisterMarketSchedule } from '../register-market-schedule/test-data';
 import { absenceDeclared, calendarStream, scheduleAmended, scheduleCancelled, scheduleRegistered } from '../calendar-events';
 
@@ -7,13 +7,13 @@ describe('MarketScheduleView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryMarketScheduleViews;
   let projection: MarketScheduleViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryMarketScheduleViews();
     projection = new MarketScheduleViewProjection(views);
-    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('market-schedule-view'));
+    subscription = new ProjectionSubscription(store, projection, new InMemoryCheckpoint('market-schedule-view'));
   });
 
   // What vendor-id's calendar already holds.

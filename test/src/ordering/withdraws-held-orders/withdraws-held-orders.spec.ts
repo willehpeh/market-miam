@@ -1,19 +1,20 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawsHeldOrders } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { accountDisabled, merchantStream } from '../merchant-events';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
+import { processorSubscription } from '../../processor-subscription';
 
 describe('Withdraws Held Orders', () => {
   const vendorId = 'vendor-id';
   let store: InMemoryEventStore;
   let unanswered: InMemoryUnansweredOrders;
-  let subscription: PollingSubscription;
+  let subscription: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     unanswered = new InMemoryUnansweredOrders();
-    subscription = new PollingSubscription(
+    subscription = processorSubscription(
       store,
       new WithdrawsHeldOrders(unanswered, new OrderBooks(new VendorScopedEvents(store))),
       new InMemoryCheckpoint('withdraws-held-orders'),

@@ -1,4 +1,4 @@
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore } from '@market-miam/event-sourcing';
 import {
   ClosesVendorAccounts,
   InMemoryVendorAccounts,
@@ -10,6 +10,7 @@ import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { vendorAccountClosed, vendorErased, vendorRegistered, vendorStream } from '../vendor-events';
+import { processorSubscription } from '../../processor-subscription';
 
 const NOW = '2026-11-14T09:00:05.000Z';
 
@@ -27,7 +28,7 @@ describe('Closes Vendor Accounts', () => {
     store.seedWith(vendorStream(), [vendorRegistered(), vendorErased('vendor-id', '2026-11-14T09:00:00.000Z')], { vendorId: 'vendor-id' });
 
   async function process(): Promise<void> {
-    await new PollingSubscription(
+    await processorSubscription(
       store,
       new ClosesVendorAccounts(
         accounts,
