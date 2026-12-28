@@ -1,6 +1,7 @@
 # 0084. A processor's handler runs outside any transaction, and is safe to repeat
 
-Date: 2026-12-28 · Status: Accepted
+Date: 2026-12-28 · Status: Draft, not landed: its second decision was reversed the same day
+(`docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md`); to rewrite when the item lands
 
 Builds on ADR 0015 (polling subscriptions) and ADR 0082 (a failing event set aside); amends ADR 0036 (the checkpoint
 as a fencing token) and ADR 0037 (nested transactions) for processors.
