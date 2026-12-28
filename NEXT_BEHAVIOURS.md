@@ -32,44 +32,42 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
-3. Stripe — a person's answer to the one question still open in the support thread of 2026-12-28
-   (`docs/STRIPE-SUPPORT-MESSAGE.md`, its question 2): the live review taking a storefront on Market Miam's domain as
-   the business URL (plan, R3). It does not block the swap: the live client's own onboarding tests the URL
-4. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
+3. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
-   from the vendor app (plan, R4)
+   from the vendor app (plan, R4), their storefront by then showing their name, what they sell, their contact
+   details and their terms, which Stripe's live review reads (plan, R3)
 
 **Last, just before the swap**
 
-5. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+4. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
    landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-6. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+5. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-7. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+6. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-8. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+7. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
     aside* to see in production, its wording to read
-9. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+8. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-10. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+9. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-11. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+10. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-12. account creation moved from `2026-10-28.preview` to the general release that takes the Express setup,
+11. account creation moved from `2026-10-28.preview` to the general release that takes the Express setup,
     `2026-11-18.endive`, before the first live account: the sandbox contract passes on it (tried 2026-12-28, not
     committed); `FakeStripe` refuses any version but the preview, so its rule changes first; whether the preview
     version works on a live account was never checked
-13. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+12. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
     the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
     connections from outside its allowlist
-14. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+13. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
