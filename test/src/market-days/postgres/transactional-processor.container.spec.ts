@@ -77,7 +77,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    await processorSubscription(events, new FakeProcessor(), checkpoint, uow, openingStorefronts(events)).poll();
+    await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
     expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -88,11 +88,11 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    await expect(processorSubscription(events, new FakeProcessor(), new StubCheckpoint(), uow, openingStorefronts(events)).poll()).rejects.toThrow();
+    await expect(processorSubscription(events, new FakeProcessor(), new StubCheckpoint(), { unitOfWork: uow, commands: openingStorefronts(events) }).poll()).rejects.toThrow();
     expect(await events.load('storefront-v1')).toEqual([]);
 
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
-    await processorSubscription(events, new FakeProcessor(), checkpoint, uow, openingStorefronts(events)).poll();
+    await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
     expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -104,7 +104,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
     const calls: string[] = [];
     const instance = (callOutsideService: () => Promise<void>): ProcessorSubscription =>
-      processorSubscription(events, new FakeProcessor(callOutsideService), new PostgresCheckpoint(uow, 'opens-storefronts'), uow, openingStorefronts(events));
+      processorSubscription(events, new FakeProcessor(callOutsideService), new PostgresCheckpoint(uow, 'opens-storefronts'), { unitOfWork: uow, commands: openingStorefronts(events) });
     const anotherInstance = instance(async () => {
       calls.push('another instance');
     });
@@ -127,7 +127,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
       const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
       await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-      await processorSubscription(events, new FakeProcessor(), checkpoint, uow, openingStorefronts(events)).poll();
+      await processorSubscription(events, new FakeProcessor(), checkpoint, { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
       expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
       expect(await checkpoint.read()).toBeGreaterThan(0);
@@ -148,7 +148,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
         connectionsBusyWhileWaiting = pool.totalCount - pool.idleCount;
       });
 
-      await processorSubscription(events, waitingOnAnOutsideService, new PostgresCheckpoint(uow, 'opens-storefronts'), uow, openingStorefronts(events)).poll();
+      await processorSubscription(events, waitingOnAnOutsideService, new PostgresCheckpoint(uow, 'opens-storefronts'), { unitOfWork: uow, commands: openingStorefronts(events) }).poll();
 
       expect(connectionsBusyWhileWaiting).toBe(0);
     } finally {

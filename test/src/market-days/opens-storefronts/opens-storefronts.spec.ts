@@ -23,11 +23,7 @@ describe('Opens Storefronts', () => {
     store = new InMemoryEventStore();
     const commands = new FakeCommandGateway()
       .handling(OpenStorefront, new OpenStorefrontHandler(new Storefronts(new VendorScopedEvents(store))));
-    subscription = processorSubscription(
-      store,
-      new OpensStorefronts(commands),
-      new InMemoryCheckpoint('storefront-opener'),
-    );
+    subscription = processorSubscription(store, new OpensStorefronts(), new InMemoryCheckpoint('storefront-opener'), { commands });
   });
 
   it('opens a storefront for a vendor that has registered', async () => {

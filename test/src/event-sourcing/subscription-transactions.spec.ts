@@ -49,7 +49,7 @@ describe('What a subscription keeps open while its handler runs', () => {
   });
 
   it('a processor’s: no transaction, so its call to an outside service holds no database connection', async () => {
-    await processorSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), unitOfWork).poll();
+    await processorSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), { unitOfWork }).poll();
 
     expect(transactionOpenWhileHandling).toBe(false);
   });
@@ -63,7 +63,7 @@ describe('What a subscription keeps open while its handler runs', () => {
   it('a processor’s checkpoint moves after its handler, in a transaction of its own', async () => {
     const checkpoint = new SpyCheckpoint(unitOfWork);
 
-    await processorSubscription(store, handler, checkpoint, unitOfWork).poll();
+    await processorSubscription(store, handler, checkpoint, { unitOfWork }).poll();
 
     expect(transactionOpenWhileHandling).toBe(false);
     expect(checkpoint.advancedInATransaction()).toEqual([true]);
@@ -73,7 +73,7 @@ describe('What a subscription keeps open while its handler runs', () => {
     const checkpoint = new InMemoryCheckpoint('captures-payments');
     const failing = { eventTypes: () => ['OrderAccepted'], handle: () => Promise.reject(new Error('Stripe refused')) };
 
-    await processorSubscription(store, failing, checkpoint, unitOfWork).poll().catch(() => undefined);
+    await processorSubscription(store, failing, checkpoint, { unitOfWork }).poll().catch(() => undefined);
 
     expect(await checkpoint.read()).toBe(0);
   });

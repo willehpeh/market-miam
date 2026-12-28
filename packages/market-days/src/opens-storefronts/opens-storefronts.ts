@@ -1,21 +1,15 @@
-import { CheckpointedProcessor, CommandGateway, EventHandlers, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
+import { Command } from '@nestjs/cqrs';
+import { CheckpointedProcessor, Processor, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { VendorRegistered } from '@market-miam/vendors-published-language';
 import { OpenStorefront } from '../open-storefront';
 
 @CheckpointedProcessor('opens-storefronts')
-export class OpensStorefronts implements UnconvertedProcessor {
-  private readonly handlers = new EventHandlers<VendorRegistered>({
-    VendorRegistered: (event) => this.commands.execute(new OpenStorefront(vendorIdFrom(event))),
-  });
-
-  constructor(private readonly commands: CommandGateway) {}
-
-  handle(event: StoredEvent): Promise<void> {
-    return this.handlers.handle(event);
+export class OpensStorefronts implements Processor {
+  process(event: StoredEvent): Promise<Command<unknown>[]> {
+    return Promise.resolve([new OpenStorefront(vendorIdFrom(event))]);
   }
 
   eventTypes(): string[] {
-    return this.handlers.eventTypes();
+    return ['VendorRegistered'];
   }
 }
