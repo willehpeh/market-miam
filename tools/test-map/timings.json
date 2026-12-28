@@ -322,7 +322,7 @@
       "machine": "a cloud session"
     }
   ],
-  "apps/api/src/app/event-sourcing/tracing/polling-subscription.tracing.spec.ts": [
+  "apps/api/src/app/event-sourcing/tracing/subscription.tracing.spec.ts": [
     {
       "ms": 14,
       "takenAt": "2026-12-16",
@@ -3559,7 +3559,7 @@
       "machine": "a cloud session"
     }
   ],
-  "test/src/event-sourcing/polling-subscription.contract.spec.ts": [
+  "test/src/event-sourcing/subscriptions.contract.spec.ts": [
     {
       "ms": 8,
       "takenAt": "2026-12-16",
