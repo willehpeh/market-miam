@@ -46,10 +46,8 @@ export class EventsSetAside {
     const { processor, position } = entry;
     const [event] = await this.eventsDecrypted.loadFrom(position - 1, 1);
     try {
-      await this.unitOfWork.transaction(async () => {
-        await this.subscriptions.handleAgain(processor, event);
-        await this.failedEvents.remove(processor, position);
-      });
+      await this.subscriptions.handleAgain(processor, event);
+      await this.failedEvents.remove(processor, position);
       return 'handled';
     } catch (failure) {
       await this.keep(entry, FailureCause.of(failure));
