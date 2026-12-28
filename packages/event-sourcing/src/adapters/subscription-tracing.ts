@@ -47,6 +47,7 @@ export class SubscriptionTracing {
       unsuppressTracing(context.active()),
       async (span) => {
         span.setAttributes({
+          'subscription.name': this.name,
           'event.type': event.type,
           'processing.lag_ms': Date.now() - event.timestamp,
           ...this.spanMetadata.attributesFrom(event.metadata),
