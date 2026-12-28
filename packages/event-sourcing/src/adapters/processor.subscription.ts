@@ -1,4 +1,3 @@
-import type { Command } from '@nestjs/cqrs';
 import { Checkpoint } from '../ports/checkpoint';
 import { CommandGateway } from '../ports/command-gateway';
 import { Events } from '../ports/events';
@@ -56,14 +55,8 @@ export class ProcessorSubscription implements Subscription {
     );
   }
 
-  handleAgain(event: StoredEvent): Promise<void> {
-    return this.continuing(event, async () => {
-      const commands = await this.processor.process(event);
-      await this.unitOfWork.transaction(async () => {
-        await this.send(commands);
-        await this.failedEvents.remove(this.name, event.globalPosition);
-      });
-    });
+  runAgain(event: StoredEvent): Promise<void> {
+    return this.continuing(event, () => this.processThen(event, () => this.failedEvents.remove(this.name, event.globalPosition)));
   }
 
   private continuing(event: StoredEvent, work: () => Promise<void>): Promise<void> {
@@ -71,34 +64,43 @@ export class ProcessorSubscription implements Subscription {
   }
 
   private async processOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
-    let checkpointLost = false;
-    try {
-      await this.tracing.handling(event, async () => {
-        const commands = await this.processor.process(event);
-        await this.unitOfWork.transaction(async () => {
-          await this.send(commands);
-          await advance().catch((conflict: unknown) => {
-            checkpointLost = true;
-            throw conflict;
-          });
-        });
+    const refusedMoves: unknown[] = [];
+    const advanceOrNoteItsRefusal = () =>
+      advance().catch((refusal: unknown) => {
+        refusedMoves.push(refusal);
+        throw refusal;
       });
+    try {
+      await this.tracing.handling(event, () =>
+        this.processThen(event, advanceOrNoteItsRefusal).catch((failure: unknown) => {
+          if (refusedMoves.length === 0) {
+            throw failure;
+          }
+        }),
+      );
     } catch (failure) {
-      const spent = checkpointLost ? undefined : this.tries.spentBy(event, failure);
+      const spent = this.tries.spentBy(event, failure);
       if (!spent) {
         throw failure;
       }
-      await this.unitOfWork.transaction(async () => {
+      return this.unitOfWork.transaction(async () => {
         await this.failedEvents.add(spent);
         await advance();
       });
     }
+    if (refusedMoves.length > 0) {
+      throw refusedMoves[0];
+    }
   }
 
-  private async send(commands: Command<unknown>[]): Promise<void> {
-    for (const command of commands) {
-      await this.commands.execute(command);
-    }
+  private async processThen(event: StoredEvent, commitWithItsCommands: () => Promise<void>): Promise<void> {
+    const commands = await this.processor.process(event);
+    await this.unitOfWork.transaction(async () => {
+      for (const command of commands) {
+        await this.commands.execute(command);
+      }
+      await commitWithItsCommands();
+    });
   }
 }
 

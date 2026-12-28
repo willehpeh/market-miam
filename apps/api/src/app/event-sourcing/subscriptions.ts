@@ -145,12 +145,12 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     await this.pollDirectly({ name, subscription: projection });
   }
 
-  async handleAgain(name: string, event: StoredEvent): Promise<void> {
+  async runAgain(name: string, event: StoredEvent): Promise<void> {
     const processor = this.processors.get(name);
     if (!processor) {
       throw new UnknownSubscriptionError(name);
     }
-    await processor.handleAgain(event);
+    await processor.runAgain(event);
   }
 
   private buildConsumers(): Consumer[] {
