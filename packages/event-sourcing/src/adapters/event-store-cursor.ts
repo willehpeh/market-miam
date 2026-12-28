@@ -7,7 +7,7 @@ const BATCH_SIZE = 100;
 export type AdvanceCheckpoint = () => Promise<void>;
 export type Deliver = (event: StoredEvent, advance: AdvanceCheckpoint) => Promise<void>;
 
-export class LogReader {
+export class EventStoreCursor {
   constructor(
     private readonly events: Events,
     private readonly checkpoint: Checkpoint,
@@ -37,7 +37,7 @@ export class LogReader {
     } while (batch.length === BATCH_SIZE);
   }
 
-  backToTheStart(): Promise<void> {
+  rewind(): Promise<void> {
     return this.checkpoint.reset();
   }
 
