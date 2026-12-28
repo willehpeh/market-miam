@@ -24,7 +24,7 @@ import { AccountReadRefusedByStripeError } from './account-read-refused-by-strip
 import { DashboardLinkRefusedByStripeError } from './dashboard-link-refused-by-stripe.error';
 import { OnboardingLinkRefusedByStripeError } from './onboarding-link-refused-by-stripe.error';
 
-const EXPRESS_COVERED_BY_STRIPE = '2026-10-28.preview';
+const EXPRESS_COVERED_BY_STRIPE = '2026-11-18.endive';
 const PREPARED_DISHES = 'Plats préparés vendus sur les marchés, commandés en ligne et retirés au stand.';
 const CATERER = '5811';
 
