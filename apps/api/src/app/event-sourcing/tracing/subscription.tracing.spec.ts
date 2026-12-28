@@ -2,11 +2,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DateClock } from '@market-miam/common';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
-  EventHandler,
+  CheckpointedProcessor,
   Events,
   InMemoryCheckpoint,
   InMemoryFailedEvents,
   Outages,
+  Processor,
   ProcessorSubscription,
   SpanMetadata,
   StoredEvent,
@@ -35,15 +36,17 @@ class StubEvents implements Events {
   }
 }
 
-class StubHandler implements EventHandler {
+@CheckpointedProcessor('catalogue')
+class StubProcessor implements Processor {
   constructor(private readonly behaviour: () => Promise<void> = () => Promise.resolve()) {}
 
   eventTypes(): string[] {
     return ['TestEvent'];
   }
 
-  handle(): Promise<void> {
-    return this.behaviour();
+  async process(): Promise<never[]> {
+    await this.behaviour();
+    return [];
   }
 
 }
@@ -65,8 +68,8 @@ function storedEvent(metadata?: Record<string, unknown>): StoredEvent {
   };
 }
 
-function subscription(events: Events, handler: EventHandler = new StubHandler()) {
-  return new ProcessorSubscription(events, handler, new InMemoryCheckpoint('sub-1'), {
+function subscription(events: Events, processor: Processor = new StubProcessor()) {
+  return new ProcessorSubscription(events, processor, new InMemoryCheckpoint('sub-1'), {
     name: 'catalogue',
     spanMetadata,
     tries: sevenTries(),
@@ -74,7 +77,7 @@ function subscription(events: Events, handler: EventHandler = new StubHandler())
   });
 }
 
-function deliver(event: StoredEvent, handler?: EventHandler) {
+function deliver(event: StoredEvent, handler?: Processor) {
   return subscription(new StubEvents(() => Promise.resolve([event])), handler).poll();
 }
 
@@ -173,7 +176,7 @@ describe('ProcessorSubscription handler tracing', () => {
   it('lifts the metadata keys it is given onto the span, under the names it is given', async () => {
     const handled = new ProcessorSubscription(
       new StubEvents(() => Promise.resolve([storedEvent({ vendorId: 'vendor-1', tenantId: 'tenant-1' })])),
-      new StubHandler(),
+      new StubProcessor(),
       new InMemoryCheckpoint('sub-1'),
       { name: 'catalogue', spanMetadata: new SpanMetadata({ tenantId: 'tenant.id' }), tries: sevenTries(), failedEvents: new InMemoryFailedEvents() },
     );
@@ -206,7 +209,7 @@ describe('ProcessorSubscription handler tracing', () => {
   });
 
   it('records the exception and rethrows when the inner handler fails', async () => {
-    const failing = new StubHandler(() => Promise.reject(new Error('projection boom')));
+    const failing = new StubProcessor(() => Promise.reject(new Error('projection boom')));
 
     await expect(deliver(storedEvent(), failing)).rejects.toThrow('projection boom');
 

@@ -4,7 +4,7 @@ import {
   CheckpointedProjection,
   checkpointMetadata,
   EventHandler,
-  UnconvertedProcessor,
+  Processor,
   Projection,
 } from '@market-miam/event-sourcing';
 
@@ -58,13 +58,13 @@ describe('@CheckpointedProjection', () => {
 describe('@CheckpointedProcessor', () => {
   it('stamps the name and processor kind on a decorated class', () => {
     @CheckpointedProcessor('storefront-opener')
-    class StorefrontOpener implements UnconvertedProcessor {
+    class StorefrontOpener implements Processor {
       eventTypes(): string[] {
         return [];
       }
 
-      handle(): Promise<void> {
-        return Promise.resolve();
+      process(): Promise<never[]> {
+        return Promise.resolve([]);
       }
     }
 

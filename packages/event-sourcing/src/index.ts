@@ -14,7 +14,8 @@ export {
   checkpointMetadata,
 } from './domain/checkpointed.decorator';
 export type { CheckpointKind } from './domain/checkpointed.decorator';
-export type { Processor, UnconvertedProcessor } from './domain/processor';
+export type { Processor } from './domain/processor';
+export type { Subscriber } from './domain/subscriber';
 export { CommandGateway } from './ports/command-gateway';
 export { QueryGateway } from './ports/query-gateway';
 export { Subscription } from './ports/subscription';

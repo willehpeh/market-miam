@@ -7,7 +7,7 @@ import {
 import { checkpointContract } from '../checkpoint.contract';
 import { checkpointsContract } from '../checkpoints.contract';
 import { subscriptionContract } from '../subscription.contract';
-import { processorSubscription } from '../../processor-subscription';
+import { answeringNoCommands, processorSubscription } from '../../processor-subscription';
 import { PostgresHarness, startPostgres } from './testcontainer';
 
 let pg: PostgresHarness;
@@ -37,6 +37,6 @@ subscriptionContract('ProcessorSubscription over Postgres', () => {
   return {
     writer: store,
     checkpoint: new PostgresCheckpoint(pg.pool, 'sub-1'),
-    subscribeWith: (handler, checkpoint) => processorSubscription(store, handler, checkpoint),
+    subscribeWith: (handler, checkpoint) => processorSubscription(store, answeringNoCommands(handler), checkpoint),
   };
 });

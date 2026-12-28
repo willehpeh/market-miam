@@ -14,7 +14,7 @@ import {
   EventHandler,
   Events,
   Lineage,
-  UnconvertedProcessor,
+  Processor,
   Projection,
   StoredEvent,
   FailedEvents,
@@ -83,9 +83,14 @@ class Handler implements EventHandler {
 }
 
 @CheckpointedProcessor('shipper')
-class Shipper extends Handler implements UnconvertedProcessor {
+class Shipper extends Handler implements Processor {
   constructor() {
     super(['Ship']);
+  }
+
+  async process(): Promise<never[]> {
+    await this.handle();
+    return [];
   }
 }
 
