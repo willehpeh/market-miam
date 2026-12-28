@@ -2,6 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import {
   Checkpoint,
+  CheckpointConflictError,
   DomainEvent,
   EventHandler,
   ProcessorSubscription,
@@ -49,6 +50,23 @@ class OpeningProcessor implements EventHandler {
   }
 }
 
+class OpeningAfterACall implements EventHandler {
+  constructor(
+    private readonly events: PostgresEventStore,
+    private readonly callOutsideService: () => Promise<void>,
+  ) {}
+
+  async handle(): Promise<void> {
+    await this.callOutsideService();
+    const current = await this.events.load('storefront-v1');
+    await this.events.append('storefront-v1', [opened], current.length, { vendorId: 'v1' });
+  }
+
+  eventTypes(): string[] {
+    return ['VendorRegistered'];
+  }
+}
+
 class StubCheckpoint implements Checkpoint {
   read(): Promise<number> {
     return Promise.resolve(0);
@@ -88,6 +106,27 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
 
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
     expect(await checkpoint.read()).toBeGreaterThan(0);
+  });
+
+  it('rolls back the write of an instance whose checkpoint another instance moved during its call', async () => {
+    const uow = new PostgresUnitOfWork(pg.pool);
+    const events = new PostgresEventStore(pg.pool, uow);
+    await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
+    const calls: string[] = [];
+    const instance = (callOutsideService: () => Promise<void>): ProcessorSubscription =>
+      processorSubscription(events, new OpeningAfterACall(events, callOutsideService), new PostgresCheckpoint(uow, 'opens-storefronts'), uow);
+    const anotherInstance = instance(async () => {
+      calls.push('another instance');
+    });
+    const staleInstance = instance(async () => {
+      calls.push('stale instance');
+      await anotherInstance.poll();
+    });
+
+    await expect(staleInstance.poll()).rejects.toThrow(CheckpointConflictError);
+
+    expect(calls).toEqual(['stale instance', 'another instance']);
+    expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
   });
 
   it('needs no second connection: a processor polls to completion on a max-1 pool', async () => {
