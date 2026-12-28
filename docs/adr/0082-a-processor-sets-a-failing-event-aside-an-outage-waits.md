@@ -67,5 +67,6 @@ button now.
 ## Amendment (2026-12-28): ADR 0084
 
 `Tries` is told of a failure and answers the entry to set aside, or nothing; the processor's subscription writes it with
-its advance. A projection's subscription has no tries. *Run again* handles the event with no transaction, then takes the
-entry off the list.
+its advance. A projection's subscription has no tries. A failed command is a try like a failed call; a refused advance
+is not. *Run again* makes the calls with no transaction, then sends the commands and takes the entry off the list in
+one. `DatabaseUnreachableError`, the pool giving no connection, is an outage on the Postgres profile.

@@ -97,5 +97,5 @@ Rejected:
 
 ## Amendment (2026-12-28): ADR 0084
 
-A processor's commands no longer join a transaction of its subscription: there is none around its handler. Each commits
-by itself, and the checkpoint moves after.
+A processor's commands still join the transaction of its subscription, which now opens after the processor's outside
+calls: the subscription sends the commands it answered, then advances the checkpoint, in one.

@@ -94,7 +94,7 @@ describe("The operator's events set aside", () => {
     ]);
   });
 
-  it('runs an event again with no transaction open while its handler calls the outside service, as a poll does', async () => {
+  it('runs an event again with no database transaction open while its processor calls the outside service, as a poll does', async () => {
     const { position } = await anInvitationSetAside();
     vendorAccounts.comeBack();
 

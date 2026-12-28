@@ -1,20 +1,29 @@
 # Outside calls no longer holding a database connection: specs
 
-Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, urgent item 5). Grilled 2026-12-28, and its central
-decision reversed the same day after a review. **The branch `claude/peaceful-turing-pm3baa` holds the first design,
-built and green, not landed; the design below replaces part of it.**
+Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, urgent item 5). Grilled 2026-12-28, its central
+decision reversed the same day after a review, then built that day on the branch `claude/peaceful-turing-pm3baa`.
+**All fourteen specs are built and green; nothing is on `main`.** ADR 0084 holds the design.
 
 ## Where the work stands
 
-Built on the branch, all checks passing (1,618 use-case tests, 759 api, 232 container, 64 scenario, 38 sandbox):
+Built on the branch: `process(event): Promise<Command[]>` on all fifteen processors, the subscription's two phases,
+`WithdrawHeldOrders`, `DatabaseUnreachableError` as an outage on Postgres, *Run again* on the same path, the
+processor contract and its tools' test deleted, the documents rewritten. Left: the landing.
 
-- A processor's handler runs with no transaction, then its checkpoint advances in a short one. A projection is
-  unchanged.
-- `EventStoreCursor`, `ProjectionSubscription`, `ProcessorSubscription`, `SubscriptionTracing`; the registry holds
-  projections and processors in two maps; `Tries` is one class, told of a failure, answering the entry to set aside.
-- `processorContract` run by all fifteen processors' specs, and a tools' test requiring it.
-- *Run again* handles with no transaction. `Processor` is its own interface, with JSDoc on `handle`.
-- A draft ADR 0084 and amendments to ADRs 0036, 0037 and 0082, all describing the first design.
+## Decided while building
+
+- **The commands are sent before the checkpoint advances**, in the one transaction. An advance made first loses an
+  event in the in-memory profile when its command fails, since nothing there rolls back. A stale instance's command
+  can so fail before its advance is refused: one false try, as on `main`.
+- **The lineage is continued by the subscription**, around the calls and the commands; `ContinuedLineageHandler` is
+  deleted.
+- **A refused advance marks no failure on the handle span**, as on `main`.
+- **The command gateway is optional on `ProcessorSubscription`**, its default refusing any command by name, so the
+  specs of the seven processors that only call pass none. Put to the owner, unanswered.
+- **A query outside a transaction takes its own connection**, where it went through the pool's `query`, so that "no
+  connection" is told apart from a query failing once running.
+- **The Postgres module adds the outage where it is built**, not at its start, so its graph spec needs no database.
+- **`Subscriber`** (`eventTypes()`) is what the registry and a poke know of a projection or a processor.
 
 ## Why the first design is not landed
 
@@ -67,7 +76,7 @@ the loser of the checkpoint's compare-and-set has its writes rolled back.
 11. **The calls stay unfenced, as on `main`**: a stalled instance can still make its call late, for example open an
     Auth0 account for a vendor erased meanwhile. Not fixed here; to the backlog with ADR 0084.
 
-## Specs, proposed 2026-12-28, awaiting the owner's agreement
+## Specs, agreed and built 2026-12-28
 
 The in-memory event store has no transactions, so a rollback is shown only on Postgres; the use-case specs show
 where things run.
@@ -99,18 +108,6 @@ Api:
 
 13. The Postgres profile's outages include `DatabaseUnreachableError`.
 14. *Run again* makes the call with no transaction, then sends the commands and takes the entry off in one.
-
-Order: delete the contract and its tools' test; spec 7 red; the subscription's new path with a temporary adapter so
-the fifteen are converted one at a time under a green bar, the adapter deleted after the last; specs 3 to 6, 10, 13,
-14; a wide refactor; ADR 0084 rewritten.
-
-## To undo or rewrite on the branch
-
-- ADR 0084 and the amendments to 0036, 0037 and 0082 describe the first design: rewrite at landing. ADR 0035, on a
-  processor's exactly-once writes, then needs only a line on calls outside the transaction.
-- `docs/EVENT-SOURCING-ARCHITECTURE.md` 7.2, the JSDoc on `Processor.handle`, the comment in `ports/checkpoint.ts`.
-- `packages/event-sourcing/README.md` and `apps/api/src/app/event-sourcing/SUBSCRIPTIONS-FOLLOW-UPS.md` still name
-  `PollingSubscription` and the union the branch removed.
 
 ## Smaller findings of the review, to weigh
 

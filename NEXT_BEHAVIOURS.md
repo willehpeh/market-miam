@@ -42,13 +42,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 **To build meanwhile, in this order**
 
-5. Outside calls no longer holding a database connection: eleven processors call Stripe, Brevo or Auth0 inside their
-   transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
-   from the code). Decided 2026-12-28: a processor's calls run with no transaction and its writes commit with its
-   checkpoint, so the checkpoint still fences them. A first design, accepting repeated writes, is built on the branch
-   and not landed: a review showed a stale repeat at a deploy can undo a reopening or disable an account. The
-   points open were settled the same day and its specs proposed. Decisions, what is built and what is owed:
-   `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md`
+5. Outside calls no longer holding a database connection: built on the branch `claude/peaceful-turing-pm3baa`,
+   to land when the owner says. A processor makes its outside calls with no transaction and answers the commands to
+   send, which its subscription sends and commits with its checkpoint (ADR 0084). Left: the landing, with the api's
+   deploy checked; `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md` deleted then
 
 **Last, just before the swap**
 
@@ -149,6 +146,10 @@ No account takes live payments before the vendor's CGV page and the customers' p
 23. a payment account's creation answered 409, or retried after a timeout while Stripe still creates it, recorded as a
     registration failed, the account left without an owner (found 2026-12-28, read from `StripePaymentAccounts`;
     whether v2 answers 409 there is unverified)
+24. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+    checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
+    account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
+    counts one false try. As before ADR 0084; a lease on the checkpoint would close both
 
 ## Nice to have
 

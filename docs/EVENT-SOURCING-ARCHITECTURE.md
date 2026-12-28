@@ -64,7 +64,7 @@ interface is erased at runtime and cannot be a Nest injection token.
 
 Composition comes in three named forms: **seams where composition varies** (the
 leaf store behind `PERSISTED_EVENTS`, the shredder as a separate object for its
-isolated crypto tests, `ContinuedLineageHandler` applied per handler kind —
+isolated crypto tests —
 unconditional concerns like tracing and lineage stamping are inlined instead,
 ADR 0044), **template method** (a base with exactly one hole: `Aggregate.apply`,
 `VendorScopedRepository`), and **runtime metadata**
@@ -174,7 +174,7 @@ its absence):
 | Key | Written by | Used by |
 |---|---|---|
 | `vendorId` | `VendorScopedEvents` | shredding subject, `vendorIdFrom`, `vendor.id` attribute |
-| `correlationId` / `causationId` | `ApplicationEventStore`, through `LineageIds.stampedOn` | `LineageIds.carriedBy`: `ContinuedLineageHandler`, handler spans |
+| `correlationId` / `causationId` | `ApplicationEventStore`, through `LineageIds.stampedOn` | `LineageIds.carriedBy`: `ProcessorSubscription`, handler spans |
 | `traceparent` | `ApplicationEventStore` | handler span link (`SubscriptionTracing`) |
 
 ---
@@ -200,8 +200,9 @@ Three things look like projections and aren't:
 
 ## 6. Handlers
 
-`EventHandler` (`handle`, `eventTypes`) is the base contract; `Projection` adds
-`reset()`; `Processor` is an alias. A projection implements `Projection` and
+`EventHandler` (`handle`, `eventTypes`) is a projection's base contract; `Projection` adds
+`reset()`. A `Processor` is its own contract (`process`, `eventTypes`): it makes its outside calls and
+answers the commands to send, writing nothing itself (ADR 0084). A projection implements `Projection` and
 holds its dispatch in an `EventHandlers<E>`, built from a map of one handler per
 event type, to which it hands `eventTypes()` and `handle()`:
 
@@ -223,8 +224,8 @@ subscription's filter cannot drift from the dispatch table. `handle()` widens
 the selected handler back to the plain envelope (in `EventHandlers`) — which map entry
 a runtime event selects is a fact the compiler cannot check — safe only because
 `EventStoreCursor` filters on `eventTypes()` first. That is a
-**collaboration invariant**: any handler wrapper (`ContinuedLineageHandler` is
-the one that exists) must forward `eventTypes()` faithfully, not just `handle()`.
+**collaboration invariant**: any handler wrapper must forward `eventTypes()`
+faithfully, not just `handle()`.
 
 Consumer kind is runtime metadata, not type: `@CheckpointedProjection('name')` /
 `@CheckpointedProcessor('name')` populate a `WeakMap`. The checkpoint name is
@@ -245,12 +246,11 @@ rejects duplicate names at bootstrap.
 ```mermaid
 flowchart TB
     PS["ProjectionSubscription or ProcessorSubscription<br/>over an EventStoreCursor: batch loop, type filter, checkpoint;<br/>SubscriptionTracing: poll span + lag gauge, handler span + producer link"]
-    CLH["ContinuedLineageHandler<br/><i>processors only</i>"]
     H["the Projection / Processor"]
+    C["CommandGateway<br/><i>processors only: the commands answered</i>"]
 
-    PS --> CLH
-    CLH --> H
-    PS -.->|"projections skip CLH"| H
+    PS --> H
+    PS -.-> C
 ```
 
 A projection and a processor share only the reading of the log from a checkpoint,
@@ -258,8 +258,8 @@ an `EventStoreCursor`; each has its own subscription over one (ADR 0084).
 `SubscriptionTracing` owns both spans of the cycle — the suppressed poll span
 and the per-event handler span that lifts the suppression — so the pairing that
 was once a cross-class collaboration is two visible lines in one file
-(ADR 0044). `ContinuedLineageHandler` stays a wrapper because it is the one
-genuinely conditional layer, chosen per handler kind at discovery time.
+(ADR 0044). The processor's subscription continues the event's lineage itself,
+around the calls and the commands it then sends.
 
 ### 7.2 The poll cycle
 
@@ -267,25 +267,24 @@ genuinely conditional layer, chosen per handler kind at discovery time.
 for each event whose type matches, handle then `checkpoint.advance(from, to)`.
 A **projection** does both inside one `unitOfWork.transaction`: they commit
 **atomically**, a throw rolls both back, and the failing event is tried again
-until a fix is deployed. A **processor** handles with no transaction, so a call
-to an outside service holds no connection, then advances in a short one
-(ADR 0084); it sets a failing event aside on its seventh try, unless the failure
-is an outage, and goes on (ADR 0082). A run of events whose type
+until a fix is deployed. A **processor** makes its outside calls with no
+transaction, so a call holds no connection; its subscription then sends the
+commands it answered and advances, in one transaction (ADR 0084). It sets a
+failing event aside on its seventh try, unless the failure is an outage, and
+goes on (ADR 0082). A run of events whose type
 does not match is passed in one advance, up to the last one read (ADR 0015,
 amended 2026-12-24).
 
 The advance is **compare-and-set** (ADR 0036): a mismatch throws
-`CheckpointConflictError`. For a projection that aborts the transaction, effects
+`CheckpointConflictError`. That aborts the transaction, effects
 and all: the checkpoint is a fencing token, and a stale writer (deploy overlap,
 poll in flight across a rebuild reset) can neither land effects nor move the
 position. A conflict is a yield, not a failure: the retry re-reads and continues.
 
-For a **processor** nothing is rolled back: its handler has already run. Its
-calls and its writes are at-least-once, repeated when the api stops between the
-handler and the advance and whenever two instances handle one event, as at each
-deploy. So every processor's handler is safe to repeat: its commands meet
-aggregates that ignore a repeat, its calls carry idempotency keys, and a contract
-every processor's spec runs handles each event type twice (ADR 0084).
+For a **processor** the fence covers what its commands record, not its calls:
+those ran before the transaction and are at-least-once, repeated whenever two
+instances handle one event, as at each deploy. So every call carries an
+idempotency key or is safe to repeat (ADR 0084).
 
 ### 7.3 Schedule and failure
 
@@ -399,7 +398,7 @@ absent without an SDK — and the consumer side deliberately breaks the trace
 (new root per handled event) exactly where lineage must survive (ADR 0044).
 `LineageMiddleware` mints `correlationId = causationId = uuid` per dispatch;
 `ApplicationEventStore` stamps the ambient ids into append metadata;
-`ContinuedLineageHandler` wraps **processors only** (projections dispatch
+`ProcessorSubscription` continues the lineage for **processors only** (projections dispatch
 nothing), setting `correlationId` from the consumed event's metadata and
 `causationId = event.id` — so a processor's dispatched commands append with the
 originating request's correlation id.
