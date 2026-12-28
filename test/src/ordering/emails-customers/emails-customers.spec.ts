@@ -46,6 +46,16 @@ describe('Emails Customers', () => {
     }]);
   });
 
+  it.each(['chez-marie', 'chez-mohamed'])("gives an email from %s the address of that stall's own privacy policy", async (subdomain) => {
+    stalls.open({ vendorId: 'vendor-id', marketId: 'market-id', name: 'Le stand', market: 'Marché de Belleville', subdomain });
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    const sent = emails.sent() as { privacyPolicy?: string }[];
+    expect(sent.map(({ privacyPolicy }) => privacyPolicy)).toEqual([`https://${subdomain}.marketmiam.test/confidentialite`]);
+  });
+
   it('gives no reply address for a stall with none', async () => {
     stalls.open({ vendorId: 'vendor-id', marketId: 'market-id', name: 'Chez Marie', market: 'Marché de Belleville', subdomain: 'chez-marie' });
     given(orderPlaced());
