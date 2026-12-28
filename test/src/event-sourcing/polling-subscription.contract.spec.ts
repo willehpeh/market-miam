@@ -2,29 +2,43 @@ import { describe, it, expect } from 'vitest';
 import { subscriptionContract } from './subscription.contract';
 import { FakeEventHandler } from './fake-event-handler';
 import {
+  EventHandler,
   InMemoryCheckpoint,
   InMemoryEventStore,
-  PollingSubscription,
+  ProjectionSubscription,
 } from '@market-miam/event-sourcing';
+import { Projection } from '@market-miam/event-sourcing';
+import { processorSubscription } from '../processor-subscription';
 
-subscriptionContract('PollingSubscription', () => {
+const asProjection = (handler: EventHandler): Projection => ({
+  eventTypes: () => handler.eventTypes(),
+  handle: (event) => handler.handle(event),
+  reset: () => Promise.resolve(),
+});
+
+subscriptionContract('ProcessorSubscription', () => {
   const store = new InMemoryEventStore();
   return {
     writer: store,
     checkpoint: new InMemoryCheckpoint('sub-1'),
-    subscribeWith: (handler, checkpoint) => new PollingSubscription(store, handler, checkpoint),
+    subscribeWith: (handler, checkpoint) => processorSubscription(store, handler, checkpoint),
   };
 });
 
-describe('PollingSubscription checkpoint advancement', () => {
+subscriptionContract('ProjectionSubscription', () => {
+  const store = new InMemoryEventStore();
+  return {
+    writer: store,
+    checkpoint: new InMemoryCheckpoint('sub-1'),
+    subscribeWith: (handler, checkpoint) => new ProjectionSubscription(store, asProjection(handler), checkpoint),
+  };
+});
+
+describe('A subscription’s checkpoint', () => {
   it('advances the checkpoint past a non-matching event', async () => {
     const store = new InMemoryEventStore();
     const checkpoint = new InMemoryCheckpoint('sub-1');
-    const subscription = new PollingSubscription(
-      store,
-      new FakeEventHandler(['Wanted']),
-      checkpoint,
-    );
+    const subscription = processorSubscription(store, new FakeEventHandler(['Wanted']), checkpoint);
 
     await store.append('stream-1', [{ type: 'Ignored', payload: {}, version: 1 }], 0);
     await subscription.poll();

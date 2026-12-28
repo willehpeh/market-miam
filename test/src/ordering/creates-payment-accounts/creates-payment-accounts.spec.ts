@@ -1,5 +1,5 @@
 import { Url } from '@market-miam/common';
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import {
   AccountToken,
   CreatesPaymentAccounts,
@@ -22,6 +22,7 @@ import { clockAt } from '../../clock-at';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { merchantStream, registrationFailed, registrationStarted } from '../merchant-events';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
+import { processorSubscription } from '../../processor-subscription';
 
 const STOREFRONT_HOME = new Url('https://chez-sonde.marketmiam.test/');
 const NOW = '2026-11-16T09:00:05.000Z';
@@ -50,12 +51,12 @@ describe('Creates Payment Accounts', () => {
     await new StartPaymentAccountRegistrationHandler(merchants, storefronts).execute(registration);
   }
 
-  function subscribe(accounts: PaymentAccounts): PollingSubscription {
+  function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
     const commands = new FakeCommandGateway().handling(
       FailPaymentAccountRegistration,
       new FailPaymentAccountRegistrationHandler(merchants),
     );
-    return new PollingSubscription(
+    return processorSubscription(
       store,
       new CreatesPaymentAccounts(
         new InMemoryPaymentAccountRequests(

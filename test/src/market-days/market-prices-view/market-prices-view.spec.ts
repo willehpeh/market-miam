@@ -1,16 +1,16 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryMarketPricesViews, MarketPricesViewProjection } from '@market-miam/market-days';
 import { calendarStream, marketPricesSet } from '../calendar-events';
 
 describe('MarketPricesView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryMarketPricesViews;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryMarketPricesViews();
-    subscription = new PollingSubscription(store, new MarketPricesViewProjection(views), new InMemoryCheckpoint('market-prices-view'));
+    subscription = new ProjectionSubscription(store, new MarketPricesViewProjection(views), new InMemoryCheckpoint('market-prices-view'));
   });
 
   // What vendor-1's calendar already holds.

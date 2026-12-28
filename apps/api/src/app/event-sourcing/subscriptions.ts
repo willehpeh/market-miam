@@ -13,8 +13,9 @@ import {
   InMemoryCheckpoint,
   Lineage,
   Outages,
-  PollingSubscription,
+  ProcessorSubscription,
   Projection,
+  ProjectionSubscription,
   StoredEvent,
   Subscription,
   Tries,
@@ -172,12 +173,11 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
       const checkpoint = this.checkpointFor(name);
       const driven =
         kind === 'processor' ? new ContinuedLineageHandler(handler, this.lineage) : handler;
-      const subscription = new PollingSubscription(this.events, driven, checkpoint, {
-        unitOfWork: this.unitOfWork,
-        name,
-        spanMetadata,
-        tries: kind === 'processor' ? this.triesOf(name) : Tries.unlimited(),
-      });
+      const options = { unitOfWork: this.unitOfWork, name, spanMetadata };
+      const subscription =
+        kind === 'projection'
+          ? new ProjectionSubscription(this.events, handler as Projection, checkpoint, options)
+          : new ProcessorSubscription(this.events, driven, checkpoint, { ...options, tries: this.triesOf(name) });
       const shape = { name, driven, checkpoint, subscription };
       // Sound: only @CheckpointedProjection stamps kind 'projection', and its
       // signature only accepts classes implementing Projection.

@@ -1,17 +1,17 @@
 import { Instant } from '@market-miam/common';
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUnansweredOrders, UnansweredOrdersProjection } from '@market-miam/ordering';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
 
 describe('Unanswered orders', () => {
   let store: InMemoryEventStore;
   let orders: InMemoryUnansweredOrders;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     orders = new InMemoryUnansweredOrders();
-    subscription = new PollingSubscription(store, new UnansweredOrdersProjection(orders), new InMemoryCheckpoint('unanswered-orders'));
+    subscription = new ProjectionSubscription(store, new UnansweredOrdersProjection(orders), new InMemoryCheckpoint('unanswered-orders'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });

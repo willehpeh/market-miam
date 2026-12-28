@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryUncollectedOrders, UncollectedOrdersProjection, VendorMarketDay } from '@market-miam/ordering';
 import {
   orderAccepted,
@@ -17,12 +17,12 @@ import {
 describe('Uncollected orders', () => {
   let store: InMemoryEventStore;
   let orders: InMemoryUncollectedOrders;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
     orders = new InMemoryUncollectedOrders();
-    subscription = new PollingSubscription(store, new UncollectedOrdersProjection(orders), new InMemoryCheckpoint('uncollected-orders'));
+    subscription = new ProjectionSubscription(store, new UncollectedOrdersProjection(orders), new InMemoryCheckpoint('uncollected-orders'));
   });
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });

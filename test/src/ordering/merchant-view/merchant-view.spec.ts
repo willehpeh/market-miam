@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryMerchantViews, MerchantViewProjection } from '@market-miam/ordering';
 import {
   accountDisabled,
@@ -15,7 +15,7 @@ describe('MerchantView', () => {
   let store: InMemoryEventStore;
   let views: InMemoryMerchantViews;
   let projection: MerchantViewProjection;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   const given = (...history: DomainEvent[]): void =>
     store.seedWith(merchantStream(), history, { vendorId: 'vendor-id' });
@@ -24,7 +24,7 @@ describe('MerchantView', () => {
     store = new InMemoryEventStore();
     views = new InMemoryMerchantViews();
     projection = new MerchantViewProjection(views);
-    subscription = new PollingSubscription(store, projection, new InMemoryCheckpoint('merchant-view'));
+    subscription = new ProjectionSubscription(store, projection, new InMemoryCheckpoint('merchant-view'));
   });
 
   it('says the merchant’s registration has started once they start one', async () => {

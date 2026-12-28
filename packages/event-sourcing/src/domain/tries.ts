@@ -11,37 +11,7 @@ interface Collaborators {
   clock: Clock;
 }
 
-export abstract class Tries {
-  abstract attempt(event: StoredEvent, handle: () => Promise<void>): Promise<void>;
-  abstract areSpentOn(event: StoredEvent): boolean;
-  abstract setAside(event: StoredEvent): Promise<void>;
-
-  static unlimited(): Tries {
-    return unlimited;
-  }
-
-  static upTo(limit: number, collaborators: Collaborators): Tries {
-    return new CountedTries(limit, collaborators);
-  }
-}
-
-class UnlimitedTries implements Tries {
-  attempt(_: StoredEvent, handle: () => Promise<void>): Promise<void> {
-    return handle();
-  }
-
-  areSpentOn(): boolean {
-    return false;
-  }
-
-  setAside(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
-const unlimited = new UnlimitedTries();
-
-class CountedTries implements Tries {
+export class Tries {
   private readonly processor: string;
   private readonly failedEvents: FailedEvents;
   private readonly outages: Outages;
@@ -50,7 +20,11 @@ class CountedTries implements Tries {
   private made = 0;
   private cause = FailureCause.unknown();
 
-  constructor(
+  static upTo(limit: number, collaborators: Collaborators): Tries {
+    return new Tries(limit, collaborators);
+  }
+
+  private constructor(
     private readonly limit: number,
     { processor, failedEvents, outages, clock }: Collaborators,
   ) {

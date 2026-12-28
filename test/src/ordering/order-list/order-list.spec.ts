@@ -1,4 +1,4 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProjectionSubscription } from '@market-miam/event-sourcing';
 import { InMemoryOrderListViews, OrderListProjection } from '@market-miam/ordering';
 import {
   dayClosedByHand,
@@ -30,7 +30,7 @@ import { vendorMarketDay } from './test-data';
 describe('OrderList', () => {
   let store: InMemoryEventStore;
   let views: InMemoryOrderListViews;
-  let subscription: PollingSubscription;
+  let subscription: ProjectionSubscription;
 
   const given = (...history: DomainEvent[]): void =>
     store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
@@ -38,7 +38,7 @@ describe('OrderList', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     views = new InMemoryOrderListViews();
-    subscription = new PollingSubscription(store, new OrderListProjection(views), new InMemoryCheckpoint('order-list'));
+    subscription = new ProjectionSubscription(store, new OrderListProjection(views), new InMemoryCheckpoint('order-list'));
   });
 
   it('lists a placed order by its ID in its day, received at its time in Paris, awaiting the vendor’s answer', async () => {

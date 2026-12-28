@@ -4,7 +4,7 @@ import {
   InMemoryEventStore,
   InMemoryFailedEvents,
   Outages,
-  PollingSubscription,
+  ProcessorSubscription,
   Subscription,
   Tries,
 } from '@market-miam/event-sourcing';
@@ -32,7 +32,7 @@ describe('A processor whose handler fails on an event', () => {
     failedEvents = new InMemoryFailedEvents();
     outages = new Outages();
     const clock = clockAt('2026-12-27');
-    processor = new PollingSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
+    processor = new ProcessorSubscription(store, handler, new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', failedEvents, outages, clock }),
     });
   });

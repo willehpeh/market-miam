@@ -1,4 +1,4 @@
-import { InMemoryCheckpoint, InMemoryEventStore, PollingSubscription } from '@market-miam/event-sourcing';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import {
   ChecksPaymentAccounts,
   InMemoryPaymentAccounts,
@@ -14,6 +14,7 @@ import { merchantStream, registrationConfirmed, registrationStarted } from '../m
 import { noticeStream, updateDetected } from '../notice-events';
 import { TestDetectPaymentAccountUpdate } from '../detect-payment-account-update/test-data';
 import { TestStartPaymentAccountRegistration } from '../start-payment-account-registration/test-data';
+import { processorSubscription } from '../../processor-subscription';
 
 const NOW = '2026-11-16T09:01:00.000Z';
 
@@ -34,9 +35,9 @@ describe('Checks Payment Accounts', () => {
     merchants = new Merchants(new VendorScopedEvents(store));
   });
 
-  function subscribe(accounts: PaymentAccounts): PollingSubscription {
+  function subscribe(accounts: PaymentAccounts): ProcessorSubscription {
     const commands = new FakeCommandGateway().handling(ObservePaymentAccount, new ObservePaymentAccountHandler(merchants));
-    return new PollingSubscription(
+    return processorSubscription(
       store,
       new ChecksPaymentAccounts(accounts, commands, clockAt('2026-11-16', NOW)),
       new InMemoryCheckpoint('checks-payment-accounts'),
