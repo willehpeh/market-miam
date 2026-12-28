@@ -20,6 +20,19 @@ Registries of encrypted fields: `packages/vendors/src/vendor/vendor-personal-dat
 `packages/market-days/src/market-days-personal-data-fields.ts`.
 No customer accounts exist — `customer-storefront/` is a read-side query, not a subject.
 
+Customers' data came with ordering. Each storefront has its own policy at `/confidentialite`, provisional since
+2026-12-28 and unread by a lawyer (brief C1), where the vendor answers for the sale and Market Miam for the ordering
+service, as the one contact:
+
+| Data | Where it lives | Erasure route |
+|------|----------------|---------------|
+| Customer's first name, email, collection code | `OrderPlaced`, `OrderNotPlaced`, `PaymentTaken` payloads (encrypted under the market day's key) | Key deleted at midnight, Paris time, on the market's date; backups 7 days more |
+| Customer's email | Brevo's logs of the order's emails | 30 days |
+| Customer's email, first name, payment | Stripe, on the vendor's account | Stripe's own periods; out of reach |
+| The order: dishes, amounts, times, Stripe's IDs | Ordering's events and views, in clear | Announced as ten years, accounting records; nothing cuts the IDs yet (backlog) |
+
+The art. 30 register gains an entry for orders, and Stripe joins the sub-processor register.
+
 ## Remaining
 
 ### 1. Vendor-facing privacy policy — needed before the first vendor registers
