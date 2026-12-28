@@ -34,7 +34,7 @@ import { StorefrontFooter } from '../layout/storefront-footer';
 
       <app-item-sheet #sheet [items]="storefront.items" />
 
-      <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
+      <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [legalPages]="!!storefront.editeur" />
 
     }
   `,

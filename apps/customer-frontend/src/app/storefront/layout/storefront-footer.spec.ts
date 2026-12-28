@@ -4,12 +4,12 @@ import { StorefrontFooter } from './storefront-footer';
 
 const LICENCE_URL = 'https://marketmiam.fr/mentions-legales#licence';
 
-function renderFooter(mentionsLegales = true) {
+function renderFooter(legalPages = true) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(StorefrontFooter);
   fixture.componentRef.setInput('name', 'Chez Mohamed');
   fixture.componentRef.setInput('phone', '0102030405');
-  fixture.componentRef.setInput('mentionsLegales', mentionsLegales);
+  fixture.componentRef.setInput('legalPages', legalPages);
   fixture.detectChanges();
   return fixture;
 }

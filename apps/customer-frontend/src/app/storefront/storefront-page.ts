@@ -97,7 +97,7 @@ import { StorefrontFooter } from './layout/storefront-footer';
 
       <router-outlet />
 
-      <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [mentionsLegales]="!!storefront.editeur" />
+      <app-storefront-footer [name]="storefront.name" [phone]="storefront.phone" [legalPages]="!!storefront.editeur" />
       @if (basket.lines().length) {
         <div class="h-24 lg:hidden"></div>
       }
