@@ -46,8 +46,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
    from the code). Decided 2026-12-28: a processor's calls run with no transaction and its writes commit with its
    checkpoint, so the checkpoint still fences them. A first design, accepting repeated writes, is built on the branch
-   and not landed: a review showed a stale repeat at a deploy can undo a reopening or disable an account. What a
-   processor answers is still to grill. Decisions, what is built and what is owed:
+   and not landed: a review showed a stale repeat at a deploy can undo a reopening or disable an account. The
+   points open were settled the same day and its specs proposed. Decisions, what is built and what is owed:
    `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md`
 
 **Last, just before the swap**
