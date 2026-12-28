@@ -7,7 +7,9 @@ import { PostgresUnitOfWork, UnitOfWorkRolledBackError } from '@market-miam/even
 // command tag is scriptable — Postgres resolves COMMIT on an aborted transaction
 // successfully with a ROLLBACK tag, which no real driver call can be forced into
 // deterministically from a fast test.
-function fakePool(commitTag = 'COMMIT') {
+class DatabaseUnreachableError extends Error {}
+
+function fakePool(commitTag = 'COMMIT', connecting: () => Promise<void> = () => Promise.resolve()) {
   const statements: string[] = [];
   let released = 0;
   let connections = 0;
@@ -22,9 +24,10 @@ function fakePool(commitTag = 'COMMIT') {
     },
   }) as unknown as PoolClient;
   const pool = {
-    connect: () => {
+    connect: async () => {
+      await connecting();
       connections++;
-      return Promise.resolve(client);
+      return client;
     },
     // Pool-level statements are tagged so a test can tell routing-to-the-pool
     // apart from routing-to-a-transaction's-client.
@@ -155,5 +158,21 @@ describe('PostgresUnitOfWork', () => {
 
     expect(statements).toEqual(['BEGIN', 'ROLLBACK']);
     expect(releasedTimes()).toBe(1);
+  });
+
+  describe('when the pool has no connection to give', () => {
+    const noConnectionToGive = () => Promise.reject(new Error('timeout exceeded when trying to connect'));
+
+    it('says the database is unreachable to work that asked for a transaction', async () => {
+      const { pool } = fakePool('COMMIT', noConnectionToGive);
+
+      await expect(new PostgresUnitOfWork(pool).transaction(async () => 'done')).rejects.toThrow(DatabaseUnreachableError);
+    });
+
+    it('says the database is unreachable to a query made outside a transaction', async () => {
+      const { pool } = fakePool('COMMIT', noConnectionToGive);
+
+      await expect(new PostgresUnitOfWork(pool).query('SELECT 1')).rejects.toThrow(DatabaseUnreachableError);
+    });
   });
 });
