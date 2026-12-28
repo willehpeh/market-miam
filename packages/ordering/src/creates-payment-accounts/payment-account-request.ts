@@ -1,3 +1,5 @@
+import { Command } from '@nestjs/cqrs';
+
 export interface PaymentAccountRequest {
-  send(): Promise<void>;
+  send(): Promise<Command<unknown>[]>;
 }

@@ -182,9 +182,9 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     {
       provide: PaymentAccountRequests,
-      useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, commands: CommandGateway, clock: Clock) =>
-        new UpstreamPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(commands, clock)),
-      inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, CommandGateway, Clock],
+      useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, clock: Clock) =>
+        new UpstreamPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(clock)),
+      inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, Clock],
     },
     {
       provide: CreatesPaymentAccounts,
