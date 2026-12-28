@@ -44,10 +44,12 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 5. Outside calls no longer holding a database connection: eleven processors call Stripe, Brevo or Auth0 inside their
    transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
-   from the code). Seven only call and write nothing (the capture, the release, the two refunds, the three emails):
-   their handler runs outside the transaction, which then only moves the checkpoint. No rollback could undo the call,
-   so a failure repeats it as today. Replaces a pool of the subscriptions' own, which this makes needless (decided
-   2026-12-28)
+   from the code). Decided 2026-12-28: a processor runs with no transaction and answers the commands to send; the
+   subscription sends them and moves the checkpoint in one short transaction. One rule for all fifteen, no kinds; a
+   write still happens once, and a failure after a call repeats it as today. Order: the subscription and the nine
+   that only call or only send a command, then the four that call and then write, then `withdraws-held-orders` and
+   `erases-vendors`, which write without a command. Rejected: a pool of the subscriptions' own; a kind declared per
+   processor; an outbox
 
 **Last, just before the swap**
 
@@ -94,57 +96,53 @@ No account takes live payments before the vendor's CGV page and the customers' p
    event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
 4. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
    until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
-5. the four processors that call an outside service and then send a command (opening and closing vendor accounts,
-   creating and checking payment accounts): the call first, then one short transaction for the command and the
-   checkpoint, so each handler in two parts; a failure between the two repeats the call, so each needs its
-   idempotency key (found 2026-12-26). After *Outside calls no longer holding a database connection*
-6. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
+5. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
    emails an order, and the collection codes past it come late or never. Starter's 5,000 a month is about 1,250 orders
    with no daily limit (Brevo's help pages, 2026-12-26). Before a second vendor, or a day likely to pass 50 orders
-7. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
+6. a vendor's erasure emptying every Market Days view she appears in (catalogue, schedules, market days, market
    prices), the scenario asserting each empty; Ordering's views with the erasure of orders in flight, held for a
    trigger; her events stay readable, against the vendor policy's « définitivement illisible »: the lawyer's C5
-8. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
+7. left from the operator's alarms (landed 2026-12-24): a first real alarm email to see arrive, none having left the
    fake Brevo; an alarm email in Brevo's sandbox contract; the admin's alarms in its operator contract; the list's
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
-9. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
+8. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-10. *Run again* after a repaired refusal, checked on Stripe's sandbox: Stripe keeps a v1 call's first answer for 24
+9. *Run again* after a repaired refusal, checked on Stripe's sandbox: Stripe keeps a v1 call's first answer for 24
     hours under its idempotency key, errors included, so a run within a day may get the old refusal back.
     `account_invalid` came back without its key in the sandbox, so it seems not to be kept; no repaired account was
     tried (found 2026-12-26). Before the first live account
-11. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
+10. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
     permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
     first, a notice, a checkout or a capture. Until then the notice is set aside and dismissed by hand
     (ADR 0082), Stripe's `403 forbidden` on reading an account counting as a try (found 2026-12-26)
-12. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
+11. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
     without a reload
-13. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
+12. the bilan's page, to look at after the ended market's page (landed 2026-12-26): a sentence on why to do it now,
     *Notez comment chaque plat s'est vendu, tant que c'est frais*, belongs there
-14. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
+13. the dashboard's days read again across midnight on a dashboard left open and awake, tomorrow's market having no
     countdown: an hourly re-read while no timer is pending was the lighter cure considered, a countdown from the
     server the heavier (found 2026-12-24, left 2026-12-26; `docs/LIVE-MODE-PLAN.md`, decision 79)
-15. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
+14. the owner, by 21 January 2027 — whether to file the name as an EU or other foreign trademark: until then it keeps
     the French filing's date, 21 July 2026; the exact date to confirm with INPI (`TRADEMARKS.md`)
-16. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
+15. the VAT number in a VAT-charging vendor's mentions légales, beside the VAT regime in the form; the live client
     enters theirs (decided 2026-12-12); urgent if a vendor charging VAT joins
-17. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
+16. a missing view answered by a domain refusal and a `@Catch` filter, not a `NotFoundException`, in the `market-day`,
     `legal-identity`, `public-storefront` and `storefront` controllers (ADR 0045)
-18. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
+17. value objects wherever an ID crosses a port (decided 2026-12-10): Ordering's ports taking a `VendorId`, not a
     string; `RegistrationId` refusing an empty value; the publishable key
-19. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
+18. `FindOrderForCustomer` throwing `UnknownOrderError` for an order its webhook has not placed yet, four orders in
     five on the demo storefront, each leaving an error span for an outcome ADR 0067 expects: answer *not yet known* as
     an outcome, the controller still answering 404; when an alarm reads error spans, the noise costing only then: the
     operator's alarms, landed 2026-12-24, read events alone (found 2026-12-24)
-20. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
+19. category and tags for dishes (`ItemAddedToCatalogue` v2), with event versions: event versions written and never
     read, and aggregates ignoring a type they don't know: one upcasting step on load
-21. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
+20. the health route answering 503 with its body when the list of events set aside cannot be read: today a bare 500,
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
-22. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
+21. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
 
 ## Nice to have
