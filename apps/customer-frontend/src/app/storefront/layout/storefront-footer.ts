@@ -36,9 +36,9 @@ import { RouterLink } from '@angular/router';
           Logiciel libre
         </a>
         <!-- ponytail: hidden while the vendor has no legal identity, so the live client's page
-             never links an empty notice. Retire once they have provided theirs: from then on
-             every published storefront has one, and slice 9's gate keeps it so. -->
-        @if (mentionsLegales()) {
+             never links a notice or a policy that names no one. Retire once they have provided
+             theirs: from then on every published storefront has one, and slice 9's gate keeps it so. -->
+        @if (legalPages()) {
           ·
           <a class="text-brand" routerLink="/mentions-legales" queryParamsHandling="preserve">Mentions légales</a>
           ·
@@ -51,5 +51,5 @@ import { RouterLink } from '@angular/router';
 export class StorefrontFooter {
   readonly name = input.required<string>();
   readonly phone = input.required<string>();
-  readonly mentionsLegales = input.required<boolean>();
+  readonly legalPages = input.required<boolean>();
 }
