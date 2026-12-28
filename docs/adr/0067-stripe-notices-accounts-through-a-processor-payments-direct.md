@@ -61,9 +61,9 @@ Honeycomb, split it by account.
   nothing.
 - Each account change costs two appends, the notice and the outcome: negligible.
 - Payments never queue behind one processor.
-- Stripe's docs don't say whether a fetch made just after a thin event always shows that event's
-  change. The message to Stripe support carrying Q5 and Q14 asks. If it can lag, a re-check of
-  accounts not yet able to take payments joins.
+- A fetch made just after a thin event shows the object's latest state, never one older than the
+  event's change: Stripe support's automated reply, 2026-12-28, quoting Stripe's docs on thin events.
+  So no re-check of accounts not yet able to take payments is needed.
 - An early payment event waits on Stripe's backoff, an hour or more in live mode. A sandbox retries
   three times over a few hours, so a test that provokes one can lose it.
 
