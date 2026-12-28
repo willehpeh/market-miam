@@ -96,3 +96,9 @@ a span id. The two systems disagree at the commit boundary on purpose.
 Outside a dispatch `Lineage.current()` answers `NoLineage`, not `undefined`: it stamps nothing, adds no span
 attributes and refuses to continue for an operator. `LineageIds` is the one place that knows how a lineage starts,
 how an event continues it, how it is written into metadata and read back, and the span attributes it names.
+
+## Amendment (2026-12-28): ADR 0084
+
+`PollingSubscription` became `ProjectionSubscription` and `ProcessorSubscription` over one `EventStoreCursor`, with
+`SubscriptionTracing` owning both spans. `ContinuedLineageHandler` is gone: the processor's subscription continues the
+event's lineage itself, around the calls and the commands.

@@ -1,0 +1,68 @@
+# 0084. A processor's calls run outside any transaction; its commands commit with its checkpoint
+
+Date: 2026-12-28 · Status: Accepted
+
+Builds on ADR 0015 (polling subscriptions), ADR 0036 (the checkpoint as a fencing token) and ADR 0082 (a failing
+event set aside); amends ADR 0035 and ADR 0037 for processors, and ADR 0044 for the lineage.
+
+## Context
+
+A subscription ran each handler and its checkpoint's advance in one transaction. Eleven processors call Stripe, Brevo
+or Auth0, so each held a database connection for the length of the call, on a pool of ten: a slow service could
+leave requests without a connection. No rollback could undo such a call, so the transaction protected only the
+writes beside it.
+
+Those writes do need it. At each deploy the old and the new instance run side by side for minutes and both handle
+the same events; the advance's compare-and-set, in the transaction of the writes, rolls the loser's writes back. A
+first design ran the whole handler outside the transaction and asked every handler to be safe to repeat. A review
+reproduced two processors recording a stale write that way, so it was withdrawn before it landed.
+
+## Decision
+
+- **A processor answers the commands to send**: `process(event): Promise<Command[]>`. It makes its outside calls
+  inside `process`, with no transaction open, and writes nothing itself.
+- **Its subscription sends those commands and advances the checkpoint in one transaction**, the commands first. An
+  instance whose checkpoint another has moved is refused at the advance, and everything its commands recorded rolls
+  back, as on the previous design. The commands go first because the in-memory profile rolls nothing back: an
+  advance made first would lose an event whose command then fails.
+- **A failure in `process` or in a command is a try** (ADR 0082). A refused advance is never one, told apart by where
+  it fails, not by its class, and it marks no failure on the handle span.
+- **The calls may be made more than once; what the commands record is committed once.** Every call carries an
+  idempotency key or is safe to repeat. The JSDoc on `process` says so, the one exception to the rule on comments.
+- **Projection and processor share only the reading of the log from a checkpoint**, an `EventStoreCursor`. Each has
+  its own subscription over one: a projection's owns the reset of a rebuild; a processor's owns the tries, the
+  setting aside, the lineage its commands continue, and running an event again. `Processor` is not an
+  `EventHandler`; the registry reads the kind once, where a consumer is built.
+- ***Run again* follows the same path**: the calls with no transaction, then the commands and the entry's removal
+  from the list in one.
+- **No connection from the pool is an outage.** `PostgresUnitOfWork` throws `DatabaseUnreachableError` when the pool
+  gives none, for a transaction or for a query outside one, and the Postgres profile adds it to the outages a
+  processor waits out. A query that fails once running stays an ordinary failure.
+
+## Consequences
+
+- No call to an outside service holds a database connection.
+- The calls stay unfenced, as they always were: an instance stalled in a call can still make it late, for example
+  open an Auth0 account for a vendor erased meanwhile (`NEXT_BEHAVIOURS.md`).
+- A stale instance can meet a failing command before its advance is refused: one false try and one error span, as
+  before this decision. It cannot set the event aside, since that needs the advance too.
+- `erases-vendors` answers no commands: its key shredding was never in a transaction, and its subdomain removal now
+  runs beside it, both safe to repeat.
+- A processor that must write does so through a command, so `withdraws-held-orders` gained `WithdrawHeldOrders`.
+- Stripe replays a call made again with its idempotency key for 24 hours and refuses it after; a repeat comes within
+  seconds, a *Run again* may not (`NEXT_BEHAVIOURS.md`).
+
+## Rejected
+
+- **The whole handler outside the transaction, each handler safe to repeat, proved by a contract**: a stale repeat
+  at a deploy overwrote newer state in two processors; "handled twice, nothing new" did not show it.
+- **The checkpoint advanced before the commands**: refuses a stale instance earlier, but loses events in the
+  in-memory profile.
+- **A pool of the subscriptions' own**: needless once no call holds a connection.
+- **A kind declared per processor**, the seven that only call running outside: eight would still hold a connection.
+- **`process` answering a function to run in the transaction**: hides what is written; commands are already the
+  way to write.
+- **A strategy given to one subscription**: projections and processors still mixed behind it.
+- **An outbox**: a table, a sender and a second retry system.
+- **A lease on the checkpoint**, so two instances never handle one event: until repeated calls at deploys are seen
+  to matter.

@@ -3,8 +3,8 @@
 // CheckpointConflictError. A projection's advance is called inside the transaction
 // of its handler, so a conflict rolls the handler's effects back with it — a stale
 // writer (another instance, or a poll in flight across a rebuild) cannot land effects
-// or move the position. A processor's handler has run before its advance, so a
-// conflict leaves what it did: it must be safe to repeat (ADR 0084).
+// or move the position. A processor's commands are sent inside the transaction of
+// its advance likewise; only its outside calls, made before, are not fenced (ADR 0084).
 export abstract class Checkpoint {
   abstract read(): Promise<number>;
   abstract advance(from: number, to: number): Promise<void>;

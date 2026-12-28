@@ -86,3 +86,8 @@ Rejected:
   for joined appends are delivered at that commit. Rolled-back appends now send
   no poke at all, and a retried processor no longer leaves the
   green-append-then-duplicate-handle trace shape behind.
+
+## Amendment (2026-12-28): ADR 0084
+
+A processor's appends still commit exactly once with its checkpoint, through the commands it answers. Its outside calls
+now run before that transaction opens, and may be made more than once.
