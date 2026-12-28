@@ -15,8 +15,8 @@ Temporary: deleted when the item lands (`NEXT_BEHAVIOURS.md`, urgent item 5). Gr
    (read 2026-12-28). Rejected: a processor answering its commands, or a `Recording`, for the subscription to commit
    with the checkpoint, exactly-once for writes that do not need it, at the price of all fifteen contracts; a lease
    on the checkpoint, until duplicates at deploys are seen to matter.
-3. **A customer's email may be sent twice on a repeat**, Brevo having no idempotency key. Rejected: a table of emails
-   sent, which only narrows the window; asking Brevo before each send.
+3. **An email is not sent twice on a repeat**: each carries an idempotency key at Brevo (ADR 0078). Corrected
+   2026-12-28: this decision first accepted duplicates, on the wrong belief that Brevo had no key.
 4. **A contract every processor's spec runs**: for each event type it handles, handled twice, the second does not
    throw and records nothing new. It fails for an event type with no example, and a tools' test refuses a processor
    whose spec does not run it. Rejected: eight tests by hand, blind to a new event type or processor.
