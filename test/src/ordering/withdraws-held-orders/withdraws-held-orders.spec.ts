@@ -1,8 +1,9 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawsHeldOrders } from '@market-miam/ordering';
+import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawHeldOrders, WithdrawHeldOrdersHandler, WithdrawsHeldOrders } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
+import { FakeCommandGateway } from '../../fake-command-gateway';
 import { accountDisabled, merchantStream } from '../merchant-events';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
+import { orderBookStream, orderPlaced, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Withdraws Held Orders', () => {
@@ -14,11 +15,11 @@ describe('Withdraws Held Orders', () => {
   beforeEach(() => {
     store = new InMemoryEventStore();
     unanswered = new InMemoryUnansweredOrders();
-    subscription = processorSubscription(
-      store,
-      new WithdrawsHeldOrders(unanswered, new OrderBooks(new VendorScopedEvents(store))),
-      new InMemoryCheckpoint('withdraws-held-orders'),
+    const commands = new FakeCommandGateway().handling(
+      WithdrawHeldOrders,
+      new WithdrawHeldOrdersHandler(unanswered, new OrderBooks(new VendorScopedEvents(store))),
     );
+    subscription = processorSubscription(store, new WithdrawsHeldOrders(), new InMemoryCheckpoint('withdraws-held-orders'), { commands });
   });
 
   const placedWith = async (vendorId: string, placed: OrderPlaced, ...history: DomainEvent[]): Promise<void> => {
@@ -34,7 +35,7 @@ describe('Withdraws Held Orders', () => {
     await subscription.poll();
   };
 
-  it('withdraws the vendor’s orders awaiting an answer, leaving another vendor’s', async () => {
+  it('withdraws a vendor’s orders awaiting an answer when its payment account is disabled, at the time it was disabled', async () => {
     await given(orderPlaced());
     await placedWith('another-vendor-id', orderPlaced({ orderId: 'another-order-id' }));
 
@@ -43,34 +44,5 @@ describe('Withdraws Held Orders', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderWithdrawn({ withdrawnAt: '2026-11-21T11:47:00.000Z' }) }),
     ]);
-  });
-
-  it.each([
-    ['accepted', orderAccepted()],
-    ['refused', orderRefused()],
-    ['cancelled', orderCancelled()],
-    ['expired', orderExpired()],
-  ])('records nothing for an order %s since the view listed it', async (_, answer) => {
-    await given(orderPlaced(), answer);
-
-    await disabledAt('2026-11-21T11:47:00.000Z');
-
-    expect(store.newEvents()).toEqual([]);
-  });
-
-  it('records nothing for an order already withdrawn', async () => {
-    await given(orderPlaced(), orderWithdrawn());
-
-    await disabledAt('2026-11-21T11:47:00.000Z');
-
-    expect(store.newEvents()).toEqual([]);
-  });
-
-  it('records nothing for an order refused by closing the day since the view listed it', async () => {
-    await given(orderPlaced(), dayClosedByHand(), orderRefusedByClosing());
-
-    await disabledAt('2026-11-21T11:47:00.000Z');
-
-    expect(store.newEvents()).toEqual([]);
   });
 });

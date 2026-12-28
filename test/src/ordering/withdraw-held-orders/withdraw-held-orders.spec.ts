@@ -1,29 +1,8 @@
-import { Command, ICommandHandler } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, UnansweredOrders } from '@market-miam/ordering';
+import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawHeldOrders, WithdrawHeldOrdersHandler } from '@market-miam/ordering';
 import { VendorId, VendorScopedEvents } from '@market-miam/shared-kernel';
 import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
-
-class WithdrawHeldOrders extends Command<void> {
-  constructor(
-    readonly vendorId: VendorId,
-    readonly withdrawnAt: Instant,
-  ) {
-    super();
-  }
-}
-
-class WithdrawHeldOrdersHandler implements ICommandHandler<WithdrawHeldOrders> {
-  constructor(
-    private readonly unanswered: UnansweredOrders,
-    private readonly orderBooks: OrderBooks,
-  ) {}
-
-  execute(_: WithdrawHeldOrders): Promise<void> {
-    return Promise.resolve();
-  }
-}
 
 describe('Withdraw Held Orders', () => {
   const vendorId = 'vendor-id';
