@@ -8,6 +8,7 @@ export type OrderEmailSnapshot = {
   stall: StallSnapshot;
   date: string;
   statusPage: string;
+  privacyPolicy: string;
 };
 
 export class OrderEmail {
@@ -17,6 +18,7 @@ export class OrderEmail {
     private readonly _stall: Stall,
     private readonly _day: VendorMarketDay,
     private readonly _statusPage: Url,
+    private readonly _privacyPolicy: Url,
   ) {}
 
   value(): OrderEmailSnapshot {
@@ -26,6 +28,7 @@ export class OrderEmail {
       stall: this._stall.value(),
       date: this._day.value().date,
       statusPage: this._statusPage.value(),
+      privacyPolicy: this._privacyPolicy.value(),
     };
   }
 }

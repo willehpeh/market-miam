@@ -11,6 +11,7 @@ const ended = (overrides: Partial<OrderEndedSnapshot> = {}): OrderEndedSnapshot 
   date: '2026-11-21',
   reason: 'refused',
   statusPage: STATUS_PAGE,
+  privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
   ...overrides,
 });
 

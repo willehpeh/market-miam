@@ -30,6 +30,7 @@ const orderEmail = (orderId = 'order-id', stall = CHEZ_MARIE): OrderEmail =>
     stall,
     BELLEVILLE,
     new Url(`https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/${orderId}`),
+    new Url('https://chez-marie.marketmiam.test/confidentialite'),
   );
 
 const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>

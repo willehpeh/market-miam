@@ -11,6 +11,7 @@ const paid = (): OrderPaidSnapshot => ({
   date: '2026-11-21',
   code: '654321',
   statusPage: STATUS_PAGE,
+  privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
 });
 
 describe('The order paid email', () => {

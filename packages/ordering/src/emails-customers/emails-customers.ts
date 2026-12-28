@@ -129,6 +129,7 @@ export class EmailsCustomers implements Processor {
       return;
     }
     const stall = await this.stalls.on(day);
-    await send(new OrderEmail(orderId, new Email(address), stall, day, this.addresses.orderPageAt(stall.subdomain(), day, orderId)));
+    const subdomain = stall.subdomain();
+    await send(new OrderEmail(orderId, new Email(address), stall, day, this.addresses.orderPageAt(subdomain, day, orderId), this.addresses.privacyPolicyAt(subdomain)));
   }
 }

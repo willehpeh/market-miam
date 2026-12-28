@@ -8,6 +8,7 @@ const issued = (overrides: Partial<ReceiptIssuedSnapshot> = {}): ReceiptIssuedSn
   stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
   date: '2026-11-21',
   statusPage: 'https://chez-marie.marketmiam.test/commande/belleville/2026-11-21/order-id',
+  privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
   seller: { legalName: 'Marie Dupont EI', address: '12 rue des Halles, 75001 Paris', siret: '12345678900012', vatNumber: 'FR12123456789' },
   receipt: new Receipt({
     number: 3,
