@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { DateClock } from '@market-miam/common';
 import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
+  CheckpointConflictError,
   CheckpointedProcessor,
   Events,
   InMemoryCheckpoint,
@@ -217,5 +218,23 @@ describe('ProcessorSubscription handler tracing', () => {
     expect(span?.status.code).toBe(SpanStatusCode.ERROR);
     expect(span?.attributes['exception.slug']).toBe('event-handler-failed');
     expect(span?.events.map((event) => event.name)).toContain('exception');
+  });
+
+  it('marks no failure on the handle span when another api instance handled the event first', async () => {
+    const takenByAnotherInstance = {
+      read: () => Promise.resolve(0),
+      advance: (from: number) => Promise.reject(new CheckpointConflictError('catalogue', from)),
+      reset: () => Promise.resolve(),
+    };
+    const second = new ProcessorSubscription(new StubEvents(() => Promise.resolve([storedEvent()])), new StubProcessor(), takenByAnotherInstance, {
+      name: 'catalogue',
+      spanMetadata,
+      tries: sevenTries(),
+      failedEvents: new InMemoryFailedEvents(),
+    });
+
+    await expect(second.poll()).rejects.toThrow(CheckpointConflictError);
+
+    expect(handleSpan()?.status.code).not.toBe(SpanStatusCode.ERROR);
   });
 });
