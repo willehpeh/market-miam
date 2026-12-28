@@ -9,12 +9,12 @@ import { KeyRefusedByStripeError } from './key-refused-by-stripe.error';
 import { SecretKey } from './secret-key';
 import { StripeApi } from './stripe-api';
 import { StripePayments } from './stripe-payments';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 type HeldPayment = { accountId: string; paymentId: string };
 
 const ROSE = 'acct_rose';
 const ODILE = 'acct_odile';
-import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 describe('CapturesPayments on FakeStripe', () => {
   let stripe: FakeStripe;

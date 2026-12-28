@@ -64,20 +64,9 @@ export class ProcessorSubscription implements Subscription {
   }
 
   private async processOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
-    const refusedMoves: unknown[] = [];
-    const advanceOrNoteItsRefusal = () =>
-      advance().catch((refusal: unknown) => {
-        refusedMoves.push(refusal);
-        throw refusal;
-      });
+    let advancesRefused: unknown[];
     try {
-      await this.tracing.handling(event, () =>
-        this.processThen(event, advanceOrNoteItsRefusal).catch((failure: unknown) => {
-          if (refusedMoves.length === 0) {
-            throw failure;
-          }
-        }),
-      );
+      advancesRefused = await this.tracing.handling(event, () => this.advancesRefusedAfterProcessing(event, advance));
     } catch (failure) {
       const spent = this.tries.spentBy(event, failure);
       if (!spent) {
@@ -88,9 +77,24 @@ export class ProcessorSubscription implements Subscription {
         await advance();
       });
     }
-    if (refusedMoves.length > 0) {
-      throw refusedMoves[0];
+    if (advancesRefused.length > 0) {
+      throw advancesRefused[0];
     }
+  }
+
+  private async advancesRefusedAfterProcessing(event: StoredEvent, advance: AdvanceCheckpoint): Promise<unknown[]> {
+    const refusals: unknown[] = [];
+    const advanceOrKeepItsRefusal = () =>
+      advance().catch((refusal: unknown) => {
+        refusals.push(refusal);
+        throw refusal;
+      });
+    await this.processThen(event, advanceOrKeepItsRefusal).catch((failure: unknown) => {
+      if (!refusals.includes(failure)) {
+        throw failure;
+      }
+    });
+    return refusals;
   }
 
   private async processThen(event: StoredEvent, commitWithItsCommands: () => Promise<void>): Promise<void> {

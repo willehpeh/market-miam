@@ -120,7 +120,7 @@ describe('What runs inside a database transaction when an event is handled', () 
     expect(transactionOpenDuringTheCall).toBe(false);
   });
 
-  it('a processor’s commands are sent and its new position saved in one transaction, after its call', async () => {
+  it('a processor’s commands are sent and its new position saved in one transaction', async () => {
     let transactionOpenForTheCommand: boolean | undefined;
     const commands = new FakeCommandGateway().handling(RecordCapture, {
       execute: async () => {

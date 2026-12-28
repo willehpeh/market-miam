@@ -20,13 +20,15 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
 ## Decision
 
 - **A processor answers the commands to send**: `process(event): Promise<Command[]>`. It makes its outside calls
-  inside `process`, with no transaction open, and writes nothing itself.
+  inside `process`, with no transaction open, and writes through those commands only. The one exception is
+  `erases-vendors`, below.
 - **Its subscription sends those commands and advances the checkpoint in one transaction**, the commands first. An
   instance whose checkpoint another has moved is refused at the advance, and everything its commands recorded rolls
   back, as on the previous design. The commands go first because the in-memory profile rolls nothing back: an
   advance made first would lose an event whose command then fails.
-- **A failure in `process` or in a command is a try** (ADR 0082). A refused advance is never one, told apart by where
-  it fails, not by its class, and it marks no failure on the handle span.
+- **A failure in `process` or in a command is a try** (ADR 0082). An advance that fails is never one, whatever its
+  cause, told apart by where it fails, not by its class, and it marks no failure on the handle span: the poll fails
+  and is retried, as before.
 - **The calls may be made more than once; what the commands record is committed once.** Every call carries an
   idempotency key or is safe to repeat. The JSDoc on `process` says so, the one exception to the rule on comments.
 - **Projection and processor share only the reading of the log from a checkpoint**, an `EventStoreCursor`. Each has
@@ -36,7 +38,7 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
 - ***Run again* follows the same path**: the calls with no transaction, then the commands and the entry's removal
   from the list in one.
 - **No connection from the pool is an outage.** `PostgresUnitOfWork` throws `DatabaseUnreachableError` when the pool
-  gives none, for a transaction or for a query outside one, and the Postgres profile adds it to the outages a
+  gives none, for a transaction or for a query outside one (the key store, on the pool itself, is not covered), and the Postgres profile adds it to the outages a
   processor waits out. A query that fails once running stays an ordinary failure.
 
 ## Consequences
@@ -46,8 +48,10 @@ reproduced two processors recording a stale write that way, so it was withdrawn 
   open an Auth0 account for a vendor erased meanwhile (`NEXT_BEHAVIOURS.md`).
 - A stale instance can meet a failing command before its advance is refused: one false try and one error span, as
   before this decision. It cannot set the event aside, since that needs the advance too.
-- `erases-vendors` answers no commands: its key shredding was never in a transaction, and its subdomain removal now
-  runs beside it, both safe to repeat.
+- `erases-vendors` answers no commands and writes in `process`, unfenced: its key shredding was never in a
+  transaction, and its subdomain removal now runs beside it, both safe to repeat.
+- An advance that always fails for a cause other than another instance, a database error at that statement, is
+  retried without end and never set aside; the failed poll's span and the health route report it (`NEXT_BEHAVIOURS.md`).
 - A processor that must write does so through a command, so `withdraws-held-orders` gained `WithdrawHeldOrders`.
 - Stripe replays a call made again with its idempotency key for 24 hours and refuses it after; a repeat comes within
   seconds, a *Run again* may not (`NEXT_BEHAVIOURS.md`).

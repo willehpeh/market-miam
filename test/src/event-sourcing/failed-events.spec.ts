@@ -1,6 +1,5 @@
 import { Command } from '@nestjs/cqrs';
 import {
-  Checkpoint,
   CheckpointConflictError,
   DomainEvent,
   InMemoryCheckpoint,
@@ -15,6 +14,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { clockAt } from '../clock-at';
 import { FakeCommandGateway } from '../fake-command-gateway';
 import { answeringNoCommands } from '../processor-subscription';
+import { StubCheckpoint } from './stub-checkpoint';
 import { FakeProcessor } from './fake-processor';
 import { FakeEventHandler } from './fake-event-handler';
 
@@ -140,20 +140,6 @@ class RecordCapture extends Command<void> {
 
 const recordsCaptures = (): FakeProcessor => new FakeProcessor(['OrderAccepted'], (event) => [new RecordCapture(event.streamId)]);
 
-class StubCheckpoint implements Checkpoint {
-  read(): Promise<number> {
-    return Promise.resolve(0);
-  }
-
-  advance(from: number): Promise<void> {
-    return Promise.reject(new CheckpointConflictError('captures-payments', from));
-  }
-
-  reset(): Promise<void> {
-    return Promise.resolve();
-  }
-}
-
 describe('A processor whose command fails for an event', () => {
   it("sets aside an event whose command fails seven times, and sends the next vendor's command", async () => {
     const store = new InMemoryEventStore();
@@ -184,7 +170,7 @@ describe('A processor that finds another api instance has already handled its ev
     const store = new InMemoryEventStore();
     const failedEvents = new InMemoryFailedEvents();
     const commands = new FakeCommandGateway().handling(RecordCapture, { execute: () => Promise.resolve() });
-    const alwaysSecond = new ProcessorSubscription(store, recordsCaptures(), new StubCheckpoint(), {
+    const alwaysSecond = new ProcessorSubscription(store, recordsCaptures(), new StubCheckpoint((from) => new CheckpointConflictError('captures-payments', from)), {
       name: 'captures-payments',
       tries: Tries.upTo(7, { outages: new Outages(), clock: clockAt('2026-12-27') }),
       failedEvents,
