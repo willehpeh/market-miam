@@ -14,6 +14,7 @@ type HeldPayment = { accountId: string; paymentId: string };
 
 const ROSE = 'acct_rose';
 const ODILE = 'acct_odile';
+import { StubCommandGateway } from '../../testing/stub-command-gateway';
 
 describe('CapturesPayments on FakeStripe', () => {
   let stripe: FakeStripe;
@@ -31,6 +32,7 @@ describe('CapturesPayments on FakeStripe', () => {
     captures = new ProcessorSubscription(events, new CapturesPayments(payments), new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock: new DateClock() }),
       failedEvents: new InMemoryFailedEvents(),
+      commands: new StubCommandGateway(),
     });
   });
 

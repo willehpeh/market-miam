@@ -1,7 +1,8 @@
+import { FakeCommandGateway } from './fake-command-gateway';
 import { DateClock } from '@market-miam/common';
 import { Checkpoint, CommandGateway, EventHandler, Events, InMemoryFailedEvents, Outages, Processor, ProcessorSubscription, Tries, UnitOfWork } from '@market-miam/event-sourcing';
 
-export const processorSubscription = (events: Events, processor: Processor, checkpoint: Checkpoint, { unitOfWork, commands }: { unitOfWork?: UnitOfWork; commands?: CommandGateway } = {}): ProcessorSubscription =>
+export const processorSubscription = (events: Events, processor: Processor, checkpoint: Checkpoint, { unitOfWork, commands = new FakeCommandGateway() }: { unitOfWork?: UnitOfWork; commands?: CommandGateway } = {}): ProcessorSubscription =>
   new ProcessorSubscription(events, processor, checkpoint, {
     unitOfWork,
     commands,

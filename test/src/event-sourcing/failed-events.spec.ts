@@ -43,6 +43,7 @@ describe('A processor whose handler fails on an event', () => {
     processor = new ProcessorSubscription(store, answeringNoCommands(handler), new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', outages, clock }),
       failedEvents,
+      commands: new FakeCommandGateway(),
     });
   });
 
