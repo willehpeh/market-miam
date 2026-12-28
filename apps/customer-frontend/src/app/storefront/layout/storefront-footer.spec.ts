@@ -46,4 +46,16 @@ describe('StorefrontFooter', () => {
 
     expect(footer.querySelector('a[href="/mentions-legales"]')).toBeNull();
   });
+
+  it('links the privacy policy beside the mentions légales', () => {
+    const footer: HTMLElement = renderFooter().nativeElement;
+
+    expect(footer.querySelector('a[href="/confidentialite"]')).not.toBeNull();
+  });
+
+  it('offers no link to a privacy policy that names no vendor yet', () => {
+    const footer: HTMLElement = renderFooter(false).nativeElement;
+
+    expect(footer.querySelector('a[href="/confidentialite"]')).toBeNull();
+  });
 });
