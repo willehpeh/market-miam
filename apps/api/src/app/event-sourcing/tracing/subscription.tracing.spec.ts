@@ -168,6 +168,7 @@ describe('ProcessorSubscription handler tracing', () => {
     expect(span?.spanContext().traceId).not.toBe(producerContext.traceId);
     expect(span?.links.map((link) => link.context.traceId)).toEqual([producerContext.traceId]);
     expect(span?.attributes).toEqual({
+      'subscription.name': 'catalogue',
       'event.type': 'TestEvent',
       'vendor.id': 'vendor-1',
       'processing.lag_ms': expect.any(Number),
@@ -193,6 +194,7 @@ describe('ProcessorSubscription handler tracing', () => {
     await handled.poll();
 
     expect(handleSpan()?.attributes).toEqual({
+      'subscription.name': 'catalogue',
       'event.type': 'TestEvent',
       'tenant.id': 'tenant-1',
       'processing.lag_ms': expect.any(Number),
