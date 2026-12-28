@@ -6,6 +6,7 @@ import {
   Checkpoint,
   CheckpointConflictError,
   CheckpointKind,
+  CommandGateway,
   checkpointMetadata,
   EventHandler,
   Events,
@@ -13,6 +14,7 @@ import {
   InMemoryCheckpoint,
   Lineage,
   Outages,
+  Processor,
   UnconvertedProcessor,
   ProcessorSubscription,
   Projection,
@@ -79,6 +81,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     private readonly failedEvents: FailedEvents,
     private readonly outages: Outages,
     private readonly clock: Clock,
+    private readonly commands: CommandGateway,
     @Optional() @Inject(CHECKPOINT_FACTORY) private readonly checkpointFor: CheckpointFactory = (name) => new InMemoryCheckpoint(name),
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
@@ -173,8 +176,9 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return subscription;
   }
 
-  private processor(name: string, processor: UnconvertedProcessor): ProcessorSubscription {
+  private processor(name: string, processor: Processor | UnconvertedProcessor): ProcessorSubscription {
     const subscription = new ProcessorSubscription(this.events, processor, this.checkpointFor(name), {
+      commands: this.commands,
       lineage: this.lineage,
       unitOfWork: this.unitOfWork,
       name,

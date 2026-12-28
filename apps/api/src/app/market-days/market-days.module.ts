@@ -122,11 +122,7 @@ const projections = [
 ];
 
 const processors = [
-  {
-    provide: OpensStorefronts,
-    useFactory: (gateway: CommandGateway) => new OpensStorefronts(gateway),
-    inject: [CommandGateway],
-  },
+  OpensStorefronts,
 ];
 
 const commandHandlers = [

@@ -25,6 +25,7 @@ import {
   Progress,
   Projection,
   StoredEvent,
+  CommandGateway,
 } from '@market-miam/event-sourcing';
 import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
@@ -35,6 +36,7 @@ import { UnknownSubscriptionError } from './unknown-subscription.error';
 import { FakeLogger } from '../testing/fake-logger';
 import { FakeEventHandler } from '@market-miam/testing';
 import { Clock, DateClock } from '@market-miam/common';
+import { StubCommandGateway } from '../testing/stub-command-gateway';
 
 class StubEventHandler implements EventHandler {
   eventTypes(): string[] {
@@ -231,6 +233,7 @@ class RunningSubscriptions {
         { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: new Outages() },
+        { provide: CommandGateway, useValue: new StubCommandGateway() },
         { provide: Clock, useValue: new DateClock() },
       ],
     }).compile();

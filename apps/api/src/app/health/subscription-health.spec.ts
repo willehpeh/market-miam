@@ -20,6 +20,7 @@ import {
   FailedEvents,
   InMemoryFailedEvents,
   Outages,
+  CommandGateway,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
 import { CHECKPOINT_FACTORY, Subscriptions } from '../event-sourcing/subscriptions';
@@ -27,6 +28,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { HealthController } from './health.controller';
 import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
 import { Sweeps } from '../sweeps/sweeps';
+import { StubCommandGateway } from '../testing/stub-command-gateway';
 
 const exporter = registerSpanCapture();
 
@@ -142,6 +144,7 @@ describe('Stuck-subscription health', () => {
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: new InMemoryFailedEvents() },
         { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
+        { provide: CommandGateway, useValue: new StubCommandGateway() },
         { provide: Clock, useValue: new DateClock() },
         { provide: CHECKPOINT_FACTORY, useValue: checkpointFor },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
