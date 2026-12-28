@@ -13,8 +13,7 @@ leaves a short note for the next session, deleted once read.
 As of 2026-12-28. Ranked by what stands between today and the live client's first real payment (decided 2026-12-26):
 urgent blocks it, or loses money or data once it happens. An item is cited by its name, since numbers move.
 
-* next: the messages below sent, and *Outside calls no longer holding a database connection* built
-  (`docs/ORDERING-PLAN.md`, ADRs 0066–0083)
+* next: the messages below sent (`docs/ORDERING-PLAN.md`, ADRs 0066–0084)
 * production differs from `main` in: Ordering runs on production's own Stripe sandbox, on test cards, until no gate
   holds live payments back (*the swap to live keys*); assigning a subdomain is live once `api` and `admin-frontend`
   are deployed by hand on Render (`docs/ADMIN-PLAN.md`)
@@ -40,42 +39,35 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
    from the vendor app (plan, R4)
 
-**To build meanwhile, in this order**
-
-5. Outside calls no longer holding a database connection: built on the branch `claude/peaceful-turing-pm3baa`,
-   to land when the owner says. A processor makes its outside calls with no transaction and answers the commands to
-   send, which its subscription sends and commits with its checkpoint (ADR 0084). Left: the landing, with the api's
-   deploy checked; `docs/PROCESSORS-OUTSIDE-TRANSACTIONS-SPECS.md` deleted then
-
 **Last, just before the swap**
 
-6. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
+5. left from the vendor's counter board (landed 2026-12-23), for the owner, on a tablet: the switch to the board in
    landscape from 1024 px and back on rotation, the request card's movement, the height Safari's bars leave on a
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-7. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
+6. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-8. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
+7. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-9. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+8. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
     aside* to see in production, its wording to read
-10. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+9. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-11. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
+10. erasures repeated after a restore, which brings back keys shredded since the backup: the vendors' conditions,
     article 13, promise it. A written procedure at least, the erased vendors listed from outside the restored
     database
-12. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+11. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-13. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
+12. the customers' privacy policy on the storefront, once the lawyer has answered: the basket's sentence then moves from
     the mentions légales' *Cookies* into it, and *Ce que nous collectons* stops saying the storefront takes no orders
-14. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
+13. what only a wipe allows, chosen or given up before the first live order, after which no wipe is possible: event
     shapes and stream names, from the structure review of 2026-12-19, recommended and not decided
     (`docs/STRUCTURE-REVIEW.md`)
-15. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+14. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
