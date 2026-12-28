@@ -74,7 +74,10 @@ import { PricedLine } from './priced-line';
             <label for="customer-name" class="block text-base font-semibold text-ink">
               Votre prénom <span class="font-normal text-ink-soft">(facultatif)</span>
             </label>
-            <p id="customer-name-hint" class="mt-1 text-sm text-ink-soft">Pour que {{ storefront()?.name }} vous reconnaisse au stand.</p>
+            <p id="customer-name-hint" class="mt-1 text-sm text-ink-soft">
+              Pour que {{ storefront()?.name }} vous reconnaisse au stand. Ce que deviennent vos données :
+              <a routerLink="/confidentialite" queryParamsHandling="preserve" class="font-semibold text-brand underline">politique de confidentialité</a>.
+            </p>
             <input
               id="customer-name"
               type="text"
