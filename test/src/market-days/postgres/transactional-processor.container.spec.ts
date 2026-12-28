@@ -31,14 +31,17 @@ const opened: DomainEvent = { type: 'StorefrontOpened', payload: { vendorId: 'v1
 
 // A processor at its essence: handling an event dispatches a command whose handler
 // load-then-appends to another stream, through the same store the subscription
-// drives. W2 pins that those appends join the subscription's transaction — durable
-// atomically with the checkpoint, or not at all.
+// drives. Its handler runs outside the subscription's transaction, so what it appends
+// stays whatever becomes of the checkpoint, and it must be safe to repeat: this one
+// opens a storefront only once, as the aggregate's guard does.
 class OpeningProcessor implements EventHandler {
   constructor(private readonly events: PostgresEventStore) {}
 
   async handle(): Promise<void> {
     const current = await this.events.load('storefront-v1');
-    await this.events.append('storefront-v1', [opened], current.length, { vendorId: 'v1' });
+    if (current.length === 0) {
+      await this.events.append('storefront-v1', [opened], 0, { vendorId: 'v1' });
+    }
   }
 
   eventTypes(): string[] {
@@ -58,8 +61,8 @@ class StubCheckpoint implements Checkpoint {
   }
 }
 
-describe('transactional processor ↔ checkpoint', () => {
-  it('commits the command appends and the checkpoint together on success', async () => {
+describe('A processor’s appends and its checkpoint, on Postgres', () => {
+  it('commits what the handler appends, then the checkpoint', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
@@ -71,18 +74,15 @@ describe('transactional processor ↔ checkpoint', () => {
     expect(await checkpoint.read()).toBeGreaterThan(0);
   });
 
-  it('rolls back the command appends when the checkpoint fails, then appends exactly once on retry', async () => {
+  it('keeps what the handler appended when the checkpoint’s move fails, and the retry of a handler safe to repeat appends nothing more', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     const processor = new OpeningProcessor(events);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
 
-    // First poll: the checkpoint advance throws inside the per-event tx → the appended
-    // events roll back with it, exactly the W2 hole (they used to stay durable).
     await expect(processorSubscription(events, processor, new StubCheckpoint(), uow).poll()).rejects.toThrow();
-    expect(await events.load('storefront-v1')).toHaveLength(0);
+    expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
 
-    // The checkpoint never advanced, so a clean retry re-dispatches and appends exactly once.
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
     await processorSubscription(events, processor, checkpoint, uow).poll();
 
@@ -91,8 +91,6 @@ describe('transactional processor ↔ checkpoint', () => {
   });
 
   it('needs no second connection: a processor polls to completion on a max-1 pool', async () => {
-    // Before W2, the append inside the transaction acquired a second client while the
-    // transaction held the only one — with no acquire timeout, this deadlocked forever.
     const pool = new Pool({ connectionString: pg.connectionString, max: 1 });
     try {
       const uow = new PostgresUnitOfWork(pool);
@@ -104,6 +102,29 @@ describe('transactional processor ↔ checkpoint', () => {
 
       expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
       expect(await checkpoint.read()).toBeGreaterThan(0);
+    } finally {
+      await pool.end();
+    }
+  });
+
+  it('holds no connection of the pool while its handler waits on an outside service', async () => {
+    const pool = new Pool({ connectionString: pg.connectionString, max: 2 });
+    try {
+      const uow = new PostgresUnitOfWork(pool);
+      const events = new PostgresEventStore(pool, uow);
+      await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
+      let connectionsBusyWhileWaiting: number | undefined;
+      const callingAnOutsideService = {
+        eventTypes: () => ['VendorRegistered'],
+        handle: async () => {
+          await new Promise((resolve) => setTimeout(resolve, 20));
+          connectionsBusyWhileWaiting = pool.totalCount - pool.idleCount;
+        },
+      };
+
+      await processorSubscription(events, callingAnOutsideService, new PostgresCheckpoint(uow, 'captures-payments'), uow).poll();
+
+      expect(connectionsBusyWhileWaiting).toBe(0);
     } finally {
       await pool.end();
     }
