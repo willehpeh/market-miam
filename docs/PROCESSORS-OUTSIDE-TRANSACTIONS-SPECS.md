@@ -35,6 +35,8 @@ processor contract and its tools' test deleted, the documents rewritten. Left: t
   a run again (`test`, `lineage.spec.ts`); the registry handing over its unit of work; a later command's failure
   undoing an earlier command's writes, on Postgres; the concurrent spec recording in a stream per instance, so that
   only the checkpoint decides.
+- **Renamed on the owner's word**: a payment account's request is delivered (`deliver()`), no longer sent, and
+  builds its failure command itself; `RegistrationFailures` is deleted. `observedBy` is kept.
 - **Left open, to the backlog (item 25)**: any failed advance is treated as another instance's, not only a conflict.
 
 ## Why the first design is not landed

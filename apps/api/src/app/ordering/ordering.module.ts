@@ -59,7 +59,6 @@ import {
   RefundsForfeitedOrders,
   RefundsPaymentsCapturedByHand,
   RefuseOrderHandler,
-  RegistrationFailures,
   ReleasesHolds,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
@@ -184,7 +183,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     {
       provide: PaymentAccountRequests,
       useFactory: (queries: QueryGateway, addresses: StorefrontAddresses, accounts: PaymentAccounts, clock: Clock) =>
-        new UpstreamPaymentAccountRequests(queries, addresses, accounts, new RegistrationFailures(clock)),
+        new UpstreamPaymentAccountRequests(queries, addresses, accounts, clock),
       inject: [QueryGateway, StorefrontAddresses, PaymentAccounts, Clock],
     },
     {

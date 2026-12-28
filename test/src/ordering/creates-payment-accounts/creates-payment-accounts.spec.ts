@@ -12,7 +12,6 @@ import {
   PaymentAccounts,
   PaymentAccountsUnreachableError,
   Registration,
-  RegistrationFailures,
   RegistrationId,
   StartPaymentAccountRegistrationHandler,
   StorefrontAddresses,
@@ -57,7 +56,7 @@ describe('Creates Payment Accounts', () => {
       storefronts,
       new StorefrontAddresses('https://{subdomain}.marketmiam.test'),
       accounts,
-      new RegistrationFailures(clockAt('2026-11-16', NOW)),
+      clockAt('2026-11-16', NOW),
     );
     return processorSubscription(store, new CreatesPaymentAccounts(requests), new InMemoryCheckpoint('creates-payment-accounts'), { commands });
   }

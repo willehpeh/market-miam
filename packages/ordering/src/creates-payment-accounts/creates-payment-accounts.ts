@@ -12,7 +12,7 @@ export class CreatesPaymentAccounts implements Processor {
   async process(event: StoredEvent<PaymentAccountRegistrationStarted>): Promise<Command<unknown>[]> {
     const { registrationId, accountToken } = event.payload;
     const started = { vendorId: vendorIdFrom(event), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(accountToken) };
-    return (await this.accountRequests.prepare(started)).send();
+    return (await this.accountRequests.prepare(started)).deliver();
   }
 
   eventTypes(): string[] {
