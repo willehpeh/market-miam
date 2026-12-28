@@ -69,25 +69,28 @@ export class ProcessorSubscription implements Subscription {
   }
 
   private async processOrSetAside(event: StoredEvent, advance: AdvanceCheckpoint): Promise<void> {
-    let commands: Command<unknown>[] = [];
+    let checkpointLost = false;
     try {
       await this.tracing.handling(event, async () => {
-        commands = await this.processor.process(event);
+        const commands = await this.processor.process(event);
+        await this.unitOfWork.transaction(async () => {
+          await this.send(commands);
+          await advance().catch((conflict: unknown) => {
+            checkpointLost = true;
+            throw conflict;
+          });
+        });
       });
     } catch (failure) {
-      const spent = this.tries.spentBy(event, failure);
+      const spent = checkpointLost ? undefined : this.tries.spentBy(event, failure);
       if (!spent) {
         throw failure;
       }
-      return this.unitOfWork.transaction(async () => {
+      await this.unitOfWork.transaction(async () => {
         await this.failedEvents.add(spent);
         await advance();
       });
     }
-    await this.unitOfWork.transaction(async () => {
-      await advance();
-      await this.send(commands);
-    });
   }
 
   private async send(commands: Command<unknown>[]): Promise<void> {
