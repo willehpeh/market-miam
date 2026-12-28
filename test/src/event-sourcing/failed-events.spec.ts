@@ -117,7 +117,7 @@ describe('A processor whose handler fails on an event', () => {
 });
 
 class RecordCapture extends Command<void> {
-  constructor(readonly customer: string) {
+  constructor(readonly vendor: string) {
     super();
   }
 }
@@ -139,7 +139,7 @@ describe('A processor whose command fails for an event', () => {
     const failedEvents = new InMemoryFailedEvents();
     const capturesRecorded: string[] = [];
     const commands = new FakeCommandGateway().handling(RecordCapture, {
-      execute: ({ customer }) => (customer === 'marie' ? Promise.reject(new CaptureRefusedError()) : Promise.resolve(void capturesRecorded.push(customer))),
+      execute: ({ vendor }) => (vendor === 'marie' ? Promise.reject(new CaptureRefusedError()) : Promise.resolve(void capturesRecorded.push(vendor))),
     });
     const processor = new ProcessorSubscription(store, new FakeProcessor(), new InMemoryCheckpoint('captures-payments'), {
       tries: Tries.upTo(7, { processor: 'captures-payments', outages: new Outages(), clock: clockAt('2026-12-27') }),
