@@ -26,6 +26,7 @@ interface Options {
 
 export class ProcessorSubscription implements Subscription {
   private readonly cursor: EventStoreCursor;
+  private readonly name: string;
   private readonly commands: CommandGateway;
   private readonly lineage: Lineage;
   private readonly tries: Tries;
@@ -40,6 +41,7 @@ export class ProcessorSubscription implements Subscription {
     { tries, failedEvents, commands = noCommands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name = 'subscription', spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
+    this.name = name;
     this.commands = commands;
     this.lineage = lineage;
     this.tries = tries;
@@ -57,7 +59,10 @@ export class ProcessorSubscription implements Subscription {
   handleAgain(event: StoredEvent): Promise<void> {
     return this.continuing(event, async () => {
       const commands = await this.processor.process(event);
-      await this.unitOfWork.transaction(() => this.send(commands));
+      await this.unitOfWork.transaction(async () => {
+        await this.send(commands);
+        await this.failedEvents.remove(this.name, event.globalPosition);
+      });
     });
   }
 
