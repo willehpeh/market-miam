@@ -530,10 +530,13 @@ the brief.
   support's automated reply (2026-12-28), from the docs alone: no page describes a plain capture, within the
   authorised amount, refused on a hold that is still valid; a capture asking for more is a new authorisation the
   issuer can decline with `card_declined`; either way the call's error is the only signal, with no event, and
-  `charge.captured` is sent for a capture that succeeds only. Asked of a person in the same thread, unanswered: can a
-  valid hold still be refused at capture, and for which reasons? If it can, the processor records the failure itself,
-  an exception to R2; until then, a refused capture fails, is set aside after seven tries and alerts the operator, who
-  runs it again or dismisses it (ADR 0082, 2026-12-27). A connected account on the full Dashboard can edit a payment's
+  `charge.captured` is sent for a capture that succeeds only. A person at Stripe support (2026-12-28): a valid hold
+  can still be refused at capture, in exceptional cases, the issuer or the network reversing or refusing it; the call
+  usually answers `card_declined`, sometimes with the issuer's `decline_code`; no event comes before the try and none
+  is for a failed capture; `payment_intent.payment_failed` may follow if the payment moves to a failed state, and
+  nothing if it stays `requires_capture`. So the call's error is the signal, and the processor recording the refusal
+  itself is an exception to R2, to build (backlog, *a refused capture*); until then, a refused capture fails, is set
+  aside after seven tries and alerts the operator, who runs it again or dismisses it (ADR 0082, 2026-12-27). A connected account on the full Dashboard can edit a payment's
   metadata by API with its own key, the payment being its own object; whether the Dashboard's screen offers it is not
   documented (same reply; *Flow*, *2, identity*). Read
   [Place a hold](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method),

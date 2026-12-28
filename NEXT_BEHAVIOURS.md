@@ -32,10 +32,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    receipt's VAT rounding and numbering, K9 whether a payment refunded in full, with no sale, needs a receipt, K10
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
-3. Stripe — a person's answer to two questions the automated reply of 2026-12-28 left to the docs' silence, asked in
-   the same thread (`docs/STRIPE-SUPPORT-MESSAGE.md`): a valid hold refused at capture (Q5); the live review taking a
-   storefront on Market Miam's domain as the business URL (plan, R3). Neither blocks the swap: a refused capture is
-   already set aside and alerts the operator, and the live client's own onboarding tests the URL
+3. Stripe — a person's answer to the one question still open in the support thread of 2026-12-28
+   (`docs/STRIPE-SUPPORT-MESSAGE.md`, its question 2): the live review taking a storefront on Market Miam's domain as
+   the business URL (plan, R3). It does not block the swap: the live client's own onboarding tests the URL
 4. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
    from the vendor app (plan, R4)
@@ -176,6 +175,12 @@ No account takes live payments before the vendor's CGV page and the customers' p
       list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
       section always shown; a row and its *Erase*; the unreadable state
     - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
+27. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
+    answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
+    from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
+    hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
+    `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
+    the case
 
 ## Nice to have
 
@@ -282,8 +287,6 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   *Autoriser les notifications* (frames 17, 18), then a disabled payment account and a payment captured by hand — when
   the pilot shows orders expiring unanswered; grilled, slice B of `docs/VENDOR-NOTICES-SPECS.md` (decided 2026-12-21)
 * a day's key living until midnight after the market ends — when a market may end after midnight
-* a refused capture marking the order *payment refused, don't hand over* and alerting the vendor — when Stripe answers
-  Q5, since the sandbox can't refuse one
 * today's absence closing the day for orders, or refused for closing it — when a screen can declare one
 * a checkout without our order ID going quiet and logged — if vendors ever move to the full Dashboard
 * which of closed and ended wins — while only the customer's message differs
