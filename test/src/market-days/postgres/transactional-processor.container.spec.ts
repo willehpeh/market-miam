@@ -70,8 +70,8 @@ class StubCheckpoint implements Checkpoint {
   }
 }
 
-describe('A processor’s appends and its checkpoint, on Postgres', () => {
-  it('records what a processor’s command appends together with its checkpoint’s move', async () => {
+describe('What a processor’s commands record, and its position in the event log, on Postgres', () => {
+  it('saves what a command recorded and the processor’s new position together', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     const checkpoint = new PostgresCheckpoint(uow, 'opens-storefronts');
@@ -83,7 +83,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     expect(await checkpoint.read()).toBeGreaterThan(0);
   });
 
-  it('records nothing of a processor’s command when its checkpoint’s move fails, and records it once on the next try', async () => {
+  it('keeps nothing a command recorded when the new position cannot be saved, and records it once on the next try', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
@@ -98,7 +98,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     expect(await checkpoint.read()).toBeGreaterThan(0);
   });
 
-  it('rolls back the write of an instance whose checkpoint another instance moved during its call', async () => {
+  it('keeps nothing from an api instance that was still calling an outside service while another instance finished the same event', async () => {
     const uow = new PostgresUnitOfWork(pg.pool);
     const events = new PostgresEventStore(pg.pool, uow);
     await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
@@ -119,6 +119,33 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
   });
 
+  it('records a command once when two api instances handle the same event at the same moment', async () => {
+    const uow = new PostgresUnitOfWork(pg.pool);
+    const events = new PostgresEventStore(pg.pool, uow);
+    await events.append('vendor-v1', [registered], 0, { vendorId: 'v1' });
+    let bothAreCalling: () => void = () => undefined;
+    const theOtherIsCallingToo = new Promise<void>((resolve) => (bothAreCalling = resolve));
+    let calling = 0;
+    const instance = (): ProcessorSubscription =>
+      processorSubscription(
+        events,
+        new FakeProcessor(async () => {
+          calling += 1;
+          if (calling === 2) {
+            bothAreCalling();
+          }
+          await theOtherIsCallingToo;
+        }),
+        new PostgresCheckpoint(uow, 'opens-storefronts'),
+        { unitOfWork: uow, commands: openingStorefronts(events) },
+      );
+
+    const outcomes = await Promise.allSettled([instance().poll(), instance().poll()]);
+
+    expect(outcomes.map(({ status }) => status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect((await events.load('storefront-v1')).map((e) => e.type)).toEqual(['StorefrontOpened']);
+  });
+
   it('needs no second connection: a processor polls to completion on a max-1 pool', async () => {
     const pool = new Pool({ connectionString: pg.connectionString, max: 1 });
     try {
@@ -136,7 +163,7 @@ describe('A processor’s appends and its checkpoint, on Postgres', () => {
     }
   });
 
-  it('holds no connection of the pool while its processor waits on an outside service', async () => {
+  it('uses no database connection while the processor waits on an outside service', async () => {
     const pool = new Pool({ connectionString: pg.connectionString, max: 2 });
     try {
       const uow = new PostgresUnitOfWork(pool);
