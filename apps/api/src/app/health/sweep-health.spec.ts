@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { asyncScheduler, EMPTY } from 'rxjs';
-import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -27,7 +27,7 @@ const oneShipEvent: Events = {
 class StripeUnreachableError extends Error {}
 
 @CheckpointedProcessor('shipper')
-class Shipper implements Processor {
+class Shipper implements UnconvertedProcessor {
   stripeIsDown = false;
 
   eventTypes(): string[] {

@@ -1,5 +1,5 @@
 import { Projection } from './projection';
-import { Processor } from './processor';
+import { Processor, UnconvertedProcessor } from './processor';
 
 export type CheckpointKind = 'projection' | 'processor';
 
@@ -25,7 +25,7 @@ export function CheckpointedProjection(checkpointName: string) {
 }
 
 export function CheckpointedProcessor(checkpointName: string) {
-  return (target: new (...args: never[]) => Processor): void => {
+  return (target: new (...args: never[]) => Processor | UnconvertedProcessor): void => {
     checkpoints.set(target, { name: checkpointName, kind: 'processor' });
   };
 }

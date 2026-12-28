@@ -13,7 +13,7 @@ import {
   InMemoryCheckpoint,
   Lineage,
   Outages,
-  Processor,
+  UnconvertedProcessor,
   ProcessorSubscription,
   Projection,
   ProjectionSubscription,
@@ -174,7 +174,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     return subscription;
   }
 
-  private processor(name: string, processor: Processor): ProcessorSubscription {
+  private processor(name: string, processor: UnconvertedProcessor): ProcessorSubscription {
     const subscription = new ProcessorSubscription(this.events, new ContinuedLineageHandler(processor, this.lineage), this.checkpointFor(name), {
       unitOfWork: this.unitOfWork,
       name,

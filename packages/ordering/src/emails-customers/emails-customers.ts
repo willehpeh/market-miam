@@ -1,5 +1,5 @@
 import { Email, Instant } from '@market-miam/common';
-import { CheckpointedProcessor, Processor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, UnconvertedProcessor, SHREDDED, StoredEvent } from '@market-miam/event-sourcing';
 import { VendorId, vendorIdFrom } from '@market-miam/shared-kernel';
 import { CustomerEmails, OrderEmail, OrderEnded, OrderEndedReason, OrderHandedOverWithoutCode, OrderLeftUncollected, OrderPaid, OrderReceived, OrderRefunded, RefundEmail, RefundMade } from '../customer-emails';
 import {
@@ -40,7 +40,7 @@ const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
 };
 
 @CheckpointedProcessor('emails-customers')
-export class EmailsCustomers implements Processor {
+export class EmailsCustomers implements UnconvertedProcessor {
   constructor(
     private readonly emails: CustomerEmails,
     private readonly stalls: Stalls,

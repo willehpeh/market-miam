@@ -1,5 +1,5 @@
 import { Clock, Instant } from '@market-miam/common';
-import { CheckpointedProcessor, EventHandlers, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, EventHandlers, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
 import { PaymentCapturedByHand, PaymentId, VendorMarketDay, WrongCodeAlarmTripped, marketDayFrom } from '../order';
 import { OperatorEmails, PaymentCapturedByHandAlarm, WrongCodeAlarm } from '../operator-emails';
@@ -7,7 +7,7 @@ import { OperatorEmails, PaymentCapturedByHandAlarm, WrongCodeAlarm } from '../o
 type Alarming = WrongCodeAlarmTripped | PaymentCapturedByHand;
 
 @CheckpointedProcessor('emails-operator')
-export class EmailsOperator implements Processor {
+export class EmailsOperator implements UnconvertedProcessor {
   private readonly handlers = new EventHandlers<Alarming>({
     WrongCodeAlarmTripped: (event) =>
       this.unlessOver(this.dayOf(event), (day) => this.emails.wrongCodeAlarm(new WrongCodeAlarm(day, new Instant(event.payload.trippedAt)))),

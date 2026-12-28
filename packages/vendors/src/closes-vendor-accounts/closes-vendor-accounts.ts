@@ -1,11 +1,11 @@
 import { Clock } from '@market-miam/common';
-import { CheckpointedProcessor, CommandGateway, Processor, StoredEvent } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, CommandGateway, UnconvertedProcessor, StoredEvent } from '@market-miam/event-sourcing';
 import { RecordVendorAccountClosed } from '../record-vendor-account-closed';
 import { VendorErased } from '../vendor/events';
 import { VendorAccounts } from '../vendor-accounts';
 
 @CheckpointedProcessor('closes-vendor-accounts')
-export class ClosesVendorAccounts implements Processor {
+export class ClosesVendorAccounts implements UnconvertedProcessor {
   constructor(
     private readonly accounts: VendorAccounts,
     private readonly commands: CommandGateway,

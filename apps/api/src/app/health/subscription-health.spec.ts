@@ -14,7 +14,7 @@ import {
   EventHandler,
   Events,
   Lineage,
-  Processor,
+  UnconvertedProcessor,
   Projection,
   StoredEvent,
   FailedEvents,
@@ -81,7 +81,7 @@ class Handler implements EventHandler {
 }
 
 @CheckpointedProcessor('shipper')
-class Shipper extends Handler implements Processor {
+class Shipper extends Handler implements UnconvertedProcessor {
   constructor() {
     super(['Ship']);
   }
