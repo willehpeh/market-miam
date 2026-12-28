@@ -30,7 +30,7 @@ describe('A processor whose handler fails on an event', () => {
   let handler: FakeEventHandler;
   let failedEvents: InMemoryFailedEvents;
   let outages: Outages;
-  let processor: Subscription;
+  let processor: ProcessorSubscription;
 
   beforeEach(() => {
     store = new InMemoryEventStore();
@@ -97,6 +97,19 @@ describe('A processor whose handler fails on an event', () => {
     expect(handledWithoutTheList).toEqual([]);
     expect(failedEvents.positions()).toEqual([maries.globalPosition]);
     expect(handler.handled().map((event) => event.streamId)).toEqual(['paul']);
+  });
+
+  it('takes an event it set aside off the list once that event is run again and succeeds', async () => {
+    await store.append('marie', [orderAccepted()], 0);
+    handler.failOn('marie');
+    await poll(processor, 7);
+    const [maries] = await store.load('marie');
+
+    handler.recover();
+    await processor.runAgain(maries);
+
+    expect(failedEvents.positions()).toEqual([]);
+    expect(handler.handled().map((event) => event.streamId)).toEqual(['marie']);
   });
 
   it('lists the event set aside with its processor, its position, the tries, the time and what the error was', async () => {
