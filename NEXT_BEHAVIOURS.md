@@ -44,12 +44,13 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 
 5. Outside calls no longer holding a database connection: eleven processors call Stripe, Brevo or Auth0 inside their
    transaction, on a pool of ten, so a slow service can leave requests without a connection (found 2026-12-26, read
-   from the code). Decided 2026-12-28: a processor runs with no transaction and answers the commands to send; the
-   subscription sends them and moves the checkpoint in one short transaction. One rule for all fifteen, no kinds; a
-   write still happens once, and a failure after a call repeats it as today. Order: the subscription and the nine
-   that only call or only send a command, then the four that call and then write, then `withdraws-held-orders` and
-   `erases-vendors`, which write without a command. Rejected: a pool of the subscriptions' own; a kind declared per
-   processor; an outbox
+   from the code). Decided 2026-12-28: the subscription runs a processor's handler with no transaction, then moves the
+   checkpoint in a short one; projections stay as they are. A write may then happen twice when the api stops between
+   the two, so every processor's handler must be safe to repeat: all eight that write are, by their aggregates'
+   guards, to be pinned by a test each. `Processor` becomes its own interface, its `handle` saying so in JSDoc, an
+   exception to the rule on comments; *Run again* follows the same rule. Rejected: a pool of the subscriptions' own;
+   a kind declared per processor; a processor answering its commands or a `Recording` for the subscription to commit,
+   exactly-once for writes that never needed it; an outbox
 
 **Last, just before the swap**
 
