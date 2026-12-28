@@ -111,3 +111,9 @@ and for how long.
   without asking Stripe. The kind is chosen once, where the request is prepared from Market Days' answer. Rejected:
   `subdomainOf` answering `'not-published'` or `null`, the processor choosing by the kind of answer; checking
   publication first, a throw left on purpose; the storefront opening the account with collaborators passed in.
+
+## Amendment (2026-12-28): the account is created on a general release
+
+- **`2026-11-18.endive`, not the preview**: the Express Dashboard with Stripe collecting fees and covering losses
+  left its preview in that release (Stripe support; the sandbox contract passes on it), so the creation names it and
+  no call depends on a preview version any more. Every other call stays on `2026-10-28.endive`.
