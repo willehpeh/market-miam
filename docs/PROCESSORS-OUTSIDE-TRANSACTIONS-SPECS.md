@@ -18,8 +18,8 @@ processor contract and its tools' test deleted, the documents rewritten. Left: t
 - **The lineage is continued by the subscription**, around the calls and the commands; `ContinuedLineageHandler` is
   deleted.
 - **A refused advance marks no failure on the handle span**, as on `main`.
-- **The command gateway is optional on `ProcessorSubscription`**, its default refusing any command by name, so the
-  specs of the seven processors that only call pass none. Put to the owner, unanswered.
+- **The command gateway is required on `ProcessorSubscription`**; the `test` project's helper passes a fake with no
+  handlers. A refusing default was built, then deleted on the owner's word.
 - **A query outside a transaction takes its own connection**, where it went through the pool's `query`, so that "no
   connection" is told apart from a query failing once running.
 - **The Postgres module adds the outage where it is built**, not at its start, so its graph spec needs no database.
