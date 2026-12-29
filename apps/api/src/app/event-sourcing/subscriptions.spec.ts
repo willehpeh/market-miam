@@ -21,7 +21,7 @@ import {
   InMemoryUnitOfWork,
   FailedEvents,
   Outages,
-  Lineage,
+  CurrentLineage,
   Poke,
   Processor,
   Progress,
@@ -245,7 +245,7 @@ class RunningSubscriptions {
       imports: [DiscoveryModule],
       providers: [
         Subscriptions,
-        Lineage,
+        CurrentLineage,
         ...consumers,
         { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: schedule({ store, readCheckpoints }) },

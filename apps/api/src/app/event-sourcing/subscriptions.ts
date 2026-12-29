@@ -11,7 +11,7 @@ import {
   Events,
   FailedEvents,
   InMemoryCheckpoint,
-  Lineage,
+  CurrentLineage,
   Outages,
   Processor,
   ProcessorSubscription,
@@ -73,7 +73,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   constructor(
     private readonly discovery: DiscoveryService,
     private readonly events: Events,
-    private readonly lineage: Lineage,
+    private readonly lineage: CurrentLineage,
     // Required, not optional: every profile must state its wake policy. A module
     // that forgets fails at boot instead of silently never polling.
     private readonly schedule: PollSchedule,

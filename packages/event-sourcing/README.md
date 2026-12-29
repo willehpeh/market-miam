@@ -15,7 +15,7 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
 - **Ports** — `EventStore` (write + load a stream), `Events` (global `loadFrom`
   for subscriptions), `Checkpoint`, `Subscription`, `EventHandler`
   (→ `Projection`), `Processor`, `CommandGateway`, `QueryGateway`, `UnitOfWork`,
-  `DataEncryptionKeyStore`, `Lineage`.
+  `DataEncryptionKeyStore`, `CurrentLineage`.
 - **In-memory adapters** — `InMemoryEventStore`, `InMemoryCheckpoint`,
   `InMemoryDataEncryptionKeyStore`. Used in tests and in local dev (`NODE_ENV=development`).
 - **`ProjectionSubscription`** and **`ProcessorSubscription`** — the two `Subscription`s, in memory

@@ -1,6 +1,6 @@
 import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
-import { Lineage } from '@market-miam/event-sourcing';
+import { CurrentLineage } from '@market-miam/event-sourcing';
 import { OperatorRequest, VERIFIED_OPERATOR } from '@market-miam/auth-nestjs';
 import { OperatorNotVerifiedError } from './operator-not-verified.error';
 
@@ -9,7 +9,7 @@ import { OperatorNotVerifiedError } from './operator-not-verified.error';
 // OperatorAuthGuard guards.
 @Injectable()
 export class OperatorLineageInterceptor implements NestInterceptor {
-  constructor(private readonly lineage: Lineage) {}
+  constructor(private readonly lineage: CurrentLineage) {}
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const operator = context.switchToHttp().getRequest<OperatorRequest>()[VERIFIED_OPERATOR];

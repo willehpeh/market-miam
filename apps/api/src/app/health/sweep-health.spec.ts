@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { asyncScheduler, EMPTY } from 'rxjs';
-import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, CurrentLineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -54,7 +54,7 @@ describe('Sweep health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
-        Lineage,
+        CurrentLineage,
         Sweeps,
         { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
         Shipper,

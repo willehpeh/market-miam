@@ -1,5 +1,5 @@
 import { eventStoreContract } from './event-store.contract';
-import { ApplicationEventStore, InMemoryEventStore, Lineage } from '@market-miam/event-sourcing';
+import { ApplicationEventStore, InMemoryEventStore, CurrentLineage } from '@market-miam/event-sourcing';
 
 // The composed store must remain a faithful EventStore: with no tracing SDK
 // registered and no dispatch active, both inline stamps are pass-through — so
@@ -9,5 +9,5 @@ import { ApplicationEventStore, InMemoryEventStore, Lineage } from '@market-miam
 // same contract via shredding-event-store.contract.spec.ts.
 eventStoreContract(
   'ApplicationEventStore',
-  () => new ApplicationEventStore(new InMemoryEventStore(), new Lineage()),
+  () => new ApplicationEventStore(new InMemoryEventStore(), new CurrentLineage()),
 );

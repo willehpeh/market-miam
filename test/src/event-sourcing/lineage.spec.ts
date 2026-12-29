@@ -6,7 +6,7 @@ import {
   InMemoryCheckpoint,
   InMemoryEventStore,
   InMemoryFailedEvents,
-  Lineage,
+  CurrentLineage,
   LineageDispatcher,
   LineageNotOpenError,
   Outages,
@@ -20,7 +20,7 @@ describe('Lineage propagation', () => {
   it('stamps one root id as both correlationId and causationId onto events appended during a root dispatch', async () => {
     const ids = stubIds(['root-1']);
     const store = new InMemoryEventStore();
-    const context = new Lineage();
+    const context = new CurrentLineage();
     const contextualStore = new ApplicationEventStore(store, context);
     const dispatcher = new LineageDispatcher(context, ids);
 
@@ -41,7 +41,7 @@ describe('Lineage propagation', () => {
   });
 
   it('refuses to continue for an operator when no lineage is open, rather than run without its ids', () => {
-    expect(() => new Lineage().runForOperator('operator-1', () => 'ran')).toThrow(LineageNotOpenError);
+    expect(() => new CurrentLineage().runForOperator('operator-1', () => 'ran')).toThrow(LineageNotOpenError);
   });
 });
 
@@ -53,7 +53,7 @@ describe('The lineage of what a processor’s command records', () => {
 
   async function capturing() {
     const store = new InMemoryEventStore();
-    const lineage = new Lineage();
+    const lineage = new CurrentLineage();
     const recording = new ApplicationEventStore(store, lineage);
     let captures = 0;
     const commands = new FakeCommandGateway().handling(RecordCapture, {
