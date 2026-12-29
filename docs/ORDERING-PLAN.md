@@ -243,7 +243,7 @@ are legacy; a new platform creating v1 accounts gets an error unless it turns v1
 |---|---|
 | Accounts v2, merchant | Stripe's path for new platforms since December 2025 |
 | Direct charges | The vendor is merchant of record. Stripe's August 2026 block on direct charges covers legacy Express and Custom accounts only |
-| Stripe collects fees | The vendor pays every Stripe fee on their payments: 1.5% + 0.25 € per standard EEA card, 2.8% + 0.25 € premium, 20 € per dispute, Radar, 3D Secure. Market Miam pays no Connect fees |
+| Stripe collects fees | The vendor pays every Stripe fee on their payments: 1.5% + 0.25 € per standard EEA card, 2.8% + 0.25 € premium, 20 € per dispute received and 20 € more when answered. Market Miam pays no Connect fees. Every figure, and what is not settled, a released hold's fee above all: `docs/STRIPE-FEES.md` (read 2026-12-29) |
 | Stripe covers losses | Market Miam carries no loss. We can't pause a vendor's payments or payouts, or debit them |
 | Express Dashboard | Decided 2026-10-30. Our branding and a simpler screen than Stripe's full Dashboard. With Stripe covering losses it reached general release in `2026-11-18.endive` (Stripe support's automated reply, 2026-12-28; the sandbox creates such an account on that version, tried the same day); account creation, and only that call, sends that version. Vendors reach it through a single-use login link from our app, then a code Stripe texts or emails them. We set Radar rules from our dashboard, and both of us see what Radar blocked |
 | Payouts | First payout 7 to 14 days after the first payment, then 3 business days after each capture. Tell vendors before their first market with ordering |
