@@ -29,7 +29,7 @@ export default {
     // before removing a file from this list.
     '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoint.ts',
     '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoints.ts',
-    '!packages/event-sourcing/src/adapters/postgres/postgres.data-keys.ts',
+    '!packages/event-sourcing/src/adapters/postgres/postgres.data-encryption-key-store.ts',
     '!packages/event-sourcing/src/adapters/postgres/postgres.event-store.ts',
     '!packages/event-sourcing/src/adapters/postgres/serialized-append.ts',
     '!packages/market-days/src/**/postgres-*.ts',
