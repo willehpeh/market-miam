@@ -22,16 +22,22 @@ export class SubscriptionTracing {
   // any request context. Suppression is context-wide; handling lifts it again the
   // moment a real event is found — the detail is only dropped when nothing happened.
   poll(cursor: EventStoreCursor, deliveries: () => Promise<void>): Promise<void> {
-    return traced(subscriptionTracer, 'subscription poll', 'subscription-poll-failed', { root: true }, (span) => {
-      span.setAttribute('subscription.name', this.name);
-      return context.with(suppressTracing(context.active()), async () => {
-        // Before the poll, not after: the deliveries empty the backlog before they
-        // return, so reading afterwards would always gauge zero and measure
-        // nothing.
-        await this.gauge(span, cursor);
-        return deliveries();
-      });
-    });
+    return traced(
+      subscriptionTracer,
+      'subscription poll',
+      'subscription-poll-failed',
+      (span) => {
+        span.setAttribute('subscription.name', this.name);
+        return context.with(suppressTracing(context.active()), async () => {
+          // Before the poll, not after: the deliveries empty the backlog before they
+          // return, so reading afterwards would always gauge zero and measure
+          // nothing.
+          await this.gauge(span, cursor);
+          return deliveries();
+        });
+      },
+      { root: true },
+    );
   }
 
   // Real work is the exception to the poll-cycle suppression: lift it here, or
@@ -39,24 +45,25 @@ export class SubscriptionTracing {
   // is a new root linked (not parented) to the producer — the async consumer is
   // deliberately its own trace.
   handling<T>(event: StoredEvent, handle: () => T | Promise<T>): Promise<T> {
-    return traced(
-      handlerTracer,
-      'event-handler handle',
-      'event-handler-failed',
-      { root: true, links: Traceparent.carriedBy(event).links() },
-      unsuppressTracing(context.active()),
-      async (span) => {
-        span.setAttributes({
-          'subscription.name': this.name,
-          'event.type': event.type,
-          'processing.lag_ms': Date.now() - event.timestamp,
-          ...this.spanMetadata.attributesFrom(event.metadata),
-          // The same names the dispatch spans carry, so one correlation-id
-          // query follows a request across the commit boundary.
-          ...LineageIds.spanAttributesCarriedBy(event),
-        });
-        return handle();
-      },
+    return context.with(unsuppressTracing(context.active()), () =>
+      traced(
+        handlerTracer,
+        'event-handler handle',
+        'event-handler-failed',
+        async (span) => {
+          span.setAttributes({
+            'subscription.name': this.name,
+            'event.type': event.type,
+            'processing.lag_ms': Date.now() - event.timestamp,
+            ...this.spanMetadata.attributesFrom(event.metadata),
+            // The same names the dispatch spans carry, so one correlation-id
+            // query follows a request across the commit boundary.
+            ...LineageIds.spanAttributesCarriedBy(event),
+          });
+          return handle();
+        },
+        { root: true, links: Traceparent.carriedBy(event).links() },
+      ),
     );
   }
 
