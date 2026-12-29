@@ -9,7 +9,7 @@ import {
   Events,
   EventStore,
   KeyScopes,
-  Lineage,
+  CurrentLineage,
   Outages,
   PersonalDataEncryption,
   PersonalDataFields,
@@ -56,7 +56,7 @@ export class EventSourcingModule {
           // The vendor's id in append metadata names the PII subject — application
           // policy, decided here, not in the package.
           provide: EventStore,
-          useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: Lineage, ...encryptions: PersonalDataEncryption[]) =>
+          useFactory: (inner: EventStore & Events, keys: DataEncryptionKeyStore, lineage: CurrentLineage, ...encryptions: PersonalDataEncryption[]) =>
             new ApplicationEventStore(
               encryptions.reduce(
                 (store, encryption) => new ShreddingEventStore(store, encryption),
@@ -65,7 +65,7 @@ export class EventSourcingModule {
               lineage,
               spanMetadata,
             ),
-          inject: [PERSISTED_EVENTS, DataEncryptionKeyStore, Lineage, ...layerTokens],
+          inject: [PERSISTED_EVENTS, DataEncryptionKeyStore, CurrentLineage, ...layerTokens],
         },
         { provide: Events, useExisting: EventStore },
         { provide: VendorScopedEvents, useFactory: (store: EventStore) => new VendorScopedEvents(store), inject: [EventStore] },

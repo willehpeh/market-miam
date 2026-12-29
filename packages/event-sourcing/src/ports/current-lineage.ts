@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { LineageIds } from '../domain/lineage-ids';
 
-export class Lineage {
+export class CurrentLineage {
   private readonly storage = new AsyncLocalStorage<LineageIds>();
 
   run<T>(ids: LineageIds, fn: () => T): T {

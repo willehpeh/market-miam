@@ -389,7 +389,7 @@ cover the gap. A notification's payload is the appended row's event type. `Traci
 
 ### 9.1 Lineage
 
-`Lineage` is an `AsyncLocalStorage` wrapper; domain code never sees it. It is
+`CurrentLineage` is an `AsyncLocalStorage` wrapper; domain code never sees it. It is
 deliberately **not** OTel context: lineage is durable provenance written into
 the log, total and unconditional, where traces are sampled, retention-bound and
 absent without an SDK — and the consumer side deliberately breaks the trace

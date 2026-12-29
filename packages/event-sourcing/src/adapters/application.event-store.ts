@@ -2,7 +2,7 @@ import { Span, trace } from '@opentelemetry/api';
 import { DomainEvent } from '../domain/domain-event';
 import { Events } from '../ports/events';
 import { EventStore } from '../ports/event-store';
-import { Lineage } from '../ports/lineage';
+import { CurrentLineage } from '../ports/current-lineage';
 import { StoredEvent } from '../domain/stored-event';
 import { SpanMetadata } from './span-metadata';
 import { Traceparent } from './traceparent';
@@ -13,7 +13,7 @@ const tracer = trace.getTracer('event-store');
 export class ApplicationEventStore implements EventStore, Events {
   constructor(
     private readonly store: EventStore & Events,
-    private readonly lineage: Lineage,
+    private readonly lineage: CurrentLineage,
     private readonly spanMetadata: SpanMetadata = SpanMetadata.none(),
   ) {}
 

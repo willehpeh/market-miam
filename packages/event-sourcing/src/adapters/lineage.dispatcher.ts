@@ -1,9 +1,9 @@
-import { Lineage } from '../ports/lineage';
+import { CurrentLineage } from '../ports/current-lineage';
 import { LineageIds } from '../domain/lineage-ids';
 
 export class LineageDispatcher {
   constructor(
-    private readonly lineage: Lineage,
+    private readonly lineage: CurrentLineage,
     private readonly generateId: () => string,
   ) {}
 

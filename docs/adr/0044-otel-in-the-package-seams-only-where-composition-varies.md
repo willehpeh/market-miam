@@ -102,3 +102,9 @@ how an event continues it, how it is written into metadata and read back, and th
 `PollingSubscription` became `ProjectionSubscription` and `ProcessorSubscription` over one `EventStoreCursor`, with
 `SubscriptionTracing` owning both spans. `ContinuedLineageHandler` is gone: the processor's subscription continues the
 event's lineage itself, around the calls and the commands.
+
+## Amendment (2026-12-29): the carrier is `CurrentLineage`
+
+The `AsyncLocalStorage` named `Lineage` above is `CurrentLineage`: it holds the lineage of the work that is running,
+and `LineageIds` is that lineage. Rejected: `CorrelationContext`, the usual word, which names one of the three things
+carried and was Baggage's earlier name, the mechanism this ADR decided against.

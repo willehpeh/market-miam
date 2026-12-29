@@ -6,7 +6,7 @@ import { LineageIds } from '../domain/lineage-ids';
 import { Processor } from '../domain/processor';
 import { StoredEvent } from '../domain/stored-event';
 import { Tries } from '../domain/tries';
-import { Lineage } from '../ports/lineage';
+import { CurrentLineage } from '../ports/current-lineage';
 import { Subscription } from '../ports/subscription';
 import { UnitOfWork } from '../ports/unit-of-work';
 import { AdvanceCheckpoint, EventStoreCursor } from './event-store-cursor';
@@ -17,7 +17,7 @@ interface Options {
   tries: Tries;
   failedEvents: FailedEvents;
   commands: CommandGateway;
-  lineage?: Lineage;
+  lineage?: CurrentLineage;
   unitOfWork?: UnitOfWork;
   name: string;
   spanMetadata?: SpanMetadata;
@@ -27,7 +27,7 @@ export class ProcessorSubscription implements Subscription {
   private readonly cursor: EventStoreCursor;
   private readonly name: string;
   private readonly commands: CommandGateway;
-  private readonly lineage: Lineage;
+  private readonly lineage: CurrentLineage;
   private readonly tries: Tries;
   private readonly failedEvents: FailedEvents;
   private readonly unitOfWork: UnitOfWork;
@@ -37,7 +37,7 @@ export class ProcessorSubscription implements Subscription {
     events: Events,
     private readonly processor: Processor,
     checkpoint: Checkpoint,
-    { tries, failedEvents, commands, lineage = new Lineage(), unitOfWork = UnitOfWork.none(), name, spanMetadata = SpanMetadata.none() }: Options,
+    { tries, failedEvents, commands, lineage = new CurrentLineage(), unitOfWork = UnitOfWork.none(), name, spanMetadata = SpanMetadata.none() }: Options,
   ) {
     this.cursor = new EventStoreCursor(events, checkpoint);
     this.name = name;

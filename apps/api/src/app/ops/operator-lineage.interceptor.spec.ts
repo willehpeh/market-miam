@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, it } from 'vitest';
 import { Controller, Get, INestApplication, UseInterceptors } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { Lineage } from '@market-miam/event-sourcing';
+import { CurrentLineage } from '@market-miam/event-sourcing';
 import { OperatorLineageInterceptor } from './operator-lineage.interceptor';
 
 @Controller('unguarded')
@@ -20,7 +20,7 @@ describe('Operator lineage', () => {
   beforeEach(async () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [UnguardedController],
-      providers: [Lineage, OperatorLineageInterceptor],
+      providers: [CurrentLineage, OperatorLineageInterceptor],
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
