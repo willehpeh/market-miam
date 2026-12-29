@@ -7,7 +7,6 @@ import {
   InMemoryEventStore,
   InMemoryFailedEvents,
   CurrentLineage,
-  LineageDispatcher,
   LineageNotOpenError,
   Outages,
   ProcessorSubscription,
@@ -18,13 +17,11 @@ import { FakeCommandGateway } from '../fake-command-gateway';
 
 describe('Lineage propagation', () => {
   it('stamps one root id as both correlationId and causationId onto events appended during a root dispatch', async () => {
-    const ids = stubIds(['root-1']);
     const store = new InMemoryEventStore();
     const context = new CurrentLineage();
     const contextualStore = new ApplicationEventStore(store, context);
-    const dispatcher = new LineageDispatcher(context, ids);
 
-    await dispatcher.dispatch(async () => {
+    await context.runFromRoot('root-1', async () => {
       await contextualStore.append(
         'stream-1',
         [{ type: 'First', payload: {}, version: 1 }],
@@ -91,14 +88,3 @@ describe('The lineage of what a processor’s command records', () => {
     ]);
   });
 });
-
-function stubIds(ids: string[]): () => string {
-  const queue = [...ids];
-  return () => {
-    const next = queue.shift();
-    if (next === undefined) {
-      throw new Error('stubIds exhausted');
-    }
-    return next;
-  };
-}

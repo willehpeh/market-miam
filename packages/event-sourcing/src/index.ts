@@ -24,8 +24,6 @@ export { Checkpoints } from './ports/checkpoints';
 export { Progress } from './domain/progress';
 export { Poke } from './domain/poke';
 export { CurrentLineage } from './ports/current-lineage';
-export { LineageIds } from './domain/lineage-ids';
-export { LineageDispatcher } from './adapters/lineage.dispatcher';
 export { InMemoryEventStore } from './adapters/in-memory/in-memory.event-store';
 export { EventStoreUnreachableError } from './adapters/in-memory/event-store-unreachable.error';
 export { DataEncryptionKeyStore } from './ports/data-encryption-key-store';

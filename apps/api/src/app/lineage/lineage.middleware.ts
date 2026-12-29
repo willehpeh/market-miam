@@ -1,11 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, NestMiddleware } from '@nestjs/common';
-import { LineageDispatcher } from '@market-miam/event-sourcing';
+import { CurrentLineage } from '@market-miam/event-sourcing';
 
 @Injectable()
 export class LineageMiddleware implements NestMiddleware {
-  constructor(private readonly dispatcher: LineageDispatcher) {}
+  constructor(private readonly lineage: CurrentLineage) {}
 
   use(_req: unknown, _res: unknown, next: () => void): void {
-    this.dispatcher.dispatch(next);
+    this.lineage.runFromRoot(randomUUID(), next);
   }
 }
