@@ -154,7 +154,7 @@ export default [
   },
   {
     files: ['**/*.ts'],
-    ignores: ['**/adapters/with-span.ts'],
+    ignores: ['**/tracing/with-span.ts'],
     rules: {
       'no-restricted-syntax': ['error', spansOnlyThroughTraced],
     },

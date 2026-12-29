@@ -1,0 +1,58 @@
+import { DataEncryptionKeyStore } from './data-encryption-key-store';
+import { DomainEvent } from '../event-store/domain-event';
+import { EventMetadata } from '../event-store/event-metadata';
+import { KeyName } from './key-name';
+import { StoredEvent } from '../event-store/stored-event';
+import { DataEncryptionKeys } from './data-encryption-keys';
+import { PersonalDataSubjectMissingError } from './personal-data-subject-missing.error';
+import { DataKey } from './data-key';
+import { DecryptionKey } from './decryption-key';
+import { ShreddedKey } from './shredded-key';
+
+// Event types whose personal data is encrypted under a scoped key of its own, so it can
+// outlive the shredding of the subject's main key (ADR 0056).
+export type KeyScopes = Record<string, string>;
+
+export class SubjectKeys implements DataEncryptionKeys {
+  constructor(
+    private readonly store: DataEncryptionKeyStore,
+    private readonly subjectKey: string,
+    private readonly scopes: KeyScopes = {},
+  ) {}
+
+  async toEncrypt(event: DomainEvent, metadata?: Record<string, unknown>): Promise<DataKey> {
+    return this.store.getOrCreateKeyFor(this.scoped(this.subjectOf(metadata), event.type));
+  }
+
+  async toDecrypt(events: StoredEvent[]): Promise<DecryptionKey[]> {
+    const names = events.map((event) => this.nameOf(event));
+    const found = await this.store.findKeysFor(names.filter((name) => name !== undefined));
+    return names.map((name) => (name === undefined ? new ShreddedKey() : found.keyFor(name)));
+  }
+
+  private subjectOf(metadata?: Record<string, unknown>): string {
+    const subject = this.subjectIn(metadata);
+    if (subject === undefined) {
+      throw new PersonalDataSubjectMissingError(this.subjectKey);
+    }
+    return subject;
+  }
+
+  // Total on purpose: a stored event without a resolvable subject has no
+  // recoverable key, so its PII reads back as SHREDDED instead of throwing —
+  // the log is append-only, so a throw here would brick the stream forever.
+  // Write-path strictness is unchanged: toEncrypt still throws via subjectOf.
+  private subjectIn(metadata?: Record<string, unknown>): string | undefined {
+    const subject = new EventMetadata(metadata).text(this.subjectKey);
+    return subject !== undefined && KeyName.accepts(subject) ? subject : undefined;
+  }
+
+  private nameOf(event: StoredEvent): KeyName | undefined {
+    const subject = this.subjectIn(event.metadata);
+    return subject === undefined ? undefined : this.scoped(subject, event.type);
+  }
+
+  private scoped(subject: string, eventType: string): KeyName {
+    return new KeyName(subject, this.scopes[eventType]);
+  }
+}

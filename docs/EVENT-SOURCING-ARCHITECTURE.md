@@ -581,11 +581,9 @@ provider + `InMemorySpanExporter`, no auto-instrumentation, so
 
 | Concern | Path |
 |---|---|
-| Ports | `packages/event-sourcing/src/ports/` |
-| Domain primitives | `packages/event-sourcing/src/domain/` |
-| Adapters | `packages/event-sourcing/src/adapters/{in-memory,postgres}/` |
-| Cross-cutting stores | `packages/event-sourcing/src/adapters/{application,shredding}.event-store.ts` |
-| Master keyring | `packages/event-sourcing/src/adapters/postgres/master-keyring.ts` + `apps/api/.../event-sourcing/master-keyring.ts` (config parsing) |
+| The kernel, a folder for each topic, its port beside its in-memory and Postgres adapters | `packages/event-sourcing/src/{event-store,subscriptions,failed-events,personal-data,lineage,tracing,unit-of-work,gateways}/` |
+| Composed stores | `packages/event-sourcing/src/event-store/application.event-store.ts`, `packages/event-sourcing/src/personal-data/shredding.event-store.ts` |
+| Master keyring | `packages/event-sourcing/src/personal-data/master-keyring.ts` + `apps/api/.../event-sourcing/master-keyring.ts` (config parsing) |
 | Aggregates + repositories | `packages/market-days/src/<aggregate>/` |
 | Projections + read models | `packages/market-days/src/<name>-view/` |
 | Composition root | `apps/api/src/app/app.module.ts` |

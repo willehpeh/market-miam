@@ -8,6 +8,9 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
 
 ## What's here
 
+One folder for each topic, as in the contexts: `event-store`, `subscriptions`, `failed-events`, `personal-data`,
+`lineage`, `tracing`, `unit-of-work`, `gateways`. A topic's port sits beside its in-memory and Postgres adapters.
+
 - **`Aggregate`** — base class. Implement `apply(event)`; call `raise(event)` from
   behaviour methods; `rehydrate(events)` replays a stream.
 - **`DomainEvent` / `StoredEvent`** — the event shape, and its stored envelope

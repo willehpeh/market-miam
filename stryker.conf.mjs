@@ -24,14 +24,14 @@ export default {
     // is the container contract suite in CI. Excluding them keeps the score
     // meaning "how well does the fast suite own the code it claims" instead of
     // being dominated by no-coverage mutants that measure a decision, not a
-    // defect. Postgres-dir files WITH fast specs (postgres.notifications,
+    // defect. Postgres files WITH fast specs (postgres.notifications,
     // postgres.unit-of-work, master-keyring) stay in the net — add a fast spec
     // before removing a file from this list.
-    '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoint.ts',
-    '!packages/event-sourcing/src/adapters/postgres/postgres.checkpoints.ts',
-    '!packages/event-sourcing/src/adapters/postgres/postgres.data-encryption-key-store.ts',
-    '!packages/event-sourcing/src/adapters/postgres/postgres.event-store.ts',
-    '!packages/event-sourcing/src/adapters/postgres/serialized-append.ts',
+    '!packages/event-sourcing/src/subscriptions/postgres.checkpoint.ts',
+    '!packages/event-sourcing/src/subscriptions/postgres.checkpoints.ts',
+    '!packages/event-sourcing/src/personal-data/postgres.data-encryption-key-store.ts',
+    '!packages/event-sourcing/src/event-store/postgres.event-store.ts',
+    '!packages/event-sourcing/src/event-store/serialized-append.ts',
     '!packages/market-days/src/**/postgres-*.ts',
   ],
   // Reporting colour bands only — no `break`, so a flaky or timing-sensitive
