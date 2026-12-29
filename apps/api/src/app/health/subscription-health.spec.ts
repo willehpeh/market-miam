@@ -8,7 +8,9 @@ import { asyncScheduler, EMPTY } from 'rxjs';
 import {
   Checkpoint,
   CheckpointConflictError,
-  InMemoryCheckpoint,
+  Checkpoints,
+  InMemoryCheckpoints,
+  Progress,
   CheckpointedProcessor,
   CheckpointedProjection,
   EventHandler,
@@ -23,7 +25,7 @@ import {
   CommandGateway,
 } from '@market-miam/event-sourcing';
 import { registerSpanCapture } from '../testing/span-capture';
-import { CHECKPOINT_FACTORY, Subscriptions } from '../event-sourcing/subscriptions';
+import { Subscriptions } from '../event-sourcing/subscriptions';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { HealthController } from './health.controller';
 import { SWEEP_SCHEDULER } from '../sweeps/sweep-scheduler';
@@ -119,6 +121,20 @@ type StatusBody = { subscriptions: { name: string; consecutiveFailures: number; 
 const subscriptionNamed = (body: StatusBody, name: string) =>
   body.subscriptions.find(subscription => subscription.name === name);
 
+class StubCheckpoints implements Checkpoints {
+  private readonly others = new InMemoryCheckpoints(oneShipEvent);
+
+  constructor(private readonly yieldingToAnotherWriter?: string) {}
+
+  named(name: string): Checkpoint {
+    return name === this.yieldingToAnotherWriter ? new StubCheckpoint(name) : this.others.named(name);
+  }
+
+  progress(): Promise<Progress> {
+    return this.others.progress();
+  }
+}
+
 describe('Stuck-subscription health', () => {
   let app: INestApplication;
 
@@ -133,8 +149,6 @@ describe('Stuck-subscription health', () => {
   });
 
   async function boot({ yieldingToAnotherWriter }: { yieldingToAnotherWriter?: string } = {}): Promise<INestApplication> {
-    const checkpointFor = (name: string): Checkpoint =>
-      name === yieldingToAnotherWriter ? new StubCheckpoint(name) : new InMemoryCheckpoint(name);
     const moduleRef = await Test.createTestingModule({
       imports: [DiscoveryModule],
       controllers: [HealthController],
@@ -151,7 +165,7 @@ describe('Stuck-subscription health', () => {
         { provide: Outages, useValue: Outages.of(StripeUnreachableError) },
         { provide: CommandGateway, useValue: new StubCommandGateway() },
         { provide: Clock, useValue: new DateClock() },
-        { provide: CHECKPOINT_FACTORY, useValue: checkpointFor },
+        { provide: Checkpoints, useValue: new StubCheckpoints(yieldingToAnotherWriter) },
         { provide: Logger, useValue: { log: () => undefined, error: () => undefined } },
       ],
     }).compile();

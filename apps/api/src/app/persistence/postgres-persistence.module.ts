@@ -7,7 +7,6 @@ import {
   Outages,
   DataEncryptionKeyStore,
   FailedEvents,
-  PostgresCheckpoint,
   PostgresFailedEvents,
   PostgresCheckpoints,
   PostgresDataEncryptionKeyStore,
@@ -60,7 +59,6 @@ import {
   UncollectedOrdersStore,
 } from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
-import { CHECKPOINT_FACTORY } from '../event-sourcing/subscriptions';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { TracingPostgresNotifications } from '../event-sourcing/tracing/postgres-notifications';
 import { masterKeyring } from '../event-sourcing/master-keyring';
@@ -245,11 +243,6 @@ const views = [
     },
     { provide: PostgresUnitOfWork, useFactory: (p: Pool) => new PostgresUnitOfWork(p), inject: [Pool] },
     { provide: UnitOfWork, useExisting: PostgresUnitOfWork },
-    {
-      provide: CHECKPOINT_FACTORY,
-      useFactory: (uow: PostgresUnitOfWork) => (name: string) => new PostgresCheckpoint(uow, name),
-      inject: [PostgresUnitOfWork],
-    },
     { provide: FailedEvents, useFactory: (uow: PostgresUnitOfWork) => new PostgresFailedEvents(uow), inject: [PostgresUnitOfWork] },
     ...notifications,
     ...views,
@@ -261,7 +254,7 @@ const views = [
     MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
-    CHECKPOINT_FACTORY,
+    Checkpoints,
     FailedEvents,
     VendorStorefrontViews,
     VendorStorefrontViewStore,
