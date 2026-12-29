@@ -33,9 +33,11 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    whether a payment kept for an order not collected is a sale with VAT, K3 how long a departed vendor's receipts stay
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
 3. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
-   8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); a test Stripe onboarding, then connecting Stripe
-   from the vendor app (plan, R4), their storefront by then showing their name, what they sell, their contact
-   details and their terms, which Stripe's live review reads (plan, R3)
+   8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); connecting Stripe from the vendor app
+   only after the swap (item 12), never before: a vendor has one payment account and cannot register again (ADR
+   0068), so a sandbox account would stay theirs; a walkthrough of the onboarding on a demo vendor first, if they
+   want one (plan, R4); their storefront by then showing their name, what they sell, their contact details and their
+   terms, which Stripe's live review reads (plan, R3)
 
 **Last, just before the swap**
 
@@ -60,8 +62,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 10. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
     storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
     responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
-    as accounting records; a requester known by their order's link. To check in the sandbox: whether a vendor's
-    Express Dashboard shows a payment's email, which the policy says it may
+    as accounting records; a requester known by their order's link. For the owner, through *Open my Stripe* on a demo
+    vendor: whether the Express Dashboard's screen shows a payment's email, which the policy says it may; the
+    sandbox's charges on the vendor's account carry the email and the cardholder's name (read 2026-12-29)
 11. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
     made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
