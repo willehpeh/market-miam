@@ -46,8 +46,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-5. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
-   iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
+5. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the panels' wording to read
 6. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
     of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
     "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
