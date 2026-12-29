@@ -63,9 +63,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     as accounting records; a requester known by their order's link. To check in the sandbox: whether a vendor's
     Express Dashboard shows a payment's email, which the policy says it may
 11. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
-    (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. Before
-    the swap, one read-only count of production's events by type and vendor, never yet run: the database refuses
-    connections from outside its allowlist
+    (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
+    made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
 12. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
