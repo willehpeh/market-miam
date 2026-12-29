@@ -161,6 +161,10 @@ class SpyCheckpoints implements Checkpoints {
 
   constructor(private readonly checkpoints: Checkpoints) {}
 
+  named(name: string): Checkpoint {
+    return this.checkpoints.named(name);
+  }
+
   progress(): Promise<Progress> {
     this.count++;
     return this.checkpoints.progress();

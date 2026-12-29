@@ -28,7 +28,6 @@ checkpointContract('PostgresCheckpoint', (name) => new PostgresCheckpoint(pg.poo
 
 checkpointsContract('PostgresCheckpoints', () => ({
   writer: new PostgresEventStore(pg.pool),
-  checkpointNamed: (name) => new PostgresCheckpoint(pg.pool, name),
   checkpoints: new PostgresCheckpoints(pg.pool),
 }));
 

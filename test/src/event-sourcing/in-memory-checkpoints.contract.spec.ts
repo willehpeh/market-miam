@@ -3,10 +3,5 @@ import { checkpointsContract } from './checkpoints.contract';
 
 checkpointsContract('InMemoryCheckpoints', () => {
   const store = new InMemoryEventStore();
-  const checkpoints = new InMemoryCheckpoints(store);
-  return {
-    writer: store,
-    checkpointNamed: (name) => checkpoints.named(name),
-    checkpoints,
-  };
+  return { writer: store, checkpoints: new InMemoryCheckpoints(store) };
 });
