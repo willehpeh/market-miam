@@ -17,22 +17,20 @@ import { StorefrontFacade } from '../storefront.facade';
 
         <ol class="list-decimal space-y-3 pl-5 marker:font-bold marker:text-brand">
           <li>
-            <strong class="text-ink">Vous choisissez vos plats.</strong>
-            Ils vont dans votre panier, où vous pouvez encore les modifier.
+            <strong class="text-ink">Vous choisissez vos plats et les ajoutez dans votre panier.</strong>
           </li>
           <li>
             <strong class="text-ink">Vous validez le paiement.</strong>
             Le bouton <em class="font-semibold not-italic text-ink">Commander et payer</em> vous conduit à la page de paiement sécurisée. En y validant
-            le paiement, vous vous engagez à payer si le stand accepte. Votre carte est réservée pour le montant, pas débitée.
+            le paiement, vous vous engagez à payer si le stand accepte. Votre carte n'est pas encore débitée.
           </li>
           <li>
             <strong class="text-ink">{{ stall }} répond à votre demande.</strong>
-            Le stand a 15 minutes pour l'accepter ou la refuser. La page de suivi et un e-mail vous disent où elle en est. Tant que le stand
-            n'a pas répondu, nous parlons de votre « demande » : c'est votre commande, en attente de son acceptation.
+            Le marchand a 15 minutes pour accepter ou refuser. La page de suivi ainsi qu'un email vous informent de la réponse.
           </li>
           <li>
-            <strong class="text-ink">Votre commande est acceptée.</strong>
-            Votre carte est alors débitée et vous recevez votre code de retrait, par e-mail et sur la page de suivi.
+            <strong class="text-ink">Une fois acceptée, votre demande devient une commande.</strong>
+            Votre carte est alors débitée et vous recevez le code secret pour le retrait de votre commande, par mail et sur la page de suivi.
           </li>
           <li>
             <strong class="text-ink">Vous retirez au stand.</strong>
