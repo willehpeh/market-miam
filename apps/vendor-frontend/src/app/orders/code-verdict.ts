@@ -7,7 +7,7 @@ const NOT_TO_HAND_OVER = { role: 'alert', sign: '✕', panel: 'bg-danger-soft', 
 
 const VERDICTS: Record<OutcomeWithAnOrder, Verdict> = {
   collected: { role: 'status', sign: '✓', panel: 'bg-success-soft', mark: 'bg-success', said: 'Code valide', saidLook: 'text-success', leave: 'Commande remise' },
-  'already-collected': { role: 'status', sign: '!', panel: 'bg-warn-soft', mark: 'bg-warn', said: 'Déjà remise', saidLook: 'text-warn', why: 'Vérifiez avec le client.', leave: 'Fermer' },
+  'already-collected': { role: 'status', sign: '!', panel: 'bg-warn-soft', mark: 'bg-warn', said: 'Commande déjà remise', saidLook: 'text-warn', why: 'Vérifiez avec le client.', leave: 'Fermer' },
   refunded: { ...NOT_TO_HAND_OVER, why: 'Commande remboursée.' },
   disputed: { ...NOT_TO_HAND_OVER, why: 'Paiement contesté par le client.' },
   forfeited: { ...NOT_TO_HAND_OVER, why: 'Remboursée à la fermeture du stand.' },

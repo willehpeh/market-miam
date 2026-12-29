@@ -37,13 +37,13 @@ const PAIRS_OF_PLACES = [[0, 1], [2, 3], [4, 5]];
               <p role="alert" class="text-danger">
                 @switch (answer.outcome()) {
                   @case ('too-many') {
-                    Trop de codes à la suite. Réessayez dans une minute.
+                    Trop de codes erronés : attendez une minute puis réessayez.
                   }
                   @case ('failed-to-send') {
                     Le code n’a pas pu être vérifié. Réessayez.
                   }
                   @default {
-                    Aucune commande payée aujourd’hui n’a ce code. Vérifiez-le avec le client.
+                    Ce code ne correspond à aucune commande.
                   }
                 }
               </p>
