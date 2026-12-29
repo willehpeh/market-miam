@@ -1,7 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { DomainEvent } from '../../domain/domain-event';
 import { ConcurrencyError } from '../../domain/concurrency.error';
-import { EventColumns } from './event-columns';
 
 // ponytail: one global advisory lock serialises appends so global_position commits
 // in order — monotonic commit order, which is all the single-bigint cursor needs
@@ -42,10 +42,15 @@ export class SerializedAppend {
              (id, stream_id, stream_position, event_type, payload, metadata, version, created_at)
        SELECT e.id, $6, e.stream_position, e.event_type, e.payload, $7::jsonb, e.version,
               (EXTRACT(EPOCH FROM clock_timestamp()) * 1000)::bigint
-         FROM ${EventColumns.AS_ROWS}
+         FROM unnest($1::uuid[], $2::integer[], $3::text[], $4::jsonb[], $5::integer[])
+              WITH ORDINALITY AS e(id, stream_position, event_type, payload, version, ord)
         ORDER BY e.ord`,
       [
-        ...new EventColumns(events, lastStreamPosition).parameters(),
+        events.map(() => randomUUID()),
+        events.map((_, index) => lastStreamPosition + index + 1),
+        events.map((event) => event.type),
+        events.map((event) => JSON.stringify(event.payload)),
+        events.map((event) => event.version),
         this.streamId,
         metadata ? JSON.stringify(metadata) : null,
       ],

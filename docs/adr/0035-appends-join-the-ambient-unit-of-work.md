@@ -91,3 +91,8 @@ Rejected:
 
 A processor's appends still commit exactly once with its checkpoint, through the commands it answers. Its outside calls
 now run before that transaction opens, and may be made more than once.
+
+## Amendment (2026-12-29): the append holds its own columns
+
+`EventColumns` and `EventRow` are gone: `SerializedAppend` builds its INSERT's parameters itself, and the row's shape
+is private to `PostgresEventStore`. `inTransaction` above is now `onOneConnection`.

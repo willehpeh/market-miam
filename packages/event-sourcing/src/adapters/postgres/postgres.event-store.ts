@@ -3,9 +3,20 @@ import { DomainEvent } from '../../domain/domain-event';
 import { EventStore } from '../../ports/event-store';
 import { Events } from '../../ports/events';
 import { StoredEvent } from '../../domain/stored-event';
-import { EventRow } from './event-row';
 import { SerializedAppend } from './serialized-append';
 import { PostgresUnitOfWork } from './postgres.unit-of-work';
+
+interface EventRow {
+  id: string;
+  event_type: string;
+  payload: Record<string, unknown>;
+  metadata: Record<string, unknown> | null;
+  version: number;
+  stream_id: string;
+  stream_position: number;
+  global_position: string;
+  created_at: string;
+}
 
 export class PostgresEventStore implements EventStore, Events {
   constructor(
