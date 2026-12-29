@@ -1,7 +1,9 @@
 import { Global, Module } from '@nestjs/common';
 import {
+  Checkpoints,
   DataEncryptionKeyStore,
   FailedEvents,
+  InMemoryCheckpoints,
   InMemoryDataEncryptionKeyStore,
   InMemoryEventStore,
   InMemoryFailedEvents,
@@ -74,7 +76,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
       useFactory: (store: InMemoryEventStore) => PollSchedule.pokedWithBackstop(store.notifications(), 1000),
       inject: [InMemoryEventStore],
     },
-    // No CHECKPOINT_FACTORY → Subscriptions falls back to its in-memory default.
+    { provide: Checkpoints, useFactory: (store: InMemoryEventStore) => new InMemoryCheckpoints(store), inject: [InMemoryEventStore] },
     InMemoryVendorStorefrontViews,
     { provide: VendorStorefrontViews, useExisting: InMemoryVendorStorefrontViews },
     { provide: VendorStorefrontViewStore, useExisting: InMemoryVendorStorefrontViews },
@@ -117,6 +119,7 @@ import { PollSchedule } from '../event-sourcing/poll-schedule';
     MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
+    Checkpoints,
     FailedEvents,
     VendorStorefrontViews,
     VendorStorefrontViewStore,

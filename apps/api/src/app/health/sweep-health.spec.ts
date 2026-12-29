@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { asyncScheduler, EMPTY } from 'rxjs';
-import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, CurrentLineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Checkpoints, Events, InMemoryCheckpoints, FailedEvents, InMemoryFailedEvents, CurrentLineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -64,6 +64,7 @@ describe('Sweep health', () => {
           inject: [Sweeps],
         },
         { provide: Events, useValue: oneShipEvent },
+        { provide: Checkpoints, useValue: new InMemoryCheckpoints(oneShipEvent) },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: Outages.of(StripeUnreachableError) },

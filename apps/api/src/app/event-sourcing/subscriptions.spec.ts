@@ -31,7 +31,7 @@ import {
   Subscriber,
   UnitOfWork,
 } from '@market-miam/event-sourcing';
-import { Subscriptions, CHECKPOINT_FACTORY } from './subscriptions';
+import { Subscriptions } from './subscriptions';
 import { DuplicateCheckpointError } from './duplicate-checkpoint.error';
 import { PollSchedule } from './poll-schedule';
 import { ProcessorNotReplayableError } from './processor-not-replayable.error';
@@ -254,7 +254,7 @@ class RunningSubscriptions {
         { provide: Events, useValue: store },
         { provide: PollSchedule, useValue: schedule({ store, readCheckpoints }) },
         { provide: Logger, useValue: logger },
-        { provide: CHECKPOINT_FACTORY, useValue: checkpointFactory },
+        { provide: Checkpoints, useValue: { named: checkpointFactory, progress: () => checkpoints.progress() } satisfies Checkpoints },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: new Outages() },
         { provide: CommandGateway, useValue: commands },
@@ -604,7 +604,7 @@ describe('Subscriptions', () => {
     await expect(running.subscriptions().rebuild('nope')).rejects.toThrow(UnknownSubscriptionError);
   });
 
-  it('builds every checkpoint through CHECKPOINT_FACTORY', async () => {
+  it('asks Checkpoints for the checkpoint of each subscription, by its name', async () => {
     const names: string[] = [];
 
     await RunningSubscriptions.unpolled({

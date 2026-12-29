@@ -332,8 +332,7 @@ is profile-agnostic — it wraps whatever `PERSISTED_EVENTS` answered.
 | `DataEncryptionKeyStore` | `InMemoryDataEncryptionKeyStore` | `PostgresDataEncryptionKeyStore` + `MasterKeyring` |
 | `UnitOfWork` | `UnitOfWork.none()` | `PostgresUnitOfWork` |
 | `PollSchedule` | pokes by type on append, 1s backstop for everyone | LISTEN/NOTIFY pokes by type, a tick a minute for whoever is behind |
-| `Checkpoints` | (absent: the 1s backstop needs no read) | `PostgresCheckpoints` |
-| `CHECKPOINT_FACTORY` | (absent → `InMemoryCheckpoint`) | `PostgresCheckpoint` |
+| `Checkpoints` | `InMemoryCheckpoints` | `PostgresCheckpoints` |
 
 ### `InMemoryEventStore`
 

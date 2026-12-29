@@ -3,14 +3,13 @@ import { DiscoveryService } from '@nestjs/core';
 import { concatMap, defer, filter, from, mergeMap, retry, Subject, takeUntil, throttle, timer } from 'rxjs';
 import { Exception, SpanStatusCode, trace } from '@opentelemetry/api';
 import {
-  Checkpoint,
   CheckpointConflictError,
   CheckpointKind,
+  Checkpoints,
   CommandGateway,
   checkpointMetadata,
   Events,
   FailedEvents,
-  InMemoryCheckpoint,
   CurrentLineage,
   Outages,
   Processor,
@@ -30,12 +29,6 @@ import { ProcessorNotReplayableError } from './processor-not-replayable.error';
 import { RetryBackoff } from './retry-backoff';
 import { spanMetadata } from './tracing/span-metadata';
 import { UnknownSubscriptionError } from './unknown-subscription.error';
-
-// The durability seam. Default builds in-memory checkpoints; provide a factory that
-// returns PostgresCheckpoint to make checkpoints survive restart. The runner depends
-// only on this factory, never on a Pool.
-export const CHECKPOINT_FACTORY = Symbol('CHECKPOINT_FACTORY');
-export type CheckpointFactory = (name: string) => Checkpoint;
 
 const TRIES_BEFORE_SETTING_ASIDE = 7;
 
@@ -81,7 +74,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
     private readonly outages: Outages,
     private readonly clock: Clock,
     private readonly commands: CommandGateway,
-    @Optional() @Inject(CHECKPOINT_FACTORY) private readonly checkpointFor: CheckpointFactory = (name) => new InMemoryCheckpoint(name),
+    private readonly checkpoints: Checkpoints,
     @Optional() @Inject(UnitOfWork) private readonly unitOfWork: UnitOfWork = UnitOfWork.none(),
     @Optional() private readonly logger: Logger = new Logger(Subscriptions.name),
   ) {}
@@ -166,7 +159,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private projection(name: string, projection: Projection): ProjectionSubscription {
-    const subscription = new ProjectionSubscription(this.events, projection, this.checkpointFor(name), {
+    const subscription = new ProjectionSubscription(this.events, projection, this.checkpoints.named(name), {
       unitOfWork: this.unitOfWork,
       name,
       spanMetadata,
@@ -176,7 +169,7 @@ export class Subscriptions implements OnApplicationBootstrap, OnApplicationShutd
   }
 
   private processor(name: string, processor: Processor): ProcessorSubscription {
-    const subscription = new ProcessorSubscription(this.events, processor, this.checkpointFor(name), {
+    const subscription = new ProcessorSubscription(this.events, processor, this.checkpoints.named(name), {
       commands: this.commands,
       lineage: this.lineage,
       unitOfWork: this.unitOfWork,
