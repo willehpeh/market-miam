@@ -38,7 +38,7 @@ opinion (ADR 0044) — it instruments itself via the no-op-safe
   `PersonalDataEncryption` composed by the app — which fields hold personal data,
   and whose key encrypts them, are application policy).
 - **Decorators / wrappers** — `@CheckpointedProjection` / `@CheckpointedProcessor`
-  (discovery + checkpoint name), `LineageDispatcher`.
+  (discovery + checkpoint name).
 
 ## Testing
 

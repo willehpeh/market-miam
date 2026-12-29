@@ -8,6 +8,10 @@ export class CurrentLineage {
     return this.storage.run(ids, fn);
   }
 
+  runFromRoot<T>(rootId: string, fn: () => T): T {
+    return this.run(LineageIds.root(rootId), fn);
+  }
+
   runForOperator<T>(operatorId: string, fn: () => T): T {
     return this.run(this.current().forOperator(operatorId), fn);
   }
