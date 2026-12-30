@@ -30,6 +30,6 @@ export class OrderReceivedEmail implements EmailWords {
 
   private holdLine(): string {
     const time = new Instant(this.received.answerBy).inParis().time().value().replace(':', ' h ');
-    return `${this.received.stall.name} a jusqu'à ${time} pour l'accepter. D'ici là, votre carte est seulement réservée : elle n'est débitée que si la commande est acceptée.`;
+    return `${this.received.stall.name} a jusqu'à ${time} pour l'accepter. D'ici là, votre carte n'est pas débitée : elle ne le sera que si votre demande est acceptée.`;
   }
 }
