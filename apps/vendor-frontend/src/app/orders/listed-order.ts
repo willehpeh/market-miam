@@ -4,6 +4,8 @@ import { Euros } from '../core/euros';
 export interface ListedOrderLineView {
   name: string;
   quantity: number;
+  dishId?: string;
+  variantId?: string;
 }
 
 const JUST_NOW = '24:00';

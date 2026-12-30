@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { FallenOrderNotice } from './fallen-order-notice';
@@ -7,11 +7,12 @@ import { MinutesLeft } from './minutes-left';
 import { OrderedDishes } from './ordered-dishes';
 import { OrdersFacade } from './orders.facade';
 import { OrderTitle } from './order-title';
+import { WhichDishRanOut } from './which-dish-ran-out';
 
 @Component({
   selector: 'mm-request-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FallenOrderNotice, UnsentAnswerNotice, MinutesLeft, OrderedDishes, OrderTitle],
+  imports: [FallenOrderNotice, UnsentAnswerNotice, MinutesLeft, OrderedDishes, OrderTitle, WhichDishRanOut],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
@@ -34,10 +35,14 @@ import { OrderTitle } from './order-title';
         @if (order().failedToSend()) {
           <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
         }
-        <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
-          <button type="button" class="quiet text-base" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
-          <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
-        </div>
+        @if (refusing()) {
+          <mm-which-dish-ran-out class="px-4 pb-4" [order]="order()" (cancelled)="refusing.set(false)" />
+        } @else {
+          <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
+            <button type="button" class="quiet text-base" (click)="refusing.set(true)">Refuser</button>
+            <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
+          </div>
+        }
       }
     }
   `,
@@ -48,4 +53,6 @@ export class RequestTicket {
 
   readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
+
+  protected readonly refusing = signal(false);
 }
