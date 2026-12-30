@@ -87,16 +87,25 @@ No account takes live payments before the vendor's CGV page and the customers' p
    times said in Paris, not the browser's zone; eight wrong codes to retune on the pilot's figures (ADR 0067)
 6. Connect Stripe after a reload mid-registration: resume the wait rather than offer a registration Ordering refuses
    while the first is open (found 2026-12-12); before a second vendor onboards
-7. *Run again* after a repaired refusal, checked on Stripe's sandbox: Stripe keeps a v1 call's first answer for 24
-    hours under its idempotency key, errors included, so a run within a day may get the old refusal back.
-    `account_invalid` came back without its key in the sandbox, so it seems not to be kept; no repaired account was
-    tried (found 2026-12-26). Before the first live account
+7. *Run again* after a repaired refusal gets the old refusal back for 24 hours: Stripe keeps a v1 call's first
+   answer under its idempotency key once the call has started, errors included. Verified on the sandbox
+   (2026-12-30): a refund refused before its capture, and a capture refused before its confirmation, each came back
+   `Idempotent-Replayed: true` under the same key after the cause was repaired, and passed under a new key.
+   `account_invalid` is refused before the call starts and is not kept. To decide: the key *Run again* sends, the
+   adapter's being fixed per payment (`capture-`, `release-`, `refund-` and the payment's ID). Before the first live
+   account
 8. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
     permission would close every storefront; whether Stripe sends a notice after a closure; where the loss is seen
     first, a notice, a checkout or a capture. Until then the notice is set aside and dismissed by hand
-    (ADR 0082), Stripe's `403 forbidden` on reading an account counting as a try (found 2026-12-26)
+    (ADR 0082), Stripe's `403 forbidden` on reading an account counting as a try (found 2026-12-26).
+    Seen on the sandbox (2026-12-30) for an account the platform closed through the API: Stripe records
+    `v2.core.account.closed`; the read answers 200 with `closed: true` and `configuration` and `requirements` null,
+    which `StripePaymentAccounts.read` does not expect (it reads `configuration.merchant`: a `TypeError`, from the
+    code, not run); a checkout, a capture and the v1 read answer `403 account_invalid`, as for an account the key
+    cannot reach. Not seen: an account closed by Stripe or by its holder, or taken from the platform, and a key that
+    may not read accounts
 9. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
@@ -122,12 +131,15 @@ No account takes live payments before the vendor's CGV page and the customers' p
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
 18. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-19. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe replays a 500 for
-    the same idempotency key for 24 hours, and a 5xx is waited out as an outage with that key, every vendor behind it
-    (found 2026-12-28, from Stripe's documentation, not reproduced). To check on the sandbox, then decide
-20. a payment account's creation answered 409, or retried after a timeout while Stripe still creates it, recorded as a
-    registration failed, the account left without an owner (found 2026-12-28, read from `StripePaymentAccounts`;
-    whether v2 answers 409 there is unverified)
+19. a capture, release or refund answered 500 by Stripe stalling its processor for a day: Stripe's documentation
+    says a v1 key returns its saved answer, "including `500` errors", for 24 hours (read 2026-12-30), and a 5xx is
+    waited out as an outage with that key, every vendor behind it. A 500 cannot be caused on the sandbox; a 400 was
+    seen replayed there. To decide with *Run again*'s key, the same question: what a retry sends after a 5xx
+20. a payment account's creation answered 409: not reproduced. On the sandbox (2026-12-30), 19 creations under
+    four keys, up to six at once, each answered 200 with the same account, one account per key; v2 retries a key's
+    unfinished work for 30 days where v1 replays an answer. Stripe's error page still lists 409 for a request that
+    conflicts with another under its key, and `StripePaymentAccounts` records any other refusal than a spent token
+    as a registration failed. Left: nothing, unless a 409 is seen
 21. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
