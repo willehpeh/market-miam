@@ -67,7 +67,7 @@ export class PostgresEventStore implements EventStore, Events {
        ORDER BY e.global_position`,
       [after, limit, eventTypes],
     );
-    return new EventPage(rows.flatMap((row) => (row.id === null ? [] : [toStoredEvent(row)])), Number(rows[0].read_to ?? after));
+    return new EventPage(rows.flatMap(storedEventIn), Number(rows[0].read_to ?? after));
   }
 
   async head(): Promise<number> {
@@ -76,6 +76,10 @@ export class PostgresEventStore implements EventStore, Events {
     );
     return Number(rows[0].head);
   }
+}
+
+function storedEventIn(row: PageRow): StoredEvent[] {
+  return row.id === null ? [] : [toStoredEvent(row)];
 }
 
 function toStoredEvent(row: EventRow): StoredEvent {

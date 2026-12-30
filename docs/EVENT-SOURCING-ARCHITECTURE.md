@@ -34,7 +34,7 @@ flowchart TB
     ES --> LOG[("events table<br/>append-only, globally ordered")]
 
     subgraph read["Read path — asynchronous"]
-        LOG --> EV["Events.loadFrom"]
+        LOG --> EV["Events.page"]
         EV --> SUB["Projection / Processor subscription"]
         SUB --> PROJ["Projection"]
         SUB --> PROC["Processor"]
@@ -112,7 +112,7 @@ path alike:
 
 ```ts
 EventStore  →  append(streamId, events, expectedStreamPosition, metadata) / load(streamId)
-Events      →  loadFrom(globalPosition, limit) / head()
+Events      →  page(eventTypes, after, limit) / at(position) / head()
 ```
 
 ```mermaid
@@ -132,7 +132,7 @@ seams that remain vary in fact: **shredding** stays a separate object so its
 crypto edge cases (AAD versions, tamper detection, key-miss degradation) test in
 isolation, and encrypts closest to persistence so plaintext never reaches the
 leaf; the **leaf** is the profile seam. Only `append` and `load` are
-meaningfully instrumented; `loadFrom`/`head` pass through untouched ([§10.5](#105-gaps)).
+meaningfully instrumented; `page`/`at`/`head` pass through untouched ([§10.5](#105-gaps)).
 
 One instance under both tokens:
 `{ provide: EventStore, useFactory } · { provide: Events, useExisting: EventStore }`.
@@ -261,8 +261,9 @@ around the calls and the commands it then sends.
 
 ### 7.2 The poll cycle
 
-`poll()` loops while batches are full (100): read checkpoint → `loadFrom` →
-for each event whose type matches, handle then `checkpoint.advance(from, to)`.
+`poll()` loops until a page reads nothing further: read checkpoint → `page` of its own event types, over at most
+100 positions → for each event, handle then `checkpoint.advance(from, to)` → advance to where the page read.
+Events of other types are never loaded, so never decrypted.
 A **projection** does both inside one `unitOfWork.transaction`: they commit
 **atomically**, a throw rolls both back, and the failing event is tried again
 until a fix is deployed. A **processor** makes its outside calls with no
@@ -337,7 +338,7 @@ is profile-agnostic — it wraps whatever `PERSISTED_EVENTS` answered.
 ### `InMemoryEventStore`
 
 One log array is the sole source of ordering; positions are assigned at
-insertion, so `seedWith` and `append` can interleave without `loadFrom`/`head`
+insertion, so `seedWith` and `append` can interleave without `page`/`head`
 ever disagreeing (ADR 0038 — the old two-array design let the fake be *looser*
 than Postgres). `newEvents()`/`lastEvent()` are assertion views over appended
 events, never a source of ordering.
@@ -529,7 +530,7 @@ drains, so after would always gauge zero; a gauge failure sets
 
 1. **The projection⇄checkpoint transaction is invisible**: only the inner
    `handle` un-suppresses; `BEGIN`/`COMMIT`/checkpoint `UPDATE` produce no spans.
-2. **`loadFrom`/`head` are unspanned** and suppressed — the most-executed store
+2. **`page`/`at`/`head` are unspanned** and suppressed — the most-executed store
    operations are opaque. Deliberate (§10.4's trade), but real.
 3. **`Subscriptions.rebuild()` emits no span** — the most impactful operation
    (and the GDPR-erasure path) leaves no trace of what/how long/how many events.

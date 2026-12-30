@@ -15,8 +15,8 @@ One folder for each topic, as in the contexts: `event-store`, `subscriptions`, `
   behaviour methods; `rehydrate(events)` replays a stream.
 - **`DomainEvent` / `StoredEvent`** — the event shape, and its stored envelope
   (id, positions, timestamp, metadata).
-- **Ports** — `EventStore` (write + load a stream), `Events` (global `loadFrom`
-  for subscriptions), `Checkpoint`, `Subscription`, `EventHandler`
+- **Ports** — `EventStore` (write + load a stream), `Events` (a `page` of the log for a
+  subscription, in its own event types; the event `at` a position), `Checkpoint`, `Subscription`, `EventHandler`
   (→ `Projection`), `Processor`, `CommandGateway`, `QueryGateway`, `UnitOfWork`,
   `DataEncryptionKeyStore`, `CurrentLineage`.
 - **In-memory adapters** — `InMemoryEventStore`, `InMemoryCheckpoint`,
