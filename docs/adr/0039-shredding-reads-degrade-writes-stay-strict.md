@@ -77,3 +77,11 @@ Rejected:
   load, `SHREDDED` for an event stripped of subject metadata, and the
   catch-up path (`loadFrom`) reading past such an event while decrypting its
   healthy neighbours.
+
+## Amendment (2026-12-30): a subscription reads only its own event types
+
+A subscription's read, `Events.page`, loads only the event types its consumer handles, so an event of another type is
+never decrypted. An event that cannot be decrypted, a ciphertext that does not authenticate, now stops only the
+subscriptions of its own type, where it stopped all of them. Those still fail at the read, before a try is counted:
+having a processor set such an event aside is held for a trigger (`NEXT_BEHAVIOURS.md`), since it moves a processor
+past the tamper signal. The catch-up path reading past an event with no subject metadata is pinned on `page`.
