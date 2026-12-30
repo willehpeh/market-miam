@@ -176,6 +176,11 @@ No account takes live payments before the vendor's CGV page and the customers' p
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
+28. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
+    variables, so a rebuilt service names what it lacks; where its copy is kept outside Render written in the restore
+    procedure, with the warning that a new key reads none of the old data. Losing it loses every vendor's and every
+    open market day's personal data, as an erasure of all would (found 2026-12-30; which shape production uses, one
+    key or a ring, not read)
 
 ## Nice to have
 
