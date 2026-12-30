@@ -92,8 +92,11 @@ No account takes live payments before the vendor's CGV page and the customers' p
    (2026-12-30): a refund refused before its capture, and a capture refused before its confirmation, each came back
    `Idempotent-Replayed: true` under the same key after the cause was repaired, and passed under a new key.
    `account_invalid` is refused before the call starts and is not kept. To decide: the key *Run again* sends, the
-   adapter's being fixed per payment (`capture-`, `release-`, `refund-` and the payment's ID). Before the first live
-   account
+   adapter's being fixed per payment (`capture-`, `release-`, `refund-` and the payment's ID). A new key for each
+   try is safe by the payment's state (sandbox, 2026-12-30): a second capture, release or refund under a new key is
+   refused and nothing is done twice. The second refund answers `charge_already_refunded`; the second capture and the
+   second release both answer `payment_intent_unexpected_state`, the code of a capture on a released payment too, so
+   "already done" is told by reading the payment's status, not by the code. Before the first live account
 8. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
