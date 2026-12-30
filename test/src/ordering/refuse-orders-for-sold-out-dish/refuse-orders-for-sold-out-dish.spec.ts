@@ -2,7 +2,22 @@ import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced, orderRefusedForSoldOutDish } from '../order-events';
+import {
+  dayClosedByHand,
+  holdReleased,
+  orderAccepted,
+  orderBookStream,
+  orderCancelled,
+  orderCapturedByHand,
+  orderExpired,
+  orderPlaced,
+  orderRefusedByClosing,
+  orderRefusedForSoldOutDish,
+  orderReleased,
+  orderWithdrawn,
+  paymentCapturedByHand,
+  paymentTaken,
+} from '../order-events';
 
 describe('Refuse Orders For Sold Out Dish', () => {
   let store: InMemoryEventStore;
@@ -49,5 +64,24 @@ describe('Refuse Orders For Sold Out Dish', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ payload: expect.objectContaining({ soldOut: { dishId: 'dish-id', name: 'Dish' } }) }),
     ]);
+  });
+
+  it.each([
+    ['accepted', [orderPlaced(), orderAccepted()], '2026-11-21T11:50:00.000Z'],
+    ['paid', [orderPlaced(), orderAccepted(), paymentTaken()], '2026-11-21T11:50:00.000Z'],
+    ['cancelled', [orderPlaced(), orderCancelled()], '2026-11-21T11:50:00.000Z'],
+    ['expired', [orderPlaced(), orderExpired()], '2026-11-21T11:58:00.000Z'],
+    ['withdrawn', [orderPlaced(), orderWithdrawn()], '2026-11-21T11:50:00.000Z'],
+    ['refused by closing', [orderPlaced(), dayClosedByHand(), orderRefusedByClosing()], '2026-11-21T11:50:00.000Z'],
+    ['already refused for a sold-out dish', [orderPlaced(), orderRefusedForSoldOutDish()], '2026-11-21T11:50:00.000Z'],
+    ['released', [orderPlaced(), holdReleased(), orderReleased()], '2026-11-21T11:50:00.000Z'],
+    ['captured by hand', [orderPlaced(), paymentCapturedByHand(), orderCapturedByHand()], '2026-11-21T11:50:00.000Z'],
+    ['past its answer time', [orderPlaced()], '2026-11-21T11:58:00.000Z'],
+  ])('leaves an order %s as it is when one of its dishes then sells out', async (_, history, soldOut) => {
+    given(...history);
+
+    await soldOutAt('dish-id', soldOut);
+
+    expect(store.newEvents()).toEqual([]);
   });
 });
