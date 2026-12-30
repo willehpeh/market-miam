@@ -63,6 +63,18 @@ describe('OrderList', () => {
     ]);
   });
 
+  it('lists each line with the dish and the format it is of, for the vendor to say which ran out', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    const [order] = await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'));
+    expect(order.lines).toEqual([
+      expect.objectContaining({ dishId: 'dish-id' }),
+      expect.objectContaining({ dishId: 'another-dish-id', variantId: 'small-id' }),
+    ]);
+  });
+
   it('lists the time a placed order must be answered by, in Paris', async () => {
     given(orderPlaced());
 
