@@ -10,7 +10,7 @@ export interface ListedOrderLineView {
 
 const JUST_NOW = '24:00';
 
-export type UnsentAnswer = 'accept' | 'refuse';
+export type UnsentAnswer = 'accept';
 
 export interface ListedOrderView {
   orderId: string;
@@ -85,10 +85,6 @@ export class ListedOrder {
 
   acceptIsUnsent(): boolean {
     return this.view.unsentAnswer === 'accept';
-  }
-
-  refusalIsUnsent(): boolean {
-    return this.view.unsentAnswer === 'refuse';
   }
 
   failedToSend(): boolean {

@@ -1,7 +1,7 @@
 import { FollowedOrder, PlacedState } from './order';
 import { frameOf } from './order-frame';
 
-const placed = (state: Exclude<PlacedState, 'awaiting-answer'>): FollowedOrder => ({ state, lines: [], total: 0 });
+const placed = (state: Exclude<PlacedState, 'awaiting-answer' | 'refused'>): FollowedOrder => ({ state, lines: [], total: 0 });
 
 describe('Order frame', () => {
   it.each<[string, FollowedOrder, string]>([
@@ -13,7 +13,7 @@ describe('Order frame', () => {
     ['collected-without-code', placed('collected-without-code'), 'handed-over'],
     ['not-collected', placed('not-collected'), 'not-collected'],
     ['cancelled', placed('cancelled'), 'cancelled-by-you'],
-    ['refused', placed('refused'), 'not-taken'],
+    ['refused', { state: 'refused', soldOut: { name: 'Pizza' }, lines: [], total: 0 }, 'ran-out'],
     ['expired', placed('expired'), 'not-taken'],
     ['withdrawn', placed('withdrawn'), 'not-taken'],
     ['released', placed('released'), 'not-taken'],

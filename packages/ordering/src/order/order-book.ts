@@ -55,11 +55,6 @@ export class OrderBook extends Aggregate {
     this.raiseFromPlacedOrders();
   }
 
-  refuse(orderId: OrderId, refusedAt: Instant) {
-    this.placedOrder(orderId).refuse(refusedAt);
-    this.raiseFromPlacedOrders();
-  }
-
   cancel(orderId: OrderId, cancelledAt: Instant) {
     this.placedOrder(orderId).cancel(cancelledAt);
     this.raiseFromPlacedOrders();
@@ -220,7 +215,6 @@ export class OrderBook extends Aggregate {
         this._checkedOutOrders.set(event.payload.orderId, new UnplacedOrder(event.payload.reason));
         break;
       case 'OrderAccepted':
-      case 'OrderRefused':
       case 'OrderCancelled':
       case 'OrderExpired':
       case 'OrderWithdrawn':

@@ -28,7 +28,7 @@ export type RanOut = { name: string; variant?: string };
 
 export type PlacedOrder = (
   | { state: Exclude<PlacedState, 'awaiting-answer' | 'refused'>; code?: string }
-  | { state: 'refused'; soldOut?: RanOut }
+  | { state: 'refused'; soldOut: RanOut }
   | { state: 'awaiting-answer'; answerBy: string; minutesToAnswer: number }
 ) &
   OrderContents;

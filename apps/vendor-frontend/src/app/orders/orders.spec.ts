@@ -213,16 +213,6 @@ describe('The vendor’s answers, sent over HTTP', () => {
     expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/accept']);
   });
 
-  it('sends a refuse 5 seconds after the vendor’s tap', () => {
-    const http = new TodaysOrdersOverHttp();
-    http.orders.refuse('market-1', 'order-1');
-
-    vi.advanceTimersByTime(4999);
-    expect(http.postsSent()).toEqual([]);
-    vi.advanceTimersByTime(1);
-    expect(http.postsSent()).toEqual(['/api/orders/today/market-1/order-1/refuse']);
-  });
-
   it('sends nothing for an answer taken back within 5 seconds', () => {
     const http = new TodaysOrdersOverHttp();
     http.orders.accept('market-1', 'order-1');

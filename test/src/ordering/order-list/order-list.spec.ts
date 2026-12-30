@@ -16,7 +16,6 @@ import {
   orderNotPlaced,
   orderPlaced,
   orderRefundedInFull,
-  orderRefused,
   orderRefusedByClosing,
   orderRefusedForSoldOutDish,
   orderReleased,
@@ -145,7 +144,7 @@ describe('OrderList', () => {
   });
 
   it.each([
-    ['refused', [orderRefused()]],
+    ['refused', [orderRefusedForSoldOutDish()]],
     ['cancelled', [orderCancelled()]],
     ['expired', [orderExpired()]],
     ['withdrawn', [orderWithdrawn()]],

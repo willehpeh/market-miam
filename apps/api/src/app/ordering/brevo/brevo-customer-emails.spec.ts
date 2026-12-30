@@ -38,7 +38,7 @@ const orderEmail = (orderId = 'order-id', stall = CHEZ_MARIE): OrderEmail =>
 const orderReceived = (orderId = 'order-id', stall = CHEZ_MARIE): OrderReceived =>
   new OrderReceived(orderEmail(orderId, stall), new Instant('2026-11-21T11:52:00.000Z'));
 
-const orderEnded = (): OrderEnded => OrderEnded.as('refused', orderEmail());
+const orderEnded = (): OrderEnded => OrderEnded.as('closed', orderEmail());
 
 const orderPaid = (): OrderPaid => new OrderPaid(orderEmail(), new CollectionCode('654321'));
 

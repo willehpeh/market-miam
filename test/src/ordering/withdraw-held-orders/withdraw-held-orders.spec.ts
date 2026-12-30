@@ -2,7 +2,7 @@ import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { InMemoryUnansweredOrders, OrderBooks, OrderPlaced, WithdrawHeldOrders, WithdrawHeldOrdersHandler } from '@market-miam/ordering';
 import { VendorId, VendorScopedEvents } from '@market-miam/shared-kernel';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefusedByClosing, orderWithdrawn, orderRefusedForSoldOutDish } from '../order-events';
 
 describe('Withdraw Held Orders', () => {
   const vendorId = 'vendor-id';
@@ -40,7 +40,7 @@ describe('Withdraw Held Orders', () => {
 
   it.each([
     ['accepted', orderAccepted()],
-    ['refused', orderRefused()],
+    ['refused', orderRefusedForSoldOutDish()],
     ['cancelled', orderCancelled()],
     ['expired', orderExpired()],
     ['already withdrawn', orderWithdrawn()],

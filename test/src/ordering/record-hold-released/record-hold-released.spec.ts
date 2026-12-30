@@ -10,10 +10,10 @@ import {
   orderExpired,
   orderNotPlaced,
   orderPlaced,
-  orderRefused,
   orderRefusedByClosing,
   orderReleased,
   orderWithdrawn,
+  orderRefusedForSoldOutDish
 } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
@@ -34,7 +34,7 @@ describe('Record Hold Released', () => {
       .execute(new RecordHoldReleased('acct_test_1', 'pi_test_1', '2026-11-21T11:45:07.000Z'));
 
   it.each([
-    ['refused', [orderPlaced(), orderRefused()]],
+    ['refused', [orderPlaced(), orderRefusedForSoldOutDish()]],
     ['cancelled', [orderPlaced(), orderCancelled()]],
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],
@@ -59,7 +59,7 @@ describe('Record Hold Released', () => {
   });
 
   it('records nothing when Stripe sends the release again', async () => {
-    given(orderPlaced(), orderRefused(), holdReleased());
+    given(orderPlaced(), orderRefusedForSoldOutDish(), holdReleased());
 
     await recordHoldReleased();
 

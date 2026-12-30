@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { CancelOrder, CancelOrderHandler, InMemoryPublishedStorefronts, OrderAlreadyAcceptedError, OrderBooks, OrderClosedError, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefusedByClosing, orderRefusedForSoldOutDish } from '../order-events';
 
 describe('Cancel Order', () => {
   let store: InMemoryEventStore;
@@ -58,7 +58,7 @@ describe('Cancel Order', () => {
   });
 
   it.each([
-    ['refused', orderRefused()],
+    ['refused', orderRefusedForSoldOutDish()],
     ['expired', orderExpired()],
   ])('refuses to cancel an order already %s, recording nothing', async (reason, ending) => {
     given(orderPlaced(), ending);

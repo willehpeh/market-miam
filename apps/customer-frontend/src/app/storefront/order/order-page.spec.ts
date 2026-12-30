@@ -59,7 +59,7 @@ describe('OrderPage', () => {
   });
 
   it('shows no steps once the order broke off', async () => {
-    const page = await open(new FakeOrderFacade().with({ state: 'refused', lines: LINES, total: 3800 }));
+    const page = await open(new FakeOrderFacade().with({ state: 'expired', lines: LINES, total: 3800 }));
 
     expect(page.steps()).toEqual([]);
   });
@@ -112,7 +112,8 @@ describe('OrderPage', () => {
   });
 
   it.each([
-    ['the vendor could not take', { state: 'refused', lines: LINES, total: 3800 }],
+    ['the vendor could not take', { state: 'expired', lines: LINES, total: 3800 }],
+    ['refused for a dish sold out', { state: 'refused', soldOut: { name: 'Pizza' }, lines: LINES, total: 3800 }],
     ['not collected', { state: 'not-collected', lines: LINES, total: 3800 }],
   ] as const)('describes the heading of an order %s by what happened to the money', async (_, followed) => {
     await open(new FakeOrderFacade().with(followed));
@@ -128,7 +129,8 @@ describe('OrderPage', () => {
 
   it.each([
     ['cancelled by the customer', { state: 'cancelled', lines: LINES, total: 3800 }],
-    ['the vendor could not take', { state: 'refused', lines: LINES, total: 3800 }],
+    ['the vendor could not take', { state: 'expired', lines: LINES, total: 3800 }],
+    ['refused for a dish sold out', { state: 'refused', soldOut: { name: 'Pizza' }, lines: LINES, total: 3800 }],
     ['not placed for a dish sold out', { state: 'not-placed', reason: 'sold-out' }],
     ['not placed while ordering is closed', { state: 'not-placed', reason: 'closed' }],
     ['not found', { state: 'not-found' }],

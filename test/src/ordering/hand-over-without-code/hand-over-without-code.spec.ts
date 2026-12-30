@@ -17,13 +17,13 @@ import {
   orderNotPlaced,
   orderPlaced,
   orderRefundedInFull,
-  orderRefused,
   orderReleased,
   orderWithdrawn,
   paymentCapturedByHand,
   paymentDisputed,
   paymentRefunded,
   paymentTaken,
+  orderRefusedForSoldOutDish
 } from '../order-events';
 
 describe('Hand Over Without Code', () => {
@@ -63,7 +63,7 @@ describe('Hand Over Without Code', () => {
   it.each([
     ['awaiting an answer', []],
     ['accepted', [orderAccepted()]],
-    ['refused', [orderRefused()]],
+    ['refused', [orderRefusedForSoldOutDish()]],
     ['cancelled', [orderCancelled()]],
     ['expired', [orderExpired()]],
     ['withdrawn', [orderWithdrawn()]],

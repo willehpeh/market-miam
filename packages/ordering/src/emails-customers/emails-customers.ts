@@ -15,7 +15,6 @@ import {
   OrderNotCollected,
   OrderNotPlaced,
   OrderPlaced,
-  OrderRefused,
   OrderRefusedByClosing,
   OrderRefusedForSoldOutDish,
   OrderReleased,
@@ -30,12 +29,11 @@ import { StorefrontAddresses } from '../published-storefronts';
 import { Sellers } from '../sellers';
 import { Stalls } from '../stalls';
 
-type OrderEnding = OrderRefused | OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
+type OrderEnding = OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
 
 type Emailed = OrderPlaced | OrderNotPlaced | OrderEnding | OrderRefusedForSoldOutDish | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded;
 
 const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
-  OrderRefused: 'refused',
   OrderRefusedByClosing: 'closed',
   OrderExpired: 'expired',
   OrderCancelled: 'cancelled',
@@ -72,7 +70,6 @@ export class EmailsCustomers implements Processor {
       }
       case 'OrderNotPlaced':
         return this.sendTo(day, orderId, event.payload.customerEmail, (order) => this.emails.orderEnded(OrderEnded.as('not-placed', order)));
-      case 'OrderRefused':
       case 'OrderRefusedByClosing':
       case 'OrderExpired':
       case 'OrderCancelled':

@@ -228,7 +228,7 @@ describe("A vendor's life, from invitation to erasure", () => {
       (body) => Array.isArray(body) && body.length > 0,
     );
     expect(orders).toEqual([
-      expect.objectContaining({ number: 1, customerName: 'Léa', lines: [{ name: 'Bœuf bourguignon', quantity: 2 }], total: 2800 }),
+      expect.objectContaining({ number: 1, customerName: 'Léa', lines: [{ name: 'Bœuf bourguignon', quantity: 2, dishId: 'item-1' }], total: 2800 }),
     ]);
     const { rows } = await postgres.pool.query<{ email: string }>(
       "SELECT payload->>'customerEmail' AS email FROM events WHERE event_type = 'OrderPlaced' AND stream_id = $1",

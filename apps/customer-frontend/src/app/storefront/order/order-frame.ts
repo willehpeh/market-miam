@@ -16,7 +16,7 @@ export type OrderFrame =
   | 'disputed'
   | 'not-found';
 
-const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, OrderFrame> = {
+const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed' | 'refused'>, OrderFrame> = {
   'not-yet-known': 'sending',
   'awaiting-answer': 'waiting',
   accepted: 'accepted',
@@ -25,7 +25,6 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, Orde
   'collected-without-code': 'handed-over',
   'not-collected': 'not-collected',
   cancelled: 'cancelled-by-you',
-  refused: 'not-taken',
   expired: 'not-taken',
   withdrawn: 'not-taken',
   released: 'not-taken',
@@ -53,7 +52,7 @@ export function frameOf(order: FollowedOrder): OrderFrame {
   if (order.state === 'not-placed') {
     return order.reason === 'sold-out' ? 'sold-out' : 'ordering-closed';
   }
-  if (order.state === 'refused' && order.soldOut) {
+  if (order.state === 'refused') {
     return 'ran-out';
   }
   return FRAME_BY_STATE[order.state];

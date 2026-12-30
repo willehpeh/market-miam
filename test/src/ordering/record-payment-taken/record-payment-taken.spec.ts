@@ -21,11 +21,11 @@ import {
   orderExpired,
   orderNotPlaced,
   orderPlaced,
-  orderRefused,
   orderRefusedByClosing,
   orderWithdrawn,
   paymentCapturedByHand,
   paymentTaken,
+  orderRefusedForSoldOutDish
 } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 
@@ -132,7 +132,7 @@ describe('Record Payment Taken', () => {
   });
 
   it.each([
-    ['refused', [orderPlaced(), orderRefused()]],
+    ['refused', [orderPlaced(), orderRefusedForSoldOutDish()]],
     ['cancelled', [orderPlaced(), orderCancelled()]],
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],

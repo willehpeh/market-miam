@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angu
 import { Now } from '../core/now';
 import { ListedOrder } from './listed-order';
 import { FallenOrderNotice } from './fallen-order-notice';
-import { UnsentAnswerNotice } from './unsent-answer-notice';
 import { MinutesLeft } from './minutes-left';
 import { OrderedDishes } from './ordered-dishes';
 import { OrdersFacade } from './orders.facade';
@@ -12,7 +11,7 @@ import { WhichDishRanOut } from './which-dish-ran-out';
 @Component({
   selector: 'mm-request-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FallenOrderNotice, UnsentAnswerNotice, MinutesLeft, OrderedDishes, OrderTitle, WhichDishRanOut],
+  imports: [FallenOrderNotice, MinutesLeft, OrderedDishes, OrderTitle, WhichDishRanOut],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
@@ -29,20 +28,16 @@ import { WhichDishRanOut } from './which-dish-ran-out';
       <mm-fallen-order-notice [order]="order()" />
     } @else {
       <p class="flex justify-between px-4 pb-3 text-lg font-bold text-ink"><span>Total</span> <span>{{ order().total().label() }}</span></p>
-      @if (order().refusalIsUnsent()) {
-        <mm-unsent-answer-notice [order]="order()" />
+      @if (order().failedToSend()) {
+        <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
+      }
+      @if (refusing()) {
+        <mm-which-dish-ran-out class="px-4 pb-4" [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
       } @else {
-        @if (order().failedToSend()) {
-          <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
-        }
-        @if (refusing()) {
-          <mm-which-dish-ran-out class="px-4 pb-4" [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
-        } @else {
-          <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
-            <button type="button" class="quiet text-base" (click)="refusing.set(true)">Refuser</button>
-            <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
-          </div>
-        }
+        <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
+          <button type="button" class="quiet text-base" (click)="refusing.set(true)">Refuser</button>
+          <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
+        </div>
       }
     }
   `,
