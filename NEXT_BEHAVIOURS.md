@@ -53,10 +53,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 6. a reason with every refusal (decided 2026-12-30, the lawyer's A6): the vendor refuses by choosing one of the cases
     the CGV list, the customer's email and tracking page say which, and an expiry is told as the stand not having
     been able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
-    The cases and the CGV's wording to grill
-8. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
-    aside* to see in production, its wording to read
-9. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+    Two cases, « Plat épuisé » and « Stand fermé », as the CGV's article 6 names them: no « Trop de commandes »,
+    no free text (decided 2026-12-30). What a reason does beyond being told, and the CGV's wording, to grill
+7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
