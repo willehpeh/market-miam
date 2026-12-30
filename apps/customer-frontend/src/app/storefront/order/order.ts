@@ -24,8 +24,11 @@ export type PlacedState =
   | 'captured-by-hand'
   | 'disputed';
 
+export type RanOut = { name: string; variant?: string };
+
 export type PlacedOrder = (
-  | { state: Exclude<PlacedState, 'awaiting-answer'>; code?: string }
+  | { state: Exclude<PlacedState, 'awaiting-answer' | 'refused'>; code?: string }
+  | { state: 'refused'; soldOut?: RanOut }
   | { state: 'awaiting-answer'; answerBy: string; minutesToAnswer: number }
 ) &
   OrderContents;
@@ -60,6 +63,14 @@ export function cancelled(order: FollowedOrder): FollowedOrder {
 
 export function contentsOf(order: FollowedOrder): OrderContents | null {
   return 'lines' in order ? { lines: order.lines, total: order.total } : null;
+}
+
+export function ranOutOf(order: FollowedOrder): string | null {
+  const soldOut = order.state === 'refused' ? order.soldOut : undefined;
+  if (!soldOut) {
+    return null;
+  }
+  return soldOut.variant === undefined ? soldOut.name : `${soldOut.name}, ${soldOut.variant}`;
 }
 
 export function codeInPairs(order: FollowedOrder): string | null {

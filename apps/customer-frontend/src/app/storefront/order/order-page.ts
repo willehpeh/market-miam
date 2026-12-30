@@ -5,7 +5,7 @@ import { Euros } from '../../core/euros';
 import { BackToStorefrontHeader } from '../layout/back-to-storefront-header';
 import { StorefrontFacade } from '../storefront.facade';
 import { BasketFacade } from '../basket/basket.facade';
-import { answerDue, Cancellation, codeInPairs, contentsOf } from './order';
+import { answerDue, Cancellation, codeInPairs, contentsOf, ranOutOf } from './order';
 import { frameOf, isPaidFor, leadsBackToTheStorefront, stepsOf } from './order-frame';
 import { OrderOutcome } from './order-outcome';
 import { OrderSteps } from './order-steps';
@@ -96,6 +96,11 @@ import { OrderFacade } from './order.facade';
               <p class="text-base text-ink">{{ vendor }} n'a pas pu accepter votre commande.</p>
             </app-order-outcome>
           }
+          @case ('ran-out') {
+            <app-order-outcome tone="sorry" heading="Commande refusée" money="Rien n'a été débité.">
+              <p class="text-base text-ink">{{ vendor }} n'a plus de <strong>{{ ranOut() }}</strong>. Vous pouvez commander sans.</p>
+            </app-order-outcome>
+          }
           @case ('sold-out') {
             <app-order-outcome tone="sorry" heading="Commande non envoyée" money="Rien n'a été débité.">
               <p class="text-base text-ink">Un plat de votre panier vient d'être épuisé. Vous pouvez commander sans lui.</p>
@@ -169,6 +174,7 @@ export class OrderPage implements OnInit, OnDestroy {
     this.storefront()?.upcomingMarkets.find((market) => market.marketId === this.marketId() && market.date === this.date()),
   );
   protected readonly code = computed(() => codeInPairs(this.order.followed()));
+  protected readonly ranOut = computed(() => ranOutOf(this.order.followed()));
   protected readonly contents = computed(() => contentsOf(this.order.followed()));
   protected readonly leadsBack = computed(() => leadsBackToTheStorefront(this.frame()));
   protected readonly paidFor = computed(() => isPaidFor(this.frame()));
