@@ -54,17 +54,17 @@ export class PostgresEventStore implements EventStore, Events {
     return rows.map(toStoredEvent);
   }
 
-  async page(eventTypes: string[], after: number): Promise<EventPage> {
+  async page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
     const { rows } = await this.unitOfWork.query<PageRow>(
       `WITH read AS (
-         SELECT global_position, event_type FROM events WHERE global_position > $1
+         SELECT global_position, event_type FROM events WHERE global_position > $1 ORDER BY global_position LIMIT $2
        )
        SELECT e.*, reached.read_to
        FROM (SELECT MAX(global_position) AS read_to FROM read) reached
-       LEFT JOIN read ON read.event_type = ANY($2)
+       LEFT JOIN read ON read.event_type = ANY($3)
        LEFT JOIN events e ON e.global_position = read.global_position
        ORDER BY e.global_position`,
-      [after, eventTypes],
+      [after, limit, eventTypes],
     );
     return new EventPage(rows.flatMap((row) => (row.id === null ? [] : [toStoredEvent(row)])), Number(rows[0].read_to ?? after));
   }
