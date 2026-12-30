@@ -25,7 +25,8 @@ export class OrderEndedEmail implements EmailWords {
   }
 
   private title(): string {
-    switch (this.ended.reason) {
+    const { reason } = this.ended;
+    switch (reason) {
       case 'refused':
       case 'sold-out':
         return 'Commande refusée';
@@ -40,7 +41,7 @@ export class OrderEndedEmail implements EmailWords {
       case 'released':
         return 'Commande annulée';
       default:
-        return this.ended.reason satisfies never;
+        return reason satisfies never;
     }
   }
 
