@@ -92,6 +92,17 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
+  it('refunds a payment when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    await payments.capture(ACCOUNT_ID, paymentId);
+    stripe.failTheNextCall();
+    await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.refund(ACCOUNT_ID, paymentId);
+
+    expect(stripe.refundsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
   it('counts a payment refunded in full outside the platform as refunded', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
