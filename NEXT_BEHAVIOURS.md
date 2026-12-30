@@ -50,11 +50,14 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     click, conditionally, CJEU C-400/22): reworded on the branch in the basket, the tracking page, the customer's
     emails, the explanation page, the CGV's article 5 and the lawyer's brief, the vendor app keeping *Demandes*; for
     the owner, the wording to read and the pages to see, then to land on `main`
-6. a reason with every refusal (decided 2026-12-30, the lawyer's A6): the vendor refuses by choosing one of the cases
-    the CGV list, the customer's email and tracking page say which, and an expiry is told as the stand not having
-    been able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
-    Two cases, « Plat épuisé » and « Stand fermé », as the CGV's article 6 names them: no « Trop de commandes »,
-    no free text (decided 2026-12-30). What a reason does beyond being told, and the CGV's wording, to grill
+6. a dish sold out as the only refusal (decided 2026-12-30, the lawyer's A6): marking a dish sold out refuses every
+    unanswered order that contains it, *Refuser* on an order asking which dish ran out, the board saying how many
+    waiting orders the tap refuses, the customer's email and tracking page naming the dish; a vendor stops taking
+    orders by pausing or closing, never by refusing one customer; an expiry is told as the stand not having been
+    able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
+    Rejected: « Stand fermé » and « Trop de commandes » as reasons, selective while the storefront stays open; a free
+    text. To grill: a dish brought back after refusing orders, the orders waiting when a vendor pauses, the CGV's
+    wording
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
