@@ -31,6 +31,16 @@ const registered = (email: unknown): DomainEvent => ({
   version: 1,
 });
 
+const marketOpened: DomainEvent = { type: 'MarketOpened', payload: { marketId: 'market-1' }, version: 1 };
+
+async function tamperWithTheEmailOf(streamId: string, inner: InMemoryEventStore): Promise<void> {
+  const [stored] = await inner.load(streamId);
+  const [, , iv, tag, ciphertext] = (stored.payload['email'] as string).split(':');
+  const bytes = Buffer.from(ciphertext, 'base64');
+  bytes[0] ^= 0xff;
+  stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
+}
+
 describe('ShreddingEventStore', () => {
   it('encrypts registered PII fields at rest and decrypts them on load', async () => {
     const { store, inner } = shreddingOver();
@@ -91,6 +101,25 @@ describe('ShreddingEventStore', () => {
     const page = await store.page(['VendorRegistered'], 0, 10);
 
     expect(page.events.map((event) => event.payload['email'])).toEqual(['vendor@example.com']);
+  });
+
+  it('answers a page of other types when the log has an event that cannot be decrypted', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    await store.append('market-1', [marketOpened], 0);
+    await tamperWithTheEmailOf('vendor-v1', inner);
+
+    const page = await store.page(['MarketOpened'], 0, 10);
+
+    expect(page.events.map((event) => event.type)).toEqual(['MarketOpened']);
+  });
+
+  it('refuses a page of the type of an event that cannot be decrypted', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    await tamperWithTheEmailOf('vendor-v1', inner);
+
+    await expect(store.page(['VendorRegistered'], 0, 10)).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
   it('round-trips an event type outside the registry untouched', async () => {
