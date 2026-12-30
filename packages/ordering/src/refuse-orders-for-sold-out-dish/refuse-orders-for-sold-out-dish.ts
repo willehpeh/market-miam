@@ -1,11 +1,11 @@
 import { Command } from '@nestjs/cqrs';
 import { Instant } from '@market-miam/common';
-import { DishId, VendorMarketDay } from '../order';
+import { SoldOut, VendorMarketDay } from '../order';
 
 export class RefuseOrdersForSoldOutDish extends Command<void> {
   constructor(
     readonly day: VendorMarketDay,
-    readonly dish: DishId,
+    readonly soldOut: SoldOut,
     readonly soldOutAt: Instant,
   ) { super(); }
 }

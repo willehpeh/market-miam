@@ -16,7 +16,7 @@ import { Receipt } from './receipt';
 import { RefundId } from './refund-id';
 import { OrderAtTheStall } from './order-at-the-stall';
 import { VendorMarketDay } from './vendor-market-day';
-import { DishId } from './dish-id';
+import { SoldOut } from './sold-out';
 import { OrderLine } from './order-line';
 
 export type Hold = { paymentId: string; accountId: string };
@@ -131,14 +131,14 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     });
   }
 
-  refuseForSoldOutDish(dish: DishId, refusedAt: Instant) {
-    const soldOut = this._lines.find((line) => line.isOfDish(dish));
-    if (!this.awaitsAnswerAt(refusedAt) || !soldOut) {
+  refuseForSoldOutDish(soldOut: SoldOut, refusedAt: Instant) {
+    const line = this._lines.find((line) => soldOut.isOn(line));
+    if (!this.awaitsAnswerAt(refusedAt) || !line) {
       return;
     }
     this._raisedEvents.push({
       type: 'OrderRefusedForSoldOutDish',
-      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, soldOut: soldOut.dish(), refusedAt: refusedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, soldOut: soldOut.namedOn(line), refusedAt: refusedAt.value() },
       version: 1,
     });
   }

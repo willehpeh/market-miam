@@ -22,7 +22,7 @@ import { PlacedOrder } from './placed-order';
 import { OrderBookChildEntity } from './order-book-child-entity';
 import { CheckedOutOrder } from './checked-out-order';
 import { UnplacedOrder } from './unplaced-order';
-import { DishId } from './dish-id';
+import { SoldOut } from './sold-out';
 import { OrderLine } from './order-line';
 
 export class OrderBook extends Aggregate {
@@ -84,8 +84,8 @@ export class OrderBook extends Aggregate {
     this.raiseFromPlacedOrders();
   }
 
-  refuseForSoldOutDish(dish: DishId, soldOutAt: Instant) {
-    this.placedOrders().forEach((order) => order.refuseForSoldOutDish(dish, soldOutAt));
+  refuseForSoldOutDish(soldOut: SoldOut, soldOutAt: Instant) {
+    this.placedOrders().forEach((order) => order.refuseForSoldOutDish(soldOut, soldOutAt));
     this.raiseFromPlacedOrders();
   }
 
