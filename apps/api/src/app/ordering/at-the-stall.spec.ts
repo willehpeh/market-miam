@@ -38,8 +38,8 @@ describe('At the stall over HTTP', () => {
       order: {
         number: 1,
         lines: [
-          { name: 'Bœuf bourguignon', quantity: 2 },
-          { name: 'Pizza · Pepperoni', quantity: 1 },
+          { name: 'Bœuf bourguignon', quantity: 2, dishId: 'item-1' },
+          { name: 'Pizza · Pepperoni', quantity: 1, dishId: 'item-2', variantId: 'Pepperoni' },
         ],
         customerName: 'Léa',
       },

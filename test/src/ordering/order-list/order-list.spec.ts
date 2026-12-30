@@ -52,8 +52,8 @@ describe('OrderList', () => {
         orderId: 'order-id',
         number: 1,
         lines: [
-          { name: 'Dish', quantity: 2 },
-          { name: 'Another dish · Small', quantity: 1 },
+          { name: 'Dish', quantity: 2, dishId: 'dish-id' },
+          { name: 'Another dish · Small', quantity: 1, dishId: 'another-dish-id', variantId: 'small-id' },
         ],
         total: 3400,
         receivedAt: '12:42',
