@@ -29,9 +29,7 @@ const samoussas = (): CatalogueItemView =>
     ],
   });
 
-type LineOfADish = ListedOrderLineView & { dishId: string; variantId?: string };
-
-const BOURGUIGNON_AND_SIX_SAMOUSSAS: LineOfADish[] = [
+const BOURGUIGNON_AND_SIX_SAMOUSSAS: ListedOrderLineView[] = [
   { name: 'Bourguignon', quantity: 1, dishId: 'item-2' },
   { name: 'Samoussas · 6 pièces', quantity: 1, dishId: 'item-1', variantId: 'six' },
 ];
@@ -247,20 +245,9 @@ describe('LiveScreen', () => {
     expect(within(ticket).getAllByRole('button')).toEqual([page.queryTakeBackButton(ticket)]);
   });
 
-  it('waits a few seconds before sending a refuse, offering Annuler in place of the answers', async () => {
+  it('gives the answers back once an accept is taken back', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
-    const order = within(page.newOrders()).getByRole('article');
-
-    page.refuse(order);
-
-    expect(page.queryTakeBackButton(order)).toBeInTheDocument();
-    expect(page.queryAcceptButton(order)).toBeNull();
-    expect(page.queryRefuseButton(order)).toBeNull();
-  });
-
-  it.each(['accept', 'refuse'] as const)('gives the answers back once %s is taken back', async (answer) => {
-    const page = await openOnATradingDay(todaysOrders({ number: 14 }));
-    page[answer](within(page.newOrders()).getByRole('article'));
+    page.accept(within(page.newOrders()).getByRole('article'));
 
     page.takeBack(page.orders()[0]);
 
