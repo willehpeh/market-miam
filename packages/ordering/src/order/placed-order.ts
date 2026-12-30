@@ -2,7 +2,7 @@ import { Instant } from '@market-miam/common';
 import { Amount } from './amount';
 import { CheckedOutOrder } from './checked-out-order';
 import { CollectionCode } from './collection-code';
-import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefused, OrderRefusedByClosing, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefused, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -16,6 +16,8 @@ import { Receipt } from './receipt';
 import { RefundId } from './refund-id';
 import { OrderAtTheStall } from './order-at-the-stall';
 import { VendorMarketDay } from './vendor-market-day';
+import { DishId } from './dish-id';
+import { OrderLine } from './order-line';
 
 export type Hold = { paymentId: string; accountId: string };
 
@@ -26,6 +28,7 @@ export type PlacedOrderEvent =
   | OrderExpired
   | OrderWithdrawn
   | OrderRefusedByClosing
+  | OrderRefusedForSoldOutDish
   | OrderCapturedByHand
   | OrderReleased
   | PaymentTaken
@@ -52,6 +55,7 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     private readonly _hold: Hold,
     private readonly _answerBy: Instant,
     private readonly _receipt: Receipt,
+    private readonly _lines: OrderLine[],
     readonly atTheStall: OrderAtTheStall,
     readonly customerEmail: string,
   ) {}
@@ -122,6 +126,17 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     }
     this._raisedEvents.push({
       type: 'OrderRefusedByClosing',
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
+      version: 1,
+    });
+  }
+
+  refuseForSoldOutDish(dish: DishId, refusedAt: Instant) {
+    if (!this.awaitsAnswerAt(refusedAt) || !this.contains(dish)) {
+      return;
+    }
+    this._raisedEvents.push({
+      type: 'OrderRefusedForSoldOutDish',
       payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
       version: 1,
     });
@@ -235,6 +250,7 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
         this._accepted = true;
         break;
       case 'OrderRefused':
+      case 'OrderRefusedForSoldOutDish':
         this._closure = 'refused';
         break;
       case 'OrderCancelled':
@@ -332,6 +348,10 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
       lines: this._receipt.lines.map(({ name, variant, quantity, total }) => ({ name, variant, quantity, total })),
       total: this._receipt.total,
     };
+  }
+
+  private contains(dish: DishId): boolean {
+    return this._lines.some((line) => line.isOfDish(dish));
   }
 
   private isClosed(closure: OrderClosure): boolean {

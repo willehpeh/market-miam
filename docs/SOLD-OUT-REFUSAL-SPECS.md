@@ -57,19 +57,25 @@ Use cases, in the `test` project:
 9. The customer's email for that refusal names the dish.
 10. The customer's email for an expiry says the vendor could not answer in time.
 11. The customer's order view says the order was refused and which dish ran out.
+12. The vendor's list of the day's orders shows the order refused.
+13. An order refused for a sold-out dish is no longer watched for its answer time.
 
 Vendor app:
 
-12. *Refuser* on a waiting order asks which of its dishes ran out.
-13. Choosing a dish marks it sold out, and sends nothing else.
-14. Before the tap, the card says how many waiting orders contain that dish.
-15. The *Plats épuisés* panel says the same before a dish is marked there.
+14. *Refuser* on a waiting order asks which of its dishes ran out.
+15. Choosing a dish marks it sold out, and sends nothing else.
+16. Before the tap, the card says how many waiting orders contain that dish.
+17. The *Plats épuisés* panel says the same before a dish is marked there.
 
 Storefront:
 
-16. The tracking page of a refused order names the dish.
-17. The CGV page shows articles 5 and 6 as reworded.
+18. The tracking page of a refused order names the dish.
+19. The CGV page shows articles 5 and 6 as reworded.
 
 Api, last:
 
-18. A vendor marks a dish sold out, and the customer's waiting order reads refused with that dish.
+20. A vendor marks a dish sold out, and the customer's waiting order reads refused with that dish.
+
+Scenarios (`nx scenario api`), asked by the owner on 2026-12-30:
+
+21. A scenario's customers have orders refused for a sold-out dish, among those accepted and expired.

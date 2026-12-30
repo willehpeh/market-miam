@@ -13,6 +13,7 @@ export * from './order';
 export * from './place-order';
 export * from './accept-order';
 export * from './refuse-order';
+export * from './refuse-orders-for-sold-out-dish';
 export * from './cancel-order';
 export * from './expire-unanswered-orders';
 export * from './end-uncollected-orders';
