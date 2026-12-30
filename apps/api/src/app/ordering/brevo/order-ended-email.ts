@@ -1,4 +1,4 @@
-import { OrderEndedSnapshot } from '@market-miam/ordering';
+import { OrderEndedSnapshot, RanOut } from '@market-miam/ordering';
 import { EmailWords } from './brevo-email';
 import { DayAtMarket } from './day-at-market';
 import { EmailPage, Paragraph, PrivacyFootnote } from './email-page';
@@ -46,16 +46,18 @@ export class OrderEndedEmail implements EmailWords {
   }
 
   private endedLine(): string {
-    const { stall, date, reason } = this.ended;
+    const ended = this.ended;
+    const { stall, date } = ended;
     const day = new DayAtMarket(date, stall.market).value();
-    switch (reason) {
-      case 'refused':
+    switch (ended.reason) {
       case 'sold-out':
+        return `${stall.name} n'a plus de « ${this.named(ended.soldOut)} » : votre commande pour ${day} est refusée.`;
+      case 'refused':
         return `${stall.name} ne peut pas accepter votre commande pour ${day}.`;
       case 'closed':
         return `${stall.name} a fermé son stand avant d'accepter votre commande pour ${day}.`;
       case 'expired':
-        return `${stall.name} n'a pas répondu à temps à votre commande pour ${day}.`;
+        return `${stall.name} n'a pas pu répondre à temps à votre commande pour ${day}.`;
       case 'cancelled':
         return `Vous avez annulé votre commande pour ${day}.`;
       case 'withdrawn':
@@ -65,7 +67,11 @@ export class OrderEndedEmail implements EmailWords {
       case 'not-placed':
         return `${stall.name} n'a pas pu prendre votre commande pour ${day}. Sa page vous dit pourquoi.`;
       default:
-        return reason satisfies never;
+        return ended satisfies never;
     }
+  }
+
+  private named({ name, variant }: RanOut): string {
+    return variant === undefined ? name : `${name}, ${variant}`;
   }
 }
