@@ -64,7 +64,7 @@ export class StripePayments implements Payments {
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, {
       form: new StripeForm(),
-      idempotencyKey: `capture-${paymentId.value()}`,
+      idempotencyKey: `capture-${paymentId.value()}-${randomUUID()}`,
       account: accountId.value(),
     });
     if (response.ok) {

@@ -82,6 +82,16 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
+  it('captures a payment when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.failTheNextCall();
+    await expect(payments.capture(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.capture(ACCOUNT_ID, paymentId);
+
+    expect(stripe.capturedPayments()).toEqual([paymentId.value()]);
+  });
+
   it('counts a payment captured outside the platform, or under another key, as captured', async () => {
     const paymentId = await aHeldPayment();
     await api.postForm(`v1/payment_intents/${paymentId.value()}/capture`, { form: new StripeForm(), idempotencyKey: 'by-hand', account: ACCOUNT });
