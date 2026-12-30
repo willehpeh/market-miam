@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, VendorMarketDay } from '@market-miam/ordering';
+import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, SoldOut, SoldOutDish, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   dayClosedByHand,
@@ -28,14 +28,16 @@ describe('Refuse Orders For Sold Out Dish', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const soldOutAt = (dishId: string, soldOutAt: string) =>
+  const refuseFor = (soldOut: SoldOut, soldOutAt: string) =>
     new RefuseOrdersForSoldOutDishHandler(new OrderBooks(new VendorScopedEvents(store))).execute(
       new RefuseOrdersForSoldOutDish(
         VendorMarketDay.from({ vendorId: 'vendor-id', marketId: 'market-id', date: '2026-11-21' }),
-        new DishId(dishId),
+        soldOut,
         new Instant(soldOutAt),
       ),
     );
+
+  const soldOutAt = (dishId: string, soldOutAt: string) => refuseFor(new SoldOutDish(new DishId(dishId)), soldOutAt);
 
   it('refuses the order awaiting an answer that contains the dish, and leaves another customer’s order without it waiting', async () => {
     given(

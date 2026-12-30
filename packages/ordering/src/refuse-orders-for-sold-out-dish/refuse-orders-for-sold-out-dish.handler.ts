@@ -6,9 +6,9 @@ import { RefuseOrdersForSoldOutDish } from './refuse-orders-for-sold-out-dish';
 export class RefuseOrdersForSoldOutDishHandler implements ICommandHandler<RefuseOrdersForSoldOutDish> {
   constructor(private readonly orderBooks: OrderBooks) {}
 
-  async execute({ day, dish, soldOutAt }: RefuseOrdersForSoldOutDish): Promise<void> {
+  async execute({ day, soldOut, soldOutAt }: RefuseOrdersForSoldOutDish): Promise<void> {
     const book = await this.orderBooks.forDay(day);
-    book.refuseForSoldOutDish(dish, soldOutAt);
+    book.refuseForSoldOutDish(soldOut, soldOutAt);
     await this.orderBooks.save(book, day.vendorId());
   }
 }

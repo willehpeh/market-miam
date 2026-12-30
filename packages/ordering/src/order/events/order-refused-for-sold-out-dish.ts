@@ -1,4 +1,5 @@
 import { DomainEvent } from '@market-miam/event-sourcing';
+import { SoldOutSnapshot } from '../sold-out';
 
 export type OrderRefusedForSoldOutDish = DomainEvent<'OrderRefusedForSoldOutDish', {
   orderId: string;
@@ -6,6 +7,6 @@ export type OrderRefusedForSoldOutDish = DomainEvent<'OrderRefusedForSoldOutDish
   date: string;
   paymentId: string;
   accountId: string;
-  soldOut: { dishId: string; name: string };
+  soldOut: SoldOutSnapshot;
   refusedAt: string;
 }>

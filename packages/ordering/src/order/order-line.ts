@@ -1,6 +1,7 @@
 import { VatRate } from '@market-miam/shared-kernel';
 import { BasketLine, BasketLineSnapshot } from './basket-line';
 import { DishId } from './dish-id';
+import { SoldOutSnapshot } from './sold-out';
 
 export type OrderLineSnapshot = BasketLineSnapshot & {
   name: string;
@@ -40,7 +41,7 @@ export class OrderLine {
     return this.line.isOfDish(dish);
   }
 
-  dish(): { dishId: string; name: string } {
+  dish(): SoldOutSnapshot {
     return { dishId: this.line.snapshot().dishId, name: this.name };
   }
 
