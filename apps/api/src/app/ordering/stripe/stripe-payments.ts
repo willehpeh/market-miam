@@ -41,6 +41,8 @@ type StripePaidPage = {
   line_items: { data: StripeLineItem[] };
 };
 
+const ALREADY_REFUNDED = 'charge_already_refunded';
+
 export class StripePayments implements Payments {
   constructor(private readonly stripe: StripeApi) {}
 
@@ -81,7 +83,13 @@ export class StripePayments implements Payments {
       idempotencyKey: `refund-${paymentId.value()}`,
       account: accountId.value(),
     });
-    await this.throwIfRefused(response, (code) => new RefundRefusedError(paymentId, code));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!refusal.hasCode(ALREADY_REFUNDED)) {
+      throw refusal.asError((code) => new RefundRefusedError(paymentId, code));
+    }
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {

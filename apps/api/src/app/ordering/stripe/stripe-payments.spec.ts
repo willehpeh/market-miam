@@ -92,14 +92,24 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
-  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
+  it('counts a payment refunded in full outside the platform as refunded', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
     await api.postForm('v1/refunds', { form: new StripeForm().with({ payment_intent: paymentId.value() }), idempotencyKey: 'by-hand', account: ACCOUNT });
 
+    await payments.refund(ACCOUNT_ID, paymentId);
+
+    expect(stripe.refundsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
+    const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').paysThenDisputes(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
+    const { paymentId } = (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order;
+    await payments.capture(ACCOUNT_ID, paymentId);
+
     await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
       name: 'RefundRefusedError',
-      code: 'charge_already_refunded',
+      code: 'charge_disputed',
     });
   });
 
