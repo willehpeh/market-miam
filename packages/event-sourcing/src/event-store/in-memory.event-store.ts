@@ -88,14 +88,6 @@ export class InMemoryEventStore implements EventStore, Events {
     return this.appended[this.appended.length - 1];
   }
 
-  loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]> {
-    return this.read(() =>
-      this.log
-        .filter(event => event.globalPosition > globalPosition)
-        .slice(0, limit),
-    );
-  }
-
   async at(position: number): Promise<StoredEvent> {
     const found = await this.read(() => this.log.find(event => event.globalPosition === position));
     if (!found) {

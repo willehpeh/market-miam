@@ -44,7 +44,7 @@ export class EventsSetAside {
 
   private async ranAgain(entry: FailedEvent): Promise<RunAgain> {
     const { processor, position } = entry;
-    const [event] = await this.eventsDecrypted.loadFrom(position - 1, 1);
+    const event = await this.eventsDecrypted.at(position);
     try {
       await this.subscriptions.runAgain(processor, event);
       return 'handled';
@@ -74,7 +74,7 @@ export class EventsSetAside {
   }
 
   private async withItsEvent(entry: FailedEvent): Promise<ListedEventSetAside> {
-    const [event] = await this.eventsAsStored.loadFrom(entry.position - 1, 1);
+    const event = await this.eventsAsStored.at(entry.position);
     return { ...entry, eventType: event.type, vendorId: new EventMetadata(event.metadata).text(VENDOR_ID_METADATA_KEY) };
   }
 }

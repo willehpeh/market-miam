@@ -47,14 +47,6 @@ export class PostgresEventStore implements EventStore, Events {
     return rows.map(toStoredEvent);
   }
 
-  async loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]> {
-    const { rows } = await this.unitOfWork.query<EventRow>(
-      'SELECT * FROM events WHERE global_position > $1 ORDER BY global_position LIMIT $2',
-      [globalPosition, limit],
-    );
-    return rows.map(toStoredEvent);
-  }
-
   async at(position: number): Promise<StoredEvent> {
     const { rows } = await this.unitOfWork.query<EventRow>('SELECT * FROM events WHERE global_position = $1', [position]);
     if (rows.length === 0) {
