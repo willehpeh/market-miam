@@ -7,7 +7,8 @@ describe('InMemoryEventStore outage', () => {
 
     store.goUnreachable();
 
-    await expect(store.loadFrom(0, 100)).rejects.toThrow(EventStoreUnreachableError);
+    await expect(store.page(['Seeded'], 0, 100)).rejects.toThrow(EventStoreUnreachableError);
+    await expect(store.at(1)).rejects.toThrow(EventStoreUnreachableError);
     await expect(store.head()).rejects.toThrow(EventStoreUnreachableError);
     await expect(store.load('stream-1')).rejects.toThrow(EventStoreUnreachableError);
   });
@@ -19,7 +20,7 @@ describe('InMemoryEventStore outage', () => {
     store.goUnreachable();
     store.comeBack();
 
-    expect((await store.loadFrom(0, 100)).map((e) => e.type)).toEqual(['Seeded']);
+    expect((await store.page(['Seeded'], 0, 100)).events.map((e) => e.type)).toEqual(['Seeded']);
   });
 
   it('still takes appends while unreachable, to be read once it comes back', async () => {
@@ -29,7 +30,7 @@ describe('InMemoryEventStore outage', () => {
     await store.append('stream-1', [event('Appended')], 0);
     store.comeBack();
 
-    expect((await store.loadFrom(0, 100)).map((e) => e.type)).toEqual(['Appended']);
+    expect((await store.page(['Appended'], 0, 100)).events.map((e) => e.type)).toEqual(['Appended']);
   });
 });
 

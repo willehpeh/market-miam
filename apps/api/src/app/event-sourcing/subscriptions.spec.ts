@@ -581,7 +581,7 @@ describe('Subscriptions', () => {
     const store = storeOf(3);
     const running = await RunningSubscriptions.unpolled({ store });
     await running.subscriptions().drain();
-    const [stale] = await store.loadFrom(0, 1);
+    const stale = await store.at(1);
     await running.projection().handle(stale);
     expect(running.projection().handled()).toHaveLength(4);
 

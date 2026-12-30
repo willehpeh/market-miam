@@ -85,15 +85,6 @@ describe('ShreddingEventStore', () => {
     expect(atRest.payload['registeredAt']).toBe('2026-07-06T00:00:00Z');
   });
 
-  it('decrypts PII fields on loadFrom', async () => {
-    const { store } = shreddingOver();
-
-    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
-
-    const [loaded] = await store.loadFrom(0, 10);
-    expect(loaded.payload['email']).toBe('vendor@example.com');
-  });
-
   it('decrypts the personal fields of the events in a page', async () => {
     const { store } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
@@ -313,7 +304,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A'), edited('B')], 0, v1);
       await store.append('vendor-v2', [edited('C'), edited('D')], 0, { vendorId: 'v2' });
 
-      const loaded = await store.loadFrom(0, 10);
+      const loaded = (await store.page(['Edited'], 0, 10)).events;
 
       expect(keys.lookups()).toBe(1);
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
@@ -341,16 +332,16 @@ describe('ShreddingEventStore', () => {
       expect(loaded.payload['name']).toBe(SHREDDED);
     });
 
-    // A subscription calls loadFrom in a loop, the likeliest place to hoist one read
-    // out of it for speed — and keep serving a shredded key to every later batch.
-    it('forgets keys between loadFrom calls, so a shred lands on the next batch', async () => {
+    // A subscription reads pages in a loop, the likeliest place to hoist one read
+    // out of it for speed — and keep serving a shredded key to every later page.
+    it('forgets keys between pages, so a shred lands on the next page', async () => {
       const { store, keys } = storeOver(new InMemoryDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A')], 0, v1);
-      await store.loadFrom(0, 10);
+      await store.page(['Edited'], 0, 10);
 
       await keys.shred(new KeyName('v1'));
 
-      const [loaded] = await store.loadFrom(0, 10);
+      const [loaded] = (await store.page(['Edited'], 0, 10)).events;
       expect(loaded.payload['name']).toBe(SHREDDED);
     });
   });
@@ -437,7 +428,7 @@ describe('ShreddingEventStore', () => {
     const [broken] = await inner.load('vendor-v1');
     delete broken.metadata;
 
-    const fromCatchUp = await store.loadFrom(0, 10);
+    const fromCatchUp = (await store.page(['VendorRegistered'], 0, 10)).events;
     expect(fromCatchUp.map((e) => e.payload['email'])).toEqual([SHREDDED, 'other@example.com']);
   });
 

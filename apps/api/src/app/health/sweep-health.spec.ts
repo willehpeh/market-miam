@@ -22,7 +22,6 @@ const shipEvent: StoredEvent = { id: 'e1', type: 'Ship', payload: {}, version: 1
 
 const oneShipEvent: Events = {
   head: () => Promise.resolve(1),
-  loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
   at: () => Promise.resolve(shipEvent),
   page: (_eventTypes, after) => Promise.resolve(after < 1 ? new EventPage([shipEvent], 1) : new EventPage([], after)),
 };

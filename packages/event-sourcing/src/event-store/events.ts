@@ -2,7 +2,6 @@ import { EventPage } from './event-page';
 import { StoredEvent } from './stored-event';
 
 export abstract class Events {
-  abstract loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]>;
   abstract at(position: number): Promise<StoredEvent>;
   abstract page(eventTypes: string[], after: number, limit: number): Promise<EventPage>;
 

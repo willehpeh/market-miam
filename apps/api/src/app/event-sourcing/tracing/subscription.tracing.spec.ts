@@ -25,21 +25,17 @@ const tracer = trace.getTracer('test');
 
 class StubEvents implements Events {
   constructor(
-    private readonly onLoadFrom: () => Promise<StoredEvent[]> = () => Promise.resolve([]),
+    private readonly stored: () => Promise<StoredEvent[]> = () => Promise.resolve([]),
     private readonly onHead: () => Promise<number> = () => Promise.resolve(0),
   ) {
   }
 
-  loadFrom(): Promise<StoredEvent[]> {
-    return this.onLoadFrom();
-  }
-
   async at(position: number): Promise<StoredEvent> {
-    return (await this.onLoadFrom())[position - 1];
+    return (await this.stored())[position - 1];
   }
 
   async page(_eventTypes: string[], after: number): Promise<EventPage> {
-    const events = (await this.onLoadFrom()).filter((event) => event.globalPosition > after);
+    const events = (await this.stored()).filter((event) => event.globalPosition > after);
     return new EventPage(events, events.at(-1)?.globalPosition ?? after);
   }
 
