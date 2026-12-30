@@ -57,8 +57,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
     Rejected: « Stand fermé » and « Trop de commandes » as reasons, selective while the storefront stays open; a free
     text. A dish that refused orders comes back freely, for a restock or a mis-tap, the log being the evidence
-    (decided 2026-12-30). A pause leaves the waiting orders to be accepted or to expire (decided 2026-12-30). To
-    grill: the CGV's wording
+    (decided 2026-12-30). A pause leaves the waiting orders to be accepted or to expire (decided 2026-12-30). The
+    CGV's articles 5 and 6 give a closed list, a dish sold out or the stand closed, and say of an expiry that the
+    vendor, busy at the stall, could not answer (decided 2026-12-30). Its specs to agree
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
