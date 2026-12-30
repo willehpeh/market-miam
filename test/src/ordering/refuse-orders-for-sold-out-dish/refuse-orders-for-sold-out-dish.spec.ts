@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, OrderLine, SoldOut, SoldOutDish, SoldOutSnapshot, VariantId, VendorMarketDay } from '@market-miam/ordering';
+import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, SoldOut, SoldOutDish, SoldOutVariant, VariantId, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   dayClosedByHand,
@@ -18,21 +18,6 @@ import {
   paymentCapturedByHand,
   paymentTaken,
 } from '../order-events';
-
-class SoldOutVariant implements SoldOut {
-  constructor(
-    readonly dish: DishId,
-    readonly variant: VariantId,
-  ) {}
-
-  isOn(line: OrderLine): boolean {
-    return line === undefined;
-  }
-
-  namedOn(line: OrderLine): SoldOutSnapshot {
-    return line.dish();
-  }
-}
 
 describe('Refuse Orders For Sold Out Dish', () => {
   let store: InMemoryEventStore;

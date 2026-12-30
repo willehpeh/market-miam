@@ -46,6 +46,7 @@ export * from './order-not-paid.error';
 export * from './dish-id';
 export * from './sold-out';
 export * from './sold-out-dish';
+export * from './sold-out-variant';
 export * from './variant-id';
 export * from './payment-id';
 export * from './refund-id';
