@@ -16,9 +16,10 @@ describe('A dish marked sold out over HTTP, for Ordering', () => {
   let app: INestApplication;
   let vendor: VendorApi;
   let accountId: string;
+  let payments: InMemoryPayments;
 
   beforeEach(async () => {
-    const payments = new InMemoryPayments();
+    payments = new InMemoryPayments();
     const paymentAccounts = new InMemoryPaymentAccounts();
     app = await bootApiTestApp({ clock: fixedClock, payments, paymentAccounts });
     vendor = new VendorApi(app, testVendor.vendorId.value(), testVendor.email.value());
@@ -54,5 +55,6 @@ describe('A dish marked sold out over HTTP, for Ordering', () => {
     ]);
     const order = (await new Visitor(app).order('acme', 'market-1', TUESDAY, 'order-1').expect(200)).body;
     expect(order).toMatchObject({ state: 'refused', soldOut: { name: 'Bœuf bourguignon' } });
+    expect(payments.releasedHolds()).toEqual([{ accountId, paymentId: 'pi_test_1' }]);
   });
 });

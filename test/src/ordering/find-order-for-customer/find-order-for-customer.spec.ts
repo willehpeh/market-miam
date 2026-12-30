@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
+import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -58,7 +58,7 @@ describe('Find Order For Customer', () => {
     ['paid, with its code', [orderAccepted(), paymentTaken()]],
     ['collected', [orderAccepted(), paymentTaken(), orderCollected()]],
     ['not collected', [orderAccepted(), paymentTaken(), orderNotCollected()]],
-    ['refused', [orderRefused()]],
+    ['refused', [orderRefusedForSoldOutDish()]],
     ['refunded', [orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
   ])('keeps the lines and total of an order %s', async (_, history) => {
     given(orderPlaced({ lines: LINES }), ...history);
@@ -96,7 +96,7 @@ describe('Find Order For Customer', () => {
   });
 
   it.each([
-    ['refused', [orderPlaced(), orderRefused()]],
+    ['refused', [orderPlaced(), orderRefusedForSoldOutDish()]],
     ['cancelled', [orderPlaced(), orderCancelled()]],
     ['expired', [orderPlaced(), orderExpired()]],
     ['withdrawn', [orderPlaced(), orderWithdrawn()]],

@@ -54,16 +54,6 @@ describe('Emailing customers', () => {
     ]);
   });
 
-  it('tells the customer of an order refused that it ended', async () => {
-    const accountId = await belleville.holdAnOrder();
-    await new StripeEvents(app).checkoutCompleted('evt_test_2', 'cs_test_1', accountId).expect(200);
-
-    await vendor.refuseOrder('market-1', 'order-1').expect(204);
-    await app.get(Subscriptions).drain();
-
-    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-1', to: customerEmail, reason: 'refused' }));
-  });
-
   it('emails the customer of an order paid its code', async () => {
     const { code } = await belleville.payAnOrder();
 

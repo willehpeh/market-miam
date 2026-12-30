@@ -3,7 +3,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { ExpireUnansweredOrdersHandler, InMemoryUnansweredOrders, OrderBooks, OrderPlaced, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefused, orderRefusedByClosing } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCancelled, orderExpired, orderPlaced, orderRefusedByClosing, orderRefusedForSoldOutDish } from '../order-events';
 
 describe('Expire Unanswered Orders', () => {
   const vendorId = 'vendor-id';
@@ -47,7 +47,7 @@ describe('Expire Unanswered Orders', () => {
 
   it.each([
     ['accepted', orderAccepted()],
-    ['refused', orderRefused()],
+    ['refused', orderRefusedForSoldOutDish()],
     ['cancelled', orderCancelled()],
     ['expired', orderExpired()],
   ])('records nothing for an order %s since the view listed it', async (_, answer) => {

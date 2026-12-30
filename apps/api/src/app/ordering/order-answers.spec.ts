@@ -55,23 +55,6 @@ describe('The vendor’s answer over HTTP', () => {
     ]);
   });
 
-  it('records an order refused, answering 204', async () => {
-    await vendor.refuseOrder('market-1', 'order-1').expect(204);
-
-    expect(await new EventLog(app).ofType('OrderRefused')).toEqual([
-      expect.objectContaining({
-        payload: {
-          orderId: 'order-1',
-          marketId: 'market-1',
-          date: TUESDAY,
-          paymentId: 'pi_test_1',
-          accountId,
-          refusedAt: FIXED_NOW,
-        },
-      }),
-    ]);
-  });
-
   describe('when two orders are answered at once', () => {
     beforeEach(async () => {
       belleville.holdASecondOrder();
@@ -88,16 +71,6 @@ describe('The vendor’s answer over HTTP', () => {
       const accepted = await new EventLog(app).ofType('OrderAccepted');
       expect(accepted.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
     });
-
-    it('records both refused, answering 204', async () => {
-      await Promise.all([
-        vendor.refuseOrder('market-1', 'order-1').expect(204),
-        vendor.refuseOrder('market-1', 'order-2').expect(204),
-      ]);
-
-      const refused = await new EventLog(app).ofType('OrderRefused');
-      expect(refused.map(({ payload }) => payload['orderId']).sort()).toEqual(['order-1', 'order-2']);
-    });
   });
 
   it('answers 404 to an answer on an order the book never placed', async () => {
@@ -106,12 +79,6 @@ describe('The vendor’s answer over HTTP', () => {
 
   it('answers 404 to an answer on another vendor’s order', async () => {
     await new VendorApi(app, 'another-vendor', 'owner@another.test').acceptOrder('market-1', 'order-1').expect(404);
-  });
-
-  it('answers 409 to refusing an order already accepted', async () => {
-    await vendor.acceptOrder('market-1', 'order-1').expect(204);
-
-    await vendor.refuseOrder('market-1', 'order-1').expect(409, { refused: 'already-accepted' });
   });
 
   it('answers 409 with the order’s reason to an answer on an order closed', async () => {

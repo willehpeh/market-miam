@@ -155,7 +155,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(sent).toEqual([[customers.Max.email, stalls[customers.Max.stall].name]]);
   });
 
-  it('lets the vendors answer in parallel, each accepted order paid with a code, the refused one’s hold released', async () => {
+  it('lets the vendors answer in parallel, each accepted order paid with a code, the one whose dish sold out refused and its hold released', async () => {
     await Promise.all(
       vendors.map(async (vendor, stall) => {
         for (const name of namesAt(stall)) {
@@ -163,7 +163,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
             await vendor.api.acceptOrder(sceaux.id, await vendor.orderIdOf(sceaux.id, name)).expect(204);
           }
           if (refused.includes(name)) {
-            await vendor.api.refuseOrder(sceaux.id, await vendor.orderIdOf(sceaux.id, name)).expect(204);
+            await Promise.all(customers[name].basket.map(({ dishId }) => vendor.api.markSoldOut(sceaux.id, TUESDAY, dishId).expect(200)));
           }
         }
       }),
@@ -190,7 +190,7 @@ describe('A market day at Sceaux, three vendors at once', () => {
     expect(sent.sort()).toEqual(accepted.map((name) => [customers[name].email, stalls[customers[name].stall].name]).sort());
   });
 
-  it('emails Tom, under the stall’s name, that the refused order ended', async () => {
+  it('emails Tom, under the stall’s name, that the order refused for a sold-out dish ended', async () => {
     const sent = await eventually(emailsSent('order-ended'), (emails) => emails.length === 2);
 
     expect(sent.slice(1)).toEqual([[customers.Tom.email, stalls[customers.Tom.stall].name]]);

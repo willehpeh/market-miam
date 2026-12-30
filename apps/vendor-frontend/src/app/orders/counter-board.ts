@@ -29,13 +29,6 @@ import { Now } from '../core/now';
               <button type="button" class="quiet text-base border-danger px-4 py-2 text-danger" (click)="orders.dismiss(order.orderId())">Vu</button>
             </li>
           }
-          @for (order of justRefused(); track order.orderId()) {
-            <li class="flex items-center gap-3 px-5 py-2">
-              <span class="w-10 shrink-0 text-2xl font-bold text-ink tabular-nums">{{ order.number() }}</span>
-              <span class="grow font-bold text-ink">Refusée</span>
-              <button type="button" class="quiet text-base" (click)="orders.takeBack(order.orderId())">Annuler</button>
-            </li>
-          }
           @for (order of requests(); track order.orderId()) {
             <li>
               <button
@@ -53,9 +46,7 @@ import { Now } from '../core/now';
               </button>
             </li>
           } @empty {
-            @if (!justRefused().length) {
-              <li class="px-5 py-2 text-sm text-ink-soft">Aucune en attente</li>
-            }
+            <li class="px-5 py-2 text-sm text-ink-soft">Aucune en attente</li>
           }
         </ul>
       </section>
@@ -137,7 +128,6 @@ export class CounterBoard {
       .filter((order) => order.isToAnswer())
       .sort((order, other) => order.oldestFirst(other)),
   );
-  protected readonly justRefused = computed(() => this.listedOrders().filter((order) => order.refusalIsUnsent()));
   private readonly leftForLater = signal<string[]>([]);
   private readonly askedFor = signal<string | undefined>(undefined);
   protected readonly incoming = computed(() => {

@@ -2,7 +2,7 @@ import { Instant } from '@market-miam/common';
 import { Amount } from './amount';
 import { CheckedOutOrder } from './checked-out-order';
 import { CollectionCode } from './collection-code';
-import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefused, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderCollected, OrderCollectedWithoutCode, OrderDisputed, OrderExpired, OrderForfeitedByVendor, OrderNotCollected, OrderRefundedInFull, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn, PaymentTaken } from './events';
 import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
@@ -23,7 +23,6 @@ export type Hold = { paymentId: string; accountId: string };
 
 export type PlacedOrderEvent =
   | OrderAccepted
-  | OrderRefused
   | OrderCancelled
   | OrderExpired
   | OrderWithdrawn
@@ -69,19 +68,6 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
     this._raisedEvents.push({
       type: 'OrderAccepted',
       payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, acceptedAt: acceptedAt.value() },
-      version: 1,
-    });
-  }
-
-  refuse(refusedAt: Instant) {
-    if (this.isClosed('refused')) {
-      return;
-    }
-    this.refuseIfAccepted();
-    this.refuseAnswerIfClosedAt(refusedAt);
-    this._raisedEvents.push({
-      type: 'OrderRefused',
-      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
       version: 1,
     });
   }
@@ -251,9 +237,6 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
       case 'OrderAccepted':
         this._accepted = true;
         break;
-      case 'OrderRefused':
-        this._closure = 'refused';
-        break;
       case 'OrderRefusedForSoldOutDish':
         this._closure = 'refused';
         this._ranOut = { name: event.payload.soldOut.name, variant: event.payload.soldOut.variant };
@@ -332,7 +315,7 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
       return { state: 'refused', soldOut: this._ranOut };
     }
     const closure = this._closure ?? this._ending;
-    if (closure) {
+    if (closure && closure !== 'refused') {
       return { state: closure };
     }
     if (this._collected) {

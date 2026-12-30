@@ -148,10 +148,6 @@ export class VendorApi {
     return this.call('post', `/orders/today/${marketId}/${orderId}/accept`);
   }
 
-  refuseOrder(marketId: string, orderId: string): Test {
-    return this.call('post', `/orders/today/${marketId}/${orderId}/refuse`);
-  }
-
   enterCode(marketId: string, code: string): Test {
     return this.call('post', `/orders/today/${marketId}/enter-code`).send({ code });
   }

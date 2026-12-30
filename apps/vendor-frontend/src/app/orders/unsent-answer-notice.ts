@@ -7,7 +7,7 @@ import { OrdersFacade } from './orders.facade';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'undo mx-4 mb-4' },
   template: `
-    <span>{{ order().acceptIsUnsent() ? 'Acceptée' : 'Refusée' }}</span>
+    <span>Acceptée</span>
     <button type="button" class="quiet text-base" (click)="orders.takeBack(order().orderId())">Annuler</button>
     <div class="drain running" aria-hidden="true"><span></span></div>
   `,

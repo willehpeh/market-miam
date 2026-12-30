@@ -14,7 +14,7 @@ const order = {
 };
 
 describe('The order ended email', () => {
-  it.each<OrderEndedReason>(['refused', 'closed', 'expired', 'cancelled', 'withdrawn', 'released', 'not-placed'])(
+  it.each<OrderEndedReason>(['closed', 'expired', 'cancelled', 'withdrawn', 'released', 'not-placed'])(
     'names the stall in its subject, and gives the status page in its text and HTML, for an order %s',
     (reason) => {
       const email = new OrderEndedEmail({ ...order, reason });

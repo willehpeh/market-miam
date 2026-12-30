@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Emails Customers', () => {
@@ -81,8 +81,8 @@ describe('Emails Customers', () => {
     expect(emails.sent()).toHaveLength(1);
   });
 
-  it('tells the customer of an order refused that it ended, at the address it was placed with', async () => {
-    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderRefused());
+  it('tells the customer of an order refused for a sold-out dish that it ended, at the address it was placed with', async () => {
+    given(orderPlaced({ customerEmail: 'marie@example.test' }), orderRefusedForSoldOutDish());
 
     await subscription.poll();
 
@@ -91,7 +91,8 @@ describe('Emails Customers', () => {
       to: 'marie@example.test',
       stall: { name: 'Chez Marie', market: 'Marché de Belleville', replyTo: 'contact@chezmarie.test' },
       date: '2026-11-21',
-      reason: 'refused',
+      reason: 'sold-out',
+      soldOut: { name: 'Dish' },
       statusPage: 'https://chez-marie.marketmiam.test/commande/market-id/2026-11-21/order-id',
       privacyPolicy: 'https://chez-marie.marketmiam.test/confidentialite',
     });
@@ -150,7 +151,7 @@ describe('Emails Customers', () => {
   });
 
   it.each([
-    { order: 'refused', history: [orderPlaced({ customerEmail: SHREDDED }), orderRefused()] },
+    { order: 'refused', history: [orderPlaced({ customerEmail: SHREDDED }), orderRefusedForSoldOutDish()] },
     { order: 'not placed', history: [orderNotPlaced({ customerEmail: SHREDDED })] },
   ])('emails nothing that an order $order ended once the customer’s address can no longer be read', async ({ history }) => {
     given(...history);
@@ -160,7 +161,7 @@ describe('Emails Customers', () => {
   });
 
   it('emails the customer once that the stall received the order and once that it ended, both handled twice', async () => {
-    given(orderPlaced(), orderRefused());
+    given(orderPlaced(), orderRefusedForSoldOutDish());
 
     await subscription.poll();
     await processorSubscription(store, emailsCustomers, new InMemoryCheckpoint('emails-customers')).poll();
