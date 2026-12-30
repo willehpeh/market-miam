@@ -39,16 +39,16 @@ import { StorefrontFacade } from '../storefront.facade';
         </ol>
 
         <h2 class="pt-3 font-bold text-ink">Si le marchand refuse, ou ne répond pas à temps</h2>
-        <p>La réservation sur votre carte est annulée et rien n'est débité. Un mail vous prévient.</p>
+        <p>Votre demande est annulée, rien n'est débité, et vous êtes informé(e) par mail.</p>
 
         <h2 class="pt-3 font-bold text-ink">Si vous changez d'avis</h2>
         <p>Tant que le marchand n'a pas accepté, vous pouvez annuler votre demande depuis la page de suivi : rien n'est débité.</p>
 
-        <h2 class="pt-3 font-bold text-ink">Si vous ne venez pas retirer</h2>
-        <p>Une commande acceptée et non retirée reste due : le paiement reste acquis à {{ stall }}.</p>
+        <h2 class="pt-3 font-bold text-ink">Si vous ne retirez pas votre commande avant la fin du marché</h2>
+        <p>Toute commande acceptée et non retirée reste due.</p>
 
         <p class="pt-3">
-          Le détail est dans les
+          Pour plus d'informations, consultez les
           <a routerLink="/conditions-generales-de-vente" queryParamsHandling="preserve" class="font-semibold text-brand underline">conditions générales de vente</a>
           de {{ stall }}.
         </p>
