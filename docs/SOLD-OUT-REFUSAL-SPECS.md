@@ -36,11 +36,9 @@ Grilled 2026-12-30. It answers the lawyer's A6 ahead of the lawyer (`docs/orderi
 8. **A processor in Ordering reads Market Days' two sold-out events**, as `ForwardsMarketDayClosures` reads the
    closing. Being new, it reads all of history at its first start (backlog, *Important*, *a checkpoint knowing only a
    number*): spec 7 is what makes that harmless.
-
-## Open
-
-- Which instant the sold-out carries into Ordering. Market Days' events hold a time to the minute; the stored event
-  holds a timestamp. Spec 7 compares it with the order's placing.
+9. **The sold-out carries the stored event's timestamp into Ordering**, which spec 7 compares with the order's
+   placing. Rejected: the time in the event's payload, as the closing's processor reads it, which is to the minute:
+   an order and a sold-out in the same minute could not be put in order.
 
 ## Specs
 
