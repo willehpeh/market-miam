@@ -234,6 +234,32 @@ describe('LiveScreen', () => {
     expect(page.queryAcceptButton(order)).toBeNull();
   });
 
+  it('marks the dish the vendor names sold out, and sends no answer to the order itself', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const orders = todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), orders, now: at('00:00') });
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.refuse(order).chooseRanOut(order, 'Bourguignon');
+
+    expect(marketDays.availabilityChanges).toEqual([{ marketId: 'market-1', date: '2026-08-15', itemId: 'item-2', soldOut: true }]);
+    expect(orders.today('market-1')()).toEqual([expect.not.objectContaining({ unsentAnswer: expect.anything() })]);
+  });
+
+  it('marks only the format sold out when the vendor names a dish ordered in a format', async () => {
+    const marketDays = arrived(day({ phase: 'trading' }));
+    const orders = todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS });
+    const page = await LiveScreenPageObject.render({ marketDays, paymentAccount: takingOrders(), orders, now: at('00:00') });
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.refuse(order).chooseRanOut(order, 'Samoussas');
+
+    expect(marketDays.variantAvailabilityChanges).toEqual([
+      { marketId: 'market-1', date: '2026-08-15', itemId: 'item-1', variantId: 'six', soldOut: true },
+    ]);
+    expect(marketDays.availabilityChanges).toEqual([]);
+  });
+
   it('puts an order just accepted under À préparer at once, offering there only to take it back', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
 
