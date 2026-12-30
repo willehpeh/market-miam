@@ -1,7 +1,6 @@
 import { screen } from '@testing-library/angular';
 import { MarketViewModel } from '../storefront-view-model';
 import { FakeOrderFacade } from './fake.order.facade';
-import { FollowedOrder } from './order';
 import { OrderPageObject, storefrontNamed } from './order-page.page-object';
 
 const ORDER_PAGE = { marketId: 'belleville', date: '2026-06-23', orderId: 'order-1' };
@@ -66,9 +65,7 @@ describe('OrderPage', () => {
   });
 
   it('names the dish and the format that ran out, for an order refused as sold out', async () => {
-    const refused = { state: 'refused', soldOut: { name: 'Pizza', variant: 'Pepperoni' }, lines: LINES, total: 3800 } as FollowedOrder;
-
-    const page = await open(new FakeOrderFacade().with(refused));
+    const page = await open(new FakeOrderFacade().with({ state: 'refused', soldOut: { name: 'Pizza', variant: 'Pepperoni' }, lines: LINES, total: 3800 }));
 
     expect(page.ranOut()).toHaveTextContent(/Pizza.*Pepperoni/);
   });
