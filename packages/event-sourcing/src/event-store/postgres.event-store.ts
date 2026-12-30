@@ -54,6 +54,11 @@ export class PostgresEventStore implements EventStore, Events {
     return rows.map(toStoredEvent);
   }
 
+  async at(position: number): Promise<StoredEvent> {
+    const { rows } = await this.unitOfWork.query<EventRow>('SELECT * FROM events WHERE global_position = $1', [position]);
+    return toStoredEvent(rows[0]);
+  }
+
   async page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
     const { rows } = await this.unitOfWork.query<PageRow>(
       `WITH read AS (
