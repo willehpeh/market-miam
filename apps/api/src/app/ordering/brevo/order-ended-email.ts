@@ -9,7 +9,7 @@ export class OrderEndedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly ended: OrderEndedSnapshot) {
-    this.page = new EmailPage(this.title(), [new Paragraph(this.endedLine()), new Paragraph(HOLD_FREED)], ended.reason === 'released' ? 'Voir ma commande' : 'Voir ma demande', ended.statusPage, [new PrivacyFootnote(ended.privacyPolicy)]);
+    this.page = new EmailPage(this.title(), [new Paragraph(this.endedLine()), new Paragraph(HOLD_FREED)], 'Voir ma commande', ended.statusPage, [new PrivacyFootnote(ended.privacyPolicy)]);
   }
 
   subject(): string {
@@ -27,15 +27,15 @@ export class OrderEndedEmail implements EmailWords {
   private title(): string {
     switch (this.ended.reason) {
       case 'refused':
-        return 'Demande refusée';
+        return 'Commande refusée';
       case 'expired':
-        return 'Demande sans réponse';
+        return 'Commande sans réponse';
       case 'not-placed':
-        return 'Demande non envoyée';
+        return 'Commande non envoyée';
       case 'closed':
       case 'cancelled':
       case 'withdrawn':
-        return 'Demande annulée';
+        return 'Commande annulée';
       case 'released':
         return 'Commande annulée';
       default:
@@ -48,19 +48,19 @@ export class OrderEndedEmail implements EmailWords {
     const day = new DayAtMarket(date, stall.market).value();
     switch (reason) {
       case 'refused':
-        return `${stall.name} ne peut pas accepter votre demande pour ${day}.`;
+        return `${stall.name} ne peut pas accepter votre commande pour ${day}.`;
       case 'closed':
-        return `${stall.name} a fermé son stand avant d'accepter votre demande pour ${day}.`;
+        return `${stall.name} a fermé son stand avant d'accepter votre commande pour ${day}.`;
       case 'expired':
-        return `${stall.name} n'a pas répondu à temps à votre demande pour ${day}.`;
+        return `${stall.name} n'a pas répondu à temps à votre commande pour ${day}.`;
       case 'cancelled':
-        return `Vous avez annulé votre demande pour ${day}.`;
+        return `Vous avez annulé votre commande pour ${day}.`;
       case 'withdrawn':
-        return `${stall.name} ne peut plus prendre de paiement en ligne : votre demande pour ${day} est annulée.`;
+        return `${stall.name} ne peut plus prendre de paiement en ligne : votre commande pour ${day} est annulée.`;
       case 'released':
         return `Votre banque a annulé la réservation du paiement : votre commande pour ${day} est annulée.`;
       case 'not-placed':
-        return `${stall.name} n'a pas pu prendre votre demande pour ${day}. Sa page vous dit pourquoi.`;
+        return `${stall.name} n'a pas pu prendre votre commande pour ${day}. Sa page vous dit pourquoi.`;
       default:
         return reason satisfies never;
     }

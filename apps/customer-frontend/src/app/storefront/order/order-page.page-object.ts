@@ -63,7 +63,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   startCancelling(): this {
-    return this.press(screen.getByRole('button', { name: 'Annuler la demande' })).detectChanges();
+    return this.press(screen.getByRole('button', { name: 'Annuler la commande' })).detectChanges();
   }
 
   confirmTheCancel(): this {
@@ -71,7 +71,7 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   keepTheOrder(): this {
-    return this.press(screen.getByRole('button', { name: 'Garder ma demande' })).detectChanges();
+    return this.press(screen.getByRole('button', { name: 'Garder ma commande' })).detectChanges();
   }
 
   asksToConfirmTheCancel(): boolean {
@@ -83,12 +83,12 @@ export class OrderPageObject extends PageObject<OrderPage> {
   }
 
   offersTheCancel(): boolean {
-    return screen.queryByRole('button', { name: 'Annuler la demande' }) !== null;
+    return screen.queryByRole('button', { name: 'Annuler la commande' }) !== null;
   }
 
   offersTheCancelAfterTheLines(): boolean {
     const lines = screen.getByRole('list', { name: 'Votre commande' });
-    const cancel = screen.getByRole('button', { name: 'Annuler la demande' });
+    const cancel = screen.getByRole('button', { name: 'Annuler la commande' });
     return (lines.compareDocumentPosition(cancel) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
   }
 
