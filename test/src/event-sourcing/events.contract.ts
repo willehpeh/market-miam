@@ -1,7 +1,11 @@
-import { DomainEvent, Events, EventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, Events, EventStore, StoredEvent } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 
 const PAGE = 100;
+
+interface PagedEvents {
+  page(eventTypes: string[], after: number, limit: number): Promise<{ events: StoredEvent[]; readTo: number }>;
+}
 
 export function eventsContract(
   implementationName: string,
@@ -10,6 +14,8 @@ export function eventsContract(
   describe(`Events contract: ${implementationName}`, () => {
     let writer: EventStore;
     let events: Events;
+
+    const paged = () => events as unknown as PagedEvents;
 
     beforeEach(() => {
       ({ writer, events } = createSubject());
@@ -60,6 +66,20 @@ export function eventsContract(
       const firstTwo = (await events.loadFrom(0, 2)).map((e) => e.type);
 
       expect(firstTwo).toEqual(['First', 'Second']);
+    });
+
+    it('a page answers only the events of the types asked for, in the order of the log', async () => {
+      await writer.append('stream-1', [dummyEvent('Wanted'), dummyEvent('Other')], 0);
+      await writer.append('stream-2', [dummyEvent('AlsoWanted')], 0);
+      await writer.append('stream-1', [dummyEvent('Wanted')], 2);
+
+      const page = await paged().page(['Wanted', 'AlsoWanted'], 0, PAGE);
+
+      expect(page.events.map((event) => [event.type, event.streamId])).toEqual([
+        ['Wanted', 'stream-1'],
+        ['AlsoWanted', 'stream-2'],
+        ['Wanted', 'stream-1'],
+      ]);
     });
 
     it('head is 0 when nothing has been stored', async () => {
