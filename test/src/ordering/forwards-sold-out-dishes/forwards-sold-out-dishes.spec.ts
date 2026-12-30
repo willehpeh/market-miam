@@ -1,13 +1,10 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, Processor, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler } from '@market-miam/ordering';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
+import { ItemMarkedAsSoldOut } from '@market-miam/market-days-published-language';
+import { ForwardsSoldOutDishes, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { orderBookStream, orderPlaced, orderRefusedForSoldOutDish } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
-
-type ItemMarkedAsSoldOut = DomainEvent<'ItemMarkedAsSoldOut', { itemId: string; marketId: string; date: string; time: string }>;
-
-const forwardsSoldOutDishes: Processor = { process: () => Promise.resolve([]), eventTypes: () => [] };
 
 const marketDayStream = ['market-day', 'vendor-id', 'market-id', '2026-11-21'].join('/');
 const secondVendorsOrderBook = ['ordering-order-book', 'second-vendor-id', 'market-id', '2026-11-21'].join('/');
@@ -24,7 +21,7 @@ describe('Forwards sold-out dishes', () => {
     store = new InMemoryEventStore();
     const commands = new FakeCommandGateway()
       .handling(RefuseOrdersForSoldOutDish, new RefuseOrdersForSoldOutDishHandler(new OrderBooks(new VendorScopedEvents(store))));
-    subscription = processorSubscription(store, forwardsSoldOutDishes, new InMemoryCheckpoint('forwards-sold-out-dishes'), { commands });
+    subscription = processorSubscription(store, new ForwardsSoldOutDishes(), new InMemoryCheckpoint('forwards-sold-out-dishes'), { commands });
   });
 
   afterEach(() => {
