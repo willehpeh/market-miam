@@ -76,6 +76,14 @@ export function eventsContract(
       ]);
     });
 
+    it('a page says how far it read, when the last event read is of another type', async () => {
+      await writer.append('stream-1', [dummyEvent('Wanted'), dummyEvent('Other'), dummyEvent('Other')], 0);
+
+      const page = await events.page(['Wanted'], 0, PAGE);
+
+      expect(page.readTo).toBe(await events.head());
+    });
+
     it('head is 0 when nothing has been stored', async () => {
       expect(await events.head()).toBe(0);
     });
