@@ -43,6 +43,10 @@ export class ListedOrder {
     return this.view.lines;
   }
 
+  asksFor({ dishId, variantId }: { dishId: string; variantId?: string }): boolean {
+    return this.view.lines.some((line) => line.dishId === dishId && (variantId === undefined || line.variantId === variantId));
+  }
+
   total(): Euros {
     return Euros.ofCents(this.view.total);
   }
