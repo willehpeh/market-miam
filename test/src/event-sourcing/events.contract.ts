@@ -62,6 +62,20 @@ export function eventsContract(
       expect(firstTwo).toEqual(['First', 'Second']);
     });
 
+    it('a page answers only the events of the types asked for, in the order of the log', async () => {
+      await writer.append('stream-1', [dummyEvent('Wanted'), dummyEvent('Other')], 0);
+      await writer.append('stream-2', [dummyEvent('AlsoWanted')], 0);
+      await writer.append('stream-1', [dummyEvent('Wanted')], 2);
+
+      const page = await events.page(['Wanted', 'AlsoWanted'], 0, PAGE);
+
+      expect(page.events.map((event) => [event.type, event.streamId])).toEqual([
+        ['Wanted', 'stream-1'],
+        ['AlsoWanted', 'stream-2'],
+        ['Wanted', 'stream-1'],
+      ]);
+    });
+
     it('head is 0 when nothing has been stored', async () => {
       expect(await events.head()).toBe(0);
     });

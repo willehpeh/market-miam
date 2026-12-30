@@ -3,6 +3,7 @@ import { Observable, Subject } from 'rxjs';
 import { ConcurrencyError } from './concurrency.error';
 import { DomainEvent } from './domain-event';
 import { Poke } from '../subscriptions/poke';
+import { EventPage } from './event-page';
 import { Events } from './events';
 import { EventStore } from './event-store';
 import { StoredEvent } from './stored-event';
@@ -92,6 +93,10 @@ export class InMemoryEventStore implements EventStore, Events {
         .filter(event => event.globalPosition > globalPosition)
         .slice(0, limit),
     );
+  }
+
+  page(eventTypes: string[], after: number): Promise<EventPage> {
+    return this.read(() => new EventPage(this.log.filter(event => event.globalPosition > after && eventTypes.includes(event.type)), after));
   }
 
   head(): Promise<number> {

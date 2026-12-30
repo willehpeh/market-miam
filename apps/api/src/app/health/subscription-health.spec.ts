@@ -14,6 +14,7 @@ import {
   CheckpointedProcessor,
   CheckpointedProjection,
   EventHandler,
+  EventPage,
   Events,
   CurrentLineage,
   Processor,
@@ -48,6 +49,7 @@ const shipEvent: StoredEvent = {
 const oneShipEvent: Events = {
   head: () => Promise.resolve(1),
   loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
+  page: (_eventTypes, after) => Promise.resolve(after < 1 ? new EventPage([shipEvent], 1) : new EventPage([], after)),
 };
 
 class StripeUnreachableError extends Error {}
