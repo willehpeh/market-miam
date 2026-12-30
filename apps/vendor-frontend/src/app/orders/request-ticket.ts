@@ -36,7 +36,7 @@ import { WhichDishRanOut } from './which-dish-ran-out';
           <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
         }
         @if (refusing()) {
-          <mm-which-dish-ran-out class="px-4 pb-4" [order]="order()" (closed)="refusing.set(false)" />
+          <mm-which-dish-ran-out class="px-4 pb-4" [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
         } @else {
           <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
             <button type="button" class="quiet text-base" (click)="refusing.set(true)">Refuser</button>
