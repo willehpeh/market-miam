@@ -84,6 +84,15 @@ describe('ShreddingEventStore', () => {
     expect(loaded.payload['email']).toBe('vendor@example.com');
   });
 
+  it('decrypts the personal fields of the events in a page', async () => {
+    const { store } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+
+    const page = await store.page(['VendorRegistered'], 0, 10);
+
+    expect(page.events.map((event) => event.payload['email'])).toEqual(['vendor@example.com']);
+  });
+
   it('round-trips an event type outside the registry untouched', async () => {
     const { store, inner } = shreddingOver();
     const opened: DomainEvent = { type: 'StorefrontOpened', payload: { vendorId: 'v1' }, version: 1 };
