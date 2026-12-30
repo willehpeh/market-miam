@@ -13,7 +13,10 @@ describe('Enter Code', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const lines = [{ name: 'Dish', quantity: 2 }, { name: 'Another dish · Small', quantity: 1 }];
+  const lines = [
+    { name: 'Dish', quantity: 2, dishId: 'dish-id' },
+    { name: 'Another dish · Small', quantity: 1, dishId: 'another-dish-id', variantId: 'small-id' },
+  ];
 
   const paidOrder = (orderId: string, code: string, number = 1): DomainEvent[] =>
     [orderPlaced({ orderId, number }), orderAccepted({ orderId }), paymentTaken({ orderId, code })];
