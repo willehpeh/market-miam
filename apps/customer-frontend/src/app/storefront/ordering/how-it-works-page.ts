@@ -22,11 +22,11 @@ import { StorefrontFacade } from '../storefront.facade';
           <li>
             <strong class="text-ink">Vous validez le paiement.</strong>
             Le bouton <em class="font-semibold not-italic text-ink">Commander et payer</em> vous conduit à la page de paiement sécurisée. En y validant
-            le paiement, vous vous engagez à payer si le stand accepte. Votre carte n'est pas encore débitée.
+            le paiement, vous vous engagez à payer si le marchand accepte. Votre carte n'est pas encore débitée.
           </li>
           <li>
             <strong class="text-ink">{{ stall }} répond à votre demande.</strong>
-            Le marchand a 15 minutes pour accepter ou refuser. La page de suivi ainsi qu'un email vous informent de la réponse.
+            Le marchand a 15 minutes pour accepter ou refuser. La page de suivi ainsi qu'un mail vous informent de la réponse.
           </li>
           <li>
             <strong class="text-ink">Une fois acceptée, votre demande devient une commande.</strong>
@@ -38,11 +38,11 @@ import { StorefrontFacade } from '../storefront.facade';
           </li>
         </ol>
 
-        <h2 class="pt-3 font-bold text-ink">Si le stand refuse, ou ne répond pas à temps</h2>
-        <p>La réservation sur votre carte est annulée et rien n'est débité. Un e-mail vous prévient.</p>
+        <h2 class="pt-3 font-bold text-ink">Si le marchand refuse, ou ne répond pas à temps</h2>
+        <p>La réservation sur votre carte est annulée et rien n'est débité. Un mail vous prévient.</p>
 
         <h2 class="pt-3 font-bold text-ink">Si vous changez d'avis</h2>
-        <p>Tant que le stand n'a pas accepté, vous pouvez annuler votre demande depuis la page de suivi : rien n'est débité.</p>
+        <p>Tant que le marchand n'a pas accepté, vous pouvez annuler votre demande depuis la page de suivi : rien n'est débité.</p>
 
         <h2 class="pt-3 font-bold text-ink">Si vous ne venez pas retirer</h2>
         <p>Une commande acceptée et non retirée reste due : le paiement reste acquis à {{ stall }}.</p>
