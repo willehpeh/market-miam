@@ -57,7 +57,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
     Rejected: « Stand fermé » and « Trop de commandes » as reasons, selective while the storefront stays open; a free
     text. A dish that refused orders comes back freely, for a restock or a mis-tap, the log being the evidence
-    (decided 2026-12-30). To grill: the orders waiting when a vendor pauses, the CGV's wording
+    (decided 2026-12-30). A pause leaves the waiting orders to be accepted or to expire (decided 2026-12-30). To
+    grill: the CGV's wording
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
@@ -308,6 +309,8 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   shared — when the api runs a second instance
 * an alarm to the operator for a dish back on sale within minutes of refusing orders — when the pilot shows a vendor
   doing it (decided 2026-12-30)
+* a pause offering to refuse the orders already waiting, all together — when the pilot shows orders expiring after
+  a pause (decided 2026-12-30)
 * refunds started from the vendor app, with a reason from a short list told to the customer — when the pilot shows
   vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14)
 * an early fraud warning recorded, telling the vendor not to hand over an order not yet collected — when the pilot
