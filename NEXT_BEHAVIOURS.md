@@ -78,7 +78,8 @@ No account takes live payments before the vendor's CGV page and the customers' p
    consumer is never read for the past. Each processor declaring where it starts, each consumer's types stored beside
    its checkpoint and a change reported at boot. Before the next new processor or added event type
 3. one event that can't be decrypted stopping all 26 consumers: a subscription loading only its own event types, an
-   event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23)
+   event decrypted once its type is checked, which also spares the database the ticks' reads (found 2026-12-23);
+   in progress, `docs/OWN-EVENT-TYPES-SPECS.md`
 4. a projection's failing event set aside too, once the dashboard can rebuild a view (`docs/ADMIN-PLAN.md`, slice 6):
    until then a stuck projection waits for its fix, the health check answering 503 (ADR 0082)
 5. Brevo's paid plan, Starter: the free one sends 300 emails a day, about 75 orders for every vendor together, at four
