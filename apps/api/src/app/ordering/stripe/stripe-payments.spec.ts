@@ -111,6 +111,16 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
+  it('releases a hold when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.failTheNextCall();
+    await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.release(ACCOUNT_ID, paymentId);
+
+    expect(stripe.releasedHoldsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
   it('counts a hold released outside the platform as released', async () => {
     const paymentId = await aHeldPayment();
     await api.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: 'by-hand', account: ACCOUNT });
