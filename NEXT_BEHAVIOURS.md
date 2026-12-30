@@ -34,7 +34,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
 3. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); connecting Stripe from the vendor app
-   only after the swap (item 12), never before: a vendor has one payment account and cannot register again (ADR
+   only after the swap (item 13), never before: a vendor has one payment account and cannot register again (ADR
    0068), so a sandbox account would stay theirs; a walkthrough of the onboarding on a demo vendor first, if they
    want one (plan, R4); their storefront by then showing their name, what they sell, their contact details and their
    terms, which Stripe's live review reads (plan, R3)
@@ -48,31 +48,36 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    vendor's devices and told to the customer; the other screens' 640 px cap
 5. left from the keypad's answer to a code (landed 2026-12-22), for the owner: the two tones to hear on phones, an
    iPhone above all, never played in a browser, and to tell from the new-order chime; the panels' wording to read
-6. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
-    of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
-    "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
-7. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
+6. « commande » from the outset, in place of « demande » (decided 2026-12-30): the customer is bound from the click,
+    conditionally (CJEU C-400/22), so the storefront, the tracking page, the emails, the explanation page and the
+    CGV's article 5 say « commande », waiting for the stand's answer; whether the vendor app's *Demandes* follows is
+    open. Then the lawyer's brief brought in line (A5, annexes 8 and 9)
+7. a reason with every refusal (decided 2026-12-30, the lawyer's A6): the vendor refuses by choosing one of the cases
+    the CGV list, the customer's email and tracking page say which, and an expiry is told as the stand not having
+    been able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
+    The cases and the CGV's wording to grill
+8. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
     aside* to see in production, its wording to read
-8. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+9. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-9. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+10. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-10. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
+11. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
     storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
     responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
     as accounting records; a requester known by their order's link. For the owner, through *Open my Stripe* on a demo
     vendor: whether the Express Dashboard's screen shows a payment's email, which the policy says it may; the
     sandbox's charges on the vendor's account carry the email and the cardholder's name (read 2026-12-29)
-11. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+12. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
     made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
-12. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+13. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront,
-nor before the lawyer has answered A2 (the no-show clause), A5 (the order button and « demande ») and D3 (the price
+nor before the lawyer has answered A2 (the no-show clause), A5 (the order button) and D3 (the price
 wording and « TVA non applicable »), and the accountant has confirmed K1 for a vendor under the *franchise en base*.
 
 ## Important: soon after, or when the work touches it
