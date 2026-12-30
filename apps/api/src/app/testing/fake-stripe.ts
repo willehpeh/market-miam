@@ -157,6 +157,7 @@ export class FakeStripe {
   private server!: Server;
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
+  private failingTheNextCall = false;
   private lastToken = 0;
   private everyCallAnswered?: number;
   private keyLacksPermission = false;
@@ -258,6 +259,10 @@ export class FakeStripe {
 
   expireToken(token: string): void {
     this.expiredTokens.add(token);
+  }
+
+  failTheNextCall(): void {
+    this.failingTheNextCall = true;
   }
 
   expireHold(paymentId: string): void {
@@ -592,7 +597,7 @@ export class FakeStripe {
   }
 
   private capture(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
-    if (this.replays(key, res)) {
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
       return;
     }
     const page = this.pageWithPayment(paymentId, account);
@@ -625,7 +630,7 @@ export class FakeStripe {
 
   private refund(form: URLSearchParams, key: string | string[] | undefined, account: string | string[] | undefined, res: ServerResponse): void {
     const paymentId = form.get('payment_intent') ?? '';
-    if (this.replays(key, res)) {
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
       return;
     }
     const page = this.pageWithPayment(paymentId, account);
@@ -674,7 +679,7 @@ export class FakeStripe {
   }
 
   private cancel(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
-    if (this.replays(key, res)) {
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
       return;
     }
     const page = this.pageWithPayment(paymentId, account);
@@ -702,6 +707,19 @@ export class FakeStripe {
       send(res, replied.status, replied.body);
     }
     return replied !== undefined;
+  }
+
+  private failsThisCall(key: string | string[] | undefined, res: ServerResponse): boolean {
+    if (!this.failingTheNextCall) {
+      return false;
+    }
+    this.failingTheNextCall = false;
+    const body = { error: { type: 'api_error', message: 'An unknown error occurred.' } };
+    if (typeof key === 'string') {
+      this.replies.set(key, { status: 500, body });
+    }
+    send(res, 500, body);
+    return true;
   }
 
   private refuseToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
