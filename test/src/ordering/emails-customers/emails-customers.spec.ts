@@ -1,7 +1,7 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription, SHREDDED } from '@market-miam/event-sourcing';
 import { EmailsCustomers, InMemoryCustomerEmails, InMemorySellers, InMemoryStalls, OrderBooks, StorefrontAddresses } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderAccepted, orderBookStream, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderCancelled, orderExpired, orderNotCollected, orderForfeitedByVendor, orderNotPlaced, orderPlaced, orderRefundedInFull, paymentCapturedByHand, paymentRefunded, paymentTaken, refundFailed, orderRefused, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Emails Customers', () => {
@@ -109,6 +109,21 @@ describe('Emails Customers', () => {
     await subscription.poll();
 
     expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-id', to: 'customer@example.test', reason }));
+  });
+
+  it.each([
+    ['dish', orderRefusedForSoldOutDish(), { name: 'Dish' }],
+    [
+      'format',
+      orderRefusedForSoldOutDish({ soldOut: { dishId: 'another-dish-id', variantId: 'small-id', name: 'Another dish', variant: 'Small' } }),
+      { name: 'Another dish', variant: 'Small' },
+    ],
+  ])('tells the customer of an order refused for a sold-out %s what ran out', async (_, refusal, soldOut) => {
+    given(orderPlaced(), refusal);
+
+    await subscription.poll();
+
+    expect(emails.sent()).toContainEqual(expect.objectContaining({ orderId: 'order-id', to: 'customer@example.test', reason: 'sold-out', soldOut }));
   });
 
   it('tells the customer of an order not placed that it ended, at the address it records', async () => {
