@@ -51,15 +51,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     emails, the explanation page, the CGV's article 5 and the lawyer's brief, the vendor app keeping *Demandes*; for
     the owner, the wording to read and the pages to see, then to land on `main`
 6. a dish sold out as the only refusal (decided 2026-12-30, the lawyer's A6): marking a dish sold out refuses every
-    unanswered order that contains it, *Refuser* on an order asking which dish ran out, the board saying how many
-    waiting orders the tap refuses, the customer's email and tracking page naming the dish; a vendor stops taking
-    orders by pausing or closing, never by refusing one customer; an expiry is told as the stand not having been
-    able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
-    Rejected: « Stand fermé » and « Trop de commandes » as reasons, selective while the storefront stays open; a free
-    text. A dish that refused orders comes back freely, for a restock or a mis-tap, the log being the evidence
-    (decided 2026-12-30). A pause leaves the waiting orders to be accepted or to expire (decided 2026-12-30). The
-    CGV's articles 5 and 6 give a closed list, a dish sold out or the stand closed, and say of an expiry that the
-    vendor, busy at the stall, could not answer (decided 2026-12-30). Its specs to agree
+    unanswered order that contains it, the customer told which dish; a vendor stops taking orders by pausing or
+    closing; the CGV's articles 5 and 6 give the closed list. Decisions, what was rejected and the 18 specs in
+    `docs/SOLD-OUT-REFUSAL-SPECS.md`; next, spec 1, once the instant a sold-out carries is settled
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
