@@ -122,6 +122,16 @@ describe('ShreddingEventStore', () => {
     await expect(store.page(['VendorRegistered'], 0, 10)).rejects.toThrow(PersonalDataAuthenticationError);
   });
 
+  it('decrypts the personal fields of the event at a position', async () => {
+    const { store } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    const [stored] = await store.load('vendor-v1');
+
+    const found = await store.at(stored.globalPosition);
+
+    expect(found.payload['email']).toBe('vendor@example.com');
+  });
+
   it('round-trips an event type outside the registry untouched', async () => {
     const { store, inner } = shreddingOver();
     const opened: DomainEvent = { type: 'StorefrontOpened', payload: { vendorId: 'v1' }, version: 1 };
