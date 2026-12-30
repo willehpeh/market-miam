@@ -111,4 +111,12 @@ describe('Refuse Orders For Sold Out Dish', () => {
       }),
     ]);
   });
+
+  it('leaves an order placed after the dish sold out, as when the dish came back on sale in between', async () => {
+    given(orderPlaced({ placedAt: '2026-11-21T11:42:00.000Z' }));
+
+    await soldOutAt('dish-id', '2026-11-21T11:30:00.000Z');
+
+    expect(store.newEvents()).toEqual([]);
+  });
 });
