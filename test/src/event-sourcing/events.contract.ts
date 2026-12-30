@@ -1,11 +1,7 @@
-import { DomainEvent, Events, EventStore, StoredEvent } from '@market-miam/event-sourcing';
+import { DomainEvent, Events, EventStore } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 
 const PAGE = 100;
-
-interface PagedEvents {
-  page(eventTypes: string[], after: number, limit: number): Promise<{ events: StoredEvent[]; readTo: number }>;
-}
 
 export function eventsContract(
   implementationName: string,
@@ -14,8 +10,6 @@ export function eventsContract(
   describe(`Events contract: ${implementationName}`, () => {
     let writer: EventStore;
     let events: Events;
-
-    const paged = () => events as unknown as PagedEvents;
 
     beforeEach(() => {
       ({ writer, events } = createSubject());
@@ -73,7 +67,7 @@ export function eventsContract(
       await writer.append('stream-2', [dummyEvent('AlsoWanted')], 0);
       await writer.append('stream-1', [dummyEvent('Wanted')], 2);
 
-      const page = await paged().page(['Wanted', 'AlsoWanted'], 0, PAGE);
+      const page = await events.page(['Wanted', 'AlsoWanted'], 0, PAGE);
 
       expect(page.events.map((event) => [event.type, event.streamId])).toEqual([
         ['Wanted', 'stream-1'],

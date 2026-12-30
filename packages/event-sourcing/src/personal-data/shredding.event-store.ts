@@ -1,4 +1,5 @@
 import { DomainEvent } from '../event-store/domain-event';
+import { EventPage } from '../event-store/event-page';
 import { Events } from '../event-store/events';
 import { EventStore } from '../event-store/event-store';
 import { StoredEvent } from '../event-store/stored-event';
@@ -26,6 +27,10 @@ export class ShreddingEventStore implements EventStore, Events {
 
   async loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]> {
     return this.encryption.decrypted(await this.inner.loadFrom(globalPosition, limit));
+  }
+
+  page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
+    return this.inner.page(eventTypes, after, limit);
   }
 
   head(): Promise<number> {

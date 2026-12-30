@@ -1,5 +1,6 @@
 import { Span, trace } from '@opentelemetry/api';
 import { DomainEvent } from './domain-event';
+import { EventPage } from './event-page';
 import { Events } from './events';
 import { EventStore } from './event-store';
 import { CurrentLineage } from '../lineage/current-lineage';
@@ -60,6 +61,10 @@ export class ApplicationEventStore implements EventStore, Events {
 
   loadFrom(globalPosition: number, limit: number): Promise<StoredEvent[]> {
     return this.store.loadFrom(globalPosition, limit);
+  }
+
+  page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
+    return this.store.page(eventTypes, after, limit);
   }
 
   head(): Promise<number> {

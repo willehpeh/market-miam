@@ -4,6 +4,7 @@ export { EventMetadata } from './event-store/event-metadata';
 export { DomainEvent } from './event-store/domain-event';
 export { Aggregate } from './event-store/aggregate';
 export { Events } from './event-store/events';
+export { EventPage } from './event-store/event-page';
 export type { EventHandler } from './subscriptions/event-handler';
 export type { Projection } from './subscriptions/projection';
 export { EventHandlers } from './subscriptions/event-handlers';

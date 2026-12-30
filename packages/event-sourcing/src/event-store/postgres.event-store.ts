@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import { DomainEvent } from './domain-event';
+import { EventPage } from './event-page';
 import { EventStore } from './event-store';
 import { Events } from './events';
 import { StoredEvent } from './stored-event';
@@ -49,6 +50,14 @@ export class PostgresEventStore implements EventStore, Events {
       [globalPosition, limit],
     );
     return rows.map(toStoredEvent);
+  }
+
+  async page(eventTypes: string[], after: number): Promise<EventPage> {
+    const { rows } = await this.unitOfWork.query<EventRow>(
+      'SELECT * FROM events WHERE global_position > $1 AND event_type = ANY($2) ORDER BY global_position',
+      [after, eventTypes],
+    );
+    return new EventPage(rows.map(toStoredEvent), after);
   }
 
   async head(): Promise<number> {
