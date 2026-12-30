@@ -17,6 +17,7 @@ import {
   OrderRefundedInFull,
   OrderRefused,
   OrderRefusedByClosing,
+  OrderRefusedForSoldOutDish,
   OrderReleased,
   OrderState,
   OrderWithdrawn,
@@ -42,6 +43,7 @@ export class OrderListProjection implements Projection {
     | OrderReleased
     | OrderCapturedByHand
     | OrderRefusedByClosing
+    | OrderRefusedForSoldOutDish
     | OrderForfeitedByVendor
     | OrderRefundedInFull
     | OrderDisputed
@@ -61,6 +63,7 @@ export class OrderListProjection implements Projection {
     OrderReleased: this.movesTo('released'),
     OrderCapturedByHand: this.movesTo('captured-by-hand'),
     OrderRefusedByClosing: this.movesTo('refused-by-closing'),
+    OrderRefusedForSoldOutDish: this.movesTo('refused'),
     OrderForfeitedByVendor: this.movesTo('forfeited'),
     OrderRefundedInFull: this.movesTo('refunded'),
     OrderDisputed: this.movesTo('disputed'),
