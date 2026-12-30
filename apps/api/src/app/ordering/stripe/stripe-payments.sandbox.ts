@@ -73,6 +73,16 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     return (await payments.completedCheckout(accountId, checkoutId)).order.paymentId;
   };
 
+  const statusOf = async (paymentId: PaymentId): Promise<string> => {
+    const response = await stripe.get(`v1/payment_intents/${paymentId.value()}`, account);
+    return ((await response.json()) as { status: string }).status;
+  };
+
+  const refundsOf = async (paymentId: PaymentId): Promise<unknown[]> => {
+    const response = await stripe.get(`v1/refunds?payment_intent=${paymentId.value()}`, account);
+    return ((await response.json()) as { data: unknown[] }).data;
+  };
+
   it('holds the card rather than taking the payment', async () => {
     const paymentId = await aHeldPayment();
 
@@ -91,9 +101,18 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     expect(((await response.json()) as { metadata: object }).metadata).toStrictEqual({ orderId: checkout.orderId.value(), ...checkout.marketDay.value() });
   });
 
-  it('refuses a second capture of a captured hold, under another key, as a retry past the key’s 24 hours meets', async () => {
+  it('counts a payment captured outside the platform, or under another key, as captured', async () => {
     const paymentId = await aHeldPayment();
     await stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
+
+    await payments.capture(accountId, paymentId);
+
+    expect(await statusOf(paymentId)).toBe('succeeded');
+  });
+
+  it('refuses the capture of a hold released, naming Stripe’s code', async () => {
+    const paymentId = await aHeldPayment();
+    await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
 
     await expect(payments.capture(accountId, paymentId)).rejects.toMatchObject({
       name: 'CaptureRefusedError',
@@ -101,9 +120,18 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     });
   });
 
-  it('refuses the release of a hold already released, under another key, as Stripe’s 7-day expiry or the vendor leaves it', async () => {
+  it('counts a hold released outside the platform as released, as Stripe’s 7-day expiry or the vendor leaves it', async () => {
     const paymentId = await aHeldPayment();
     await stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: randomUUID(), account });
+
+    await payments.release(accountId, paymentId);
+
+    expect(await statusOf(paymentId)).toBe('canceled');
+  });
+
+  it('refuses the release of a payment taken, naming Stripe’s code', async () => {
+    const paymentId = await aHeldPayment();
+    await payments.capture(accountId, paymentId);
 
     await expect(payments.release(accountId, paymentId)).rejects.toMatchObject({
       name: 'ReleaseRefusedError',
@@ -111,7 +139,7 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
     });
   });
 
-  it('refuses the refund of a payment already refunded by hand or under another key', async () => {
+  it('counts a payment refunded in full outside the platform as refunded', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(accountId, paymentId);
     await stripe.postForm('v1/refunds', {
@@ -120,10 +148,9 @@ describe("StripePayments on Stripe's sandbox, what the port can't show", () => {
       account,
     });
 
-    await expect(payments.refund(accountId, paymentId)).rejects.toMatchObject({
-      name: 'RefundRefusedError',
-      code: 'charge_already_refunded',
-    });
+    await payments.refund(accountId, paymentId);
+
+    expect(await refundsOf(paymentId)).toHaveLength(1);
   });
 
   it('closes the page when the checkout expires', async () => {
