@@ -65,46 +65,28 @@ export class StripePayments implements Payments {
   async capture(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/capture`, {
       form: new StripeForm(),
-      idempotencyKey: `capture-${paymentId.value()}-${randomUUID()}`,
+      idempotencyKey: this.keyOfThisTry('capture', paymentId),
       account: accountId.value(),
     });
-    if (response.ok) {
-      return;
-    }
-    const refusal = await StripeRefusal.readFrom(response);
-    if (!refusal.foundThePayment(CAPTURED)) {
-      throw refusal.asError((code) => new CaptureRefusedError(paymentId, code));
-    }
+    await this.throwUnlessDone(response, (refusal) => refusal.foundThePayment(CAPTURED), (code) => new CaptureRefusedError(paymentId, code));
   }
 
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, {
       form: new StripeForm(),
-      idempotencyKey: `release-${paymentId.value()}-${randomUUID()}`,
+      idempotencyKey: this.keyOfThisTry('release', paymentId),
       account: accountId.value(),
     });
-    if (response.ok) {
-      return;
-    }
-    const refusal = await StripeRefusal.readFrom(response);
-    if (!refusal.foundThePayment(RELEASED)) {
-      throw refusal.asError((code) => new ReleaseRefusedError(paymentId, code));
-    }
+    await this.throwUnlessDone(response, (refusal) => refusal.foundThePayment(RELEASED), (code) => new ReleaseRefusedError(paymentId, code));
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm('v1/refunds', {
       form: new StripeForm().with({ payment_intent: paymentId.value() }),
-      idempotencyKey: `refund-${paymentId.value()}-${randomUUID()}`,
+      idempotencyKey: this.keyOfThisTry('refund', paymentId),
       account: accountId.value(),
     });
-    if (response.ok) {
-      return;
-    }
-    const refusal = await StripeRefusal.readFrom(response);
-    if (!refusal.hasCode(ALREADY_REFUNDED)) {
-      throw refusal.asError((code) => new RefundRefusedError(paymentId, code));
-    }
+    await this.throwUnlessDone(response, (refusal) => refusal.hasCode(ALREADY_REFUNDED), (code) => new RefundRefusedError(paymentId, code));
   }
 
   async issuedRefund(accountId: PaymentAccountId, refundId: RefundId): Promise<IssuedRefund> {
@@ -144,9 +126,17 @@ export class StripePayments implements Payments {
     };
   }
 
-  private async throwIfRefused(response: Response, refusal: (code?: string) => Error): Promise<void> {
-    if (!response.ok) {
-      throw (await StripeRefusal.readFrom(response)).asError(refusal);
+  private keyOfThisTry(call: string, paymentId: PaymentId): string {
+    return `${call}-${paymentId.value()}-${randomUUID()}`;
+  }
+
+  private async throwUnlessDone(response: Response, alreadyDone: (refusal: StripeRefusal) => boolean, refused: (code?: string) => Error): Promise<void> {
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!alreadyDone(refusal)) {
+      throw refusal.asError(refused);
     }
   }
 
