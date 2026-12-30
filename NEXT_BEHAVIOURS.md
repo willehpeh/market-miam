@@ -46,11 +46,11 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-5. left from "demande" and the explanation of ordering (landed 2026-12-23), for the owner and the lawyer: the wording
-    of the page at `/comment-ca-marche` and of the reworded emails to read; whether the CGV themselves should say
-    "demande" before acceptance, beyond the one defining sentence added to article 5 (`docs/CGV-CLIENTS.md`)
+5. left from "demande" and the explanation of ordering (landed 2026-12-23), for the lawyer: whether the CGV themselves
+    should say "demande" before acceptance, beyond the one defining sentence added to article 5
+    (`docs/CGV-CLIENTS.md`)
 6. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
-    aside* to see in production, its wording to read
+    aside* to see in production
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
