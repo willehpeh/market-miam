@@ -27,6 +27,7 @@ export class OrderEndedEmail implements EmailWords {
   private title(): string {
     switch (this.ended.reason) {
       case 'refused':
+      case 'sold-out':
         return 'Commande refusée';
       case 'expired':
         return 'Commande sans réponse';
@@ -48,6 +49,7 @@ export class OrderEndedEmail implements EmailWords {
     const day = new DayAtMarket(date, stall.market).value();
     switch (reason) {
       case 'refused':
+      case 'sold-out':
         return `${stall.name} ne peut pas accepter votre commande pour ${day}.`;
       case 'closed':
         return `${stall.name} a fermé son stand avant d'accepter votre commande pour ${day}.`;
