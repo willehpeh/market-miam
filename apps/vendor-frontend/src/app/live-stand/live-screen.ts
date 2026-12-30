@@ -14,6 +14,7 @@ import { Offering } from '../market-days/offering';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { PaymentsBlocked } from '../payment-account/payments-blocked';
 import { OrdersFacade } from '../orders/orders.facade';
+import { ListedOrder } from '../orders/listed-order';
 import { TodaysOrders } from '../orders/todays-orders';
 import { CodeKeypad } from '../orders/code-keypad';
 import { OrdersInHand } from '../orders/orders-in-hand';
@@ -152,16 +153,21 @@ import { Viewport } from '../core/viewport';
         <p class="mt-4 text-base text-ink-soft">Touchez un plat pour le marquer comme épuisé.</p>
         <ul class="mt-6 space-y-2">
           @for (item of active(); track item.key()) {
+            @let refused = waitingFor(item);
             <li>
               <button
                 #row
                 type="button"
                 class="w-full rounded-card border border-line bg-surface p-3 text-left font-bold text-ink"
                 [attr.data-item]="item.key()"
+                [attr.aria-describedby]="refused ? 'refuses-' + $index : null"
                 (click)="markSoldOut(item, marketDay)"
               >
                 {{ item.name() }}
               </button>
+              @if (refused) {
+                <p [id]="'refuses-' + $index" class="px-3 pt-1 text-sm text-ink-soft">Refuse {{ refused }} {{ refused > 1 ? 'commandes' : 'commande' }} en attente</p>
+              }
             </li>
           }
         </ul>
@@ -261,6 +267,7 @@ export class LiveScreen {
   readonly today = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
 
   private readonly todaysOrders = this.orders.today(this.marketId);
+  private readonly ordersToAnswer = computed(() => this.todaysOrders().map((view) => new ListedOrder(view)).filter((order) => order.isToAnswer()));
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   protected readonly ordersInHand = computed(() => OrdersInHand.of(this.todaysOrders()));
   protected readonly closeLabel = computed(() => (this.today()?.isTrading() ? 'Fermer le stand' : 'Je ne peux pas venir aujourd\'hui'));
@@ -339,6 +346,10 @@ export class LiveScreen {
 
   reopenStand(): void {
     this.marketDays.reopen(this.marketId, this.date);
+  }
+
+  protected waitingFor(item: Offering): number {
+    return this.ordersToAnswer().filter((order) => order.asksFor(item.choice())).length;
   }
 
   markSoldOut(item: Offering, day: MarketDay): void {
