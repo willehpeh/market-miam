@@ -44,6 +44,7 @@ type StripePaidPage = {
 
 const ALREADY_REFUNDED = 'charge_already_refunded';
 const CAPTURED = 'succeeded';
+const RELEASED = 'canceled';
 
 export class StripePayments implements Payments {
   constructor(private readonly stripe: StripeApi) {}
@@ -82,7 +83,13 @@ export class StripePayments implements Payments {
       idempotencyKey: `release-${paymentId.value()}`,
       account: accountId.value(),
     });
-    await this.throwIfRefused(response, (code) => new ReleaseRefusedError(paymentId, code));
+    if (response.ok) {
+      return;
+    }
+    const refusal = await StripeRefusal.readFrom(response);
+    if (!refusal.foundThePayment(RELEASED)) {
+      throw refusal.asError((code) => new ReleaseRefusedError(paymentId, code));
+    }
   }
 
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
