@@ -1,24 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Email, Instant, Url } from '@market-miam/common';
-import {
-  AcceptedTermsOfSale,
-  Amount,
-  CaptureRefusedError,
-  Checkout,
-  CheckoutId,
-  CustomerName,
-  DisputeId,
-  OrderId,
-  OrderLine,
-  PaymentAccountId,
-  PaymentId,
-  PaymentNotTakenError,
-  Payments,
-  RefundId,
-  ReleaseRefusedError,
-  VendorMarketDay,
-} from '@market-miam/ordering';
+import { AcceptedTermsOfSale, Amount, CaptureRefusedError, Checkout, CheckoutId, CustomerName, DisputeId, OrderId, OrderLine, PaymentAccountId, PaymentId, PaymentNotTakenError, Payments, RefundId, RefundRefusedError, ReleaseRefusedError, VendorMarketDay } from '@market-miam/ordering';
 
 export interface Customer {
   pays(address: Url): Promise<CheckoutId>;
@@ -166,6 +149,18 @@ export function paymentsContract(name: string, create: () => PaymentsUnderTest |
       const { order } = await payments.completedCheckout(accountId, checkoutId);
       await payments.capture(accountId, order.paymentId);
       await payments.refund(accountId, order.paymentId);
+
+      await payments.refund(accountId, order.paymentId);
+
+      expect(await payments.issuedRefund(accountId, await refundOf(order.paymentId))).toMatchObject({ amount: new Amount(3150), state: 'refunded' });
+    });
+
+    it('refunds a payment once it is taken, after a refund refused while it was only held', async () => {
+      const { payments, accountId, customer, refundOf } = await create();
+      const checkoutId = await customer('marie@example.test').pays(await payments.startCheckout(accountId, aCheckout()));
+      const { order } = await payments.completedCheckout(accountId, checkoutId);
+      await expect(payments.refund(accountId, order.paymentId)).rejects.toThrow(RefundRefusedError);
+      await payments.capture(accountId, order.paymentId);
 
       await payments.refund(accountId, order.paymentId);
 
