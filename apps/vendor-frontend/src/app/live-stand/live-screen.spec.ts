@@ -820,6 +820,21 @@ describe('LiveScreen', () => {
     expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toBeInTheDocument();
   });
 
+  it('says of a dish, before it is marked sold out, how many waiting orders naming it would be refused', async () => {
+    const bourguignon = [{ name: 'Bourguignon', quantity: 1, dishId: 'item-1' }];
+    const page = await openWithBourguignon(
+      todaysOrders(
+        { orderId: 'order-14', number: 14, lines: bourguignon },
+        { orderId: 'order-15', number: 15, lines: bourguignon },
+        { orderId: 'order-16', number: 16, state: 'accepted', acceptedAt: '11:45', lines: bourguignon },
+      ),
+    );
+
+    page.openOtherActions().openDishes();
+
+    expect(within(page.dishesDrawer()).getByRole('button', { name: 'Bourguignon' })).toHaveAccessibleDescription(/\b2\b/);
+  });
+
   it('counts in the menu the dishes sold out', async () => {
     const page = await openWithBourguignon();
 
