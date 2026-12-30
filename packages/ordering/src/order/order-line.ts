@@ -1,5 +1,6 @@
 import { VatRate } from '@market-miam/shared-kernel';
 import { BasketLine, BasketLineSnapshot } from './basket-line';
+import { Choice } from './choice';
 import { DishId } from './dish-id';
 import { SoldOutSnapshot } from './sold-out';
 
@@ -39,6 +40,15 @@ export class OrderLine {
 
   isOfDish(dish: DishId): boolean {
     return this.line.isOfDish(dish);
+  }
+
+  isOf(choice: Choice): boolean {
+    return this.line.isOf(choice);
+  }
+
+  format(): SoldOutSnapshot {
+    const { dishId, variantId } = this.line.snapshot();
+    return { dishId, variantId, name: this.name, variant: this.variant };
   }
 
   dish(): SoldOutSnapshot {
