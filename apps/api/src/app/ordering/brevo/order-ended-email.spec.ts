@@ -25,4 +25,15 @@ describe('The order ended email', () => {
       }
     },
   );
+
+  it.each([
+    ['dish', { name: 'Poulet rôti' }, ['Poulet rôti']],
+    ['format', { name: 'Poulet rôti', variant: 'Demi' }, ['Poulet rôti', 'Demi']],
+  ])('names the %s that ran out, in its text and HTML, for an order refused as sold out', (_, soldOut, named) => {
+    const email = new OrderEndedEmail({ ...order, reason: 'sold-out', soldOut });
+
+    for (const body of [email.text(), email.html()]) {
+      named.forEach((name) => expect(body).toContain(name));
+    }
+  });
 });
