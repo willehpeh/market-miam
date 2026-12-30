@@ -53,7 +53,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 6. a dish sold out as the only refusal (decided 2026-12-30, the lawyer's A6): marking a dish sold out refuses every
     unanswered order that contains it, the customer told which dish; a vendor stops taking orders by pausing or
     closing; the CGV's articles 5 and 6 give the closed list. Decisions, what was rejected and the 21 specs in
-    `docs/SOLD-OUT-REFUSAL-SPECS.md`; next, spec 1
+    `docs/SOLD-OUT-REFUSAL-SPECS.md`; built on the branch but for the scenario, spec 21, red until the instant a
+    sold-out carries is settled again (the file's *Open*); then the pages to see, the refactor sweep, and to land
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to

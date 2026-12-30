@@ -40,6 +40,21 @@ Grilled 2026-12-30. It answers the lawyer's A6 ahead of the lawyer (`docs/orderi
    placing. Rejected: the time in the event's payload, as the closing's processor reads it, which is to the minute:
    an order and a sold-out in the same minute could not be put in order.
 
+## Open
+
+- **Decision 9 does not hold under a clock other than the database's.** The stored timestamp is Postgres's
+  `clock_timestamp()`; an order's placing and answer time come from the api's clock. The market-day scenario runs on
+  a clock of its own, so a sold-out stored "now" falls after every answer time and refuses nothing: spec 21 is red on
+  the branch. In production the two clocks agree to within their skew. To put to the owner: Market Days recording the
+  instant of the mark in its two events, from the api's clock, read by the processor in place of the timestamp.
+- Pages not yet seen: the vendor's chooser on the ticket and on the board's card, the count in *Plats épuisés*, the
+  tracking page's refusal, the reworded emails.
+- A listed order placed before this lands has lines without their dish: *Refuser* offers it no dish to name.
+
+## Where it stands
+
+Specs 1 to 20 are green on the branch; 21 is red, above. Not run: `build`, the storefront's SSR check.
+
 ## Specs
 
 Use cases, in the `test` project:
