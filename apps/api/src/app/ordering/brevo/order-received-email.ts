@@ -8,11 +8,11 @@ export class OrderReceivedEmail implements EmailWords {
   private readonly page: EmailPage;
 
   constructor(private readonly received: OrderReceivedSnapshot) {
-    this.page = new EmailPage('Demande reçue', [new Paragraph(this.receivedLine()), new Paragraph(this.holdLine())], 'Suivre ma demande', received.statusPage, [new PrivacyFootnote(received.privacyPolicy)]);
+    this.page = new EmailPage('Commande reçue', [new Paragraph(this.receivedLine()), new Paragraph(this.holdLine())], 'Suivre ma commande', received.statusPage, [new PrivacyFootnote(received.privacyPolicy)]);
   }
 
   subject(): string {
-    return `Demande reçue · ${this.received.stall.name}`;
+    return `Commande reçue · ${this.received.stall.name}`;
   }
 
   text(): string {
@@ -25,11 +25,11 @@ export class OrderReceivedEmail implements EmailWords {
 
   private receivedLine(): string {
     const { stall, date } = this.received;
-    return `${stall.name} a bien reçu votre demande pour ${new DayAtMarket(date, stall.market).value()}.`;
+    return `${stall.name} a bien reçu votre commande pour ${new DayAtMarket(date, stall.market).value()}.`;
   }
 
   private holdLine(): string {
     const time = new Instant(this.received.answerBy).inParis().time().value().replace(':', ' h ');
-    return `${this.received.stall.name} a jusqu'à ${time} pour l'accepter. D'ici là, votre carte n'est pas débitée : elle ne le sera que si votre demande est acceptée.`;
+    return `${this.received.stall.name} a jusqu'à ${time} pour l'accepter. D'ici là, votre carte n'est pas débitée : elle ne le sera que si votre commande est acceptée.`;
   }
 }

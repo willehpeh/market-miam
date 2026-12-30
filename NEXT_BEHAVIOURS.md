@@ -46,10 +46,10 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-5. « commande » from the outset, in place of « demande » (decided 2026-12-30): the customer is bound from the click,
-    conditionally (CJEU C-400/22), so the storefront, the tracking page, the emails, the explanation page and the
-    CGV's article 5 say « commande », waiting for the stand's answer; whether the vendor app's *Demandes* follows is
-    open. Then the lawyer's brief brought in line (A5, annexes 8 and 9)
+5. « commande » from the outset, in place of « demande » (decided 2026-12-30, the customer being bound from the
+    click, conditionally, CJEU C-400/22): reworded on the branch in the basket, the tracking page, the customer's
+    emails, the explanation page, the CGV's article 5 and the lawyer's brief, the vendor app keeping *Demandes*; for
+    the owner, the wording to read and the pages to see, then to land on `main`
 6. a reason with every refusal (decided 2026-12-30, the lawyer's A6): the vendor refuses by choosing one of the cases
     the CGV list, the customer's email and tracking page say which, and an expiry is told as the stand not having
     been able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
