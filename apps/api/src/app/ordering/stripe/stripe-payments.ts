@@ -80,7 +80,7 @@ export class StripePayments implements Payments {
   async release(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, {
       form: new StripeForm(),
-      idempotencyKey: `release-${paymentId.value()}`,
+      idempotencyKey: `release-${paymentId.value()}-${randomUUID()}`,
       account: accountId.value(),
     });
     if (response.ok) {
