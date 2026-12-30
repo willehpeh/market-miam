@@ -133,7 +133,7 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
 
   refuseForSoldOutDish(soldOut: SoldOut, refusedAt: Instant) {
     const line = this._lines.find((line) => soldOut.isOn(line));
-    if (!this.awaitsAnswerAt(refusedAt) || !line) {
+    if (!this.awaitsAnswerAt(refusedAt) || !this.wasPlacedBefore(refusedAt) || !line) {
       return;
     }
     this._raisedEvents.push({
@@ -369,6 +369,10 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
 
   private awaitsAnswerAt(at: Instant): boolean {
     return this.awaitsAnswer() && !this.isPastAnswerByAt(at);
+  }
+
+  private wasPlacedBefore(at: Instant): boolean {
+    return new Instant(this._receipt.placedAt).isBefore(at);
   }
 
   private isOverdueAt(at: Instant): boolean {
