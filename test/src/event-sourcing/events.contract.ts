@@ -84,6 +84,15 @@ export function eventsContract(
       expect(page.readTo).toBe(await events.head());
     });
 
+    it('a page of a log with nothing further answers no events and the position it was asked from', async () => {
+      await writer.append('stream-1', [dummyEvent('Wanted')], 0);
+      const head = await events.head();
+
+      const page = await events.page(['Wanted'], head, PAGE);
+
+      expect(page).toEqual({ events: [], readTo: head });
+    });
+
     it('head is 0 when nothing has been stored', async () => {
       expect(await events.head()).toBe(0);
     });
