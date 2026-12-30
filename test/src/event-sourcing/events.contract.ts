@@ -1,4 +1,4 @@
-import { DomainEvent, Events, EventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, Events, EventStore, NoEventAtPositionError } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 
 const PAGE = 100;
@@ -111,6 +111,13 @@ export function eventsContract(
       const found = await events.at(second.globalPosition);
 
       expect(found).toEqual(second);
+    });
+
+    it('refuses a position that holds no event', async () => {
+      await writer.append('stream-1', [dummyEvent('First')], 0);
+      const beyond = (await events.head()) + 1;
+
+      await expect(events.at(beyond)).rejects.toThrow(NoEventAtPositionError);
     });
 
     it('head is 0 when nothing has been stored', async () => {
