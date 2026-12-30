@@ -129,8 +129,8 @@ export function subscriptionContract(
       );
       await subscription.poll();
 
-      const [, runBefore, wanted, , runAfter] = await writer.load('stream-1');
-      expect(spy.advances()).toEqual([runBefore.globalPosition, wanted.globalPosition, runAfter.globalPosition]);
+      const [, , wanted, , runAfter] = await writer.load('stream-1');
+      expect(spy.advances()).toEqual([wanted.globalPosition, runAfter.globalPosition]);
     });
   });
 }

@@ -1,4 +1,5 @@
 import { Checkpoint } from './checkpoint';
+import { EventPage } from '../event-store/event-page';
 import { Events } from '../event-store/events';
 import { StoredEvent } from '../event-store/stored-event';
 
@@ -19,22 +20,19 @@ export class EventStoreCursor {
   // this batch's remaining (possibly stale) events never land, and the retry
   // re-reads the checkpoint wherever it actually is.
   async deliverEach(eventTypes: string[], deliver: Deliver): Promise<void> {
-    let batch: StoredEvent[];
+    let from: number;
+    let page: EventPage;
     do {
-      let checkpointed = await this.checkpoint.read();
-      let read = checkpointed;
-      batch = await this.events.loadFrom(checkpointed, BATCH_SIZE);
-      for (const event of batch) {
-        if (eventTypes.includes(event.type)) {
-          await this.pass(checkpointed, read);
-          const seen = read;
-          await deliver(event, () => this.checkpoint.advance(seen, event.globalPosition));
-          checkpointed = event.globalPosition;
-        }
-        read = event.globalPosition;
+      from = await this.checkpoint.read();
+      page = await this.events.page(eventTypes, from, BATCH_SIZE);
+      let checkpointed = from;
+      for (const event of page.events) {
+        const seen = checkpointed;
+        await deliver(event, () => this.checkpoint.advance(seen, event.globalPosition));
+        checkpointed = event.globalPosition;
       }
-      await this.pass(checkpointed, read);
-    } while (batch.length === BATCH_SIZE);
+      await this.pass(checkpointed, page.readTo);
+    } while (page.readTo > from);
   }
 
   rewind(): Promise<void> {

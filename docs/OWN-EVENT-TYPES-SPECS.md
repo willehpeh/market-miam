@@ -52,3 +52,15 @@ deleted from the port, its stores and its contract.
 
 Already pinned, so not a spec here: the checkpoint advancing past an event of another type
 (`subscriptions.contract.spec.ts`, *advances the checkpoint past a non-matching event*).
+
+## To confirm with the owner
+
+- The subscriptions' contract row *gives a handled event between two such runs its own checkpoint advance* expected
+  three advances: the run of other events before the handled one, the event, the run after. A page does not say where
+  each run ends, so the cursor now advances twice: to the event, inside its handling, then to where the page read. The
+  row's expectation was changed from `[runBefore, wanted, runAfter]` to `[wanted, runAfter]`, provisionally. What is
+  lost: when the handled event fails, the checkpoint stays before the run that precedes it, so that run is read again
+  and counts in the lag until the event passes. Keeping the three advances would need the page to answer the position
+  before each event.
+- The cursor reads pages until one reads nothing further, so a poll that found events makes one more read than before,
+  which answers nothing. An idle poll still makes one. The alternative is a page that says whether it was full.
