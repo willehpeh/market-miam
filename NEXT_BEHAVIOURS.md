@@ -71,7 +71,9 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 12. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
-No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
+No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront,
+nor before the lawyer has answered A2 (the no-show clause), A5 (the order button and « demande ») and D3 (the price
+wording and « TVA non applicable »), and the accountant has confirmed K1 for a vendor under the *franchise en base*.
 
 ## Important: soon after, or when the work touches it
 
