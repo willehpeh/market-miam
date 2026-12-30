@@ -1789,14 +1789,20 @@ describe('LiveScreen', () => {
       expect(page.leftToPrepare()).toEqual(['1 × Bourguignon']);
     });
 
-    it('keeps a request just refused listed, to take the refusal back', async () => {
-      const page = await openWide(todaysOrders({ number: 14 }));
+    it('asks on the request’s card which dish ran out, and marks the one the vendor names sold out', async () => {
+      const marketDays = arrived(day({ phase: 'trading' }));
+      const page = await LiveScreenPageObject.render({
+        marketDays,
+        paymentAccount: takingOrders(),
+        orders: todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS }),
+        now: at('00:00'),
+        viewport: new FakeViewport().widen(),
+      });
       await onceItsButtonsAreLive(page);
-      page.refuse(page.incomingRequest());
 
-      page.takeBack(page.newOrders());
+      page.refuse(page.incomingRequest()).chooseRanOut(page.incomingRequest(), 'Bourguignon');
 
-      expect(page.orderNumbers(page.incomingRequest())).toEqual(['14']);
+      expect(marketDays.availabilityChanges).toEqual([{ marketId: 'market-1', date: '2026-08-15', itemId: 'item-2', soldOut: true }]);
     });
 
     it('shows a request again, saying so, when its answer could not be sent', async () => {
