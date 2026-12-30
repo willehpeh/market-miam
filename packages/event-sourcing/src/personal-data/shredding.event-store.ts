@@ -29,6 +29,10 @@ export class ShreddingEventStore implements EventStore, Events {
     return this.encryption.decrypted(await this.inner.loadFrom(globalPosition, limit));
   }
 
+  at(position: number): Promise<StoredEvent> {
+    return this.inner.at(position);
+  }
+
   async page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
     const page = await this.inner.page(eventTypes, after, limit);
     return new EventPage(await this.encryption.decrypted(page.events), page.readTo);

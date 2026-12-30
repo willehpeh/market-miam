@@ -34,6 +34,10 @@ class StubEvents implements Events {
     return this.onLoadFrom();
   }
 
+  async at(position: number): Promise<StoredEvent> {
+    return (await this.onLoadFrom())[position - 1];
+  }
+
   async page(_eventTypes: string[], after: number): Promise<EventPage> {
     const events = (await this.onLoadFrom()).filter((event) => event.globalPosition > after);
     return new EventPage(events, events.at(-1)?.globalPosition ?? after);

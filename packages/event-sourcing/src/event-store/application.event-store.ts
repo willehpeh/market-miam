@@ -63,6 +63,10 @@ export class ApplicationEventStore implements EventStore, Events {
     return this.store.loadFrom(globalPosition, limit);
   }
 
+  at(position: number): Promise<StoredEvent> {
+    return this.store.at(position);
+  }
+
   page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
     return this.store.page(eventTypes, after, limit);
   }
