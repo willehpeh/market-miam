@@ -1,12 +1,10 @@
-import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { ItemMarkedAsSoldOut } from '@market-miam/market-days-published-language';
+import { InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
+import { ItemMarkedAsSoldOut, VariantMarkedAsSoldOut } from '@market-miam/market-days-published-language';
 import { ForwardsSoldOutDishes, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { FakeCommandGateway } from '../../fake-command-gateway';
 import { orderBookStream, orderPlaced, orderRefusedForSoldOutDish } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
-
-type VariantMarkedAsSoldOut = DomainEvent<'VariantMarkedAsSoldOut', { itemId: string; variantId: string; marketId: string; date: string; time: string }>;
 
 const marketDayStream = ['market-day', 'vendor-id', 'market-id', '2026-11-21'].join('/');
 const secondVendorsOrderBook = ['ordering-order-book', 'second-vendor-id', 'market-id', '2026-11-21'].join('/');
