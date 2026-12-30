@@ -5,6 +5,7 @@ import { CaptureRefusedError } from './capture-refused.error';
 import { CheckoutId } from './checkout-id';
 import { PaymentNotTakenError } from './payment-not-taken.error';
 import { PaymentsUnreachableError } from './payments-unreachable.error';
+import { RefundRefusedError } from './refund-refused.error';
 import { ReleaseRefusedError } from './release-refused.error';
 import { Checkout, CompletedCheckout, DisputeState, IssuedRefund, PaidOrder, Payments, RaisedDispute, RefundState } from './payments';
 
@@ -154,6 +155,9 @@ export class InMemoryPayments implements Payments {
     this.refuseIfUnreachable();
     if (this.refunded.some((hold) => hold.paymentId === paymentId.value())) {
       return;
+    }
+    if (!this.captured.some((hold) => hold.paymentId === paymentId.value())) {
+      throw new RefundRefusedError(paymentId);
     }
     this.refunded.push({ accountId: accountId.value(), paymentId: paymentId.value() });
     this.showRefund({ refundId: `re_${this.refunds.size + 1}`, paymentId: paymentId.value(), amount: this.totalOf(paymentId), state: 'refunded' });

@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { InMemoryPayments, RefundsForfeitedOrders } from '@market-miam/ordering';
+import { InMemoryPayments, PaymentAccountId, PaymentId, RefundsForfeitedOrders } from '@market-miam/ordering';
 import { orderAccepted, orderBookStream, orderForfeitedByVendor, orderPlaced, paymentTaken } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 import { processorSubscription } from '../../processor-subscription';
@@ -9,10 +9,11 @@ describe('Refunds Forfeited Orders', () => {
   let payments: InMemoryPayments;
   let subscription: ProcessorSubscription;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
+    await payments.capture(new PaymentAccountId('acct_test_1'), new PaymentId('pi_test_1'));
     subscription = processorSubscription(store, new RefundsForfeitedOrders(payments), new InMemoryCheckpoint('refunds-forfeited-orders'));
   });
 
