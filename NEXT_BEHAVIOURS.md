@@ -313,6 +313,10 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   (`@nestjs/bullmq`), whose maturity is unchecked — when a deadline needs better than a minute or one pass no longer
   fits in a minute; for a second api instance alone, `@OnOneInstance` from `@nestjs/locks` on the sweeps is enough
   (weighed 2026-12-27)
+* an event whose ciphertext does not authenticate set aside by a processor, not stopping it at the read: the read
+  handing over events that decrypt when delivered, so the failure is the event's own try. It moves a processor past
+  the tamper signal (ADR 0039), which stops it today; a missing master key version, raised for a whole read, stays a
+  stop — when a first such event is seen, or with a projection's failing event set aside (decided 2026-12-30)
 
 **Everywhere** (rationale: `docs/archive/DEFERRED.md`)
 
