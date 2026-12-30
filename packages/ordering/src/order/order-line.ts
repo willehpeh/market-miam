@@ -40,6 +40,10 @@ export class OrderLine {
     return this.line.isOfDish(dish);
   }
 
+  dish(): { dishId: string; name: string } {
+    return { dishId: this.line.snapshot().dishId, name: this.name };
+  }
+
   basketLine(): BasketLine {
     return this.line;
   }

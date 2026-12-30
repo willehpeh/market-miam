@@ -132,12 +132,13 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
   }
 
   refuseForSoldOutDish(dish: DishId, refusedAt: Instant) {
-    if (!this.awaitsAnswerAt(refusedAt) || !this.contains(dish)) {
+    const soldOut = this._lines.find((line) => line.isOfDish(dish));
+    if (!this.awaitsAnswerAt(refusedAt) || !soldOut) {
       return;
     }
     this._raisedEvents.push({
       type: 'OrderRefusedForSoldOutDish',
-      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, refusedAt: refusedAt.value() },
+      payload: { ...this._day.marketDay(), orderId: this._id.value(), ...this._hold, soldOut: soldOut.dish(), refusedAt: refusedAt.value() },
       version: 1,
     });
   }
@@ -348,10 +349,6 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
       lines: this._receipt.lines.map(({ name, variant, quantity, total }) => ({ name, variant, quantity, total })),
       total: this._receipt.total,
     };
-  }
-
-  private contains(dish: DishId): boolean {
-    return this._lines.some((line) => line.isOfDish(dish));
   }
 
   private isClosed(closure: OrderClosure): boolean {

@@ -375,6 +375,7 @@ export const orderRefusedForSoldOutDish = (overrides: Partial<OrderRefusedForSol
     date: order.date,
     paymentId: order.paymentId,
     accountId,
+    soldOut: { dishId: 'dish-id', name: 'Dish' },
     refusedAt: new Instant(placedAt).plusMinutes(3).value(),
     ...overrides,
   },

@@ -6,5 +6,6 @@ export type OrderRefusedForSoldOutDish = DomainEvent<'OrderRefusedForSoldOutDish
   date: string;
   paymentId: string;
   accountId: string;
+  soldOut: { dishId: string; name: string };
   refusedAt: string;
 }>
