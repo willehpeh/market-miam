@@ -1,7 +1,11 @@
-import { DomainEvent, Events, EventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, Events, EventStore, StoredEvent } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 
 const PAGE = 100;
+
+interface EventsByPosition {
+  at(position: number): Promise<StoredEvent>;
+}
 
 export function eventsContract(
   implementationName: string,
@@ -10,6 +14,8 @@ export function eventsContract(
   describe(`Events contract: ${implementationName}`, () => {
     let writer: EventStore;
     let events: Events;
+
+    const byPosition = () => events as unknown as EventsByPosition;
 
     beforeEach(() => {
       ({ writer, events } = createSubject());
@@ -102,6 +108,15 @@ export function eventsContract(
       expect(first.events).toEqual([]);
       expect(next.events.map((event) => event.type)).toEqual(['Wanted']);
       expect(next.readTo).toBe(await events.head());
+    });
+
+    it('answers the event stored at a position', async () => {
+      await writer.append('stream-1', [dummyEvent('First'), dummyEvent('Second'), dummyEvent('Third')], 0);
+      const [, second] = await writer.load('stream-1');
+
+      const found = await byPosition().at(second.globalPosition);
+
+      expect(found).toEqual(second);
     });
 
     it('head is 0 when nothing has been stored', async () => {
