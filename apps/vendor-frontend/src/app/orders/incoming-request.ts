@@ -1,12 +1,14 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
+import { WhichDishRanOut } from './which-dish-ran-out';
 
 const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
 
 @Component({
   selector: 'mm-incoming-request',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [WhichDishRanOut],
   host: {
     role: 'dialog',
     'aria-labelledby': 'incoming-request-heading',
@@ -47,11 +49,15 @@ const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
       @if (order().failedToSend()) {
         <p role="alert" class="text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
-      <div class="grid grid-cols-[1fr_2fr] gap-3">
-        <button type="button" class="quiet h-16 text-lg" [disabled]="!answers()" (click)="orders.refuse(marketId(), order().orderId())">Refuser</button>
-        <button type="button" class="h-16 text-xl" [disabled]="!answers()" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
-      </div>
-      <button type="button" class="mx-auto min-h-11 bg-transparent px-4 text-base font-normal text-ink-soft shadow-none hover:bg-surface-sunk" (click)="later.emit()">Plus tard</button>
+      @if (refusing()) {
+        <mm-which-dish-ran-out [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
+      } @else {
+        <div class="grid grid-cols-[1fr_2fr] gap-3">
+          <button type="button" class="quiet h-16 text-lg" [disabled]="!answers()" (click)="refusing.set(true)">Refuser</button>
+          <button type="button" class="h-16 text-xl" [disabled]="!answers()" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
+        </div>
+        <button type="button" class="mx-auto min-h-11 bg-transparent px-4 text-base font-normal text-ink-soft shadow-none hover:bg-surface-sunk" (click)="later.emit()">Plus tard</button>
+      }
     </div>
   `,
 })
@@ -66,6 +72,7 @@ export class IncomingRequest {
   readonly later = output();
 
   protected readonly answers = signal(false);
+  protected readonly refusing = signal(false);
 
   constructor() {
     const read = setTimeout(() => this.answers.set(true), MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER);
