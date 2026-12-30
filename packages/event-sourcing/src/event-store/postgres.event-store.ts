@@ -19,6 +19,8 @@ interface EventRow {
   created_at: string;
 }
 
+type PageRow = { read_to: string | null } & (EventRow | { id: null });
+
 export class PostgresEventStore implements EventStore, Events {
   constructor(
     pool: Pool,
@@ -53,11 +55,18 @@ export class PostgresEventStore implements EventStore, Events {
   }
 
   async page(eventTypes: string[], after: number): Promise<EventPage> {
-    const { rows } = await this.unitOfWork.query<EventRow>(
-      'SELECT * FROM events WHERE global_position > $1 AND event_type = ANY($2) ORDER BY global_position',
+    const { rows } = await this.unitOfWork.query<PageRow>(
+      `WITH read AS (
+         SELECT global_position, event_type FROM events WHERE global_position > $1
+       )
+       SELECT e.*, reached.read_to
+       FROM (SELECT MAX(global_position) AS read_to FROM read) reached
+       LEFT JOIN read ON read.event_type = ANY($2)
+       LEFT JOIN events e ON e.global_position = read.global_position
+       ORDER BY e.global_position`,
       [after, eventTypes],
     );
-    return new EventPage(rows.map(toStoredEvent), after);
+    return new EventPage(rows.flatMap((row) => (row.id === null ? [] : [toStoredEvent(row)])), Number(rows[0].read_to ?? after));
   }
 
   async head(): Promise<number> {

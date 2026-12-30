@@ -96,7 +96,10 @@ export class InMemoryEventStore implements EventStore, Events {
   }
 
   page(eventTypes: string[], after: number): Promise<EventPage> {
-    return this.read(() => new EventPage(this.log.filter(event => event.globalPosition > after && eventTypes.includes(event.type)), after));
+    return this.read(() => {
+      const read = this.log.filter(event => event.globalPosition > after);
+      return new EventPage(read.filter(event => eventTypes.includes(event.type)), read.at(-1)?.globalPosition ?? after);
+    });
   }
 
   head(): Promise<number> {
