@@ -93,6 +93,17 @@ export function eventsContract(
       expect(page).toEqual({ events: [], readTo: head });
     });
 
+    it('a page reads at most `limit` positions, leaving a matching event beyond them for the next page', async () => {
+      await writer.append('stream-1', [dummyEvent('Other'), dummyEvent('Other'), dummyEvent('Wanted')], 0);
+
+      const first = await events.page(['Wanted'], 0, 2);
+      const next = await events.page(['Wanted'], first.readTo, 2);
+
+      expect(first.events).toEqual([]);
+      expect(next.events.map((event) => event.type)).toEqual(['Wanted']);
+      expect(next.readTo).toBe(await events.head());
+    });
+
     it('head is 0 when nothing has been stored', async () => {
       expect(await events.head()).toBe(0);
     });
