@@ -2,7 +2,7 @@ import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
 import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
-import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
+import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefused, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -112,6 +112,22 @@ describe('Find Order For Customer', () => {
     const answer = await find();
     expect(answer).toMatchObject({ state });
     expect(answer).not.toHaveProperty('code');
+  });
+
+  it.each([
+    ['dish', orderRefusedForSoldOutDish(), { name: 'Dish' }],
+    [
+      'format',
+      orderRefusedForSoldOutDish({ soldOut: { dishId: 'another-dish-id', variantId: 'small-id', name: 'Another dish', variant: 'Small' } }),
+      { name: 'Another dish', variant: 'Small' },
+    ],
+  ])('answers an order refused for a sold-out %s as refused, naming what ran out', async (_, refusal, soldOut) => {
+    given(orderPlaced(), refusal);
+
+    const answer = await find();
+
+    expect(answer).toMatchObject({ state: 'refused' });
+    expect(answer).toHaveProperty('soldOut', soldOut);
   });
 
   it('answers an order past its deadline as expired, before the sweep records it', async () => {
