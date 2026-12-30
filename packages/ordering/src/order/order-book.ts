@@ -22,6 +22,8 @@ import { PlacedOrder } from './placed-order';
 import { OrderBookChildEntity } from './order-book-child-entity';
 import { CheckedOutOrder } from './checked-out-order';
 import { UnplacedOrder } from './unplaced-order';
+import { DishId } from './dish-id';
+import { OrderLine } from './order-line';
 
 export class OrderBook extends Aggregate {
   private static readonly WRONG_CODES_TRIPPING_THE_ALARM = 8;
@@ -79,6 +81,11 @@ export class OrderBook extends Aggregate {
     }
     this.raise(this.dayClosedByHand(closedAt));
     this.placedOrders().forEach((order) => order.refuseByClosing(closedAt));
+    this.raiseFromPlacedOrders();
+  }
+
+  refuseForSoldOutDish(dish: DishId, soldOutAt: Instant) {
+    this.placedOrders().forEach((order) => order.refuseForSoldOutDish(dish, soldOutAt));
     this.raiseFromPlacedOrders();
   }
 
@@ -203,7 +210,7 @@ export class OrderBook extends Aggregate {
         const { orderId, paymentId, accountId, answerBy } = event.payload;
         const hold = { paymentId, accountId };
         this._payments.hold(new OrderId(orderId), hold);
-        const order = new PlacedOrder(this._day, new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), new OrderAtTheStall(event.payload), event.payload.customerEmail);
+        const order = new PlacedOrder(this._day, new OrderId(orderId), hold, new Instant(answerBy), new Receipt(event.payload), event.payload.lines.map((line) => OrderLine.from(line)), new OrderAtTheStall(event.payload), event.payload.customerEmail);
         this._placedOrders.set(orderId, order);
         this._checkedOutOrders.set(orderId, order);
         break;
@@ -220,6 +227,7 @@ export class OrderBook extends Aggregate {
       case 'OrderCapturedByHand':
       case 'OrderReleased':
       case 'OrderRefusedByClosing':
+      case 'OrderRefusedForSoldOutDish':
       case 'OrderCollected':
       case 'OrderCollectedWithoutCode':
       case 'OrderNotCollected':

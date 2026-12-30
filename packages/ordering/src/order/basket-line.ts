@@ -1,4 +1,5 @@
 import { Choice, ChoiceSnapshot } from './choice';
+import { DishId } from './dish-id';
 
 export type BasketLineSnapshot = ChoiceSnapshot & {
   quantity: number;
@@ -16,6 +17,10 @@ export class BasketLine {
 
   isOf(choice: Choice): boolean {
     return this.chosen.equals(choice);
+  }
+
+  isOfDish(dish: DishId): boolean {
+    return this.chosen.isOfDish(dish);
   }
 
   costAt(unitPrice: number): number {

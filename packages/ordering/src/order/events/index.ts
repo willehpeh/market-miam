@@ -14,6 +14,7 @@ export * from './unmatched-code-entered';
 export * from './wrong-code-alarm-tripped';
 export * from './day-closed-by-hand';
 export * from './order-refused-by-closing';
+export * from './order-refused-for-sold-out-dish';
 export * from './day-reopened';
 export * from './order-not-collected';
 export * from './order-forfeited-by-vendor';

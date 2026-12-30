@@ -20,6 +20,10 @@ export class Choice {
     return this.dish.equals(other.dish) && this.variant?.value() === other.variant?.value();
   }
 
+  isOfDish(dish: DishId): boolean {
+    return this.dish.equals(dish);
+  }
+
   snapshot(): ChoiceSnapshot {
     return {
       dishId: this.dish.value(),
