@@ -95,6 +95,10 @@ export class OrderPageObject extends PageObject<OrderPage> {
   hasLines(): boolean {
     return screen.queryByRole('list', { name: 'Votre commande' }) !== null;
   }
+
+  ranOut(): HTMLElement | null {
+    return screen.queryByRole('strong');
+  }
 }
 
 export function storefrontNamed(name: string, upcomingMarkets: MarketViewModel[] = []): FakeStorefrontFacade {
