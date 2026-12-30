@@ -176,6 +176,15 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(order).getByRole('button', { name: 'Refuser' }));
   }
 
+  ranOutChoices(order: HTMLElement): HTMLElement[] {
+    const choices = within(order).queryByRole('group', { name: /épuisé/i });
+    return choices ? within(choices).getAllByRole('button') : [];
+  }
+
+  chooseRanOut(order: HTMLElement, dish: string): this {
+    return this.press(within(within(order).getByRole('group', { name: /épuisé/i })).getByRole('button', { name: new RegExp(dish) }));
+  }
+
   takeBack(order: HTMLElement): this {
     return this.press(within(order).getByRole('button', { name: 'Annuler' }));
   }
