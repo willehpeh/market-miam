@@ -56,8 +56,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
     orders by pausing or closing, never by refusing one customer; an expiry is told as the stand not having been
     able to answer; `OrderRefused` can change shape, no refusal being in production's log (owner, 2026-12-30).
     Rejected: « Stand fermé » and « Trop de commandes » as reasons, selective while the storefront stays open; a free
-    text. To grill: a dish brought back after refusing orders, the orders waiting when a vendor pauses, the CGV's
-    wording
+    text. A dish that refused orders comes back freely, for a restock or a mis-tap, the log being the evidence
+    (decided 2026-12-30). To grill: the orders waiting when a vendor pauses, the CGV's wording
 7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
@@ -301,6 +301,8 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
   client is under the *franchise en base*, exempt (decided 2026-12-13)
 * the rate limit counting IPv6 visitors by their /64 — when `api.marketmiam.fr` gets an IPv6 address; its counts
   shared — when the api runs a second instance
+* an alarm to the operator for a dish back on sale within minutes of refusing orders — when the pilot shows a vendor
+  doing it (decided 2026-12-30)
 * refunds started from the vendor app, with a reason from a short list told to the customer — when the pilot shows
   vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14). A refund in part keeps one
   idempotency key for the vendor's request, not a key for each try: Stripe refuses a second refund in full, and
