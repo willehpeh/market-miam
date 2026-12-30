@@ -16,6 +16,7 @@ import {
   SubjectKeys,
   KeyName,
 } from '@market-miam/event-sourcing';
+import { tamperWithTheEmailOf } from './tampering';
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
@@ -30,6 +31,8 @@ const registered = (email: unknown): DomainEvent => ({
   payload: { vendorId: 'v1', registeredAt: '2026-07-06T00:00:00Z', email },
   version: 1,
 });
+
+const marketOpened: DomainEvent = { type: 'MarketOpened', payload: { marketId: 'market-1' }, version: 1 };
 
 describe('ShreddingEventStore', () => {
   it('encrypts registered PII fields at rest and decrypts them on load', async () => {
@@ -75,13 +78,42 @@ describe('ShreddingEventStore', () => {
     expect(atRest.payload['registeredAt']).toBe('2026-07-06T00:00:00Z');
   });
 
-  it('decrypts PII fields on loadFrom', async () => {
+  it('decrypts the personal fields of the events in a page', async () => {
     const { store } = shreddingOver();
-
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
-    const [loaded] = await store.loadFrom(0, 10);
-    expect(loaded.payload['email']).toBe('vendor@example.com');
+    const page = await store.page(['VendorRegistered'], 0, 10);
+
+    expect(page.events.map((event) => event.payload['email'])).toEqual(['vendor@example.com']);
+  });
+
+  it('answers a page of other types when the log has an event that cannot be decrypted', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    await store.append('market-1', [marketOpened], 0);
+    await tamperWithTheEmailOf('vendor-v1', inner);
+
+    const page = await store.page(['MarketOpened'], 0, 10);
+
+    expect(page.events.map((event) => event.type)).toEqual(['MarketOpened']);
+  });
+
+  it('refuses a page of the type of an event that cannot be decrypted', async () => {
+    const { store, inner } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    await tamperWithTheEmailOf('vendor-v1', inner);
+
+    await expect(store.page(['VendorRegistered'], 0, 10)).rejects.toThrow(PersonalDataAuthenticationError);
+  });
+
+  it('decrypts the personal fields of the event at a position', async () => {
+    const { store } = shreddingOver();
+    await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
+    const [stored] = await store.load('vendor-v1');
+
+    const found = await store.at(stored.globalPosition);
+
+    expect(found.payload['email']).toBe('vendor@example.com');
   });
 
   it('round-trips an event type outside the registry untouched', async () => {
@@ -265,7 +297,7 @@ describe('ShreddingEventStore', () => {
       await store.append('vendor-v1', [edited('A'), edited('B')], 0, v1);
       await store.append('vendor-v2', [edited('C'), edited('D')], 0, { vendorId: 'v2' });
 
-      const loaded = await store.loadFrom(0, 10);
+      const loaded = (await store.page(['Edited'], 0, 10)).events;
 
       expect(keys.lookups()).toBe(1);
       expect(loaded.map((event) => event.payload['name'])).toEqual(['A', 'B', 'C', 'D']);
@@ -293,16 +325,16 @@ describe('ShreddingEventStore', () => {
       expect(loaded.payload['name']).toBe(SHREDDED);
     });
 
-    // A subscription calls loadFrom in a loop, the likeliest place to hoist one read
-    // out of it for speed — and keep serving a shredded key to every later batch.
-    it('forgets keys between loadFrom calls, so a shred lands on the next batch', async () => {
+    // A subscription reads pages in a loop, the likeliest place to hoist one read
+    // out of it for speed — and keep serving a shredded key to every later page.
+    it('forgets keys between pages, so a shred lands on the next page', async () => {
       const { store, keys } = storeOver(new InMemoryDataEncryptionKeyStore());
       await store.append('vendor-v1', [edited('A')], 0, v1);
-      await store.loadFrom(0, 10);
+      await store.page(['Edited'], 0, 10);
 
       await keys.shred(new KeyName('v1'));
 
-      const [loaded] = await store.loadFrom(0, 10);
+      const [loaded] = (await store.page(['Edited'], 0, 10)).events;
       expect(loaded.payload['name']).toBe(SHREDDED);
     });
   });
@@ -389,7 +421,7 @@ describe('ShreddingEventStore', () => {
     const [broken] = await inner.load('vendor-v1');
     delete broken.metadata;
 
-    const fromCatchUp = await store.loadFrom(0, 10);
+    const fromCatchUp = (await store.page(['VendorRegistered'], 0, 10)).events;
     expect(fromCatchUp.map((e) => e.payload['email'])).toEqual([SHREDDED, 'other@example.com']);
   });
 
@@ -397,11 +429,7 @@ describe('ShreddingEventStore', () => {
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
-    const [stored] = await inner.load('vendor-v1');
-    const [, , iv, tag, ct] = (stored.payload['email'] as string).split(':');
-    const bytes = Buffer.from(ct, 'base64');
-    bytes[0] ^= 0xff;
-    stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
+    await tamperWithTheEmailOf('vendor-v1', inner);
 
     await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });

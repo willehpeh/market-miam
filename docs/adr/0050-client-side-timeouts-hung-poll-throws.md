@@ -94,3 +94,8 @@ is the one nobody is using. Sixty seconds is longer than a handler's outside cal
 Ending a connection makes node-postgres emit an error, which stops the process when nothing listens. So
 `PostgresUnitOfWork` listens during a transaction, whose next query fails, and the pool logs the loss of an unused
 connection. A database restart no longer stops the api either.
+
+## Amendment (2026-12-30): the read is a page
+
+The poll's read is `Events.page`, over at most 100 positions, of which only the consumer's own event types are
+answered. The ceiling holds as before.

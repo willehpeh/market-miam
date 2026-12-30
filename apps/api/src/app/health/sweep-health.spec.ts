@@ -5,7 +5,7 @@ import { Test } from '@nestjs/testing';
 import { DiscoveryModule } from '@nestjs/core';
 import request from 'supertest';
 import { asyncScheduler, EMPTY } from 'rxjs';
-import { CheckpointedProcessor, Events, FailedEvents, InMemoryFailedEvents, Lineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
+import { CheckpointedProcessor, Checkpoints, EventPage, Events, InMemoryCheckpoints, FailedEvents, InMemoryFailedEvents, CurrentLineage, Outages, Processor, StoredEvent, CommandGateway } from '@market-miam/event-sourcing';
 import { Cadence } from '../sweeps/cadence';
 import { HealthController } from './health.controller';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
@@ -22,7 +22,8 @@ const shipEvent: StoredEvent = { id: 'e1', type: 'Ship', payload: {}, version: 1
 
 const oneShipEvent: Events = {
   head: () => Promise.resolve(1),
-  loadFrom: (position) => Promise.resolve(position < 1 ? [shipEvent] : []),
+  at: () => Promise.resolve(shipEvent),
+  page: (_eventTypes, after) => Promise.resolve(after < 1 ? new EventPage([shipEvent], 1) : new EventPage([], after)),
 };
 
 class StripeUnreachableError extends Error {}
@@ -54,7 +55,7 @@ describe('Sweep health', () => {
       controllers: [HealthController],
       providers: [
         Subscriptions,
-        Lineage,
+        CurrentLineage,
         Sweeps,
         { provide: SWEEP_SCHEDULER, useValue: asyncScheduler },
         Shipper,
@@ -64,6 +65,7 @@ describe('Sweep health', () => {
           inject: [Sweeps],
         },
         { provide: Events, useValue: oneShipEvent },
+        { provide: Checkpoints, useValue: new InMemoryCheckpoints(oneShipEvent) },
         { provide: PollSchedule, useValue: PollSchedule.pokedWithBackstop(EMPTY) },
         { provide: FailedEvents, useValue: failedEvents },
         { provide: Outages, useValue: Outages.of(StripeUnreachableError) },

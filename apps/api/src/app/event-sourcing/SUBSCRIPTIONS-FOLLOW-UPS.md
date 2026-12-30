@@ -4,8 +4,7 @@ Deferred from the 2026-08 complexity review. None are bugs; ranked by value.
 
 ## Object design
 
-1. **`Checkpoints` policy object.** `CHECKPOINT_FACTORY` still has a Symbol token, `@Optional()`, and a silent in-memory default — a Postgres profile that forgets it replays everything on every restart. Apply the `PollSchedule` treatment: required class, `Checkpoints.inMemory()` / `Checkpoints.postgres(...)`.
-2. **Split assembly from runtime.** `discovery`, `events`, `lineage`, `checkpointFor` serve only `buildConsumers`; `schedule`, `logger` serve only polling. Extract a consumer-assembly collaborator (still invoked from `onApplicationBootstrap` — Nest lifecycle forces the timing). Halves the constructor.
+1. **Split assembly from runtime.** `discovery`, `events`, `lineage`, `checkpoints` serve only `buildConsumers`; `schedule`, `logger` serve only polling. Extract a consumer-assembly collaborator (still invoked from `onApplicationBootstrap` — Nest lifecycle forces the timing). Halves the constructor.
 
 ## Comments
 

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Command, CommandBus } from '@nestjs/cqrs';
 import { trace } from '@opentelemetry/api';
-import { CommandGateway, Lineage, traced } from '@market-miam/event-sourcing';
+import { CommandGateway, CurrentLineage, traced } from '@market-miam/event-sourcing';
 import { commandAttributes } from '../command-attributes';
 
 const tracer = trace.getTracer('command-gateway');
@@ -10,7 +10,7 @@ const tracer = trace.getTracer('command-gateway');
 export class TracingCommandGateway implements CommandGateway {
   constructor(
     private readonly commandBus: CommandBus,
-    private readonly lineage: Lineage,
+    private readonly lineage: CurrentLineage,
   ) {}
 
   execute<R>(command: Command<R>): Promise<R> {

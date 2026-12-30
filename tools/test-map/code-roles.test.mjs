@@ -39,7 +39,7 @@ test('tells production code from tests, and both from everything else', () => {
 test('counts the fakes, stubs and page objects in an app or package as tests', () => {
   const roles = [
     'packages/ordering/src/payments/in-memory-payments.ts',
-    'packages/event-sourcing/src/adapters/in-memory/in-memory.event-store.ts',
+    'packages/event-sourcing/src/event-store/in-memory.event-store.ts',
     'packages/common/src/stub-clock.ts',
     'apps/api/src/app/ordering/stripe/fake-event-destinations.ts',
     'apps/vendor-frontend/src/app/orders/fake.orders.facade.ts',

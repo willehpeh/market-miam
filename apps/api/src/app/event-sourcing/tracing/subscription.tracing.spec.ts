@@ -4,6 +4,7 @@ import { SpanStatusCode, trace } from '@opentelemetry/api';
 import {
   CheckpointConflictError,
   CheckpointedProcessor,
+  EventPage,
   Events,
   InMemoryCheckpoint,
   InMemoryFailedEvents,
@@ -24,13 +25,18 @@ const tracer = trace.getTracer('test');
 
 class StubEvents implements Events {
   constructor(
-    private readonly onLoadFrom: () => Promise<StoredEvent[]> = () => Promise.resolve([]),
+    private readonly stored: () => Promise<StoredEvent[]> = () => Promise.resolve([]),
     private readonly onHead: () => Promise<number> = () => Promise.resolve(0),
   ) {
   }
 
-  loadFrom(): Promise<StoredEvent[]> {
-    return this.onLoadFrom();
+  async at(position: number): Promise<StoredEvent> {
+    return (await this.stored())[position - 1];
+  }
+
+  async page(_eventTypes: string[], after: number): Promise<EventPage> {
+    const events = (await this.stored()).filter((event) => event.globalPosition > after);
+    return new EventPage(events, events.at(-1)?.globalPosition ?? after);
   }
 
   head(): Promise<number> {

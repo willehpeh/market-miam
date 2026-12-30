@@ -1,28 +1,26 @@
-import { Checkpoint, Checkpoints, DomainEvent, EventStore } from '@market-miam/event-sourcing';
+import { Checkpoints, DomainEvent, EventStore } from '@market-miam/event-sourcing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 export function checkpointsContract(
   implementationName: string,
   createSubject: () => {
     writer: EventStore;
-    checkpointNamed: (name: string) => Checkpoint;
     checkpoints: Checkpoints;
   },
 ): void {
   describe(`Checkpoints contract: ${implementationName}`, () => {
     let writer: EventStore;
-    let checkpointNamed: (name: string) => Checkpoint;
     let checkpoints: Checkpoints;
 
     beforeEach(() => {
-      ({ writer, checkpointNamed, checkpoints } = createSubject());
+      ({ writer, checkpoints } = createSubject());
     });
 
-    it('tells which subscriptions are behind the head of the log, from their stored checkpoints', async () => {
+    it('counts a subscription as behind until the checkpoint it hands out under that name reaches the last event', async () => {
       await writer.append('stream-1', [dummyEvent(), dummyEvent(), dummyEvent()], 0);
       const [, second, head] = await writer.load('stream-1');
-      await checkpointNamed('at-the-head').advance(0, head.globalPosition);
-      await checkpointNamed('part-way').advance(0, second.globalPosition);
+      await checkpoints.named('at-the-head').advance(0, head.globalPosition);
+      await checkpoints.named('part-way').advance(0, second.globalPosition);
 
       const progress = await checkpoints.progress();
 

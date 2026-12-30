@@ -58,7 +58,7 @@ export class OrderEndedEmail implements EmailWords {
       case 'withdrawn':
         return `${stall.name} ne peut plus prendre de paiement en ligne : votre demande pour ${day} est annulée.`;
       case 'released':
-        return `Votre banque a levé la réservation de votre carte : votre commande pour ${day} est annulée.`;
+        return `Votre banque a annulé la réservation du paiement : votre commande pour ${day} est annulée.`;
       case 'not-placed':
         return `${stall.name} n'a pas pu prendre votre demande pour ${day}. Sa page vous dit pourquoi.`;
       default:

@@ -170,7 +170,7 @@ describe('What runs inside a database transaction when an event is handled', () 
       },
     });
     const failedEvents = new SpyFailedEvents(unitOfWork);
-    const [setAside] = await store.loadFrom(0, 1);
+    const setAside = await store.at(1);
     await failedEvents.add({ processor: 'captures-payments', position: setAside.globalPosition, tries: 7, setAsideAt: '2026-12-28T09:00:00.000Z', error: { type: 'Error' } });
     const tries = Tries.upTo(7, { outages: new Outages(), clock: new DateClock() });
     const subscription = new ProcessorSubscription(store, processor, new InMemoryCheckpoint('captures-payments'), {

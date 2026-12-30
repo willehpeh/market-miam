@@ -6,6 +6,6 @@ export class EventLog {
   constructor(private readonly app: INestApplication) {}
 
   async ofType(type: string): Promise<StoredEvent[]> {
-    return (await this.app.get(Events).loadFrom(0, 100)).filter((event) => event.type === type);
+    return (await this.app.get(Events).page([type], 0, 100)).events;
   }
 }

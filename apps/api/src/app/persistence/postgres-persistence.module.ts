@@ -7,7 +7,6 @@ import {
   Outages,
   DataEncryptionKeyStore,
   FailedEvents,
-  PostgresCheckpoint,
   PostgresFailedEvents,
   PostgresCheckpoints,
   PostgresDataEncryptionKeyStore,
@@ -60,7 +59,6 @@ import {
   UncollectedOrdersStore,
 } from '@market-miam/ordering';
 import { PERSISTED_EVENTS } from '../event-sourcing/event-sourcing.module';
-import { CHECKPOINT_FACTORY } from '../event-sourcing/subscriptions';
 import { PollSchedule } from '../event-sourcing/poll-schedule';
 import { TracingPostgresNotifications } from '../event-sourcing/tracing/postgres-notifications';
 import { masterKeyring } from '../event-sourcing/master-keyring';
@@ -93,7 +91,7 @@ const pool = {
       // Client-side, so a hung query throws rather than never settling and taking the
       // subscription silently with it; a server-side statement_timeout would not, its
       // abort rides the same dead socket (ADR 0050). 10s is ~10x the slowest poll
-      // observed — a ceiling loadFrom's 100-row batching holds as the log grows.
+      // observed — a ceiling the page read's 100 positions hold as the log grows.
       query_timeout: 10_000,
       // Acquisition only, so it complements the above rather than replacing it; kept
       // under it so the two cannot stack into one long stall.
@@ -245,11 +243,6 @@ const views = [
     },
     { provide: PostgresUnitOfWork, useFactory: (p: Pool) => new PostgresUnitOfWork(p), inject: [Pool] },
     { provide: UnitOfWork, useExisting: PostgresUnitOfWork },
-    {
-      provide: CHECKPOINT_FACTORY,
-      useFactory: (uow: PostgresUnitOfWork) => (name: string) => new PostgresCheckpoint(uow, name),
-      inject: [PostgresUnitOfWork],
-    },
     { provide: FailedEvents, useFactory: (uow: PostgresUnitOfWork) => new PostgresFailedEvents(uow), inject: [PostgresUnitOfWork] },
     ...notifications,
     ...views,
@@ -261,7 +254,7 @@ const views = [
     MarketDayKeyStore,
     UnitOfWork,
     PollSchedule,
-    CHECKPOINT_FACTORY,
+    Checkpoints,
     FailedEvents,
     VendorStorefrontViews,
     VendorStorefrontViewStore,

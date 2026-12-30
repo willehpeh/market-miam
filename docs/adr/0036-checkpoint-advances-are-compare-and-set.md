@@ -95,3 +95,16 @@ Rejected:
 The fencing holds for both kinds. A projection's handler commits with the advance. A processor's outside calls run
 before, with no transaction, and are not fenced; the commands it answers are sent in the transaction of the advance,
 so a conflict rolls back everything they recorded.
+
+## Amendment (2026-12-30): the cursor reads pages of its consumer's event types
+
+`Events.loadFrom` is gone. The cursor asks `Events.page(eventTypes, after, limit)`: the events of its consumer's types
+among the next 100 positions, with the position the read reached. It advances to each event inside that event's
+handling, then to where the page read, and reads pages until one reads nothing further.
+
+- The run of other events before a handled one no longer has an advance of its own: a page does not say where each
+  run ends. When the handled event fails, the checkpoint stays before that run, which is read again and counts in the
+  lag until the event passes. Rejected: a page answering the position before each event.
+- A poll that found events makes one more read, which answers nothing; an idle poll still makes one. Rejected: a page
+  that says whether it was full, a third member for an index read of no rows.
+- The lookup of one event is `Events.at(position)`, which refuses an empty position with `NoEventAtPositionError`.
