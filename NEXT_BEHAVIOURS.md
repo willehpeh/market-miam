@@ -34,7 +34,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
 3. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); connecting Stripe from the vendor app
-   only after the swap (item 11), never before: a vendor has one payment account and cannot register again (ADR
+   only after the swap (item 10), never before: a vendor has one payment account and cannot register again (ADR
    0068), so a sandbox account would stay theirs; a walkthrough of the onboarding on a demo vendor first, if they
    want one (plan, R4); their storefront by then showing their name, what they sell, their contact details and their
    terms, which Stripe's live review reads (plan, R3)
@@ -49,24 +49,22 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 5. left from "demande" and the explanation of ordering (landed 2026-12-23), for the lawyer: whether the CGV themselves
     should say "demande" before acceptance, beyond the one defining sentence added to article 5
     (`docs/CGV-CLIENTS.md`)
-6. left from the events set aside (landed 2026-12-27), for the owner: the admin dashboard's section *Events set
-    aside* to see in production
-7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+6. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
     `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-8. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+7. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-9. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
+8. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
     storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
     responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
     as accounting records; a requester known by their order's link. For the owner, through *Open my Stripe* on a demo
     vendor: whether the Express Dashboard's screen shows a payment's email, which the policy says it may; the
     sandbox's charges on the vendor's account carry the email and the cardholder's name (read 2026-12-29)
-10. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+9. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
     made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
-11. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+10. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront.
