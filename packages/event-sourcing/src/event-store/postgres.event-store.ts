@@ -1,6 +1,7 @@
 import type { Pool } from 'pg';
 import { DomainEvent } from './domain-event';
 import { EventPage } from './event-page';
+import { NoEventAtPositionError } from './no-event-at-position.error';
 import { EventStore } from './event-store';
 import { Events } from './events';
 import { StoredEvent } from './stored-event';
@@ -56,6 +57,9 @@ export class PostgresEventStore implements EventStore, Events {
 
   async at(position: number): Promise<StoredEvent> {
     const { rows } = await this.unitOfWork.query<EventRow>('SELECT * FROM events WHERE global_position = $1', [position]);
+    if (rows.length === 0) {
+      throw new NoEventAtPositionError(position);
+    }
     return toStoredEvent(rows[0]);
   }
 

@@ -1,9 +1,7 @@
-import { DomainEvent, Events, EventStore } from '@market-miam/event-sourcing';
+import { DomainEvent, Events, EventStore, NoEventAtPositionError } from '@market-miam/event-sourcing';
 import { describe, it, beforeEach, expect } from 'vitest';
 
 const PAGE = 100;
-
-class NoEventAtPositionError extends Error {}
 
 export function eventsContract(
   implementationName: string,

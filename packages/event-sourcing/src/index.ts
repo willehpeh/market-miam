@@ -53,6 +53,7 @@ export { PostgresCheckpoint } from './subscriptions/postgres.checkpoint';
 export { PostgresCheckpoints } from './subscriptions/postgres.checkpoints';
 export { PostgresNotifications, ListenStatus } from './subscriptions/postgres.notifications';
 export { ConcurrencyError } from './event-store/concurrency.error';
+export { NoEventAtPositionError } from './event-store/no-event-at-position.error';
 export { CheckpointConflictError } from './subscriptions/checkpoint-conflict.error';
 export { LineageNotOpenError } from './lineage/lineage-not-open.error';
 export { InMemoryCheckpoint } from './subscriptions/in-memory.checkpoint';

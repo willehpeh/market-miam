@@ -8,6 +8,7 @@ import { Events } from './events';
 import { EventStore } from './event-store';
 import { StoredEvent } from './stored-event';
 import { EventStoreUnreachableError } from './event-store-unreachable.error';
+import { NoEventAtPositionError } from './no-event-at-position.error';
 
 export class InMemoryEventStore implements EventStore, Events {
 
@@ -95,8 +96,12 @@ export class InMemoryEventStore implements EventStore, Events {
     );
   }
 
-  at(position: number): Promise<StoredEvent> {
-    return this.read(() => this.log[position - 1]);
+  async at(position: number): Promise<StoredEvent> {
+    const found = await this.read(() => this.log.find(event => event.globalPosition === position));
+    if (!found) {
+      throw new NoEventAtPositionError(position);
+    }
+    return found;
   }
 
   page(eventTypes: string[], after: number, limit: number): Promise<EventPage> {
