@@ -149,7 +149,6 @@ export class FakeStripe {
   private readonly pages = new Map<string, FakePage>();
   private readonly paymentMethods = new Map<string, FakePaymentMethod>();
   private readonly refunds = new Map<string, FakeRefund>();
-  private readonly refundsByKey = new Map<string, FakeRefund>();
   private readonly disputes = new Map<string, FakeDispute>();
   private readonly eventDestinations = new Map<string, string[]>();
   private baseUrl = '';
@@ -601,7 +600,7 @@ export class FakeStripe {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'requires_capture') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           code: 'payment_intent_unexpected_state',
@@ -626,16 +625,15 @@ export class FakeStripe {
 
   private refund(form: URLSearchParams, key: string | string[] | undefined, account: string | string[] | undefined, res: ServerResponse): void {
     const paymentId = form.get('payment_intent') ?? '';
-    const replayed = typeof key === 'string' ? this.refundsByKey.get(key) : undefined;
-    if (replayed) {
-      return send(res, 200, this.refundAsReturned(replayed));
+    if (this.replays(key, res)) {
+      return;
     }
     const page = this.pageWithPayment(paymentId, account);
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', param: 'payment_intent', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'succeeded') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           message: `This uncaptured Charge was created by a PaymentIntent (${paymentId}). You must cancel the PaymentIntent to reverse the authorization instead of refunding the Charge directly.`,
@@ -643,18 +641,15 @@ export class FakeStripe {
       });
     }
     if ([...this.disputes.values()].some((dispute) => dispute.paymentIntent === paymentId)) {
-      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_disputed', message: `Charge ch_fake_${page.id} has been charged back; cannot issue a refund.` } });
+      return this.refuseToReplay(key, res, { error: { type: 'invalid_request_error', code: 'charge_disputed', message: `Charge ch_fake_${page.id} has been charged back; cannot issue a refund.` } });
     }
     const unrefunded = this.totalOf(page) - this.refundedOf(paymentId);
     if (unrefunded <= 0) {
-      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_already_refunded', message: `Charge ch_fake_${page.id} has already been refunded.` } });
+      return this.refuseToReplay(key, res, { error: { type: 'invalid_request_error', code: 'charge_already_refunded', message: `Charge ch_fake_${page.id} has already been refunded.` } });
     }
     const refund = { id: `re_fake_${this.refunds.size + 1}`, account: page.account, paymentIntent: paymentId, amount: Number(form.get('amount') ?? unrefunded), status: 'succeeded' };
     this.refunds.set(refund.id, refund);
-    if (typeof key === 'string') {
-      this.refundsByKey.set(key, refund);
-    }
-    send(res, 200, this.refundAsReturned(refund));
+    this.sendToReplay(key, res, this.refundAsReturned(refund));
     this.raiseOnAccount('v1.refund.created', refund.account, this.refundObject(refund.id));
   }
 
@@ -687,7 +682,7 @@ export class FakeStripe {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'requires_capture') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           code: 'payment_intent_unexpected_state',
@@ -707,6 +702,13 @@ export class FakeStripe {
       send(res, replied.status, replied.body);
     }
     return replied !== undefined;
+  }
+
+  private refuseToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
+    if (typeof key === 'string') {
+      this.replies.set(key, { status: 400, body });
+    }
+    send(res, 400, body);
   }
 
   private sendToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
