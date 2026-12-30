@@ -260,6 +260,23 @@ describe('LiveScreen', () => {
     expect(marketDays.availabilityChanges).toEqual([]);
   });
 
+  it('says of each dish how many waiting orders naming it would be refused, counting a format only with its own', async () => {
+    const page = await openOnATradingDay(
+      todaysOrders(
+        { orderId: 'order-14', number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS },
+        { orderId: 'order-15', number: 15, lines: [{ name: 'Bourguignon', quantity: 2, dishId: 'item-2' }, { name: 'Samoussas · 12 pièces', quantity: 1, dishId: 'item-1', variantId: 'twelve' }] },
+        { orderId: 'order-16', number: 16, state: 'accepted', acceptedAt: '11:45', lines: [{ name: 'Bourguignon', quantity: 1, dishId: 'item-2' }] },
+      ),
+    );
+    const [order] = within(page.newOrders()).getAllByRole('article');
+
+    page.refuse(order);
+
+    const [bourguignon, sixSamoussas] = page.ranOutChoices(order);
+    expect(bourguignon).toHaveAccessibleDescription(/\b2\b/);
+    expect(sixSamoussas).toHaveAccessibleDescription(/\b1\b/);
+  });
+
   it('puts an order just accepted under À préparer at once, offering there only to take it back', async () => {
     const page = await openOnATradingDay(todaysOrders({ number: 14 }));
 
