@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Email, Url } from '@market-miam/common';
 import {
   AcceptedTermsOfSale,
@@ -80,7 +81,7 @@ export class StripePayments implements Payments {
   async refund(accountId: PaymentAccountId, paymentId: PaymentId): Promise<void> {
     const response = await this.stripe.postForm('v1/refunds', {
       form: new StripeForm().with({ payment_intent: paymentId.value() }),
-      idempotencyKey: `refund-${paymentId.value()}`,
+      idempotencyKey: `refund-${paymentId.value()}-${randomUUID()}`,
       account: accountId.value(),
     });
     if (response.ok) {
