@@ -103,12 +103,21 @@ describe('StripePayments on FakeStripe', () => {
 
   it("fails a release Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
+    await payments.capture(ACCOUNT_ID, paymentId);
 
     await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
       name: 'ReleaseRefusedError',
       code: 'payment_intent_unexpected_state',
     });
+  });
+
+  it('counts a hold released outside the platform as released', async () => {
+    const paymentId = await aHeldPayment();
+    await api.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: 'by-hand', account: ACCOUNT });
+
+    await payments.release(ACCOUNT_ID, paymentId);
+
+    expect(stripe.releasedHoldsOn(ACCOUNT)).toEqual([paymentId.value()]);
   });
 
   it('refunds a payment when tried again after Stripe answered 500', async () => {
