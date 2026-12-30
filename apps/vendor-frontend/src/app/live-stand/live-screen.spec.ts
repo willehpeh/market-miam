@@ -8,7 +8,7 @@ import { CatalogueItemView } from '../catalogue/catalogue';
 import { catalogueItem } from '../catalogue/catalogue-item.builder';
 import { FakePaymentAccountFacade } from '../payment-account/fake.payment-account.facade';
 import { FakeOrdersFacade } from '../orders/fake.orders.facade';
-import { ListedOrderView } from '../orders/listed-order';
+import { ListedOrderLineView, ListedOrderView } from '../orders/listed-order';
 import { listedOrder } from '../orders/listed-order.builder';
 import { FakeOrderSound } from '../orders/fake.order-sound';
 import { FakeScreenWakeLock } from '../core/fake.screen-wake-lock';
@@ -28,6 +28,13 @@ const samoussas = (): CatalogueItemView =>
       { id: 'twelve', name: '12 pièces', description: '', price: 1100 },
     ],
   });
+
+type LineOfADish = ListedOrderLineView & { dishId: string; variantId?: string };
+
+const BOURGUIGNON_AND_SIX_SAMOUSSAS: LineOfADish[] = [
+  { name: 'Bourguignon', quantity: 1, dishId: 'item-2' },
+  { name: 'Samoussas · 6 pièces', quantity: 1, dishId: 'item-1', variantId: 'six' },
+];
 
 function arrived(view: MarketDayView): FakeMarketDayFacade {
   const marketDays = new FakeMarketDayFacade();
@@ -217,6 +224,16 @@ describe('LiveScreen', () => {
 
     expect(page.queryRefuseButton(order)).toBeInTheDocument();
     expect(page.queryAcceptButton(order)).toBeInTheDocument();
+  });
+
+  it('asks which of its dishes ran out when the vendor refuses an order, in place of the answers', async () => {
+    const page = await openOnATradingDay(todaysOrders({ number: 14, lines: BOURGUIGNON_AND_SIX_SAMOUSSAS }));
+    const order = within(page.newOrders()).getByRole('article');
+
+    page.refuse(order);
+
+    expect(page.ranOutChoices(order)).toHaveLength(2);
+    expect(page.queryAcceptButton(order)).toBeNull();
   });
 
   it('puts an order just accepted under À préparer at once, offering there only to take it back', async () => {
