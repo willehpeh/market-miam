@@ -99,7 +99,7 @@ No account takes live payments before the vendor's CGV page and the customers' p
    "already done" is told by reading the payment's status, not by the code. Six captures at once under six keys, six
    refunds and six releases the same, three payments: one passed each time and five were refused, one capture and one
    refund made. Decided 2026-12-30: a new key for each try, the payment's ID then a random part. Before the first
-   live account
+   live account; in progress, `docs/RETRY-KEYS-SPECS.md`
 8. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
