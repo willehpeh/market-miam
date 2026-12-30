@@ -7,7 +7,7 @@ import { OrderClosedError, OrderClosure } from './order-closed.error';
 import { OrderAlreadyAcceptedError } from './order-already-accepted.error';
 import { OrderNotPaidError } from './order-not-paid.error';
 import { OrderEnding } from './order-ending';
-import { OrderContents, OrderForCustomer, OrderProgress } from './order-for-customer';
+import { OrderContents, OrderForCustomer, OrderProgress, RanOut } from './order-for-customer';
 import { OrderBookChildEntity } from './order-book-child-entity';
 import { OrderId } from './order-id';
 import { Collected } from './order-state';
@@ -42,6 +42,7 @@ export type PlacedOrderEvent =
 export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
   private _accepted = false;
   private _closure?: OrderClosure;
+  private _ranOut?: RanOut;
   private _code?: string;
   private _collected?: Collected;
   private _notCollected = false;
@@ -251,8 +252,11 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
         this._accepted = true;
         break;
       case 'OrderRefused':
+        this._closure = 'refused';
+        break;
       case 'OrderRefusedForSoldOutDish':
         this._closure = 'refused';
+        this._ranOut = { name: event.payload.soldOut.name, variant: event.payload.soldOut.variant };
         break;
       case 'OrderCancelled':
         this._closure = 'cancelled';
@@ -324,6 +328,9 @@ export class PlacedOrder implements CheckedOutOrder, OrderBookChildEntity {
   }
 
   private progressAt(at: Instant): OrderProgress {
+    if (this._ranOut) {
+      return { state: 'refused', soldOut: this._ranOut };
+    }
     const closure = this._closure ?? this._ending;
     if (closure) {
       return { state: closure };
