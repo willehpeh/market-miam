@@ -1,6 +1,6 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, SoldOut, SoldOutDish, VendorMarketDay } from '@market-miam/ordering';
+import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, OrderLine, SoldOut, SoldOutDish, SoldOutSnapshot, VariantId, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import {
   dayClosedByHand,
@@ -18,6 +18,21 @@ import {
   paymentCapturedByHand,
   paymentTaken,
 } from '../order-events';
+
+class SoldOutVariant implements SoldOut {
+  constructor(
+    readonly dish: DishId,
+    readonly variant: VariantId,
+  ) {}
+
+  isOn(line: OrderLine): boolean {
+    return line === undefined;
+  }
+
+  namedOn(line: OrderLine): SoldOutSnapshot {
+    return line.dish();
+  }
+}
 
 describe('Refuse Orders For Sold Out Dish', () => {
   let store: InMemoryEventStore;
@@ -85,5 +100,30 @@ describe('Refuse Orders For Sold Out Dish', () => {
     await soldOutAt('dish-id', soldOut);
 
     expect(store.newEvents()).toEqual([]);
+  });
+
+  it('refuses the order with the format that ran out, and leaves another customer’s order with another format of the same dish', async () => {
+    given(
+      orderPlaced(),
+      orderPlaced({
+        orderId: 'second-order-id',
+        paymentId: 'pi_test_2',
+        number: 2,
+        customerEmail: 'second-customer@example.test',
+        lines: [{ dishId: 'another-dish-id', variantId: 'large-id', name: 'Another dish', variant: 'Large', quantity: 1, unitPrice: 1400 }],
+      }),
+    );
+
+    await refuseFor(new SoldOutVariant(new DishId('another-dish-id'), new VariantId('small-id')), '2026-11-21T11:45:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({
+        type: 'OrderRefusedForSoldOutDish',
+        payload: expect.objectContaining({
+          orderId: 'order-id',
+          soldOut: { dishId: 'another-dish-id', variantId: 'small-id', name: 'Another dish', variant: 'Small' },
+        }),
+      }),
+    ]);
   });
 });
