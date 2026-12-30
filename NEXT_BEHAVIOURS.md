@@ -96,7 +96,10 @@ No account takes live payments before the vendor's CGV page and the customers' p
    try is safe by the payment's state (sandbox, 2026-12-30): a second capture, release or refund under a new key is
    refused and nothing is done twice. The second refund answers `charge_already_refunded`; the second capture and the
    second release both answer `payment_intent_unexpected_state`, the code of a capture on a released payment too, so
-   "already done" is told by reading the payment's status, not by the code. Before the first live account
+   "already done" is told by reading the payment's status, not by the code. Six captures at once under six keys, six
+   refunds and six releases the same, three payments: one passed each time and five were refused, one capture and one
+   refund made. Decided 2026-12-30: a new key for each try, the payment's ID then a random part. Before the first
+   live account
 8. a vendor's Stripe account closed, or no longer the platform's, recorded as a fact: the storefront stops taking
     orders that can never be paid and the vendor app says so, with its opposite when access returns. First, in the
     sandbox: telling a closed account's `403 forbidden` from a platform key that may not read accounts, or one lost
@@ -308,7 +311,9 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 * the rate limit counting IPv6 visitors by their /64 — when `api.marketmiam.fr` gets an IPv6 address; its counts
   shared — when the api runs a second instance
 * refunds started from the vendor app, with a reason from a short list told to the customer — when the pilot shows
-  vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14)
+  vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14). A refund in part keeps one
+  idempotency key for the vendor's request, not a key for each try: Stripe refuses a second refund in full, and
+  takes a second one in part (2026-12-30)
 * an early fraud warning recorded, telling the vendor not to hand over an order not yet collected — when the pilot
   sees one on the day of the sale
 * the vendor told of a refund that failed — when the pilot sees one
