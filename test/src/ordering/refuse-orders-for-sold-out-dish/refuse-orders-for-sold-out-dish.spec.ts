@@ -1,30 +1,8 @@
 import { Instant } from '@market-miam/common';
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { DishId, OrderBooks, VendorMarketDay } from '@market-miam/ordering';
+import { DishId, OrderBooks, RefuseOrdersForSoldOutDish, RefuseOrdersForSoldOutDishHandler, VendorMarketDay } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
-import { orderBookStream, orderPlaced, orderRefusedByClosing } from '../order-events';
-
-class RefuseOrdersForSoldOutDish {
-  constructor(
-    readonly day: VendorMarketDay,
-    readonly dish: DishId,
-    readonly soldOutAt: Instant,
-  ) {}
-}
-
-class RefuseOrdersForSoldOutDishHandler {
-  constructor(readonly orderBooks: OrderBooks) {}
-
-  execute(command: RefuseOrdersForSoldOutDish): Promise<void> {
-    return Promise.resolve(void command);
-  }
-}
-
-const orderRefusedForSoldOutDish = (overrides: { orderId?: string; paymentId?: string; refusedAt?: string } = {}): DomainEvent => ({
-  type: 'OrderRefusedForSoldOutDish',
-  payload: orderRefusedByClosing(overrides).payload,
-  version: 1,
-});
+import { orderBookStream, orderPlaced, orderRefusedForSoldOutDish } from '../order-events';
 
 describe('Refuse Orders For Sold Out Dish', () => {
   let store: InMemoryEventStore;
@@ -60,6 +38,16 @@ describe('Refuse Orders For Sold Out Dish', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderRefusedForSoldOutDish({ refusedAt: '2026-11-21T11:45:00.000Z' }) }),
+    ]);
+  });
+
+  it('names the dish that ran out', async () => {
+    given(orderPlaced());
+
+    await soldOutAt('dish-id', '2026-11-21T11:45:00.000Z');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ payload: expect.objectContaining({ soldOut: { dishId: 'dish-id', name: 'Dish' } }) }),
     ]);
   });
 });
