@@ -3,7 +3,7 @@ import { EventPage } from '../event-store/event-page';
 import { Events } from '../event-store/events';
 import { StoredEvent } from '../event-store/stored-event';
 
-const BATCH_SIZE = 100;
+const PAGE_SIZE = 100;
 
 export type AdvanceCheckpoint = () => Promise<void>;
 export type Deliver = (event: StoredEvent, advance: AdvanceCheckpoint) => Promise<void>;
@@ -17,14 +17,14 @@ export class EventStoreCursor {
   // The advance handed over is compare-and-set from the position this loop last saw
   // (ADR 0036): if a concurrent writer — another instance, or a rebuild's
   // reset — moved the checkpoint since, the conflict aborts the delivery,
-  // this batch's remaining (possibly stale) events never land, and the retry
+  // this page's remaining (possibly stale) events never land, and the retry
   // re-reads the checkpoint wherever it actually is.
   async deliverEach(eventTypes: string[], deliver: Deliver): Promise<void> {
     let from: number;
     let page: EventPage;
     do {
       from = await this.checkpoint.read();
-      page = await this.events.page(eventTypes, from, BATCH_SIZE);
+      page = await this.events.page(eventTypes, from, PAGE_SIZE);
       let checkpointed = from;
       for (const event of page.events) {
         const seen = checkpointed;
@@ -32,7 +32,7 @@ export class EventStoreCursor {
         checkpointed = event.globalPosition;
       }
       await this.pass(checkpointed, page.readTo);
-    } while (page.readTo > from);
+    } while (page.readBeyond(from));
   }
 
   rewind(): Promise<void> {

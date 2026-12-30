@@ -1,20 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { subscriptionContract } from './subscription.contract';
+import { asProjection } from './as-projection';
 import { FakeEventHandler } from './fake-event-handler';
 import {
-  EventHandler,
   InMemoryCheckpoint,
   InMemoryEventStore,
   ProjectionSubscription,
 } from '@market-miam/event-sourcing';
-import { Projection } from '@market-miam/event-sourcing';
 import { answeringNoCommands, processorSubscription } from '../processor-subscription';
-
-const asProjection = (handler: EventHandler): Projection => ({
-  eventTypes: () => handler.eventTypes(),
-  handle: (event) => handler.handle(event),
-  reset: () => Promise.resolve(),
-});
 
 subscriptionContract('ProcessorSubscription', () => {
   const store = new InMemoryEventStore();

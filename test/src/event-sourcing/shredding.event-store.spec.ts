@@ -16,6 +16,7 @@ import {
   SubjectKeys,
   KeyName,
 } from '@market-miam/event-sourcing';
+import { tamperWithTheEmailOf } from './tampering';
 
 const vendorPersonalData: PersonalDataFields = { VendorRegistered: ['email'] };
 const v1 = { vendorId: 'v1' };
@@ -32,14 +33,6 @@ const registered = (email: unknown): DomainEvent => ({
 });
 
 const marketOpened: DomainEvent = { type: 'MarketOpened', payload: { marketId: 'market-1' }, version: 1 };
-
-async function tamperWithTheEmailOf(streamId: string, inner: InMemoryEventStore): Promise<void> {
-  const [stored] = await inner.load(streamId);
-  const [, , iv, tag, ciphertext] = (stored.payload['email'] as string).split(':');
-  const bytes = Buffer.from(ciphertext, 'base64');
-  bytes[0] ^= 0xff;
-  stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
-}
 
 describe('ShreddingEventStore', () => {
   it('encrypts registered PII fields at rest and decrypts them on load', async () => {
@@ -436,11 +429,7 @@ describe('ShreddingEventStore', () => {
     const { store, inner } = shreddingOver();
     await store.append('vendor-v1', [registered('vendor@example.com')], 0, v1);
 
-    const [stored] = await inner.load('vendor-v1');
-    const [, , iv, tag, ct] = (stored.payload['email'] as string).split(':');
-    const bytes = Buffer.from(ct, 'base64');
-    bytes[0] ^= 0xff;
-    stored.payload['email'] = `enc:v2:${iv}:${tag}:${bytes.toString('base64')}`;
+    await tamperWithTheEmailOf('vendor-v1', inner);
 
     await expect(store.load('vendor-v1')).rejects.toThrow(PersonalDataAuthenticationError);
   });

@@ -5,4 +5,8 @@ export class EventPage {
     readonly events: StoredEvent[],
     readonly readTo: number,
   ) {}
+
+  readBeyond(position: number): boolean {
+    return this.readTo > position;
+  }
 }
