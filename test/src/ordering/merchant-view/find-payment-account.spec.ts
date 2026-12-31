@@ -1,3 +1,4 @@
+import { EmptyValueError } from '@market-miam/common';
 import { FindPaymentAccount, FindPaymentAccountHandler, InMemoryMerchantViews } from '@market-miam/ordering';
 
 describe('FindPaymentAccount', () => {
@@ -35,5 +36,9 @@ describe('FindPaymentAccount', () => {
     await views.disable('vendor-id');
 
     expect(await handler.execute(new FindPaymentAccount('vendor-id'))).toEqual({ canTakePayments: false, registration: 'confirmed', awaitingDetails: true });
+  });
+
+  it('refuses a vendor with no ID', async () => {
+    await expect(handler.execute(new FindPaymentAccount(''))).rejects.toThrow(EmptyValueError);
   });
 });
