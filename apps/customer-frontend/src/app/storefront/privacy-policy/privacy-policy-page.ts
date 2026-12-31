@@ -15,7 +15,7 @@ import { StorefrontFacade } from '../storefront.facade';
 
         <article class="legal max-w-2xl space-y-3 px-5 py-6 text-ink-soft lg:px-8 lg:py-10">
           <h1 class="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Politique de confidentialité</h1>
-          <p class="text-sm italic">Version du 28 décembre 2026. Texte provisoire, en attente de relecture juridique.</p>
+          <p class="text-sm italic">Version du 31 décembre 2026. Texte provisoire, en attente de relecture juridique.</p>
           <p>
             Cette page dit ce que deviennent vos données quand vous consultez la vitrine de {{ stall }} et quand vous y
             commandez.
@@ -101,16 +101,17 @@ import { StorefrontFacade } from '../storefront.facade';
             ne vous sont demandés par la vitrine.
           </p>
           <p>
-            Les informations de votre carte bancaire sont saisies sur la page de Stripe et n'arrivent jamais chez Market
-            Miam ni chez le traiteur : aucun des deux ne voit son numéro.
+            Les informations de votre carte bancaire sont saisies sur la page de Stripe, qui vous demande aussi le nom du
+            titulaire de la carte. Le numéro de la carte n'arrive jamais chez Market Miam ni chez le traiteur : aucun
+            des deux ne le voit.
           </p>
           <p>Vos données ne sont ni vendues, ni utilisées pour de la publicité ou de la prospection.</p>
 
           <h2>Qui reçoit vos données</h2>
           <p>
             <strong class="text-ink">Le traiteur</strong> voit votre prénom et votre commande, pour la préparer et vous
-            la remettre. Market Miam ne lui transmet pas votre adresse mail ; son espace Stripe, où figurent ses
-            paiements, peut la lui montrer.
+            la remettre. Market Miam ne lui transmet pas votre adresse mail ; mais dans son espace Stripe, où figurent ses
+            paiements, il voit pour chacun votre adresse mail et le nom du titulaire de la carte.
           </p>
           <p>Ces prestataires interviennent :</p>
           <div class="overflow-x-auto">
@@ -189,7 +190,7 @@ import { StorefrontFacade } from '../storefront.facade';
                   <td>10 ans, durée de conservation des pièces comptables (article L123-22 du code de commerce)</td>
                 </tr>
                 <tr>
-                  <td>Ce que Stripe détient : votre adresse mail, le paiement, votre prénom</td>
+                  <td>Ce que Stripe détient : votre adresse mail, le nom du titulaire de la carte, le paiement, votre prénom</td>
                   <td>Les durées que Stripe fixe pour respecter ses propres obligations ; Market Miam ne peut pas les y effacer</td>
                 </tr>
                 <tr>
