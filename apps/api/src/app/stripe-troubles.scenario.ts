@@ -35,6 +35,7 @@ const customers = {
   Zoé: { email: 'zoe@example.test', address: '203.0.113.6', basket: [{ dishId: 'far', quantity: 3 }] },
   Nina: { email: 'nina@example.test', address: '203.0.113.7', basket: [{ dishId: 'blanquette', quantity: 1 }] },
   Max: { email: 'max@example.test', address: '203.0.113.8', basket: [{ dishId: 'far', quantity: 1 }] },
+  Anna: { email: 'anna@example.test', address: '203.0.113.11', basket: [{ dishId: 'far', quantity: 2 }] },
 };
 
 type CustomerName = keyof typeof customers;
@@ -77,7 +78,7 @@ describe('A market day’s troubles with Stripe', () => {
     await production?.stop();
   });
 
-  it('takes eight orders, four of them accepted and paid, each with its code', async () => {
+  it('takes nine orders, four of them accepted and paid, each with its code', async () => {
     for (const name of names) {
       const shopper = new Shopper(production, name, customers[name].email, customers[name].address);
       paymentIds[name] = `pi_fake_${(await shopper.checksOut(vendor, antony.id, customers[name].basket)).value()}`;
@@ -192,6 +193,14 @@ describe('A market day’s troubles with Stripe', () => {
     expect(await listedAs('Nina', 'paid')).toBe('paid');
   });
 
+  it('takes the payment of an accepted order, though Stripe answered 500 to its capture once', async () => {
+    stripe.failTheNextCall();
+
+    await vendor.api.acceptOrder(antony.id, orderOf('Anna')).expect(204);
+
+    expect(await listedAs('Anna', 'paid')).toBe('paid');
+  });
+
   it('withdraws the order awaiting an answer once Stripe restricts the vendor’s card payments, releasing its hold, checkout then refused', async () => {
     stripe.restrictCardPayments(vendor.accountId);
 
@@ -213,6 +222,7 @@ describe('A market day’s troubles with Stripe', () => {
       Zoé: 'released',
       Nina: 'paid',
       Max: 'withdrawn',
+      Anna: 'paid',
     });
   });
 });

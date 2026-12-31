@@ -1,6 +1,8 @@
 import { Attributes, trace } from '@opentelemetry/api';
 
-type StripeAnswer = { error: { code?: string; message: string } };
+type StripeAnswer = { error: { code?: string; message: string; payment_intent?: { status: string } } };
+
+const PAYMENT_IN_ANOTHER_STATE = 'payment_intent_unexpected_state';
 
 const tracer = trace.getTracer('stripe');
 
@@ -16,6 +18,10 @@ export class StripeRefusal {
 
   hasCode(...codes: string[]): boolean {
     return codes.includes(this.answer.error.code ?? '');
+  }
+
+  foundThePayment(status: string): boolean {
+    return this.hasCode(PAYMENT_IN_ANOTHER_STATE) && this.answer.error.payment_intent?.status === status;
   }
 
   asError(refusal: (code?: string) => Error): Error {

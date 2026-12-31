@@ -108,4 +108,12 @@ describe('One vendor’s failing event at a market', () => {
     expect(await setAside()).toEqual([]);
     expect((await health().expect(200)).body).toMatchObject({ status: 'ok' });
   });
+
+  it('sets aside the notice that Rose’s account is closed at Stripe, under the name that says so', async () => {
+    stripe.closeAccount(roses.accountId);
+
+    expect(await eventually(setAside, (events) => events.length === 1, A_MINUTE_OF_TRIES_AND_MORE)).toMatchObject([
+      { processor: 'checks-payment-accounts', tries: 7, error: { type: 'AccountClosedAtStripeError' }, eventType: 'PaymentAccountUpdateDetected' },
+    ]);
+  });
 });

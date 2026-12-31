@@ -82,9 +82,28 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
+  it('captures a payment when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.failTheNextCall();
+    await expect(payments.capture(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.capture(ACCOUNT_ID, paymentId);
+
+    expect(stripe.capturedPayments()).toEqual([paymentId.value()]);
+  });
+
+  it('counts a payment captured outside the platform, or under another key, as captured', async () => {
+    const paymentId = await aHeldPayment();
+    await api.postForm(`v1/payment_intents/${paymentId.value()}/capture`, { form: new StripeForm(), idempotencyKey: 'by-hand', account: ACCOUNT });
+
+    await payments.capture(ACCOUNT_ID, paymentId);
+
+    expect(stripe.capturedPayments()).toEqual([paymentId.value()]);
+  });
+
   it("fails a release Stripe refuses, naming Stripe's code", async () => {
     const paymentId = await aHeldPayment();
-    stripe.expireHold(paymentId.value());
+    await payments.capture(ACCOUNT_ID, paymentId);
 
     await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
       name: 'ReleaseRefusedError',
@@ -92,14 +111,54 @@ describe('StripePayments on FakeStripe', () => {
     });
   });
 
-  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
+  it('releases a hold when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    stripe.failTheNextCall();
+    await expect(payments.release(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.release(ACCOUNT_ID, paymentId);
+
+    expect(stripe.releasedHoldsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it('counts a hold released outside the platform as released', async () => {
+    const paymentId = await aHeldPayment();
+    await api.postForm(`v1/payment_intents/${paymentId.value()}/cancel`, { form: new StripeForm(), idempotencyKey: 'by-hand', account: ACCOUNT });
+
+    await payments.release(ACCOUNT_ID, paymentId);
+
+    expect(stripe.releasedHoldsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it('refunds a payment when tried again after Stripe answered 500', async () => {
+    const paymentId = await aHeldPayment();
+    await payments.capture(ACCOUNT_ID, paymentId);
+    stripe.failTheNextCall();
+    await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toThrow(PaymentsUnreachableError);
+
+    await payments.refund(ACCOUNT_ID, paymentId);
+
+    expect(stripe.refundsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it('counts a payment refunded in full outside the platform as refunded', async () => {
     const paymentId = await aHeldPayment();
     await payments.capture(ACCOUNT_ID, paymentId);
     await api.postForm('v1/refunds', { form: new StripeForm().with({ payment_intent: paymentId.value() }), idempotencyKey: 'by-hand', account: ACCOUNT });
 
+    await payments.refund(ACCOUNT_ID, paymentId);
+
+    expect(stripe.refundsOn(ACCOUNT)).toEqual([paymentId.value()]);
+  });
+
+  it("fails a refund Stripe refuses, naming Stripe's code", async () => {
+    const checkoutId = await new StripeCustomer(baseUrl, 'sk_test_fake', ACCOUNT, 'marie@example.test').paysThenDisputes(await payments.startCheckout(ACCOUNT_ID, aCheckout()));
+    const { paymentId } = (await payments.completedCheckout(ACCOUNT_ID, checkoutId)).order;
+    await payments.capture(ACCOUNT_ID, paymentId);
+
     await expect(payments.refund(ACCOUNT_ID, paymentId)).rejects.toMatchObject({
       name: 'RefundRefusedError',
-      code: 'charge_already_refunded',
+      code: 'charge_disputed',
     });
   });
 

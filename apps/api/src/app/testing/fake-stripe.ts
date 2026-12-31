@@ -28,6 +28,7 @@ export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
   onboarded?: boolean;
+  closed?: boolean;
   informationDueBy?: string;
   businessUrl?: string;
   productDescription?: string;
@@ -149,7 +150,6 @@ export class FakeStripe {
   private readonly pages = new Map<string, FakePage>();
   private readonly paymentMethods = new Map<string, FakePaymentMethod>();
   private readonly refunds = new Map<string, FakeRefund>();
-  private readonly refundsByKey = new Map<string, FakeRefund>();
   private readonly disputes = new Map<string, FakeDispute>();
   private readonly eventDestinations = new Map<string, string[]>();
   private baseUrl = '';
@@ -158,6 +158,7 @@ export class FakeStripe {
   private server!: Server;
   private readonly usedTokens = new Set<string>();
   private readonly replies = new Map<string, { status: number; body: unknown }>();
+  private failingTheNextCall = false;
   private lastToken = 0;
   private everyCallAnswered?: number;
   private keyLacksPermission = false;
@@ -206,6 +207,14 @@ export class FakeStripe {
     if (account) {
       account.onboarded = true;
       this.raiseOnPlatform('v2.core.account[configuration.merchant].capability_status_updated', this.accountObject(accountId));
+    }
+  }
+
+  closeAccount(accountId: string): void {
+    const account = this.accounts.find((each) => each.id === accountId);
+    if (account) {
+      account.closed = true;
+      this.raiseOnPlatform('v2.core.account.closed', this.accountObject(accountId));
     }
   }
 
@@ -259,6 +268,10 @@ export class FakeStripe {
 
   expireToken(token: string): void {
     this.expiredTokens.add(token);
+  }
+
+  failTheNextCall(): void {
+    this.failingTheNextCall = true;
   }
 
   expireHold(paymentId: string): void {
@@ -345,6 +358,9 @@ export class FakeStripe {
   }
 
   private asReturned(account: FakeStripeAccount, include: string[]): object {
+    if (account.closed) {
+      return { id: account.id, object: 'v2.core.account', closed: true, metadata: null, configuration: null, requirements: null };
+    }
     const cardPayments = account.onboarded
       ? { status: 'active', status_details: [] }
       : { status: 'restricted', status_details: [{ code: 'requirements_past_due', resolution: 'provide_info' }] };
@@ -352,6 +368,7 @@ export class FakeStripe {
       id: account.id,
       metadata: account.metadata,
       object: 'v2.core.account',
+      closed: false,
       configuration: include.includes('configuration.merchant') ? { merchant: { capabilities: { card_payments: cardPayments } } } : null,
       requirements: include.includes('requirements') ? this.requirementsOf(account) : null,
     };
@@ -593,7 +610,7 @@ export class FakeStripe {
   }
 
   private capture(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
-    if (this.replays(key, res)) {
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
       return;
     }
     const page = this.pageWithPayment(paymentId, account);
@@ -601,7 +618,7 @@ export class FakeStripe {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'requires_capture') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           code: 'payment_intent_unexpected_state',
@@ -626,16 +643,15 @@ export class FakeStripe {
 
   private refund(form: URLSearchParams, key: string | string[] | undefined, account: string | string[] | undefined, res: ServerResponse): void {
     const paymentId = form.get('payment_intent') ?? '';
-    const replayed = typeof key === 'string' ? this.refundsByKey.get(key) : undefined;
-    if (replayed) {
-      return send(res, 200, this.refundAsReturned(replayed));
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
+      return;
     }
     const page = this.pageWithPayment(paymentId, account);
     if (!page) {
       return send(res, 404, { error: { code: 'resource_missing', param: 'payment_intent', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'succeeded') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           message: `This uncaptured Charge was created by a PaymentIntent (${paymentId}). You must cancel the PaymentIntent to reverse the authorization instead of refunding the Charge directly.`,
@@ -643,18 +659,15 @@ export class FakeStripe {
       });
     }
     if ([...this.disputes.values()].some((dispute) => dispute.paymentIntent === paymentId)) {
-      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_disputed', message: `Charge ch_fake_${page.id} has been charged back; cannot issue a refund.` } });
+      return this.refuseToReplay(key, res, { error: { type: 'invalid_request_error', code: 'charge_disputed', message: `Charge ch_fake_${page.id} has been charged back; cannot issue a refund.` } });
     }
     const unrefunded = this.totalOf(page) - this.refundedOf(paymentId);
     if (unrefunded <= 0) {
-      return send(res, 400, { error: { type: 'invalid_request_error', code: 'charge_already_refunded', message: `Charge ch_fake_${page.id} has already been refunded.` } });
+      return this.refuseToReplay(key, res, { error: { type: 'invalid_request_error', code: 'charge_already_refunded', message: `Charge ch_fake_${page.id} has already been refunded.` } });
     }
     const refund = { id: `re_fake_${this.refunds.size + 1}`, account: page.account, paymentIntent: paymentId, amount: Number(form.get('amount') ?? unrefunded), status: 'succeeded' };
     this.refunds.set(refund.id, refund);
-    if (typeof key === 'string') {
-      this.refundsByKey.set(key, refund);
-    }
-    send(res, 200, this.refundAsReturned(refund));
+    this.sendToReplay(key, res, this.refundAsReturned(refund));
     this.raiseOnAccount('v1.refund.created', refund.account, this.refundObject(refund.id));
   }
 
@@ -679,7 +692,7 @@ export class FakeStripe {
   }
 
   private cancel(paymentId: string, account: string | string[] | undefined, key: string | string[] | undefined, res: ServerResponse): void {
-    if (this.replays(key, res)) {
+    if (this.replays(key, res) || this.failsThisCall(key, res)) {
       return;
     }
     const page = this.pageWithPayment(paymentId, account);
@@ -687,7 +700,7 @@ export class FakeStripe {
       return send(res, 404, { error: { code: 'resource_missing', message: `No such payment_intent: '${paymentId}'` } });
     }
     if (page.paymentStatus !== 'requires_capture') {
-      return send(res, 400, {
+      return this.refuseToReplay(key, res, {
         error: {
           type: 'invalid_request_error',
           code: 'payment_intent_unexpected_state',
@@ -707,6 +720,26 @@ export class FakeStripe {
       send(res, replied.status, replied.body);
     }
     return replied !== undefined;
+  }
+
+  private failsThisCall(key: string | string[] | undefined, res: ServerResponse): boolean {
+    if (!this.failingTheNextCall) {
+      return false;
+    }
+    this.failingTheNextCall = false;
+    const body = { error: { type: 'api_error', message: 'An unknown error occurred.' } };
+    if (typeof key === 'string') {
+      this.replies.set(key, { status: 500, body });
+    }
+    send(res, 500, body);
+    return true;
+  }
+
+  private refuseToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {
+    if (typeof key === 'string') {
+      this.replies.set(key, { status: 400, body });
+    }
+    send(res, 400, body);
   }
 
   private sendToReplay(key: string | string[] | undefined, res: ServerResponse, body: unknown): void {

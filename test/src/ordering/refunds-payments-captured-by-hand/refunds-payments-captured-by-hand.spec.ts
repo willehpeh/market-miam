@@ -1,5 +1,5 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
-import { InMemoryPayments, PaymentsUnreachableError, RefundsPaymentsCapturedByHand } from '@market-miam/ordering';
+import { InMemoryPayments, PaymentAccountId, PaymentId, PaymentsUnreachableError, RefundsPaymentsCapturedByHand } from '@market-miam/ordering';
 import { orderBookStream, orderPlaced, paymentCapturedByHand } from '../order-events';
 import { TestCompletedCheckout } from '../place-order/test-data';
 import { processorSubscription } from '../../processor-subscription';
@@ -9,10 +9,11 @@ describe('Refunds Payments Captured By Hand', () => {
   let payments: InMemoryPayments;
   let subscription: ProcessorSubscription;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     store = new InMemoryEventStore();
     payments = new InMemoryPayments();
     payments.complete('cs_test_1', TestCompletedCheckout.valid());
+    await payments.capture(new PaymentAccountId('acct_test_1'), new PaymentId('pi_test_1'));
     subscription = processorSubscription(
       store,
       new RefundsPaymentsCapturedByHand(payments),
