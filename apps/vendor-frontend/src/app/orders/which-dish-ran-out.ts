@@ -3,6 +3,7 @@ import { MarketDayFacade } from '../market-days/market-day.facade';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
 import { RanOutChoice, ranOutChoicesAmong } from './ran-out-choice';
+import { WaitingOrders } from './waiting-orders';
 
 @Component({
   selector: 'mm-which-dish-ran-out',
@@ -32,12 +33,10 @@ export class WhichDishRanOut {
 
   protected readonly dishes = computed(() => ranOutChoicesAmong(this.order().lines()));
 
-  private readonly waiting = computed(() =>
-    this.orders.today(this.marketId())().map((view) => new ListedOrder(view)).filter((order) => order.isToAnswer()),
-  );
+  private readonly waiting = computed(() => new WaitingOrders(this.orders.today(this.marketId())()));
 
   protected waitingFor(dish: RanOutChoice): number {
-    return this.waiting().filter((order) => order.asksFor(dish.choice())).length;
+    return this.waiting().askingFor(dish.choice());
   }
 
   protected describing(index: number): string {

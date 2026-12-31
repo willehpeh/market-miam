@@ -1,5 +1,6 @@
 import { formatTime } from '../core/french-date';
 import { Euros } from '../core/euros';
+import { Choice } from '../market-days/offering';
 
 export interface ListedOrderLineView {
   name: string;
@@ -43,7 +44,7 @@ export class ListedOrder {
     return this.view.lines;
   }
 
-  asksFor({ dishId, variantId }: { dishId: string; variantId?: string }): boolean {
+  asksFor({ dishId, variantId }: Choice): boolean {
     return this.view.lines.some((line) => line.dishId === dishId && (variantId === undefined || line.variantId === variantId));
   }
 

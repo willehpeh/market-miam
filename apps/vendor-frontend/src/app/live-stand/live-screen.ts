@@ -14,7 +14,7 @@ import { Offering } from '../market-days/offering';
 import { PaymentAccountFacade } from '../payment-account/payment-account.facade';
 import { PaymentsBlocked } from '../payment-account/payments-blocked';
 import { OrdersFacade } from '../orders/orders.facade';
-import { ListedOrder } from '../orders/listed-order';
+import { WaitingOrders } from '../orders/waiting-orders';
 import { TodaysOrders } from '../orders/todays-orders';
 import { CodeKeypad } from '../orders/code-keypad';
 import { OrdersInHand } from '../orders/orders-in-hand';
@@ -267,7 +267,7 @@ export class LiveScreen {
   readonly today = computed(() => (this.occurrence()?.isToday() ? this.occurrence() : undefined));
 
   private readonly todaysOrders = this.orders.today(this.marketId);
-  private readonly ordersToAnswer = computed(() => this.todaysOrders().map((view) => new ListedOrder(view)).filter((order) => order.isToAnswer()));
+  private readonly waitingOrders = computed(() => new WaitingOrders(this.todaysOrders()));
   private readonly listsOrders = computed(() => this.todaysOrders().length > 0);
   protected readonly ordersInHand = computed(() => OrdersInHand.of(this.todaysOrders()));
   protected readonly closeLabel = computed(() => (this.today()?.isTrading() ? 'Fermer le stand' : 'Je ne peux pas venir aujourd\'hui'));
@@ -349,7 +349,7 @@ export class LiveScreen {
   }
 
   protected waitingFor(item: Offering): number {
-    return this.ordersToAnswer().filter((order) => order.asksFor(item.choice())).length;
+    return this.waitingOrders().askingFor(item.choice());
   }
 
   markSoldOut(item: Offering, day: MarketDay): void {
