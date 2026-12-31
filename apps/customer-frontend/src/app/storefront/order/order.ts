@@ -70,7 +70,7 @@ export function ranOutOf(order: FollowedOrder): string | null {
   if (!soldOut) {
     return null;
   }
-  return soldOut.variant === undefined ? soldOut.name : `${soldOut.name}, ${soldOut.variant}`;
+  return soldOut.variant === undefined ? soldOut.name : `${soldOut.name} · ${soldOut.variant}`;
 }
 
 export function codeInPairs(order: FollowedOrder): string | null {

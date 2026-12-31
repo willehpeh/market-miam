@@ -69,6 +69,6 @@ export class OrderEndedEmail implements EmailWords {
   }
 
   private named({ name, variant }: RanOut): string {
-    return variant === undefined ? name : `${name}, ${variant}`;
+    return variant === undefined ? name : `${name} · ${variant}`;
   }
 }

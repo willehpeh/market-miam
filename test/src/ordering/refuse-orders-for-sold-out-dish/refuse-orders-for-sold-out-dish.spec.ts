@@ -37,7 +37,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
       ),
     );
 
-  const soldOutAt = (dishId: string, soldOutAt: string) => refuseFor(new SoldOutDish(new DishId(dishId)), soldOutAt);
+  const dishSoldOutAt = (dishId: string, soldOutAt: string) => refuseFor(new SoldOutDish(new DishId(dishId)), soldOutAt);
 
   it('refuses the order awaiting an answer that contains the dish, and leaves another customer’s order without it waiting', async () => {
     given(
@@ -51,7 +51,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
       }),
     );
 
-    await soldOutAt('dish-id', '2026-11-21T11:45:00.000Z');
+    await dishSoldOutAt('dish-id', '2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderRefusedForSoldOutDish({ refusedAt: '2026-11-21T11:45:00.000Z' }) }),
@@ -61,7 +61,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
   it('names the dish that ran out', async () => {
     given(orderPlaced());
 
-    await soldOutAt('dish-id', '2026-11-21T11:45:00.000Z');
+    await dishSoldOutAt('dish-id', '2026-11-21T11:45:00.000Z');
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ payload: expect.objectContaining({ soldOut: { dishId: 'dish-id', name: 'Dish' } }) }),
@@ -82,7 +82,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
   ])('leaves an order %s as it is when one of its dishes then sells out', async (_, history, soldOut) => {
     given(...history);
 
-    await soldOutAt('dish-id', soldOut);
+    await dishSoldOutAt('dish-id', soldOut);
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -115,7 +115,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
   it('leaves an order placed after the dish sold out, as when the dish came back on sale in between', async () => {
     given(orderPlaced({ placedAt: '2026-11-21T11:42:00.000Z' }));
 
-    await soldOutAt('dish-id', '2026-11-21T11:30:00.000Z');
+    await dishSoldOutAt('dish-id', '2026-11-21T11:30:00.000Z');
 
     expect(store.newEvents()).toEqual([]);
   });
@@ -123,7 +123,7 @@ describe('Refuse Orders For Sold Out Dish', () => {
   it('refuses an order placed at the very instant the dish sold out', async () => {
     given(orderPlaced({ placedAt: '2026-11-21T11:42:00.000Z' }));
 
-    await soldOutAt('dish-id', '2026-11-21T11:42:00.000Z');
+    await dishSoldOutAt('dish-id', '2026-11-21T11:42:00.000Z');
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ streamId: orderBookStream(), ...orderRefusedForSoldOutDish({ refusedAt: '2026-11-21T11:42:00.000Z' }) }),

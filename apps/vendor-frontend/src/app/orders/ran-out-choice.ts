@@ -1,8 +1,7 @@
 import { MarketDay } from '../market-days/market-day';
 import { MarketDayFacade } from '../market-days/market-day.facade';
+import { Choice } from '../market-days/offering';
 import { ListedOrderLineView } from './listed-order';
-
-export type Choice = { dishId: string; variantId?: string };
 
 export interface RanOutChoice {
   name(): string;

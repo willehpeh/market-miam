@@ -3,10 +3,12 @@ import { Dish } from '../catalogue/dish';
 import { MarketDay } from './market-day';
 import { MarketDayFacade } from './market-day.facade';
 
+export type Choice = { dishId: string; variantId?: string };
+
 export interface Offering {
   key(): string;
   name(): string;
-  choice(): { dishId: string; variantId?: string };
+  choice(): Choice;
   isOnTheMenuOf(day: MarketDay): boolean;
   isSoldOutOn(day: MarketDay): boolean;
   markSoldOut(marketDays: MarketDayFacade, day: MarketDay): void;
@@ -29,7 +31,7 @@ class WholeDish implements Offering {
     return this.dish.name();
   }
 
-  choice(): { dishId: string } {
+  choice(): Choice {
     return { dishId: this.dish.itemId() };
   }
 
@@ -64,7 +66,7 @@ class DishVariant implements Offering {
     return `${this.dish.name()} · ${this.variant.name}`;
   }
 
-  choice(): { dishId: string; variantId: string } {
+  choice(): Choice {
     return { dishId: this.dish.itemId(), variantId: this.variantId() };
   }
 
