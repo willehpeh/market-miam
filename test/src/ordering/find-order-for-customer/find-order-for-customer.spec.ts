@@ -1,8 +1,12 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError, UnknownOrderError } from '@market-miam/ordering';
+import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, OrderForCustomer, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
+
+interface Option<T> {
+  orElse<U>(alternative: () => U): T | U;
+}
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -34,6 +38,9 @@ describe('Find Order For Customer', () => {
       .execute(new FindOrderForCustomer(subdomain, 'market-id', TODAY, 'order-id'));
 
   const find = () => findAt(`${TODAY}T11:45:00.000Z`);
+
+  const findOr = async (alternative: string) =>
+    ((await find()) as unknown as Option<OrderForCustomer>).orElse(() => alternative);
 
   it('answers an order awaiting an answer', async () => {
     given(orderPlaced());
@@ -150,10 +157,10 @@ describe('Find Order For Customer', () => {
     expect(answer).not.toHaveProperty('code');
   });
 
-  it('refuses an order the book never heard of', async () => {
+  it('answers an order its webhook has not placed yet as not yet known, beside one that was placed', async () => {
     given(orderPlaced({ orderId: 'another-order-id' }));
 
-    await expect(find()).rejects.toThrow(UnknownOrderError);
+    await expect(findOr('not yet known')).resolves.toBe('not yet known');
   });
 
   it('refuses a storefront not published', async () => {
