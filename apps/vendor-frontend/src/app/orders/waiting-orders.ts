@@ -11,4 +11,8 @@ export class WaitingOrders {
   askingFor(choice: Choice): number {
     return this.orders.filter((order) => order.asksFor(choice)).length;
   }
+
+  askingForAnyOf(choices: Choice[]): number {
+    return this.orders.filter((order) => choices.some((choice) => order.asksFor(choice))).length;
+  }
 }

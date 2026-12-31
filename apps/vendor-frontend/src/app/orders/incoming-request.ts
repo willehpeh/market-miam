@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { ListedOrder } from './listed-order';
 import { OrdersFacade } from './orders.facade';
-import { WhichDishRanOut } from './which-dish-ran-out';
+import { MarkRanOut } from './mark-ran-out';
+import { RanOutLines } from './ran-out-lines';
+import { RanOutSelection } from './ran-out-selection';
 
 const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
 
 @Component({
   selector: 'mm-incoming-request',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [WhichDishRanOut],
+  imports: [MarkRanOut, RanOutLines],
   host: {
     role: 'dialog',
     'aria-labelledby': 'incoming-request-heading',
@@ -40,20 +42,24 @@ const MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER = 350;
           · {{ name }}
         }
       </h3>
-      <ul class="divide-y divide-line text-2xl leading-8 text-ink">
-        @for (line of order().lines(); track $index) {
-          <li class="flex gap-3 py-2"><b class="w-12 shrink-0 text-brand">{{ line.quantity }} ×</b> <span>{{ line.name }}</span></li>
-        }
-      </ul>
+      @if (selection(); as ranOut) {
+        <mm-ran-out-lines class="text-2xl leading-8" [selection]="ranOut" />
+      } @else {
+        <ul class="divide-y divide-line text-2xl leading-8 text-ink">
+          @for (line of order().lines(); track $index) {
+            <li class="flex gap-3 py-2"><b class="w-12 shrink-0 text-brand">{{ line.quantity }} ×</b> <span>{{ line.name }}</span></li>
+          }
+        </ul>
+      }
       <p class="flex justify-between text-xl font-bold text-ink"><span>Total</span> <span>{{ order().total().label() }}</span></p>
       @if (order().failedToSend()) {
         <p role="alert" class="text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
-      @if (refusing()) {
-        <mm-which-dish-ran-out [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
+      @if (selection(); as ranOut) {
+        <mm-mark-ran-out [marketId]="marketId()" [selection]="ranOut" (closed)="selection.set(undefined)" />
       } @else {
         <div class="grid grid-cols-[1fr_2fr] gap-3">
-          <button type="button" class="quiet h-16 text-lg" [disabled]="!answers()" (click)="refusing.set(true)">Refuser</button>
+          <button type="button" class="quiet h-16 text-lg" [disabled]="!answers()" (click)="selection.set(ranOutAmongItsLines())">Plat épuisé</button>
           <button type="button" class="h-16 text-xl" [disabled]="!answers()" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
         </div>
         <button type="button" class="mx-auto min-h-11 bg-transparent px-4 text-base font-normal text-ink-soft shadow-none hover:bg-surface-sunk" (click)="later.emit()">Plus tard</button>
@@ -72,7 +78,11 @@ export class IncomingRequest {
   readonly later = output();
 
   protected readonly answers = signal(false);
-  protected readonly refusing = signal(false);
+  protected readonly selection = signal<RanOutSelection | undefined>(undefined);
+
+  protected ranOutAmongItsLines(): RanOutSelection {
+    return new RanOutSelection(this.order().lines());
+  }
 
   constructor() {
     const read = setTimeout(() => this.answers.set(true), MILLISECONDS_BEFORE_ITS_BUTTONS_ANSWER);
