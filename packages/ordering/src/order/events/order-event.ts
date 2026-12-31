@@ -1,7 +1,6 @@
 import { OrderPlaced } from './order-placed';
 import { OrderNotPlaced } from './order-not-placed';
 import { OrderAccepted } from './order-accepted';
-import { OrderRefused } from './order-refused';
 import { OrderCancelled } from './order-cancelled';
 import { OrderExpired } from './order-expired';
 import { OrderWithdrawn } from './order-withdrawn';
@@ -14,6 +13,7 @@ import { UnmatchedCodeEntered } from './unmatched-code-entered';
 import { WrongCodeAlarmTripped } from './wrong-code-alarm-tripped';
 import { DayClosedByHand } from './day-closed-by-hand';
 import { OrderRefusedByClosing } from './order-refused-by-closing';
+import { OrderRefusedForSoldOutDish } from './order-refused-for-sold-out-dish';
 import { DayReopened } from './day-reopened';
 import { OrderNotCollected } from './order-not-collected';
 import { OrderForfeitedByVendor } from './order-forfeited-by-vendor';
@@ -31,7 +31,6 @@ export type OrderEvent =
   | OrderPlaced
   | OrderNotPlaced
   | OrderAccepted
-  | OrderRefused
   | OrderCancelled
   | OrderExpired
   | OrderWithdrawn
@@ -44,6 +43,7 @@ export type OrderEvent =
   | WrongCodeAlarmTripped
   | DayClosedByHand
   | OrderRefusedByClosing
+  | OrderRefusedForSoldOutDish
   | DayReopened
   | OrderNotCollected
   | OrderForfeitedByVendor

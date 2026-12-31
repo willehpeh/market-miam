@@ -1,16 +1,27 @@
+import { RanOut } from '../order';
 import { OrderEmail, OrderEmailSnapshot } from './order-email';
 
-export type OrderEndedReason = 'refused' | 'closed' | 'expired' | 'cancelled' | 'withdrawn' | 'released' | 'not-placed';
+export type OrderEndedReason = 'closed' | 'expired' | 'cancelled' | 'withdrawn' | 'released' | 'not-placed';
 
-export type OrderEndedSnapshot = OrderEmailSnapshot & { reason: OrderEndedReason };
+type Ending = { reason: OrderEndedReason } | { reason: 'sold-out'; soldOut: RanOut };
+
+export type OrderEndedSnapshot = OrderEmailSnapshot & Ending;
 
 export class OrderEnded {
-  constructor(
+  private constructor(
     private readonly _order: OrderEmail,
-    private readonly _reason: OrderEndedReason,
+    private readonly _ending: Ending,
   ) {}
 
+  static as(reason: OrderEndedReason, order: OrderEmail): OrderEnded {
+    return new OrderEnded(order, { reason });
+  }
+
+  static asSoldOut(soldOut: RanOut, order: OrderEmail): OrderEnded {
+    return new OrderEnded(order, { reason: 'sold-out', soldOut });
+  }
+
   value(): OrderEndedSnapshot {
-    return { ...this._order.value(), reason: this._reason };
+    return { ...this._order.value(), ...this._ending };
   }
 }

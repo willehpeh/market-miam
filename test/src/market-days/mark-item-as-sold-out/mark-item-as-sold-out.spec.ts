@@ -23,7 +23,7 @@ describe('Mark Item As Sold Out', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         type: 'ItemMarkedAsSoldOut',
-        payload: { itemId: 'item-1', marketId: 'market-1', date: TODAY, time: '11:00' },
+        payload: { itemId: 'item-1', marketId: 'market-1', date: TODAY, time: '11:00', soldOutAt: `${TODAY}T09:00:00.000Z` },
       }),
     ]);
   });
@@ -36,6 +36,17 @@ describe('Mark Item As Sold Out', () => {
 
     expect(store.newEvents()).toEqual([
       expect.objectContaining({ type: 'ItemMarkedAsSoldOut', payload: expect.objectContaining({ time: '11:42' }) }),
+    ]);
+  });
+
+  it('records the instant a sold-out happened, for Ordering to set it against an order’s placing', async () => {
+    ({ store, given, markSoldOut } = marketDayHarness(`${TODAY}T09:42:17.250Z`));
+    given(TODAY, menuSet(TODAY, 'item-1'));
+
+    await markSoldOut(TODAY);
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'ItemMarkedAsSoldOut', payload: expect.objectContaining({ soldOutAt: `${TODAY}T09:42:17.250Z` }) }),
     ]);
   });
 

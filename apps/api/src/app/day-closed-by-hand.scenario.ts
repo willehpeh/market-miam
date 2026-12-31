@@ -122,7 +122,7 @@ describe('A day its vendor closed by hand', () => {
   it('answers the forfeited order’s code typed at the stall as forfeited, collecting nothing', async () => {
     const entry = await vendor.api.enterCode(bourgLaReine.id, code).expect(200);
 
-    expect(entry.body).toEqual({ outcome: 'forfeited', order: expect.objectContaining({ lines: [{ name: 'Gratin dauphinois', quantity: 1 }] }) });
+    expect(entry.body).toEqual({ outcome: 'forfeited', order: expect.objectContaining({ lines: [{ name: 'Gratin dauphinois', quantity: 1, dishId: 'gratin' }] }) });
     expect(statesOf(await listed())).toEqual({ Léa: 'forfeited', Hugo: 'refused-by-closing', Nina: 'refused-by-closing' });
   });
 });

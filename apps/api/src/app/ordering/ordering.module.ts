@@ -58,7 +58,6 @@ import {
   RecordPaymentRefundedHandler,
   RefundsForfeitedOrders,
   RefundsPaymentsCapturedByHand,
-  RefuseOrderHandler,
   ReleasesHolds,
   RecordPaymentTakenHandler,
   RecordDisputeWonHandler,
@@ -81,6 +80,8 @@ import {
   WithdrawHeldOrdersHandler,
   WithdrawsHeldOrders,
   ForwardsMarketDayClosures,
+  ForwardsSoldOutDishes,
+  RefuseOrdersForSoldOutDishHandler,
 } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { ClockModule } from '../clock.module';
@@ -226,8 +227,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     FindOnlineOrdersPauseHandler,
     FindOnlineOrdersPauseForCustomerHandler,
     AcceptOrderHandler,
-    RefuseOrderHandler,
-    EnterCodeHandler,
+      EnterCodeHandler,
     HandOverWithoutCodeHandler,
     CancelOrderHandler,
     ExpireUnansweredOrdersHandler,
@@ -243,6 +243,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     { provide: RefundsForfeitedOrders, useFactory: (payments: Payments) => new RefundsForfeitedOrders(payments), inject: [Payments] },
     ForwardsMarketDayClosures,
+    ForwardsSoldOutDishes,
     WithdrawsHeldOrders,
     {
       provide: WithdrawHeldOrdersHandler,
@@ -261,6 +262,7 @@ import { SubscribesToPaymentEvents } from './stripe/subscribes-to-payment-events
     },
     { provide: CollectionCodes, useValue: new RandomCollectionCodes(randomInt) },
     RecordDayClosedByHandHandler,
+    RefuseOrdersForSoldOutDishHandler,
     RecordDayReopenedHandler,
     RecordHoldReleasedHandler,
     RecordPaymentRefundedHandler,

@@ -16,8 +16,8 @@ import {
   orderNotPlaced,
   orderPlaced,
   orderRefundedInFull,
-  orderRefused,
   orderRefusedByClosing,
+  orderRefusedForSoldOutDish,
   orderReleased,
   orderWithdrawn,
   paymentCapturedByHand,
@@ -51,14 +51,26 @@ describe('OrderList', () => {
         orderId: 'order-id',
         number: 1,
         lines: [
-          { name: 'Dish', quantity: 2 },
-          { name: 'Another dish · Small', quantity: 1 },
+          { name: 'Dish', quantity: 2, dishId: 'dish-id' },
+          { name: 'Another dish · Small', quantity: 1, dishId: 'another-dish-id', variantId: 'small-id' },
         ],
         total: 3400,
         receivedAt: '12:42',
         answerBy: '12:57',
         state: 'awaiting-answer',
       },
+    ]);
+  });
+
+  it('lists each line with the dish and the format it is of, for the vendor to say which ran out', async () => {
+    given(orderPlaced());
+
+    await subscription.poll();
+
+    const [order] = await views.forMarketDay(vendorMarketDay('vendor-id', 'market-id', '2026-11-21'));
+    expect(order.lines).toEqual([
+      expect.objectContaining({ dishId: 'dish-id' }),
+      expect.objectContaining({ dishId: 'another-dish-id', variantId: 'small-id' }),
     ]);
   });
 
@@ -132,13 +144,14 @@ describe('OrderList', () => {
   });
 
   it.each([
-    ['refused', [orderRefused()]],
+    ['refused', [orderRefusedForSoldOutDish()]],
     ['cancelled', [orderCancelled()]],
     ['expired', [orderExpired()]],
     ['withdrawn', [orderWithdrawn()]],
     ['released', [holdReleased(), orderReleased()]],
     ['captured-by-hand', [paymentCapturedByHand(), orderCapturedByHand()]],
     ['refused-by-closing', [dayClosedByHand(), orderRefusedByClosing()]],
+    ['refused', [orderRefusedForSoldOutDish()]],
     ['forfeited', [orderAccepted(), paymentTaken(), orderForfeitedByVendor()]],
     ['refunded', [orderAccepted(), paymentTaken(), paymentRefunded(), orderRefundedInFull()]],
     ['disputed', [orderAccepted(), paymentTaken(), paymentDisputed(), orderDisputed()]],

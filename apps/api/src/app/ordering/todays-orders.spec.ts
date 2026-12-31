@@ -38,8 +38,8 @@ describe('Today’s orders over HTTP', () => {
           orderId: 'order-1',
           number: 1,
           lines: [
-            { name: 'Bœuf bourguignon', quantity: 2 },
-            { name: 'Pizza · Pepperoni', quantity: 1 },
+            { name: 'Bœuf bourguignon', quantity: 2, dishId: 'item-1' },
+            { name: 'Pizza · Pepperoni', quantity: 1, dishId: 'item-2', variantId: 'Pepperoni' },
           ],
           total: 3800,
           receivedAt: '11:00',

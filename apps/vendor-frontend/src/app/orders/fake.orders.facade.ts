@@ -91,10 +91,6 @@ export class FakeOrdersFacade implements OrdersFacade {
     this.delay(orderId, 'accept');
   }
 
-  refuse(_marketId: string, orderId: string): void {
-    this.delay(orderId, 'refuse');
-  }
-
   takeBack(orderId: string): void {
     this.toSend.delete(orderId);
     this.acts.update((acts) => new VendorActs(acts).takenBack(orderId));

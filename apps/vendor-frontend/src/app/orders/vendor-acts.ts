@@ -12,7 +12,7 @@ export interface OrderAct {
   dismissed?: true;
 }
 
-const STATE_ONCE_TAKEN: Record<UnsentAnswer, string> = { accept: 'accepted', refuse: 'refused' };
+const STATE_ONCE_TAKEN: Record<UnsentAnswer, string> = { accept: 'accepted' };
 
 const STATE_ONCE_REFUSED: Record<string, string> = { 'already-accepted': 'accepted' };
 

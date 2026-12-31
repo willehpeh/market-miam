@@ -53,10 +53,8 @@ Une commande ne peut pas dépasser 119,99 €.
 3. En validant le paiement, vous passez une commande avec obligation de paiement. Votre carte est autorisée
    pour le montant de la commande, sans être débitée, et vous recevez par e-mail un accusé de réception avec un
    lien pour suivre votre commande.
-4. Le traiteur accepte ou refuse votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché.
-   La vente est conclue lorsqu'il l'accepte.
-   Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une
-   « demande ».
+4. Le traiteur répond à votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché. La vente
+   est conclue lorsqu'il l'accepte. Il ne peut la refuser que dans les cas prévus à l'article 6.
 
 Avant de valider le paiement, vous pouvez à tout moment revenir en arrière et corriger votre commande.
 
@@ -66,9 +64,10 @@ Lorsque le traiteur accepte votre commande, le montant autorisé est débité de
 e-mail la confirmation de votre commande, avec votre code de retrait. Cet e-mail confirme le contrat sur un
 support durable : conservez-le.
 
-Si le traiteur refuse votre commande, ou ne répond pas à temps, l'autorisation sur votre carte est annulée, rien
-n'est débité, et vous en êtes averti par e-mail. Une commande est refusée en entier lorsqu'un de ses plats est
-épuisé entre-temps, ou lorsque le traiteur a fermé les commandes.
+Le traiteur ne peut refuser votre commande que dans deux cas : l'un de ses plats est épuisé, et la commande est
+alors refusée en entier, l'e-mail vous indiquant le plat ; ou le traiteur a fermé son stand avant de l'avoir
+acceptée. Si le traiteur, occupé à son stand, n'a pas pu répondre dans le délai, votre commande expire. Dans
+tous ces cas, l'autorisation sur votre carte est annulée, rien n'est débité, et vous en êtes averti par e-mail.
 
 Tant que le traiteur n'a pas accepté votre commande, vous pouvez l'annuler depuis la page de suivi : rien n'est
 débité.

@@ -9,13 +9,14 @@ export type OrderFrame =
   | 'not-collected'
   | 'cancelled-by-you'
   | 'not-taken'
+  | 'ran-out'
   | 'sold-out'
   | 'ordering-closed'
   | 'refunded'
   | 'disputed'
   | 'not-found';
 
-const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, OrderFrame> = {
+const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed' | 'refused'>, OrderFrame> = {
   'not-yet-known': 'sending',
   'awaiting-answer': 'waiting',
   accepted: 'accepted',
@@ -24,7 +25,6 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, Orde
   'collected-without-code': 'handed-over',
   'not-collected': 'not-collected',
   cancelled: 'cancelled-by-you',
-  refused: 'not-taken',
   expired: 'not-taken',
   withdrawn: 'not-taken',
   released: 'not-taken',
@@ -36,7 +36,7 @@ const FRAME_BY_STATE: Record<Exclude<FollowedOrder['state'], 'not-placed'>, Orde
   'not-found': 'not-found',
 };
 
-const FRAMES_LEADING_BACK: OrderFrame[] = ['cancelled-by-you', 'not-taken', 'sold-out', 'ordering-closed', 'not-found'];
+const FRAMES_LEADING_BACK: OrderFrame[] = ['cancelled-by-you', 'not-taken', 'ran-out', 'sold-out', 'ordering-closed', 'not-found'];
 
 export function leadsBackToTheStorefront(frame: OrderFrame): boolean {
   return FRAMES_LEADING_BACK.includes(frame);
@@ -51,6 +51,9 @@ export function isPaidFor(frame: OrderFrame): boolean {
 export function frameOf(order: FollowedOrder): OrderFrame {
   if (order.state === 'not-placed') {
     return order.reason === 'sold-out' ? 'sold-out' : 'ordering-closed';
+  }
+  if (order.state === 'refused') {
+    return 'ran-out';
   }
   return FRAME_BY_STATE[order.state];
 }

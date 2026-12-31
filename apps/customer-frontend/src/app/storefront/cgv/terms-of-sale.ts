@@ -26,7 +26,7 @@ export class TermsOfSale {
   blocks(): TermsBlock[] {
     return [
       { kind: 'title', text: `Conditions générales de vente de ${this.storefront}` },
-      { kind: 'version', text: `Version du 24 décembre 2026. Texte provisoire, en attente de relecture juridique.` },
+      { kind: 'version', text: `Version du 30 décembre 2026. Texte provisoire, en attente de relecture juridique.` },
       { kind: 'heading', text: `1. Le vendeur` },
       { kind: 'paragraph', text: `Les commandes passées sur cette vitrine sont conclues avec ${this.seller()}` },
       { kind: 'paragraph', text: `La vitrine fonctionne sur Market Miam, édité par William Alexander, entrepreneur individuel, 95 avenue de Verdun, 93230 Romainville, qui l'héberge et fournit le service de commande. Market Miam n'est pas partie à la vente : il ne vend rien, ne prépare rien et ne reçoit jamais le paiement.` },
@@ -42,11 +42,11 @@ export class TermsOfSale {
       { kind: 'paragraph', text: `1. Vous choisissez vos plats et leurs quantités, que vous retrouvez dans votre panier, où vous pouvez les modifier.` },
       { kind: 'paragraph', text: `2. Vous acceptez ces conditions, puis vous êtes conduit sur la page de paiement sécurisée de Stripe, où vous saisissez votre adresse e-mail et votre carte.` },
       { kind: 'paragraph', text: `3. En validant le paiement, vous passez une commande avec obligation de paiement. Votre carte est autorisée pour le montant de la commande, sans être débitée, et vous recevez par e-mail un accusé de réception avec un lien pour suivre votre commande.` },
-      { kind: 'paragraph', text: `4. Le traiteur accepte ou refuse votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché. La vente est conclue lorsqu'il l'accepte. Tant qu'elle n'est pas acceptée, votre commande est désignée sur la vitrine et dans nos e-mails comme une « demande ».` },
+      { kind: 'paragraph', text: `4. Le traiteur répond à votre commande dans les 15 minutes, et au plus tard à l'heure de fin du marché. La vente est conclue lorsqu'il l'accepte. Il ne peut la refuser que dans les cas prévus à l'article 6.` },
       { kind: 'paragraph', text: `Avant de valider le paiement, vous pouvez à tout moment revenir en arrière et corriger votre commande.` },
       { kind: 'heading', text: `6. Acceptation, refus, annulation` },
       { kind: 'paragraph', text: `Lorsque le traiteur accepte votre commande, le montant autorisé est débité de votre carte et vous recevez par e-mail la confirmation de votre commande, avec votre code de retrait. Cet e-mail confirme le contrat sur un support durable : conservez-le.` },
-      { kind: 'paragraph', text: `Si le traiteur refuse votre commande, ou ne répond pas à temps, l'autorisation sur votre carte est annulée, rien n'est débité, et vous en êtes averti par e-mail. Une commande est refusée en entier lorsqu'un de ses plats est épuisé entre-temps, ou lorsque le traiteur a fermé les commandes.` },
+      { kind: 'paragraph', text: `Le traiteur ne peut refuser votre commande que dans deux cas : l'un de ses plats est épuisé, et la commande est alors refusée en entier, l'e-mail vous indiquant le plat ; ou le traiteur a fermé son stand avant de l'avoir acceptée. Si le traiteur, occupé à son stand, n'a pas pu répondre dans le délai, votre commande expire. Dans tous ces cas, l'autorisation sur votre carte est annulée, rien n'est débité, et vous en êtes averti par e-mail.` },
       { kind: 'paragraph', text: `Tant que le traiteur n'a pas accepté votre commande, vous pouvez l'annuler depuis la page de suivi : rien n'est débité.` },
       { kind: 'heading', text: `7. Le paiement` },
       { kind: 'paragraph', text: `Le paiement se fait par carte, sur la page de Stripe, sur le compte du traiteur auprès de Stripe. Ni Market Miam ni le traiteur n'ont connaissance des données de votre carte. Tout remboursement est fait sur la carte qui a servi au paiement, jamais en espèces.` },

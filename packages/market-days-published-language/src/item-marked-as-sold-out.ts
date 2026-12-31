@@ -1,9 +1,9 @@
 import { DomainEvent } from '@market-miam/event-sourcing';
 
-export type VariantMarkedAsSoldOut = DomainEvent<'VariantMarkedAsSoldOut', {
+export type ItemMarkedAsSoldOut = DomainEvent<'ItemMarkedAsSoldOut', {
   itemId: string,
-  variantId: string,
   marketId: string,
   date: string,
-  time: string
+  time: string,
+  soldOutAt?: string
 }>

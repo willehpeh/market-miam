@@ -54,10 +54,6 @@ export class StoreOrdersFacade implements OrdersFacade {
     this.store.dispatch(DelayAnswer({ marketId, orderId, answer: 'accept' }));
   }
 
-  refuse(marketId: string, orderId: string): void {
-    this.store.dispatch(DelayAnswer({ marketId, orderId, answer: 'refuse' }));
-  }
-
   dismiss(orderId: string): void {
     this.store.dispatch(DismissOrder({ orderId }));
   }

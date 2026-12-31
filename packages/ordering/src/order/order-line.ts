@@ -1,5 +1,8 @@
 import { VatRate } from '@market-miam/shared-kernel';
 import { BasketLine, BasketLineSnapshot } from './basket-line';
+import { Choice } from './choice';
+import { DishId } from './dish-id';
+import { SoldOutSnapshot } from './sold-out';
 
 export type OrderLineSnapshot = BasketLineSnapshot & {
   name: string;
@@ -33,6 +36,23 @@ export class OrderLine {
 
   total(): number {
     return this.line.costAt(this.unitPrice);
+  }
+
+  isOfDish(dish: DishId): boolean {
+    return this.line.isOfDish(dish);
+  }
+
+  isOf(choice: Choice): boolean {
+    return this.line.isOf(choice);
+  }
+
+  soldOutFormat(): SoldOutSnapshot {
+    const { dishId, variantId } = this.line.snapshot();
+    return { dishId, variantId, name: this.name, variant: this.variant };
+  }
+
+  soldOutDish(): SoldOutSnapshot {
+    return { dishId: this.line.snapshot().dishId, name: this.name };
   }
 
   basketLine(): BasketLine {

@@ -110,8 +110,8 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return screen.queryByRole('region', { name: /demandes/i });
   }
 
-  queryRefuseButton(order: HTMLElement): HTMLElement | null {
-    return within(order).queryByRole('button', { name: 'Refuser' });
+  queryRanOutButton(order: HTMLElement): HTMLElement | null {
+    return within(order).queryByRole('button', { name: 'Plat épuisé' });
   }
 
   queryAcceptButton(order: HTMLElement): HTMLElement | null {
@@ -172,8 +172,32 @@ export class LiveScreenPageObject extends PageObject<LiveScreen> {
     return this.press(within(order).getByRole('button', { name: 'Accepter' }));
   }
 
-  refuse(order: HTMLElement): this {
-    return this.press(within(order).getByRole('button', { name: 'Refuser' }));
+  sayADishRanOut(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Plat épuisé' }));
+  }
+
+  ranOutChoices(order: HTMLElement): HTMLElement[] {
+    return within(order).queryAllByRole('checkbox');
+  }
+
+  chooseRanOut(order: HTMLElement, dish: string): this {
+    return this.press(within(order).getByRole('checkbox', { name: new RegExp(dish) }));
+  }
+
+  markRanOutButton(order: HTMLElement): HTMLElement {
+    return within(order).getByRole('button', { name: /Marquer comme épuisé/ });
+  }
+
+  markRanOut(order: HTMLElement): this {
+    return this.press(this.markRanOutButton(order));
+  }
+
+  cancelRanOut(order: HTMLElement): this {
+    return this.press(within(order).getByRole('button', { name: 'Annuler' }));
+  }
+
+  refusedByRanOut(order: HTMLElement): HTMLElement {
+    return within(order).getByRole('status');
   }
 
   takeBack(order: HTMLElement): this {

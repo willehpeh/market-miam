@@ -1,6 +1,6 @@
 import { CheckpointedProjection, EventHandlers, Projection, StoredEvent } from '@market-miam/event-sourcing';
 import { vendorIdFrom } from '@market-miam/shared-kernel';
-import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderExpired, OrderPlaced, OrderRefused, OrderRefusedByClosing, OrderReleased, OrderWithdrawn } from '../order';
+import { OrderAccepted, OrderCancelled, OrderCapturedByHand, OrderExpired, OrderPlaced, OrderRefusedByClosing, OrderRefusedForSoldOutDish, OrderReleased, OrderWithdrawn } from '../order';
 import { UnansweredOrdersStore } from './unanswered-orders.store';
 
 @CheckpointedProjection('unanswered-orders')
@@ -8,8 +8,8 @@ export class UnansweredOrdersProjection implements Projection {
   private readonly handlers = new EventHandlers<
     | OrderPlaced
     | OrderAccepted
-    | OrderRefused
     | OrderRefusedByClosing
+    | OrderRefusedForSoldOutDish
     | OrderCancelled
     | OrderExpired
     | OrderWithdrawn
@@ -21,8 +21,8 @@ export class UnansweredOrdersProjection implements Projection {
       return this.store.add({ vendorId: vendorIdFrom(event), marketId, date, orderId, answerBy });
     },
     OrderAccepted: ({ payload }) => this.store.remove(payload.orderId),
-    OrderRefused: ({ payload }) => this.store.remove(payload.orderId),
     OrderRefusedByClosing: ({ payload }) => this.store.remove(payload.orderId),
+    OrderRefusedForSoldOutDish: ({ payload }) => this.store.remove(payload.orderId),
     OrderCancelled: ({ payload }) => this.store.remove(payload.orderId),
     OrderExpired: ({ payload }) => this.store.remove(payload.orderId),
     OrderWithdrawn: ({ payload }) => this.store.remove(payload.orderId),

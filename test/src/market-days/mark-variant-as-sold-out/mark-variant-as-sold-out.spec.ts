@@ -28,8 +28,18 @@ describe('Mark Variant As Sold Out', () => {
     expect(store.newEvents()).toEqual([
       expect.objectContaining({
         type: 'VariantMarkedAsSoldOut',
-        payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00' },
+        payload: { itemId: 'pizza', variantId: 'grande-id', marketId: 'market-1', date: TODAY, time: '11:00', soldOutAt: `${TODAY}T09:00:00.000Z` },
       }),
+    ]);
+  });
+
+  it('records the instant a format sold out, for Ordering to set it against an order’s placing', async () => {
+    given(TODAY, menuSet(TODAY, 'pizza'));
+
+    await markSoldOut(TODAY, 'grande-id');
+
+    expect(store.newEvents()).toEqual([
+      expect.objectContaining({ type: 'VariantMarkedAsSoldOut', payload: expect.objectContaining({ soldOutAt: `${TODAY}T09:00:00.000Z` }) }),
     ]);
   });
 

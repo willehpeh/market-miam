@@ -16,7 +16,6 @@ import {
   PauseForMinutes,
   PauseOnlineOrders,
   PauseUntilResumed,
-  RefuseOrder,
   ResumeOnlineOrders,
 } from '@market-miam/ordering';
 import { ConflictRetries } from '../event-sourcing/conflict-retries';
@@ -89,19 +88,6 @@ export class OrdersController {
   ): Promise<void> {
     return this.conflicts.run(() =>
       this.commands.execute(new AcceptOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
-    );
-  }
-
-  @Post('today/:marketId/:orderId/refuse')
-  @UseGuards(JwtAuthGuard)
-  @HttpCode(HttpStatus.NO_CONTENT)
-  refuse(
-    @CurrentVendor() vendor: VerifiedVendor,
-    @Param('marketId') marketId: string,
-    @Param('orderId') orderId: string,
-  ): Promise<void> {
-    return this.conflicts.run(() =>
-      this.commands.execute(new RefuseOrder(vendor.vendorId.value(), marketId, this.clock.todayInParis().value(), orderId)),
     );
   }
 

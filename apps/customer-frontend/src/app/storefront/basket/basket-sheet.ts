@@ -26,16 +26,16 @@ import { PricedLine } from './priced-line';
       @if (basket.lines().length) {
         @switch (ordering.unsentBecause()) {
           @case ('no-answer') {
-            <app-alert class="mt-4">Votre demande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.</app-alert>
+            <app-alert class="mt-4">Votre commande n'a pas pu être envoyée. Vérifiez votre connexion, puis réessayez.</app-alert>
           }
           @case ('payments-unavailable') {
             <app-alert class="mt-4">
-              Le paiement est momentanément indisponible. Votre demande n'a pas été envoyée : réessayez dans un instant.
+              Le paiement est momentanément indisponible. Votre commande n'a pas été envoyée : réessayez dans un instant.
             </app-alert>
           }
           @case ('server-fault') {
             <app-alert class="mt-4">
-              Un problème est survenu de notre côté. Votre demande n'a pas été envoyée : réessayez dans quelques minutes.
+              Un problème est survenu de notre côté. Votre commande n'a pas été envoyée : réessayez dans quelques minutes.
             </app-alert>
           }
         }
@@ -45,7 +45,7 @@ import { PricedLine } from './priced-line';
         @if (aDishSoldOut()) {
           <app-alert class="mt-4">Un plat de votre panier vient d'être épuisé. Retirez-le pour commander.</app-alert>
         } @else if (ordering.refused() && !ordering.paused()) {
-          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre demande pour le moment.</app-alert>
+          <app-alert class="mt-4">{{ storefront()?.name }} ne peut pas prendre votre commande pour le moment.</app-alert>
         }
         <ul class="mt-3">
           @for (line of basket.lines(); track line.key()) {

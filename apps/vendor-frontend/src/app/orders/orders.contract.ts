@@ -116,11 +116,11 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       expect(orders.newOrderCount('market-1')()).toBe(1);
     });
 
-    it.each(['accept', 'refuse'] as const)('counts no order whose %s is not sent yet', (answer) => {
+    it('counts no order whose accept is not sent yet', () => {
       const { orders, loadAnswered } = create();
       loadAnswered('market-1', [BOURGUIGNON, listedOrder({ orderId: 'order-2', number: 2 })]);
 
-      orders[answer]('market-1', BOURGUIGNON.orderId);
+      orders.accept('market-1', BOURGUIGNON.orderId);
 
       expect(orders.newOrderCount('market-1')()).toBe(1);
     });
@@ -132,15 +132,6 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       orders.accept('market-1', BOURGUIGNON.orderId);
 
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'accept' }]);
-    });
-
-    it('lists an order just refused with its refuse unsent', () => {
-      const { orders, loadAnswered } = create();
-      loadAnswered('market-1', [BOURGUIGNON]);
-
-      orders.refuse('market-1', BOURGUIGNON.orderId);
-
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, unsentAnswer: 'refuse' }]);
     });
 
     it('lists an order with no unsent answer once it is taken back', () => {
@@ -162,17 +153,6 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       loadAnswered('market-1', [BOURGUIGNON]);
 
       expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'accepted' }]);
-    });
-
-    it('lists a refuse the api took as refused while the list still awaits an answer', () => {
-      const { orders, loadAnswered, answerTaken } = create();
-      loadAnswered('market-1', [BOURGUIGNON]);
-      orders.refuse('market-1', BOURGUIGNON.orderId);
-
-      answerTaken('market-1', BOURGUIGNON.orderId);
-      loadAnswered('market-1', [BOURGUIGNON]);
-
-      expect(orders.today('market-1')()).toEqual([{ ...BOURGUIGNON, state: 'refused' }]);
     });
 
     it('lists an order as the list says once it no longer awaits an answer, over an answer the api took', () => {
@@ -235,7 +215,7 @@ export function ordersContract(name: string, create: () => OrdersUnderTest): voi
       orders.accept('market-1', BOURGUIGNON.orderId);
       answerFailed('market-1', BOURGUIGNON.orderId);
 
-      orders.refuse('market-1', BOURGUIGNON.orderId);
+      orders.accept('market-1', BOURGUIGNON.orderId);
       orders.takeBack(BOURGUIGNON.orderId);
 
       expect(orders.today('market-1')()).toEqual([BOURGUIGNON]);

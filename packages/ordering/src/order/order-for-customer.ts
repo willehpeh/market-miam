@@ -3,8 +3,11 @@ import { RefusalReason } from './refusal-reason';
 
 type StateWithCode = 'paid' | 'not-collected';
 
+export type RanOut = { name: string; variant?: string };
+
 export type OrderProgress =
-  | { state: Exclude<OrderState, StateWithCode | 'awaiting-answer'> }
+  | { state: Exclude<OrderState, StateWithCode | 'awaiting-answer' | 'refused'> }
+  | { state: 'refused'; soldOut: RanOut }
   | { state: 'awaiting-answer'; answerBy: string; minutesToAnswer: number }
   | { state: StateWithCode; code?: string };
 

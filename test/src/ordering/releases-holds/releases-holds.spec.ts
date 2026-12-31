@@ -1,6 +1,6 @@
 import { DomainEvent, InMemoryCheckpoint, InMemoryEventStore, ProcessorSubscription } from '@market-miam/event-sourcing';
 import { InMemoryPayments, PaymentsUnreachableError, ReleasesHolds } from '@market-miam/ordering';
-import { dayClosedByHand, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefused, orderRefusedByClosing, orderWithdrawn } from '../order-events';
+import { dayClosedByHand, orderBookStream, orderCancelled, orderExpired, orderNotPlaced, orderPlaced, orderRefusedByClosing, orderRefusedForSoldOutDish, orderWithdrawn } from '../order-events';
 import { processorSubscription } from '../../processor-subscription';
 
 describe('Releases Holds', () => {
@@ -17,7 +17,7 @@ describe('Releases Holds', () => {
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
   it('releases the hold of a refused order', async () => {
-    given(orderPlaced(), orderRefused());
+    given(orderPlaced(), orderRefusedForSoldOutDish());
 
     await subscription.poll();
 
@@ -64,8 +64,16 @@ describe('Releases Holds', () => {
     expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
   });
 
+  it('releases the hold of an order refused for a sold-out dish', async () => {
+    given(orderPlaced(), orderRefusedForSoldOutDish());
+
+    await subscription.poll();
+
+    expect(payments.releasedHolds()).toEqual([{ accountId: 'acct_test_1', paymentId: 'pi_test_1' }]);
+  });
+
   it('tries the release again when Stripe gives no answer', async () => {
-    given(orderPlaced(), orderRefused());
+    given(orderPlaced(), orderRefusedForSoldOutDish());
 
     payments.goUnreachable();
     await expect(subscription.poll()).rejects.toThrow(PaymentsUnreachableError);

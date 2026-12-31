@@ -15,8 +15,8 @@ import {
   OrderNotCollected,
   OrderNotPlaced,
   OrderPlaced,
-  OrderRefused,
   OrderRefusedByClosing,
+  OrderRefusedForSoldOutDish,
   OrderReleased,
   OrderWithdrawn,
   PaymentRefunded,
@@ -29,12 +29,11 @@ import { StorefrontAddresses } from '../published-storefronts';
 import { Sellers } from '../sellers';
 import { Stalls } from '../stalls';
 
-type OrderEnding = OrderRefused | OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
+type OrderEnding = OrderRefusedByClosing | OrderExpired | OrderCancelled | OrderWithdrawn | OrderReleased;
 
-type Emailed = OrderPlaced | OrderNotPlaced | OrderEnding | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded;
+type Emailed = OrderPlaced | OrderNotPlaced | OrderEnding | OrderRefusedForSoldOutDish | PaymentTaken | OrderCollected | OrderCollectedWithoutCode | OrderNotCollected | PaymentRefunded;
 
 const ENDINGS: Record<OrderEnding['type'], OrderEndedReason> = {
-  OrderRefused: 'refused',
   OrderRefusedByClosing: 'closed',
   OrderExpired: 'expired',
   OrderCancelled: 'cancelled',
@@ -58,7 +57,7 @@ export class EmailsCustomers implements Processor {
   }
 
   eventTypes(): string[] {
-    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'PaymentTaken', 'OrderCollected', 'OrderCollectedWithoutCode', 'OrderNotCollected', 'PaymentRefunded'];
+    return ['OrderPlaced', 'OrderNotPlaced', ...Object.keys(ENDINGS), 'OrderRefusedForSoldOutDish', 'PaymentTaken', 'OrderCollected', 'OrderCollectedWithoutCode', 'OrderNotCollected', 'PaymentRefunded'];
   }
 
   private async emailAbout(event: StoredEvent<Emailed>): Promise<void> {
@@ -70,15 +69,18 @@ export class EmailsCustomers implements Processor {
         return this.sendTo(day, orderId, placed.customerEmail, (order) => this.emails.orderReceived(new OrderReceived(order, new Instant(placed.answerBy))));
       }
       case 'OrderNotPlaced':
-        return this.sendTo(day, orderId, event.payload.customerEmail, (order) => this.emails.orderEnded(new OrderEnded(order, 'not-placed')));
-      case 'OrderRefused':
+        return this.sendTo(day, orderId, event.payload.customerEmail, (order) => this.emails.orderEnded(OrderEnded.as('not-placed', order)));
       case 'OrderRefusedByClosing':
       case 'OrderExpired':
       case 'OrderCancelled':
       case 'OrderWithdrawn':
       case 'OrderReleased': {
         const reason = ENDINGS[event.type];
-        return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderEnded(new OrderEnded(order, reason)));
+        return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderEnded(OrderEnded.as(reason, order)));
+      }
+      case 'OrderRefusedForSoldOutDish': {
+        const { name, variant } = event.payload.soldOut;
+        return this.sendToCustomerOf(day, orderId, (order) => this.emails.orderEnded(OrderEnded.asSoldOut({ name, variant }, order)));
       }
       case 'PaymentTaken':
         return this.orderPaid(day, orderId, event.payload);

@@ -1,14 +1,17 @@
 import { formatTime } from '../core/french-date';
 import { Euros } from '../core/euros';
+import { Choice } from '../market-days/offering';
 
 export interface ListedOrderLineView {
   name: string;
   quantity: number;
+  dishId?: string;
+  variantId?: string;
 }
 
 const JUST_NOW = '24:00';
 
-export type UnsentAnswer = 'accept' | 'refuse';
+export type UnsentAnswer = 'accept';
 
 export interface ListedOrderView {
   orderId: string;
@@ -39,6 +42,10 @@ export class ListedOrder {
 
   lines(): ListedOrderLineView[] {
     return this.view.lines;
+  }
+
+  asksFor({ dishId, variantId }: Choice): boolean {
+    return this.view.lines.some((line) => line.dishId === dishId && (variantId === undefined || line.variantId === variantId));
   }
 
   total(): Euros {
@@ -79,10 +86,6 @@ export class ListedOrder {
 
   acceptIsUnsent(): boolean {
     return this.view.unsentAnswer === 'accept';
-  }
-
-  refusalIsUnsent(): boolean {
-    return this.view.unsentAnswer === 'refuse';
   }
 
   failedToSend(): boolean {
