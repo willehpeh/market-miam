@@ -52,8 +52,8 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
 6. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
-    `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076); `v2.core.account.closed` added to
-    the accounts destination's event types, in production's sandbox now and in live at the swap (found 2026-12-31)
+    `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076); `v2.core.account.closed` among the
+    event types of the live accounts destination, at the swap, as in production's sandbox since 2026-12-31
 7. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
 8. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
@@ -99,9 +99,9 @@ No account takes live payments before the vendor's CGV page and the customers' p
     the read no longer says whose account it is, and is refused with `AccountClosedAtStripeError`, under which name
     the notice is set aside (2026-12-31; it failed as a `TypeError` before); a checkout, a capture and the v1 read answer `403 account_invalid`, as for an account the key
     cannot reach. Not seen: an account closed by Stripe or by its holder, or taken from the platform, and a key that
-    may not read accounts. At its closure Stripe recorded one event, `v2.core.account.closed`, which the accounts
-    destination is not said to send (plan, *the accounts destination need only send*): until it does, production
-    hears nothing of a closure. An account never onboarded was closed; one with card payments active not tried
+    may not read accounts. At its closure Stripe recorded one event, `v2.core.account.closed`, which production's
+    accounts destination sends since 2026-12-31, on the owner's word. An account never onboarded was closed; one with
+    card payments active not tried
 8. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
     the stall's name today; structured data, the stall as a food business and its market days as events; a sitemap and
     a `robots.txt`, which answers 404; `noindex` taken off when a visitor moves from a page kept out to one indexed
