@@ -1,5 +1,5 @@
 import { IQueryHandler, QueryHandler } from '@nestjs/cqrs';
-import { Clock, LocalDate } from '@market-miam/common';
+import { Clock, LocalDate, None, Option, Some } from '@market-miam/common';
 import { FindMarketDay } from './find-market-day';
 import { MarketDayOccurrence } from './upcoming-market-days-view';
 import { MarketScheduleViews } from './market-schedule-views';
@@ -20,12 +20,12 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
     private readonly clock: Clock,
   ) {}
 
-  async execute(query: FindMarketDay): Promise<MarketDayOccurrence | undefined> {
+  async execute(query: FindMarketDay): Promise<Option<MarketDayOccurrence>> {
     const date = new LocalDate(query.date);
     const { schedules } = await this.views.forVendor(query.vendorId);
     const covering = scheduledDayAt(schedules, query.marketId, date);
     if (!covering) {
-      return undefined;
+      return new None();
     }
     const { schedule: scheduled, occurrence } = covering;
     const now = this.clock.now().inParis();
@@ -36,7 +36,7 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       query.date,
     );
     const menu = absent ? undefined : day;
-    return {
+    return new Some({
       scheduleId: scheduled.scheduleId,
       marketId: scheduled.marketId,
       date: occurrence.date,
@@ -53,6 +53,6 @@ export class FindMarketDayHandler implements IQueryHandler<FindMarketDay> {
       ...leftOffBy(menu),
       outcomes: menu?.outcomes ?? {},
       market: scheduled.market,
-    };
+    });
   }
 }

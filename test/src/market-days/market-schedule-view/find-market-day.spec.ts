@@ -30,10 +30,6 @@ function scheduleWith(overrides: Partial<MarketScheduleView> = {}): MarketSchedu
   };
 }
 
-interface Option<T> {
-  orElse<U>(alternative: () => U): T | U;
-}
-
 describe('FindMarketDay', () => {
   let views: InMemoryMarketScheduleViews;
   let menus: InMemoryMarketDayViews;
@@ -45,13 +41,17 @@ describe('FindMarketDay', () => {
     catalogues = new InMemoryCatalogueViews();
   });
 
-  function findDay(date: string, today = '2024-02-10', now = '2024-02-10T09:00:00.000Z') {
+  function lookUpDay(date: string, today = '2024-02-10', now = '2024-02-10T09:00:00.000Z') {
     return new FindMarketDayHandler(views, menus, catalogues, new InMemoryMarketPricesViews(), clockAt(today, now))
       .execute(new FindMarketDay('vendor-id', 'market-1', date));
   }
 
+  async function findDay(date: string, today?: string, now?: string) {
+    return (await lookUpDay(date, today, now)).orElse(() => expect.fail('no such day'));
+  }
+
   async function findDayOr(date: string, alternative: string) {
-    return ((await findDay(date)) as unknown as Option<unknown>).orElse(() => alternative);
+    return (await lookUpDay(date)).orElse(() => alternative);
   }
 
   it('describes the day the vendor is standing at', async () => {
