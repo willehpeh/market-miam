@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { Clock } from '@market-miam/common';
+import { Clock, None, Option, Some } from '@market-miam/common';
 import { QueryGateway } from '@market-miam/event-sourcing';
 import { FindCustomerStorefront } from '@market-miam/market-days';
 import { FindLegalNotice, FindVendorAtSubdomain } from '@market-miam/vendors';
@@ -13,14 +13,14 @@ export class QueriedStorefronts implements Storefronts {
     private readonly clock: Clock,
   ) {}
 
-  async at(subdomain: string): Promise<StorefrontAnswer | undefined> {
+  async at(subdomain: string): Promise<Option<StorefrontAnswer>> {
     const vendorId = await this.queries.execute(new FindVendorAtSubdomain(subdomain));
     if (!vendorId) {
-      return undefined;
+      return new None();
     }
     const storefront = await this.queries.execute(new FindCustomerStorefront(vendorId));
     if (storefront.status !== 'published') {
-      return storefront;
+      return new Some(storefront);
     }
     const today = this.clock.todayInParis().value();
     const upcomingMarkets = await Promise.all(
@@ -30,6 +30,6 @@ export class QueriedStorefronts implements Storefronts {
       })),
     );
     const editeur = (await this.queries.execute(new FindLegalNotice(vendorId))) ?? null;
-    return { ...storefront, upcomingMarkets, editeur };
+    return new Some({ ...storefront, upcomingMarkets, editeur });
   }
 }

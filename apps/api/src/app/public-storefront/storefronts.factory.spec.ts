@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+import { Some } from '@market-miam/common';
 import { FakeClock } from '../testing/fake-clock';
 import { FakeStorefronts } from './fake-storefronts';
 import { published } from './published-storefront.builder';
@@ -15,10 +16,10 @@ describe('storefrontsFor', () => {
   };
 
   it('caches nothing in development: a storefront read again at once answers as it is now', async () => {
-    expect(await readAgainAtOnceAfterAChange('development')).toEqual(published('Chez Rosa'));
+    expect(await readAgainAtOnceAfterAChange('development')).toEqual(new Some(published('Chez Rosa')));
   });
 
   it.each(['production', 'test', undefined])('caches when NODE_ENV is %j: a storefront read again at once answers as it first did', async (nodeEnv) => {
-    expect(await readAgainAtOnceAfterAChange(nodeEnv)).toEqual(published('Chez Rose'));
+    expect(await readAgainAtOnceAfterAChange(nodeEnv)).toEqual(new Some(published('Chez Rose')));
   });
 });

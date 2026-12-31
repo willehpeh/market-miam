@@ -1,6 +1,6 @@
 import { ROOT_CONTEXT, SpanKind, context, trace } from '@opentelemetry/api';
 import { RPCType, setRPCMetadata } from '@opentelemetry/core';
-import { Option } from '@market-miam/common';
+import { Option, Some } from '@market-miam/common';
 import { FakeClock } from '../testing/fake-clock';
 import { registerSpanCapture } from '../testing/span-capture';
 import { FakeStorefronts } from './fake-storefronts';
@@ -13,7 +13,7 @@ class SpyStorefronts implements Storefronts {
 
   constructor(private readonly storefronts: Storefronts) {}
 
-  at(subdomain: string): Promise<StorefrontAnswer | undefined> {
+  at(subdomain: string): Promise<Option<StorefrontAnswer>> {
     this.asked += 1;
     return this.storefronts.at(subdomain);
   }
@@ -41,7 +41,7 @@ describe('StorefrontCache', () => {
     storefronts.shows('chez-rose', published('Chez Rosa'));
     clock.moveTo('2026-12-23T10:00:29.999Z');
 
-    expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+    expect(await cache.at('chez-rose')).toEqual(new Some(published('Chez Rose')));
   });
 
   it('answers the stall as it is now once 30 seconds have passed', async () => {
@@ -51,7 +51,7 @@ describe('StorefrontCache', () => {
     storefronts.shows('chez-rose', published('Chez Rosa'));
     clock.moveTo('2026-12-23T10:00:30.000Z');
 
-    expect(await cache.at('chez-rose')).toEqual(published('Chez Rosa'));
+    expect(await cache.at('chez-rose')).toEqual(new Some(published('Chez Rosa')));
   });
 
   it('does not cache a storefront not yet published: read again at once, it answers as it is now', async () => {
@@ -60,13 +60,13 @@ describe('StorefrontCache', () => {
 
     storefronts.shows('chez-rose', published('Chez Rose'));
 
-    expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+    expect(await cache.at('chez-rose')).toEqual(new Some(published('Chez Rose')));
   });
 
   it('answers an unknown subdomain as no storefront, beside one that shows a storefront', async () => {
     storefronts.shows('chez-leon', published('Chez Léon'));
 
-    const answer = cache.at('chez-rose').then((storefront) => (storefront as unknown as Option<unknown>).orElse(() => 'no storefront'));
+    const answer = cache.at('chez-rose').then((storefront) => storefront.orElse(() => 'no storefront'));
 
     await expect(answer).resolves.toBe('no storefront');
   });
@@ -76,7 +76,7 @@ describe('StorefrontCache', () => {
 
     storefronts.shows('chez-rose', published('Chez Rose'));
 
-    expect(await cache.at('chez-rose')).toEqual(published('Chez Rose'));
+    expect(await cache.at('chez-rose')).toEqual(new Some(published('Chez Rose')));
   });
 
   it('caches each subdomain’s answer on its own', async () => {
@@ -84,7 +84,7 @@ describe('StorefrontCache', () => {
     storefronts.shows('chez-leon', published('Chez Léon'));
     await cache.at('chez-rose');
 
-    expect(await cache.at('chez-leon')).toEqual(published('Chez Léon'));
+    expect(await cache.at('chez-leon')).toEqual(new Some(published('Chez Léon')));
   });
 
   it('answers from the same cache entry whatever the letter case a subdomain is read in', async () => {
@@ -93,7 +93,7 @@ describe('StorefrontCache', () => {
 
     storefronts.shows('chez-rose', published('Chez Rosa'));
 
-    expect(await cache.at('Chez-Rose')).toEqual(published('Chez Rose'));
+    expect(await cache.at('Chez-Rose')).toEqual(new Some(published('Chez Rose')));
   });
 
   it('shares one computation between reads arriving while an answer is computed', async () => {
@@ -103,7 +103,7 @@ describe('StorefrontCache', () => {
 
     const answers = await Promise.all([sharing.at('chez-rose'), sharing.at('chez-rose')]);
 
-    expect(answers).toEqual([published('Chez Rose'), published('Chez Rose')]);
+    expect(answers).toEqual([new Some(published('Chez Rose')), new Some(published('Chez Rose'))]);
     expect(computing.timesAsked()).toBe(1);
   });
 
@@ -115,7 +115,7 @@ describe('StorefrontCache', () => {
     storefronts.comeBack();
 
     expect(failed.map(({ status }) => status)).toEqual(['rejected', 'rejected']);
-    await expect(cache.at('chez-rose')).resolves.toEqual(published('Chez Rose'));
+    await expect(cache.at('chez-rose')).resolves.toEqual(new Some(published('Chez Rose')));
   });
 
   describe('on a request’s span', () => {

@@ -1,3 +1,4 @@
+import { Option } from '@market-miam/common';
 import { StorefrontAnswer, Storefronts } from './storefronts';
 
 export class FakeStorefronts implements Storefronts {
@@ -16,7 +17,7 @@ export class FakeStorefronts implements Storefronts {
     this.shown.set(subdomain.toLowerCase(), storefront);
   }
 
-  at(subdomain: string): Promise<StorefrontAnswer | undefined> {
-    return this.reachable ? Promise.resolve(this.shown.get(subdomain.toLowerCase())) : Promise.reject(new Error('unreachable'));
+  at(subdomain: string): Promise<Option<StorefrontAnswer>> {
+    return this.reachable ? Promise.resolve(Option.of(this.shown.get(subdomain.toLowerCase()))) : Promise.reject(new Error('unreachable'));
   }
 }
