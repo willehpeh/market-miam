@@ -1,3 +1,4 @@
+import { VendorId } from '@market-miam/shared-kernel';
 import { Url } from '@market-miam/common';
 import { afterEach, describe, expect, it } from 'vitest';
 import { INestApplication } from '@nestjs/common';
@@ -45,7 +46,7 @@ describe('Registering a payment account over HTTP', () => {
 
   it('records the registration failed once Stripe refuses its account', async () => {
     const paymentAccounts = new InMemoryPaymentAccounts();
-    await paymentAccounts.createFor({ accountToken: new AccountToken(registration.accountToken), businessUrl: new Url('https://chez-sonde.marketmiam.test/'), vendorId: 'another-vendor', registrationId: new RegistrationId('another-registration') });
+    await paymentAccounts.createFor({ accountToken: new AccountToken(registration.accountToken), businessUrl: new Url('https://chez-sonde.marketmiam.test/'), vendorId: new VendorId('another-vendor'), registrationId: new RegistrationId('another-registration') });
     await boot({ paymentAccounts });
     await publishStorefrontFor(app, 'acme-bakery');
     await assignSubdomainFor(app, 'acme-bakery', 'acme');

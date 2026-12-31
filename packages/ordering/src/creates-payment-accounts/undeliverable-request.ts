@@ -12,6 +12,6 @@ export class UndeliverableRequest implements PaymentAccountRequest {
 
   deliver(): Promise<Command<unknown>[]> {
     const { vendorId, registrationId } = this.started;
-    return Promise.resolve([new FailPaymentAccountRegistration(vendorId, registrationId.value(), this.clock.now().value())]);
+    return Promise.resolve([new FailPaymentAccountRegistration(vendorId.value(), registrationId.value(), this.clock.now().value())]);
   }
 }

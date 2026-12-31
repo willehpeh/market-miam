@@ -1,3 +1,4 @@
+import { VendorId } from '@market-miam/shared-kernel';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { Url } from '@market-miam/common';
@@ -18,7 +19,7 @@ export function stripeAccountNoticesContract(name: string, create: () => StripeA
       const registrationId = `registration-${randomUUID()}`;
 
       await accounts.createFor({
-        vendorId: 'vendor-1',
+        vendorId: new VendorId('vendor-1'),
         registrationId: new RegistrationId(registrationId),
         accountToken: new AccountToken(await newAccountToken()),
         businessUrl: new Url('https://chez-sonde.marketmiam.test/'),

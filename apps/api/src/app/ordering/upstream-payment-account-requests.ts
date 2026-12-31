@@ -22,7 +22,7 @@ export class UpstreamPaymentAccountRequests implements PaymentAccountRequests {
   ) {}
 
   async prepare(started: StartedRegistration): Promise<PaymentAccountRequest> {
-    const subdomain = await this.publishedSubdomainOf(started.vendorId);
+    const subdomain = await this.publishedSubdomainOf(started.vendorId.value());
     return subdomain === undefined
       ? new UndeliverableRequest(started, this.clock)
       : new DeliverableRequest(started, this.addresses.home(new Subdomain(subdomain)), this.accounts, this.clock);

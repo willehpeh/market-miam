@@ -1,3 +1,4 @@
+import { VendorId } from '@market-miam/shared-kernel';
 import { randomUUID } from 'node:crypto';
 import { Url } from '@market-miam/common';
 import { afterEach, beforeEach } from 'vitest';
@@ -33,7 +34,7 @@ paymentAccountsContract('StripePaymentAccounts on FakeStripe', () => {
     businessUrlOf: async (accountId) => stripe.businessUrlOf(accountId),
     anOnboardedAccount: async () => {
       const registrationId = `registration-${randomUUID()}`;
-      await accounts.createFor({ vendorId: 'vendor-1', registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
+      await accounts.createFor({ vendorId: new VendorId('vendor-1'), registrationId: new RegistrationId(registrationId), accountToken: new AccountToken(stripe.newAccountToken()), businessUrl: new Url('https://chez-sonde.marketmiam.test/') });
       const [accountId] = stripe.accountsMadeFor(registrationId);
       stripe.completeOnboarding(accountId);
       return { vendorId: 'vendor-1', registrationId, accountId };
