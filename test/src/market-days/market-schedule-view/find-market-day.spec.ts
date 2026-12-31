@@ -30,6 +30,10 @@ function scheduleWith(overrides: Partial<MarketScheduleView> = {}): MarketSchedu
   };
 }
 
+interface Option<T> {
+  orElse<U>(alternative: () => U): T | U;
+}
+
 describe('FindMarketDay', () => {
   let views: InMemoryMarketScheduleViews;
   let menus: InMemoryMarketDayViews;
@@ -44,6 +48,10 @@ describe('FindMarketDay', () => {
   function findDay(date: string, today = '2024-02-10', now = '2024-02-10T09:00:00.000Z') {
     return new FindMarketDayHandler(views, menus, catalogues, new InMemoryMarketPricesViews(), clockAt(today, now))
       .execute(new FindMarketDay('vendor-id', 'market-1', date));
+  }
+
+  async function findDayOr(date: string, alternative: string) {
+    return ((await findDay(date)) as unknown as Option<unknown>).orElse(() => alternative);
   }
 
   it('describes the day the vendor is standing at', async () => {
@@ -206,16 +214,16 @@ describe('FindMarketDay', () => {
     });
   });
 
-  it('finds nothing on a date the market does not recur on', async () => {
+  it('answers no day on a date the market does not recur on', async () => {
     await views.recordSchedule(scheduleWith(), 'vendor-id');
 
-    expect(await findDay('2024-02-11')).toBeUndefined();
+    await expect(findDayOr('2024-02-11', 'no such day')).resolves.toBe('no such day');
   });
 
-  it('finds nothing at a market the vendor has no schedule for', async () => {
+  it('answers no day at a market the vendor has no schedule for', async () => {
     await views.recordSchedule(scheduleWith({ marketId: 'market-2' }), 'vendor-id');
 
-    expect(await findDay('2024-02-10')).toBeUndefined();
+    await expect(findDayOr('2024-02-10', 'no such day')).resolves.toBe('no such day');
   });
 
   // Two markets on one date is a supported shape (decision 2 — closing the morning market
