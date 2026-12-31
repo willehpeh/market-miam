@@ -29,7 +29,8 @@ export class StorefrontCache implements Storefronts {
     this.cached.set(subdomain, { answer, until: now.plusMinutes(SECONDS_CACHED / 60) });
     return answer.then(
       (storefront) => {
-        if (!storefront.map(({ status }) => status === 'published').orElse(() => false)) {
+        const published = storefront.map(({ status }) => status === 'published').orElse(() => false);
+        if (!published) {
           this.cached.delete(subdomain);
         }
         return storefront;
