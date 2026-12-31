@@ -6,12 +6,14 @@ import { MinutesLeft } from './minutes-left';
 import { OrderedDishes } from './ordered-dishes';
 import { OrdersFacade } from './orders.facade';
 import { OrderTitle } from './order-title';
-import { WhichDishRanOut } from './which-dish-ran-out';
+import { MarkRanOut } from './mark-ran-out';
+import { RanOutLines } from './ran-out-lines';
+import { RanOutSelection } from './ran-out-selection';
 
 @Component({
   selector: 'mm-request-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FallenOrderNotice, MinutesLeft, OrderedDishes, OrderTitle, WhichDishRanOut],
+  imports: [FallenOrderNotice, MinutesLeft, OrderedDishes, OrderTitle, MarkRanOut, RanOutLines],
   host: {
     role: 'article',
     class: 'block overflow-hidden rounded-2xl border-l-8 shadow-soft',
@@ -23,7 +25,11 @@ import { WhichDishRanOut } from './which-dish-ran-out';
         <mm-minutes-left [minutes]="order().minutesToAnswerAt(now())" />
       }
     </mm-order-title>
-    <mm-ordered-dishes [order]="order()" />
+    @if (selection(); as ranOut) {
+      <mm-ran-out-lines class="px-2 pt-2 pb-4 text-lg lg:text-xl lg:leading-8" [selection]="ranOut" />
+    } @else {
+      <mm-ordered-dishes [order]="order()" />
+    }
     @if (order().fellThroughUnanswered()) {
       <mm-fallen-order-notice [order]="order()" />
     } @else {
@@ -31,11 +37,11 @@ import { WhichDishRanOut } from './which-dish-ran-out';
       @if (order().failedToSend()) {
         <p role="alert" class="px-4 pb-3 text-sm text-danger">La réponse n’a pas pu être envoyée. Réessayez.</p>
       }
-      @if (refusing()) {
-        <mm-which-dish-ran-out class="px-4 pb-4" [marketId]="marketId()" [order]="order()" (closed)="refusing.set(false)" />
+      @if (selection(); as ranOut) {
+        <mm-mark-ran-out class="px-4 pb-4" [marketId]="marketId()" [selection]="ranOut" (closed)="selection.set(undefined)" />
       } @else {
-        <div class="grid grid-cols-[1fr_2fr] gap-2 px-4 pb-4">
-          <button type="button" class="quiet text-base" (click)="refusing.set(true)">Refuser</button>
+        <div class="grid grid-cols-[auto_1fr] gap-2 px-4 pb-4">
+          <button type="button" class="quiet text-base whitespace-nowrap" (click)="selection.set(ranOutAmongItsLines())">Plat épuisé</button>
           <button type="button" class="text-base" (click)="orders.accept(marketId(), order().orderId())">Accepter</button>
         </div>
       }
@@ -49,5 +55,9 @@ export class RequestTicket {
   readonly marketId = input.required<string>();
   readonly order = input.required<ListedOrder>();
 
-  protected readonly refusing = signal(false);
+  protected readonly selection = signal<RanOutSelection | undefined>(undefined);
+
+  protected ranOutAmongItsLines(): RanOutSelection {
+    return new RanOutSelection(this.order().lines());
+  }
 }
