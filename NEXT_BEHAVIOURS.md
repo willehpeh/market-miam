@@ -95,9 +95,8 @@ No account takes live payments before the vendor's CGV page and the customers' p
     (ADR 0082), Stripe's `403 forbidden` on reading an account counting as a try (found 2026-12-26).
     Seen on the sandbox (2026-12-30) for an account the platform closed through the API: Stripe records
     `v2.core.account.closed`; the read answers 200 with `closed: true` and `configuration`, `requirements` and `metadata` null, so
-    the read no longer says whose account it is,
-    which `StripePaymentAccounts.read` does not expect (it reads `configuration.merchant`: a `TypeError`, from the
-    code, not run); a checkout, a capture and the v1 read answer `403 account_invalid`, as for an account the key
+    the read no longer says whose account it is, and is refused with `AccountClosedAtStripeError`, under which name
+    the notice is set aside (2026-12-31; it failed as a `TypeError` before); a checkout, a capture and the v1 read answer `403 account_invalid`, as for an account the key
     cannot reach. Not seen: an account closed by Stripe or by its holder, or taken from the platform, and a key that
     may not read accounts
 8. the storefront for search engines (found 2026-12-26): a title of its own for each page of a stall, all four sharing
