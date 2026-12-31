@@ -1,3 +1,4 @@
+import { OrderId } from '../order';
 import { Instant } from '@market-miam/common';
 import { Queryable } from '@market-miam/event-sourcing';
 import { VendorId } from '@market-miam/shared-kernel';
@@ -17,8 +18,8 @@ export class PostgresUnansweredOrders implements UnansweredOrders, UnansweredOrd
     );
   }
 
-  async remove(orderId: string): Promise<void> {
-    await this.db.query('DELETE FROM unanswered_orders WHERE order_id = $1', [orderId]);
+  async remove(orderId: OrderId): Promise<void> {
+    await this.db.query('DELETE FROM unanswered_orders WHERE order_id = $1', [orderId.value()]);
   }
 
   async pastAnswerBy(now: Instant): Promise<UnansweredOrder[]> {
