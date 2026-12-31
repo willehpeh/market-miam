@@ -95,3 +95,4 @@ detailed rationale in `docs/archive/DEFERRED.md`).
 | [0082](0082-a-processor-sets-a-failing-event-aside-an-outage-waits.md) | A processor sets a failing event aside; an outage waits | 2026-12-27 |
 | [0083](0083-a-sweep-isolates-each-order-and-is-judged-on-the-health-route.md) | A sweep isolates each order and is judged on the health route | 2026-12-27 |
 | [0084](0084-a-processors-calls-run-outside-any-transaction-its-commands-commit-with-its-checkpoint.md) | A processor's calls run outside any transaction; its commands commit with its checkpoint | 2026-12-28 |
+| [0085](0085-a-dish-sold-out-is-the-only-refusal-read-from-market-days-events.md) | A dish sold out is the only refusal, read from Market Days' events | 2026-12-31 |

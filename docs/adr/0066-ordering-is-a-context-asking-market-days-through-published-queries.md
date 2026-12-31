@@ -1,6 +1,6 @@
 # 0066. Ordering is a context on the shared log, asking Market Days through published queries
 
-Date: 2026-11-15 · Status: Accepted
+Date: 2026-11-15 · Status: Accepted · Amended 2026-12-31 by [0085](0085-a-dish-sold-out-is-the-only-refusal-read-from-market-days-events.md) — Ordering also reads Market Days' two sold-out events, published, through a processor
 
 Amends ADR 0048 (Ordering named as a further context, with no design until it was real). Builds on
 ADRs 0015, 0027, 0030, 0035, 0036, 0051, 0052 and 0058.
