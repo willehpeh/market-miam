@@ -1,12 +1,8 @@
 import { DomainEvent, InMemoryEventStore } from '@market-miam/event-sourcing';
-import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, OrderForCustomer, StorefrontNotPublishedError } from '@market-miam/ordering';
+import { FindOrderForCustomer, FindOrderForCustomerHandler, InMemoryPublishedStorefronts, OrderBooks, StorefrontNotPublishedError } from '@market-miam/ordering';
 import { VendorScopedEvents } from '@market-miam/shared-kernel';
 import { clockAt } from '../../clock-at';
 import { dayClosedByHand, holdReleased, orderAccepted, orderBookStream, orderCancelled, orderCapturedByHand, orderCollected, orderCollectedWithoutCode, orderDisputed, orderExpired, orderForfeitedByVendor, orderNotCollected, orderNotPlaced, orderPlaced, orderRefundedInFull, orderRefusedByClosing, orderRefusedForSoldOutDish, orderReleased, orderWithdrawn, paymentCapturedByHand, paymentDisputed, paymentRefunded, paymentTaken } from '../order-events';
-
-interface Option<T> {
-  orElse<U>(alternative: () => U): T | U;
-}
 
 const TODAY = '2026-11-21';
 const LINES = [
@@ -33,14 +29,16 @@ describe('Find Order For Customer', () => {
 
   const given = (...history: DomainEvent[]): void => store.seedWith(orderBookStream(), history, { vendorId: 'vendor-id' });
 
-  const findAt = (now: string, subdomain = 'acme-bakery') =>
+  const lookUpAt = (now: string, subdomain = 'acme-bakery') =>
     new FindOrderForCustomerHandler(storefronts, new OrderBooks(new VendorScopedEvents(store)), clockAt(TODAY, now))
       .execute(new FindOrderForCustomer(subdomain, 'market-id', TODAY, 'order-id'));
 
+  const findAt = async (now: string, subdomain?: string) =>
+    (await lookUpAt(now, subdomain)).orElse(() => expect.fail('the order is not yet known'));
+
   const find = () => findAt(`${TODAY}T11:45:00.000Z`);
 
-  const findOr = async (alternative: string) =>
-    ((await find()) as unknown as Option<OrderForCustomer>).orElse(() => alternative);
+  const findOr = async (alternative: string) => (await lookUpAt(`${TODAY}T11:45:00.000Z`)).orElse(() => alternative);
 
   it('answers an order awaiting an answer', async () => {
     given(orderPlaced());
