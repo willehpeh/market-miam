@@ -176,6 +176,7 @@ No account takes live payments before the vendor's CGV page and the customers' p
     market day's personal data, as an erasure of all would. A blueprint cannot declare a Secret File, so
     `render.yaml` says in a comment that the api needs one (found 2026-12-30, corrected 2026-12-31: it was first
     taken for an environment variable). The file holds one key, `MASTER_KEY`, so version 1, on the owner's word
+
 ## Nice to have
 
 **Vendor app**
