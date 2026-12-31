@@ -19,7 +19,7 @@ export class MarkItemAsSoldOutHandler implements ICommandHandler<MarkItemAsSoldO
 
     const catalogue = await this.catalogues.forVendor(vendorId);
     const marketDay = await this.marketDays.forVendorAtMarketOn(vendorId, id);
-    marketDay.markItemAsSoldOut(itemId, catalogue.itemWithId(itemId), this.clock.now().inParis().time());
+    marketDay.markItemAsSoldOut(itemId, catalogue.itemWithId(itemId), this.clock.now());
 
     await this.marketDays.save(marketDay, vendorId);
   }

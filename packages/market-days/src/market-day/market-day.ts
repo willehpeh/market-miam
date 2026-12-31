@@ -1,5 +1,5 @@
 import { Aggregate } from '@market-miam/event-sourcing';
-import { LocalDate, LocalTime } from '@market-miam/common';
+import { Instant, LocalDate, LocalTime } from '@market-miam/common';
 import { VendorId } from '@market-miam/shared-kernel';
 import {
   ItemMarkedAsAvailable,
@@ -92,7 +92,7 @@ export class MarketDay extends Aggregate {
   // claim about right now (LIVE-MODE-PLAN.md decision 16). A re-statement of the current
   // state appends nothing, or a duplicate event would corrupt the availability timeline
   // (decision 36; same stance as setMenu unchanged).
-  markItemAsSoldOut(itemId: ItemId, dish: Item, time: LocalTime) {
+  markItemAsSoldOut(itemId: ItemId, dish: Item, soldOutAt: Instant) {
     this.assertMarkable(itemId);
     dish.confirmSoldWhole();
     if (this._menu.ofDish(itemId).isMarkedSoldOut()) {
@@ -100,7 +100,7 @@ export class MarketDay extends Aggregate {
     }
     const event: ItemMarkedAsSoldOut = {
       type: 'ItemMarkedAsSoldOut',
-      payload: { itemId: itemId.value(), ...this.stampedAt(time) },
+      payload: { itemId: itemId.value(), ...this.stampedAt(soldOutAt.inParis().time()), soldOutAt: soldOutAt.value() },
       version: 1
     };
     this.raise(event);
