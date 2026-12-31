@@ -26,6 +26,6 @@ export class UpstreamStalls implements Stalls {
     if (stall === undefined || subdomain === undefined) {
       return undefined;
     }
-    return Stall.from({ ...stall, subdomain, replyTo: identity?.contactEmail });
+    return Stall.from({ ...stall, subdomain, replyTo: identity.map(({ contactEmail }) => contactEmail).orElse(() => undefined) });
   }
 }
