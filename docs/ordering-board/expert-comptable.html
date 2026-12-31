@@ -32,8 +32,9 @@
         <li>Avec la commande en ligne, le client commande sur la vitrine le jour du marché et paie par carte, sur le
           compte Stripe du traiteur. <strong>Le traiteur est le vendeur</strong> ; Market Miam ne détient jamais les
           fonds.</li>
-        <li>Le traiteur accepte ou refuse chaque commande ; le client la retire au stand avec un code. Une commande
-          payée et non retirée reste acquise au traiteur.</li>
+        <li>Le traiteur accepte chaque commande dans les 15 minutes ; à défaut, ou si un plat est épuisé, elle
+          n'aboutit pas et rien n'est débité. Le client retire sa commande au stand avec un code. Une commande payée et
+          non retirée reste acquise au traiteur.</li>
         <li>Chaque commande est enregistrée dans un journal où rien ne se modifie ni ne s'efface : on ne fait
           qu'ajouter. Y figurent le numéro de commande, l'horodatage, les plats, les montants TTC, et les références du
           paiement chez Stripe. L'adresse mail du client est rendue illisible à la fin du marché.</li>
