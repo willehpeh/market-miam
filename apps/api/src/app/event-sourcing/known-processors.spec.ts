@@ -13,6 +13,7 @@ const KNOWN_PROCESSORS = [
   'emails-vendors',
   'erases-vendors',
   'forwards-market-day-closures',
+  'forwards-sold-out-dishes',
   'opens-storefronts',
   'opens-vendor-accounts',
   'refunds-forfeited-orders',

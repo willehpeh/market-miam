@@ -34,7 +34,7 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    reproducible, ADR 0056's five years then amended to match (`docs/ordering-board/expert-comptable.html`)
 3. the live client — their legal identity, then the footer's stopgap comes out (`docs/MENTIONS-LEGALES-PLAN.md` slice
    8); every dish's allergens (`docs/ALLERGENS-PLAN.md` slice 4); connecting Stripe from the vendor app
-   only after the swap (item 13), never before: a vendor has one payment account and cannot register again (ADR
+   only after the swap (item 9), never before: a vendor has one payment account and cannot register again (ADR
    0068), so a sandbox account would stay theirs; a walkthrough of the onboarding on a demo vendor first, if they
    want one (plan, R4); their storefront by then showing their name, what they sell, their contact details and their
    terms, which Stripe's live review reads (plan, R3)
@@ -46,36 +46,28 @@ urgent blocks it, or loses money or data once it happens. An item is cited by it
    small iPad, none ever checked in a real browser; a code typed fast without the page zooming, on an iPhone and an
    iPad, and the board's width there once an order is ready; whether "Prête" should be recorded, shared by the
    vendor's devices and told to the customer; the other screens' 640 px cap
-5. « commande » from the outset, in place of « demande » (decided 2026-12-30, the customer being bound from the
-    click, conditionally, CJEU C-400/22): reworded on the branch in the basket, the tracking page, the customer's
-    emails, the explanation page, the CGV's article 5 and the lawyer's brief, the vendor app keeping *Demandes*; for
-    the owner, the wording to read and the pages to see, then to land on `main`
-6. a dish sold out as the only refusal (decided 2026-12-30, the lawyer's A6): marking a dish sold out refuses every
-    unanswered order that contains it, the customer told which dish; a vendor stops taking orders by pausing or
-    closing; the CGV's articles 5 and 6 give the closed list. Decisions, what was rejected and the 21 specs in
-    `docs/SOLD-OUT-REFUSAL-SPECS.md`; built on the branch, its 21 specs green, its pages seen; left, the
-    owner's read of the wording, the storefront's SSR check, and to land
-7. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
+5. the owner, outside the repo — the art. 30 register and the DPAs (`docs/PRIVACY-PLAN.md` §2–3); on Render, the
     api's `STRIPE_SECRET_KEY` and both webhook secrets from production's own sandbox (accounts: the platform's thin
     `v2.core.account…` events to `/api/webhooks/stripe/accounts`; payments: connected accounts' thin events to
-    `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076)
-10. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
+    `/api/webhooks/stripe/payments`, whose types the api sets at boot, ADR 0076); `v2.core.account.closed` among the
+    event types of the live accounts destination, at the swap, as in production's sandbox since 2026-12-31
+6. the vendor's CGV page, the copy before *Commander*, every text producible from its hash, and *Check out* refusing a
     stale hash in words of its own — when the lawyer answers A1
-11. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
+7. the customers' privacy policy read by the lawyer (brief C1, annex 1): provisional at `/confidentialite` on every
     storefront with a legal identity since 2026-12-28, its date to change with its text. Open with the lawyer: each
     responsible for its own part, the vendor for the sale and Market Miam for the service; the order kept ten years
     as accounting records; a requester known by their order's link. For the owner, through *Open my Stripe* on a demo
     vendor: whether the Express Dashboard's screen shows a payment's email, which the policy says it may; the
     sandbox's charges on the vendor's account carry the email and the cardholder's name (read 2026-12-29)
-12. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
+8. until the swap, every test order on a demo vendor, never on the live client's storefront: the log is not wiped
     (decided 2026-12-28, `docs/STRUCTURE-REVIEW.md`), so a test order there would stay in the client's books. None was
     made there so far, on the owner's word (2026-12-29), so no count of production's events is needed
-13. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
+9. the swap to live keys: production's Stripe keys changed once no gate above holds live payments back (decided
     2026-12-11), the live payments destination's ID replacing the sandbox's in `render.yaml` (ADR 0076)
 
 No account takes live payments before the vendor's CGV page and the customers' privacy policy are on the storefront,
-nor before the lawyer has answered A2 (the no-show clause), A5 (the order button) and D3 (the price
-wording and « TVA non applicable »), and the accountant has confirmed K1 for a vendor under the *franchise en base*.
+nor before the lawyer has answered A2 (the no-show clause), A5 (the order button) and D3 (the price wording and
+« TVA non applicable »), and the accountant has confirmed K1 for a vendor under the *franchise en base*.
 
 ## Important: soon after, or when the work touches it
 
@@ -299,9 +291,9 @@ From the review of 2026-12-04, by priority. Renames and small sweeps are made wh
 * the rate limit counting IPv6 visitors by their /64 — when `api.marketmiam.fr` gets an IPv6 address; its counts
   shared — when the api runs a second instance
 * an alarm to the operator for a dish back on sale within minutes of refusing orders — when the pilot shows a vendor
-  doing it (decided 2026-12-30)
+  doing it (decided 2026-12-30, ADR 0085)
 * a pause offering to refuse the orders already waiting, all together — when the pilot shows orders expiring after
-  a pause (decided 2026-12-30)
+  a pause (decided 2026-12-30, ADR 0085)
 * refunds started from the vendor app, with a reason from a short list told to the customer — when the pilot shows
   vendors refunding in part more than rarely, or customers asking why (decided 2026-12-14). A refund in part keeps one
   idempotency key for the vendor's request, not a key for each try: Stripe refuses a second refund in full, and
