@@ -124,27 +124,22 @@ No account takes live payments before the vendor's CGV page and the customers' p
     the subscriptions and sweeps it had already read left out; the monitor pages either way (found 2026-12-27)
 17. sweeps and subscriptions stopped cleanly at SIGTERM: nothing calls `enableShutdownHooks` and `tracing.ts` exits the
     process, so a pass or a poll in flight is cut at a deploy (found 2026-12-27, read from the code)
-18. a payment account's creation answered 409: not reproduced. On the sandbox (2026-12-30), 19 creations under
-    four keys, up to six at once, each answered 200 with the same account, one account per key; v2 retries a key's
-    unfinished work for 30 days where v1 replays an answer. Stripe's error page still lists 409 for a request that
-    conflicts with another under its key, and `StripePaymentAccounts` records any other refusal than a spent token
-    as a registration failed. Left: nothing, unless a 409 is seen
-19. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
+18. a processor's outside call made late by a stalled instance: only what its commands record is fenced by the
     checkpoint (ADR 0084), so an instance stalled before its call can still make it, for example open an Auth0
     account for a vendor erased meanwhile; and a stale instance whose command fails before its checkpoint is refused
     counts one false try. As before ADR 0084; a lease on the checkpoint would close both
-20. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
+19. a processor's checkpoint advance that fails for a cause other than another instance: never a try and no failure
     on the handle span, so a database error that repeats at that statement is retried without end; the failed poll's
     span and the health route do report it. Telling a conflict from another failure there needs either the error's
     class or a checkpoint port that answers its outcome (found 2026-12-28 by review; tries behaved so before ADR 0084)
-21. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
+20. the services' logs kept outside Render: today a crash's last lines live only in Render's log view. Proposed
     2026-12-28, not decided: Render's log stream to Better Stack, set once for the workspace in the two dashboards
     by the owner, no code (the source's token is a secret); then a line in `docs/O11Y-PLAN.md` and, once real lines
     are seen, an alert on error-level ones. Unverified: whether the Hobby workspace plan allows a stream, and whether
     crash output is included. The alternative, the api's logs to Honeycomb through OpenTelemetry, costs code and
     events, covers only the api and can lose a crash's last lines
 
-22. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
+21. erasures repeated after a restore: the vendors' conditions, article 13, promise it. Not urgent (the owner,
     2026-12-28). Grilled that day, its specs proposed and not agreed, nothing built:
     - only a vendor erased after the restore point needs action: its `VendorErased` is gone, its key and subdomain are
       back. Customers' details and a legal identity's scheduled shredding are erased again by their sweeps
@@ -166,13 +161,13 @@ No account takes live payments before the vendor's CGV page and the customers' p
       list is; end to end, a vendor whose Auth0 user is removed is listed, erased, then not listed. The admin: the
       section always shown; a row and its *Erase*; the unreadable state
     - defaults not confirmed: the use case as a query in the vendors package; the section's markup seen before it lands
-23. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
+22. a refused capture: Stripe confirmed on 2026-12-28 that a valid hold can be refused at capture, rarely, the call
     answering `card_declined` and often no event following (plan, Q5). The capture's processor telling that refusal
     from a failure worth another try and recording it, an exception to R2; the order marked *payment refused, don't
     hand over*; the vendor alerted. Not grilled: what the customer is told, whether the order is then withdrawn, and
     `payment_intent.payment_failed` when Stripe sends it. The sandbox can't refuse a capture, so the fake carries
     the case
-24. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
+23. the master key, set by hand on Render and absent from `render.yaml`: declared there with `sync: false`, all three
     variables, so a rebuilt service names what it lacks; where its copy is kept outside Render written in the restore
     procedure, with the warning that a new key reads none of the old data. Losing it loses every vendor's and every
     open market day's personal data, as an erasure of all would (found 2026-12-30; which shape production uses, one
