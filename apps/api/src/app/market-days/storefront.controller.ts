@@ -35,9 +35,7 @@ export class StorefrontController {
   @UseGuards(JwtAuthGuard)
   async view(@CurrentVendor() vendor: VerifiedVendor): Promise<VendorStorefront> {
     const storefront = await this.queries.execute(new FindVendorStorefront(vendor.vendorId.value()));
-    const view = storefront.orElse(() => {
-      throw new NotFoundException();
-    });
+    const view = storefront.orElse(() => { throw new NotFoundException(); });
     const subdomain = await this.queries.execute(new FindSubdomainOfVendor(vendor.vendorId.value()));
     return { ...view, subdomain: subdomain ?? null };
   }

@@ -66,9 +66,7 @@ export class MarketDayController {
     @Param('date') date: string,
   ): Promise<MarketDayOccurrence> {
     const day = await this.queries.execute(new FindMarketDay(vendor.vendorId.value(), marketId, date));
-    return day.orElse(() => {
-      throw new NotFoundException();
-    });
+    return day.orElse(() => { throw new NotFoundException(); });
   }
 
   // The whole set every time — the menu is a set, so clearing a day is an empty itemIds
