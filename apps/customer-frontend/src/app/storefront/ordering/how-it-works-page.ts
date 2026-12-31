@@ -38,8 +38,8 @@ import { StorefrontFacade } from '../storefront.facade';
           </li>
         </ol>
 
-        <h2 class="pt-3 font-bold text-ink">Si un plat n'est plus disponible, ou si le marchand ne répond pas à temps</h2>
-        <p>Votre commande est refusée, rien n'est débité, et vous êtes informé(e) par mail.</p>
+        <h2 class="pt-3 font-bold text-ink">Si votre commande n'est pas acceptée</h2>
+        <p>Cela arrive dans trois cas : un plat n'est plus disponible, le marchand a fermé son stand, ou il n'a pas pu répondre à temps. Rien n'est débité, et un mail vous dit pourquoi.</p>
 
         <h2 class="pt-3 font-bold text-ink">Si vous changez d'avis</h2>
         <p>Tant que le marchand n'a pas accepté, vous pouvez annuler votre commande depuis la page de suivi : rien n'est débité.</p>
