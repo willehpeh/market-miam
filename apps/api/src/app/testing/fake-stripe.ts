@@ -214,6 +214,7 @@ export class FakeStripe {
     const account = this.accounts.find((each) => each.id === accountId);
     if (account) {
       account.closed = true;
+      this.raiseOnPlatform('v2.core.account.closed', this.accountObject(accountId));
     }
   }
 
