@@ -28,6 +28,7 @@ export interface FakeStripeAccount {
   id: string;
   metadata: Record<string, string>;
   onboarded?: boolean;
+  closed?: boolean;
   informationDueBy?: string;
   businessUrl?: string;
   productDescription?: string;
@@ -209,6 +210,13 @@ export class FakeStripe {
     }
   }
 
+  closeAccount(accountId: string): void {
+    const account = this.accounts.find((each) => each.id === accountId);
+    if (account) {
+      account.closed = true;
+    }
+  }
+
   restrictCardPayments(accountId: string): void {
     const account = this.accounts.find((each) => each.id === accountId);
     if (account) {
@@ -349,6 +357,9 @@ export class FakeStripe {
   }
 
   private asReturned(account: FakeStripeAccount, include: string[]): object {
+    if (account.closed) {
+      return { id: account.id, object: 'v2.core.account', closed: true, metadata: null, configuration: null, requirements: null };
+    }
     const cardPayments = account.onboarded
       ? { status: 'active', status_details: [] }
       : { status: 'restricted', status_details: [{ code: 'requirements_past_due', resolution: 'provide_info' }] };
@@ -356,6 +367,7 @@ export class FakeStripe {
       id: account.id,
       metadata: account.metadata,
       object: 'v2.core.account',
+      closed: false,
       configuration: include.includes('configuration.merchant') ? { merchant: { capabilities: { card_payments: cardPayments } } } : null,
       requirements: include.includes('requirements') ? this.requirementsOf(account) : null,
     };
